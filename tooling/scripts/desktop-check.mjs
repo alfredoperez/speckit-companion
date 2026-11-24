@@ -1395,6 +1395,34 @@ try {
         }
     }, { needs: 'fixtures', record: true });
 
+    await step('shot-builder-board', 'The Workflow Builder draws this project\'s pipeline wide, with a node open, and narrow', async () => {
+        await clear();
+        const hadSidebar = await sidebarShown();
+        if (hadSidebar) await command('View: Toggle Primary Side Bar Visibility');
+        try {
+            await command('Open Workflow Builder');
+            await webview().locator('.pb-step, .stock-board, .builder').first().waitFor({ timeout: 20000 });
+            await page.waitForTimeout(1200);
+            await capture('builder-board', { target: 'editor' });
+            const node = webview().locator('.pb-node').first();
+            if (await node.isVisible().catch(() => false)) {
+                await node.click();
+                await page.waitForTimeout(600);
+                await capture('builder-node-open', { target: 'editor' });
+                await page.keyboard.press('Escape');
+            }
+            if (!(await sidebarShown())) await command('View: Toggle Primary Side Bar Visibility');
+            await editorWidth(360);
+            await page.waitForTimeout(800);
+            await capture('builder-narrow', { target: 'editor' });
+            return `${await webview().locator('.pb-step').count()} steps, ${await webview().locator('.pb-node').count()} nodes`;
+        } finally {
+            await sidebarWidth(sidebar);
+            if (!hadSidebar && (await sidebarShown())) await command('View: Toggle Primary Side Bar Visibility');
+            await clear();
+        }
+    }, { shots: true });
+
     /** Films one card, cut to the card and the room it grows into, and writes each beat's frame and card box (frame pixels) to events.json. */
     const filmCard = async (name, what, card, grow, body) => {
         const events = [];
