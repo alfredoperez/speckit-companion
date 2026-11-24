@@ -34,6 +34,7 @@ const THEME_LABEL = THEMES[THEME]?.label ?? THEME;
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const SANDBOX = arg('sandbox') ? resolve(arg('sandbox')) : undefined;
 const SHOTS = arg('shots') ? resolve(arg('shots')) : undefined;
+const NARROW_WALK = process.argv.includes('--narrow-walk');
 const RECORD = recordDir();
 const SHEET = process.argv.includes('--sheet');
 // A still and a piece of footage want the same window: small enough to read, drawn at twice the pixel density.
@@ -1419,6 +1420,53 @@ try {
         } finally {
             await sidebarWidth(sidebar);
             if (!hadSidebar && (await sidebarShown())) await command('View: Toggle Primary Side Bar Visibility');
+            await clear();
+        }
+    }, { shots: true });
+
+    await step('shot-builder-walk', 'Adding a skill hook and an instruction hook in the Workflow Builder, one picture per moment', async () => {
+        await clear();
+        const hadSidebar = await sidebarShown();
+        if (hadSidebar && !NARROW_WALK) await command('View: Toggle Primary Side Bar Visibility');
+        if (NARROW_WALK) await editorWidth(380);
+        const snap = async (name) => { await page.waitForTimeout(500); await capture(`walk-${name}`, { target: 'editor', keepPointer: true }); };
+        const form = webview().locator('.pb-form');
+        const openAdd = async () => {
+            await webview().locator('button.pb-phase-add[aria-haspopup="menu"]').first().click();
+            await webview().locator('[role="menu"] [role="menuitem"]').first().waitFor({ timeout: 5000 });
+        };
+        try {
+            await command('Open Workflow Builder');
+            await webview().locator('.pb-step').first().waitFor({ timeout: 20000 });
+            await page.waitForTimeout(1200);
+            await snap('1-board-as-it-ships');
+            await openAdd();
+            await snap('2-add-menu');
+            await webview().locator('[role="menu"] [role="menuitem"]', { hasText: 'Add hook' }).first().click();
+            await form.waitFor({ timeout: 5000 });
+            await snap('3-sidebar-form');
+            await form.locator('[role="radio"]', { hasText: /^Skill$/ }).click();
+            await form.locator('.pb-pick-open').first().click();
+            await webview().locator('[role="menu"] [role="menuitem"]').first().waitFor({ timeout: 5000 });
+            await snap('4-choose-a-skill');
+            await webview().locator('[role="menu"] [role="menuitem"]').first().click();
+            await snap('5-skill-chosen');
+            await form.locator('.pb-action--primary').click();
+            await form.waitFor({ state: 'detached', timeout: 8000 }).catch(() => undefined);
+            await snap('6-skill-on-the-board');
+            await openAdd();
+            await webview().locator('[role="menu"] [role="menuitem"]', { hasText: 'Add hook' }).first().click();
+            await form.waitFor({ timeout: 5000 });
+            await form.locator('[role="radio"]', { hasText: /^Instruction$/ }).click();
+            await form.locator('textarea.pb-input--area').fill('Ask me before adding a new dependency.');
+            await snap('7-custom-prompt');
+            await form.locator('.pb-action--primary').click();
+            await form.waitFor({ state: 'detached', timeout: 8000 }).catch(() => undefined);
+            await snap('8-both-on-the-board');
+            return `${await webview().locator('.pb-step').count()} steps`;
+        } finally {
+            if (hadSidebar && !(await sidebarShown())) await command('View: Toggle Primary Side Bar Visibility');
+            if (await sidebarShown()) await sidebarWidth(sidebar);
             await clear();
         }
     }, { shots: true });
