@@ -532,7 +532,8 @@ const { root } = built;
 
 try {
     await launch(built);
-    await page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first().click({ force: true });
+    // A loaded machine can take well over 30s to activate the extension in a fresh window.
+    await page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first().click({ force: true, timeout: 120000 });
     const sidebar = (await page.locator('.part.sidebar').boundingBox())?.width ?? 300;
     /** Drags the side bar out until the editor column is about this wide. */
     const editorWidth = async (width) => {
@@ -2835,7 +2836,7 @@ try {
                 if (!(await modal.count())) return 'MISSING: the add modal';
                 const rows = modal.locator('.pb-modal-results [role="option"]');
                 if (!(await rows.count())) return 'MISSING: a skill row to pick';
-                const row = process.env.QA_SKILL ? rows.filter({ has: modal.locator('.pb-modal-row-name', { hasText: new RegExp(`^${process.env.QA_SKILL}$`) }) }).first() : rows.first();
+                const row = process.env.QA_SKILL ? rows.filter({ has: view.locator('.pb-modal-row-name', { hasText: new RegExp(`^\\s*${process.env.QA_SKILL}\\s*$`) }) }).first() : rows.first();
                 skill = await text(row.locator('.pb-modal-row-name'));
                 await row.click();
                 await (await need(modal.locator('.pb-action--primary:not([disabled])'), 'an enabled Add')).click();
@@ -2917,7 +2918,7 @@ try {
             await moment('move', async () => {
                 await (await need(view.locator('.pb-node--movable .pb-node-main'), 'a node that can move')).click();
                 const pop = await need(view.locator('.pb-popover'), 'the node popover');
-                await (await need(pop.locator('.pb-pop-more button', { hasText: 'More' }), 'More in the popover')).click();
+                await (await need(pop.locator('button.pb-pop-more'), 'More in the popover')).click();
                 await (await need(view.locator('[role="menuitem"]', { hasText: 'Move…' }), 'Move… under More')).click();
                 const places = pop.locator('.pb-move-place');
                 const refused = pop.locator('.pb-move-place--refused');
