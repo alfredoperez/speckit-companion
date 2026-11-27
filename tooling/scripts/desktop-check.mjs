@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Drives a real VS Code window with this extension and a throwaway project (or an existing one, --sandbox), and saves a screenshot per step.
-// usage: node tooling/scripts/desktop-check.mjs [--extension <checkout>] [--out <dir>] [--theme light|dark|bearded|anthracite] [--scale 2|3] [--only <step,step>] [--sandbox <project folder>] [--shots <dir>] [--sheet] [--record <dir>]
+// usage: node tooling/scripts/desktop-check.mjs [--extension <checkout>] [--out <dir>] [--theme light|dark|bearded|anthracite] [--scale 2|3] [--only <step,step>] [--sandbox <project folder>] [--home <dir>] [--shots <dir>] [--sheet] [--record <dir>]
 // With --sandbox on a talk sandbox, --shots and --record run each talk step in its own process, retried once (--step-timeout <seconds> bounds a try).
 // --shots also saves named crops for the docs and the changelog, and runs the capture-only steps.
+// --home starts the sandbox window with that folder as HOME, so pictures show none of the user's own skills.
 // --sheet also writes every picture of the run onto one reduced sheet (_sheet.png), the file to look at first.
 // --record also runs the recording steps, each saving its frames and one JSON of facts under <dir>/<name>/.
 // A run keeps one theme; its results land in <out>/results.<theme>.json beside the other theme's, so light and dark can be read together.
@@ -34,6 +35,7 @@ const THEME_LABEL = THEMES[THEME]?.label ?? THEME;
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const SANDBOX = arg('sandbox') ? resolve(arg('sandbox')) : undefined;
 const SHOTS = arg('shots') ? resolve(arg('shots')) : undefined;
+const HOME = arg('home') ? resolve(arg('home')) : undefined;
 const RECORD = recordDir();
 const SHEET = process.argv.includes('--sheet');
 // A still and a piece of footage want the same window: small enough to read, drawn at twice the pixel density.
@@ -256,7 +258,7 @@ async function launch({ root, project, user, bin }) {
             ...(FILM_WINDOW ? [`--force-device-scale-factor=${SCALE}`] : []),
         ],
         // In a sandbox, keep `specify` off the extension's PATH so opening the folder cannot run a preset command in it.
-        ...(SANDBOX ? { env: { ...process.env, PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin` } } : {}),
+        ...(SANDBOX ? { env: { ...process.env, PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin`, ...(HOME ? { HOME } : {}) } } : {}),
         timeout: 60000,
     });
     page = await app.firstWindow();
@@ -2737,14 +2739,14 @@ try {
                 if (!lanes) return 'MISSING: stock lanes (.pb-sl)';
                 return `${lanes} lanes, ${await view.locator('.pb-sh-row').count()} hook rows, workflow "${await text(view.locator('.builder-workflow'))}"`;
             });
-            const skill = `qa-house-note-${Date.now() % 10000}`;
+            const skill = process.env.QA_SKILL ?? `qa-house-note-${Date.now() % 10000}`;
             await moment('stock-add-modal', async () => {
                 const add = await need(view.locator('.pb-edge-add--stock.pb-edge-add--after'), '+ after on a stock step');
                 const where = await add.getAttribute('aria-label');
                 await add.click();
                 const modal = await need(view.locator('.pb-modal.pb-sh'), 'the stock add-hook modal');
                 await modal.locator('input.pb-modal-text--mono').fill(skill);
-                await modal.locator('input.pb-modal-text').nth(1).fill(`Write the ${skill} house note`);
+                await modal.locator('input.pb-modal-text').nth(1).fill(process.env.QA_INSTRUCTION ?? `Write the ${skill} house note`);
                 return `"${await text(modal.locator('.pb-modal-title'))}" from "${where}"`;
             }, async () => view.locator('.pb-modal.pb-sh'));
             await moment('stock-hook-added', async () => {
@@ -2791,7 +2793,10 @@ try {
             });
             await page.keyboard.press('Escape');
         } else {
-            const firstGroup = view.locator('.pb-node-group').first();
+            // QA_NODE, QA_SKILL and QA_INSTRUCTION stage the walk for a picture: which node, which skill, what instruction.
+            const firstGroup = process.env.QA_NODE
+                ? view.locator('.pb-node-group', { has: view.locator('.pb-node-name', { hasText: process.env.QA_NODE }) }).first()
+                : view.locator('.pb-node-group').first();
             const card = firstGroup.locator('.pb-card').first();
             const nodeName = async () => text(card.locator('.pb-node-name'));
             await moment('board', async () => {
@@ -2818,7 +2823,7 @@ try {
                 const modal = await need(view.locator('.pb-modal'), 'the add modal');
                 const title = await text(modal.locator('.pb-modal-title'));
                 const input = await need(modal.locator('input.pb-modal-input'), 'the skill search');
-                await input.fill('re');
+                await input.fill(process.env.QA_SKILL ?? 're');
                 await page.waitForTimeout(300);
                 let rows = modal.locator('.pb-modal-results [role="option"]');
                 if (!(await rows.count())) { await input.fill(''); await page.waitForTimeout(300); rows = modal.locator('.pb-modal-results [role="option"]'); }
@@ -2830,7 +2835,7 @@ try {
                 if (!(await modal.count())) return 'MISSING: the add modal';
                 const rows = modal.locator('.pb-modal-results [role="option"]');
                 if (!(await rows.count())) return 'MISSING: a skill row to pick';
-                const row = rows.first();
+                const row = process.env.QA_SKILL ? rows.filter({ has: modal.locator('.pb-modal-row-name', { hasText: new RegExp(`^${process.env.QA_SKILL}$`) }) }).first() : rows.first();
                 skill = await text(row.locator('.pb-modal-row-name'));
                 await row.click();
                 await (await need(modal.locator('.pb-action--primary:not([disabled])'), 'an enabled Add')).click();
@@ -2839,7 +2844,7 @@ try {
                 const inCard = await card.locator('.pb-card-slot--before .pb-hook').count();
                 return `added "${skill}", ${inCard} hook row(s) before the node${inCard ? '' : '; FAIL: no row inside the card'}`;
             });
-            const instruction = `QA ${tag}: check the CHANGELOG names this change.`;
+            const instruction = process.env.QA_INSTRUCTION ?? `QA ${tag}: check the CHANGELOG names this change.`;
             await moment('add-instruction', async () => {
                 await firstGroup.hover();
                 await (await need(firstGroup.locator('.pb-edge-add--after'), '+ after on the node')).click();
