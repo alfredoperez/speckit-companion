@@ -2912,7 +2912,8 @@ try {
             await moment('move', async () => {
                 await (await need(view.locator('.pb-node--movable .pb-node-main'), 'a node that can move')).click();
                 const pop = await need(view.locator('.pb-popover'), 'the node popover');
-                await (await need(pop.getByRole('button', { name: 'Move…' }), 'Move… in the popover')).click();
+                await (await need(pop.locator('.pb-pop-more button', { hasText: 'More' }), 'More in the popover')).click();
+                await (await need(view.locator('[role="menuitem"]', { hasText: 'Move…' }), 'Move… under More')).click();
                 const places = pop.locator('.pb-move-place');
                 const refused = pop.locator('.pb-move-place--refused');
                 return `${await places.count()} places, ${await refused.count()} refused; first: "${await text(places.first())}"`;
