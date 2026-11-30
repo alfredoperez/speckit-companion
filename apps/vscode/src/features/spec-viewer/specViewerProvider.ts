@@ -874,10 +874,8 @@ export class SpecViewerProvider {
         taskCounts: derived.taskCounts,
       };
 
-      if (instance.state.landing === "overview" && instance.overviewAvailable === undefined) {
-        const viewerState = await this.readViewerState(specDirectory);
-        instance.overviewAvailable = hasOverview(viewerState, this.readActivityPanelEnabled());
-      }
+      const viewerState = await this.readViewerState(specDirectory);
+      instance.overviewAvailable = hasOverview(viewerState, this.readActivityPanelEnabled());
       instance.panel.title = this.panelTitle(instance, doc?.label);
 
       // Staleness is I/O (filesystem probes); compute here after derived state.
@@ -922,6 +920,7 @@ export class SpecViewerProvider {
         derived.taskCounts,
         doc?.type === CORE_DOCUMENTS.SPEC ? tasksContent : undefined,
         await this.readSpecTitle(doc, documents, content),
+        viewerState,
       );
 
       this.outputChannel.appendLine(

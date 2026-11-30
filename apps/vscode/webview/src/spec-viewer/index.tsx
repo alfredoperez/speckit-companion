@@ -4,7 +4,7 @@
  */
 
 import { render } from 'preact';
-import type { VSCodeApi, NavState } from './types';
+import type { VSCodeApi, NavState, ViewerState } from './types';
 import { navState, markdownHtml } from './signals';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setReportMode, setSpecLedgerTasks } from 'speckit-viewer/core/markdown/index';
 import { applyHighlighting, initializeMermaid } from './highlighting';
@@ -13,7 +13,7 @@ import { setupAnswerActions } from './editor/answerEditor';
 import { setupLedgerTasks } from './markdown/ledger/tasksInteractions';
 import { setupCheckboxToggle, setupFileRefClickHandler } from './actions';
 import { applyPendingFragment, setupDocumentLinkClickHandler } from './documentLinks';
-import { createMessageRouter } from './messageHandlers';
+import { applyViewerState, createMessageRouter } from './messageHandlers';
 import { App } from './App';
 import { buildToc } from './toc';
 import { resolveLedgerRefs } from './markdown/ledger/refs';
@@ -22,6 +22,7 @@ import { setupLedgerRefs } from './ledgerRefs';
 declare global {
     interface Window {
         __INITIAL_NAV_STATE__?: NavState;
+        __INITIAL_VIEWER_STATE__?: ViewerState;
     }
 }
 
@@ -113,6 +114,9 @@ function init(): void {
         }
         if (initialNav.tasksMarkdown !== undefined) setSpecLedgerTasks(initialNav.tasksMarkdown || null);
     }
+
+    // Without it the first paint has no Overview until the host answers `ready`.
+    if (window.__INITIAL_VIEWER_STATE__) applyViewerState(window.__INITIAL_VIEWER_STATE__);
 
     // Wire message listener before render
     window.addEventListener('message', handleMessage);

@@ -80,3 +80,23 @@ describe('generateHtml — shell structure', () => {
         expect(html).toContain('data-raw=""');
     });
 });
+
+describe('generateHtml — first paint carries the viewer state', () => {
+    // viewerState is the last parameter, after specTitle.
+    const render = (viewerState?: unknown) => (generateHtml as (...a: unknown[]) => string)(
+        mockWebview, extensionUri, 'c', 'empty', [coreDoc('spec', true)], 'spec', 'my-feature', [], 0,
+        'completed', [], undefined, null, null, null, null, null, null, null, null, undefined,
+        true, null, false, 'overview', undefined, false, undefined, false, [], undefined, undefined,
+        undefined, undefined, viewerState,
+    );
+
+    it('embeds the viewer state so the Overview is known before the host answers', () => {
+        const html = render({ status: 'completed', history: [{ step: 'specify', kind: 'complete' }] });
+        const m = /window\.__INITIAL_VIEWER_STATE__ = (\{.*?\});/s.exec(html);
+        expect(JSON.parse(m![1]).history).toHaveLength(1);
+    });
+
+    it('embeds nothing for a spec without a record', () => {
+        expect(render()).toContain('window.__INITIAL_VIEWER_STATE__ = undefined;');
+    });
+});
