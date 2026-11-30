@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-11-30
+
+Hooks record whether they ran, and a hands-off run ends on its summary.
+
 ### Added
 - **Hooks record when they run.** The builder shows ==each hook's last run== and flags a skill hook that points at a skill you don't have. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
 
@@ -32,20 +36,4 @@ Amend a spec after work starts, settle open questions before plan, and have impl
 - **Wave times stay honest when tasks close late.** Tasks closed together share ==one time== instead of each showing zero, and each close names the next wave to close. ([#1019](https://github.com/alfredoperez/speckit-companion/issues/1019)) <!-- area: run-record -->
 - **Plan blocks work on an installed extension.** Picking call paths, code pins, states or screens in the plan step ==finds its guides== instead of crashing. ([#1039](https://github.com/alfredoperez/speckit-companion/pull/1039)) <!-- area: install -->
 
-## [0.28.0] - 2026-11-17
-
-Runs work from a worktree, take the spec number you name, and keep small waves with the main agent.
-
-### Added
-- **Name the spec number yourself.** Say "spec 671" to auto or specify and the folder takes ==the number you named==. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: pipeline -->
-
-### Changed
-- **Small waves stay with the main agent.** Foundational work goes to workers only across five files or more, ==two tasks each== at least. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: pipeline -->
-- **Commit prompts wait for converge.** Implement holds an optional commit or pull request hook until ==converge has finished== building. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: pipeline -->
-
-### Fixed
-- **Runs work from a worktree.** Plan's readers read ==the checkout you are in==, and specify cuts no second branch when one exists. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: pipeline -->
-- **Receipts stay current after a changelog line.** A changelog edit after the checks ran ==keeps them current== in the pull request. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: run-record -->
-- **A finished spec reads Converge.** A spec that converge completed shows ==converge as its step==, even when converge built a task. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: run-record -->
-- **The plan check accepts files the plan creates.** Mark a new file once and ==every call path naming it== passes. ([#1016](https://github.com/alfredoperez/speckit-companion/pull/1016)) <!-- area: pipeline -->
 
