@@ -66,3 +66,25 @@ describe('what the viewer lands on', () => {
         expect(showingOverview.value).toBe(true);
     });
 });
+
+describe('first paint, before the host answers ready', () => {
+    beforeEach(() => {
+        navState.value = null;
+        viewerState.value = null;
+        viewerMode.value = null;
+    });
+
+    it('shows the Overview from the embedded state alone', () => {
+        // What index.tsx does at load: the embedded viewer state, then the embedded nav state.
+        applyViewerState(ranOnce());
+        navState.value = nav({ landing: 'overview' });
+
+        expect(showingOverview.value).toBe(true);
+    });
+
+    it('opens the document when no viewer state was embedded', () => {
+        navState.value = nav({ landing: 'overview' });
+
+        expect(showingOverview.value).toBe(false);
+    });
+});

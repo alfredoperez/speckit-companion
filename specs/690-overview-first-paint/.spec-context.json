@@ -1,0 +1,239 @@
+{
+  "workflow": "companion",
+  "specName": "Overview on the first paint",
+  "branch": "fix/1056-overview-first-paint",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T17:00:19.757Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-30T17:00:58.780Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T17:01:00.181Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-30T17:01:00.182Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T17:01:00.183Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-30T17:01:00.184Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T17:01:03.984Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.903Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.903Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.904Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.904Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.904Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-11-30T17:02:36.928Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-11-30T17:14:34.351Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-11-30T17:14:40.615Z"
+    }
+  ],
+  "request": "Issue #1056: fix(viewer): a finished spec opened on its Overview shows the Specification. Done when: opening a finished spec on Overview shows the Overview page with Overview selected in the rail, on the first open. Embed viewerState in the initial HTML so the first paint is right.",
+  "unattended": true,
+  "context": [
+    "area: apps/vscode/src/features/spec-viewer",
+    "area: apps/vscode/webview/src/spec-viewer",
+    "constraint: no change to the viewer package contract"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The page carries the viewer state"
+    },
+    "FR-002": {
+      "title": "The viewer applies it before first render"
+    },
+    "FR-003": {
+      "title": "A spec without a run opens on its document"
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 5,
+    "scopeSignal": "smaller",
+    "verdict": "simple"
+  },
+  "intent": "Open a finished spec on its Overview on the first paint",
+  "size": "simple",
+  "approach": "Embed viewerState in the initial HTML and apply it before first render",
+  "source": "#1056",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Embedded the viewer state in the first HTML and applied it before first render",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Embedded the viewer state in the first HTML and applied it before first render",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Embedded the viewer state in the first HTML and applied it before first render",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Embedded the viewer state in the first HTML and applied it before first render",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Embedded the viewer state in the first HTML and applied it before first render",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "7 files changed"
+    ]
+  },
+  "verified": [
+    {
+      "what": "compile",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.5,
+      "result": "npm notice run speckit-companion@0.41.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "e42dbad2",
+      "tree": "b173d01312b73391c7752aab7dfdfe3bd7fd55c4"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest apps/vscode/src/features/spec-viewer apps/vscode/webview/src/spec-viewer apps/vscode/tests/unit/spec-viewer apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.8,
+      "result": "Snapshots:   0 total · Time:        9.01 s, estimated 27 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/spec-viewer|apps\\/vscode\\/webview\\/src\\/spec-viewer|apps\\/vscode\\/tests\\/unit\\/spec-viewer|apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "e42dbad2",
+      "tree": "b173d01312b73391c7752aab7dfdfe3bd7fd55c4"
+    }
+  ],
+  "convergeStartedAt": "2026-11-30T17:14:34.421Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-11-30T17:14:34.496Z",
+      "by": "extension",
+      "finishedAt": "2026-11-30T17:14:40.799Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

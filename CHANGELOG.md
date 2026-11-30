@@ -17,6 +17,9 @@ All notable changes to this project will be documented in this file.
 - **Stock Spec Kit projects get the board.** Lanes, cards and hooks are drawn from its own commands, and you can add Companion from there. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
 - **A narrow panel keeps every control.** Lanes stack, popovers open as sheets, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
 
+### Fixed
+- **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1074](https://github.com/alfredoperez/speckit-companion/pull/1074)) <!-- area: spec-viewer -->
+
 ## [0.41.0] - 2026-11-24
 
 Project health in the sidebar, Spec Kit presets in the Workflow Builder, and open questions you can clarify from the spec header.

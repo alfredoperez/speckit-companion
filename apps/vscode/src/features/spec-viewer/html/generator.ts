@@ -17,6 +17,7 @@ import { escapeHtml, encodeBase64Utf8, generateNonce } from '../utils';
 import type { InstallPrompt } from '../../../protocol/viewer';
 import { calculateWorkflowPhase, getDocTypeLabel } from '../phaseCalculation';
 import { SpecStatuses } from '../../../core/constants';
+import type { ViewerState } from '../../../core/types/specContext';
 
 /**
  * Generate HTML for the webview
@@ -55,7 +56,8 @@ export function generateHtml(
     report?: NavState['report'],
     taskCounts?: NavState['taskCounts'],
     tasksMarkdown?: string,
-    specTitle?: string | null
+    specTitle?: string | null,
+    viewerState?: ViewerState
 ): string {
     // Get URIs for resources
     const styleUri = webview.asWebviewUri(
@@ -152,6 +154,7 @@ export function generateHtml(
     <template id="initial-content" data-raw="${content ? encodeBase64Utf8(content) : ''}"></template>
     <script nonce="${nonce}">
         window.__INITIAL_NAV_STATE__ = ${JSON.stringify(initialNavState).replace(/</g, '\\u003c')};
+        window.__INITIAL_VIEWER_STATE__ = ${viewerState ? JSON.stringify(viewerState).replace(/</g, '\\u003c') : 'undefined'};
     </script>
 
     <div class="loading-overlay" id="loading-overlay" style="display: none;">
