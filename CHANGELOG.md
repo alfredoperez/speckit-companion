@@ -43,11 +43,22 @@ Stock projects get the lanes, with hooks saved to their own file. **Override in 
 
 Project health in the sidebar, Spec Kit presets in the Workflow Builder, and open questions you can clarify from the spec header.
 
+### Highlights
+
+#### Spec Kit presets in the Workflow Builder
+A panel lists each installed preset and what it replaces, and ==warns when it clashes with Companion==.
+<!-- area: pipeline-builder; pr: 1044; media: builder-presets -->
+
+#### Clarify open questions from the header
+The spec header counts the ==open questions left== in the spec, and pressing it runs Clarify.
+<!-- area: spec-viewer; pr: 1046; media: open-questions -->
+
+#### See when a spec was amended
+The Overview counts the amendments and ==names the last change==.
+<!-- area: overview; pr: 1042; media: overview-amended -->
+
 ### Added
-- **The Overview shows when a spec was amended.** The intent card counts the amendments and ==names the last change==. ([#1042](https://github.com/alfredoperez/speckit-companion/pull/1042)) <!-- area: overview -->
 - **A project health check in the sidebar.** Project health lists ==the CLI, Companion, constitution and AI agent==, and a click runs the fix. ([#1048](https://github.com/alfredoperez/speckit-companion/pull/1048)) <!-- area: sidebar -->
-- **Spec Kit presets in the Workflow Builder.** A panel lists what each installed preset replaces and ==warns when it clashes with Companion==. ([#1044](https://github.com/alfredoperez/speckit-companion/pull/1044)) <!-- area: pipeline-builder -->
-- **See a spec's open questions.** The spec header counts the ==open questions left== in the spec, and pressing it runs Clarify. ([#1046](https://github.com/alfredoperez/speckit-companion/pull/1046)) <!-- area: spec-viewer -->
 - **Stage times for bugs run in chat.** A bug's page shows ==how long assess, fix and test took== and marks a stage that stopped early. ([#1023](https://github.com/alfredoperez/speckit-companion/pull/1023)) <!-- area: spec-viewer -->
 
 ### Fixed
