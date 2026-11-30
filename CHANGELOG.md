@@ -18,7 +18,7 @@ All notable changes to this project will be documented in this file.
 - **A narrow panel keeps every control.** Lanes stack, popovers open as sheets, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
 
 ### Fixed
-- **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1074](https://github.com/alfredoperez/speckit-companion/pull/1074)) <!-- area: spec-viewer -->
+- **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1075](https://github.com/alfredoperez/speckit-companion/pull/1075)) <!-- area: spec-viewer -->
 
 ## [0.41.0] - 2026-11-24
 
