@@ -2679,7 +2679,10 @@ try {
                 await nodes.nth(i).click();
                 const pop = webview().locator('.pb-popover').first();
                 if (!(await pop.waitFor({ timeout: 3000 }).then(() => true, () => false))) continue;
-                await pop.getByRole('button', { name: 'Move…' }).click();
+                await pop.locator('button.pb-pop-more').click();
+                const move = webview().locator('[role="menuitem"]', { hasText: 'Move…' }).first();
+                if (!(await move.waitFor({ timeout: 2000 }).then(() => true, () => false))) { await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); continue; }
+                await move.click();
                 const places = pop.locator('.pb-move-place:not([aria-disabled])').filter({ hasText: /^To phase / });
                 if (await places.count() === 0) { await page.keyboard.press('Escape'); continue; }
                 const fits = await pop.evaluate(element => {
