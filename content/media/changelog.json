@@ -32,6 +32,24 @@
       "caption": "Make your own template copy; Spec Kit's files stay read-only."
     }
   },
+  "vscode@0.41.0": {
+    "builder-presets": {
+      "file": "apps/website/public/changelog/vscode-0.41.0-builder-presets.png",
+      "alt": "The Spec Kit presets panel listing Acme House Style with what it replaces and a warning that it overlaps Companion's hooks, then strict-plans turned off.",
+      "caption": "Each preset, what it replaces, and where it clashes."
+    },
+    "open-questions": {
+      "file": "apps/website/public/changelog/vscode-0.41.0-open-questions.png",
+      "alt": "A spec header reading Specified, main, Apr 4 2026, and a 2 open questions button.",
+      "caption": "Press the count to run Clarify."
+    },
+    "overview-amended": {
+      "file": "apps/website/public/changelog/vscode-0.41.0-overview-amended.png",
+      "alt": "The Overview's intent card with an Amended row reading 2 times, last: Drop the 50-item limit on saved filters.",
+      "caption": "How often a spec changed, and the last change.",
+      "highlight": { "x": 796, "y": 65, "w": 472, "h": 541 }
+    }
+  },
   "vscode@0.39.0": {
     "spec-cards": {
       "file": "apps/website/public/changelog/vscode-0.39.0-spec-cards.png",
