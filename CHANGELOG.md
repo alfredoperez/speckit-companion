@@ -4,20 +4,39 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-### Changed
-- **Override a template from the stock board.** **Override in this project** makes your own copy, other layers open read-only, and **Remove override** deletes it. ([#1072](https://github.com/alfredoperez/speckit-companion/pull/1072)) <!-- area: pipeline-builder -->
-- **A fresh clone reads as built.** The Workflow Builder no longer says a freshly cloned project needs building. ([#1071](https://github.com/alfredoperez/speckit-companion/pull/1071)) <!-- area: pipeline-builder -->
-- **The Workflow Builder is redesigned.** Steps read as ==lanes of cards==, with each node's hooks beside it and your own changes marked in color. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Add to a lane from its header.** **+ Add to** opens one modal for a hook, a node or a step, each with its own form. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Move, replace or remove from a popover.** Places the run would refuse are greyed out with the reason, and a removed node keeps an **Undo**. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Attach a skill, instruction or command.** Pick where it runs, then the kind; hooks at one place show their order and run status. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **A build bar replaces the Build button.** It says what is ==not built yet==, opens a review of the changes, and confirms when the build finishes. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Edit a document's sections from its node.** The **Document** row lists each section, lets you pick an alternative, and previews the outline before you save. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+## [0.42.0] - 2026-11-30
+
+The Workflow Builder is redesigned, and stock Spec Kit projects get the same board.
+
+### Highlights
+
+#### Read the whole pipeline at a glance
+Each step is a lane of cards, and ==hooks sit inside their node== with whether they ran last time. Your own changes are marked in color.
+<!-- area: pipeline-builder; pr: 1069; media: builder-lanes -->
+
+#### Add a hook where it runs
+Click **+ before** or **+ after** on a node, and one window ==names where it lands==. Pick a skill, an instruction, a shell command or a node file.
+<!-- area: pipeline-builder; pr: 1069; media: builder-add-hook -->
+
+#### Review, then build
+A bar appears only when something is ==not built yet==. It shows what differs and any hook that would do nothing, then builds.
+<!-- area: pipeline-builder; pr: 1069; media: builder-build-bar -->
+
+#### Swap one section of a document
+Open a node's **Document** to replace one section with an alternative and preview the outline. After a build, ==the next run follows it==.
+<!-- area: pipeline-builder; pr: 1069; media: builder-document -->
+
+#### Stock Spec Kit on the same board
+Stock projects get the lanes, with hooks saved to their own file. **Override in this project** gives you ==your own template copy==, and Spec Kit's files open read-only.
+<!-- area: pipeline-builder; pr: 1069, 1072; media: builder-stock, builder-stock-override -->
+
+### Added
 - **Switch and create workflows from the header.** The workflow list shows each saved one, and **New workflow…** starts from Shipped, this project or a preset. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Stock Spec Kit projects get the board.** Lanes, cards and hooks are drawn from its own commands, and you can add Companion from there. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **A narrow panel keeps every control.** Lanes stack, popovers open as sheets, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+- **Move, replace or remove from a popover.** Places the run would refuse are greyed out with ==the reason==, and a removed node keeps an **Undo**. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+- **A narrow panel keeps every control.** Lanes stack, popovers ==open as sheets==, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
 
 ### Fixed
+- **A fresh clone reads as built.** A project you just cloned ==no longer asks for a build== it already has. ([#1071](https://github.com/alfredoperez/speckit-companion/pull/1071)) <!-- area: pipeline-builder -->
 - **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1075](https://github.com/alfredoperez/speckit-companion/pull/1075)) <!-- area: spec-viewer -->
 
 ## [0.41.0] - 2026-11-24
@@ -35,15 +54,4 @@ Project health in the sidebar, Spec Kit presets in the Workflow Builder, and ope
 - **Custom workflows open the spec like stock ones.** A workflow's Specification step ==opens the feature spec== and keeps it out of the sub-documents. ([#1062](https://github.com/alfredoperez/speckit-companion/pull/1062)) <!-- area: spec-viewer -->
 - **Phases with several files read cleanly.** A phase listing two or more files shows ==one files chip== instead of stray markup. ([#1059](https://github.com/alfredoperez/speckit-companion/pull/1059)) <!-- area: spec-viewer -->
 
-## [0.40.0] - 2026-11-17
-
-Bugs paused at review get their answer from the pane, and task phases take comments again.
-
-### Added
-- **Approve or reject a bug paused at review.** A bug waiting at Spec Kit's review gate offers ==Approve and fix and Reject==, each resuming the run in a terminal. ([#1015](https://github.com/alfredoperez/speckit-companion/pull/1015)) <!-- area: sidebar -->
-- **Bugs and Ideas know a turned-off extension.** A disabled extension shows ==read only with a way to turn it on==, and a same-name extension from another author is labelled. ([#1015](https://github.com/alfredoperez/speckit-companion/pull/1015)) <!-- area: sidebar -->
-
-### Fixed
-- **Task phases and waves take comments again.** Hover a phase or wave header and use ==the plus button==, and the phase stays open. ([#1018](https://github.com/alfredoperez/speckit-companion/pull/1018)) <!-- area: spec-viewer -->
-- **Spec titles and task notes stop repeating.** Every tab keeps the spec's own title, and a wave's shared notes show ==once instead of on every task==. ([#1010](https://github.com/alfredoperez/speckit-companion/pull/1010)) <!-- area: spec-viewer -->
 

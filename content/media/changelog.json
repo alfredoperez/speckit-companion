@@ -1,5 +1,37 @@
 {
   "_readme": "Screenshots for the site's /changelog page, keyed by release (<product>@<version>, product vscode or speckit) then by the media id a highlight names in its <!-- area: …; pr: …; media: … --> comment. file is a repo-relative PNG under apps/website/public/ or docs/screenshots/generated/. alt is required. highlight is optional, in the image's own pixels, and is drawn over the image by the page. The site build fails on an unknown id, a missing alt or file, an unused shot, or a key that matches no release. See apps/website/src/components/changelog/releaseMedia.ts.",
+  "vscode@0.42.0": {
+    "builder-lanes": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-lanes.png",
+      "alt": "A Workflow Builder lane where the Execute the tasks card holds an instruction hook above it marked skipped and a shell command below it marked not seen.",
+      "caption": "Hooks sit inside the node they run with."
+    },
+    "builder-add-hook": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-add-hook.png",
+      "alt": "The add window titled Add before Hand off at the end, with the Skill kind chosen and skills listed by where they come from.",
+      "caption": "One window, titled with where the hook lands."
+    },
+    "builder-build-bar": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-build-bar.png",
+      "alt": "The build bar opened to its review: one hook flagged because its skill is missing, the changed steps, and Hide and Build buttons.",
+      "caption": "See what changed, and what would do nothing, before you build."
+    },
+    "builder-document": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-document.png",
+      "alt": "The Document window for spec.md with User Scenarios replaced by an alternative and a preview outline beside the section list.",
+      "caption": "Replace one section and preview the result."
+    },
+    "builder-stock": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-stock.png",
+      "alt": "A stock Spec Kit project drawn as lanes, with the git extension's hooks inside the Write the spec card.",
+      "caption": "Stock Spec Kit gets the same lanes."
+    },
+    "builder-stock-override": {
+      "file": "apps/website/public/changelog/vscode-0.42.0-builder-stock-override.png",
+      "alt": "The stock Documents window on plan-template.md, showing the preset layer in use over core, with Override in this project and View core buttons.",
+      "caption": "Make your own template copy; Spec Kit's files stay read-only."
+    }
+  },
   "vscode@0.39.0": {
     "spec-cards": {
       "file": "apps/website/public/changelog/vscode-0.39.0-spec-cards.png",
