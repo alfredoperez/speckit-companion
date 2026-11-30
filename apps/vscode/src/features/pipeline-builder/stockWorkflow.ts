@@ -375,25 +375,23 @@ function presetLayer(workspaceRoot: string, id: string, name: string): StockTemp
 }
 
 /**
- * The layers one template resolves through, top first, in Spec Kit's order:
- * the project's override, then presets, then extensions, then core. The walk
- * stops at the first layer that replaces; the ones above it compose onto it.
+ * Every layer one template can resolve through, top first, in Spec Kit's
+ * order: the project's override, then presets, then extensions, then core.
+ * Layers under the first `replace` are still listed; they are hidden, not gone.
  */
 export function templateLayers(workspaceRoot: string, name: string): StockTemplateLayer[] {
+    const layers: StockTemplateLayer[] = [];
     const override = path.join(OVERRIDES_REL, `${name}.md`);
     if (fs.existsSync(path.join(workspaceRoot, override))) {
-        return [{ kind: 'override', source: '', path: override, strategy: 'replace' }];
+        layers.push({ kind: 'override', source: '', path: override, strategy: 'replace' });
     }
-    const layers: StockTemplateLayer[] = [];
     for (const id of presetOrder(workspaceRoot)) {
         const layer = presetLayer(workspaceRoot, id, name);
-        if (!layer) { continue; }
-        layers.push(layer);
-        if (layer.strategy === 'replace') { return layers; }
+        if (layer) { layers.push(layer); }
     }
     for (const id of extensionOrder(workspaceRoot)) {
         const rel = conventional(workspaceRoot, path.join(EXTENSION_DIRS_REL, id), name);
-        if (rel) { return [...layers, { kind: 'extension', source: id, path: rel, strategy: 'replace' }]; }
+        if (rel) { layers.push({ kind: 'extension', source: id, path: rel, strategy: 'replace' }); }
     }
     const core = path.join(TEMPLATES_REL, `${name}.md`);
     if (fs.existsSync(path.join(workspaceRoot, core))) {
