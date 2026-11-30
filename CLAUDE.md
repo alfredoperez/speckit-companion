@@ -51,6 +51,7 @@ A few changes carry a follow-on that is easy to miss:
 - **A webview component with a sibling `*.stories.tsx`** → update the stories in the same change.
 - **`spec-rules.mjs` in the Copilot canvas** → `npm run mod:build` and commit the bundle the Claude Code mod reads.
 - **Viewer CSS or its markdown renderer** → `npm run canvas:build` and commit the canvas's vendored copy; CI fails on a stale one.
+- **Rebasing a branch that touches `packages/viewer/`, the canvas or the mod** → run `npm ci`, `npm run canvas:build` and `npm run mod:build` in that worktree and commit the result; a `node_modules` symlinked from another checkout bundles the other checkout's sources.
 - **A new command in `apps/speckit-extension/`** → add it to `extension.yml` `provides.commands`, or the installer skips it.
 - **A node removed from `apps/speckit-extension/nodes/`** → add its id to `RETIRED_NODES` in `apps/speckit-extension/scripts/build-pipeline.py`, or a project whose `.specify/companion.yml` lists it in a `nodes:` or `phases:` order can no longer build its commands.
 - **A new surface** (an app, a panel, a provider, a top-level feature path) → add its path glob to `.claude/skills/release-qa/surface-map.yml`.
