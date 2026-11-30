@@ -25,15 +25,22 @@ function topLayerOf(workspaceRoot: string, rel: string, drawing?: string) {
     return null;
 }
 
+/** The layers a run reads: from the top down to the first one that replaces outright. */
+export function inUse(layers: StockTemplateLayer[]): StockTemplateLayer[] {
+    const base = layers.findIndex(layer => layer.strategy === 'replace');
+    return base < 0 ? layers : layers.slice(0, base + 1);
+}
+
 /** Why a copy cannot be made, or null. Shown beside the disabled button. */
 export function overrideRefusal(layers: StockTemplateLayer[]): string | null {
-    return layers.some(layer => layer.strategy === 'replace-section')
+    return inUse(layers).some(layer => layer.strategy === 'replace-section')
         ? 'A preset replaces a section of this template. Open the preset file instead.'
         : null;
 }
 
 /** The text a run uses, composed bottom-up with the joins Spec Kit's resolver uses. */
-function composed(workspaceRoot: string, layers: StockTemplateLayer[]): string | { error: string } {
+function composed(workspaceRoot: string, all: StockTemplateLayer[]): string | { error: string } {
+    const layers = inUse(all);
     const read = (layer: StockTemplateLayer) =>
         fs.readFileSync(path.join(workspaceRoot, layer.path), 'utf8');
     try {

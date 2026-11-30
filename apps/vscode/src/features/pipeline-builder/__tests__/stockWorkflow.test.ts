@@ -369,7 +369,7 @@ describe('which template layer is in force', () => {
 
         const spec = template(root, 'spec-template.md');
         expect(spec.inForce).toBe('override');
-        expect(spec.layers).toHaveLength(1);
+        expect(spec.layers!.map(layer => layer.kind)).toEqual(['override', 'preset', 'core']);
         expect(spec.path).toBe(path.join('.specify', 'templates', 'spec-template.md'));
     });
 
@@ -381,10 +381,8 @@ describe('which template layer is in force', () => {
             presets: { lean: { priority: 5 }, house: { priority: 1 } },
         }));
 
-        expect(template(root, 'plan-template.md').layers).toEqual([{
-            kind: 'preset', source: 'house', strategy: 'replace',
-            path: path.join('.specify', 'presets', 'house', 'templates', 'plan-template.md'),
-        }]);
+        expect(template(root, 'plan-template.md').layers!.map(layer => layer.source || layer.kind))
+            .toEqual(['house', 'lean', 'core']);
     });
 
     it('skips a disabled preset', () => {

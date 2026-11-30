@@ -69,7 +69,8 @@ function Detail({ template, onOpenFile, onViewFile, onOverride, onRemoveOverride
     { template: StockTemplate } & DetailActions) {
     const layers = template.layers ?? [];
     const hasOverride = layers[0]?.kind === 'override';
-    const blocked = layers.some(layer => layer.strategy === 'replace-section')
+    const blocked = layers.some((layer, at) => layerState(layers, at) !== 'hidden'
+        && layer.strategy === 'replace-section')
         ? 'A preset replaces a section of this template. Open the preset file instead.' : null;
     return (
         <section class="pb-sd-detail" aria-labelledby="pb-sd-file">

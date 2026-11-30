@@ -73,6 +73,21 @@ describe('making a template override', () => {
         expect(fs.existsSync(path.join(root, OVERRIDE))).toBe(false);
     });
 
+    it('composes from the preset that replaces, not from core under it', () => {
+        const root = project();
+        write(root, '.specify/presets/.registry', JSON.stringify({
+            presets: { base: { priority: 2 }, extra: { priority: 1 } } }));
+        for (const [id, strategy, body] of [['base', 'replace', '# Base preset\n'], ['extra', 'append', '## Extra\n']]) {
+            write(root, `.specify/presets/${id}/preset.yml`, [
+                'preset:', `  id: ${id}`, 'provides:', '  templates:', '    - type: template',
+                '      name: spec-template', '      file: templates/spec-template.md',
+                `      strategy: ${strategy}`, ''].join('\n'));
+            write(root, `.specify/presets/${id}/templates/spec-template.md`, body);
+        }
+        makeOverride(root, '.specify/presets/extra/templates/spec-template.md');
+        expect(overrideText(root)).toBe('# Base preset\n\n\n## Extra\n');
+    });
+
     it('refuses a path the board did not offer', () => {
         const root = project();
         expect(makeOverride(root, '../../etc/passwd')).toEqual({ error: expect.any(String) });
