@@ -251,6 +251,8 @@ async function launch({ root, project, user, bin }) {
             `--user-data-dir=${user}`,
             `--extensions-dir=${join(root, 'extensions')}`,
             '--disable-workspace-trust',
+            // A borrowed HOME has no login keychain; without this macOS asks to reset one on every launch.
+            ...(HOME ? ['--use-mock-keychain', '--password-store=basic'] : []),
             '--skip-welcome',
             '--skip-release-notes',
             '--disable-updates',
