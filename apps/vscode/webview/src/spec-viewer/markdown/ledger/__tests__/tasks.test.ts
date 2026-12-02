@@ -162,10 +162,37 @@ describe('preprocessLedgerTasks', () => {
     it('draws the dependency chain with progress, parallel bracket and note', () => {
         const out = preprocessLedgerTasks(OURS);
         expect(out).toContain('class="lg-chain"');
-        expect(out).toContain('lg-step-group--par');
+        expect(out).toContain('lg-chain-group--par');
         expect(out).toContain('disjoint files, may run together');
         expect(out).toContain('Wave 1 blocks Wave 2');
         expect(out).not.toContain('## Dependencies');
+    });
+
+    it('keeps the chain out of the research steps style', () => {
+        expect(preprocessLedgerTasks(OURS)).not.toMatch(/class="lg-step[ "]/);
+    });
+
+    it('gives each numbered phase its own step when the names share a first word', () => {
+        const md = [
+            '# Tasks: Slices',
+            '',
+            '## Phase 1: Slice 1 - Reads the log',
+            '',
+            '- [x] **T001** [S1] Read the log · `a.ts`',
+            '',
+            '## Phase 2: Slice 2 - Opens the chat',
+            '',
+            '- [ ] **T002** [S2] Open the chat · `b.ts`',
+            '- [ ] **T003** [S2] Fill the draft · `c.ts`',
+            '',
+            '## Dependencies & Execution Order',
+            '',
+            '- Slice 1 → Slice 2.',
+            '',
+        ].join('\n');
+        const out = preprocessLedgerTasks(md);
+        expect(out).toContain('Slice 1 - Reads the log</span> <span class="lg-chain-step-count">1/1');
+        expect(out).toContain('Slice 2 - Opens the chat</span> <span class="lg-chain-step-count">0/2');
     });
 
     it('keeps the section as written when it is not a plain chain', () => {
