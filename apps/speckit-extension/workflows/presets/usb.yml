@@ -1,0 +1,51 @@
+# A shipped starting point. Pick it from the pipeline panel — "New workflow…",
+# then "Start from". Nothing here is final: everything it sets can be changed
+# afterwards, one node or one section at a time.
+#
+# Three steps, the same commands as always: specify is Understand, plan is Solve,
+# implement is Build. A person stops after Understand and after Solve; Build
+# writes its own task list and then the code, and does not stop.
+preset: Understand, Solve, Build
+summary: Agree on the problem and the code it touches, then on the change and its acceptance checks. Build writes its task list, tests first, then the code, with no stop.
+
+commands:
+  specify:
+    nodes: [resolve-dir, classify-size, persist-size, draft-spec-usb, quality-checklist-usb, branch, finalize, handoff]
+    phases:
+      - name: gather
+        nodes: [resolve-dir]
+      - name: classify
+        nodes: [classify-size, persist-size]
+      - name: understand
+        nodes: [draft-spec-usb, quality-checklist-usb]
+      - name: wrap-up
+        nodes: [branch, finalize, handoff]
+
+  plan:
+    nodes: [size-budget, gather-context-usb, plan-doc-usb, pick-blocks-usb, constitution-check-usb, side-files, handoff-build]
+    phases:
+      - name: gather
+        nodes: [size-budget, gather-context-usb]
+      - name: solve
+        nodes: [plan-doc-usb, pick-blocks-usb]
+      - name: check
+        nodes: [constitution-check-usb]
+      - name: wrap-up
+        nodes: [side-files, handoff-build]
+    hooks:
+      after:
+        plan-doc-usb:
+          - { type: node, ref: decision-log }
+          - { type: node, ref: docs-and-rules }
+
+  implement:
+    nodes: [write-tasks, implement-exec-usb, check-requirements-usb, record-verified-usb, write-verify, complete, handoff]
+    phases:
+      - name: tasks
+        nodes: [write-tasks]
+      - name: build
+        nodes: [implement-exec-usb, check-requirements-usb, record-verified-usb]
+      - name: verify
+        nodes: [write-verify]
+      - name: wrap-up
+        nodes: [complete, handoff]

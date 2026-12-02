@@ -62,6 +62,8 @@ RUNTIME_SCRIPTS = frozenset({
     "doctor_checks.py",
     "doctor_bleed.py",
     "doctor_chat.py",
+    # Named by the Understand, Solve, Build plan node, which refuses acceptance checks that name code.
+    "check-specs.py",
     # Named by the plan step's `pick-blocks` node and by the attachable plan-block parts.
     "check_plan.py",
     # Named by the plan step's `pick-blocks` node.
@@ -184,7 +186,7 @@ def direct_refs() -> set[str]:
     found: set[str] = set()
     for path in shipped_command_bodies():
         found.update(INSTALLED_SCRIPT_REF.findall(_read(path)))
-    return found
+    return found | node_refs()
 
 
 def part_refs() -> set[str]:
@@ -254,6 +256,8 @@ VSIX_ROOTS = frozenset({
     # The plan step's `pick-blocks` node names it, and nodes ship in the .vsix.
     "plan-blocks.py",
     "receipts.py",
+    # The Understand, Solve, Build plan node names it.
+    "check-specs.py",
 })
 
 

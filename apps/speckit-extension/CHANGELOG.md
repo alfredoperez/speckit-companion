@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Added
+- **An Understand, Solve, Build preset.** Pick ==usb== for two stops, then a build that writes its own task list. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline-builder -->
+
 ## [0.30.0] - 2026-11-30
 
 Hooks record whether they ran, and a hands-off run ends on its summary.

@@ -21,3 +21,13 @@ phases:
 # Shipped nodes this step does NOT run by default — what the panel can offer.
 optional:
   - verify-manually
+  - write-tasks
+  - implement-exec-usb
+  - check-requirements-usb
+  - record-verified-usb
+  - write-verify
+
+variants:
+  implement-exec: [implement-exec-usb]
+  check-requirements: [check-requirements-usb]
+  record-verified: [record-verified-usb]

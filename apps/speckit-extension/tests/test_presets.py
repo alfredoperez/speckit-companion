@@ -211,6 +211,23 @@ class WhatEachPresetChanges(unittest.TestCase):
         project = self.build_with("brownfield")
         self.assertIn("quality-checklist", project.nodes_in("specify"))
 
+    def test_usb_builds_three_steps_with_the_task_list_inside_build(self):
+        nodes = self.build_with("usb").nodes_in("implement")
+        self.assertEqual(nodes[0], "write-tasks")
+        self.assertLess(nodes.index("write-tasks"), nodes.index("implement-exec-usb"))
+        self.assertIn("write-verify", nodes)
+        self.assertNotIn("verify-manually", nodes)
+
+    def test_usb_plan_hands_off_to_build_not_tasks(self):
+        nodes = self.build_with("usb").nodes_in("plan")
+        self.assertIn("handoff-build", nodes)
+        self.assertNotIn("handoff", nodes)
+
+    def test_usb_swaps_in_its_own_documents(self):
+        project = self.build_with("usb")
+        self.assertIn("draft-spec-usb", project.nodes_in("specify"))
+        self.assertIn("plan-doc-usb", project.nodes_in("plan"))
+
     def resolved(self, project: Project, template: str) -> str:
         """A template after the preset's fragments were spliced into it."""
         return (project.root / ".specify" / "companion" / "built" / template).read_text(encoding="utf-8")

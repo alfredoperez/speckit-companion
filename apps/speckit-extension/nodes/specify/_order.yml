@@ -52,8 +52,10 @@ optional:
   - draft-spec-bugfix
   - quality-checklist-blocking
   - resolve-dir-git
+  - draft-spec-usb
+  - quality-checklist-usb
 
 variants:
-  draft-spec: [draft-spec-bugfix]
-  quality-checklist: [quality-checklist-blocking]
+  draft-spec: [draft-spec-bugfix, draft-spec-usb]
+  quality-checklist: [quality-checklist-blocking, quality-checklist-usb]
   resolve-dir: [resolve-dir-git]

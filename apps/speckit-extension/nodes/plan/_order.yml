@@ -23,3 +23,19 @@ phases:
     nodes: [constitution-check]
   - name: wrap-up
     nodes: [side-files, handoff]
+
+# Shipped nodes this step does NOT run by default. The `usb` workflow preset
+# (Understand, Solve, Build) swaps them in for the default node of the same job.
+optional:
+  - gather-context-usb
+  - plan-doc-usb
+  - pick-blocks-usb
+  - constitution-check-usb
+  - handoff-build
+
+variants:
+  gather-context: [gather-context-usb]
+  plan-doc: [plan-doc-usb]
+  pick-blocks: [pick-blocks-usb]
+  constitution-check: [constitution-check-usb]
+  handoff: [handoff-build]

@@ -132,6 +132,7 @@ speckit-extension/**
 !apps/speckit-extension/scripts/check_plan.py
 !apps/speckit-extension/scripts/plan-blocks.py
 !apps/speckit-extension/scripts/receipts.py
+!apps/speckit-extension/scripts/check-specs.py
 # …and the sources they assemble from.
 !apps/speckit-extension/nodes/**
 !apps/speckit-extension/presets/_parts/**
