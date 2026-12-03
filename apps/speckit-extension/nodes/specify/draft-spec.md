@@ -20,7 +20,7 @@ reads: [resolve-dir]
    - **Change-level rules**: constraints that hold for this change only ("no new dependency", "keep the public API").
    - **Verification plan**: how a person or a test proves it works, in a few steps.
    - **Assumptions**: the defaults you chose for anything the request left open.
-   - **What the code does not tell us**: what you looked for and did not find, the existing tests that pin behaviour this change alters (by file), and shared code this change touches. Anywhere in the spec, a claim about how code behaves today cites `path:line` or ends `(unverified)`.
+   - **What the code does not tell us**: what you looked for and did not find, the existing tests that pin behaviour this change alters (by file), and shared code this change touches. Claims about how code behaves today live here only, each citing `path:line` or ending `(unverified)`.
    - **Verbatim Constraints** *(only when the request pins exact values)*: every literal the result must match (a `data-testid`, route, endpoint, CLI flag, env var, config key, exact UI copy, column name), in backticks, exactly as written. Never paraphrase, recase or rename them; downstream steps use these exact strings. This is the one place implementation detail belongs in a spec.
 
 3. Tighten every requirement until it is testable and unambiguous. Remove an optional section that does not apply; Non-goals, Change-level rules and Verification plan stay and say "None" when a small change has nothing for them. Carry the Functional Requirements into the wrap-up call as `coverage`, each with its one-line text as `title`.
