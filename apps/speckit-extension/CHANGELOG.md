@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ## [Unreleased]
 
 ### Changed
-- **Specs and plans open with what to review.** Three lines up top name ==the decision, the risk and the assumption to check==, and code claims cite their source line. <!-- area: pipeline -->
+- **Specs and plans open with what to review.** Three lines up top name ==the decision, the risk and the assumption to check==, and code claims cite their source line. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
 
 ## [0.30.0] - 2026-11-30
 
