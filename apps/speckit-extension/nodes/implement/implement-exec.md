@@ -22,6 +22,7 @@ reads: []
 
    - **A test you authored that fails is your task, not a follow-up.** Fix it now.
    - **A pre-existing test your change invalidated is also yours.** Renaming what a component shows breaks the test asserting the old text. Updating it is part of the change, not scope creep.
+   - **New checks extend the area's existing test files**, using their setup. Add no helper file of a kind the repo does not already have.
    - **A test file that does not compile counts as failing.** Check the suite actually ran, not merely that the command exited.
    - **If you genuinely cannot run them**, because no test script exists or the environment forbids it, say so explicitly in the summary and record it as a concern below. Do not describe a read-through as though it were a run.
 

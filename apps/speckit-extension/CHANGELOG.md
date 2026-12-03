@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Changed
+- **Specs and plans open with what to review.** Three lines up top name ==the decision, the risk and the assumption to check==, and code claims cite their source line. <!-- area: pipeline -->
+
 ## [0.30.0] - 2026-11-30
 
 Hooks record whether they ran, and a hands-off run ends on its summary.

@@ -50,7 +50,7 @@ The plan step checks its design against the constitution and records the result 
   <p>Or click <code>+</code> in the Specs view, write the brief and press <strong>Create Spec</strong>.</p>
 </Actions>
 
-Specify creates a `specs/<number>-<name>/` folder and writes the spec in it, named `spec.md` like the stock workflow's (specs written before Companion switched keep their `<name>.spec.md` name and still open). The assistant checks the spec once against a short quality list and fixes what fails in place. Every spec also says what it leaves out (Non-goals), any rules for this change only, and how you'll know it works (Verification plan); a small change can say "None".
+Specify creates a `specs/<number>-<name>/` folder and writes the spec in it, named `spec.md` like the stock workflow's (specs written before Companion switched keep their `<name>.spec.md` name and still open). The assistant checks the spec once against a short quality list and fixes what fails in place. Every spec also says what it leaves out (Non-goals), any rules for this change only, and how you'll know it works (Verification plan); a small change can say "None". It opens with **Review this first**: the problem, the biggest unknown and the assumption most worth checking. Near the end, **What the code does not tell us** lists what the assistant looked for and didn't find, the tests that pin today's behaviour, and the shared code the change touches.
 
 Where the brief leaves a question open, specify asks you before plan: up to three questions in one numbered table, each with options. Your answers go into the spec and onto the spec's record as your decisions. **Clarify**, under **Other actions** in the footer, runs a fresh round of questions on the spec whenever you want one.
 
@@ -79,7 +79,7 @@ When specify settles, **Specification** is checked in the rail, the badge reads 
   <p>Or press <strong>Plan</strong> in the viewer footer.</p>
 </Actions>
 
-Plan always writes `plan.md`: a summary, a check against the constitution, and the project structure. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
+Plan always writes `plan.md`: three lines to review first (the decision to make, the riskiest file, what must not break), a summary with the one way it takes and why not the others, a check against the constitution, the project structure, and a short do-this, see-that list to verify by hand. A claim about how the code works today cites the file and line it comes from. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
 
 When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Next: Tasks**.
 
