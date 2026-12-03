@@ -44,7 +44,7 @@ Only if `.specify/extensions.yml` lists entries under `hooks.before_<step>` or `
 
 ## Outline
 
-Produce an implementation plan and its design artifacts in phases: load context → write `plan.md` (Summary, Constitution Check, Project Structure) → Phase 0 research → Phase 1 design (data model, contracts).
+Produce an implementation plan and its design artifacts in phases: load context → write `plan.md` (Review this first, Summary, Constitution Check, Project Structure, Verify) → Phase 0 research → Phase 1 design (data model, contracts).
 <!-- speckit-companion:phase gather -->
 <!-- speckit-companion:node size-budget -->
 **Right-size this plan to the change.** Before anything else, read the recorded size from the spec's context: `.spec-context.json` → the `size` field (a missing value means `normal`). That size sets the budget for the steps below. **Apply it to them, omitting anything it says to skip.**
@@ -52,7 +52,7 @@ Produce an implementation plan and its design artifacts in phases: load context 
 - **`normal`**: produce the full plan and every design artifact exactly as the step describes. No trimming.
 - **`oversized`**: produce the same full plan and every design artifact, and open it with a short **Scale note**: one or two sentences naming how many files and areas the change spans and what a reader should watch for. Size never trims here. An oversized change gets *more* signposting, not less.
 - **`simple`**: produce a **lean** plan:
-  - `plan.md`: keep the **Summary** only. **Skip the Project Structure section** (the task list already names every file) and **skip the Constitution Check** unless there is a real violation to flag.
+  - `plan.md`: keep **Review this first**, the **Summary** without its `One way` and `Not` lines, and **Verify** only. **Skip the Project Structure section** (the task list already names every file) and **skip the Constitution Check** unless there is a real violation to flag.
   - **Skip `data-model.md`**; fold the one or two types into the plan's prose.
   - Write the design rationale as a short **Key Decisions** note folded into `plan.md` (a few Decision/why lines), not a separate `research.md`, unless a decision genuinely needs its own page.
   - Skip the plan's blocks (calls, code, states, screens).
@@ -76,9 +76,11 @@ When it prints reader briefs, dispatch every one of them in a single message, un
 <!-- /speckit-companion:phase gather -->
 <!-- speckit-companion:phase author -->
 <!-- speckit-companion:node plan-doc -->
-2. Create `<feature_directory>/plan.md` with these sections, in order. This is the full `normal`/`oversized` shape and the **size budget above governs**: at `simple` size it keeps only the Summary and skips the rest unless genuinely needed. Lead each section with prose. Reserve `inline code` for real identifiers (paths, types, packages), not ordinary nouns: a sentence that is mostly code spans is a rewrite.
-   - **Summary**: 2–4 plain-language sentences giving the primary requirement plus the technical approach. If a stack choice genuinely isn't obvious from the codebase (a new language, a newly-added dependency, a non-default storage or test setup), name it in a sentence here. Otherwise don't restate the project's known stack.
+2. Create `<feature_directory>/plan.md` with these sections, in order. This is the full `normal`/`oversized` shape and the **size budget above governs**: at `simple` size it keeps only what the budget lists and skips the rest unless genuinely needed. Lead each section with prose. Reserve `inline code` for real identifiers (paths, types, packages), not ordinary nouns: a sentence that is mostly code spans is a rewrite. A claim about how code behaves today cites `path:line` or ends `(unverified)`.
+   - **Review this first**: exactly three labelled lines. `Decide:` the one choice a person makes before build, settling the spec's `Check this assumption:` when it changes what a user sees; `Decide: none` when there is no real choice. `Riskiest file:` the path where a mistake costs most, and why. `Must not break:` the existing behaviour this change most likely breaks.
+   - **Summary**: 2–4 plain-language sentences giving the primary requirement. If a stack choice genuinely isn't obvious from the codebase (a new language, a newly-added dependency, a non-default storage or test setup), name it in a sentence here. Otherwise don't restate the project's known stack. Then `One way: <the approach in a sentence>` and one `Not <alternative>: <why>` line per approach a reviewer might expect. Offer lettered options instead only for a real fork: a person would pick differently, and the options differ in what users see, cost or risk.
    - **Project Structure**: the concrete source layout this feature touches, as a short tree of real directories/files, plus a one-line **Structure Decision**. Use the actual paths; do not leave placeholder option-trees in the output. *(Skipped at `simple` size per the budget.)*
+   - **Verify**: the spec's **Verification plan** as at most six `- [ ] **Do:** … **See:** …` lines a person can run by hand, each starting from a state they can reach.
 <!-- /speckit-companion:node plan-doc -->
 <!-- speckit-companion:node pick-blocks -->
    **Add a block to `plan.md` only where the change needs one.** Skip this at `simple` size. Decide each row, then run the command with the names that apply, or `none`, and write what it prints into `plan.md`.
@@ -102,7 +104,7 @@ When it prints reader briefs, dispatch every one of them in a single message, un
 <!-- /speckit-companion:phase check -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node side-files -->
-4. **Phase 0, research first.** Write `<feature_directory>/research.md` before the Phase 1 docs, which build on its decisions. *(The size budget above governs: at `simple` size, fold the rationale into a short Key Decisions note in `plan.md` instead of a separate `research.md`.)* For each genuine unknown the plan leaves open (a stack or dependency choice the codebase doesn't already settle, an integration, or a significant design choice) record a short entry as **Decision** (what you chose) / **Rationale** (why) / **Alternatives considered** (what else, and why not). Resolve every `NEEDS CLARIFICATION` here.
+4. **Phase 0, research first.** Write `<feature_directory>/research.md` before the Phase 1 docs, which build on its decisions. *(The size budget above governs: at `simple` size, fold the rationale into a short Key Decisions note in `plan.md` instead of a separate `research.md`.)* For each genuine unknown the plan leaves open (a stack or dependency choice the codebase doesn't already settle, an integration, or a significant design choice) record a short entry as **Decision** (what you chose) / **Rationale** (why) / **Alternatives considered** (what else, and why not). A rationale resting on how code behaves today cites `path:line` or ends `(unverified)`. Resolve every `NEEDS CLARIFICATION` here.
 
 5. **Phase 1, design and contracts.** With research settled, generate the design artifacts the size budget keeps. They share no evolving state, so once `research.md` is on disk run `python3 .specify/extensions/companion/scripts/dispatch-briefs.py --feature-dir <feature_directory> --docs` and do exactly what it prints: writer briefs are dispatched in a single message, unedited, however short the documents look; `Working inline` means you write the ones it names yourself. It briefs a document only when the spec calls for it, so a document it says to skip is not written at all.
    - `<feature_directory>/data-model.md` *(when the spec names a new entity)*: the entities this feature introduces or reshapes, with fields, relationships, validation rules drawn from the requirements, and any state transitions.
