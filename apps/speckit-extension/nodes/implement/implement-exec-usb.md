@@ -12,7 +12,7 @@ reads: [write-tasks]
 
 3. **Record nothing as you go.** Do not tick a box, and do not call `write-context.py` for a task or a wave. One call at the end of this step records all of it (step 7).
 
-3a. **Acceptance tests have four layers.** Specs speak only the user's language; one small file per feature knows how to work the app.
+3a. **Acceptance tests go in the files the plan's Tests it extends names**, using those files' own setup, render helpers and naming. Create no helper file of a kind the repo does not already have. Only when the plan names no test file for the area, use four layers, so specs speak only the user's language and one small file per feature knows how to work the app:
    - Put the three files beside the project's existing tests, in its language and its test runner, named `<feature>.spec`, `<feature>.dsl` and `<feature>.driver`.
    - **Spec** (`<feature>.spec`): one test per check, named by its `Should` cell, three to six lines, calling only the feature's domain helper. No render call, no store, no query client, no mocked request, no CSS class, no test id in a spec.
    - **Domain helper** (`<feature>.dsl`): methods named for what a person does or sees (`favoriteWhileOffline('a')`, `waitingCount()`), each taking an object with defaults so a spec states only what it cares about. It calls the driver and nothing else.

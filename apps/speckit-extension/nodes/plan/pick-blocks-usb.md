@@ -7,7 +7,7 @@ reads: [plan-doc-usb]
 ---
    **Add a block to `plan.md` only where the change needs one.** Skip this at `simple` size. Decide each row, then run the command with the names that apply, or `none`, and write what it prints into `plan.md`.
 
-   The plan already draws the run-time flow under **How it runs**, so there is no call-paths block.
+   The plan draws one picture already, so there is no call-paths block, and a block adds no diagram.
 
    | Block | Write it when |
    |---|---|

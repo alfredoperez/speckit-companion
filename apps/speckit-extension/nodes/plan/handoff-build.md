@@ -10,7 +10,9 @@ last: true
 
 <!-- /speckit-companion:part timing -->
 
-**The next step is `implement`, which is Build.** There is no separate tasks step: Build writes its own task list. Dispatch `speckit.companion.implement <feature_dir>`.
+**The next step is `implement`, which is Build.** There is no separate tasks step: Build writes its own task list.
+
+**Solve is a stop.** End this step by printing the plan's `Decide:` line and the `Check this assumption:` line from the spec, then wait: dispatch nothing. A person's answer starts Build, with `speckit.companion.implement <feature_dir>`. This holds even where the parts below say to continue on your own.
 
 <!-- speckit-companion:part self-advance -->
 
