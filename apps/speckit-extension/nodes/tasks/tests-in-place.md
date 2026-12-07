@@ -1,6 +1,7 @@
 ---
 id: tests-in-place
 name: Put tests where the area's tests live
+summary: Puts each story's tests in the area's existing test files instead of new ones.
 kind: author
 command: tasks
 reads: []

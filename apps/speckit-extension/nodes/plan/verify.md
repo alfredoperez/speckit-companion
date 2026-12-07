@@ -1,6 +1,7 @@
 ---
 id: verify
 name: List how to check it by hand
+summary: Ends the plan with up to six checks a person can run by hand.
 kind: author
 command: plan
 reads: [plan-doc]

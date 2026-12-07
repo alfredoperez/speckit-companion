@@ -1,6 +1,7 @@
 ---
 id: review-first
 name: Open with what to review
+summary: Opens the spec with the problem, the biggest unknown and one assumption for you to confirm.
 kind: author
 command: specify
 reads: [resolve-dir]

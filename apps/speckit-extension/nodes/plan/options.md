@@ -1,6 +1,7 @@
 ---
 id: options
 name: Name the approach and the ones not taken
+summary: Names the chosen approach and why each obvious alternative lost.
 kind: author
 command: plan
 reads: [plan-doc]

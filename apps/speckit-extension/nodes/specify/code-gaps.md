@@ -1,6 +1,7 @@
 ---
 id: code-gaps
 name: Say what the code does not tell us
+summary: Lists what the code could not answer, and the tests and shared code this change touches.
 kind: author
 command: specify
 reads: [resolve-dir]

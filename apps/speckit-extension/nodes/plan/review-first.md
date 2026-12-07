@@ -1,6 +1,7 @@
 ---
 id: review-first
 name: Open with what to review
+summary: Opens the plan with the one choice to make, the riskiest file and what must not break.
 kind: author
 command: plan
 reads: [plan-doc]
