@@ -110,6 +110,15 @@ class AGroupingWrittenBeforeANodeShippedStillBuilds(unittest.TestCase):
         self.assertIsNone(assemble.unexpressible_order("specify", order))
 
 
+class AnOptionalNodeTurnedOnJoinsThePhaseItFollows(unittest.TestCase):
+    def test_a_recipe_naming_an_optional_node_still_builds(self):
+        order = ["size-budget", "gather-context", "plan-doc", "review-first", "options",
+                 "verify", "pick-blocks", "constitution-check", "side-files", "handoff"]
+        author = next(p for p in assemble.phases_for("plan", order) if p["name"] == "author")
+        self.assertEqual(author["nodes"], ["plan-doc", "review-first", "options", "verify", "pick-blocks"])
+        self.assertIsNone(assemble.unexpressible_order("plan", order))
+
+
 class AHookCanAttachToAPhase(unittest.TestCase):
     def test_an_after_hook_lands_outside_the_whole_group(self):
         body = assemble.assemble_command("specify")

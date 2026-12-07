@@ -144,9 +144,21 @@ def phases_for(command: str, order: list) -> list:
             # reorder inside a phase is reported as applied and changes nothing.
             grouped.append({"name": phase["name"], "nodes": sorted(nodes, key=rank.get)})
             seen.update(nodes)
-    # A recipe may name a node no phase claims. It still runs — order is the
-    # authority — so it goes in a trailing phase rather than being dropped.
-    unclaimed = [n for n in order if n not in seen]
+    # A recipe may name a node no phase claims, such as an optional one it turned
+    # on. It joins the phase of the node it follows in the recipe, so turning it
+    # on never splits a phase; with no neighbour it goes in a trailing phase.
+    home = {n: g for g in grouped for n in g["nodes"]}
+    unclaimed = []
+    for i, node in enumerate(order):
+        if node in seen:
+            continue
+        near = next((n for n in reversed(order[:i]) if n in home), None) \
+            or next((n for n in order[i + 1:] if n in home), None)
+        if near is None:
+            unclaimed.append(node)
+            continue
+        home[node] = home[near]
+        home[near]["nodes"] = sorted(home[near]["nodes"] + [node], key=rank.get)
     if unclaimed:
         grouped.append({"name": "other", "nodes": unclaimed})
     return grouped
