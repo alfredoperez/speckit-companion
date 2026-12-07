@@ -10,7 +10,7 @@ reads: []
 - **`normal`**: produce the full plan and every design artifact exactly as the step describes. No trimming.
 - **`oversized`**: produce the same full plan and every design artifact, and open it with a short **Scale note**: one or two sentences naming how many files and areas the change spans and what a reader should watch for. Size never trims here. An oversized change gets *more* signposting, not less.
 - **`simple`**: produce a **lean** plan:
-  - `plan.md`: keep the **Summary**, plus **Review this first** and **Verify** when a step below writes them, and skip the `One way` and `Not` lines. **Skip the Project Structure section** (the task list already names every file) and **skip the Constitution Check** unless there is a real violation to flag.
+  - `plan.md`: keep the **Summary** only. **Skip the Project Structure section** (the task list already names every file) and **skip the Constitution Check** unless there is a real violation to flag.
   - **Skip `data-model.md`**; fold the one or two types into the plan's prose.
   - Write the design rationale as a short **Key Decisions** note folded into `plan.md` (a few Decision/why lines), not a separate `research.md`, unless a decision genuinely needs its own page.
   - Skip the plan's blocks (calls, code, states, screens).
