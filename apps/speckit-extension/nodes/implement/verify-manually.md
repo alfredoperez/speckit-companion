@@ -26,7 +26,7 @@ you expect. A line you cannot do is a finding, not a skip.
 
 ## What did not work
 
-_(leave empty if everything above passed)_
+_(leave empty if everything above passed; otherwise one `- **Step N:** what happened` line per failed check)_
 ```
 
 Rules for writing it:
