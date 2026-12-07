@@ -4,7 +4,10 @@
  * the choice at once; the host hears it through onAction and owns writing it down.
  */
 
+import { effect } from '@preact/signals';
+import type { ViewerDecision } from '../contract/specContext';
 import { onAction } from './host';
+import { markdownHtml, viewerState } from './signals';
 
 let wired = false;
 
@@ -63,16 +66,22 @@ function openPicture(card: HTMLElement, letter: string): void {
     card.dataset.dcOpen = letter;
 }
 
+function markPicked(card: Element, option: Element | null): void {
+    card.querySelectorAll<HTMLElement>('.sk-dc-card').forEach((o) => {
+        const picked = o === option;
+        o.toggleAttribute('data-picked', picked);
+        const radio = o.querySelector<HTMLInputElement>('input[data-dc-pick]');
+        if (radio) radio.checked = picked;
+        const label = o.querySelector('.sk-dc-pick-text');
+        if (label) label.textContent = picked ? 'Picked' : `Pick option ${o.dataset.option ?? ''}`;
+    });
+}
+
 function onPick(input: HTMLInputElement): void {
     const card = input.closest<HTMLElement>('.sk-dc');
     const option = input.closest<HTMLElement>('.sk-dc-card');
     if (!card || !option) return;
-    card.querySelectorAll<HTMLElement>('.sk-dc-card').forEach((o) => {
-        const picked = o === option;
-        o.toggleAttribute('data-picked', picked);
-        const label = o.querySelector('.sk-dc-pick-text');
-        if (label) label.textContent = picked ? 'Picked' : `Pick option ${o.dataset.option ?? ''}`;
-    });
+    markPicked(card, option);
     onAction({
         type: 'pickOption',
         option: input.value,
@@ -119,10 +128,36 @@ function onVerifyResult(button: HTMLElement): void {
     onAction({ type: 'verifyResult', step: Number(row.dataset.step) || 0, result: next || 'none', lineNum: lineOf(row) });
 }
 
+const SAVED_REVIEW = /^(Kept|Overruled|Answered): (.+?) — /;
+const SAVED_CHOICE: Record<string, string> = { Kept: 'keep', Overruled: 'overrule', Answered: 'answer' };
+
+/** Shows the choices the record holds: the picked option and each review row's Keep, Overrule or Answer. */
+export function applySavedChoices(root: ParentNode, decisions: readonly ViewerDecision[] | undefined): void {
+    const byId = new Map((decisions ?? []).filter((d) => d.id).map((d) => [d.id!, d.decision]));
+    const pick = byId.get('plan-option')?.match(/^Option ([A-F])\b/)?.[1];
+    root.querySelectorAll('.sk-dc').forEach((card) => {
+        markPicked(card, pick ? byData(card, 'option', pick) : null);
+    });
+    root.querySelectorAll<HTMLElement>('.sk-rf-row[data-line]').forEach((row) => {
+        const saved = byId.get(`review-${row.dataset.line}`)?.match(SAVED_REVIEW);
+        const label = textOf(row.querySelector('.sk-rf-label'));
+        const choice = saved && saved[2] === label ? SAVED_CHOICE[saved[1]!] : undefined;
+        pressOnly(row, choice ? byData(row, 'rfChoice', choice) : null);
+    });
+}
+
 /** Wires the review parts once per page; safe to call again. */
 export function setupDocReview(): void {
     if (wired) return;
     wired = true;
+    effect(() => {
+        const decisions = viewerState.value?.decisions;
+        if (!markdownHtml.value) return;
+        requestAnimationFrame(() => {
+            const root = document.getElementById('markdown-content');
+            if (root) applySavedChoices(root, decisions);
+        });
+    });
     document.addEventListener('click', (e) => {
         const target = e.target as HTMLElement | null;
         if (!target?.closest('#markdown-content')) return;

@@ -215,6 +215,9 @@ export const VIEWER_MESSAGE_TYPES = [
     'installSpecKitExtension',
     'openReadme',
     'dismissInstallBanner',
+    'reviewChoice',
+    'pickOption',
+    'verifyResult',
 ] as const;
 
 /** Checks the discriminant only; each message's payload is the host's to read. */

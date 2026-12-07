@@ -518,12 +518,10 @@ export type ViewerToExtensionMessage =
           type: 'dismissInstallBanner';
           /** The banner that was closed, so the right dismissal flag is written even if the gap has since changed. */
           prompt: InstallPrompt;
-      };
+      }
+    | DocReviewAction;
 
-/**
- * What a person decides on a document's review parts. Each names the file line it is
- * about, so the host can write it back; the VS Code extension does not handle these yet.
- */
+/** What a person decides on a document's review parts. Each names the file line it is about, so the host can write it back. */
 export type DocReviewAction =
     // Keep, Overrule or Answer on a "Review this first" row
     | {
@@ -548,11 +546,5 @@ export type DocReviewAction =
           lineNum: number;
       };
 
-export const DOC_REVIEW_ACTIONS: ReadonlySet<DocReviewAction['type']> = new Set(['reviewChoice', 'pickOption', 'verifyResult']);
-
-export function isDocReviewAction(action: ViewerAction): action is DocReviewAction {
-    return (DOC_REVIEW_ACTIONS as ReadonlySet<string>).has(action.type);
-}
-
 /** A message the viewer sends to the host, named for what the element emits. */
-export type ViewerAction = ViewerToExtensionMessage | DocReviewAction;
+export type ViewerAction = ViewerToExtensionMessage;

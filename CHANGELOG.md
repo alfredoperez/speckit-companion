@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass or Fail== on the page. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: spec-viewer -->
+
 ## [0.42.0] - 2026-11-30
 
 The Workflow Builder is redesigned, and stock Spec Kit projects get the same board.

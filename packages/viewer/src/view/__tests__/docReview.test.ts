@@ -3,7 +3,9 @@
  */
 
 import { renderMarkdown } from '../../core/markdown/renderer';
-import { setupDocReview } from '../docReview';
+import { applySavedChoices, setupDocReview } from '../docReview';
+import { markdownHtml, viewerState } from '../signals';
+import type { ViewerState } from '../../contract/viewerState';
 import { setActionHandler } from '../host';
 import type { ViewerAction } from '../../contract';
 
@@ -98,5 +100,46 @@ describe('the review parts on the page', () => {
         const root = mount(md);
         click(root.querySelector('[data-vc-showall]'));
         expect(root.querySelector<HTMLElement>('.sk-vc')!.dataset.all).toBe('true');
+    });
+});
+
+describe('the saved choices', () => {
+    const saved = [
+        { id: 'plan-option', decision: 'Option B: URL.', by: 'you' },
+        { id: 'review-4', decision: 'Overruled: Must not break — Deep links.', by: 'you' },
+        { id: 'review-3', decision: 'Kept: Problem — not this card\'s field', by: 'you' },
+    ];
+
+    it('marks the saved pick and the saved review choice', () => {
+        const root = mount(PLAN);
+        applySavedChoices(root, saved);
+        expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
+        expect(root.querySelector<HTMLInputElement>('[data-option="B"] input')!.checked).toBe(true);
+        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
+        expect(seen).toEqual([]);
+    });
+
+    it('ignores a saved choice whose field is not the row at that line', () => {
+        const root = mount(PLAN);
+        applySavedChoices(root, saved);
+        expect(root.querySelectorAll('[data-field="decide"] [aria-pressed="true"]')).toHaveLength(0);
+    });
+
+    it('clears what the record does not hold', () => {
+        const root = mount(PLAN);
+        applySavedChoices(root, saved);
+        applySavedChoices(root, []);
+        expect(root.querySelector('[data-picked]')).toBeNull();
+        expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
+    });
+
+    it('applies them when the viewer state arrives', async () => {
+        const root = mount(PLAN);
+        markdownHtml.value = root.innerHTML;
+        viewerState.value = { decisions: saved } as unknown as ViewerState;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
+        viewerState.value = null;
+        markdownHtml.value = '';
     });
 });

@@ -58,6 +58,7 @@ import {
   removeComment as removeCommentFromCtx,
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
+import { applyVerifyResult, pickDecisionText, recordDecision, reviewDecisionText } from "./docReviewWrites";
 import { isFeatureSpecFile } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
@@ -218,6 +219,9 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
       await dismissInstallPrompt(deps.context, msg.prompt);
       await handleRefresh(dir, deps);
     },
+    reviewChoice: (msg, dir, deps) => handleReviewChoice(dir, msg, deps),
+    pickOption: (msg, dir, deps) => handlePickOption(dir, msg, deps),
+    verifyResult: (msg, dir, deps) => handleVerifyResult(dir, msg, deps),
   };
 }
 
@@ -766,6 +770,106 @@ async function handleToggleCheckbox(
   }
 }
 
+type MessageOf<T extends ViewerToExtensionMessage["type"]> = Extract<ViewerToExtensionMessage, { type: T }>;
+
+/** Pass ticks the step, Fail asks what went wrong and notes it under "What did not work", none clears both. */
+async function handleVerifyResult(
+  specDirectory: string,
+  msg: MessageOf<"verifyResult">,
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  const instance = deps.getInstance(specDirectory);
+  if (!instance) return;
+  const doc = instance.state.availableDocuments.find((d) => d.type === instance.state.currentDocument);
+  const lineNum = validLine(msg.lineNum);
+  const step = validLine(msg.step);
+  const resend = () => deps.sendContentUpdateMessage(specDirectory, instance.state.currentDocument);
+  if (!doc?.exists || path.basename(doc.filePath) !== "verify.md" || !lineNum || !step) return;
+  if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "none") return;
+
+  let note = "";
+  if (msg.result === "fail") {
+    const answer = await vscode.window.showInputBox({
+      title: `What did not work in step ${step}?`,
+      prompt: 'Written under "What did not work" in verify.md.',
+      ignoreFocusOut: true,
+      validateInput: (value) => (value.trim() ? undefined : "Say what you saw."),
+    });
+    if (answer === undefined || !answer.trim()) {
+      await resend();
+      return;
+    }
+    note = answer;
+  }
+
+  try {
+    const text = await fs.promises.readFile(doc.filePath, "utf-8");
+    const next = applyVerifyResult(text, step, msg.result, lineNum, note);
+    if (next === null) {
+      deps.outputChannel.appendLine(`[SpecViewer] verify.md changed under the page: line ${lineNum} is no longer step ${step}`);
+    } else if (next !== text) {
+      await fs.promises.writeFile(doc.filePath, next, "utf-8");
+    }
+  } catch (error) {
+    deps.outputChannel.appendLine(`[SpecViewer] Could not write verify.md: ${error}`);
+  }
+  await resend();
+}
+
+const REVIEW_FIELDS = new Set(["problem", "unknown", "assumption", "decide", "risky", "mustnot"]);
+const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
+
+/** Keep, Overrule or an answer on a "Review this first" row, kept as decision `review-<line>`. */
+async function handleReviewChoice(
+  specDirectory: string,
+  msg: MessageOf<"reviewChoice">,
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  const lineNum = validLine(msg.lineNum);
+  if (!lineNum || !REVIEW_FIELDS.has(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
+  const content = typeof msg.lineContent === "string" ? msg.lineContent : "";
+  let answer: string | undefined;
+  if (msg.choice === "answer") {
+    answer = await vscode.window.showInputBox({
+      title: "Your answer",
+      prompt: content,
+      ignoreFocusOut: true,
+      validateInput: (value) => (value.trim() ? undefined : "Write the answer, or press Escape."),
+    });
+    if (answer === undefined || !answer.trim()) {
+      await deps.refreshContextIfDisplaying(path.join(specDirectory, SPEC_CONTEXT_FILENAME));
+      return;
+    }
+  }
+  await persistDecision(specDirectory, {
+    id: `review-${lineNum}`,
+    decision: reviewDecisionText(msg.field, msg.choice, content, answer),
+  }, deps);
+}
+
+/** A pick on the plan's decision card, kept as decision `plan-option`; a later pick replaces it. */
+async function handlePickOption(
+  specDirectory: string,
+  msg: MessageOf<"pickOption">,
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  if (typeof msg.option !== "string" || !/^[A-F]$/.test(msg.option)) return;
+  const name = typeof msg.lineContent === "string" ? msg.lineContent : "";
+  await persistDecision(specDirectory, { id: "plan-option", decision: pickDecisionText(msg.option, name) }, deps);
+}
+
+async function persistDecision(
+  specDirectory: string,
+  entry: { id: string; decision: string },
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  await persistContextMutation(
+    specDirectory,
+    (ctx) => recordDecision(ctx, { ...entry, by: "you", at: new Date().toISOString() }),
+    deps,
+  );
+}
+
 function validLine(line: unknown): number | undefined {
   return typeof line === "number" && Number.isInteger(line) && line > 0 ? line : undefined;
 }
@@ -1053,12 +1157,12 @@ class CommentMutationQueue {
 const commentQueue = new CommentMutationQueue();
 
 /**
- * Persist a review-comment mutation through `specContextWriter` (the only
+ * Persist a review comment or a decision through `specContextWriter` (the only
  * sanctioned writer) and push the refreshed viewerState to the webview so the
- * inline cards and the Activity comment list stay in sync. Comment writes never
- * touch `transitions`, so the writer's append-only guard passes untouched.
+ * inline cards, the review parts and the Activity list stay in sync. These writes
+ * never touch `history`, so the writer's append-only guard passes untouched.
  */
-async function persistCommentMutation(
+async function persistContextMutation(
   specDirectory: string,
   mutate: (ctx: SpecContext) => SpecContext,
   deps: MessageHandlerDependencies,
@@ -1072,13 +1176,13 @@ async function persistCommentMutation(
       // Refuse to persist when the existing context is unreadable —
       // doing so would risk overwriting a real file with the fallback.
       deps.outputChannel.appendLine(
-        `[SpecViewer] Skipping comment persist — readSpecContext failed: ${err instanceof Error ? err.message : String(err)}`,
+        `[SpecViewer] Skipping spec-context write — readSpecContext failed: ${err instanceof Error ? err.message : String(err)}`,
       );
       return;
     }
     if (!current) {
       deps.outputChannel.appendLine(
-        "[SpecViewer] No .spec-context.json — skipping comment persist",
+        "[SpecViewer] No .spec-context.json — skipping spec-context write",
       );
       return;
     }
@@ -1136,7 +1240,7 @@ async function handleAddComment(
     comment,
     id,
   );
-  await persistCommentMutation(
+  await persistContextMutation(
     specDirectory,
     (ctx) => addCommentToCtx(ctx, rc),
     deps,
@@ -1154,7 +1258,7 @@ async function handleEditComment(
   deps: MessageHandlerDependencies,
 ): Promise<void> {
   const text = comment.trim();
-  const changed = await persistCommentMutation(
+  const changed = await persistContextMutation(
     specDirectory,
     (ctx) => editCommentInCtx(ctx, id, text),
     deps,
@@ -1170,7 +1274,7 @@ async function handleRemoveComment(
   id: string,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
-  await persistCommentMutation(
+  await persistContextMutation(
     specDirectory,
     (ctx) => removeCommentFromCtx(ctx, id),
     deps,
@@ -1257,5 +1361,5 @@ async function dispatchDocRefinement(
   // Mark the dispatched comments applied — kept in .spec-context.json as
   // history (no separate file). The viewer refreshes to show the new status.
   const ids = pending.map((c) => c.id);
-  await persistCommentMutation(specDirectory, (c) => markApplied(c, ids), deps);
+  await persistContextMutation(specDirectory, (c) => markApplied(c, ids), deps);
 }
