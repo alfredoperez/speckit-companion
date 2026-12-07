@@ -7,6 +7,7 @@
  * built here.
  */
 
+import { REVIEW_FIELD_LABELS, type ReviewField } from '../../../contract/viewer';
 import { escapeHtml, parseInline } from '../inline';
 
 /** The opening tag of a line these preprocessors emit, which the renderer passes through as HTML. */
@@ -80,16 +81,11 @@ export function markUnverified(html: string): string {
 }
 
 
-type FieldId = 'problem' | 'unknown' | 'assumption' | 'decide' | 'risky' | 'mustnot';
+type FieldId = ReviewField;
 
-const FIELDS: { id: FieldId; label: string; kind: 'understand' | 'solve' }[] = [
-    { id: 'problem', label: 'Problem', kind: 'understand' },
-    { id: 'unknown', label: 'Biggest unknown', kind: 'understand' },
-    { id: 'assumption', label: 'Check this assumption', kind: 'understand' },
-    { id: 'decide', label: 'Decide', kind: 'solve' },
-    { id: 'risky', label: 'Riskiest file', kind: 'solve' },
-    { id: 'mustnot', label: 'Must not break', kind: 'solve' },
-];
+const FIELDS: { id: FieldId; label: string; kind: 'understand' | 'solve' }[] = (
+    [['problem', 'understand'], ['unknown', 'understand'], ['assumption', 'understand'], ['decide', 'solve'], ['risky', 'solve'], ['mustnot', 'solve']] as const
+).map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
 
 const FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join('|')})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, 'i');
 const REVIEW_HEADING = /^(#{2,3})[ \t]+\**Review this first\**[ \t]*$/i;

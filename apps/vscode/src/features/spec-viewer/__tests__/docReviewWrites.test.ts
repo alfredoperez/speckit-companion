@@ -91,9 +91,9 @@ describe('recordDecision', () => {
 });
 
 describe('decision text', () => {
-    it('names the verb and the field first', () => {
-        expect(reviewDecisionText('mustnot', 'keep', 'Deep links.')).toBe('Kept: Must not break — Deep links.');
-        expect(reviewDecisionText('unknown', 'answer', 'Who owns it?', 'The person')).toBe('Answered: Biggest unknown — The person');
+    it('names the verb first', () => {
+        expect(reviewDecisionText('keep', 'Deep links.')).toBe('Kept: Deep links.');
+        expect(reviewDecisionText('answer', 'Who owns it?', 'The person')).toBe('Answered: The person');
         expect(pickDecisionText('B', 'URL query')).toBe('Option B: URL query');
     });
 });

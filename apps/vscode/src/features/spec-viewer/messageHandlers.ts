@@ -73,6 +73,8 @@ import { buildAnswerPrompt, stageReportAnswer } from "../reports/reportAnswers";
 import type { ReviewComment, ReviewCommentDoc } from "../../core/types/specContext";
 import {
   DocumentType,
+  isReviewField,
+  reviewDecisionId,
   SpecViewerState,
   ViewerToExtensionMessage,
 } from "./types";
@@ -816,17 +818,16 @@ async function handleVerifyResult(
   await resend();
 }
 
-const REVIEW_FIELDS = new Set(["problem", "unknown", "assumption", "decide", "risky", "mustnot"]);
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
 
-/** Keep, Overrule or an answer on a "Review this first" row, kept as decision `review-<line>`. */
+/** Keep, Overrule or an answer on a "Review this first" row, kept as decision `review-<doc>-<field>`. */
 async function handleReviewChoice(
   specDirectory: string,
   msg: MessageOf<"reviewChoice">,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
-  const lineNum = validLine(msg.lineNum);
-  if (!lineNum || !REVIEW_FIELDS.has(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
+  const doc = deps.getInstance(specDirectory)?.state.currentDocument;
+  if ((doc !== "spec" && doc !== "plan") || !isReviewField(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
   const content = typeof msg.lineContent === "string" ? msg.lineContent : "";
   let answer: string | undefined;
   if (msg.choice === "answer") {
@@ -842,8 +843,8 @@ async function handleReviewChoice(
     }
   }
   await persistDecision(specDirectory, {
-    id: `review-${lineNum}`,
-    decision: reviewDecisionText(msg.field, msg.choice, content, answer),
+    id: reviewDecisionId(doc, msg.field),
+    decision: reviewDecisionText(msg.choice, content, answer),
   }, deps);
 }
 

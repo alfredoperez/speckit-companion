@@ -135,17 +135,31 @@ describe('the review parts on the host', () => {
     });
 
     describe('reviewChoice', () => {
-        it('records Keep as review-<line>', async () => {
+        it('records Keep under the document and field, not the line', async () => {
             const written = captureWrite(ctx());
             await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 7, lineContent: 'Deep links.' });
-            expect(written.get().decisions).toEqual([expect.objectContaining({ id: 'review-7', decision: 'Kept: Must not break — Deep links.', by: 'you' })]);
+            expect(written.get().decisions).toEqual([expect.objectContaining({ id: 'review-plan-must-not-break', decision: 'Kept: Deep links.', by: 'you' })]);
+        });
+
+        it('replaces the earlier choice on the same field after the line moved', async () => {
+            const written = captureWrite(ctx([{ id: 'review-spec-check-this-assumption', decision: 'Kept: Nobody shares.', by: 'you' }]));
+            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'assumption', choice: 'overrule', lineNum: 12, lineContent: 'Nobody shares.' });
+            const [only] = written.get().decisions;
+            expect(only).toEqual(expect.objectContaining({ id: 'review-spec-check-this-assumption', decision: 'Overruled: Nobody shares.' }));
+            expect(only.earlier).toEqual([{ decision: 'Kept: Nobody shares.', by: 'you' }]);
         });
 
         it('asks for an answer and records it', async () => {
             (vscode.window.showInputBox as jest.Mock).mockResolvedValue('The person');
             const written = captureWrite(ctx());
             await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 6, lineContent: 'Who owns a filter?' });
-            expect(written.get().decisions[0].decision).toBe('Answered: Biggest unknown — The person');
+            expect(written.get().decisions[0]).toEqual(expect.objectContaining({ id: 'review-spec-biggest-unknown', decision: 'Answered: The person' }));
+        });
+
+        it('ignores a choice from a document with no review card', async () => {
+            captureWrite(ctx());
+            await createMessageHandlers(dir, deps(dir))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 7, lineContent: 'x' });
+            expect(updateSpecContext).not.toHaveBeenCalled();
         });
 
         it('writes nothing when the answer is cancelled, and puts the page back', async () => {

@@ -6,14 +6,12 @@
 
 import { effect } from '@preact/signals';
 import type { ViewerDecision } from '../contract/specContext';
+import { isReviewField, reviewDecisionId } from '../contract/viewer';
 import { onAction } from './host';
-import { markdownHtml, viewerState } from './signals';
+import { markdownHtml, navState, viewerState } from './signals';
 
 let wired = false;
 
-const FIELDS = ['problem', 'unknown', 'assumption', 'decide', 'risky', 'mustnot'] as const;
-type Field = (typeof FIELDS)[number];
-const isField = (value: string | undefined): value is Field => !!value && (FIELDS as readonly string[]).includes(value);
 
 const lineOf = (el: HTMLElement | null): number => Number(el?.dataset.line) || 0;
 const textOf = (el: Element | null): string => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -29,7 +27,7 @@ function onReviewChoice(button: HTMLElement): void {
     const row = button.closest<HTMLElement>('.sk-rf-row');
     const choice = button.dataset.rfChoice;
     const field = row?.dataset.field;
-    if (!row || !isField(field) || (choice !== 'keep' && choice !== 'overrule' && choice !== 'answer')) return;
+    if (!row || !isReviewField(field) || (choice !== 'keep' && choice !== 'overrule' && choice !== 'answer')) return;
     pressOnly(row, button);
     onAction({
         type: 'reviewChoice',
@@ -128,20 +126,19 @@ function onVerifyResult(button: HTMLElement): void {
     onAction({ type: 'verifyResult', step: Number(row.dataset.step) || 0, result: next || 'none', lineNum: lineOf(row) });
 }
 
-const SAVED_REVIEW = /^(Kept|Overruled|Answered): (.+?) — /;
-const SAVED_CHOICE: Record<string, string> = { Kept: 'keep', Overruled: 'overrule', Answered: 'answer' };
+const SAVED_CHOICE = new Map([['Kept', 'keep'], ['Overruled', 'overrule'], ['Answered', 'answer']]);
 
-/** Shows the choices the record holds: the picked option and each review row's Keep, Overrule or Answer. */
-export function applySavedChoices(root: ParentNode, decisions: readonly ViewerDecision[] | undefined): void {
+/** Shows the choices the record holds for the open document: the picked option and each review row's Keep, Overrule or Answer. */
+export function applySavedChoices(root: ParentNode, decisions: readonly ViewerDecision[] | undefined, doc: string | undefined): void {
     const byId = new Map((decisions ?? []).filter((d) => d.id).map((d) => [d.id!, d.decision]));
     const pick = byId.get('plan-option')?.match(/^Option ([A-F])\b/)?.[1];
     root.querySelectorAll('.sk-dc').forEach((card) => {
         markPicked(card, pick ? byData(card, 'option', pick) : null);
     });
-    root.querySelectorAll<HTMLElement>('.sk-rf-row[data-line]').forEach((row) => {
-        const saved = byId.get(`review-${row.dataset.line}`)?.match(SAVED_REVIEW);
-        const label = textOf(row.querySelector('.sk-rf-label'));
-        const choice = saved && saved[2] === label ? SAVED_CHOICE[saved[1]!] : undefined;
+    root.querySelectorAll<HTMLElement>('.sk-rf-row').forEach((row) => {
+        const field = row.dataset.field;
+        const saved = doc && isReviewField(field) ? byId.get(reviewDecisionId(doc, field)) : undefined;
+        const choice = SAVED_CHOICE.get(saved?.match(/^(\w+):/)?.[1] ?? '');
         pressOnly(row, choice ? byData(row, 'rfChoice', choice) : null);
     });
 }
@@ -152,10 +149,11 @@ export function setupDocReview(): void {
     wired = true;
     effect(() => {
         const decisions = viewerState.value?.decisions;
+        const doc = navState.value?.currentDoc;
         if (!markdownHtml.value) return;
         requestAnimationFrame(() => {
             const root = document.getElementById('markdown-content');
-            if (root) applySavedChoices(root, decisions);
+            if (root) applySavedChoices(root, decisions, doc);
         });
     });
     document.addEventListener('click', (e) => {

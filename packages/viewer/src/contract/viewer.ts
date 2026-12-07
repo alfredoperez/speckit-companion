@@ -526,7 +526,7 @@ export type DocReviewAction =
     // Keep, Overrule or Answer on a "Review this first" row
     | {
           type: 'reviewChoice';
-          field: 'problem' | 'unknown' | 'assumption' | 'decide' | 'risky' | 'mustnot';
+          field: ReviewField;
           choice: 'keep' | 'overrule' | 'answer';
           lineNum: number;
           lineContent: string;
@@ -545,6 +545,27 @@ export type DocReviewAction =
           result: 'pass' | 'fail' | 'none';
           lineNum: number;
       };
+
+/** The rows of a "Review this first" card and the label each is written with. */
+export const REVIEW_FIELD_LABELS = {
+    problem: 'Problem',
+    unknown: 'Biggest unknown',
+    assumption: 'Check this assumption',
+    decide: 'Decide',
+    risky: 'Riskiest file',
+    mustnot: 'Must not break',
+} as const;
+
+export type ReviewField = keyof typeof REVIEW_FIELD_LABELS;
+
+export function isReviewField(value: unknown): value is ReviewField {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(REVIEW_FIELD_LABELS, value);
+}
+
+/** The decision id a review choice is kept under: `review-spec-check-this-assumption`. */
+export function reviewDecisionId(doc: string, field: ReviewField): string {
+    return `review-${doc}-${REVIEW_FIELD_LABELS[field].toLowerCase().replace(/\s+/g, '-')}`;
+}
 
 /** A message the viewer sends to the host, named for what the element emits. */
 export type ViewerAction = ViewerToExtensionMessage;

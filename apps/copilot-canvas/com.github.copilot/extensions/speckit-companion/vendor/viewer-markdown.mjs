@@ -3434,6 +3434,16 @@ ${renderStoryIndex(model)}`);
   return out.map((s) => typeof s === "string" ? s : s.render()).join("\n");
 }
 
+// packages/viewer/src/contract/viewer.ts
+var REVIEW_FIELD_LABELS = {
+  problem: "Problem",
+  unknown: "Biggest unknown",
+  assumption: "Check this assumption",
+  decide: "Decide",
+  risky: "Riskiest file",
+  mustnot: "Must not break"
+};
+
 // packages/viewer/src/core/markdown/ledger/reviewDocs.ts
 var REVIEW_DOC_LINE = /^<section class="sk-(?:rf|dc|vc)" (?:data-kind|id)="/;
 var emitted = /* @__PURE__ */ new Set();
@@ -3484,14 +3494,7 @@ function markUnverified(html) {
     return inCode ? part : part.replace(UNVERIFIED_TEXT, ` ${unverifiedPill("no-check")}`);
   }).join("");
 }
-var FIELDS = [
-  { id: "problem", label: "Problem", kind: "understand" },
-  { id: "unknown", label: "Biggest unknown", kind: "understand" },
-  { id: "assumption", label: "Check this assumption", kind: "understand" },
-  { id: "decide", label: "Decide", kind: "solve" },
-  { id: "risky", label: "Riskiest file", kind: "solve" },
-  { id: "mustnot", label: "Must not break", kind: "solve" }
-];
+var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
 var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
 var REVIEW_HEADING = /^(#{2,3})[ \t]+\**Review this first\**[ \t]*$/i;
 function button(choice, label) {

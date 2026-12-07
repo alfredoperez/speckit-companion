@@ -75,21 +75,12 @@ export function recordDecision(ctx: SpecContext, entry: DecisionEntry): SpecCont
     return { ...ctx, decisions: next };
 }
 
-const FIELD_LABEL: Record<string, string> = {
-    problem: 'Problem',
-    unknown: 'Biggest unknown',
-    assumption: 'Check this assumption',
-    decide: 'Decide',
-    risky: 'Riskiest file',
-    mustnot: 'Must not break',
-};
+const VERB = new Map([['keep', 'Kept'], ['overrule', 'Overruled'], ['answer', 'Answered']]);
 
-const VERB: Record<string, string> = { keep: 'Kept', overrule: 'Overruled', answer: 'Answered' };
-
-/** The decision text for a review choice: the verb and field first, so the viewer can read it back. */
-export function reviewDecisionText(field: string, choice: string, content: string, answer?: string): string {
+/** The decision text for a review choice; the verb comes first so the viewer can read the choice back. */
+export function reviewDecisionText(choice: 'keep' | 'overrule' | 'answer', content: string, answer?: string): string {
     const said = choice === 'answer' ? (answer ?? '') : content;
-    return `${VERB[choice] ?? choice}: ${FIELD_LABEL[field] ?? field} — ${said.replace(/\s+/g, ' ').trim()}`;
+    return `${VERB.get(choice)}: ${said.replace(/\s+/g, ' ').trim()}`;
 }
 
 export function pickDecisionText(option: string, name: string): string {

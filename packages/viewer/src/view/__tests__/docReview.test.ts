@@ -4,10 +4,10 @@
 
 import { renderMarkdown } from '../../core/markdown/renderer';
 import { applySavedChoices, setupDocReview } from '../docReview';
-import { markdownHtml, viewerState } from '../signals';
+import { markdownHtml, navState, viewerState } from '../signals';
 import type { ViewerState } from '../../contract/viewerState';
 import { setActionHandler } from '../host';
-import type { ViewerAction } from '../../contract';
+import type { NavState, ReportSummary, ViewerAction } from '../../contract';
 
 const PLAN = [
     '## Review this first',
@@ -106,40 +106,49 @@ describe('the review parts on the page', () => {
 describe('the saved choices', () => {
     const saved = [
         { id: 'plan-option', decision: 'Option B: URL.', by: 'you' },
-        { id: 'review-4', decision: 'Overruled: Must not break — Deep links.', by: 'you' },
-        { id: 'review-3', decision: 'Kept: Problem — not this card\'s field', by: 'you' },
+        { id: 'review-plan-must-not-break', decision: 'Overruled: Deep links.', by: 'you' },
+        { id: 'review-spec-decide', decision: 'Kept: from another document', by: 'you' },
     ];
 
-    it('marks the saved pick and the saved review choice', () => {
+    it('marks the saved pick and the saved review choice by document and field', () => {
         const root = mount(PLAN);
-        applySavedChoices(root, saved);
+        applySavedChoices(root, saved, 'plan');
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
         expect(root.querySelector<HTMLInputElement>('[data-option="B"] input')!.checked).toBe(true);
         expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
         expect(seen).toEqual([]);
     });
 
-    it('ignores a saved choice whose field is not the row at that line', () => {
+    it('keeps the choice after the row moves to another line', () => {
+        const root = mount(PLAN.replace('## Review this first\n', '## Review this first\n\nA new line above.\n'));
+        applySavedChoices(root, saved, 'plan');
+        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('ignores a choice saved for another document', () => {
         const root = mount(PLAN);
-        applySavedChoices(root, saved);
-        expect(root.querySelectorAll('[data-field="decide"] [aria-pressed="true"]')).toHaveLength(0);
+        applySavedChoices(root, saved, 'spec');
+        expect(root.querySelector('[data-field="mustnot"] [aria-pressed="true"]')).toBeNull();
     });
 
     it('clears what the record does not hold', () => {
         const root = mount(PLAN);
-        applySavedChoices(root, saved);
-        applySavedChoices(root, []);
+        applySavedChoices(root, saved, 'plan');
+        applySavedChoices(root, [], 'plan');
         expect(root.querySelector('[data-picked]')).toBeNull();
         expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
     });
 
     it('applies them when the viewer state arrives', async () => {
         const root = mount(PLAN);
+        navState.value = { currentDoc: 'plan' } as unknown as NavState<ReportSummary>;
         markdownHtml.value = root.innerHTML;
         viewerState.value = { decisions: saved } as unknown as ViewerState;
         await new Promise((resolve) => requestAnimationFrame(resolve));
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
+        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
         viewerState.value = null;
+        navState.value = null;
         markdownHtml.value = '';
     });
 });
