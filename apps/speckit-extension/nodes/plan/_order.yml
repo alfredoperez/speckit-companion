@@ -4,9 +4,6 @@ order:
   - size-budget
   - gather-context
   - plan-doc
-  - review-first
-  - options
-  - verify
   - pick-blocks
   - constitution-check
   - side-files
@@ -21,8 +18,15 @@ phases:
   - name: gather
     nodes: [size-budget, gather-context]
   - name: author
-    nodes: [plan-doc, review-first, options, verify, pick-blocks]
+    nodes: [plan-doc, pick-blocks]
   - name: check
     nodes: [constitution-check]
   - name: wrap-up
     nodes: [side-files, handoff]
+
+# Shipped nodes this step does NOT run by default — the ones a project can add
+# from the panel.
+optional:
+  - review-first
+  - options
+  - verify

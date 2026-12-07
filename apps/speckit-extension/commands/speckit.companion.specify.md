@@ -120,12 +120,6 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 
 3. Tighten every requirement until it is testable and unambiguous. Remove an optional section that does not apply; Non-goals, Change-level rules and Verification plan stay and say "None" when a small change has nothing for them. Carry the Functional Requirements into the wrap-up call as `coverage`, each with its one-line text as `title`.
 <!-- /speckit-companion:node draft-spec -->
-<!-- speckit-companion:node review-first -->
-**Open `spec.md` with a Review this first section**, above User Scenarios: exactly three labelled lines. `Problem:` the problem in one sentence. `Biggest unknown:` what the code or the request leaves open that matters most. `Check this assumption:` one fact about today's code or its users that a person can confirm or deny, the default they are most likely to overrule; a default that changes what a user sees goes here. A choice between designs is not this line: it is the plan's `Decide:`.
-<!-- /speckit-companion:node review-first -->
-<!-- speckit-companion:node code-gaps -->
-**Add a What the code does not tell us section to `spec.md`**, after Assumptions: what you looked for and did not find, the existing tests that pin behaviour this change alters (by file), and shared code this change touches. Claims about how code behaves today live here only, each citing `path:line` or ending `(unverified)`, and this section may name code where the rest of the spec does not.
-<!-- /speckit-companion:node code-gaps -->
 <!-- speckit-companion:node quality-checklist -->
 4. **Self-check the spec once, in place.** Do not write a checklist file. Read `spec.md` against these and fix each fail in the spec. One pass, no rewrite loop:
 

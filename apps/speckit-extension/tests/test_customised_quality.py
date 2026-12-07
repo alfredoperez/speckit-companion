@@ -71,7 +71,7 @@ class ACustomisedBuildIsHeldToTheSameGates(unittest.TestCase):
                 "--phases", json.dumps([
                     {"name": "set up", "nodes": ["resolve-dir"]},
                     {"name": "size it", "nodes": ["classify-size", "persist-size"]},
-                    {"name": "our review", "nodes": ["draft-spec", "review-first", "code-gaps", "quality-checklist"]},
+                    {"name": "our review", "nodes": ["draft-spec", "quality-checklist"]},
                     {"name": "finish", "nodes": ["branch", "finalize", "handoff"]},
                 ]))
         p.node("specify", "draft-spec",

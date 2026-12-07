@@ -8,8 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
-### Changed
-- **Specs and plans open with what to review.** Three lines name ==the decision, the risk and the check==, each section a node you can remove. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
+### Added
+- **Optional review sections.** Six nodes you can turn on add ==what to review, the options and a by-hand check== to specs and plans. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
 
 ## [0.30.0] - 2026-11-30
 

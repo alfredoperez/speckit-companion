@@ -96,9 +96,6 @@ This budget governs the step that follows. Where it would produce something the 
 
 **Output**: `<feature_directory>/tasks.md` organized by user story into dependency-ordered phases, each phase laid out as explicit waves with join points.
 <!-- /speckit-companion:node tasks-doc -->
-<!-- speckit-companion:node tests-in-place -->
-**Put each story's tests where the area's tests already live**: in its existing test files, using their setup (the spec's **What the code does not tell us** names them; otherwise find them), with no new helper file of a kind the repo lacks.
-<!-- /speckit-companion:node tests-in-place -->
 <!-- /speckit-companion:phase author -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node handoff -->

@@ -10,8 +10,6 @@ order:
   - classify-size
   - persist-size
   - draft-spec
-  - review-first
-  - code-gaps
   - quality-checklist
   - branch
   - finalize
@@ -23,7 +21,7 @@ phases:
   - name: classify
     nodes: [classify-size, persist-size]
   - name: author
-    nodes: [draft-spec, review-first, code-gaps, quality-checklist]
+    nodes: [draft-spec, quality-checklist]
   - name: wrap-up
     nodes: [branch, finalize, handoff]
 
@@ -54,6 +52,8 @@ optional:
   - draft-spec-bugfix
   - quality-checklist-blocking
   - resolve-dir-git
+  - review-first
+  - code-gaps
 
 variants:
   draft-spec: [draft-spec-bugfix]

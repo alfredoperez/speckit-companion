@@ -5,7 +5,6 @@
 order:
   - size-budget
   - tasks-doc
-  - tests-in-place
   - handoff
 
 # `phases:` is the middle block: it groups these same nodes, in this same order,
@@ -17,7 +16,7 @@ phases:
   - name: gather
     nodes: [size-budget]
   - name: author
-    nodes: [tasks-doc, tests-in-place]
+    nodes: [tasks-doc]
   - name: wrap-up
     nodes: [handoff]
 
@@ -26,3 +25,4 @@ phases:
 # listing them here is what makes them offerable instead of a free-text box.
 optional:
   - review-gaps
+  - tests-in-place
