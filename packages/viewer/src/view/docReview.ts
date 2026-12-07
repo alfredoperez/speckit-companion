@@ -5,7 +5,7 @@
  */
 
 import { effect } from '@preact/signals';
-import type { ViewerDecision } from '../contract/specContext';
+import type { ReviewComment, ViewerDecision } from '../contract/specContext';
 import { isReviewField, reviewDecisionId } from '../contract/viewer';
 import { onAction } from './host';
 import { markdownHtml, navState, viewerState } from './signals';
@@ -126,19 +126,35 @@ function onVerifyResult(button: HTMLElement): void {
     onAction({ type: 'verifyResult', step: Number(row.dataset.step) || 0, result: next || 'none', lineNum: lineOf(row) });
 }
 
-const SAVED_CHOICE = new Map([['Kept', 'keep'], ['Overruled', 'overrule'], ['Answered', 'answer']]);
+const COMMENT_CHOICE = new Map([['Overrule', 'overrule'], ['Answer', 'answer']]);
+
+/** What the record holds for the open document's review parts. */
+export interface SavedChoices {
+    decisions?: readonly ViewerDecision[];
+    reviewComments?: readonly ReviewComment[];
+}
+
+/** The row's latest choice: a Keep decision or an Overrule or Answer comment, whichever came last. */
+function rowChoice(saved: SavedChoices, doc: string, reviewId: string): string | undefined {
+    const kept = saved.decisions?.find((d) => d.id === reviewId && /^Kept:/.test(d.decision));
+    const comment = (saved.reviewComments ?? [])
+        .filter((c) => c.doc === doc && c.id.startsWith(`${reviewId}-`))
+        .reduce<ReviewComment | undefined>((last, c) => (!last || c.createdAt >= last.createdAt ? c : last), undefined);
+    const commented = COMMENT_CHOICE.get(comment?.comment.match(/^(\w+):/)?.[1] ?? '');
+    if (commented && (!kept || (comment!.createdAt >= (kept.at ?? '')))) return commented;
+    return kept ? 'keep' : undefined;
+}
 
 /** Shows the choices the record holds for the open document: the picked option and each review row's Keep, Overrule or Answer. */
-export function applySavedChoices(root: ParentNode, decisions: readonly ViewerDecision[] | undefined, doc: string | undefined): void {
-    const byId = new Map((decisions ?? []).filter((d) => d.id).map((d) => [d.id!, d.decision]));
-    const pick = byId.get('plan-option')?.match(/^Option ([A-F])\b/)?.[1];
+export function applySavedChoices(root: ParentNode, saved: SavedChoices | null | undefined, doc: string | undefined): void {
+    const record = saved ?? {};
+    const pick = record.decisions?.find((d) => d.id === 'plan-option')?.decision.match(/^Option ([A-F])\b/)?.[1];
     root.querySelectorAll('.sk-dc').forEach((card) => {
         markPicked(card, pick ? byData(card, 'option', pick) : null);
     });
     root.querySelectorAll<HTMLElement>('.sk-rf-row').forEach((row) => {
         const field = row.dataset.field;
-        const saved = doc && isReviewField(field) ? byId.get(reviewDecisionId(doc, field)) : undefined;
-        const choice = SAVED_CHOICE.get(saved?.match(/^(\w+):/)?.[1] ?? '');
+        const choice = doc && isReviewField(field) ? rowChoice(record, doc, reviewDecisionId(doc, field)) : undefined;
         pressOnly(row, choice ? byData(row, 'rfChoice', choice) : null);
     });
 }
@@ -148,12 +164,13 @@ export function setupDocReview(): void {
     if (wired) return;
     wired = true;
     effect(() => {
-        const decisions = viewerState.value?.decisions;
+        const state = viewerState.value;
+        const saved = { decisions: state?.decisions, reviewComments: state?.reviewComments };
         const doc = navState.value?.currentDoc;
         if (!markdownHtml.value) return;
         requestAnimationFrame(() => {
             const root = document.getElementById('markdown-content');
-            if (root) applySavedChoices(root, decisions, doc);
+            if (root) applySavedChoices(root, saved, doc);
         });
     });
     document.addEventListener('click', (e) => {

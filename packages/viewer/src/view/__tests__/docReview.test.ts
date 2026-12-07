@@ -104,13 +104,16 @@ describe('the review parts on the page', () => {
 });
 
 describe('the saved choices', () => {
-    const saved = [
-        { id: 'plan-option', decision: 'Option B: URL.', by: 'you' },
-        { id: 'review-plan-must-not-break', decision: 'Overruled: Deep links.', by: 'you' },
-        { id: 'review-spec-decide', decision: 'Kept: from another document', by: 'you' },
-    ];
+    const comment = (id: string, text: string, createdAt: string, doc = 'plan') => ({ id, doc, anchor: { heading: null, blockText: 'b', line: 4 }, comment: text, status: 'pending' as const, createdAt });
+    const saved = {
+        decisions: [
+            { id: 'plan-option', decision: 'Option B: URL.', by: 'you' },
+            { id: 'review-plan-decide', decision: 'Kept: URL or local storage.', by: 'you', at: '2026-12-02T00:00:00Z' },
+        ],
+        reviewComments: [comment('review-plan-must-not-break-a1', 'Overrule: links change', '2026-12-03T00:00:00Z')],
+    };
 
-    it('marks the saved pick and the saved review choice by document and field', () => {
+    it('marks the saved pick, a Keep decision and an Overrule comment', () => {
         const root = mount(PLAN);
         applySavedChoices(root, saved, 'plan');
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
@@ -119,13 +122,23 @@ describe('the saved choices', () => {
         expect(seen).toEqual([]);
     });
 
+    it('lets the later of a Keep and a comment win', () => {
+        const root = mount(PLAN);
+        const keptLater = {
+            decisions: [{ id: 'review-plan-must-not-break', decision: 'Kept: Deep links.', at: '2026-12-04T00:00:00Z' }],
+            reviewComments: saved.reviewComments,
+        };
+        applySavedChoices(root, keptLater, 'plan');
+        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="keep"]')!.getAttribute('aria-pressed')).toBe('true');
+    });
+
     it('keeps the choice after the row moves to another line', () => {
         const root = mount(PLAN.replace('## Review this first\n', '## Review this first\n\nA new line above.\n'));
         applySavedChoices(root, saved, 'plan');
         expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
     });
 
-    it('ignores a choice saved for another document', () => {
+    it('ignores choices saved for another document', () => {
         const root = mount(PLAN);
         applySavedChoices(root, saved, 'spec');
         expect(root.querySelector('[data-field="mustnot"] [aria-pressed="true"]')).toBeNull();
@@ -134,16 +147,23 @@ describe('the saved choices', () => {
     it('clears what the record does not hold', () => {
         const root = mount(PLAN);
         applySavedChoices(root, saved, 'plan');
-        applySavedChoices(root, [], 'plan');
+        applySavedChoices(root, {}, 'plan');
         expect(root.querySelector('[data-picked]')).toBeNull();
         expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
+    });
+
+    it('makes each review row a commentable line', () => {
+        const row = mount(PLAN).querySelector<HTMLElement>('[data-field="mustnot"]')!;
+        expect(row.classList.contains('line')).toBe(true);
+        expect(row.dataset.line).toBe('4');
+        expect(row.querySelector('.line-comment-slot')).not.toBeNull();
     });
 
     it('applies them when the viewer state arrives', async () => {
         const root = mount(PLAN);
         navState.value = { currentDoc: 'plan' } as unknown as NavState<ReportSummary>;
         markdownHtml.value = root.innerHTML;
-        viewerState.value = { decisions: saved } as unknown as ViewerState;
+        viewerState.value = saved as unknown as ViewerState;
         await new Promise((resolve) => requestAnimationFrame(resolve));
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
         expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');

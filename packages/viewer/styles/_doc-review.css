@@ -67,9 +67,14 @@
   gap: var(--sk-space-4);
   padding: 14px 20px;
   border-top: 1px solid var(--sk-border);
+  border-radius: 0;
 }
 
-#markdown-content .sk-rf-row[data-field="unknown"] { background: var(--sk-warning-subtle); }
+#markdown-content .sk-rf-row:hover { background: transparent; }
+#markdown-content .sk-rf-row > .line-comment-slot { grid-column: 1 / -1; }
+
+#markdown-content .sk-rf-row[data-field="unknown"],
+#markdown-content .sk-rf-row[data-field="unknown"]:hover { background: var(--sk-warning-subtle); }
 
 #markdown-content .sk-rf-label {
   padding-top: 3px;

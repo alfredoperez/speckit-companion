@@ -3512,7 +3512,8 @@ function renderReviewFirst(rows, hasOptions) {
   const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id).kind === "understand") ? "understand" : "solve";
   const body = rows.map((r) => {
     const actions = rowActions(r, hasOptions);
-    return `<div class="sk-rf-row" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}</div>`;
+    const line = r.line > 0;
+    return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
   }).join("");
   const meta = kind === "understand" ? "Understand" : "Solve";
   return `<section class="sk-rf" data-kind="${kind}" id="review-this-first" data-toc="Review this first"><div class="sk-rf-head"><span class="sk-rf-title">Review this first</span><span class="sk-rf-meta">${meta}</span></div>${body}</section>`;

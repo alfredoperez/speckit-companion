@@ -1,9 +1,10 @@
 /**
- * What the review parts' choices write: a Pass or Fail into verify.md, and a pick or a
- * review choice as a decision in `.spec-context.json`. Pure, so the handlers only read and write.
+ * What the review parts' choices write: a Pass or Fail into verify.md, a pick or a Keep as a
+ * decision, and an Overrule or Answer as a review comment. Pure, so the handlers only read and write.
  */
 
-import type { DecisionEntry, SpecContext } from '../../core/types/specContext';
+import type { DecisionEntry, ReviewComment, SpecContext } from '../../core/types/specContext';
+import { extractBlock } from './extractBlock';
 
 const STEP = /^(\s*[-*][ \t]+)\[([ xX])\]([ \t]+\*\*Do:\*\*)/;
 const FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
@@ -75,12 +76,44 @@ export function recordDecision(ctx: SpecContext, entry: DecisionEntry): SpecCont
     return { ...ctx, decisions: next };
 }
 
-const VERB = new Map([['keep', 'Kept'], ['overrule', 'Overruled'], ['answer', 'Answered']]);
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** The decision text for a review choice; the verb comes first so the viewer can read the choice back. */
-export function reviewDecisionText(choice: 'keep' | 'overrule' | 'answer', content: string, answer?: string): string {
-    const said = choice === 'answer' ? (answer ?? '') : content;
-    return `${VERB.get(choice)}: ${said.replace(/\s+/g, ' ').trim()}`;
+/** The decision text for a Keep on a review row. */
+export function keptDecisionText(content: string): string {
+    return `Kept: ${oneLine(content)}`;
+}
+
+/**
+ * The review comment an Overrule or an Answer becomes, anchored on the row's own line as it
+ * reads on disk, so the Refine loop sees it like any inline comment. Null when the line is gone.
+ */
+export function reviewRowComment(
+    reviewId: string,
+    doc: string,
+    choice: 'overrule' | 'answer',
+    text: string,
+    sourceLines: string[],
+    lineNum: number,
+    now = new Date(),
+): ReviewComment | null {
+    const line = sourceLines[lineNum - 1];
+    if (line === undefined || !line.trim()) return null;
+    return {
+        id: `${reviewId}-${now.getTime().toString(36)}`,
+        doc,
+        anchor: { heading: extractBlock(sourceLines, lineNum)?.heading ?? null, blockText: line, line: lineNum },
+        comment: `${choice === 'overrule' ? 'Overrule' : 'Answer'}: ${oneLine(text)}`,
+        status: 'pending',
+        createdAt: now.toISOString(),
+    };
+}
+
+/** Swaps the row's pending review comment for `next`, or only drops it; applied ones stay as history. */
+export function setReviewRowComment(ctx: SpecContext, reviewId: string, next: ReviewComment | null): SpecContext {
+    const prior = Array.isArray(ctx.reviewComments) ? ctx.reviewComments : [];
+    const kept = prior.filter((c) => !(c.status === 'pending' && c.id.startsWith(`${reviewId}-`)));
+    if (!next && kept.length === prior.length) return ctx;
+    return { ...ctx, reviewComments: next ? [...kept, next] : kept };
 }
 
 export function pickDecisionText(option: string, name: string): string {

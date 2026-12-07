@@ -135,40 +135,69 @@ describe('the review parts on the host', () => {
     });
 
     describe('reviewChoice', () => {
-        it('records Keep under the document and field, not the line', async () => {
-            const written = captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 7, lineContent: 'Deep links.' });
+        const PLAN = ['# Plan', '', '## Review this first', '', '- **Decide:** URL or local storage.', '- **Must not break:** Deep links.', ''].join('\n');
+        const SPEC = ['# Spec', '', '## Review this first', '', '- **Biggest unknown:** Who owns a filter?', ''].join('\n');
+
+        beforeEach(() => {
+            fs.writeFileSync(path.join(dir, 'plan.md'), PLAN);
+            fs.writeFileSync(path.join(dir, 'spec.md'), SPEC);
+        });
+
+        it('records Keep as a decision under the document and field, and drops a pending comment on that row', async () => {
+            const stored: any = ctx();
+            stored.reviewComments = [{ id: 'review-plan-must-not-break-x', doc: 'plan', anchor: { heading: null, blockText: 'b', line: 6 }, comment: 'Overrule: no', status: 'pending', createdAt: '2026-12-01T00:00:00Z' }];
+            const written = captureWrite(stored);
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 6, lineContent: 'Deep links.' });
             expect(written.get().decisions).toEqual([expect.objectContaining({ id: 'review-plan-must-not-break', decision: 'Kept: Deep links.', by: 'you' })]);
+            expect(written.get().reviewComments).toEqual([]);
+            expect(vscode.window.showInputBox).not.toHaveBeenCalled();
         });
 
-        it('replaces the earlier choice on the same field after the line moved', async () => {
-            const written = captureWrite(ctx([{ id: 'review-spec-check-this-assumption', decision: 'Kept: Nobody shares.', by: 'you' }]));
-            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'assumption', choice: 'overrule', lineNum: 12, lineContent: 'Nobody shares.' });
-            const [only] = written.get().decisions;
-            expect(only).toEqual(expect.objectContaining({ id: 'review-spec-check-this-assumption', decision: 'Overruled: Nobody shares.' }));
-            expect(only.earlier).toEqual([{ decision: 'Kept: Nobody shares.', by: 'you' }]);
-        });
-
-        it('asks for an answer and records it', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('The person');
+        it('turns Overrule into a pending review comment on the row line, with no decision', async () => {
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('links change next sprint');
             const written = captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 6, lineContent: 'Who owns a filter?' });
-            expect(written.get().decisions[0]).toEqual(expect.objectContaining({ id: 'review-spec-biggest-unknown', decision: 'Answered: The person' }));
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 6, lineContent: 'Deep links.' });
+            expect(vscode.window.showInputBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'Why overrule this?' }));
+            const [comment] = written.get().reviewComments;
+            expect(comment).toEqual(expect.objectContaining({
+                doc: 'plan',
+                comment: 'Overrule: links change next sprint',
+                status: 'pending',
+                anchor: { heading: 'Review this first', blockText: '- **Must not break:** Deep links.', line: 6 },
+            }));
+            expect(comment.id.startsWith('review-plan-must-not-break-')).toBe(true);
+            expect(written.get().decisions).toEqual([]);
+        });
+
+        it('turns Answer into a review comment that replaces the earlier pending one', async () => {
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('The person');
+            const stored: any = ctx();
+            stored.reviewComments = [{ id: 'review-spec-biggest-unknown-old', doc: 'spec', anchor: { heading: null, blockText: 'b', line: 5 }, comment: 'Answer: the board', status: 'pending', createdAt: '2026-12-01T00:00:00Z' }];
+            const written = captureWrite(stored);
+            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 5, lineContent: 'Who owns a filter?' });
+            expect(written.get().reviewComments).toEqual([expect.objectContaining({ comment: 'Answer: The person', anchor: expect.objectContaining({ blockText: '- **Biggest unknown:** Who owns a filter?', line: 5 }) })]);
+        });
+
+        it('writes nothing when the text is cancelled, and puts the page back', async () => {
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
+            captureWrite(ctx());
+            const d = deps(dir, 'spec', 'spec.md');
+            await createMessageHandlers(dir, d)({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 5, lineContent: 'Who?' });
+            expect(updateSpecContext).not.toHaveBeenCalled();
+            expect(d.refreshContextIfDisplaying).toHaveBeenCalled();
+        });
+
+        it('writes nothing when the row line is gone', async () => {
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('why');
+            captureWrite(ctx());
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 99, lineContent: 'x' });
+            expect(updateSpecContext).not.toHaveBeenCalled();
         });
 
         it('ignores a choice from a document with no review card', async () => {
             captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 7, lineContent: 'x' });
+            await createMessageHandlers(dir, deps(dir))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 6, lineContent: 'x' });
             expect(updateSpecContext).not.toHaveBeenCalled();
-        });
-
-        it('writes nothing when the answer is cancelled, and puts the page back', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
-            captureWrite(ctx());
-            const d = deps(dir, 'spec', 'spec.md');
-            await createMessageHandlers(dir, d)({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 6, lineContent: 'Who?' });
-            expect(updateSpecContext).not.toHaveBeenCalled();
-            expect(d.refreshContextIfDisplaying).toHaveBeenCalled();
         });
     });
 });

@@ -1,4 +1,4 @@
-import { applyVerifyResult, pickDecisionText, recordDecision, reviewDecisionText } from '../docReviewWrites';
+import { applyVerifyResult, keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from '../docReviewWrites';
 
 const VERIFY = [
     '# Verify by hand: Saved filters',
@@ -91,9 +91,52 @@ describe('recordDecision', () => {
 });
 
 describe('decision text', () => {
-    it('names the verb first', () => {
-        expect(reviewDecisionText('keep', 'Deep links.')).toBe('Kept: Deep links.');
-        expect(reviewDecisionText('answer', 'Who owns it?', 'The person')).toBe('Answered: The person');
+    it('reads Kept and Option first', () => {
+        expect(keptDecisionText('Deep  links.')).toBe('Kept: Deep links.');
         expect(pickDecisionText('B', 'URL query')).toBe('Option B: URL query');
+    });
+});
+
+const PLAN_LINES = ['# Plan', '', '## Review this first', '', '- **Decide:** URL or local storage.', '- **Must not break:** Deep links with a `?filter=`.', ''];
+const NOW = new Date('2026-12-07T10:00:00.000Z');
+
+describe('reviewRowComment', () => {
+    it('anchors on the row line byte for byte, under its heading', () => {
+        const c = reviewRowComment('review-plan-must-not-break', 'plan', 'overrule', 'links  change\nsoon', PLAN_LINES, 6, NOW)!;
+        expect(c.anchor).toEqual({ heading: 'Review this first', blockText: '- **Must not break:** Deep links with a `?filter=`.', line: 6 });
+        expect(c.comment).toBe('Overrule: links change soon');
+        expect(c.status).toBe('pending');
+        expect(c.doc).toBe('plan');
+        expect(c.id.startsWith('review-plan-must-not-break-')).toBe(true);
+    });
+
+    it('says Answer for an answer', () => {
+        expect(reviewRowComment('review-spec-biggest-unknown', 'spec', 'answer', 'The person', PLAN_LINES, 5, NOW)!.comment).toBe('Answer: The person');
+    });
+
+    it('gives nothing for a line that is gone or blank', () => {
+        expect(reviewRowComment('r', 'plan', 'overrule', 'x', PLAN_LINES, 40, NOW)).toBeNull();
+        expect(reviewRowComment('r', 'plan', 'overrule', 'x', PLAN_LINES, 2, NOW)).toBeNull();
+    });
+});
+
+describe('setReviewRowComment', () => {
+    const pending = (id: string) => ({ id, doc: 'plan', anchor: { heading: null, blockText: 'x', line: 1 }, comment: 'Overrule: old', status: 'pending', createdAt: '2026-12-01T00:00:00Z' });
+    const applied = (id: string) => ({ ...pending(id), status: 'applied' });
+
+    it('swaps the row pending comment and keeps applied ones and other rows', () => {
+        const before = ctx();
+        before.reviewComments = [pending('review-plan-decide-a'), applied('review-plan-decide-b'), pending('c-other')];
+        const next = reviewRowComment('review-plan-decide', 'plan', 'answer', 'new', PLAN_LINES, 5, NOW)!;
+        const out = setReviewRowComment(before, 'review-plan-decide', next);
+        expect(out.reviewComments!.map((c) => c.id)).toEqual(['review-plan-decide-b', 'c-other', next.id]);
+    });
+
+    it('only drops the pending one when given nothing, and leaves the record alone when there is none', () => {
+        const before = ctx();
+        before.reviewComments = [pending('review-plan-decide-a')];
+        expect(setReviewRowComment(before, 'review-plan-decide', null).reviewComments).toEqual([]);
+        const clean = ctx();
+        expect(setReviewRowComment(clean, 'review-plan-decide', null)).toBe(clean);
     });
 });

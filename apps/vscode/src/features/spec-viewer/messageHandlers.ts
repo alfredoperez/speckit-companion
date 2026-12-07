@@ -58,7 +58,7 @@ import {
   removeComment as removeCommentFromCtx,
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
-import { applyVerifyResult, pickDecisionText, recordDecision, reviewDecisionText } from "./docReviewWrites";
+import { applyVerifyResult, keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
 import { isFeatureSpecFile } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
@@ -820,32 +820,57 @@ async function handleVerifyResult(
 
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
 
-/** Keep, Overrule or an answer on a "Review this first" row, kept as decision `review-<doc>-<field>`. */
+/**
+ * Keep on a "Review this first" row is a decision, `review-<doc>-<field>`. Overrule and Answer ask
+ * for their text and become a pending review comment on the row's line, so they wait for Refine.
+ */
 async function handleReviewChoice(
   specDirectory: string,
   msg: MessageOf<"reviewChoice">,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
-  const doc = deps.getInstance(specDirectory)?.state.currentDocument;
-  if ((doc !== "spec" && doc !== "plan") || !isReviewField(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
+  const instance = deps.getInstance(specDirectory);
+  const doc = instance?.state.currentDocument;
+  if (!instance || (doc !== "spec" && doc !== "plan") || !isReviewField(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
+  const reviewId = reviewDecisionId(doc, msg.field);
   const content = typeof msg.lineContent === "string" ? msg.lineContent : "";
-  let answer: string | undefined;
-  if (msg.choice === "answer") {
-    answer = await vscode.window.showInputBox({
-      title: "Your answer",
-      prompt: content,
-      ignoreFocusOut: true,
-      validateInput: (value) => (value.trim() ? undefined : "Write the answer, or press Escape."),
-    });
-    if (answer === undefined || !answer.trim()) {
-      await deps.refreshContextIfDisplaying(path.join(specDirectory, SPEC_CONTEXT_FILENAME));
-      return;
-    }
+  const putBack = () => deps.refreshContextIfDisplaying(path.join(specDirectory, SPEC_CONTEXT_FILENAME));
+
+  if (msg.choice === "keep") {
+    await persistContextMutation(specDirectory, (ctx) => setReviewRowComment(
+      recordDecision(ctx, { id: reviewId, decision: keptDecisionText(content), by: "you", at: new Date().toISOString() }),
+      reviewId,
+      null,
+    ), deps);
+    return;
   }
-  await persistDecision(specDirectory, {
-    id: reviewDecisionId(doc, msg.field),
-    decision: reviewDecisionText(msg.choice, content, answer),
-  }, deps);
+
+  const overrule = msg.choice === "overrule";
+  const text = await vscode.window.showInputBox({
+    title: overrule ? "Why overrule this?" : "Your answer",
+    prompt: content,
+    ignoreFocusOut: true,
+    validateInput: (value) => (value.trim() ? undefined : "Write it, or press Escape."),
+  });
+  if (text === undefined || !text.trim()) {
+    await putBack();
+    return;
+  }
+
+  const source = instance.state.availableDocuments.find((d) => d.type === doc);
+  let lines: string[] = [];
+  try {
+    if (source) lines = (await fs.promises.readFile(source.filePath, "utf-8")).split(/\r?\n/);
+  } catch (error) {
+    deps.outputChannel.appendLine(`[SpecViewer] Could not read ${doc}.md for a review comment: ${error}`);
+  }
+  const comment = reviewRowComment(reviewId, doc, overrule ? "overrule" : "answer", text, lines, validLine(msg.lineNum) ?? 0);
+  if (!comment) {
+    deps.outputChannel.appendLine(`[SpecViewer] Review row moved under the page: no comment written for ${reviewId}`);
+    await putBack();
+    return;
+  }
+  await persistContextMutation(specDirectory, (ctx) => setReviewRowComment(ctx, reviewId, comment), deps);
 }
 
 /** A pick on the plan's decision card, kept as decision `plan-option`; a later pick replaces it. */
