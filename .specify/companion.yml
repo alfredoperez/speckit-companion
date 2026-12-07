@@ -35,6 +35,8 @@ commands:
       - classify-size
       - persist-size
       - draft-spec
+      - review-first
+      - code-gaps
       - quality-checklist
       - branch
       - handoff
@@ -56,6 +58,7 @@ commands:
         nodes:
           - size-budget
           - tasks-doc
+          - tests-in-place
       - name: "wrap-up"
         nodes:
           - handoff

@@ -88,8 +88,34 @@ def declared_phases(command: str) -> list:
     """
     own = _project_phases.get(command)
     if own:
-        return [dict(phase) for phase in own]
+        return with_shipped_nodes(own, shipped_phases(command), default_order(command))
     return shipped_phases(command)
+
+
+def with_shipped_nodes(own: list, shipped: list, order: list) -> list:
+    """A project's phases, plus any shipped node they never mention.
+
+    A grouping written before a node shipped would otherwise refuse to build the
+    day the extension adds one. The new node goes beside its shipped neighbour.
+    """
+    phases = [dict(phase, nodes=list(phase["nodes"])) for phase in own]
+    placed = {n for phase in phases for n in phase["nodes"]}
+    in_shipped = [n for n in order if any(n in p["nodes"] for p in shipped)]
+    for i, node in enumerate(in_shipped):
+        if node in placed:
+            continue
+        before = next((n for n in reversed(in_shipped[:i]) if n in placed), None)
+        after = next((n for n in in_shipped[i + 1:] if n in placed), None)
+        if before is not None:
+            home = next(p for p in phases if before in p["nodes"])
+            home["nodes"].insert(home["nodes"].index(before) + 1, node)
+        elif after is not None:
+            home = next(p for p in phases if after in p["nodes"])
+            home["nodes"].insert(home["nodes"].index(after), node)
+        elif phases:
+            phases[-1]["nodes"].append(node)
+        placed.add(node)
+    return phases
 
 
 def phases_for(command: str, order: list) -> list:

@@ -36,7 +36,7 @@ OURS = (
 FOUR_PHASES = json.dumps([
     {"name": "set up", "nodes": ["resolve-dir"]},
     {"name": "size it", "nodes": ["classify-size", "persist-size"]},
-    {"name": "our review", "nodes": ["draft-spec", "quality-checklist"]},
+    {"name": "our review", "nodes": ["draft-spec", "review-first", "code-gaps", "quality-checklist"]},
     {"name": "finish", "nodes": ["branch", "finalize", "handoff"]},
 ])
 
@@ -201,7 +201,7 @@ class MovingANodeToAnotherPhase(unittest.TestCase):
     PHASES = [
         {"name": "gather", "nodes": ["resolve-dir"]},
         {"name": "classify", "nodes": ["classify-size", "persist-size"]},
-        {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
+        {"name": "author", "nodes": ["draft-spec", "review-first", "code-gaps", "quality-checklist"]},
         {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
     ]
 
@@ -271,11 +271,11 @@ class AddingAShippedOptionalNode(unittest.TestCase):
     def test_an_add_on_already_running_is_offered_by_neither(self):
         self.project.write("--command", "tasks", "--phases", json.dumps([
             {"name": "gather", "nodes": ["size-budget"]},
-            {"name": "author", "nodes": ["tasks-doc", "review-gaps"]},
+            {"name": "author", "nodes": ["tasks-doc", "tests-in-place", "review-gaps"]},
             {"name": "wrap-up", "nodes": ["handoff"]},
         ]))
         self.project.write("--command", "tasks", "--nodes",
-                           "size-budget,tasks-doc,review-gaps,handoff")
+                           "size-budget,tasks-doc,tests-in-place,review-gaps,handoff")
         tasks = next(s for s in self.project.graph()["steps"] if s["name"] == "tasks")
         self.assertNotIn("review-gaps", tasks["dropped"])
         self.assertNotIn("review-gaps", tasks["addOns"])
@@ -283,11 +283,11 @@ class AddingAShippedOptionalNode(unittest.TestCase):
     def test_it_can_be_added_and_reaches_the_built_command(self):
         self.project.write("--command", "tasks", "--phases", json.dumps([
             {"name": "gather", "nodes": ["size-budget"]},
-            {"name": "author", "nodes": ["tasks-doc", "review-gaps"]},
+            {"name": "author", "nodes": ["tasks-doc", "tests-in-place", "review-gaps"]},
             {"name": "wrap-up", "nodes": ["handoff"]},
         ]))
         self.project.write("--command", "tasks", "--nodes",
-                           "size-budget,tasks-doc,review-gaps,handoff")
+                           "size-budget,tasks-doc,tests-in-place,review-gaps,handoff")
         self.project.build_ok()
 
         self.assertIn("review-gaps", self.project.nodes_in("tasks"))

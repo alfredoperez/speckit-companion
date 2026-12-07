@@ -77,11 +77,11 @@ class APhaseFollowsTheRecipe(unittest.TestCase):
         order = [n for n in assemble.default_order("specify") if n != "quality-checklist"]
         phases = assemble.phases_for("specify", order)
         author = next(p for p in phases if p["name"] == "author")
-        self.assertEqual(author["nodes"], ["draft-spec"])
+        self.assertEqual(author["nodes"], ["draft-spec", "review-first", "code-gaps"])
 
     def test_a_phase_emptied_by_a_recipe_is_dropped_rather_than_rendered_empty(self):
         order = [n for n in assemble.default_order("specify")
-                 if n not in ("draft-spec", "quality-checklist")]
+                 if n not in ("draft-spec", "review-first", "code-gaps", "quality-checklist")]
         names = [p["name"] for p in assemble.phases_for("specify", order)]
         self.assertNotIn("author", names)
 
@@ -92,6 +92,23 @@ class APhaseFollowsTheRecipe(unittest.TestCase):
         phases = assemble.phases_for("specify", order)
         flattened = [n for p in phases for n in p["nodes"]]
         self.assertIn("review-gaps", flattened)
+
+
+class AGroupingWrittenBeforeANodeShippedStillBuilds(unittest.TestCase):
+    def tearDown(self):
+        assemble.use_project_phases({})
+
+    def test_the_new_node_lands_beside_its_shipped_neighbour(self):
+        assemble.use_project_phases({"specify": [
+            {"name": "set up", "nodes": ["resolve-dir", "classify-size", "persist-size"]},
+            {"name": "write", "nodes": ["draft-spec", "quality-checklist"]},
+            {"name": "finish", "nodes": ["branch", "finalize", "handoff"]},
+        ]})
+        order = assemble.default_order("specify")
+        write = next(p for p in assemble.phases_for("specify", order) if p["name"] == "write")
+        self.assertEqual(write["nodes"],
+                         ["draft-spec", "review-first", "code-gaps", "quality-checklist"])
+        self.assertIsNone(assemble.unexpressible_order("specify", order))
 
 
 class AHookCanAttachToAPhase(unittest.TestCase):

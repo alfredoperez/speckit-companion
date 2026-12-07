@@ -10,6 +10,8 @@ order:
   - classify-size
   - persist-size
   - draft-spec
+  - review-first
+  - code-gaps
   - quality-checklist
   - branch
   - finalize
@@ -21,7 +23,7 @@ phases:
   - name: classify
     nodes: [classify-size, persist-size]
   - name: author
-    nodes: [draft-spec, quality-checklist]
+    nodes: [draft-spec, review-first, code-gaps, quality-checklist]
   - name: wrap-up
     nodes: [branch, finalize, handoff]
 

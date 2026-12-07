@@ -185,7 +185,7 @@ class TheGraphCanReadWhatTheRepairLeaves(unittest.TestCase):
         tasks = next(s for s in self.graph()["steps"] if s["name"] == "tasks")
         author = next(p for p in tasks["phases"] if p["name"] == "author")
         self.assertEqual([n["id"] for n in author["nodes"]],
-                         ["size-budget", "tasks-doc"])
+                         ["size-budget", "tasks-doc", "tests-in-place"])
 
 
 class TheDiagnosisNeverCostsTheError(unittest.TestCase):

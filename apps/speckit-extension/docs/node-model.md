@@ -71,6 +71,8 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `_frame` | — | new file (frontmatter + User Input + Outline lead-in) |
 | specify | `resolve-dir` | control | new file (feature-dir setup + START bash) |
 | specify | `draft-spec` | author | new file (spec.md sections) |
+| specify | `review-first` | author | the spec's Review this first lines (problem, biggest unknown, assumption to check) |
+| specify | `code-gaps` | author | the spec's What the code does not tell us section, where `(unverified)` claims live |
 | specify | `quality-checklist` | author | self-check of spec.md in place, no checklist file |
 | specify | `classify-size` | control | new file — absorbs the `sizing` part fence inline |
 | specify | `branch` | control | new file (simple/normal branching) |
@@ -79,12 +81,16 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `_frame` | — | new file |
 | plan | `gather-context` | investigate | new file |
 | plan | `plan-doc` | author | new file (plan.md) |
+| plan | `review-first` | author | the plan's Review this first lines (decide, riskiest file, must not break) |
+| plan | `options` | author | the Summary's `One way` and `Not <alternative>` lines |
+| plan | `verify` | author | the plan's Verify do/see lines, the seed for verify.md |
 | plan | `pick-blocks` | author | new file, decides which plan blocks to write and records the pick as `planBlocksPicked`; `planBlocks` is what the plan holds, set again whenever the plan check runs and when the step closes |
 | plan | `constitution-check` | gate | new file |
 | plan | `side-files` | author | new file |
 | plan | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | tasks | `_frame` | — | new file |
-| tasks | `tasks-doc` | author | new file (tasks.md) — single author node, so a recipe is a no-op here in v1 |
+| tasks | `tasks-doc` | author | new file (tasks.md) |
+| tasks | `tests-in-place` | author | puts each story's tests in the area's existing test files |
 | tasks | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | implement | `_frame` | — | new file |
 | implement | `implement-exec` | author | new file (executes tasks.md and runs the checks) — single author node |
