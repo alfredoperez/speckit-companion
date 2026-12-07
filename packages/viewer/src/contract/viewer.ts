@@ -520,5 +520,39 @@ export type ViewerToExtensionMessage =
           prompt: InstallPrompt;
       };
 
+/**
+ * What a person decides on a document's review parts. Each names the file line it is
+ * about, so the host can write it back; the VS Code extension does not handle these yet.
+ */
+export type DocReviewAction =
+    // Keep, Overrule or Answer on a "Review this first" row
+    | {
+          type: 'reviewChoice';
+          field: 'problem' | 'unknown' | 'assumption' | 'decide' | 'risky' | 'mustnot';
+          choice: 'keep' | 'overrule' | 'answer';
+          lineNum: number;
+          lineContent: string;
+      }
+    // A pick on the decision card; `option` is its letter
+    | {
+          type: 'pickOption';
+          option: string;
+          lineNum: number;
+          lineContent: string;
+      }
+    // A Pass or Fail on a verify.md step; `none` clears it
+    | {
+          type: 'verifyResult';
+          step: number;
+          result: 'pass' | 'fail' | 'none';
+          lineNum: number;
+      };
+
+export const DOC_REVIEW_ACTIONS: ReadonlySet<DocReviewAction['type']> = new Set(['reviewChoice', 'pickOption', 'verifyResult']);
+
+export function isDocReviewAction(action: ViewerAction): action is DocReviewAction {
+    return (DOC_REVIEW_ACTIONS as ReadonlySet<string>).has(action.type);
+}
+
 /** A message the viewer sends to the host, named for what the element emits. */
-export type ViewerAction = ViewerToExtensionMessage;
+export type ViewerAction = ViewerToExtensionMessage | DocReviewAction;

@@ -7,12 +7,16 @@
 import { signal, type Signal } from '@preact/signals';
 import * as viewer from 'speckit-viewer/view/signals';
 import { setActionHandler } from 'speckit-viewer/view/host';
+import { isDocReviewAction } from 'speckit-viewer/contract/viewer';
 import type { NavState, Refinement, VSCodeApi } from './types';
 
 declare const vscode: VSCodeApi;
 
 // Read at call time, so a test or story that sets `globalThis.vscode` later still receives the messages.
-setActionHandler(action => vscode.postMessage(action));
+// The review parts' choices stay on the page until the extension can write them down.
+setActionHandler(action => {
+    if (!isDocReviewAction(action)) vscode.postMessage(action);
+});
 
 export const navState = viewer.navState as Signal<NavState | null>;
 export const {
