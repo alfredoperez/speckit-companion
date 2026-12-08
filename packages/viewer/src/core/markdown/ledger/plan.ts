@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, eyebrow, fileChip, statusDot } from './primitives';
+import { codicon, eyebrow, statusDot } from './primitives';
 
 const H2 = /^##[ \t]+(.+?)[ \t]*$/;
 const ANY_HEADING = /^#{1,6}[ \t]/;
@@ -268,9 +268,11 @@ export function parseTree(codeLines: string[]): TreeEntry[] | null {
         const rest = raw.slice(pre.length);
         if (!rest.trim()) continue;
         if (/[├└│]|^\s*[|+\\]--/.test(raw)) marks++;
-        const hash = rest.search(/\s+#(?:\s|$)/);
+        const hash = rest.search(/\s+[#+~](?:\s|$)/);
         const name = (hash >= 0 ? rest.slice(0, hash) : rest).trim();
-        const comment = hash >= 0 ? rest.slice(hash).replace(/^\s*#\s*/, '').trim() : '';
+        let comment = hash >= 0 ? rest.slice(hash).replace(/^\s*#?\s*/, '').trim() : '';
+        const mark = comment.match(/^([+~])(?:\s+|$)/);
+        if (mark) comment = `${mark[1] === '+' ? 'new' : 'modified'}: ${comment.slice(mark[0].length)}`;
         if (!name) continue;
         while (indents.length && indents[indents.length - 1]! >= pre.length) indents.pop();
         const depth = indents.length;
@@ -289,10 +291,24 @@ export function parseTree(codeLines: string[]): TreeEntry[] | null {
     return looksLikeTree ? entries : null;
 }
 
-const CHANGE_LABEL: Record<'new' | 'modified', { icon: string; word: string }> = {
-    new: { icon: 'diff-added', word: 'New' },
-    modified: { icon: 'diff-modified', word: 'Modified' },
+const CHANGE_LABEL: Record<'new' | 'modified', { letter: string; word: string }> = {
+    new: { letter: 'A', word: 'New' },
+    modified: { letter: 'M', word: 'Modified' },
 };
+
+function treeIcon(e: TreeEntry): string {
+    if (e.dir) return codicon('folder');
+    if (/[.-](test|spec)\.\w+$/.test(e.name)) return codicon('beaker');
+    return codicon(/\.(tsx?|jsx?|mjs|py|rs|go|rb|java|kt|swift|cs|vue|svelte)$/.test(e.name) ? 'file-code' : 'file');
+}
+
+function treeName(e: TreeEntry): string {
+    const cut = e.name.replace(/\/$/, '').lastIndexOf('/') + 1;
+    const pre = cut ? `<span class="pl-tree-pre">${escapeHtml(e.name.slice(0, cut))}</span>` : '';
+    const base = escapeHtml(e.name.slice(cut));
+    if (e.dir || !/^[\w.@\-/*{}]+$/.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
+    return `<span class="pl-tree-name lg-file" data-file="${escapeHtml(e.path).replace(/"/g, '&quot;')}">${pre}${base}</span>`;
+}
 
 function treeHtml(entries: TreeEntry[], withId: boolean): string {
     const files = entries.filter((e) => !e.dir);
@@ -300,14 +316,14 @@ function treeHtml(entries: TreeEntry[], withId: boolean): string {
     const changed = files.filter((e) => e.change === 'modified').length;
     const count = [`${files.length} files`, added ? `${added} new` : '', changed ? `${changed} modified` : ''].filter(Boolean).join(' · ');
     const rows = entries.map((e) => {
-        const name = e.dir
-            ? `<span class="pl-tree-dir">${codicon('folder')}${escapeHtml(e.name)}</span>`
-            : /^[\w.@\-/*{}]+$/.test(e.name) ? fileChip(e.path) : `<span class="pl-tree-dir">${escapeHtml(e.name)}</span>`;
-        const note = e.note ? `<span class="pl-tree-note">${parseInline(e.note)}</span>` : '';
-        const stat = e.change ? `<span class="pl-tree-stat pl-tree-stat--${e.change}">${codicon(CHANGE_LABEL[e.change].icon)}${CHANGE_LABEL[e.change].word}</span>` : '';
-        return `<div class="pl-tree-row" style="--d:${e.depth}"><span class="pl-tree-main">${name}${note}</span>${stat}</div>`;
+        const note = e.note ? `<span class="pl-tree-note" title="${escapeHtml(e.note.replace(/`/g, '')).replace(/"/g, '&quot;')}">${parseInline(e.note)}</span>` : '';
+        const stat = e.change && !e.dir
+            ? `<span class="pl-tree-stat pl-tree-stat--${e.change}" title="${CHANGE_LABEL[e.change].word}"><span aria-hidden="true">${CHANGE_LABEL[e.change].letter}</span><span class="sr-only">${CHANGE_LABEL[e.change].word}</span></span>`
+            : '';
+        const tone = e.change === 'new' ? ' pl-tree-row--new' : '';
+        return `<div class="pl-tree-row${e.dir ? ' pl-tree-row--dir' : ''}${tone}" style="--d:${e.depth}">${treeIcon(e)}${treeName(e)}${note}${stat}</div>`;
     }).join('');
-    return card('lg-fam-task', withId ? 'plan-structure' : null, eyebrow('task', 'Project structure', count), rows, withId ? 'Project structure' : undefined);
+    return card('lg-fam-task pl-tree', withId ? 'plan-structure' : null, eyebrow('task', 'Project structure', count), rows, withId ? 'Project structure' : undefined);
 }
 
 const STRUCTURE_SECTION = /^(Project Structure|Source Code|Structure)\b/i;
