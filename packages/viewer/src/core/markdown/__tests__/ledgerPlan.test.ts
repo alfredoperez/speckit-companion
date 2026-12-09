@@ -138,6 +138,20 @@ describe('ProjectTree', () => {
         expect(entries![2].change).toBe('new');
     });
 
+    it('reads + and ~ marks as new and modified, with or without a #', () => {
+        const entries = parseTree([
+            'src/',
+            '├── app.tsx          ~ start the sync',
+            '├── queue/           + new entity',
+            '│   └── queue.ts     + slice: enqueue, clear',
+            '└── api.lib.ts       # + isNetworkError()',
+        ])!;
+        expect(entries.map((e) => e.name)).toEqual(['src/', 'app.tsx', 'queue/', 'queue.ts', 'api.lib.ts']);
+        expect(entries.map((e) => e.change)).toEqual(['', 'modified', 'new', 'new', 'new']);
+        expect(entries[3]).toMatchObject({ path: 'src/queue/queue.ts', note: 'slice: enqueue, clear' });
+        expect(entries[4].note).toBe('isNetworkError()');
+    });
+
     it('leaves fences outside a structure section, and non-trees, alone', () => {
         const md = ['## Notes', '', '```text', ...fence, '```'].join('\n');
         expect(preprocessProjectTree(md)).toBe(md);

@@ -116,8 +116,8 @@ function fileRefHtml(code, lineNo, label) {
   if (!ext || !KNOWN_EXTENSIONS.has(ext)) return null;
   const inAttr = code.replace(/"/g, "&quot;");
   const titleAttr = code.includes("/") ? ` title="${inAttr}"` : "";
-  const lineAttr = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";
-  return `<button class="file-ref" data-filename="${inAttr}"${lineAttr}${titleAttr}><code>${label}</code></button>`;
+  const lineAttr2 = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";
+  return `<button class="file-ref" data-filename="${inAttr}"${lineAttr2}${titleAttr}><code>${label}</code></button>`;
 }
 var inAttribute = (value) => value.includes("\0CODE");
 function parseInline(text, linkIds = true) {
@@ -3434,6 +3434,333 @@ ${renderStoryIndex(model)}`);
   return out.map((s) => typeof s === "string" ? s : s.render()).join("\n");
 }
 
+// packages/viewer/src/contract/viewer.ts
+var REVIEW_FIELD_LABELS = {
+  problem: "Problem",
+  unknown: "Biggest unknown",
+  assumption: "Check this assumption",
+  decide: "Decide",
+  risky: "Riskiest file",
+  mustnot: "Must not break"
+};
+
+// packages/viewer/src/core/markdown/ledger/reviewDocs.ts
+var REVIEW_DOC_LINE = /^<section class="sk-(?:rf|dc|vc)" (?:data-kind|id)="/;
+var emitted = /* @__PURE__ */ new Set();
+function emit(html) {
+  emitted.add(html);
+  return html;
+}
+function resetReviewDocLines() {
+  emitted.clear();
+}
+function isReviewDocLine(line) {
+  return REVIEW_DOC_LINE.test(line) && emitted.has(line);
+}
+var FENCE5 = /^\s*(```|~~~)/;
+var ANY_HEADING2 = /^#{1,6}[ \t]/;
+function lineOf(source, raw, from = 0) {
+  const want = raw.trim();
+  for (let i = from; i < source.length; i++) if (source[i].trim() === want) return i + 1;
+  for (let i = 0; i < from && i < source.length; i++) if (source[i].trim() === want) return i + 1;
+  return 0;
+}
+function lineAttr(n) {
+  return n > 0 ? ` data-line="${n}"` : "";
+}
+var UNVERIFIED_WORD = {
+  "no-check": "no check",
+  "not-run": "not run",
+  "not-in-map": "not in the map"
+};
+var UNVERIFIED_TITLE = {
+  "no-check": "Nothing checks this yet",
+  "not-run": "A check exists but has no result yet",
+  "not-in-map": "A file changed that the code map never named"
+};
+function unverifiedPill(state) {
+  return `<span class="sk-unverified" data-unverified="${state}" title="${UNVERIFIED_TITLE[state]}"><span class="sk-unverified-dot" aria-hidden="true"></span>${UNVERIFIED_WORD[state]}</span>`;
+}
+var UNVERIFIED_TEXT = /\s*\(unverified\)/gi;
+function markUnverified(html) {
+  if (!/\(unverified\)/i.test(html)) return html;
+  let inCode = 0;
+  return html.split(/(<[^>]*>)/).map((part) => {
+    if (part.startsWith("<")) {
+      if (/^<(pre|code)\b/i.test(part)) inCode++;
+      else if (/^<\/(pre|code)>/i.test(part)) inCode = Math.max(0, inCode - 1);
+      return part;
+    }
+    return inCode ? part : part.replace(UNVERIFIED_TEXT, ` ${unverifiedPill("no-check")}`);
+  }).join("");
+}
+var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
+var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
+var REVIEW_HEADING = /^(#{2,3})[ \t]+\**Review this first\**[ \t]*$/i;
+function button(choice, label) {
+  return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
+}
+function rowActions(row, hasOptions) {
+  if (row.id === "unknown") return button("answer", "Answer");
+  if (row.id === "assumption" || row.id === "mustnot") return button("keep", "Keep") + button("overrule", "Overrule");
+  if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text)) {
+    return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
+  }
+  return "";
+}
+function renderReviewFirst(rows, hasOptions) {
+  const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id).kind === "understand") ? "understand" : "solve";
+  const body = rows.map((r) => {
+    const actions = rowActions(r, hasOptions);
+    const line = r.line > 0;
+    return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
+  }).join("");
+  const meta = kind === "understand" ? "Understand" : "Solve";
+  return `<section class="sk-rf" data-kind="${kind}" id="review-this-first" data-toc="Review this first"><div class="sk-rf-head"><span class="sk-rf-title">Review this first</span><span class="sk-rf-meta">${meta}</span></div>${body}</section>`;
+}
+function preprocessReviewFirst(markdown, source = markdown) {
+  const lines = markdown.split("\n");
+  const at = lines.findIndex((l) => REVIEW_HEADING.test(l));
+  if (at < 0) return markdown;
+  let end = at + 1;
+  while (end < lines.length && !ANY_HEADING2.test(lines[end])) end++;
+  const src = source.split("\n");
+  const rows = [];
+  for (let i = at + 1; i < end; i++) {
+    const raw = lines[i];
+    const m = raw.match(FIELD_LINE);
+    if (m) {
+      const field = FIELDS.find((f) => f.label.toLowerCase() === m[1].toLowerCase());
+      rows.push({ id: field.id, label: field.label, text: m[2].trim(), line: lineOf(src, raw) });
+    } else if (raw.trim() && rows.length) {
+      rows[rows.length - 1].text += ` ${raw.trim()}`;
+    }
+  }
+  if (!rows.length) return markdown;
+  const hasOptions = !!findOptionGroup(lines);
+  return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions)), ...lines.slice(end)].join("\n");
+}
+var ONE_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}One way\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/i;
+var NOT_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}Not ([^:*]+?)\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/;
+var LETTERED = /^\s*(?:[-*+]\s+|#{3,4}[ \t]+)?\*{0,2}(?:Option\s+([A-F])\b[.)]?|([A-F])[.)])\s*(?:[—–-]\s*)?([^:*]*?)\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/;
+function splitFirstSentence(text) {
+  const m = text.match(/^(.+?[.!?])\s+(.+)$/);
+  return m ? [m[1], m[2]] : [text, ""];
+}
+function splitCost(text) {
+  const m = text.match(/^(.*?)\s*\**Costs?\**\s*:?\s+(.+)$/i);
+  return m ? [m[1].replace(/[\s;,—–-]+$/, ""), m[2]] : [text, ""];
+}
+function readPicture(lines, from) {
+  let i = from;
+  while (i < lines.length && !lines[i].trim()) i++;
+  const open = lines[i]?.match(/^\s*(```|~~~)\s*([\w-]*)/);
+  if (!open) return null;
+  let j = i + 1;
+  while (j < lines.length && !lines[j].trimStart().startsWith(open[1])) j++;
+  return { picture: { lang: open[2].toLowerCase(), code: lines.slice(i + 1, j).join("\n") }, next: j + 1 };
+}
+function findOptionGroup(lines) {
+  let inFence = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (FENCE5.test(lines[i])) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    const one = lines[i].match(ONE_WAY);
+    const lettered = lines[i].match(LETTERED);
+    if (!one && !lettered) continue;
+    const options = [];
+    let j = i;
+    while (j < lines.length) {
+      const raw = lines[j];
+      if (!raw.trim()) {
+        j++;
+        continue;
+      }
+      const letter = String.fromCharCode(65 + options.length);
+      let option = null;
+      const o = one && !options.length ? raw.match(ONE_WAY) : null;
+      const n = one && options.length ? raw.match(NOT_WAY) : null;
+      const l = lettered ? raw.match(LETTERED) : null;
+      if (o) {
+        const [name, rest] = splitFirstSentence(o[1].trim());
+        const [line, cost] = splitCost(rest);
+        option = { letter, name, line, cost, costLabel: "Costs", recommended: true, sourceLine: 0, raw };
+      } else if (n) {
+        const alt = n[1].trim();
+        option = { letter, name: alt.charAt(0).toUpperCase() + alt.slice(1), line: "", cost: n[2].trim(), costLabel: "Why not", recommended: false, sourceLine: 0, raw };
+      } else if (l) {
+        const text = l[4].trim();
+        const recommended = /\(recommended\)|\brecommended\b/i.test(`${l[3]} ${text}`);
+        const clean = (s) => s.replace(/\s*\((?:recommended)\)\s*/gi, " ").trim();
+        const named = clean(l[3]);
+        const [first, rest] = named ? [named, clean(text)] : splitFirstSentence(clean(text));
+        const [line, cost] = splitCost(rest);
+        option = { letter: l[1] ?? l[2], name: first, line, cost, costLabel: "Costs", recommended, sourceLine: 0, raw };
+      }
+      if (!option) break;
+      const pic = readPicture(lines, j + 1);
+      if (pic) {
+        option.picture = pic.picture;
+        j = pic.next;
+      } else j++;
+      options.push(option);
+    }
+    while (j > i && !lines[j - 1].trim()) j--;
+    if (options.length >= 2) return { start: i, end: j, options };
+    i = Math.max(i, j - 1);
+  }
+  return null;
+}
+var OPEN_ICON = '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>';
+function pictureHtml(p) {
+  if (p.lang === "mermaid") return `<div class="mermaid-container"><pre class="mermaid">${escapeHtml(p.code)}</pre></div>`;
+  return `<pre class="sk-dc-pre"><code>${escapeHtml(p.code)}</code></pre>`;
+}
+function optionCard(o) {
+  const thumb = o.picture ? `<div class="sk-dc-thumb" data-dc-thumb="${o.letter}"><div class="sk-dc-picture" data-dc-picture="${o.letter}">${pictureHtml(o.picture)}</div><button type="button" class="sk-dc-open" data-dc-open="${o.letter}" aria-label="Open the picture of option ${o.letter}">${OPEN_ICON}</button></div>` : "";
+  const badge = o.recommended ? '<span class="sk-dc-badge">Recommended</span>' : "";
+  const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : "";
+  const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : "";
+  return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${line}${cost}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
+}
+function renderDecisionCard(options) {
+  const opened = options.some((o) => o.picture) ? '<div class="sk-dc-opened" data-dc-panel><div class="sk-dc-opened-head"><span class="sk-dc-opened-title" data-dc-title></span><button type="button" class="ghost sk-dc-close" data-dc-close>Close</button></div><div class="sk-dc-opened-body" data-dc-body></div></div>' : "";
+  return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join("")}${opened}</div></section>`;
+}
+function preprocessOptions(markdown, source = markdown) {
+  const lines = markdown.split("\n");
+  const group2 = findOptionGroup(lines);
+  if (!group2) return markdown;
+  const src = source.split("\n");
+  for (const o of group2.options) o.sourceLine = lineOf(src, o.raw);
+  let sectionEnd = group2.end;
+  while (sectionEnd < lines.length && !ANY_HEADING2.test(lines[sectionEnd])) sectionEnd++;
+  return [
+    ...lines.slice(0, group2.start),
+    ...lines.slice(group2.end, sectionEnd),
+    emit(renderDecisionCard(group2.options)),
+    ...lines.slice(sectionEnd)
+  ].join("\n");
+}
+var STEP = /^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*\s*(.*?)\s*(?:\*\*See:\*\*\s*(.*))?$/;
+var SEE = /^\s+\*\*See:\*\*\s*(.+)$/;
+var FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
+var FAILED_ENTRY = /^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)\*{0,2}\s*[:.—–-]?\*{0,2}\s*(.+)$/i;
+var VERIFY_DOC = /^#[ \t]+Verify by hand\b/im;
+var FOLD_OVER = 5;
+var FOLD_KEEP = 3;
+var PASS_ICON = '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+var FAIL_ICON = '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M4 4l8 8M12 4l-8 8"/></svg>';
+var pad = (n) => String(n).padStart(2, "0");
+function verifyCounts(steps) {
+  const pass = steps.filter((s) => s.state === "pass").length;
+  const fail = steps.filter((s) => s.state === "fail").length;
+  return { pass, fail, open: steps.length - pass - fail, started: pass + fail > 0 };
+}
+function countsHtml(steps) {
+  const c = verifyCounts(steps);
+  if (!c.started) return `${steps.length} steps \xB7 0 checked`;
+  const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} pass</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} fail</span>`];
+  if (c.open) parts.push(`<span class="sk-vc-count" data-kind="open">${c.open} not run</span>`);
+  return parts.join("");
+}
+function foldedSteps(steps) {
+  if (steps.length <= FOLD_OVER) return /* @__PURE__ */ new Set();
+  if (!verifyCounts(steps).started) return new Set(steps.slice(FOLD_KEEP).map((s) => s.n));
+  const folded = steps.slice(1).filter((s) => s.state === "pass").map((s) => s.n);
+  return folded.length >= 2 ? new Set(folded) : /* @__PURE__ */ new Set();
+}
+function stepRow(s, interactive, folded) {
+  const see = s.see ? `<p class="sk-vc-see">See: ${parseInline(s.see)}</p>` : "";
+  const note2 = s.note ? `<div class="sk-vc-note"><span class="sk-vc-note-label">What did not work</span><p>${parseInline(s.note)}</p></div>` : "";
+  const notRun = interactive ? `<span class="sk-vc-notrun">${unverifiedPill("not-run")}</span>` : "";
+  const actions = interactive ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === "pass"}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === "fail"}">${FAIL_ICON}Fail</button></div>` : "";
+  return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}"${folded ? ' data-folded="true"' : ""}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note2}</div>${actions}</li>`;
+}
+function renderVerifyChecklist(steps, interactive, looseNotes = []) {
+  const folded = interactive ? foldedSteps(steps) : /* @__PURE__ */ new Set();
+  const started = verifyCounts(steps).started;
+  const rows = [];
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i];
+    const isFolded = folded.has(s.n);
+    if (isFolded && started && !folded.has(steps[i - 1]?.n ?? -1)) {
+      let last = s;
+      for (let j = i + 1; j < steps.length && folded.has(steps[j].n); j++) last = steps[j];
+      const span = last === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(last.n)} passed`;
+      rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+    }
+    rows.push(stepRow(s, interactive, isFolded));
+  }
+  const empty = interactive ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass or Fail.</p>' : "";
+  const loose = looseNotes.length ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join("")}</div>` : "";
+  const more = folded.size ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>` : "";
+  const counts2 = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
+  return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts2}</div>${empty}<ol class="sk-vc-list">${rows.join("")}</ol>${more}${loose}</section>`;
+}
+function preprocessVerifyChecklist(markdown, source = markdown) {
+  const lines = markdown.split("\n");
+  const interactive = VERIFY_DOC.test(markdown);
+  let inFence = false;
+  let start = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (FENCE5.test(lines[i])) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && STEP.test(lines[i])) {
+      start = i;
+      break;
+    }
+  }
+  if (start < 0) return markdown;
+  const src = source.split("\n");
+  const steps = [];
+  let end = start;
+  let cursor = 0;
+  while (end < lines.length) {
+    const m = lines[end].match(STEP);
+    if (!m) break;
+    const raw = lines[end];
+    let see = (m[3] ?? "").trim();
+    end++;
+    const next = lines[end]?.match(SEE);
+    if (next && !see) {
+      see = next[1].trim();
+      end++;
+    }
+    const line = lineOf(src, raw, cursor);
+    if (line) cursor = line;
+    steps.push({ n: steps.length + 1, doText: m[2].trim(), see, state: m[1] === " " ? "" : "pass", note: "", line });
+  }
+  let out = [...lines.slice(0, start), "\0CHECKLIST\0", ...lines.slice(end)];
+  const looseNotes = [];
+  if (interactive) {
+    const at = out.findIndex((l) => FAILED_HEADING.test(l));
+    if (at >= 0) {
+      let stop = at + 1;
+      while (stop < out.length && !ANY_HEADING2.test(out[stop])) stop++;
+      for (const l of out.slice(at + 1, stop)) {
+        const f = l.match(FAILED_ENTRY);
+        const step = f ? steps[Number(f[1]) - 1] : void 0;
+        if (f && step) {
+          step.state = "fail";
+          step.note = f[2].trim();
+          continue;
+        }
+        const text = l.replace(/^\s*[-*][ \t]+/, "").trim();
+        if (text && !/^_?\(leave empty/i.test(text)) looseNotes.push(text);
+      }
+      out = [...out.slice(0, at), ...out.slice(stop)];
+    }
+  }
+  const html = emit(renderVerifyChecklist(steps, interactive, looseNotes));
+  return out.map((l) => l === "\0CHECKLIST\0" ? html : l).join("\n");
+}
+
 // packages/viewer/src/core/markdown/renderer.ts
 var currentTaskId = null;
 var hasSpecContext = false;
@@ -3562,6 +3889,10 @@ function renderMarkdown(markdown) {
   markdown = stripFrontmatter(markdown);
   markdown = stripTaskFormatLegend(markdown);
   markdown = preprocessHtmlComments(markdown);
+  resetReviewDocLines();
+  markdown = preprocessReviewFirst(markdown, source);
+  markdown = preprocessOptions(markdown, source);
+  markdown = preprocessVerifyChecklist(markdown, source);
   markdown = preprocessSpecLedger(markdown);
   markdown = preprocessLedgerTasks(markdown, currentTaskId);
   markdown = preprocessSpecMetadata(markdown, hasSpecContext);
@@ -3835,6 +4166,10 @@ function renderMarkdown(markdown) {
 `;
       continue;
     }
+    if (isReviewDocLine(line)) {
+      html += line + "\n";
+      continue;
+    }
     if (SPEC_LEDGER_LINE.test(line)) {
       html += wrapComponentLine(line, sourceLineNum) + "\n";
       continue;
@@ -3872,6 +4207,7 @@ function renderMarkdown(markdown) {
 `;
   }
   html = groupTaskDetails(html);
+  html = markUnverified(html);
   if (reportMode) {
     rememberClarifications(source);
     html = markClarifications(html);

@@ -32,6 +32,7 @@ import { isCodeCardInfo, renderCodeCard } from './codeCard';
 import { renderStatesCard } from './statesCard';
 import { preprocessPlan } from './ledger/plan';
 import { preprocessSpecLedger, SPEC_LEDGER_LINE } from './ledger/specDoc';
+import { isReviewDocLine, markUnverified, preprocessOptions, preprocessReviewFirst, preprocessVerifyChecklist, resetReviewDocLines } from './ledger/reviewDocs';
 
 // Current task ID from spec-context (for in-progress badge)
 let currentTaskId: string | null = null;
@@ -262,6 +263,10 @@ export function renderMarkdown(markdown: string): string {
     // Preprocess special patterns before main rendering
     markdown = preprocessHtmlComments(markdown);
 
+    resetReviewDocLines();
+    markdown = preprocessReviewFirst(markdown, source);
+    markdown = preprocessOptions(markdown, source);
+    markdown = preprocessVerifyChecklist(markdown, source);
     markdown = preprocessSpecLedger(markdown);
     markdown = preprocessLedgerTasks(markdown, currentTaskId);
     markdown = preprocessSpecMetadata(markdown, hasSpecContext);
@@ -570,6 +575,10 @@ export function renderMarkdown(markdown: string): string {
 
         // Per-item components keep the inline-comment "+" affordance: wrap them as
         // a commentable line (they replaced list items / headings that had it).
+        if (isReviewDocLine(line)) {
+            html += line + '\n';
+            continue;
+        }
         if (SPEC_LEDGER_LINE.test(line)) {
             html += wrapComponentLine(line, sourceLineNum) + '\n';
             continue;
@@ -642,6 +651,7 @@ export function renderMarkdown(markdown: string): string {
 
     // Post-process: group task sub-items into .task-details containers
     html = groupTaskDetails(html);
+    html = markUnverified(html);
 
     if (reportMode) {
         rememberClarifications(source);
