@@ -2,7 +2,7 @@
 // usage: node tooling/scripts/talk-board-shots.mjs <talk sandbox> [--out <dir>]
 // The sandbox is copied first, so walking the Article Draft Autosave run never touches it.
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +21,8 @@ mkdirSync(OUT, { recursive: true });
 
 const root = join(mkdtempSync(join(tmpdir(), 'canvas-talk-')), 'conduit');
 cpSync(SANDBOX, root, { recursive: true, filter: (from) => !from.includes(`${SANDBOX}/node_modules`) && from !== `${SANDBOX}/.git` && !from.includes(`${SANDBOX}/.git/`) });
+// node_modules is linked, not copied: the copy stays fast, and the board's health check sees the dependencies the sandbox really has.
+if (existsSync(join(SANDBOX, 'node_modules'))) symlinkSync(join(SANDBOX, 'node_modules'), join(root, 'node_modules'));
 const state = (name) => execFileSync('node', [join(root, '.talk', 'state.mjs'), name], { stdio: 'pipe' });
 const AUTOSAVE = 'specs/003-article-draft-autosave';
 
