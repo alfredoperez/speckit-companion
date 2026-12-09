@@ -38,7 +38,7 @@ from spec_context import (  # noqa: E402
     _is_per_task,
     _is_step_level,
 )
-from task_sync import parse_task_markers, waves_spanned  # noqa: E402
+from task_sync import parse_task_markers, phases_spanned  # noqa: E402
 
 #: Steps whose boundaries the extension stamps; an `ai` complete there is an
 #: anomaly, because it lands first and permanently blocks the hook's close.
@@ -290,22 +290,22 @@ def check_record(feature_dir: Path, ctx: dict, now: datetime | None = None) -> t
              "batches": len(bursts), "largest_batch": len(worst), "span_seconds": span},
         ))
 
-    # The other half of a deferred close: a list that spans several tasks.md waves is recorded as one
-    # unit, so it never reads as a burst above, and only its span says the waves went unclosed.
+    # The other half of a deferred close: a list that spans several tasks.md phases is recorded as one
+    # unit, so it never reads as a burst above, and only its span says the phases went unclosed.
     units: dict = {}
     for tid, s in summaries.items():
         if isinstance(s, dict) and isinstance(s.get("wave"), str):
             units.setdefault(s["wave"], []).append(tid)
     deferred = {label: n for label, tids in units.items()
-                if (n := waves_spanned(feature_dir / "tasks.md", tids)) > 1}
+                if (n := phases_spanned(feature_dir / "tasks.md", tids)) > 1}
     if deferred:
         label, spanned = max(deferred.items(), key=lambda kv: kv[1])
         findings.append(Finding(
             "record", "warning",
-            f"{plural(sum(deferred.values()), 'wave')} closed in "
+            f"{plural(sum(deferred.values()), 'phase')} closed in "
             f"{plural(len(deferred), 'call')} instead of one call each",
-            f"{label} closed {spanned} waves together, so the viewer shows one time for all of "
-            "them; close each wave the moment its last task is done",
+            f"{label} closed {spanned} phases together, so the viewer shows one time for all of "
+            "them; close each phase the moment its last task is done",
             {"units": deferred},
         ))
 

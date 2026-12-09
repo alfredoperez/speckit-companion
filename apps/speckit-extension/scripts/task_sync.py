@@ -474,19 +474,19 @@ def sync_tasks(feature_dir: Path, tasks_md: Path, final_status: str, by: str) ->
     return target
 
 
-_WAVE_BREAK = re.compile(r"^\s*(#{2,}\s|\*\*Wave\b|\*\*⟶|⟶)")
+_PHASE_BREAK = re.compile(r"^\s*(##\s|#{2,}\s+Phase\b)")
 _TASK_ID = re.compile(r"\*\*(T\d+)\*\*|\b(T\d{3,})\b")
 
 
-def wave_blocks(tasks_md: Path) -> list[list[tuple[str, bool]]]:
-    """The waves of tasks.md in order, each a list of (task id, checked): a heading or a join line starts a new one."""
+def phase_blocks(tasks_md: Path) -> list[list[tuple[str, bool]]]:
+    """The phases of tasks.md in order, each a list of (task id, checked): a phase heading starts a new one."""
     try:
         lines = tasks_md.read_text(encoding="utf-8").splitlines()
     except OSError:
         return []
     blocks: list[list[tuple[str, bool]]] = [[]]
     for line in lines:
-        if _WAVE_BREAK.match(line):
+        if _PHASE_BREAK.match(line):
             if blocks[-1]:
                 blocks.append([])
             continue
@@ -496,15 +496,15 @@ def wave_blocks(tasks_md: Path) -> list[list[tuple[str, bool]]]:
     return [b for b in blocks if b]
 
 
-def waves_spanned(tasks_md: Path, ids: list[str]) -> int:
-    """How many tasks.md waves hold these task ids; 0 when none of them is found."""
+def phases_spanned(tasks_md: Path, ids: list[str]) -> int:
+    """How many tasks.md phases hold these task ids; 0 when none of them is found."""
     wanted = set(ids)
-    return sum(1 for block in wave_blocks(tasks_md) if wanted & {tid for tid, _ in block})
+    return sum(1 for block in phase_blocks(tasks_md) if wanted & {tid for tid, _ in block})
 
 
-def next_open_wave(tasks_md: Path) -> list[str]:
-    """The unchecked tasks of the first wave that still has any, the one to close next."""
-    for block in wave_blocks(tasks_md):
+def next_open_phase(tasks_md: Path) -> list[str]:
+    """The unchecked tasks of the first phase that still has any, the one to close next."""
+    for block in phase_blocks(tasks_md):
         open_ids = [tid for tid, done in block if not done]
         if open_ids:
             return open_ids
