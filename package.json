@@ -1452,6 +1452,7 @@
     "check:terminal": "node tooling/scripts/terminal-check.mjs",
     "shots": "npm run compile && npm run compile-web && node tooling/scripts/desktop-check.mjs --shots .shots --sheet",
     "shots:sheet": "node tooling/scripts/shots-sheet.mjs",
+    "shots:critique": "node tooling/scripts/critique-shots.mjs",
     "shots:board": "npm run canvas:build && node tooling/scripts/board-shots.mjs",
     "shots:place": "node tooling/scripts/place-shots.mjs",
     "record": "npm run compile && npm run compile-web && node tooling/scripts/desktop-check.mjs --record .record --only film-tasks-ticking",
