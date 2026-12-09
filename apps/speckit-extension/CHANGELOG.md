@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Changed
+- **The code step runs about twice as fast.** It builds every phase in one session and ==records tasks once per phase==, with the same test results. <!-- area: pipeline -->
+
+### Fixed
+- **The requirements check no longer stalls.** Its reviewer runs in the foreground, so the step never ==sits idle for minutes== waiting on it. <!-- area: pipeline -->
+
 ## [0.30.0] - 2026-11-30
 
 Hooks record whether they ran, and a hands-off run ends on its summary.
