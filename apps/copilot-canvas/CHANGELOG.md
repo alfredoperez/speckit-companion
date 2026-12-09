@@ -6,8 +6,8 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ### Changed
 
-- **The board opens straight on your specs.** The session and repository controls fold behind a ==Repository== button and open on their own only when the board needs them: no specs found, a repository you picked, or a coordinator's session list. <!-- area: copilot-app -->
-- **Only what needs you shows above the list.** The constitution line shows while it is missing or the template, project health only when something is to fix, and the child-session note is gone. <!-- area: copilot-app -->
+- **The board opens straight on your specs.** The session and repository controls fold behind a ==Repository== button and open by themselves only when the board needs them. <!-- area: copilot-app -->
+- **Only what needs you shows above the list.** The constitution line and project health show only when something needs a fix, and the child-session note is gone. <!-- area: copilot-app -->
 
 ### Fixed
 
