@@ -4,6 +4,8 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-09
+
 ### Changed
 
 - **The board opens straight on your specs.** The session and repository controls fold behind a ==Repository== button and open by themselves only when the board needs them. <!-- area: copilot-app -->
