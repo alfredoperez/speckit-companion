@@ -1,9 +1,9 @@
 """Implement builds every phase in one session, and the shipped body says so.
 
-A sealed bench on the hard task timed the code step at 21 minutes with a worker per large
-phase and 12 minutes with none, both passing the same exam. Each worker starts cold and reads
-the documents again, so the handoff costs more than the parallel work saves. This pins the
-rule where a future edit would otherwise quietly restore the fan-out.
+Sealed runs of the hard task timed the code step at 12 to 21 minutes with a worker per large
+phase (four runs) and 11 to 15 with none (four runs), all passing the same exam. Workers bought
+no speed and added swing: each starts cold and reads the documents again. This pins the rule
+where a future edit would otherwise quietly restore the fan-out.
 """
 from __future__ import annotations
 

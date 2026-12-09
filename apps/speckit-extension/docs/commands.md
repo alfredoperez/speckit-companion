@@ -246,7 +246,7 @@ Writes `tasks.md`: a dependency-ordered checklist grouped by user story into pha
 
 Executes `tasks.md` wave by wave in dependency order and closes each phase with one `--close-task` call the moment its last task is done, folding the finishes into `.spec-context.json`. It owns the `- [ ]` checkboxes through that fold rather than editing them by hand. It ends at `implemented` and hands off to converge, which is what completes the spec.
 
-It builds every phase itself in one session. A sealed bench on the hard task timed the step at 21 minutes with a worker per large phase and 12 with none, for the same exam result: each worker starts cold and reads the documents again. The requirements check still hands its review to one worker, in the foreground, so the step never sits idle waiting on a background notification.
+It builds every phase itself in one session. On sealed runs of the hard task the step took 12 to 21 minutes with a worker per large phase and 11 to 15 with none, for the same exam result: each worker starts cold and reads the documents again. The requirements check still hands its review to one worker, in the foreground, so the step never sits idle waiting on a background notification.
 
 ### `speckit.companion.auto`
 

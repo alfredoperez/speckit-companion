@@ -51,7 +51,7 @@ Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as
 
 2. Work `tasks.md` **phase by phase, in dependency order**: **Setup**, then **Foundational** (which blocks every story), then each **user-story** phase in priority order (P1 first), then **Polish**. `tasks.md` lays each phase out as ordered **waves** separated by `**⟶ Wait …**` join lines. The waves are a **dependency map**: tasks inside one wave are independent of each other, so any order is safe, and a `⟶ Wait` line marks where the next tasks depend on everything above it. **Execute wave by wave, in order, and stop at each `⟶ Wait` line until the wave above is done.** Halt on a failed task and report the cause.
 
-3. **Build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, and on a measured run that doubled the step's time for the same result.
+3. **Build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
 
 4. **Close each phase with one call the moment its last task is done**, listing that phase's tasks and no others:
    ```bash

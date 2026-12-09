@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 - **Optional review sections.** Six nodes you can turn on add ==what to review, the options and a by-hand check== to specs and plans. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
 
 ### Changed
-- **The code step runs about a third faster.** It builds every phase in one session and ==records tasks once per phase==, with the same test results. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
+- **The code step takes fewer turns.** It builds every phase in one session and ==records tasks once per phase==, with the same test results. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
 
 ### Fixed
 - **The requirements check no longer stalls.** Its reviewer runs in the foreground, so the step never ==sits idle for minutes== waiting on it. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
