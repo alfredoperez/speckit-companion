@@ -255,7 +255,7 @@ class AddingAShippedOptionalNode(unittest.TestCase):
     def test_the_panel_can_say_it_is_an_add_on_rather_than_one_we_took_out(self):
         """As bare ids the two read identically, which is no help at all."""
         tasks = next(s for s in self.project.graph()["steps"] if s["name"] == "tasks")
-        self.assertEqual(tasks["addOns"], ["review-gaps"])
+        self.assertEqual(tasks["addOns"], ["review-gaps", "tests-in-place"])
 
     def test_a_node_the_recipe_took_out_is_not_called_an_add_on(self):
         self.project.write(

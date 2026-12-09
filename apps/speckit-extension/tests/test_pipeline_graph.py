@@ -292,5 +292,15 @@ class ABrokenConfigurationStillDraws(unittest.TestCase):
         self.assertIn("steps", payload)
 
 
+class ANodeCanWriteItsOwnDescription(unittest.TestCase):
+    def test_a_summary_line_wins_over_the_clipped_first_sentence(self):
+        self.assertEqual(graph_mod._summary("plan", "verify"),
+                         "Ends the plan with up to six checks a person can run by hand.")
+
+    def test_a_node_without_one_still_gets_its_first_sentence(self):
+        self.assertEqual(graph_mod._summary("tasks", "review-gaps"),
+                         "Adversarial gap review: attack the artifacts before implementing them")
+
+
 if __name__ == "__main__":
     unittest.main()

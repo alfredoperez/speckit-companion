@@ -25,3 +25,4 @@ phases:
 # listing them here is what makes them offerable instead of a free-text box.
 optional:
   - review-gaps
+  - tests-in-place

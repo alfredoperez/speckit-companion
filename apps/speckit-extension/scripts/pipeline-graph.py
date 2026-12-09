@@ -83,9 +83,11 @@ def _summary(command: str, node_id: str) -> str:
     sentence come off, so what is left reads as a line about the node.
     """
     try:
-        _meta, body = read_node(command, node_id)
+        meta, body = read_node(command, node_id)
     except SystemExit:
         return ""
+    if isinstance(meta.get("summary"), str) and meta["summary"].strip():
+        return meta["summary"].strip()
     for line in body.splitlines():
         line = line.strip()
         if not line or line.startswith(("<!--", "#", "```")):

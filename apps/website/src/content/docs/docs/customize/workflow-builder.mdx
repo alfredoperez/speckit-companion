@@ -76,6 +76,34 @@ A phase's name opens its menu: rename, split, or merge into the phase above or b
   caption="The phase menu."
 />
 
+## Write your own node
+
+A node is one markdown file of instructions that does one job. Put yours at `.specify/companion/nodes/<step>/<id>.md`, list its id in that step's `nodes:` where it should run, and build. It joins the phase of the node listed before it.
+
+```markdown
+---
+id: house-rules
+name: Check the plan against our house rules
+summary: Checks the plan against the team's rules in docs/rules.md.
+kind: author
+command: plan
+reads: [plan-doc]
+---
+**Check the plan against our house rules.** Read `docs/rules.md` and add a **House rules** section to `plan.md` that names each rule the plan breaks.
+```
+
+| Field | What it does |
+| --- | --- |
+| `id` | The name `nodes:` lists. Match the file name. |
+| `name` | The node's title on the board |
+| `summary` | The line the board and the **Node** picker show. Without one, they show the body's first sentence. |
+| `kind` | `author` for a node that writes into a document. For anything else, copy the kind of a shipped node that does the same job. |
+| `command` | The step the node belongs to |
+| `reads` | The nodes whose output this one needs. The build refuses an order that runs it before them. |
+| `writes` | The file it writes, when it writes one |
+
+Keep a node to one job, so turning it off never takes another with it. The shipped add-ons, which are off until you add them, are a good model: each writes one section and says where it goes.
+
 ## Hooks
 
 A hook is your own work, run before or after a node, a phase or a whole step. There are four kinds.

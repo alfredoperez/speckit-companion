@@ -94,6 +94,31 @@ class APhaseFollowsTheRecipe(unittest.TestCase):
         self.assertIn("review-gaps", flattened)
 
 
+class AGroupingWrittenBeforeANodeShippedStillBuilds(unittest.TestCase):
+    def tearDown(self):
+        assemble.use_project_phases({})
+
+    def test_the_new_node_lands_beside_its_shipped_neighbour(self):
+        assemble.use_project_phases({"specify": [
+            {"name": "set up", "nodes": ["resolve-dir", "classify-size", "persist-size"]},
+            {"name": "write", "nodes": ["draft-spec"]},
+            {"name": "finish", "nodes": ["branch", "finalize", "handoff"]},
+        ]})
+        order = assemble.default_order("specify")
+        write = next(p for p in assemble.phases_for("specify", order) if p["name"] == "write")
+        self.assertEqual(write["nodes"], ["draft-spec", "quality-checklist"])
+        self.assertIsNone(assemble.unexpressible_order("specify", order))
+
+
+class AnOptionalNodeTurnedOnJoinsThePhaseItFollows(unittest.TestCase):
+    def test_a_recipe_naming_an_optional_node_still_builds(self):
+        order = ["size-budget", "gather-context", "plan-doc", "review-first", "options",
+                 "verify", "pick-blocks", "constitution-check", "side-files", "handoff"]
+        author = next(p for p in assemble.phases_for("plan", order) if p["name"] == "author")
+        self.assertEqual(author["nodes"], ["plan-doc", "review-first", "options", "verify", "pick-blocks"])
+        self.assertIsNone(assemble.unexpressible_order("plan", order))
+
+
 class AHookCanAttachToAPhase(unittest.TestCase):
     def test_an_after_hook_lands_outside_the_whole_group(self):
         body = assemble.assemble_command("specify")
