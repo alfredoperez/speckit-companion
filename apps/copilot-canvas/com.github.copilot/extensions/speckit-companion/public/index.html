@@ -17,6 +17,7 @@
             <p class="brand-sub" id="repo-line">Loading specs…</p>
         </div>
         <span class="live" id="live" data-state="connecting"><span class="live-dot" aria-hidden="true"></span><span id="live-label">Connecting</span></span>
+        <button class="btn btn-quiet" id="repository-toggle" type="button" aria-expanded="false" aria-controls="repository-settings" title="Choose which repository this board reads">Repository</button>
         <button class="btn btn-quiet" id="new-spec-toggle" type="button" aria-expanded="false" aria-controls="new-spec">New spec</button>
         <button class="btn btn-icon" id="refresh" type="button" title="Re-read every spec folder" aria-label="Refresh">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M13.25 8a5.25 5.25 0 1 1-1.54-3.71M13.25 2.25v3h-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -24,15 +25,19 @@
     </header>
 
     <form class="new-spec" id="repository-form">
+        <div class="repository-settings" id="repository-settings" hidden>
+        <div class="repository-settings" id="coordinated-session-box" hidden>
         <label for="coordinated-session">Coordinated session</label>
         <select class="search" id="coordinated-session" aria-describedby="coordinated-session-hint"></select>
         <p id="coordinated-session-hint" role="status"></p>
+        </div>
         <label for="repository-root">Repository directory</label>
         <div class="new-spec-row">
             <input class="search" id="repository-root" type="text" placeholder="/absolute/path/to/repository" required>
             <button class="btn btn-quiet" type="button" id="repository-browse">Browse…</button>
             <button class="btn btn-quiet" type="submit">Use repository</button>
             <button class="btn btn-quiet" type="button" id="repository-follow" hidden>Follow session</button>
+        </div>
         </div>
         <p id="repository-warning" role="status" hidden></p>
         <div id="constitution-card" class="constitution-card" aria-label="Constitution" hidden></div>
