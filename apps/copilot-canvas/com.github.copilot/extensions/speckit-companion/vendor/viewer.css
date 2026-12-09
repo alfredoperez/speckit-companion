@@ -1935,33 +1935,34 @@
   color: var(--sk-text-muted);
   display: inline-flex;
 }
-:where(.sk-viewer) #markdown-content .lg-step-group {
+:where(.sk-viewer) #markdown-content .lg-chain-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-:where(.sk-viewer) #markdown-content .lg-step-group--par {
+:where(.sk-viewer) #markdown-content .lg-chain-group--par {
   padding-left: var(--sk-space-3);
   border-left: 2px solid var(--sk-border);
 }
-:where(.sk-viewer) #markdown-content .lg-step {
+:where(.sk-viewer) #markdown-content .lg-chain-step {
   color: var(--sk-text-primary);
 }
-:where(.sk-viewer) #markdown-content .lg-step code {
+:where(.sk-viewer) #markdown-content .lg-chain-step code {
   font-family: var(--sk-font-mono);
   background: none;
   padding: 0;
 }
-:where(.sk-viewer) #markdown-content .lg-step-count {
+:where(.sk-viewer) #markdown-content .lg-chain-step-count {
   font-family: var(--sk-font-mono);
   font-size: 0.8em;
   color: var(--sk-text-muted);
+  white-space: nowrap;
 }
-:where(.sk-viewer) #markdown-content .lg-step--done .codicon {
+:where(.sk-viewer) #markdown-content .lg-chain-step--done .codicon {
   color: var(--sk-success);
   font-size: 12px;
 }
-:where(.sk-viewer) #markdown-content .lg-step-note {
+:where(.sk-viewer) #markdown-content .lg-chain-step-note {
   font-size: var(--sk-text-sm);
   color: var(--sk-text-muted);
 }
