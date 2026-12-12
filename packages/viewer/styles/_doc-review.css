@@ -277,13 +277,13 @@
   #markdown-content .sk-dc-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    order: var(--sk-dc-order, 0);
+    order: var(--dc-order, 0);
   }
   #markdown-content .sk-dc-thumb { width: 72px; height: 64px; margin: 12px 0 12px 12px; }
   #markdown-content .sk-dc-card:not(:has(.sk-dc-thumb)) .sk-dc-body { grid-column: 1 / -1; }
   #markdown-content .sk-dc-line { display: none; }
   #markdown-content .sk-dc-pick { grid-column: 1 / -1; }
-  #markdown-content .sk-dc-opened { order: var(--sk-dc-open-order, 1); }
+  #markdown-content .sk-dc-opened { order: var(--dc-open-order, 1); }
 }
 
 /* ── Verify checklist ── */

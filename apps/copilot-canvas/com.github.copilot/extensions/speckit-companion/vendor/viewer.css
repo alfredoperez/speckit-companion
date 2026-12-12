@@ -5992,7 +5992,7 @@
   :where(.sk-viewer) #markdown-content .sk-dc-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    order: var(--sk-dc-order, 0);
+    order: var(--dc-order, 0);
   }
   :where(.sk-viewer) #markdown-content .sk-dc-thumb {
     width: 72px;
@@ -6009,7 +6009,7 @@
     grid-column: 1 / -1;
   }
   :where(.sk-viewer) #markdown-content .sk-dc-opened {
-    order: var(--sk-dc-open-order, 1);
+    order: var(--dc-open-order, 1);
   }
 }
 :where(.sk-viewer) #markdown-content .sk-vc {

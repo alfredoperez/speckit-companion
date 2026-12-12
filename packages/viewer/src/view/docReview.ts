@@ -56,9 +56,9 @@ function openPicture(card: HTMLElement, letter: string): void {
     const title = card.querySelector<HTMLElement>('[data-dc-title]');
     if (!picture || !body) return;
     const options = Array.from(card.querySelectorAll<HTMLElement>('.sk-dc-card'));
-    options.forEach((o, i) => o.style.setProperty('--sk-dc-order', String(i * 2)));
+    options.forEach((o, i) => o.style.setProperty('--dc-order', String(i * 2)));
     const at = options.findIndex((o) => o.dataset.option === letter);
-    card.style.setProperty('--sk-dc-open-order', String(at * 2 + 1));
+    card.style.setProperty('--dc-open-order', String(at * 2 + 1));
     body.append(picture);
     if (title) title.textContent = `Option ${letter} · ${textOf(options[at]?.querySelector('.sk-dc-name') ?? null)}`;
     card.dataset.dcOpen = letter;
