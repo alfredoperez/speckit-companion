@@ -45,6 +45,12 @@ const shoot = async job => {
     const page = await browser.newPage({ viewport: { width: narrow ? 520 : 1100, height: 800 }, deviceScaleFactor: 2 });
     try {
         await page.goto(`${base}/iframe.html?id=${job.story.id}&viewMode=story`, { waitUntil: 'networkidle', timeout: 30000 });
+        await page
+          .waitForFunction(
+            () => !document.body.classList.contains('sb-show-preparing-story') && document.querySelector('#storybook-root')?.childElementCount > 0,
+            { timeout: 20000 },
+          )
+          .catch(() => {});
         await page.waitForTimeout(600);
         if (await page.locator('.sb-errordisplay').first().isVisible().catch(() => false)) broken.push(job.story.id);
         await page.screenshot({ path: job.file, fullPage: true });
