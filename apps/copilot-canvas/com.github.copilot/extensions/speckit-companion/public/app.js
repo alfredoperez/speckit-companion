@@ -36,6 +36,7 @@ const SECONDARY = [
 
 const state = {
     snapshot: null,
+    repositoryOpen: false,
     selected: null,
     detail: null,
     shown: null,
@@ -55,6 +56,8 @@ const els = {
     layout: $('layout'),
     repoLine: $('repo-line'),
     repositoryForm: $('repository-form'),
+    repositorySettings: $('repository-settings'),
+    repositoryToggle: $('repository-toggle'),
     repositoryRoot: $('repository-root'),
     repositoryBrowse: $('repository-browse'),
     repositoryWarning: $('repository-warning'),
@@ -63,6 +66,7 @@ const els = {
     constitution: $('constitution-card'),
     coordinatedSession: $('coordinated-session'),
     coordinatedHint: $('coordinated-session-hint'),
+    coordinatedBox: $('coordinated-session-box'),
     childrenBox: $('repository-children'),
     childrenHint: $('repository-children-hint'),
     childrenList: $('repository-children-list'),
@@ -305,7 +309,8 @@ function visibleSpecs() {
 function renderChildren() {
     const children = state.snapshot.children ?? [];
     const note = state.snapshot.childNote;
-    els.childrenBox.hidden = children.length === 0 && !note;
+    // With no child sessions the note only says the runtime cannot list them, which someone building with Spec Kit has no use for.
+    els.childrenBox.hidden = children.length === 0;
     els.childrenHint.textContent = children.length > 1 && state.snapshot.rootSource !== 'selected'
         ? 'This chat owns several sessions. Choose the one whose specs to show.'
         : note ?? '';
@@ -326,6 +331,20 @@ function renderChildren() {
         }, child.name || child.sessionId))));
 }
 
+/** The session and repository controls stay folded behind the Repository button unless the board needs them: no specs found, a chosen or bound repository, or a coordinator's session list. */
+function renderRepositorySettings() {
+    const snapshot = state.snapshot;
+    const needed = Boolean(snapshot.missingSpecDirectories)
+        || ['selected', 'bound'].includes(snapshot.rootSource)
+        || Boolean(snapshot.boundSession)
+        || (snapshot.coordinatedSessions ?? []).length > 0;
+    const open = needed || state.repositoryOpen;
+    els.repositorySettings.hidden = !open;
+    els.repositoryToggle.setAttribute('aria-expanded', String(open));
+    // An empty form would still draw its padding and border as a blank bar.
+    els.repositoryForm.hidden = [els.repositorySettings, els.repositoryWarning, els.constitution, els.health, els.childrenBox].every(part => part.hidden);
+}
+
 function renderCoordinatedSessions() {
     const sessions = state.snapshot.coordinatedSessions ?? [];
     const bound = state.snapshot.boundSession;
@@ -335,24 +354,23 @@ function renderCoordinatedSessions() {
     for (const session of sessions) {
         els.coordinatedSession.append(el('option', { value: session.sessionId, text: `${session.name}${session.activity ? ` · ${session.activity}` : ''}` }));
     }
+    // Only a coordinator setup has sessions to pick from; without one the picker is an empty box.
+    els.coordinatedBox.hidden = sessions.length === 0 && !bound;
     els.coordinatedSession.value = bound?.sessionId ?? '';
     els.coordinatedHint.textContent = missing
         ? 'The selected session is not in the latest list. Its last repository remains open; ask the coordinator to refresh or disconnect.'
         : sessions.length ? 'The coordinator maintains this list; commands run in this chat.' : 'Ask the coordinator to update the session list.';
 }
 
-/** One line on the project's constitution, with a button to run the stock command when it is missing or still the template. */
+/** One line on the project's constitution, with a button to run the stock command, shown only while it is missing or still the template. */
 function renderConstitution() {
     const { constitution, missingSpecDirectories } = state.snapshot;
-    els.constitution.hidden = !constitution || missingSpecDirectories;
+    els.constitution.hidden = !constitution || missingSpecDirectories || constitution.state === 'in-place';
     if (els.constitution.hidden) return;
-    const needsRun = constitution.state !== 'in-place';
-    const label = constitution.state === 'missing'
-        ? 'No constitution yet'
-        : constitution.state === 'template' ? 'Constitution · still the template' : `Constitution · in place · changed ${relativeTime(constitution.changedAt)}`;
+    const label = constitution.state === 'missing' ? 'No constitution yet' : 'Constitution · still the template';
     els.constitution.replaceChildren(
         el('span', { class: 'constitution-card__label' }, label),
-        needsRun ? el('button', {
+        el('button', {
             class: 'btn btn-quiet',
             type: 'button',
             title: 'Sends the stock constitution command to the chat',
@@ -367,16 +385,17 @@ function renderConstitution() {
                     button.disabled = false;
                 }
             },
-        }, 'Run constitution') : null);
+        }, 'Run constitution'));
 }
 
 function renderHealth() {
     const items = state.snapshot?.health ?? [];
     const panel = els.health;
-    panel.hidden = items.length === 0;
-    if (!items.length) return;
     const problems = items.filter(item => !item.ok);
     const pending = items.some(item => item.pending);
+    // A project with nothing to fix needs no panel saying so.
+    panel.hidden = problems.length === 0 && !pending;
+    if (panel.hidden) return;
     const wasPending = panel.dataset.pending === '1';
     if (!problems.length) panel.open = false;
     else if (!panel.dataset.seen || (wasPending && !pending && !panel.dataset.folded)) panel.open = true;
@@ -415,6 +434,7 @@ function renderBoard() {
     renderHealth();
     renderChildren();
     renderCoordinatedSessions();
+    renderRepositorySettings();
 
     const shown = visibleSpecs();
     els.listEmpty.hidden = shown.length > 0;
@@ -839,6 +859,12 @@ els.coordinatedSession.addEventListener('change', async () => {
         renderCoordinatedSessions();
         toast(`Could not select the session: ${error.message}`);
     }
+});
+
+els.repositoryToggle.addEventListener('click', () => {
+    state.repositoryOpen = els.repositorySettings.hidden;
+    renderRepositorySettings();
+    if (state.repositoryOpen) els.repositoryRoot.focus();
 });
 
 els.newSpecToggle.addEventListener('click', () => {

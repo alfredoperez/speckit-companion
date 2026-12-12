@@ -120,6 +120,8 @@ button { font: inherit; color: inherit; }
     background: var(--bg-secondary);
     font-size: 13px;
 }
+/* The repository and session controls sit in the form's grid as if unwrapped; [hidden] still removes them. */
+.repository-settings { display: contents; }
 .new-spec-workflow { max-width: 320px; }
 .new-spec-workflow button:disabled {
     color: var(--text-muted);
