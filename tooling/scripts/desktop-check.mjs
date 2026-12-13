@@ -1736,6 +1736,34 @@ try {
         }
     }, { needs: 'talk-sandbox', shots: true });
 
+    await step('talk-comment-flow', 'Talk: one review comment written on the autosave plan, from the plain plan to the saved card, every picture the same window', async () => {
+        await talkWindow();
+        try {
+            await walkAutosave('planned');
+            await openTalkSpec(AUTOSAVE, 'Plan');
+            await page.mouse.move(2, 2);
+            await capture('talk-comment-plan-window', { target: 'window' });
+            const line = webview().locator('.line', { hasText: PLAN_NOTES[0][1] }).first();
+            await line.hover();
+            await page.waitForTimeout(500);
+            await capture('talk-comment-hover-window', { target: 'window', keepPointer: true });
+            await line.locator('.line-add-btn').first().click();
+            const editor = webview().locator('.inline-editor').first();
+            await editor.waitFor({ timeout: 10000 });
+            await editor.locator('.editor-textarea').fill(PLAN_NOTES[0][3]);
+            await page.waitForTimeout(500);
+            await capture('talk-comment-editor-window', { target: 'window', keepPointer: true });
+            await editor.locator('.editor-add').click();
+            const text = await expectText(webview().locator('#refine-submit-btn'), /Refine \(1\)/);
+            await page.mouse.move(2, 2);
+            await page.waitForTimeout(500);
+            await capture('talk-comment-saved-window', { target: 'window' });
+            return text;
+        } finally {
+            resetTalk();
+        }
+    }, { needs: 'talk-sandbox', shots: true });
+
     await step('talk-plan-refined', 'Talk: the same plan after Refine, each comment applied and answered in the plan', async () => {
         await talkWindow();
         try {
@@ -1950,6 +1978,36 @@ try {
             return (await menu.locator('.action-label').allInnerTexts()).map(text => text.trim()).filter(Boolean).join(', ');
         } finally {
             await page.keyboard.press('Escape');
+        }
+    }, { needs: 'talk-sandbox', shots: true });
+
+    await step('talk-sidebar-panes', 'Talk: each sidebar pane on Conduit alone at one width: Specs, Bugs, Ideas and Steering', async () => {
+        await talkWindow();
+        await clear();
+        const settings = join(built.user, 'User', 'settings.json');
+        const before = readFileSync(settings, 'utf8');
+        writeFileSync(settings, JSON.stringify({ ...JSON.parse(before), 'speckit.views.steering.visible': true }, null, 2));
+        const panes = ['Specs', 'Bugs', 'Ideas', 'Steering'];
+        try {
+            await pane('Steering').waitFor({ timeout: 15000 });
+            for (const title of panes) {
+                await setPanes(panes.filter(other => other !== title), false);
+                await setPanes([title], true);
+                for (let tries = 0; tries < 8; tries++) {
+                    const closed = pane(title).locator('.monaco-list-row[aria-expanded="false"]').filter({ hasNotText: 'User' });
+                    if (!(await closed.count())) break;
+                    await closed.first().click();
+                    await page.keyboard.press('ArrowRight');
+                    await page.waitForTimeout(400);
+                }
+                await page.mouse.move(2, 2);
+                await capture(`talk-sidebar-${title.toLowerCase()}`, { target: [pane(title).locator('.pane-header'), pane(title).locator('.monaco-list-row').last()], padding: 8 });
+            }
+            return panes.map(title => `talk-sidebar-${title.toLowerCase()}`).join(', ');
+        } finally {
+            await setPanes(['Steering'], false).catch(() => undefined);
+            await setPanes(['Specs', 'Bugs', 'Ideas'], true).catch(() => undefined);
+            writeFileSync(settings, before);
         }
     }, { needs: 'talk-sandbox', shots: true });
 
