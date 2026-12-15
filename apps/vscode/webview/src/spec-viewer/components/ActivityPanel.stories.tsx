@@ -320,6 +320,23 @@ export const DossierSourceAndLineage: Story = {
     },
 };
 
+// Links both ways: Extends and Replaces open the older specs, Replaced by and Extended by open the newer ones.
+export const DossierSpecLinks: Story = {
+    render: () => {
+        viewerState.value = {
+            ...richReasoningState,
+            extends: 'specs/041-saved-filters',
+            extendsIsSpec: true,
+            supersedes: 'specs/030-old-filters',
+            supersedesIsSpec: true,
+            replacedBy: [{ folder: 'specs/120-filters-v3', name: 'Filters v3' }],
+            extendedBy: [{ folder: 'specs/118-filter-export', name: 'Filter export' }, { folder: 'specs/119-filter-share', name: 'Filter share' }],
+        };
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
 // A plain ticket id stays text.
 export const DossierSourceId: Story = {
     render: () => {

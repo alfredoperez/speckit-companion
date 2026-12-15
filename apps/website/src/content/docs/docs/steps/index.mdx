@@ -213,6 +213,12 @@ Each spec's `.spec-context.json` can record three lineage fields:
 | `extends` | An earlier spec folder this one builds on |
 | `supersedes` | An earlier spec folder this one replaces |
 
+### Following the chain
+
+In VS Code, the spec's Overview shows these links as **Extends** and **Replaces**. Click one to open that spec. A folder that no longer exists stays plain text.
+
+The older spec links forward too. Its Overview shows **Replaced by** and **Extended by** with each newer spec, and a replaced spec reads "replaced by" and the newer spec's name in the Specs list. That way an old spec never looks current.
+
 ## Stock or Companion, measured
 
 One benchmark run (2026-06-10) built the same features through each workflow at three sizes, scored by an independent judge. Timing is one sample per cell, so read it as a direction.

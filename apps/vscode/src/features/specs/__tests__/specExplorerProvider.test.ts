@@ -49,6 +49,11 @@ jest.mock('../../workflows', () => ({
     },
 }));
 
+jest.mock('../specLineage', () => ({
+    lineageFor: jest.fn().mockResolvedValue({ index: undefined, lineage: new Map() }),
+    invalidateLineage: jest.fn(),
+}));
+
 jest.mock('../specContextReader', () => ({
     ...jest.requireActual('../specContextReader'),
     readSpecContextSyncSafe: jest.fn().mockReturnValue(undefined),
@@ -62,6 +67,7 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
 import { resolveSpecDirectories, resolveWorktreeSpecs, hasDuplicateNames } from '../../../core/specDirectoryResolver';
 import { listOtherWorktrees } from '../../../core/worktrees';
 import { readSpecContextSyncSafe } from '../specContextReader';
+import { lineageFor } from '../specLineage';
 import { isCompanionInstalled } from '../../settings/companionPresetReconciler';
 
 const WORKSPACE_ROOT = '/workspace';
@@ -479,6 +485,42 @@ describe('SpecExplorerProvider', () => {
             const groups = await provider.getChildren();
             const specs = await provider.getChildren(groups[0]);
             expect(specs[0].description).toBe('specs/a · Codex CLI');
+        });
+
+        describe('a spec another spec replaces', () => {
+            const replaced = (newer: string[]) => (lineageFor as jest.Mock).mockResolvedValueOnce({
+                index: undefined,
+                lineage: new Map([['specs/a/my-feature', {
+                    replacedBy: newer.map((name, i) => ({ folder: `specs/90${i}-new`, name })),
+                    extendedBy: [],
+                }]]),
+            });
+
+            it('says which specs replaced it', async () => {
+                replaced(['Saved Filters v2', 'Filters Rework']);
+                (resolveSpecDirectories as jest.Mock).mockResolvedValue([{ name: 'my-feature', path: 'specs/a/my-feature' }]);
+                (hasDuplicateNames as jest.Mock).mockReturnValue(new Set());
+                (readSpecContextSyncSafe as jest.Mock).mockReturnValue(undefined);
+                const groups = await provider.getChildren();
+                const specs = await provider.getChildren(groups[0]);
+                expect(specs[0].description).toBe('replaced by Saved Filters v2, Filters Rework');
+            });
+
+            it('leaves a spec nothing replaces as it was', async () => {
+                replaced(['Saved Filters v2']);
+                const row = await getSpecRow('other-feature');
+                expect(row.description).toBeUndefined();
+            });
+
+            it('keeps the folder of a duplicate-named spec beside it', async () => {
+                replaced(['Saved Filters v2']);
+                (resolveSpecDirectories as jest.Mock).mockResolvedValue([{ name: 'my-feature', path: 'specs/a/my-feature' }]);
+                (hasDuplicateNames as jest.Mock).mockReturnValue(new Set(['my-feature']));
+                (readSpecContextSyncSafe as jest.Mock).mockReturnValue({ workflow: 'default', status: 'draft' });
+                const groups = await provider.getChildren();
+                const specs = await provider.getChildren(groups[0]);
+                expect(specs[0].description).toBe('specs/a · replaced by Saved Filters v2');
+            });
         });
     });
 

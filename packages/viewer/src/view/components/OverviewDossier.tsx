@@ -1,3 +1,4 @@
+import { Fragment } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
 import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
@@ -251,6 +252,37 @@ function SourceValue({ source, isIdea }: { source: string; isIdea?: boolean }) {
     return <>{source}</>;
 }
 
+/** A recorded spec folder opens that spec when the host found it in the project; otherwise it stays text. */
+function SpecLinkValue({ folder, isSpec }: { folder: string; isSpec?: boolean }) {
+    if (!isSpec) return <p>{folder}</p>;
+    return (
+        <p>
+            <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder })}>
+                {folder}
+            </button>
+        </p>
+    );
+}
+
+function SpecLinkList({ label, links }: { label: string; links?: ViewerState['replacedBy'] }) {
+    if (!links?.length) return null;
+    return (
+        <>
+            <span class="dossier-meta-label">{label}</span>
+            <p>
+                {links.map((l, i) => (
+                    <Fragment key={l.folder}>
+                        {i > 0 && ', '}
+                        <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder: l.folder })}>
+                            {l.name}
+                        </button>
+                    </Fragment>
+                ))}
+            </p>
+        </>
+    );
+}
+
 function SectionHead({ kicker, title, count, tone }: {
     kicker: string;
     title: string;
@@ -277,7 +309,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
     const livingSpecs = state.livingSpecs;
     const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
     const hasTiming = phaseNames(state).length > 0;
-    const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length);
+    const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length || state.replacedBy?.length || state.extendedBy?.length);
     const hasIntentContent = Boolean(intent || request || approach || area || classification || lineage || livingSpecsCount > 0);
     if (!hasIntentContent && !hasTiming) return null;
 
@@ -322,15 +354,17 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             {extendsFolder && (
                                 <>
                                     <span class="dossier-meta-label">Extends</span>
-                                    <p>{extendsFolder}</p>
+                                    <SpecLinkValue folder={extendsFolder} isSpec={state.extendsIsSpec} />
                                 </>
                             )}
                             {supersedes && (
                                 <>
                                     <span class="dossier-meta-label">Replaces</span>
-                                    <p>{supersedes}</p>
+                                    <SpecLinkValue folder={supersedes} isSpec={state.supersedesIsSpec} />
                                 </>
                             )}
+                            <SpecLinkList label="Replaced by" links={state.replacedBy} />
+                            <SpecLinkList label="Extended by" links={state.extendedBy} />
                             {amendments && amendments.length > 0 && (
                                 <>
                                     <span class="dossier-meta-label">Amended</span>

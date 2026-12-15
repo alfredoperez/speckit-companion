@@ -849,6 +849,20 @@ function SourceValue({ source, isIdea }) {
   }
   return /* @__PURE__ */ u3(S, { children: source });
 }
+function SpecLinkValue({ folder, isSpec }) {
+  if (!isSpec) return /* @__PURE__ */ u3("p", { children: folder });
+  return /* @__PURE__ */ u3("p", { children: /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder }), children: folder }) });
+}
+function SpecLinkList({ label, links }) {
+  if (!links?.length) return null;
+  return /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: label }),
+    /* @__PURE__ */ u3("p", { children: links.map((l3, i3) => /* @__PURE__ */ u3(S, { children: [
+      i3 > 0 && ", ",
+      /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder: l3.folder }), children: l3.name })
+    ] }, l3.folder)) })
+  ] });
+}
 function SectionHead({ kicker, title, count, tone }) {
   return /* @__PURE__ */ u3("header", { class: "dossier-section__head", children: [
     /* @__PURE__ */ u3("div", { children: [
@@ -865,7 +879,7 @@ function IntentSection({ state }) {
   const livingSpecs = state.livingSpecs;
   const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
   const hasTiming = phaseNames(state).length > 0;
-  const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length);
+  const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length || state.replacedBy?.length || state.extendedBy?.length);
   const hasIntentContent = Boolean(intent || request || approach || area || classification || lineage || livingSpecsCount > 0);
   if (!hasIntentContent && !hasTiming) return null;
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Run overview", children: [
@@ -895,12 +909,14 @@ function IntentSection({ state }) {
         ] }),
         extendsFolder && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Extends" }),
-          /* @__PURE__ */ u3("p", { children: extendsFolder })
+          /* @__PURE__ */ u3(SpecLinkValue, { folder: extendsFolder, isSpec: state.extendsIsSpec })
         ] }),
         supersedes && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Replaces" }),
-          /* @__PURE__ */ u3("p", { children: supersedes })
+          /* @__PURE__ */ u3(SpecLinkValue, { folder: supersedes, isSpec: state.supersedesIsSpec })
         ] }),
+        /* @__PURE__ */ u3(SpecLinkList, { label: "Replaced by", links: state.replacedBy }),
+        /* @__PURE__ */ u3(SpecLinkList, { label: "Extended by", links: state.extendedBy }),
         amendments && amendments.length > 0 && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Amended" }),
           /* @__PURE__ */ u3("p", { children: `${amendments.length} ${amendments.length === 1 ? "time" : "times"} \xB7 last: ${amendments[amendments.length - 1]?.what ?? ""}` })

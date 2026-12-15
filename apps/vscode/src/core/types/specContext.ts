@@ -26,6 +26,8 @@ import type {
 } from 'speckit-viewer/contract/specContext';
 
 export * from 'speckit-viewer/contract/specContext';
+import type { SpecLink } from 'speckit-viewer/contract/viewerState';
+export type { SpecLink };
 
 /**
  * Visibility predicate for a footer action.
@@ -89,6 +91,14 @@ export interface ViewerState {
     extends?: string;
     /** An earlier spec folder this one replaces. */
     supersedes?: string;
+    /** True when `extends` names one of the project's specs, so the Overview can open it. */
+    extendsIsSpec?: boolean;
+    /** True when `supersedes` names one of the project's specs, so the Overview can open it. */
+    supersedesIsSpec?: boolean;
+    /** Later specs that replace this one. */
+    replacedBy?: SpecLink[];
+    /** Later specs that extend this one. */
+    extendedBy?: SpecLink[];
     amendments?: AmendmentEntry[];
     expectations?: string[];
     context?: string[];
