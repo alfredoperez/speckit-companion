@@ -48,6 +48,7 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
 
 import { scanDocuments } from '../documentScanner';
 import { generateHtml } from '../html';
+import { writeSpecContext } from '../../specs/specContextWriter';
 
 const SPEC_DIR = '/workspace/specs/my-feature';
 
@@ -219,5 +220,33 @@ describe('SpecViewerProvider.showSpec', () => {
         expect(panel.webview.postMessage).not.toHaveBeenCalledWith(
             expect.objectContaining({ type: 'error' }),
         );
+    });
+
+    describe('a spec from another worktree', () => {
+        const READ_ONLY_ARG = 26;
+        const lastRender = () => {
+            const calls = (generateHtml as jest.Mock).mock.calls;
+            return calls[calls.length - 1];
+        };
+
+        it('opens read-only, with no step or enhancement buttons, and writes nothing to its record', async () => {
+            (scanDocuments as jest.Mock).mockResolvedValue([coreDoc('spec', true)]);
+
+            await provider.showSpec('/wt/feat/specs/700-x');
+
+            expect(lastRender()[READ_ONLY_ARG]).toBe(true);
+            expect(lastRender()[10]).toEqual([]);
+            expect(writeSpecContext).not.toHaveBeenCalled();
+        });
+
+        it('leaves a spec in the open folder editable', async () => {
+            (scanDocuments as jest.Mock).mockResolvedValue([coreDoc('spec', true)]);
+
+            await provider.showSpec(SPEC_DIR);
+
+            expect(lastRender()[READ_ONLY_ARG]).toBe(false);
+            expect(lastRender()[10].length).toBeGreaterThan(0);
+            expect(writeSpecContext).toHaveBeenCalled();
+        });
     });
 });

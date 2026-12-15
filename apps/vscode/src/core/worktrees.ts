@@ -1,0 +1,58 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import type { GitRunner } from './utils/git';
+import { samePath } from './projectRoot';
+
+export const WORKTREES_TIMEOUT_MS = 1500;
+
+/** Another checkout of the project's repository, and the label its specs carry. */
+export interface Worktree {
+    path: string;
+    tag: string;
+}
+
+/** Entries of `git worktree list --porcelain -z`, without bare or prunable ones. */
+export function parseWorktreeList(output: string): Worktree[] {
+    const worktrees: Worktree[] = [];
+    for (const record of output.split('\0\0')) {
+        const fields = record.split('\0').filter(Boolean);
+        const dir = fields.find(f => f.startsWith('worktree '))?.slice('worktree '.length);
+        if (!dir || fields.some(f => f === 'bare' || f.startsWith('prunable'))) continue;
+        const branch = fields.find(f => f.startsWith('branch '))?.slice('branch '.length).replace(/^refs\/heads\//, '');
+        worktrees.push({ path: dir, tag: branch || path.basename(dir) });
+    }
+    return worktrees;
+}
+
+function realPath(p: string): string {
+    try {
+        return fs.realpathSync(p);
+    } catch {
+        return path.resolve(p);
+    }
+}
+
+/** The project's other worktrees, at the project's subfolder inside each; none when git fails. */
+export async function listOtherWorktrees(projectRoot: string, git: GitRunner): Promise<Worktree[]> {
+    try {
+        const [list, top] = await Promise.all([
+            git(['worktree', 'list', '--porcelain', '-z'], projectRoot),
+            git(['rev-parse', '--show-toplevel'], projectRoot),
+        ]);
+        const sub = path.relative(realPath(top.trim()), realPath(projectRoot));
+        const self = realPath(projectRoot);
+        return parseWorktreeList(list)
+            .map(w => ({ ...w, path: path.join(w.path, sub) }))
+            .filter(w => fs.existsSync(w.path) && !samePath(realPath(w.path), self));
+    } catch {
+        return [];
+    }
+}
+
+/** A folder in another checkout: outside the project, or under a nested worktree's own `.git`. */
+export function isInOtherCheckout(projectRoot: string, dir: string): boolean {
+    for (let d = path.resolve(dir); ; d = path.dirname(d)) {
+        if (samePath(d, projectRoot)) return false;
+        if (fs.existsSync(path.join(d, '.git')) || path.dirname(d) === d) return true;
+    }
+}

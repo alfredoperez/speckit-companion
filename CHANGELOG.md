@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Follow specs running in other worktrees.** The Specs list shows ==each worktree's specs, tagged with its branch==, and opens them read-only. ([#1088](https://github.com/alfredoperez/speckit-companion/pull/1088)) <!-- area: sidebar -->
+
 ### Fixed
 - **The execution order reads on one line.** Each phase keeps its own name and count in the strip instead of ==wrapping one word a line==. ([#1078](https://github.com/alfredoperez/speckit-companion/pull/1078)) <!-- area: spec-viewer -->
 - **Completed specs take review comments again.** You can comment on any line and Refine it, and ==the spec stays completed==. ([#1085](https://github.com/alfredoperez/speckit-companion/pull/1085)) <!-- area: spec-viewer -->

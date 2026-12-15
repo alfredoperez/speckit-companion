@@ -1,0 +1,652 @@
+{
+  "workflow": "companion",
+  "specName": "Specs from other worktrees in the sidebar",
+  "branch": "main",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:09:35.888Z"
+    },
+    {
+      "step": "specify",
+      "substep": "classify-size",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:09:50.973Z"
+    },
+    {
+      "step": "specify",
+      "substep": "draft-spec",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:10:12.689Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T16:10:13.231Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:10:18.052Z"
+    },
+    {
+      "step": "plan",
+      "substep": "plan-doc",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:00.015Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:11.225Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:12:16.845Z"
+    },
+    {
+      "step": "tasks",
+      "substep": "tasks-doc",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:35.308Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:35.813Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:12:42.657Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:55.412Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:12:55.412Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:13:11.140Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:13:11.140Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:13:32.305Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:18:14.557Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:18:14.557Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:18:14.557Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:19:53.423Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:20:06.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:20:06.832Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:29:59.439Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:29:59.469Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:30:04.892Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T16:30:11.368Z"
+    }
+  ],
+  "unattended": true,
+  "request": "Issue #1082: Show specs running in other git worktrees in the sidebar.\n\nA spec running in another git worktree doesn't show in the VS Code sidebar. The sidebar only reads `specs/` in the open folder (`resolveSpecDirectories` in `apps/vscode/src/core/specDirectoryResolver.ts`). So while a run goes on in a worktree, you can't follow it from the window you're working in on `main`. People run several specs at once, each in its own worktree; a user asked for this after a talk. The Copilot canvas already follows a session's worktree (`apps/copilot-canvas/.../specs-core.mjs`), the VS Code extension doesn't.\n\nOwner decision: a FLAT list, no grouping. Worktree specs join the same Specs list, each with a worktree tag (the branch or folder name). A worktree usually holds one spec.\n\nProposal from the issue:\n- Ask git for the project's worktrees (`git worktree list --porcelain`) and read each one's spec directories (same `speckit.specDirectories` patterns).\n- Show their specs in the same flat list, each with a worktree tag.\n- Opening one shows the viewer with live status from that worktree's `.spec-context.json`.\n- Refresh when a worktree is added or removed, and when its record changes.\n- Step buttons on a worktree spec: decide in the plan between running in that worktree's folder or opening read-only. Prefer the smallest safe choice.\n- Skip a worktree that is the open folder itself, and skip a spec folder whose name already shows from the main checkout only if it is the same path (same-named specs on different branches both show, tagged).\n- Out of scope: multi-root workspaces (#1070).\n\nRules: ask `getProjectRoot()` for the project folder; the host owns the filesystem; repository text reaches the panel as text; use the existing GitRunner in `apps/vscode/src/core/utils/` if it fits. Update the site doc page for the Specs sidebar, a changelog line under [Unreleased], and stories for any changed webview component. PR body must carry `Closes #1082`.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "draft-spec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:09:50.943Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "plan-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:11:59.986Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "tasks-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:12:35.281Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:12:42.655Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run, boundaries not stamped",
+      "by": "ai",
+      "at": "2026-12-15T16:25:46.715Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T16:30:04.661Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 1,
+      "type": "command",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:30:04.661Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:30:04.661Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:30:04.661Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T16:30:04.661Z"
+    }
+  ],
+  "expectations": [
+    "Grouping specs by worktree",
+    "Multi-root workspaces (#1070)",
+    "Creating worktrees (#1084)"
+  ],
+  "context": [
+    "area: apps/vscode/src/core/specDirectoryResolver.ts",
+    "area: apps/vscode/src/features/specs/specExplorerProvider.ts",
+    "area: apps/vscode/src/core/utils (GitRunner)",
+    "constraint: getProjectRoot is the one project-folder source",
+    "constraint: spec paths are joined onto the project root at every call site"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "List spec folders from every other worktree",
+      "tasks": [
+        "T002",
+        "T003",
+        "T004",
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "apps/vscode/src/core/__tests__/worktrees.test.ts::real git worktree add; specExplorerProvider.test.ts::lists a worktree spec beside a same-named main spec"
+      ]
+    },
+    "FR-002": {
+      "title": "Tag each worktree spec with its branch or folder",
+      "tasks": [
+        "T002",
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "worktrees.test.ts::reads the branch",
+        "and the folder name when detached; specExplorerProvider.test.ts::tagged with its branch"
+      ]
+    },
+    "FR-003": {
+      "title": "Open folder not listed as a worktree; its specs untagged",
+      "tasks": [
+        "T001",
+        "T003",
+        "T005",
+        "T006",
+        "T008"
+      ],
+      "tests": [
+        "worktrees.test.ts::skips the open folder; specExplorerProvider.test.ts::main row untagged"
+      ]
+    },
+    "FR-004": {
+      "title": "Opening a worktree spec shows its documents and status",
+      "tasks": [
+        "T007",
+        "T008"
+      ],
+      "tests": [
+        "specExplorerProvider.test.ts::opens the worktree spec from its own folder; showSpec.test.ts::opens read-only; worktrees.test.ts::isInOtherCheckout"
+      ]
+    },
+    "FR-005": {
+      "title": "Refresh on worktree add/remove and record change",
+      "tasks": [
+        "T009"
+      ],
+      "tests": [
+        "apps/vscode/tests/unit/features/fileWatchers.spec.ts::record change refreshes; removed worktree drops its watchers"
+      ]
+    },
+    "FR-006": {
+      "title": "No git or no repo: open folder specs only, no error",
+      "tasks": [
+        "T003",
+        "T005"
+      ],
+      "tests": [
+        "worktrees.test.ts::git failure gives none; fileWatchers.spec.ts::watches nothing outside a git repository; specExplorerProvider.test.ts::shows the open folder alone"
+      ]
+    },
+    "FR-007": {
+      "title": "Site page says worktree specs show, tagged",
+      "tasks": [
+        "T010"
+      ],
+      "assumes": "viewer-and-sidebar.mdx paragraph, read by eye"
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Follow specs running in other git worktrees from the main sidebar",
+  "size": "normal",
+  "source": "#1082",
+  "decisions": [
+    {
+      "decision": "Worktree spec paths stay relative to the open folder, with .. segments",
+      "why": "every path.join(projectRoot, spec.path) call site then resolves into the worktree unchanged",
+      "rejected": "absolute paths or a root field on every entry",
+      "by": "agent",
+      "at": "2026-12-15T16:12:10.992Z"
+    },
+    {
+      "decision": "Worktree rows are read-only via a +worktree context suffix",
+      "why": "the run belongs to the worktree window; per-spec dispatch folders are #1070 scope",
+      "rejected": "dispatching steps in the worktree folder",
+      "by": "agent",
+      "at": "2026-12-15T16:12:10.992Z"
+    },
+    {
+      "decision": "git worktree list --porcelain -z via the injected GitRunner; any failure yields no worktrees",
+      "why": "matches the freshness check pattern and keeps today sidebar on failure",
+      "rejected": "reading .git/worktrees by hand",
+      "by": "agent",
+      "at": "2026-12-15T16:12:10.992Z"
+    },
+    {
+      "decision": "RelativePattern watchers per worktree plus one on the git worktrees folder",
+      "why": "plain glob watchers see only the open folder",
+      "rejected": "polling on a timer",
+      "by": "agent",
+      "at": "2026-12-15T16:12:10.992Z"
+    },
+    {
+      "decision": "Worktree specs open read-only: no footer, no enhancement buttons, no record writes, host drops write messages",
+      "why": "A run belongs to the window it runs in; the smallest safe choice",
+      "rejected": "Dispatching steps into the worktree folder from this window",
+      "by": "agent",
+      "at": "2026-12-15T16:25:46.740Z"
+    },
+    {
+      "decision": "Worktree spec paths stay relative to the project root (../wt/specs/x)",
+      "why": "Every existing root-join reaches the worktree with no call site changed",
+      "rejected": "A second absolute-path field on every spec",
+      "by": "agent",
+      "at": "2026-12-15T16:25:46.740Z"
+    },
+    {
+      "decision": "Another checkout is any folder reached before the project root that holds a .git entry",
+      "why": "Covers worktrees outside the project and nested ones like .claude/worktrees",
+      "rejected": "A path test on .., which missed nested worktrees",
+      "by": "agent",
+      "at": "2026-12-15T16:25:46.740Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan: a core worktrees module feeds the resolver; rows are tagged, read-only and watched",
+      "key_finding": "a relative path with .. lets ~20 root-join call sites reach worktree specs untouched"
+    },
+    "tasks": {
+      "summary": "12 tasks: foundational worktrees module, sidebar rows, watchers, docs"
+    },
+    "implement": {
+      "summary": "Specs from other git worktrees list in the sidebar tagged by branch, open read-only, and refresh as worktrees change"
+    }
+  },
+  "approach": "List other worktrees with git, run the existing resolver on each, and store their spec paths relative to the open folder so every existing join resolves. Rows carry the branch as a tag, a +worktree context value that hides step buttons, and per-worktree watchers refresh them.",
+  "workingBranch": "feat/1082-worktree-specs-sidebar",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "samePath exported; porcelain parser for worktrees",
+      "files": [
+        "apps/vscode/src/core/projectRoot.ts",
+        "apps/vscode/src/core/worktrees.ts"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "samePath exported; porcelain parser for worktrees",
+      "files": [
+        "apps/vscode/src/core/projectRoot.ts",
+        "apps/vscode/src/core/worktrees.ts"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "listOtherWorktrees and resolveWorktreeSpecs with root-relative paths",
+      "files": [
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/core/specDirectoryResolver.ts"
+      ],
+      "wave": "T003-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "listOtherWorktrees and resolveWorktreeSpecs with root-relative paths",
+      "files": [
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/core/specDirectoryResolver.ts"
+      ],
+      "wave": "T003-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Worktree tests: parser, skip rules, git failure, real worktree, resolver paths",
+      "files": [
+        "apps/vscode/src/core/__tests__/worktrees.test.ts"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Worktree specs list tagged, hide run menus, and open read-only in the viewer",
+      "files": [
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts"
+      ],
+      "wave": "T006-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Worktree specs list tagged, hide run menus, and open read-only in the viewer",
+      "files": [
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts"
+      ],
+      "wave": "T006-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Worktree specs list tagged, hide run menus, and open read-only in the viewer",
+      "files": [
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts"
+      ],
+      "wave": "T006-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Watch each worktree's spec records and git's worktree list; refresh the sidebar and open viewer",
+      "files": [
+        "apps/vscode/src/features/fileWatchers.ts",
+        "apps/vscode/tests/unit/features/fileWatchers.spec.ts"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Site paragraph on worktree specs and a changelog line",
+      "files": [
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "CHANGELOG.md"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Site paragraph on worktree specs and a changelog line",
+      "files": [
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "CHANGELOG.md"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Typecheck green; full jest 5031/5032, the one failure is the changelog link waiting on the PR number"
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "12 files changed"
+    ]
+  },
+  "verified": [
+    {
+      "what": "Independent requirements check (FR-001..FR-007)",
+      "result": "6 met, FR-004 at risk for worktrees nested in the project; fixed with isInOtherCheckout and a test"
+    },
+    {
+      "what": "typecheck",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "6ce44838",
+      "tree": "fe6e3c2d294eda21eeef4ef87520db532b72fb22"
+    },
+    {
+      "what": "unit tests",
+      "command": "npx jest",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 72.9,
+      "result": "Snapshots:   0 total · Time:        72.173 s, estimated 77 s · Ran all test suites.",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "6ce44838",
+      "tree": "fe6e3c2d294eda21eeef4ef87520db532b72fb22"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The open folder's own spec watchers (**/specs/**) also see records in worktrees nested inside it and run completion logic on them; this predates the change",
+      "step": "implement"
+    },
+    {
+      "note": "Second review round on the fixes ran inline, not by a separate reviewer",
+      "step": "implement"
+    }
+  ],
+  "last_action": "review fixes applied; running suites",
+  "convergeStartedAt": "2026-12-15T16:30:04.943Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-15T16:30:04.999Z",
+      "by": "extension",
+      "finishedAt": "2026-12-15T16:30:11.462Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -10,7 +10,9 @@ import {
     getStepFile,
     WorkflowStepConfig,
 } from '../workflows';
-import { resolveSpecDirectories, hasDuplicateNames, deriveChangeRoot, type SpecDirectoryInfo } from '../../core/specDirectoryResolver';
+import { resolveSpecDirectories, resolveWorktreeSpecs, hasDuplicateNames, deriveChangeRoot, type SpecDirectoryInfo } from '../../core/specDirectoryResolver';
+import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../../core/worktrees';
+import { makeDefaultGitRunner } from '../../core/utils/git';
 import { SpecStatuses, WorkflowSteps, ConfigKeys } from '../../core/constants';
 import { getProjectRoot } from '../../core/projectRoot';
 import { readSpecContextSyncSafe } from './specContextReader';
@@ -32,6 +34,7 @@ import { reportInstallPromptShown } from '../../core/telemetry';
 export interface SpecInfo {
     name: string;
     path: string;
+    worktree?: string;
 }
 
 export type SpecLifecycleContextValue =
@@ -86,12 +89,12 @@ export function lifecycleContextValue(
 }
 
 export const SPEC_TERMINAL_SUFFIX = '+terminal';
+/** Marks a spec from another worktree; no row menu matches it, so its run actions hide. */
+export const SPEC_WORKTREE_SUFFIX = '+worktree';
 
-/** The lifecycle value of a spec row, with or without the live-terminal suffix. */
+/** The lifecycle value of a spec row, without its terminal or worktree suffix. */
 function specLifecycleOf(contextValue: string | undefined): string | undefined {
-    return contextValue?.endsWith(SPEC_TERMINAL_SUFFIX)
-        ? contextValue.slice(0, -SPEC_TERMINAL_SUFFIX.length)
-        : contextValue;
+    return contextValue?.replace(SPEC_WORKTREE_SUFFIX, '').replace(SPEC_TERMINAL_SUFFIX, '');
 }
 
 export function isSpecLifecycleItem(contextValue: string | undefined): boolean {
@@ -101,6 +104,8 @@ export function isSpecLifecycleItem(contextValue: string | undefined): boolean {
 
 export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
     public activeSpecName: string | null = null;
+    /** The list the root last built, so expanding a group does not ask git again. */
+    private lastSpecs?: SpecInfo[];
     public expandAllSpecs: boolean = false;
 
     constructor(
@@ -131,7 +136,14 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
         }
 
         try {
-            return await resolveSpecDirectories(projectRoot);
+            const [own, others] = await Promise.all([
+                resolveSpecDirectories(projectRoot),
+                listOtherWorktrees(projectRoot, makeDefaultGitRunner(WORKTREES_TIMEOUT_MS))
+                    .then(worktrees => resolveWorktreeSpecs(projectRoot, worktrees))
+                    .catch(() => []),
+            ]);
+            this.lastSpecs = [...own, ...others];
+            return this.lastSpecs;
         } catch {
             this.log('Error resolving spec directories');
             return [];
@@ -300,11 +312,11 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
         } else if (isSpecGroupItem(element.contextValue)) {
             // Show specs within a group
             const specs = element.groupSpecs || [];
-            const allSpecs = await this.getSpecs();
-            const duplicateNames = hasDuplicateNames(allSpecs);
+            const allSpecs = this.lastSpecs ?? await this.getSpecs();
+            const duplicateNames = hasDuplicateNames(allSpecs.filter(s => !s.worktree));
 
             return specs.map(spec => {
-                const isActive = this.activeSpecName === spec.name;
+                const isActive = !spec.worktree && this.activeSpecName === spec.name;
                 const specFullPath = path.join(basePath, spec.path);
                 const specContext = readSpecContextSyncSafe(specFullPath) ?? undefined;
                 const displayName = resolveSpecDisplayName(specContext?.specName, spec.name);
@@ -314,7 +326,8 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                         ? vscode.TreeItemCollapsibleState.Expanded
                         : vscode.TreeItemCollapsibleState.Collapsed,
                     lifecycleContextValue(specContext)
-                        + (getSpecTerminal(specFullPath) ? SPEC_TERMINAL_SUFFIX : ''),
+                        + (getSpecTerminal(specFullPath) ? SPEC_TERMINAL_SUFFIX : '')
+                        + (spec.worktree ? SPEC_WORKTREE_SUFFIX : ''),
                     this.context,
                     spec.name,
                     undefined,
@@ -331,7 +344,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                     isActive,
                     specContext
                 );
-                if (duplicateNames.has(spec.name)) {
+                if (spec.worktree) {
+                    item.description = [spec.worktree, item.description].filter(Boolean).join(' · ');
+                } else if (duplicateNames.has(spec.name)) {
                     const parentDir = spec.path.substring(0, spec.path.lastIndexOf('/'));
                     const assistant = resolveSpecAssistant(specContext);
                     item.description = assistant ? `${parentDir} · ${assistant}` : parentDir;

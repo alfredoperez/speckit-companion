@@ -4,7 +4,25 @@ import { ConfigKeys } from './constants';
 
 export interface SpecDirectoryInfo {
     name: string;
+    /** Relative to the project root; starts with `..` for a worktree outside it. */
     path: string;
+    /** The worktree tag, for a spec from another checkout of the repository. */
+    worktree?: string;
+}
+
+/** Each worktree's specs, with paths relative to the project root so every root-join reaches them. */
+export async function resolveWorktreeSpecs(
+    projectRoot: string,
+    worktrees: { path: string; tag: string }[],
+): Promise<SpecDirectoryInfo[]> {
+    const lists = await Promise.all(worktrees.map(async w =>
+        (await resolveSpecDirectories(w.path)).map(spec => ({
+            name: spec.name,
+            path: path.relative(projectRoot, path.join(w.path, spec.path)).replace(/\\/g, '/'),
+            worktree: w.tag,
+        })),
+    ));
+    return lists.flat();
 }
 
 /**

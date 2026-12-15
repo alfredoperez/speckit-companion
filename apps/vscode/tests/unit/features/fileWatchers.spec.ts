@@ -1,8 +1,14 @@
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { setupFileWatchers, setupSpecViewerWatcher } from '../../../src/features/fileWatchers';
+import { setupFileWatchers, setupSpecViewerWatcher, setupWorktreeWatchers } from '../../../src/features/fileWatchers';
 import { getFileWatcherPatterns } from '../../../src/core/specDirectoryResolver';
+import { listOtherWorktrees } from '../../../src/core/worktrees';
+
+jest.mock('../../../src/core/worktrees', () => ({
+    ...jest.requireActual('../../../src/core/worktrees'),
+    listOtherWorktrees: jest.fn().mockResolvedValue([]),
+}));
 
 const flushPromises = () => new Promise(resolve => setImmediate(resolve));
 
@@ -129,5 +135,75 @@ describe('setupSpecViewerWatcher', () => {
 
         expect(specViewer.handleSpecDirectoryGone).toHaveBeenCalledWith(uri.fsPath);
         expect(specViewer.handleFileDeleted).not.toHaveBeenCalled();
+    });
+});
+
+describe('setupWorktreeWatchers', () => {
+    let specExplorer: any;
+    let specViewer: any;
+    let context: any;
+    const git = jest.fn();
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({
+            get: jest.fn().mockReturnValue(['specs']),
+        });
+        (vscode.workspace as any).workspaceFolders = [{ uri: vscode.Uri.file('/repo'), name: 'repo', index: 0 }];
+        (listOtherWorktrees as jest.Mock).mockReset().mockResolvedValue([{ path: '/wt/feat', tag: 'feat' }]);
+        git.mockReset().mockResolvedValue('.git\n');
+        specExplorer = { refresh: jest.fn() };
+        specViewer = { refreshIfDisplaying: jest.fn(), handleFileDeleted: jest.fn() };
+        context = { subscriptions: [] };
+    });
+
+    afterEach(() => {
+        (vscode.workspace as any).workspaceFolders = undefined;
+    });
+
+    function watchersUnder(base: string): any[] {
+        return (vscode.workspace.createFileSystemWatcher as jest.Mock).mock.results
+            .map(r => r.value)
+            .filter(w => w.pattern instanceof vscode.RelativePattern && w.pattern.base === base);
+    }
+
+    it('watches git\'s worktree list and each worktree\'s spec records', async () => {
+        await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
+
+        expect(watchersUnder('/repo/.git').map(w => w.pattern.pattern)).toEqual(['worktrees/*/HEAD']);
+        expect(watchersUnder('/wt/feat').map(w => w.pattern.pattern)).toContain('**/specs/**/.spec-context.json');
+    });
+
+    it('a record change in a worktree refreshes the sidebar and the open viewer', async () => {
+        await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
+        specExplorer.refresh.mockClear();
+        const record = vscode.Uri.file('/wt/feat/specs/700-x/.spec-context.json');
+
+        await watchersUnder('/wt/feat')[0].fireChange(record);
+        await new Promise(resolve => setTimeout(resolve, 350));
+
+        expect(specViewer.refreshIfDisplaying).toHaveBeenCalledWith(record.fsPath);
+        expect(specExplorer.refresh).toHaveBeenCalled();
+    });
+
+    it('a removed worktree drops its watchers', async () => {
+        await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
+        const [specWatcher] = watchersUnder('/wt/feat');
+        (listOtherWorktrees as jest.Mock).mockResolvedValue([]);
+
+        await watchersUnder('/repo/.git')[0].fireDelete(vscode.Uri.file('/repo/.git/worktrees/feat/HEAD'));
+        await new Promise(resolve => setTimeout(resolve, 1100));
+        await flushPromises();
+
+        expect(specWatcher.dispose).toHaveBeenCalled();
+    });
+
+    it('watches nothing outside a git repository', async () => {
+        git.mockRejectedValue(new Error('not a git repository'));
+
+        await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
+
+        expect(watchersUnder('/repo/.git')).toHaveLength(0);
+        expect(listOtherWorktrees).not.toHaveBeenCalled();
     });
 });
