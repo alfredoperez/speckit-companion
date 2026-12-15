@@ -183,16 +183,21 @@ function resolveStep(name: string, model: LgTasksModel): LgPhase | null {
     if (num) return model.phases.find((p) => p.key === num[1]!.toLowerCase()) ?? null;
     const us = n.match(/^(US\d+)\b/i);
     if (us) return model.phases.find((p) => p.story === us[1]!.toUpperCase()) ?? null;
-    const word = n.toLowerCase().replace(/\(.*?\)/g, '').trim().split(/\s+/)[0];
+    const whole = n.toLowerCase().replace(/\(.*?\)/g, '').trim();
+    const word = whole.split(/\s+/)[0];
     if (!word) return null;
-    return model.phases.find((p) => p.title.toLowerCase().startsWith(word)) ?? null;
+    const starts = (prefix: string) => model.phases.filter((p) => p.title.toLowerCase().startsWith(prefix));
+    const exact = starts(whole);
+    if (exact.length) return exact[0]!;
+    const loose = starts(word);
+    return loose.length === 1 ? loose[0]! : null;
 }
 
 function chainStep(p: LgPhase): string {
     const c = counts(p.tasks);
     const done = phaseDone(p);
     const label = p.story ? `<code>${escapeHtml(p.story)}</code> ${escapeHtml(p.title)}` : escapeHtml(p.title);
-    return `<span class="lg-step${done ? ' lg-step--done' : ''}"><span class="lg-step-name">${label}</span> <span class="lg-step-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span></span>`;
+    return `<span class="lg-chain-step${done ? ' lg-chain-step--done' : ''}"><span class="lg-chain-step-name">${label}</span> <span class="lg-chain-step-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span></span>`;
 }
 
 /** The chain card for an "Execution order" section made only of bullets, or null to leave the section as written. */
@@ -215,10 +220,10 @@ function dependencyChain(body: string[], model: LgTasksModel): string | null {
         if (phases.every(Boolean) && phases.length) {
             known++;
             const unique = [...new Set(phases as LgPhase[])];
-            if (unique.length === 1) out.push(`<span class="lg-step-group">${chainStep(unique[0]!)}</span>`);
-            else out.push(`<span class="lg-step-group lg-step-group--par">${unique.map(chainStep).join('')}${/disjoint|parallel/i.test(step) ? '<span class="lg-step-note">disjoint files, may run together</span>' : ''}</span>`);
+            if (unique.length === 1) out.push(`<span class="lg-chain-group">${chainStep(unique[0]!)}</span>`);
+            else out.push(`<span class="lg-chain-group lg-chain-group--par">${unique.map(chainStep).join('')}${/disjoint|parallel/i.test(step) ? '<span class="lg-chain-step-note">disjoint files, may run together</span>' : ''}</span>`);
         } else {
-            out.push(`<span class="lg-step-group"><span class="lg-step"><span class="lg-step-name">${parseInline(step.trim())}</span></span></span>`);
+            out.push(`<span class="lg-chain-group"><span class="lg-chain-step"><span class="lg-chain-step-name">${parseInline(step.trim())}</span></span></span>`);
         }
     }
     if (known === 0) return null;
