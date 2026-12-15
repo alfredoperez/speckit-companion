@@ -88,8 +88,34 @@ def declared_phases(command: str) -> list:
     """
     own = _project_phases.get(command)
     if own:
-        return [dict(phase) for phase in own]
+        return with_shipped_nodes(own, shipped_phases(command), default_order(command))
     return shipped_phases(command)
+
+
+def with_shipped_nodes(own: list, shipped: list, order: list) -> list:
+    """A project's phases, plus any shipped node they never mention.
+
+    A grouping written before a node shipped would otherwise refuse to build the
+    day the extension adds one. The new node goes beside its shipped neighbour.
+    """
+    phases = [dict(phase, nodes=list(phase["nodes"])) for phase in own]
+    placed = {n for phase in phases for n in phase["nodes"]}
+    in_shipped = [n for n in order if any(n in p["nodes"] for p in shipped)]
+    for i, node in enumerate(in_shipped):
+        if node in placed:
+            continue
+        before = next((n for n in reversed(in_shipped[:i]) if n in placed), None)
+        after = next((n for n in in_shipped[i + 1:] if n in placed), None)
+        if before is not None:
+            home = next(p for p in phases if before in p["nodes"])
+            home["nodes"].insert(home["nodes"].index(before) + 1, node)
+        elif after is not None:
+            home = next(p for p in phases if after in p["nodes"])
+            home["nodes"].insert(home["nodes"].index(after), node)
+        elif phases:
+            phases[-1]["nodes"].append(node)
+        placed.add(node)
+    return phases
 
 
 def phases_for(command: str, order: list) -> list:
@@ -118,9 +144,21 @@ def phases_for(command: str, order: list) -> list:
             # reorder inside a phase is reported as applied and changes nothing.
             grouped.append({"name": phase["name"], "nodes": sorted(nodes, key=rank.get)})
             seen.update(nodes)
-    # A recipe may name a node no phase claims. It still runs — order is the
-    # authority — so it goes in a trailing phase rather than being dropped.
-    unclaimed = [n for n in order if n not in seen]
+    # A recipe may name a node no phase claims, such as an optional one it turned
+    # on. It joins the phase of the node it follows in the recipe, so turning it
+    # on never splits a phase; with no neighbour it goes in a trailing phase.
+    home = {n: g for g in grouped for n in g["nodes"]}
+    unclaimed = []
+    for i, node in enumerate(order):
+        if node in seen:
+            continue
+        near = next((n for n in reversed(order[:i]) if n in home), None) \
+            or next((n for n in order[i + 1:] if n in home), None)
+        if near is None:
+            unclaimed.append(node)
+            continue
+        home[node] = home[near]
+        home[near]["nodes"] = sorted(home[near]["nodes"] + [node], key=rank.get)
     if unclaimed:
         grouped.append({"name": "other", "nodes": unclaimed})
     return grouped

@@ -9,7 +9,7 @@ reads: [implement-exec]
 
 Green tests are not the same claim as working software. A run can finish with every test passing, every review clean, and a button that does nothing, because the tests assert what the code does and nobody opened the thing.
 
-Write `<feature_directory>/verify.md`, one check per acceptance scenario in the spec, in the order a person would actually do them:
+Write `<feature_directory>/verify.md`, one check per acceptance scenario and Verification plan step in the spec, in the order a person would actually do them; the **Verify** lines in `plan.md` are only a seed:
 
 ```markdown
 # Verify by hand: [FEATURE NAME]
@@ -26,7 +26,7 @@ you expect. A line you cannot do is a finding, not a skip.
 
 ## What did not work
 
-_(leave empty if everything above passed)_
+_(leave empty if everything above passed; otherwise one `- **Step N:** what happened` line per failed check)_
 ```
 
 Rules for writing it:
