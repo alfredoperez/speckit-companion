@@ -697,17 +697,23 @@ try {
         return `${await joined.count()} joined paragraph(s)`;
     }, { needs: 'fixtures' });
 
-    await step('tasks-no-blank-band', 'A short document starts right under the outline', async () => {
+    await step('tasks-no-blank-band', 'No blank band above the first phase of the tasks page', async () => {
         await clear();
         await (await row('Specs', 'Demo — Tasked')).click();
         await webview().locator('.step-tab', { hasText: 'Tasks' }).click();
-        await webview().locator('.phase-header').first().waitFor({ timeout: 15000 });
-        const gap = await webview().locator('#content-area').evaluate((area) => {
-            const top = area.querySelector('.phase-header').getBoundingClientRect().top;
-            return Math.round(top - area.getBoundingClientRect().top);
+        await webview().locator('.lg-phase-head').first().waitFor({ timeout: 15000 });
+        // The summary and the tasks file's own intro sit above the first phase; only empty space between blocks counts.
+        const gap = await webview().locator('#markdown-content').evaluate((content) => {
+            const blocks = [...content.children].filter((e) => e.getBoundingClientRect().height > 0);
+            const end = blocks.findIndex((e) => e.matches('.lg-phase') || e.querySelector('.lg-phase-head'));
+            if (end < 1) return -1;
+            let widest = 0;
+            for (let i = 1; i <= end; i++) widest = Math.max(widest, blocks[i].getBoundingClientRect().top - blocks[i - 1].getBoundingClientRect().bottom);
+            return Math.round(widest);
         });
-        if (gap > 170) throw new Error(`the first phase starts ${gap}px down the page`);
-        return `${gap}px from the top of the page`;
+        if (gap < 0) throw new Error('the first phase is not a top-level block of the page');
+        if (gap > 80) throw new Error(`a ${gap}px blank band sits above the first phase`);
+        return `widest gap above the first phase: ${gap}px`;
     }, { needs: 'fixtures' });
 
     await step('report-header-line', 'A report tab opens with one line of facts, not a bullet list', async () => {
