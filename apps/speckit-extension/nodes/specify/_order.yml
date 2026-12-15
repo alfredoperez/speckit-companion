@@ -52,10 +52,11 @@ optional:
   - draft-spec-bugfix
   - quality-checklist-blocking
   - resolve-dir-git
+  - resolve-dir-worktree
   - review-first
   - code-gaps
 
 variants:
   draft-spec: [draft-spec-bugfix]
   quality-checklist: [quality-checklist-blocking]
-  resolve-dir: [resolve-dir-git]
+  resolve-dir: [resolve-dir-git, resolve-dir-worktree]
