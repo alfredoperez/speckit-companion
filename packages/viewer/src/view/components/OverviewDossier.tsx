@@ -1,4 +1,3 @@
-import { Fragment } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
 import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
@@ -271,12 +270,12 @@ function SpecLinkList({ label, links }: { label: string; links?: ViewerState['re
             <span class="dossier-meta-label">{label}</span>
             <p>
                 {links.map((l, i) => (
-                    <Fragment key={l.folder}>
+                    <span key={l.folder}>
                         {i > 0 && ', '}
                         <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder: l.folder })}>
                             {l.name}
                         </button>
-                    </Fragment>
+                    </span>
                 ))}
             </p>
         </>

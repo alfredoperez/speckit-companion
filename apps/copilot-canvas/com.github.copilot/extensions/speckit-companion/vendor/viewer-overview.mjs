@@ -857,7 +857,7 @@ function SpecLinkList({ label, links }) {
   if (!links?.length) return null;
   return /* @__PURE__ */ u3(S, { children: [
     /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: label }),
-    /* @__PURE__ */ u3("p", { children: links.map((l3, i3) => /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("p", { children: links.map((l3, i3) => /* @__PURE__ */ u3("span", { children: [
       i3 > 0 && ", ",
       /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder: l3.folder }), children: l3.name })
     ] }, l3.folder)) })
