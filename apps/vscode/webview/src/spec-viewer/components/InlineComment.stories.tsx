@@ -133,7 +133,7 @@ export const Applied: Story = {
   },
 };
 
-/** A completed or archived spec: the comment is readable, but nothing can change it. */
+/** An archived spec or a report page: the comment is readable, but nothing can change it. */
 export const ReadOnly: Story = {
   decorators: [DocumentContextDecorator],
   render: () => (
