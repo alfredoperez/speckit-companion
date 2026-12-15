@@ -9,7 +9,7 @@ export interface InlineCommentProps {
     onDelete: (refId: string) => void;
     onEdit?: (refId: string) => void;
     onRefine?: (refId: string) => void;
-    /** Completed and archived specs show their comments but cannot change them. */
+    /** Archived specs and report pages show their comments but cannot change them. */
     readOnly?: boolean;
 }
 

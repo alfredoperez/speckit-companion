@@ -25,9 +25,12 @@ describe('isReadOnly', () => {
         expect(isReadOnly()).toBe(true);
     });
 
-    it('stays true for a completed or archived spec', () => {
+    it('is false for a completed spec, so it still takes comments', () => {
         document.body.dataset.specStatus = 'completed';
-        expect(isReadOnly()).toBe(true);
+        expect(isReadOnly()).toBe(false);
+    });
+
+    it('is true for an archived spec', () => {
         document.body.dataset.specStatus = 'archived';
         expect(isReadOnly()).toBe(true);
     });
