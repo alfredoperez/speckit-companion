@@ -26,6 +26,9 @@ import {
     SPEC_COMPLETED_EVENT,
 } from '../core/telemetry';
 import { getConfiguredProviderType } from '../ai-providers/aiProvider';
+import { getProjectRoot } from '../core/projectRoot';
+import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../core/worktrees';
+import { makeDefaultGitRunner, type GitRunner } from '../core/utils/git';
 
 /**
  * Whether the single completion-notification toggle (step and task-phase) is on.
@@ -62,6 +65,79 @@ export function setupFileWatchers(
 
     // Watch for changes in .specify directory (US3 - 005-speckit-views-enhancement)
     setupSpecifyDirectoryWatcher(context, steeringExplorer, outputChannel);
+
+    void setupWorktreeWatchers(context, specExplorer, specViewer, outputChannel);
+}
+
+/** Refresh specs from other worktrees when their files change or a worktree comes or goes. */
+export async function setupWorktreeWatchers(
+    context: vscode.ExtensionContext,
+    specExplorer: SpecExplorerProvider,
+    specViewer: SpecViewerProvider,
+    outputChannel: vscode.OutputChannel,
+    git: GitRunner = makeDefaultGitRunner(WORKTREES_TIMEOUT_MS),
+): Promise<void> {
+    const root = getProjectRoot();
+    if (!root) return;
+    let commonDir: string;
+    try {
+        commonDir = path.resolve(root, (await git(['rev-parse', '--git-common-dir'], root)).trim());
+    } catch {
+        return;
+    }
+
+    let specWatchers: vscode.FileSystemWatcher[] = [];
+    let generation = 0;
+    let disposed = false;
+    let rebuildTimer: NodeJS.Timeout | undefined;
+    let treeTimer: NodeJS.Timeout | undefined;
+    const refreshTree = () => {
+        clearTimeout(treeTimer);
+        treeTimer = setTimeout(() => specExplorer.refresh(), 300);
+    };
+    const onChange = (uri: vscode.Uri) => {
+        refreshTree();
+        void specViewer.refreshIfDisplaying(uri.fsPath);
+    };
+    const onDelete = (uri: vscode.Uri) => {
+        refreshTree();
+        specViewer.handleFileDeleted(uri.fsPath);
+    };
+    const rebuild = async () => {
+        const run = ++generation;
+        const worktrees = await listOtherWorktrees(root, git);
+        if (run !== generation || disposed) return;
+        specWatchers.forEach(w => w.dispose());
+        const { markdown, specContext } = getFileWatcherPatterns();
+        specWatchers = worktrees.flatMap(w => [...specContext, ...markdown].map(p => {
+            const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(w.path, p));
+            watcher.onDidChange(onChange);
+            watcher.onDidCreate(onChange);
+            watcher.onDidDelete(onDelete);
+            return watcher;
+        }));
+        refreshTree();
+        outputChannel.appendLine(`[FileWatcher] watching specs in ${worktrees.length} other worktree(s)`);
+    };
+
+    const listWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(commonDir, 'worktrees/*/HEAD'));
+    // git writes HEAD before it checks the files out, so wait for the checkout to land.
+    const rebuildSoon = () => {
+        clearTimeout(rebuildTimer);
+        rebuildTimer = setTimeout(() => void rebuild(), 1000);
+    };
+    listWatcher.onDidCreate(rebuildSoon);
+    listWatcher.onDidChange(rebuildSoon);
+    listWatcher.onDidDelete(rebuildSoon);
+    context.subscriptions.push(listWatcher, {
+        dispose: () => {
+            disposed = true;
+            clearTimeout(rebuildTimer);
+            clearTimeout(treeTimer);
+            specWatchers.forEach(w => w.dispose());
+        },
+    });
+    await rebuild();
 }
 
 /**

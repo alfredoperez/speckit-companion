@@ -58,7 +58,7 @@ function specDirectoryBases(): string[] {
     return [...new Set(bases.filter(Boolean))];
 }
 
-function samePath(a: string, b: string): boolean {
+export function samePath(a: string, b: string): boolean {
     const [left, right] = [path.resolve(a), path.resolve(b)];
     return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 }

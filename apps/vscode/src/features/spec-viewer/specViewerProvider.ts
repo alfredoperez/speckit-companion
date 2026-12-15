@@ -62,6 +62,7 @@ import { readSpecContext, SPEC_CONTEXT_FILENAME, SpecContextParseError } from ".
 import { writeSpecContext } from "../specs/specContextWriter";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { makeDefaultGitRunner } from "../../core/utils/git";
+import { isInOtherCheckout } from "../../core/worktrees";
 import { deriveStepHistory } from "../specs/stepHistoryDerivation";
 import { backfillMinimalContext } from "../specs/specContextBackfill";
 import { resetMalformedContext } from "../specs/specContextReset";
@@ -633,7 +634,7 @@ export class SpecViewerProvider {
     });
 
     // Setup message handling
-    this.setupMessageHandling(specDirectory, bug);
+    this.setupMessageHandling(specDirectory, bug || this.isWorktreeSpec(specDirectory));
 
     // Load initial content
     await this.updateContent(specDirectory, documentType);
@@ -823,7 +824,7 @@ export class SpecViewerProvider {
       // tab clicks are strictly read-only — never re-trigger ensureSpecContext
       // because a transient read failure mid-write could otherwise wipe
       // real lifecycle history.
-      if (!featureCtx && !instance.firstOpenComplete) {
+      if (!featureCtx && !instance.firstOpenComplete && !this.isWorktreeSpec(specDirectory)) {
         const workflowName =
           (await resolveWorkflow(specDirectory))?.name ?? DEFAULT_WORKFLOW.name;
         await ensureSpecContext(specDirectory, workflowName, this.outputChannel, detail =>
@@ -848,7 +849,7 @@ export class SpecViewerProvider {
       const tasksContent = await this.readTasksContent(doc, documents, content);
 
       // Resolve enhancement buttons (vscode config + workflow defaults)
-      const enhancementButtons = this.resolveEnhancementButtons(
+      const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(
         doc?.type || CORE_DOCUMENTS.SPEC,
         featureCtx?.currentStep,
       );
@@ -912,7 +913,7 @@ export class SpecViewerProvider {
         undefined,     // titleFromHeading — default
         instance.state.landing,
         instance.state.removedDocument,
-        undefined,     // readOnly — default
+        this.isWorktreeSpec(specDirectory),
         resolveSpecAssistant(featureCtx),
         getSpecTerminal(specDirectory) !== undefined,
         undefined,     // reportActions — default
@@ -1226,7 +1227,7 @@ export class SpecViewerProvider {
       );
     }
 
-    const enhancementButtons = this.resolveEnhancementButtons(resolvedType, featureCtx?.currentStep);
+    const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(resolvedType, featureCtx?.currentStep);
 
     const newestActivityMs = await this.computeNewestActivityMs(specDirectory);
     const derived = computePanelDerivedState(
@@ -1304,6 +1305,12 @@ export class SpecViewerProvider {
     return { doc, content, navState, viewerState, featureCtx, derived };
   }
 
+  /** A spec from another worktree: its run belongs to that window, so this one only shows it. */
+  private isWorktreeSpec(specDirectory: string): boolean {
+    const root = getProjectRoot();
+    return !!root && isInOtherCheckout(root, specDirectory);
+  }
+
   /**
    * Derive ViewerState from the canonical .spec-context.json — the footer's
    * sole input. The run-step artifact-ready flag is the only I/O-derived
@@ -1313,8 +1320,11 @@ export class SpecViewerProvider {
     let viewerState: CoreViewerState | undefined;
     try {
       let specCtx = await readSpecContext(specDirectory);
+      const worktree = this.isWorktreeSpec(specDirectory);
       if (specCtx) {
-        specCtx = await reconcileAndPersist(specDirectory, specCtx, (m) => this.outputChannel.appendLine(m));
+        if (!worktree) {
+          specCtx = await reconcileAndPersist(specDirectory, specCtx, (m) => this.outputChannel.appendLine(m));
+        }
         const wfSteps = await this.resolveWorkflowSteps(specDirectory);
         // Custom workflows whose commands don't emit capture context get their
         // progression reconstructed from the step output files on disk, so the
@@ -1360,7 +1370,7 @@ export class SpecViewerProvider {
         }
         viewerState = {
           ...derivedVs,
-          footer: derivedVs.footer.map(a => ({
+          footer: (worktree ? [] : derivedVs.footer).map(a => ({
             id: a.id,
             label: a.label,
             scope: a.scope,

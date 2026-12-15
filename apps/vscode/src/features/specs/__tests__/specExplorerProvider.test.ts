@@ -17,8 +17,14 @@ const mockFs = fs as jest.Mocked<typeof fs>;
 // Mock the specDirectoryResolver
 jest.mock('../../../core/specDirectoryResolver', () => ({
     resolveSpecDirectories: jest.fn().mockResolvedValue([]),
+    resolveWorktreeSpecs: jest.fn().mockResolvedValue([]),
     hasDuplicateNames: jest.fn().mockReturnValue(new Set()),
     deriveChangeRoot: jest.fn().mockReturnValue(null),
+}));
+
+jest.mock('../../../core/worktrees', () => ({
+    ...jest.requireActual('../../../core/worktrees'),
+    listOtherWorktrees: jest.fn().mockResolvedValue([]),
 }));
 
 // Mock the workflows module
@@ -53,7 +59,8 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
     isCompanionInstalled: jest.fn().mockReturnValue(true),
 }));
 
-import { resolveSpecDirectories, hasDuplicateNames } from '../../../core/specDirectoryResolver';
+import { resolveSpecDirectories, resolveWorktreeSpecs, hasDuplicateNames } from '../../../core/specDirectoryResolver';
+import { listOtherWorktrees } from '../../../core/worktrees';
 import { readSpecContextSyncSafe } from '../specContextReader';
 import { isCompanionInstalled } from '../../settings/companionPresetReconciler';
 
@@ -90,6 +97,8 @@ function clearWorkspaceFolder() {
 function resetCollaboratorMocks() {
     jest.clearAllMocks();
     (resolveSpecDirectories as jest.Mock).mockReset().mockResolvedValue([]);
+    (resolveWorktreeSpecs as jest.Mock).mockReset().mockResolvedValue([]);
+    (listOtherWorktrees as jest.Mock).mockReset().mockResolvedValue([]);
     (hasDuplicateNames as jest.Mock).mockReset().mockReturnValue(new Set());
     (readSpecContextSyncSafe as jest.Mock).mockReset().mockReturnValue(undefined);
     (isCompanionInstalled as jest.Mock).mockReset().mockReturnValue(true);
@@ -1318,6 +1327,81 @@ describe('speckit.markCompleted menu eligibility', () => {
             expect(matches.test(value)).toBe(true);
         }
         expect(matches.test('spec-completed')).toBe(false);
+    });
+});
+
+describe('SpecExplorerProvider — specs from other worktrees', () => {
+    let provider: SpecExplorerProvider;
+
+    beforeEach(() => {
+        resetCollaboratorMocks();
+        setupWorkspaceFolder();
+        provider = new SpecExplorerProvider(createMockContext(), createMockOutputChannel());
+        (resolveSpecDirectories as jest.Mock).mockResolvedValue([
+            { name: '700-x', path: 'specs/700-x' },
+        ]);
+        (listOtherWorktrees as jest.Mock).mockResolvedValue([{ path: '/wt/feat', tag: 'feat/700-x' }]);
+        (resolveWorktreeSpecs as jest.Mock).mockResolvedValue([
+            { name: '700-x', path: '../wt/feat/specs/700-x', worktree: 'feat/700-x' },
+        ]);
+        (hasDuplicateNames as jest.Mock).mockImplementation((specs: { name: string }[]) =>
+            new Set(specs.map(s => s.name).filter((n, i, all) => all.indexOf(n) !== i)));
+    });
+
+    afterEach(() => {
+        clearWorkspaceFolder();
+    });
+
+    async function rows(): Promise<any[]> {
+        const groups = await provider.getChildren();
+        return provider.getChildren(groups[0]);
+    }
+
+    it('lists a worktree spec beside a same-named main spec, tagged with its branch', async () => {
+        const [main, wt] = await rows();
+
+        expect(listOtherWorktrees).toHaveBeenCalledWith(WORKSPACE_ROOT, expect.any(Function));
+        expect(main.description).toBeUndefined();
+        expect(main.contextValue).toBe('spec-active');
+        expect(wt.description).toBe('feat/700-x');
+        expect(main.id).not.toBe(wt.id);
+    });
+
+    it('marks the worktree row so no run menu matches it, while it still browses its documents', async () => {
+        const [, wt] = await rows();
+        const pkg = require('../../../../../../package.json');
+        const menus: Array<{ when: string }> = pkg.contributes.menus['view/item/context'];
+        const specMenus = menus
+            .map(m => /viewItem =~ \/(\^spec-[^/]+)\//.exec(m.when)?.[1])
+            .filter((p): p is string => Boolean(p));
+
+        expect(wt.contextValue).toBe('spec-active+worktree');
+        expect(isSpecLifecycleItem(wt.contextValue)).toBe(true);
+        expect(specMenus.length).toBeGreaterThan(0);
+        for (const pattern of specMenus) {
+            expect(new RegExp(pattern).test(wt.contextValue)).toBe(false);
+        }
+    });
+
+    it('opens the worktree spec from its own folder', async () => {
+        const [, wt] = await rows();
+
+        expect(wt.command.arguments).toEqual([path.join(WORKSPACE_ROOT, '../wt/feat/specs/700-x')]);
+    });
+
+    it('never spins a worktree row for the spec running here', async () => {
+        provider.setActiveSpec('700-x');
+        const [main, wt] = await rows();
+
+        expect(main.iconPath.id).toBe('sync~spin');
+        expect(wt.iconPath.id).not.toBe('sync~spin');
+    });
+
+    it('shows the open folder alone when git finds no worktrees', async () => {
+        (listOtherWorktrees as jest.Mock).mockResolvedValue([]);
+        (resolveWorktreeSpecs as jest.Mock).mockResolvedValue([]);
+
+        expect((await rows()).map(r => r.description)).toEqual([undefined]);
     });
 });
 

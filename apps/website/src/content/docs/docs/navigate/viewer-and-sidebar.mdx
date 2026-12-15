@@ -26,6 +26,8 @@ Specs sit under **Active**, **Completed** and **Archived**, and an empty group i
 
 A spec in flight shows its last finished task and how long ago anything happened, like `T004 · 22h ago · Claude Code`. The assistant's name appears only when Companion sent the last step itself, because a step you type straight into the assistant isn't recorded.
 
+Specs from the project's other git worktrees join the same list, each tagged with its worktree's branch, like `feat/700-x · T004 · 5m ago`. They update as that worktree's run goes on. They open read-only, without step buttons or comments, because the run belongs to the window it runs in.
+
 Each document under a spec has a mark: a green check when it's done, a blue dot while in progress, a hollow circle when the file exists and the workflow hasn't reached it, and `not created` when it isn't on disk.
 
 The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow Builder and New Spec. Filter matches the folder slug or the readable name, and an empty value clears it. Sort offers Number (the default, highest first), Name, Date Created, Date Modified and Workflow Step.
