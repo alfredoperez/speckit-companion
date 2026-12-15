@@ -16,6 +16,7 @@ Stdlib `unittest` only.
 from __future__ import annotations
 
 import importlib
+import json
 import subprocess
 import sys
 import tempfile
@@ -207,6 +208,42 @@ class ParityNeverPointsAtAProject(unittest.TestCase):
             finally:
                 cp.use_project_nodes(None)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+class TheWorktreeVariant(unittest.TestCase):
+    """Starting a spec in its own worktree is offered in place of resolve-dir and never runs unless picked."""
+
+    ORDER = "resolve-dir-worktree,classify-size,persist-size,draft-spec,quality-checklist,branch,finalize,handoff"
+    PHASES = json.dumps([
+        {"name": "gather", "nodes": ["resolve-dir-worktree"]},
+        {"name": "classify", "nodes": ["classify-size", "persist-size"]},
+        {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
+        {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
+    ])
+
+    def setUp(self):
+        from builder_harness import Project
+        self.project = Project()
+        self.addCleanup(self.project.close)
+
+    def test_the_panel_offers_it_in_place_of_resolve_dir_with_a_summary(self):
+        specify = next(s for s in self.project.graph()["steps"] if s["name"] == "specify")
+        resolve = next(n for p in specify["phases"] for n in p["nodes"] if n["id"] == "resolve-dir")
+        offered = {v["id"]: v for v in resolve["variants"]}
+        self.assertIn("resolve-dir-worktree", offered)
+        self.assertIn("worktree", offered["resolve-dir-worktree"]["summary"])
+
+    def test_the_default_specify_never_makes_a_worktree(self):
+        self.project.build_ok()
+        self.assertNotIn("resolve-dir-worktree", self.project.nodes_in("specify"))
+        self.assertNotIn("--worktree", self.project.body("specify"))
+
+    def test_picked_it_replaces_resolve_dir_and_calls_mint_with_worktree(self):
+        self.project.write("--command", "specify", "--phases", self.PHASES, "--nodes", self.ORDER)
+        self.project.build_ok()
+        self.assertIn("resolve-dir-worktree", self.project.nodes_in("specify"))
+        self.assertNotIn("resolve-dir", self.project.nodes_in("specify"))
+        self.assertIn("mint-spec-dir.py --worktree", self.project.body("specify"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,576 @@
+{
+  "workflow": "companion",
+  "specName": "Start a new spec in its own git worktree",
+  "branch": "feat/1084-worktree-node",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:10:53.270Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T17:11:55.450Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:12:02.147Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:13:19.610Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:13:24.059Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:13:48.113Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:13:52.703Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:14:34.967Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:14:58.615Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:14:58.615Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:15:10.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:15:24.491Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:16:04.733Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:16:11.705Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:16:22.460Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:21:24.881Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:21:24.902Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:21:51.454Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T17:21:55.312Z"
+    }
+  ],
+  "request": "Issue #1084: Optional specify node: start a new spec in its own git worktree.\n\nCompanion never creates a git worktree. To run two specs at once without them editing the same files, people either tell the agent each time or let their agent's memory do it. One user assumed specify's classify step already did this. It doesn't.\n\nProposal:\n- Add an optional node to specify, off by default, that creates a worktree and branch for the new spec before drafting. It runs only when it's switched on in the Workflow Builder.\n- It runs before the feature folder is made, so the spec, its record and all later steps live in the worktree.\n- Print the worktree path, and the command to open it, when it's done.\n- Skip it with a note when the folder isn't a git repo, or when the current tree is already a linked worktree.\n\nWhy a node: new workflow pieces start as optional nodes until a bench proves them. This one changes where every later step runs, so it stays off unless a project asks for it.\n\nRelated: #1082 (merged, #1088) lists specs from other worktrees in the sidebar, so a spec made in a worktree stays in view.\n\nWhere: specify's nodes live in apps/speckit-extension/nodes/specify/ (see `_order.yml`, `resolve-dir.md`, `resolve-dir-git.md`, and the optional off-by-default nodes `review-first.md`, `code-gaps.md` for the pattern); assembly rules in apps/speckit-extension/docs/node-model.md; build with apps/speckit-extension/scripts/build.py (then `build.py --check` and `check_shape_parity.py`); the pipeline graph for the Workflow Builder comes from scripts/pipeline-graph.py. A node change under apps/speckit-extension/ updates that extension's own CHANGELOG under [Unreleased], never the root one, and never bumps its version. If the node needs a script, follow the extension's script conventions. PR body must carry `Closes #1084`.",
+  "unattended": true,
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "draft-spec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:11:55.150Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "plan-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:13:19.409Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "tasks-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:13:47.844Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:14:34.963Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:21:25.020Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:21:25.020Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:21:51.172Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 1,
+      "type": "command",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:21:51.172Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:21:51.172Z"
+    }
+  ],
+  "expectations": [
+    "worktrees for steps other than specify",
+    "cleaning up worktrees",
+    "opening the editor automatically",
+    "on by default"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify/ (_order.yml optional list, variants; resolve-dir-git as the branch pattern)",
+    "area: apps/speckit-extension/scripts/ (build.py, assemble_nodes.py, pipeline-graph.py, mint-spec-dir.py --branches)",
+    "constraint: default specify body stays byte-identical (build.py --check, check_shape_parity.py)",
+    "constraint: spec-kit extension changelog only, no version bump"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Specify offers a worktree node, off by default, switched on in the Workflow Builder",
+      "tasks": [
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "test_node_replacement.py::TheWorktreeVariant"
+      ]
+    },
+    "FR-002": {
+      "title": "When on, it runs before the spec folder is made and makes a worktree on a new branch named after the spec folder",
+      "tasks": [
+        "T001",
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "test_mint_spec_dir.py::MintInWorktree::test_the_spec_lands_in_a_new_worktree_beside_the_project"
+      ]
+    },
+    "FR-003": {
+      "title": "The spec folder, record and later steps are in the worktree; the main checkout gets no spec folder",
+      "tasks": [
+        "T001",
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "test_mint_spec_dir.py::MintInWorktree (folder",
+        "pointer",
+        "saved start",
+        "subfolder project)"
+      ]
+    },
+    "FR-004": {
+      "title": "Specify prints the worktree path and the command to open it",
+      "tasks": [
+        "T001",
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "test_mint_spec_dir.py::MintInWorktree (Open it: code <path>)"
+      ]
+    },
+    "FR-005": {
+      "title": "Not a git repo or already a linked worktree: one-line note, run continues in place",
+      "tasks": [
+        "T001",
+        "T005"
+      ],
+      "tests": [
+        "test_mint_worktree_skips.py"
+      ]
+    },
+    "FR-006": {
+      "title": "Never overwrites a folder or reuses a branch; stops with a note before any spec folder",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "test_mint_spec_dir.py::MintInWorktree (existing folder",
+        "existing branch",
+        "rollback)"
+      ]
+    },
+    "FR-007": {
+      "title": "Default specify body stays byte-identical",
+      "tasks": [
+        "T006",
+        "T009"
+      ],
+      "tests": [
+        "test_node_replacement.py::test_the_default_specify_never_makes_a_worktree + build.py --check"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "An optional specify node that starts a new spec in its own git worktree",
+  "size": "normal",
+  "source": "#1084",
+  "concerns": [
+    {
+      "note": "Assumed the worktree goes beside the project as <project folder>-<spec folder>, not inside it, so project tools never scan it",
+      "step": "specify"
+    },
+    {
+      "note": "Agent command folders (.claude/, .agents/ ...) are not copied into the worktree; a project that gitignores them needs the extension installed there before running later steps from a new session",
+      "step": "implement"
+    },
+    {
+      "note": "Auto runs mint their folder before specify, so the variant does not make a worktree under auto",
+      "step": "implement"
+    },
+    {
+      "note": "Local pytest: test_command_emissions TestRealRepo fails on a stale .claude/worktrees/agent-* checkout on this machine, unrelated",
+      "step": "implement"
+    },
+    {
+      "note": "Doctor: one capture call from the wrong folder wrote nothing (rerun from the root); other warnings are repo-level",
+      "step": "implement"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Ship the worktree node as a variant of resolve-dir",
+      "why": "it must run before the folder is made, and the variant slot is how resolve-dir-git already works",
+      "rejected": "an add-on node, which cannot be ordered before resolve-dir",
+      "by": "agent",
+      "at": "2026-12-15T17:13:19.430Z"
+    },
+    {
+      "decision": "mint-spec-dir.py --worktree numbers, adds the worktree and mints inside it under one lock",
+      "why": "race-safe and works for sequential and timestamp numbering",
+      "rejected": "a peek flag plus --number in the worktree",
+      "by": "agent",
+      "at": "2026-12-15T17:13:19.430Z"
+    },
+    {
+      "decision": "Worktree goes beside the project as <project>-<spec folder>",
+      "why": "project tools never scan it",
+      "rejected": "a .worktrees/ folder inside the project",
+      "by": "agent",
+      "at": "2026-12-15T17:13:19.430Z"
+    },
+    {
+      "decision": "Copy only missing .specify files into the worktree",
+      "why": "companion scripts are often untracked; never overwrite committed files",
+      "rejected": "reinstalling the extension in the worktree",
+      "by": "agent",
+      "at": "2026-12-15T17:13:19.430Z"
+    },
+    {
+      "decision": "Variant of resolve-dir, script does the git work under the mint lock",
+      "why": "runs before the folder exists and keeps numbering race-safe",
+      "rejected": "an add-on node or agent-run git commands",
+      "by": "agent",
+      "at": "2026-12-15T17:21:25.039Z"
+    },
+    {
+      "decision": "Move the saved specify start to the worktree's key",
+      "why": "the step-start stamp runs from the worktree",
+      "rejected": "copying it, which leaves a stale start for the next main-checkout run",
+      "by": "agent",
+      "at": "2026-12-15T17:21:25.039Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Variant node plus a --worktree flag on the mint script; skips outside git or inside a linked worktree",
+      "key_finding": "Add-on nodes are ordered by reads, so only a variant can run before the folder is made"
+    },
+    "tasks": {
+      "summary": "9 tasks: foundational mint script, three story phases with disjoint files, polish"
+    },
+    "implement": {
+      "summary": "Optional resolve-dir-worktree node plus mint-spec-dir.py --worktree. Risk: delivery (a new git-writing path in a shipped script, opt-in only)"
+    }
+  },
+  "approach": "A resolve-dir variant calls mint-spec-dir.py --worktree, which adds a sibling worktree on a branch named after the folder and mints the folder inside it under the mint lock. Outside git or in a linked worktree it notes why and mints in place. The node then moves the run into the worktree and prints the path and the open command.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "mint-spec-dir.py --worktree: sibling worktree on a branch named after the folder, folder minted inside, skips outside git or in a linked worktree, refuses existing path or branch",
+      "files": [
+        "apps/speckit-extension/scripts/mint-spec-dir.py"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Tests: worktree beside the project on the folder's branch, folder and pointer inside, untracked scripts copied, committed files kept, main untouched; existing path or branch refused",
+      "files": [
+        "apps/speckit-extension/tests/test_mint_spec_dir.py"
+      ],
+      "wave": "T002-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Tests: worktree beside the project on the folder's branch, folder and pointer inside, untracked scripts copied, committed files kept, main untouched; existing path or branch refused",
+      "files": [
+        "apps/speckit-extension/tests/test_mint_spec_dir.py"
+      ],
+      "wave": "T002-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "resolve-dir-worktree node: mint with --worktree, move the run into the worktree, relay path and open command",
+      "files": [
+        "apps/speckit-extension/nodes/specify/resolve-dir-worktree.md"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Skip tests: no git and a linked worktree each mint in place with a one-line note, no new worktree",
+      "files": [
+        "apps/speckit-extension/tests/test_mint_worktree_skips.py"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Variant tests: offered in place of resolve-dir with a summary, absent by default, picked it replaces resolve-dir and calls mint --worktree",
+      "files": [
+        "apps/speckit-extension/tests/test_node_replacement.py"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "_order.yml lists resolve-dir-worktree as optional and as a resolve-dir variant",
+      "files": [
+        "apps/speckit-extension/nodes/specify/_order.yml"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "node-model.md row and changelog line",
+      "files": [
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "build.py --check, shape parity and the extension pytest suite green (two failures come from a stale local .claude/worktrees agent checkout, not this change)",
+      "files": [
+        "apps/speckit-extension/"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "8 files changed"
+    ]
+  },
+  "verified": [
+    {
+      "what": "Independent requirements check",
+      "result": "FR-001,002,004,005,006,007 met; FR-003 at risk (saved specify start keyed by main root) fixed and tested"
+    },
+    {
+      "what": "Code review (/code-review high)",
+      "result": "8 findings: fixed changelog length, rollback on half-made worktree, no-commit repo skip, quoted open path, no empty specs/ in main, docstring; subfolder project already fixed; rejected moving-vs-copying the saved start (concurrent specify in one checkout is what worktrees avoid) and copying agent command folders (scope)"
+    },
+    {
+      "what": "build check",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "927978b0",
+      "tree": "3fb1b954be404a6244be5ff2c0053904fdaaa548"
+    },
+    {
+      "what": "shape parity",
+      "command": "python3 apps/speckit-extension/scripts/check_shape_parity.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[shape-parity] OK — 7 bodies match parts",
+      "commit": "927978b0",
+      "tree": "3fb1b954be404a6244be5ff2c0053904fdaaa548"
+    },
+    {
+      "what": "related pytest",
+      "command": "python3 -m pytest -q apps/speckit-extension/tests/test_mint_spec_dir.py apps/speckit-extension/tests/test_mint_worktree_skips.py apps/speckit-extension/tests/test_node_replacement.py apps/speckit-extension/tests/test_builder_flow.py apps/speckit-extension/tests/test_presets.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 12.3,
+      "result": "........................................................................ [ 58%] · ....................................................                     [100%] · 124 passed in 12.12s",
+      "commit": "927978b0",
+      "tree": "3fb1b954be404a6244be5ff2c0053904fdaaa548"
+    },
+    {
+      "what": "changelog voice",
+      "command": "npx jest apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.9,
+      "result": "Snapshots:   0 total · Time:        1.232 s, estimated 2 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "927978b0",
+      "tree": "3fb1b954be404a6244be5ff2c0053904fdaaa548"
+    }
+  ],
+  "last_action": "checks recorded",
+  "convergeStartedAt": "2026-12-15T17:21:51.489Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-15T17:21:51.526Z",
+      "by": "extension",
+      "finishedAt": "2026-12-15T17:21:55.376Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
