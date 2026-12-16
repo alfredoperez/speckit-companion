@@ -1,0 +1,360 @@
+{
+  "workflow": "companion",
+  "specName": "Ask first when a request is unclear",
+  "branch": "feat/1064-ask-first",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:00:03.736Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:00:57.935Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:00:58.104Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:00:58.105Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:00:58.106Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:00:58.107Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:01:01.277Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:17.701Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:17.701Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:17.702Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:17.702Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:36.056Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:36.057Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:01:36.085Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:04:17.076Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:04:17.303Z"
+    }
+  ],
+  "unattended": true,
+  "request": "Issue #1064: Ask first when a request is unclear, instead of running the full pipeline.\n\nOwner decision (default per the \"new pieces are nodes\" rule): build it as an OPTIONAL specify node, off by default, not a change to the default classifier. Today `classify-size` (apps/speckit-extension/nodes/specify/classify-size.md) sends an unclear request to `normal`, so documents get written on a guess.\n\nBuild:\n1. A new optional node `ask-first` in `apps/speckit-extension/nodes/specify/` (kind gate, reads: [resolve-dir], so it runs before classify-size). After one bounded look at the code (at most three reads), if the outcome or where to change it is still unclear, it prints `[companion] Request is unclear — asking before drafting.`, asks up to three open questions in the same table shape `quality-checklist-blocking.md` uses, waits, then lets classify-size run with the answers. A clear request skips straight on and asks nothing. High-risk-but-clear requests are not this node's business (classify-size still sends them to normal).\n2. Record each question and answer with `write-context.py --decision '{\"decision\": ..., \"id\": \"ask-first-<n>\", \"by\": \"you\"}'`, so the record shows the spec started with questions.\n3. Unattended (auto, `unattended: true`): the node does NOT guess. It records each open question as a concern (`--concern`, step specify, note starting `Asked first:`), stops the run before drafting, and ends with the questions in its summary, like a blocking gate.\n4. Add it to `_order.yml` `optional:` (an add-on, not a variant), a row in `apps/speckit-extension/docs/node-model.md`, and a test in `apps/speckit-extension/tests/` using `tests/builder_harness.py` that proves the node is offered but off by default and lands before classify-size when picked (copy the style of the worktree variant tests in `tests/test_node_replacement.py` or the add-on tests nearby).\n5. Changelog line under `## [Unreleased]` in `apps/speckit-extension/CHANGELOG.md` (one sentence, ≤22 words, PR link — predict the PR number).\n\nRules: a change under apps/speckit-extension/ updates its own docs only; no version bump; run `python3 apps/speckit-extension/scripts/build.py --check` and `check_shape_parity.py` and the extension pytest. PR body must carry `Closes #1064`.",
+  "expectations": [
+    "Changing the default size check or adding an ask verdict",
+    "A viewer badge for started with questions"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify (optional add-ons review-first, code-gaps)",
+    "area: tests/builder_harness.py graph addOns",
+    "constraint: new workflow pieces start as optional nodes"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Ship an optional specify node ask-first, off by default, offered as an add-on",
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheAskFirstAddOn::test_the_panel_offers_it_as_a_specify_add_on"
+      ]
+    },
+    "FR-002": {
+      "title": "When picked, the node runs before the size check",
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheAskFirstAddOn::test_picked_it_runs_before_the_size_check_and_stops_unattended"
+      ]
+    },
+    "FR-003": {
+      "title": "Unclear request gets the notice and at most three questions, waits before drafting",
+      "assumes": "the agent follows the node text; the built body carries the notice and table"
+    },
+    "FR-004": {
+      "title": "A clear request passes with no question",
+      "assumes": "the agent follows the node text for clear requests"
+    },
+    "FR-005": {
+      "title": "Each answer is a decision by you with id ask-first-<n>",
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheAskFirstAddOn::test_picked_it_runs_before_the_size_check_and_stops_unattended"
+      ]
+    },
+    "FR-006": {
+      "title": "Unattended: each question is a concern Asked first:, run stops before drafting",
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheAskFirstAddOn::test_picked_it_runs_before_the_size_check_and_stops_unattended"
+      ]
+    },
+    "FR-007": {
+      "title": "Node-model doc and extension changelog list the node",
+      "tests": [
+        "apps/vscode/tests/integration/docs-consistency.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "An optional specify node that asks before drafting an unclear request",
+  "size": "simple",
+  "source": "#1064",
+  "approach": "One optional node file, its _order.yml entry, a doc row, a changelog line and builder tests",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "ask-first node, its optional entry, doc row and changelog line",
+      "files": [
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "ask-first node, its optional entry, doc row and changelog line",
+      "files": [
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "ask-first node, its optional entry, doc row and changelog line",
+      "files": [
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "ask-first node, its optional entry, doc row and changelog line",
+      "files": [
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "builder tests for the add-on; build check, parity and suite",
+      "files": [
+        "apps/speckit-extension/tests/test_node_replacement.py"
+      ],
+      "wave": "T005-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "builder tests for the add-on; build check, parity and suite",
+      "files": [
+        "apps/speckit-extension/tests/test_node_replacement.py"
+      ],
+      "wave": "T005-T006"
+    }
+  },
+  "verified": [
+    {
+      "what": "build check",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "cdcbf920",
+      "tree": "99dbf13be5d55b7853747401a289216a0539e190"
+    },
+    {
+      "what": "shape parity",
+      "command": "python3 apps/speckit-extension/scripts/check_shape_parity.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[shape-parity] OK — 7 bodies match parts",
+      "commit": "cdcbf920",
+      "tree": "99dbf13be5d55b7853747401a289216a0539e190"
+    },
+    {
+      "what": "changelog voice",
+      "command": "npx jest apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.7,
+      "result": "Snapshots:   0 total · Time:        1.579 s, estimated 3 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "cdcbf920",
+      "tree": "9dbc16b44d32966fb3fa0815969d1c8e11dde60d"
+    },
+    {
+      "what": "extension pytest",
+      "command": "python3 -m pytest -q apps/speckit-extension/tests -q --deselect apps/speckit-extension/tests/test_command_emissions.py::TestRealRepo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 139.9,
+      "result": "........................................................................ [ 93%] · ........................................................................ [ 98%] · .............................                                            [100%]",
+      "commit": "cdcbf920",
+      "tree": "99dbf13be5d55b7853747401a289216a0539e190"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Ship ask-first as an optional add-on node in the gather phase",
+      "why": "New workflow pieces stay optional until a bench proves them",
+      "rejected": "A new ask verdict in the default classifier",
+      "by": "agent",
+      "at": "2026-12-16T14:04:13.160Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Optional ask-first specify node, off by default, with builder tests"
+    }
+  },
+  "last_action": "Checks green; closing implement",
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "5 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-16T14:04:17.118Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-16T14:04:17.165Z",
+      "by": "extension",
+      "finishedAt": "2026-12-16T14:04:17.382Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:05:17.003Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:05:17.003Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:05:17.003Z"
+    }
+  ]
+}

@@ -55,6 +55,7 @@ optional:
   - resolve-dir-worktree
   - review-first
   - code-gaps
+  - ask-first
 
 variants:
   draft-spec: [draft-spec-bugfix]

@@ -73,6 +73,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `draft-spec` | author | new file (spec.md sections) |
 | specify | `review-first` | author | optional, off by default: the spec's Review this first lines (problem, biggest unknown, assumption to check) |
 | specify | `code-gaps` | author | optional, off by default: the spec's What the code does not tell us section, where `(unverified)` claims live |
+| specify | `ask-first` | gate | optional, off by default: when the request is still unclear after a bounded look, asks up to three questions before drafting; unattended, records them as `Asked first:` concerns and stops |
 | specify | `resolve-dir-worktree` | control | optional variant of `resolve-dir`: mints the spec in a new git worktree beside the project, on a branch named after the spec (`mint-spec-dir.py --worktree`); skips outside git or inside a linked worktree |
 | specify | `quality-checklist` | author | self-check of spec.md in place, no checklist file |
 | specify | `classify-size` | control | new file — absorbs the `sizing` part fence inline |

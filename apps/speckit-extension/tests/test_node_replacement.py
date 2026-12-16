@@ -246,5 +246,43 @@ class TheWorktreeVariant(unittest.TestCase):
         self.assertIn("mint-spec-dir.py --worktree", self.project.body("specify"))
 
 
+class TheAskFirstAddOn(unittest.TestCase):
+    """Asking before drafting an unclear request is offered as an add-on and never runs unless picked."""
+
+    ORDER = "resolve-dir,ask-first,classify-size,persist-size,draft-spec,quality-checklist,branch,finalize,handoff"
+    PHASES = json.dumps([
+        {"name": "gather", "nodes": ["resolve-dir", "ask-first"]},
+        {"name": "classify", "nodes": ["classify-size", "persist-size"]},
+        {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
+        {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
+    ])
+    NOTICE = "[companion] Request is unclear — asking before drafting."
+
+    def setUp(self):
+        from builder_harness import Project
+        self.project = Project()
+        self.addCleanup(self.project.close)
+
+    def test_the_panel_offers_it_as_a_specify_add_on(self):
+        specify = next(s for s in self.project.graph()["steps"] if s["name"] == "specify")
+        self.assertIn("ask-first", specify["addOns"])
+
+    def test_the_default_specify_never_asks_first(self):
+        self.project.build_ok()
+        self.assertNotIn("ask-first", self.project.nodes_in("specify"))
+        self.assertNotIn(self.NOTICE, self.project.body("specify"))
+
+    def test_picked_it_runs_before_the_size_check_and_stops_unattended(self):
+        self.project.write("--command", "specify", "--phases", self.PHASES, "--nodes", self.ORDER)
+        self.project.build_ok()
+        nodes = self.project.nodes_in("specify")
+        self.assertLess(nodes.index("ask-first"), nodes.index("classify-size"))
+        body = self.project.body("specify")
+        self.assertIn(self.NOTICE, body)
+        self.assertIn('"id": "ask-first-<n>", "by": "you"', body)
+        self.assertIn('"note": "Asked first: <the question>"', body)
+        self.assertIn("stop before drafting", body)
+
+
 if __name__ == "__main__":
     unittest.main()
