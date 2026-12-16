@@ -71,7 +71,9 @@ apps/vscode/webview/**
 .canvas-shots/**
 # The same for the real-window shots, recordings and terminal and desktop checks.
 .shots/**
+.shots-*/**
 .record/**
+.record-*/**
 .terminal-check/**
 .desktop-check/**
 .impeccable/**
