@@ -284,5 +284,43 @@ class TheAskFirstAddOn(unittest.TestCase):
         self.assertIn("stop before drafting", body)
 
 
+class TheProjectContextAddOn(unittest.TestCase):
+    """Reading the project file before drafting is offered as an add-on and never runs unless picked."""
+
+    ORDER = "resolve-dir,project-context,classify-size,persist-size,draft-spec,quality-checklist,branch,finalize,handoff"
+    PHASES = json.dumps([
+        {"name": "gather", "nodes": ["resolve-dir", "project-context"]},
+        {"name": "classify", "nodes": ["classify-size", "persist-size"]},
+        {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
+        {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
+    ])
+
+    def setUp(self):
+        from builder_harness import Project
+        self.project = Project()
+        self.addCleanup(self.project.close)
+
+    def test_the_panel_offers_it_as_a_specify_add_on(self):
+        specify = next(s for s in self.project.graph()["steps"] if s["name"] == "specify")
+        self.assertIn("project-context", specify["addOns"])
+
+    def test_the_default_specify_never_reads_the_project_file(self):
+        self.project.build_ok()
+        self.assertNotIn("project-context", self.project.nodes_in("specify"))
+        self.assertNotIn(".specify/memory/project.md", self.project.body("specify"))
+
+    def test_picked_it_reads_the_file_before_drafting_and_checks_non_goals(self):
+        self.project.write("--command", "specify", "--phases", self.PHASES, "--nodes", self.ORDER)
+        self.project.build_ok()
+        nodes = self.project.nodes_in("specify")
+        self.assertLess(nodes.index("project-context"), nodes.index("draft-spec"))
+        body = self.project.body("specify")
+        self.assertIn("[companion] No project file at .specify/memory/project.md; drafting without it.", body)
+        self.assertIn("[companion] Project file is over 60 lines; keep it short.", body)
+        self.assertIn('"note": "Against project non-goal: <FR id> conflicts with <the non-goal>"', body)
+        self.assertIn("in the same pass as the spec's self-check, not now", body)
+        self.assertLess(body.index("Against project non-goal"), body.index("Self-check the spec once"))
+
+
 if __name__ == "__main__":
     unittest.main()

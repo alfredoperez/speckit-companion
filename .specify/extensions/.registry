@@ -45,6 +45,7 @@
           "speckit.companion.status",
           "speckit.companion.resume",
           "speckit.companion.amend",
+          "speckit.companion.project",
           "speckit.companion.specify",
           "speckit.companion.plan",
           "speckit.companion.tasks",
