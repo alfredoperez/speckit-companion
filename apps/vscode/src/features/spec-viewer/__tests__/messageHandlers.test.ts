@@ -38,6 +38,16 @@ jest.mock('../../specs/specContextReader', () => ({
     readSpecContextSync: jest.fn(),
     readSpecContextSyncSafe: jest.fn(),
 }));
+// The vscode mock has no real fs, so list the project's specs/ folders from disk.
+jest.mock('../../../core/specDirectoryResolver', () => ({
+    ...jest.requireActual('../../../core/specDirectoryResolver'),
+    resolveSpecDirectories: jest.fn(async (root: string) => {
+        const fsx = jest.requireActual('fs');
+        try {
+            return fsx.readdirSync(`${root}/specs`).filter((name: string) => fsx.lstatSync(`${root}/specs/${name}`).isDirectory()).map((name: string) => ({ name, path: `specs/${name}` }));
+        } catch { return []; }
+    }),
+}));
 jest.mock('../../specs/specContextWriter', () => ({
     updateSpecContext: jest.fn(),
 }));
@@ -46,6 +56,7 @@ import { setStatus, reactivate } from '../../specs/stepLifecycle';
 import { NotificationUtils } from '../../../core/utils/notificationUtils';
 import { readSpecContext } from '../../specs/specContextReader';
 import { updateSpecContext } from '../../specs/specContextWriter';
+import { invalidateLineage } from '../../specs/specLineage';
 
 const SPEC_DIR = '/workspace/specs/my-feature';
 
@@ -1334,5 +1345,50 @@ describe('the viewer forward button when the dispatched command never runs', () 
             'Show Terminal',
         );
         (startStep as jest.Mock).mockResolvedValue(undefined);
+    });
+});
+
+describe('messageHandlers - openSpecFolder', () => {
+    let root: string;
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        invalidateLineage();
+        root = fs.mkdtempSync(path.join(os.tmpdir(), 'open-spec-'));
+        (vscode.workspace as any).workspaceFolders = [{ uri: vscode.Uri.file(root), name: 'ws', index: 0 }];
+    });
+
+    afterEach(() => {
+        invalidateLineage();
+        (vscode.workspace as any).workspaceFolders = undefined;
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    const openSpec = (folder: string) =>
+        createMessageHandlers(SPEC_DIR, createMockDeps())({ type: 'openSpecFolder', folder } as any);
+    const opened = () => (vscode.commands.executeCommand as jest.Mock).mock.calls.filter(c => c[0] === 'speckit.openSpec');
+
+    it('opens a spec folder inside the project', async () => {
+        const dir = path.join(root, 'specs', '041-saved-filters');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'spec.md'), '# Spec');
+        await openSpec('specs/041-saved-filters');
+        expect(opened()).toEqual([['speckit.openSpec', path.join(root, 'specs', '041-saved-filters')]]);
+    });
+
+    it('refuses a missing folder, a parent path, a symlink out and a non-spec folder', async () => {
+        const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'outside-spec-'));
+        fs.writeFileSync(path.join(outside, 'spec.md'), '# Spec');
+        fs.mkdirSync(path.join(root, 'specs'), { recursive: true });
+        fs.symlinkSync(outside, path.join(root, 'specs', '050-escape'));
+        fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+
+        await openSpec('specs/999-missing');
+        await openSpec(`../${path.basename(outside)}`);
+        await openSpec('specs/050-escape');
+        await openSpec('docs');
+
+        expect(opened()).toEqual([]);
+        fs.rmSync(outside, { recursive: true, force: true });
     });
 });

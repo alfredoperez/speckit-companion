@@ -210,6 +210,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'reportAction',
     'reportAnswer',
     'openIdea',
+    'openSpecFolder',
     'openFile',
     'webviewError',
     'installSpecKitExtension',

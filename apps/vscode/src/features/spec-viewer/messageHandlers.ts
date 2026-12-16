@@ -64,6 +64,7 @@ import { REPORT_SETS, readReportPanel } from "./reportPanels";
 import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../processes/processActions";
 import { reportFile } from "../reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
+import { lineageFor, resolveSpecLink } from "../specs/specLineage";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";
 import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
@@ -195,6 +196,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     reportAnswer: (msg, dir, deps) => handleReportAnswer(dir, msg, deps),
     openFile: (msg, dir, deps) => handleOpenFile(dir, msg.filename, deps, validLine(msg.line)),
     openIdea: msg => handleOpenIdea(msg.folder),
+    openSpecFolder: msg => handleOpenSpecFolder(msg.folder),
     webviewError: async (msg, _dir, deps) => {
       deps.outputChannel.appendLine(
         `[SpecViewer] Webview error (${msg.source}): ${msg.message}` +
@@ -780,6 +782,15 @@ async function handleOpenIdea(folder: unknown): Promise<void> {
     return;
   }
   await vscode.commands.executeCommand("speckit.viewSpecDocument", doc, { report: "ideas", landing: true });
+}
+
+/** A spec's Extends or Replaces row names another spec: open it, but only when the host resolves it inside the project. */
+async function handleOpenSpecFolder(folder: unknown): Promise<void> {
+  const root = getProjectRoot();
+  if (typeof folder !== "string" || !root) return;
+  const spec = resolveSpecLink((await lineageFor(root)).index, folder);
+  if (!spec) return;
+  await vscode.commands.executeCommand("speckit.openSpec", path.join(root, spec.path));
 }
 
 function isInsideRoot(root: string, candidate: string): boolean {

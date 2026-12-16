@@ -591,10 +591,51 @@ describe('source ticket and lineage', () => {
         expect(value?.textContent).toBe('ENG/42');
     });
 
-    it('shows the folder a spec extends and the one it replaces', () => {
+    it('shows the folder a spec extends and the one it replaces as text when the host did not find them', () => {
         const host = mount(base({ extends: 'specs/041-saved-filters', supersedes: 'specs/030-old' }));
         expect(row(host, 'Extends')?.textContent).toBe('specs/041-saved-filters');
         expect(row(host, 'Replaces')?.textContent).toBe('specs/030-old');
+        expect(host.querySelector('.dossier-intent__context button')).toBeNull();
+    });
+
+    it('opens the extended and replaced specs when the host flags them', () => {
+        const postMessage = jest.fn();
+        (globalThis as { vscode?: unknown }).vscode = { postMessage };
+        try {
+            const host = mount(base({ extends: 'specs/041-saved-filters', extendsIsSpec: true, supersedes: 'specs/030-old', supersedesIsSpec: true }));
+            row(host, 'Extends')?.querySelector('button')?.click();
+            row(host, 'Replaces')?.querySelector('button')?.click();
+            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/041-saved-filters' });
+            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/030-old' });
+        } finally {
+            delete (globalThis as { vscode?: unknown }).vscode;
+        }
+    });
+
+    it('lists the newer specs that replace or extend this one, each opening that spec', () => {
+        const postMessage = jest.fn();
+        (globalThis as { vscode?: unknown }).vscode = { postMessage };
+        try {
+            const host = mount(base({
+                replacedBy: [{ folder: 'specs/120-v3', name: '<b>x</b>' }],
+                extendedBy: [{ folder: 'specs/118-a', name: 'A' }, { folder: 'specs/119-b', name: 'B' }],
+            }));
+            const replaced = row(host, 'Replaced by');
+            expect(replaced?.textContent).toBe('<b>x</b>');
+            expect(replaced?.querySelector('b')).toBeNull();
+            const extended = row(host, 'Extended by');
+            expect(extended?.querySelectorAll('button')).toHaveLength(2);
+            extended?.querySelectorAll('button')[1]?.click();
+            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/119-b' });
+        } finally {
+            delete (globalThis as { vscode?: unknown }).vscode;
+        }
+    });
+
+    it('shows neither reverse row when there are none', () => {
+        const host = mount(base({ replacedBy: [], extendedBy: [] }));
+        expect(row(host, 'Replaced by')).toBeFalsy();
+        expect(row(host, 'Extended by')).toBeFalsy();
     });
 
     it('shows how many times a spec was amended and the last change', () => {

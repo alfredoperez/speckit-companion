@@ -13,6 +13,7 @@ import {
 import { NotificationUtils } from '../core/utils/notificationUtils';
 import { getFileWatcherPatterns } from '../core/specDirectoryResolver';
 import { readSpecContextSyncSafe } from './specs/specContextReader';
+import { invalidateLineage } from './specs/specLineage';
 import { completeStep } from './specs/stepLifecycle';
 import { shouldCloseImplement } from './specs/implementCloseGuard';
 import { detectExternalTransition, transitionCache } from './specs/transitionLogger';
@@ -275,15 +276,22 @@ function setupSpecContextWatchers(
     const patterns = getFileWatcherPatterns().specContext;
     for (const pattern of patterns) {
         const watcher = vscode.workspace.createFileSystemWatcher(pattern);
-        watcher.onDidChange((uri) => handleSpecContextChange(uri, specViewer, outputChannel));
+        watcher.onDidChange((uri) => {
+            invalidateLineage();
+            return handleSpecContextChange(uri, specViewer, outputChannel);
+        });
         watcher.onDidCreate((uri) => {
+            invalidateLineage();
             // A new context file = a newly-created (or newly-tracked) spec.
             // Refresh the sidebar so it appears and the welcome screen clears,
             // and refresh the viewer in case it is already open on that path.
             specExplorer.refresh();
             void handleSpecContextChange(uri, specViewer, outputChannel, { created: true });
         });
-        watcher.onDidDelete(handleSpecContextDelete);
+        watcher.onDidDelete((uri) => {
+            invalidateLineage();
+            return handleSpecContextDelete(uri);
+        });
         context.subscriptions.push(watcher);
     }
     // Seed the status cache from the current on-disk state so the first

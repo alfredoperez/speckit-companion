@@ -1,0 +1,715 @@
+{
+  "workflow": "companion",
+  "specName": "Follow Extends and Replaces between specs",
+  "branch": "feat/1083-flow-forward-links",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:54:18.619Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T16:55:02.938Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:55:06.940Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:58:22.672Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:58:32.328Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T16:58:56.740Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T16:59:00.971Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:00:07.650Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:00:07.650Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:00:07.650Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:01:17.298Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:02:49.811Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:02:49.811Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:01.826Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:01.966Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.089Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.200Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.359Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.471Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.597Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:02.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:04.855Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:03:04.855Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:07:27.198Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-15T17:07:27.223Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-15T17:07:49.695Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-15T17:07:56.039Z"
+    }
+  ],
+  "request": "Issue #1083: Flow-forward: follow Extends and Replaces between specs, both ways.\n\nSpec Kit's flow-forward model (https://github.com/github/spec-kit/blob/main/docs/how-to/persisting-specs.md#flow-forward-spec) keeps each feature folder as a record and makes a new folder when requirements change. Companion already records the links: specify writes `source`, `extends` and `supersedes` in `.spec-context.json`, and the Overview (`packages/viewer/src/view/components/OverviewDossier.tsx`, the Extends / Replaces rows) shows them as plain text. You can't follow them.\n\nReproduced on main: Extends and Replaces render as `<p>{folder}</p>`; Source already links (URL or idea button via `onAction`).\n\nBuild:\n1. Extends and Replaces on the Overview open that spec in the viewer (a button through `onAction`, like the idea link; the host resolves the folder relative to the project root and opens it with the existing open-spec path). A folder that no longer exists stays plain text.\n2. Work out the reverse links once by scanning the other specs' records (host side), and show \"Replaced by\" and \"Extended by\" on the older spec's Overview, each opening the newer spec.\n3. In the Specs sidebar, a replaced spec shows \"replaced by <name>\" in its row description.\n4. A short flow-forward section on the site's docs page about spec links (find the page under `apps/website/src/content/docs/` that covers Source/Extends; create a section there).\n\nOut of scope: the optional whole-chain lineage view (a follow-up issue, after a design check).\n\nRules: the package view never talks to VS Code, only through `onAction` (`ViewerAction` in `packages/viewer/src/contract/viewer.ts`, plus the schema list in `contract/schemas.ts`); the host owns the filesystem; repository text reaches the panel as text; `getProjectRoot()` for the project folder; update `OverviewDossier` stories and tests; viewer change needs a changeset (`npx changeset`) and `npm run canvas:build`; changelog line under [Unreleased]. PR body must carry `Closes #1083`.",
+  "unattended": true,
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "draft-spec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T16:55:02.492Z"
+    },
+    {
+      "step": "plan",
+      "when": "before",
+      "anchor": "plan-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T16:58:22.396Z"
+    },
+    {
+      "step": "tasks",
+      "when": "before",
+      "anchor": "tasks-doc",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T16:58:56.315Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:00:07.648Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run, boundaries batched by waves",
+      "by": "ai",
+      "at": "2026-12-15T17:01:17.296Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:07:27.380Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:07:27.380Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "skipped",
+      "reason": "auto run",
+      "by": "ai",
+      "at": "2026-12-15T17:07:49.342Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 1,
+      "type": "command",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:07:49.342Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:07:49.342Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-15T17:08:22.685Z"
+    }
+  ],
+  "expectations": [
+    "A view that draws a feature's whole chain of specs",
+    "Writing reverse links into any record",
+    "Changing how specify records Extends and Replaces"
+  ],
+  "context": [
+    "area: packages/viewer/src/view/components/OverviewDossier.tsx (Extends/Replaces rows, SourceValue idea button)",
+    "area: packages/viewer/src/contract/viewer.ts + schemas.ts (ViewerAction, openIdea precedent)",
+    "area: packages/viewer/src/contract/viewerState.ts + core/stateDerivation.ts (extends, supersedes, sourceIsIdea)",
+    "area: apps/vscode/src/features/spec-viewer/messageHandlers.ts + specViewerProvider.ts readViewerState (host enrichment)",
+    "area: apps/vscode/src/features/specs/specExplorerProvider.ts (row description)",
+    "constraint: package view talks only through onAction",
+    "constraint: host owns the filesystem; repo text reaches the panel as text"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Overview shows Extends and Replaces as links that open the named spec when the folder exists in the project",
+      "tasks": [
+        "T001",
+        "T003",
+        "T005",
+        "T007",
+        "T008",
+        "T009",
+        "T010"
+      ],
+      "tests": [
+        "OverviewDossier.test.tsx + messageHandlers.test.ts::openSpecFolder"
+      ]
+    },
+    "FR-002": {
+      "title": "A missing or outside Extends/Replaces folder stays plain text",
+      "tasks": [
+        "T003",
+        "T004",
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "OverviewDossier.test.tsx plain text + specLineage.test.ts refusals"
+      ]
+    },
+    "FR-003": {
+      "title": "A replaced spec's Overview shows Replaced by, each opening the newer spec",
+      "tasks": [
+        "T003",
+        "T006",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "OverviewDossier.test.tsx reverse rows + specLineage.test.ts::buildLineage"
+      ]
+    },
+    "FR-004": {
+      "title": "An extended spec's Overview shows Extended by, each opening the newer spec",
+      "tasks": [
+        "T003",
+        "T006",
+        "T008",
+        "T010"
+      ],
+      "tests": [
+        "OverviewDossier.test.tsx reverse rows"
+      ]
+    },
+    "FR-005": {
+      "title": "The sidebar row of a replaced spec includes replaced by and the newer spec's name",
+      "tasks": [
+        "T013",
+        "T014"
+      ],
+      "tests": [
+        "specExplorerProvider.test.ts::a spec another spec replaces"
+      ]
+    },
+    "FR-006": {
+      "title": "The site page on spec links explains flow-forward links",
+      "tasks": [
+        "T015"
+      ],
+      "assumes": "docs section read by hand"
+    }
+  },
+  "classification": {
+    "projectedFiles": 11,
+    "projectedTasks": 14,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Follow Extends and Replaces between specs both ways, from the Overview and the sidebar",
+  "size": "normal",
+  "source": "#1083",
+  "decisions": [
+    {
+      "decision": "New openSpecFolder action; host re-resolves and runs speckit.openSpec",
+      "why": "Opens a spec the same way a sidebar click does",
+      "rejected": "Reusing openIdea, which refuses spec folders",
+      "by": "agent",
+      "at": "2026-12-15T16:58:22.425Z"
+    },
+    {
+      "decision": "A link resolves only to one of the open folder's specs, by real path or unique bare name",
+      "why": "One check covers outside-the-project, not-a-spec and symlink escapes",
+      "rejected": "An existence check that accepts any folder",
+      "by": "agent",
+      "at": "2026-12-15T16:58:22.425Z"
+    },
+    {
+      "decision": "Reverse links come from one cached index, dropped by the spec-context watcher",
+      "why": "readViewerState runs on every record write during a run",
+      "rejected": "Scanning every record per render",
+      "by": "agent",
+      "at": "2026-12-15T16:58:22.425Z"
+    },
+    {
+      "decision": "Worktree specs get no lineage links",
+      "why": "Their folders resolve against another checkout and they open read-only",
+      "rejected": "Carrying a second root through every helper",
+      "by": "agent",
+      "at": "2026-12-15T16:58:22.425Z"
+    },
+    {
+      "decision": "One host lineage module (lineageFor) feeds both the viewer and the sidebar",
+      "why": "same answer in both places, one cache",
+      "rejected": "sidebar building its own map from the records it reads",
+      "by": "agent",
+      "at": "2026-12-15T17:07:27.404Z"
+    },
+    {
+      "decision": "Sidebar refresh drops the lineage cache",
+      "why": "a folder rename without a record write would otherwise leave stale links",
+      "rejected": "invalidating only from the record watcher",
+      "by": "agent",
+      "at": "2026-12-15T17:07:27.404Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "One host lineage module feeds four viewer-state fields, a new open action and the sidebar row",
+      "key_finding": "The host has a second ViewerState type in core/types/specContext.ts that must gain the same fields"
+    },
+    "tasks": {
+      "summary": "17 tasks: foundational contract + lineage module, Overview links both ways, sidebar mark, polish"
+    },
+    "implement": {
+      "summary": "Extends/Replaces open the named spec; older specs show Replaced by / Extended by; sidebar marks replaced specs. Risk: a contract others consume (new viewer action and state fields, additive)"
+    }
+  },
+  "approach": "A host module resolves recorded Extends/Replaces folders to the open folder's specs and builds cached reverse links. The viewer host adds link flags and reverse lists to the viewer state; the Overview draws buttons that send openSpecFolder, which the host re-checks before speckit.openSpec. The sidebar appends replaced by <name> from the same helper.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "openSpecFolder action, four lineage fields in both viewer-state types, and the lineage module",
+      "files": [
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/specs/specLineage.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "openSpecFolder action, four lineage fields in both viewer-state types, and the lineage module",
+      "files": [
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/specs/specLineage.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "openSpecFolder action, four lineage fields in both viewer-state types, and the lineage module",
+      "files": [
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/specs/specLineage.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Lineage module tests: path, ./path/ and bare name resolve; missing, outside, symlink-out and non-spec folders do not; reverse links and self-links",
+      "files": [
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Sidebar row of a replaced spec reads 'replaced by <name>', kept beside the duplicate-name folder; own specs only",
+      "files": [
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts"
+      ],
+      "wave": "T013-T014"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Sidebar row of a replaced spec reads 'replaced by <name>', kept beside the duplicate-name folder; own specs only",
+      "files": [
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts"
+      ],
+      "wave": "T013-T014"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Phase 3 T005 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Phase 3 T006 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Phase 3 T007 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Phase 3 T008 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Phase 3 T009 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Phase 3 T010 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Phase 3 T011 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Phase 3 T012 done",
+      "files": [
+        "see tasks.md"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Docs: Following the chain section; changelog line; viewer changeset (minor, new action)",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "CHANGELOG.md",
+        ".changeset/flow-forward-links.md"
+      ],
+      "wave": "T015-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Docs: Following the chain section; changelog line; viewer changeset (minor, new action)",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "CHANGELOG.md",
+        ".changeset/flow-forward-links.md"
+      ],
+      "wave": "T015-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Canvas vendor rebuilt; typecheck, related suites and full jest green (changelog link filled)",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "19 files changed"
+    ]
+  },
+  "verified": [
+    {
+      "what": "Requirements check by an independent worker",
+      "result": "FR-001..FR-006 and SC-003 met"
+    },
+    {
+      "what": "Code review (/code-review high)",
+      "result": "7 findings: fixed Windows drive path lookup, cache-clear race, triple-declared SpecLink; rejected 4 (lazy rebuild, folder changes covered by refresh, no captured fixture uses the fields, draft supersedes is intended)"
+    },
+    {
+      "what": "typecheck",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.5,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "927978b0",
+      "tree": "45df070d28726aac562994ffe2bb0c31e14ba4e3"
+    },
+    {
+      "what": "viewer typecheck",
+      "command": "npx tsc --noEmit -p packages/viewer",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' --noEmit -p packages/viewer",
+      "commit": "927978b0",
+      "tree": "45df070d28726aac562994ffe2bb0c31e14ba4e3"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest apps/vscode/src/features/specs apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.3,
+      "result": "Snapshots:   0 total · Time:        6.556 s, estimated 13 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/specs|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/messageHandlers.test.ts|apps\\/vscode\\/webview\\/src\\/spec-viewer\\/components\\/__tests__\\/OverviewDossier.test.tsx|apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "927978b0",
+      "tree": "45df070d28726aac562994ffe2bb0c31e14ba4e3"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "An Overview already open on the older spec keeps its old Replaced by/Extended by rows until it re-renders",
+      "step": "implement"
+    },
+    {
+      "note": "npm run clips:capture not run: no captured fixture sets the new fields, so captures are unchanged",
+      "step": "implement"
+    },
+    {
+      "note": "Doctor: 0 problems; warnings are self-inflicted (worker finishes folded in one burst, Phase 4 closed two waves at once) plus repo-level spec-number duplicates 634/682 and an unregistered workflow",
+      "step": "implement"
+    }
+  ],
+  "last_action": "checks recorded",
+  "convergeStartedAt": "2026-12-15T17:07:49.737Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-15T17:07:49.782Z",
+      "by": "extension",
+      "finishedAt": "2026-12-15T17:07:56.117Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

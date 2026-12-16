@@ -492,6 +492,11 @@ export type ViewerToExtensionMessage =
           type: 'openIdea';
           folder: string;
       }
+    // An Extends, Replaces, Replaced by or Extended by link to another spec
+    | {
+          type: 'openSpecFolder';
+          folder: string;
+      }
     // File reference click
     | {
           type: 'openFile';
