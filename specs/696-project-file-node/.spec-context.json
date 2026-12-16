@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "A project file specify reads before drafting",
   "branch": "feat/1065-project-file",
-  "currentStep": "implement",
-  "status": "implemented",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -172,6 +172,20 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-16T14:20:07.499Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:24:17.083Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:24:17.309Z"
     }
   ],
   "unattended": true,
@@ -313,7 +327,7 @@
     }
   },
   "approach": "Add project-context as an optional specify add-on and speckit.companion.project as a typed command registered like amend.",
-  "currentTask": "T014",
+  "currentTask": null,
   "task_summaries": {
     "T002": {
       "status": "DONE",
@@ -519,6 +533,16 @@
       "outcome": "ran",
       "by": "ai",
       "at": "2026-12-16T14:23:39.582Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-16T14:24:17.136Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-16T14:24:17.190Z",
+      "by": "extension",
+      "finishedAt": "2026-12-16T14:24:17.399Z",
+      "added": [],
+      "completed": true
     }
   ]
 }
