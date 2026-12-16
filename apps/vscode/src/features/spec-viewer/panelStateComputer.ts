@@ -176,7 +176,7 @@ export function computePanelDerivedState(
 
     const derivedStepHistory = featureCtx
         ? deriveStepHistory(
-            (featureCtx.history ?? []) as unknown as Parameters<typeof deriveStepHistory>[0],
+            (featureCtx.history ?? []) as Parameters<typeof deriveStepHistory>[0],
             featureCtx.currentStep as StepName | undefined,
             featureCtx.status as Status | undefined,
         )

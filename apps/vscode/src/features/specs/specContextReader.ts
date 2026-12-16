@@ -140,10 +140,10 @@ export function normalizeSpecContext(raw: Record<string, unknown>): SpecContext 
     const status = coerceStatus(raw.status, history);
     const currentStep = coerceCurrentStep(raw.currentStep, history);
 
-    // Spread `raw` first to retain unknown fields, then strip the legacy
-    // names so they don't end up in the in-memory canonical shape.
+    // Keep unknown fields, minus the legacy names, so they don't end up in the in-memory canonical shape.
+    const { stepHistory: _legacyStepHistory, transitions: _legacyTransitions, ...kept } = raw;
     const out: SpecContext = {
-        ...(raw as object),
+        ...kept,
         workflow: typeof raw.workflow === 'string' && raw.workflow.length > 0
             ? (raw.workflow as string)
             : 'speckit',
@@ -156,8 +156,6 @@ export function normalizeSpecContext(raw: Record<string, unknown>): SpecContext 
         status,
         history,
     };
-    delete (out as unknown as Record<string, unknown>).stepHistory;
-    delete (out as unknown as Record<string, unknown>).transitions;
 
     const normalizedTaskSummaries = normalizeTaskSummaries(raw.task_summaries);
     if (normalizedTaskSummaries) {

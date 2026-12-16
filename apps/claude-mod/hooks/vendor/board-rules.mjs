@@ -473,7 +473,7 @@ function pickClassification(ctx) {
   if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
   const e = v;
   if (typeof e.verdict !== "string") return void 0;
-  return e;
+  return v;
 }
 var RISK_TIERS = ["low", "normal", "high"];
 function pickRisk(ctx) {

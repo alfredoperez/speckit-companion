@@ -261,7 +261,7 @@ function pickClassification(ctx: SpecContext): ClassificationEntry | undefined {
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
     const e = v as Record<string, unknown>;
     if (typeof e.verdict !== 'string') return undefined;
-    return e as unknown as ClassificationEntry;
+    return v as ClassificationEntry;
 }
 
 const RISK_TIERS = ['low', 'normal', 'high'];
@@ -276,7 +276,7 @@ function pickRisk(ctx: SpecContext): RiskEntry | undefined {
     const r = e.raised as Record<string, unknown> | undefined;
     if (r && typeof r === 'object' && typeof r.tier === 'string' && RISK_TIERS.includes(r.tier)
         && typeof r.reason === 'string' && typeof r.by === 'string' && typeof r.at === 'string') {
-        out.raised = r as unknown as NonNullable<RiskEntry['raised']>;
+        out.raised = r as NonNullable<RiskEntry['raised']>;
     }
     return out;
 }

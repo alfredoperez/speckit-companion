@@ -101,4 +101,4 @@ surfaces:
     checks: [nav-matrix, themes, narrow-panel, popups, provider-dispatch, builder, process-panes]
 
 # Changed paths that need no QA (not shipped, or covered by the baseline).
-ignore: [".claude/**", ".serena/**", "specs/**", "package-lock.json"]
+ignore: [".claude/**", ".serena/**", "specs/**", "package-lock.json", "tooling/oxlint/**", ".oxlintrc.json"]
