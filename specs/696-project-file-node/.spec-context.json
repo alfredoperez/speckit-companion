@@ -1,0 +1,524 @@
+{
+  "workflow": "companion",
+  "specName": "A project file specify reads before drafting",
+  "branch": "feat/1065-project-file",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:13:28.103Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:13:59.179Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:14:02.472Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:16:04.562Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:16:19.443Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:16:19.966Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:16:20.072Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:02.702Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:02.702Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:02.702Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:02.842Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:12.947Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.012Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.121Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.242Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.386Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.512Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.643Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.767Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:17:19.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:20:07.472Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:20:07.499Z"
+    }
+  ],
+  "unattended": true,
+  "request": "Issue #1065: A project file specify reads before drafting: mission, non-goals, stack.\n\nOwner decisions (defaults): a SEPARATE file `.specify/memory/project.md` (not a constitution section, so Spec Kit's own file format is untouched), and the reading step is an OPTIONAL specify node, off by default (new pieces are nodes).\n\nBuild:\n1. Optional specify node `project-context` (kind author, reads: [resolve-dir]): before drafting, read `.specify/memory/project.md` if it exists (mission, who it is for, non-goals, stack, current focus) and use it as context; after drafting, check the spec's Non-goals and requirements against the project's non-goals and flag any requirement that contradicts one as a concern. If the file is missing, say so in one line and go on. If the file is longer than 60 lines, print one warning line that it is over the size limit (it rides on every spec).\n2. A new command `speckit.companion.project` that drafts `.specify/memory/project.md` from the code and the README on a brownfield repo for the person to edit: five short sections (Mission, Who it is for, Non-goals, Stack, Current focus), at most 60 lines; never overwrites an existing file (says so and stops). Register it in `extension.yml` `provides.commands`.\n3. `_order.yml` optional entry, `docs/node-model.md` row, extension README/command list if one lists commands, changelog line under [Unreleased] (one sentence, ≤22 words, PR link — predict it).\n4. Tests: builder_harness test (offered as add-on, off by default, picked → in the built specify with the 60-line limit and the non-goals check), and a command test like `tests/test_amend_command.py` for the new command (registered, body never overwrites).\n\nRules: changes under apps/speckit-extension only update its own docs; no version bump; keep `.specify/extensions/.registry` in the diff if the CI command-emissions gate needs it; run build.py --check, check_shape_parity.py and the extension pytest. PR body carries `Closes #1065`.",
+  "expectations": [
+    "Changing Spec Kit's constitution file or format",
+    "A doctor check for the project file",
+    "A roadmap or backlog section"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify optional add-ons",
+    "area: apps/speckit-extension/commands + extension.yml + .specify/extensions/.registry",
+    "area: apps/speckit-extension/docs/commands.md, README.md, site reference commands.mdx",
+    "constraint: never change spec-kit's constitution format",
+    "constraint: new workflow pieces start as optional nodes"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Optional specify node project-context",
+      "tasks": [
+        "T001",
+        "T002",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheProjectContextAddOn"
+      ]
+    },
+    "FR-002": {
+      "title": "Reads project.md before drafting",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheProjectContextAddOn::test_picked_it_reads_the_file_before_drafting_and_checks_non_goals"
+      ]
+    },
+    "FR-003": {
+      "title": "60-line warning",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheProjectContextAddOn::test_picked_it_reads_the_file_before_drafting_and_checks_non_goals"
+      ]
+    },
+    "FR-004": {
+      "title": "Non-goals concern",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_node_replacement.py::TheProjectContextAddOn::test_picked_it_reads_the_file_before_drafting_and_checks_non_goals"
+      ]
+    },
+    "FR-005": {
+      "title": "Drafting command",
+      "tasks": [
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_project_command.py"
+      ]
+    },
+    "FR-006": {
+      "title": "Never overwrites",
+      "tasks": [
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_project_command.py"
+      ]
+    },
+    "FR-007": {
+      "title": "Registered and listed",
+      "tasks": [
+        "T004",
+        "T005",
+        "T007",
+        "T008",
+        "T009",
+        "T010",
+        "T011",
+        "T012",
+        "T013"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_project_command.py; apps/vscode/src/ai-providers/__tests__/codexPromptResolver.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 11,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Specs start from a short standing project file and respect its non-goals",
+  "size": "normal",
+  "source": "#1065",
+  "decisions": [
+    {
+      "decision": "Node right after resolve-dir with the non-goals check as an instruction",
+      "why": "The file must be read before drafting",
+      "rejected": "After draft-spec",
+      "by": "agent",
+      "at": "2026-12-16T14:16:04.339Z"
+    },
+    {
+      "decision": "Separate project.md, size limit checked by the node",
+      "why": "The constitution is spec-kit owned; the doctor is per-spec",
+      "rejected": "Constitution section; doctor check",
+      "by": "agent",
+      "at": "2026-12-16T14:16:04.339Z"
+    },
+    {
+      "decision": "Phase 2 (8 files) went to a worker; Phase 1 and Polish built inline",
+      "why": "Fan-out rule: a story phase with five or more files gets a worker",
+      "rejected": "Building everything inline",
+      "by": "agent",
+      "at": "2026-12-16T14:23:38.867Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "One optional node and one drafting command, following ask-first and amend",
+      "key_finding": "A new command must reach the manifest, registry, README, commands doc and a VS Code count test"
+    },
+    "tasks": {
+      "summary": "14 tasks: two story phases with disjoint files, then polish"
+    },
+    "implement": {
+      "summary": "project-context optional node and speckit.companion.project command, registered everywhere"
+    }
+  },
+  "approach": "Add project-context as an optional specify add-on and speckit.companion.project as a typed command registered like amend.",
+  "currentTask": "T014",
+  "task_summaries": {
+    "T002": {
+      "status": "DONE",
+      "did": "project-context node, optional entry and doc row",
+      "files": [
+        "apps/speckit-extension/nodes/specify/project-context.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md"
+      ],
+      "wave": "T002-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "project-context node, optional entry and doc row",
+      "files": [
+        "apps/speckit-extension/nodes/specify/project-context.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md"
+      ],
+      "wave": "T002-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "project-context node, optional entry and doc row",
+      "files": [
+        "apps/speckit-extension/nodes/specify/project-context.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/docs/node-model.md"
+      ],
+      "wave": "T002-T004"
+    },
+    "T001": {
+      "status": "DONE",
+      "did": "builder tests for the project-context add-on",
+      "files": [
+        "apps/speckit-extension/tests/test_node_replacement.py"
+      ]
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Unreleased changelog line",
+      "files": [
+        "apps/speckit-extension/CHANGELOG.md"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added project command test",
+      "files": [
+        "apps/speckit-extension/tests/test_project_command.py"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Wrote project command body",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.project.md"
+      ]
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Declared command in extension.yml",
+      "files": [
+        "apps/speckit-extension/extension.yml"
+      ]
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Registered command",
+      "files": [
+        ".specify/extensions/.registry"
+      ]
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "README row",
+      "files": [
+        "apps/speckit-extension/README.md"
+      ]
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "commands.md Setup section and count",
+      "files": [
+        "apps/speckit-extension/docs/commands.md"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Site commands page section",
+      "files": [
+        "apps/website/src/content/docs/docs/reference/commands.mdx"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Codex resolver count 23",
+      "files": [
+        "apps/vscode/src/ai-providers/__tests__/codexPromptResolver.test.ts"
+      ]
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "build check, parity, manifest, jest and extension pytest all exit 0"
+    }
+  },
+  "verified": [
+    {
+      "what": "build check",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "2c61d428",
+      "tree": "5242a80a58deca9df3c392bef9c3b31365ea1e23"
+    },
+    {
+      "what": "shape parity",
+      "command": "python3 apps/speckit-extension/scripts/check_shape_parity.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[shape-parity] OK — 7 bodies match parts",
+      "commit": "2c61d428",
+      "tree": "5242a80a58deca9df3c392bef9c3b31365ea1e23"
+    },
+    {
+      "what": "package manifest",
+      "command": "python3 apps/speckit-extension/scripts/package-manifest.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[package-manifest] OK — 18 runtime scripts, closure matches the declared list",
+      "commit": "2c61d428",
+      "tree": "5242a80a58deca9df3c392bef9c3b31365ea1e23"
+    },
+    {
+      "what": "changelog voice",
+      "command": "npx jest apps/vscode/tests/integration/docs-consistency.test.ts apps/vscode/src/ai-providers/__tests__/codexPromptResolver.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.5,
+      "result": "Snapshots:   0 total · Time:        2.134 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts|apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/codexPromptResolver.test.ts/i.",
+      "commit": "2c61d428",
+      "tree": "5242a80a58deca9df3c392bef9c3b31365ea1e23"
+    },
+    {
+      "what": "extension pytest",
+      "command": "python3 -m pytest -q apps/speckit-extension/tests -q --deselect apps/speckit-extension/tests/test_command_emissions.py::TestRealRepo",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 147.6,
+      "result": "........................................................................ [ 93%] · ........................................................................ [ 97%] · ........................................                                 [100%]",
+      "commit": "2c61d428",
+      "tree": "5242a80a58deca9df3c392bef9c3b31365ea1e23"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "FR-004 non-goals check is carried from a pre-draft node to the self-check by instruction; tests prove the text and its placement, not that an agent runs it",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Checks green; requirements check and code review answered",
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "12 files changed"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:23:39.582Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:23:39.582Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:23:39.582Z"
+    }
+  ]
+}

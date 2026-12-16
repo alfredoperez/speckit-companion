@@ -7,7 +7,7 @@ The extension follows spec-kit's bundled-extension pattern exactly: a **lifecycl
                →  after_plan hook   →  speckit.companion.after-plan   →  write-context.py  →  .spec-context.json  (finish)
 ```
 
-## The twenty-five commands
+## The twenty-three commands
 
 Everything the extension declares, by family. The README's [Commands](../README.md#commands) table is the short version; this page is the detail. Both are checked against the extension's own command list on every build, so neither can fall behind a rename.
 
@@ -15,8 +15,15 @@ Everything the extension declares, by family. The README's [Commands](../README.
 |--------|----------|
 | [Pipeline](#pipeline-commands) | `speckit.companion.specify`, `speckit.companion.plan`, `speckit.companion.tasks`, `speckit.companion.implement`, `speckit.companion.auto`, `speckit.companion.classify`, `speckit.companion.mark-complete` |
 | [Run state](#read-commands-status--resume) | `speckit.companion.status`, `speckit.companion.resume`, `speckit.companion.amend` |
+| [Setup](#setup) | `speckit.companion.project` |
 | [Diagnostics](#diagnostics) | `speckit.companion.doctor` |
 | [Hooks](#lifecycle-hooks) | `speckit.companion.before-step`, `speckit.companion.after-specify`, `speckit.companion.after-plan`, `speckit.companion.after-tasks`, `speckit.companion.after-implement`, `speckit.companion.before-converge`, `speckit.companion.after-converge`, `speckit.companion.before-bug`, `speckit.companion.after-bug`, `speckit.companion.on-prompt`, `speckit.companion.on-stop` |
+
+## Setup
+
+### `speckit.companion.project`
+
+Drafts `.specify/memory/project.md` on an existing repo from the code and the README, with five short sections (Mission, Who it is for, Non-goals, Stack, Current focus) in at most 60 lines. With no README it drafts from the code alone. It never overwrites: if the file exists, even empty, it says so and stops. The optional specify node `project-context`, picked in the Workflow Builder, reads the file before drafting a spec. It does not touch `.spec-context.json`.
 
 ## Diagnostics
 

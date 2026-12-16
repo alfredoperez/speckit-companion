@@ -35,6 +35,10 @@ These four work on the run record, which [Overview and progress](/docs/results/t
 
 The extension installs eight more commands that you never type: seven record a Spec Kit run's step times, and `speckit.companion.classify` sizes a change for the workflow.
 
+## Draft the project file
+
+`/speckit.companion.project` drafts `.specify/memory/project.md` on an existing repo from the code and the README. The draft has five short sections, Mission, Who it is for, Non-goals, Stack and Current focus, in at most 60 lines. It never overwrites a file that is already there. It does not touch the run record. Edit the draft, then pick the optional `project-context` node in the Workflow Builder so the specify step reads it before drafting.
+
 ## In the command palette
 
 These are under the **SpecKit** category. The context-menu actions on a spec, such as Archive and Reveal, are also listed there and aren't repeated here.
