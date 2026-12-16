@@ -551,7 +551,7 @@ export async function saveFeatureWorkflow(
             selectedAt: new Date().toISOString(),
         };
     } else {
-        let existing: Record<string, unknown>;
+        let existing: unknown;
         try {
             existing = JSON.parse(content);
         } catch (err) {
@@ -560,7 +560,7 @@ export async function saveFeatureWorkflow(
             );
         }
         context = {
-            ...(existing as unknown as FeatureWorkflowContext),
+            ...(existing as FeatureWorkflowContext),
             workflow: workflowName,
             selectedAt: new Date().toISOString(),
         };

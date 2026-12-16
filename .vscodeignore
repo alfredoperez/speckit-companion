@@ -34,6 +34,8 @@ README*.md
 .claude/**
 CLAUDE.md
 tooling/scripts/**
+tooling/oxlint/**
+.oxlintrc.json
 apps/vscode/tests/**
 *.test.ts
 *.test.js

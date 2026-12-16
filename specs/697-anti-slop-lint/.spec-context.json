@@ -1,0 +1,481 @@
+{
+  "workflow": "companion",
+  "specName": "Lint against agent slop",
+  "branch": "feat/1063-anti-slop-lint",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:32:03.396Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:32:23.261Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:32:26.616Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:34:44.963Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:34:45.081Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:34:45.585Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:34:45.694Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:35:44.850Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:35:44.850Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:36:46.522Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:36:46.655Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:36:46.799Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:04.472Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:04.473Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:04.608Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:04.609Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:26.096Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-16T14:37:26.122Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-16T14:41:30.284Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-16T14:41:30.495Z"
+    }
+  ],
+  "unattended": true,
+  "request": "Issue #1063: Lint against agent slop: try the anti-slop Oxlint rules.\n\nProposal from the issue: read the 23 rules in dmmulroy/anti-slop (Oxlint, meant to be vendored); run them once over apps/ and packages/ and count the hits per rule; keep the rules that find real problems here, drop the noisy ones; add the kept rules as a CI step, warnings first, then errors once the existing hits are fixed; note in CLAUDE.md that the lint runs, so agents run it before they finish.\n\nRun result (scratch, oxlint 1.78.0, upstream 63dbb09): 14,590 hits. require-readable-spacing 10,577; require-safety-comment-for-type-assertion 2,404 (1,997 in tests); no-runtime-typeof 443 (correct typeof checks at JSON boundaries); no-known-value-widening 175; no-unsafe-dictionary-type 165; no-module-mocking 149 (all tests; jest mocks vscode by design); no-unknown-parameters 146; no-shape-in-symbol-names 51; no-array-filter-map 40; no-unknown-returns 30; no-conditional-empty-object-spread 27; no-object-parameters 6 (tests); no-chained-type-assertions 207 (6 in source, rest tests); no-reflect-apply, no-reflect-get, no-reduce-accumulator-copy 0.\n\nDecision: keep no-chained-type-assertions (real low-evidence casts), no-reflect-apply, no-reflect-get, no-reduce-accumulator-copy (zero hits, cheap guards against bad patterns). Drop the rest as noise for this repo. Fix the 6 source hits (type-only) so the kept rules run as errors outside tests straight away. Vendor only the kept rules under tooling/oxlint/anti-slop/ with the MIT licence and provenance; devDeps oxlint and @oxlint/plugins pinned exactly; `npm run lint` script; CI step; one CLAUDE.md line. PR body carries `Closes #1063`.",
+  "expectations": [
+    "The noisy anti-slop rules",
+    "Oxlint default rule categories",
+    "Linting tests and stories"
+  ],
+  "context": [
+    "area: tooling/ (build tooling home)",
+    "area: .github/workflows/ci.yml",
+    "area: six chained assertions in apps/vscode/src and packages/viewer/src/core",
+    "constraint: dev dependencies only, nothing in the vsix"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Vendor four rules",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "apps/vscode/tests/integration/antiSlopLint.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "npm run lint",
+      "tasks": [
+        "T002",
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/tests/integration/antiSlopLint.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "Six rewrites",
+      "tasks": [
+        "T004",
+        "T005"
+      ],
+      "tests": [
+        "apps/vscode/tests/integration/antiSlopLint.test.ts::passes on the repository as it stands; specContext.spec.ts; stateDerivation.test.ts; specContextWipeGuard.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "CI step",
+      "tasks": [
+        "T006"
+      ],
+      "assumes": "the CI step runs behind the same code gate as the type-check"
+    },
+    "FR-005": {
+      "title": "CLAUDE.md",
+      "tasks": [
+        "T008"
+      ],
+      "assumes": "CLAUDE.md names npm run lint"
+    },
+    "FR-006": {
+      "title": "Pinned version",
+      "tasks": [
+        "T002"
+      ],
+      "assumes": "package.json pins both to 1.78.0"
+    }
+  },
+  "classification": {
+    "projectedFiles": 16,
+    "projectedTasks": 10,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "CI rejects low-evidence casts agents write, with only the rules that find real problems here",
+  "size": "normal",
+  "source": "#1063",
+  "decisions": [
+    {
+      "decision": "Keep four rules, errors from the start, vendored under tooling/oxlint",
+      "why": "Only chained assertions found real problems; the six source hits are fixed here",
+      "rejected": "All rules as warnings",
+      "by": "agent",
+      "at": "2026-12-16T14:34:44.750Z"
+    },
+    {
+      "decision": "FR-004 reads: every pull request that changes code, behind the type-check gate; the gate only skips paths with no linted file",
+      "id": "fr-004-gate",
+      "by": "ai",
+      "at": "2026-12-16T14:38:18.335Z"
+    },
+    {
+      "decision": "pickRisk assigns the validated r, not a second read of e.raised",
+      "why": "Codex: a getter could return a different value than the one validated",
+      "rejected": "e.raised",
+      "by": "agent",
+      "at": "2026-12-16T14:41:29.743Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Vendored four-rule lint, CI step, vsix exclusion, six type-only rewrites",
+      "key_finding": ".vscodeignore would have shipped the vendored rules and config"
+    },
+    "tasks": {
+      "summary": "10 tasks: foundational vendoring and config, two story phases, polish"
+    },
+    "implement": {
+      "summary": "Four vendored anti-slop rules as CI errors; six chained casts rewritten; canvas and mod bundles rebuilt"
+    }
+  },
+  "approach": "Vendor four anti-slop rules, run them with oxlint 1.78.0 in CI as errors, and rewrite the six existing chained assertions.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "vendored four rules; pinned oxlint 1.78.0 and the lint script",
+      "files": [
+        "tooling/oxlint/anti-slop/",
+        "package.json",
+        "package-lock.json"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "vendored four rules; pinned oxlint 1.78.0 and the lint script",
+      "files": [
+        "tooling/oxlint/anti-slop/",
+        "package.json",
+        "package-lock.json"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "oxlintrc: four rules as errors, categories off, test and bundle ignores",
+      "files": [
+        ".oxlintrc.json"
+      ]
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "six chained assertions rewritten as single casts or a destructure; tsc clean",
+      "files": [
+        "apps/vscode/src/features/specs/specContextReader.ts",
+        "apps/vscode/src/features/spec-viewer/panelStateComputer.ts",
+        "apps/vscode/src/features/workflows/workflowManager.ts",
+        "packages/viewer/src/core/stateDerivation.ts"
+      ]
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "lint test: repo passes, chained assertion and Reflect.apply fail",
+      "files": [
+        "apps/vscode/tests/integration/antiSlopLint.test.ts"
+      ]
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "lint step in CI's test job; tooling/oxlint and .oxlintrc.json kept out of the vsix",
+      "files": [
+        ".github/workflows/ci.yml",
+        ".vscodeignore"
+      ],
+      "wave": "T006-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "lint step in CI's test job; tooling/oxlint and .oxlintrc.json kept out of the vsix",
+      "files": [
+        ".github/workflows/ci.yml",
+        ".vscodeignore"
+      ],
+      "wave": "T006-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "CLAUDE.md names npm run lint; surface map ignores the lint tooling",
+      "files": [
+        "CLAUDE.md",
+        ".claude/skills/release-qa/surface-map.yml"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "CLAUDE.md names npm run lint; surface map ignores the lint tooling",
+      "files": [
+        "CLAUDE.md",
+        ".claude/skills/release-qa/surface-map.yml"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "lint, three type-checks and related jest all exit 0"
+    }
+  },
+  "verified": [
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.42.0 lint · npm notice run oxlint apps packages",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    },
+    {
+      "what": "type-check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.5,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    },
+    {
+      "what": "viewer type-check",
+      "command": "npx tsc --noEmit -p packages/viewer",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.9,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' --noEmit -p packages/viewer",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    },
+    {
+      "what": "webview type-check",
+      "command": "npx tsc -p tsconfig.webview.json --noEmit",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.3,
+      "result": "npm notice run speckit-companion@0.42.0 npx · npm notice run 'tsc' -p tsconfig.webview.json --noEmit",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    },
+    {
+      "what": "related jest",
+      "command": "npx jest apps/vscode/tests/integration/antiSlopLint.test.ts apps/vscode/tests/integration/docs-consistency.test.ts apps/vscode/tests/integration/builderShips.test.ts apps/vscode/tests/unit/specs/specContext.spec.ts apps/vscode/src/features/specs/__tests__/specContextReader.test.ts apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts apps/vscode/src/features/spec-viewer/__tests__/panelStateComputer.test.ts apps/vscode/src/features/specs/__tests__/specContextWipeGuard.test.ts apps/vscode/tests/integration/specContextWorkflows.spec.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.3,
+      "result": "Snapshots:   0 total · Time:        5.538 s, estimated 8 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/antiSlopLint.test.ts|apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts|apps\\/vscode\\/tests\\/integration\\/builderShips.test.ts|apps\\/vscode\\/tests\\/unit\\/specs\\/specContext.spec.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/specContextReader.test.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/stateDerivation.test.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/panelStateComputer.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/specContextWipeGuard.test.ts|apps\\/vscode\\/tests\\/integration\\/specContextWorkflows.spec.ts/i.",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    },
+    {
+      "what": "canvas tests",
+      "command": "npm run test:canvas",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 30.8,
+      "result": "npm notice run tsc -p tsconfig.json && tsc -p tsconfig.view.json && node scripts/build-css.mjs && node scripts/build-element.mjs · npm notice run speckit-companion@0.42.0 mod:build · npm notice run node apps/claude-mod/build.mjs",
+      "commit": "66b0e36b",
+      "tree": "dfa4c86f62dac6f07fb15d5bbf9c04bf8335f5eb"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "Codex ran through the rescue agent; the codex:review skill refuses subagent calls",
+      "step": "implement"
+    },
+    {
+      "note": "The lint test spawns node_modules/.bin/oxlint directly, so it is POSIX-only; CI is ubuntu",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Reviews answered; all checks green",
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:41:30.127Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:41:30.127Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-16T14:41:30.127Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-16T14:41:30.329Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-16T14:41:30.376Z",
+      "by": "extension",
+      "finishedAt": "2026-12-16T14:41:30.576Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
