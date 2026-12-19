@@ -1,5 +1,18 @@
 {
   "_readme": "Screenshots for the site's /changelog page, keyed by release (<product>@<version>, product vscode or speckit) then by the media id a highlight names in its <!-- area: …; pr: …; media: … --> comment. file is a repo-relative PNG under apps/website/public/ or docs/screenshots/generated/. alt is required. highlight is optional, in the image's own pixels, and is drawn over the image by the page. The site build fails on an unknown id, a missing alt or file, an unused shot, or a key that matches no release. See apps/website/src/components/changelog/releaseMedia.ts.",
+  "vscode@0.43.0": {
+    "worktree-specs": {
+      "file": "apps/website/public/changelog/vscode-0.43.0-worktree-specs.png",
+      "alt": "The Specs list in VS Code, where every second spec carries the tag other-branch after its name.",
+      "caption": "Specs from another worktree carry its branch name.",
+      "highlight": { "x": 160, "y": 222, "w": 660, "h": 56 }
+    },
+    "spec-links": {
+      "file": "apps/website/public/changelog/vscode-0.43.0-spec-links.png",
+      "alt": "A spec's Overview with Extends, Replaces, Replaced by and Extended by, each naming a spec as a link.",
+      "caption": "Each link opens the spec it names."
+    }
+  },
   "vscode@0.42.0": {
     "builder-lanes": {
       "file": "apps/website/public/changelog/vscode-0.42.0-builder-lanes.png",

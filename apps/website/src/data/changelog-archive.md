@@ -2,6 +2,32 @@
 
 This holds SpecKit Companion release notes for every release but the two latest, moved out of the root `CHANGELOG.md` to keep that file to recent history; current entries (the two latest releases, plus Unreleased) live there.
 
+## [0.41.0] - 2026-11-24
+
+Project health in the sidebar, Spec Kit presets in the Workflow Builder, and open questions you can clarify from the spec header.
+
+### Highlights
+
+#### Spec Kit presets in the Workflow Builder
+A panel lists each installed preset and what it replaces, and ==warns when it clashes with Companion==.
+<!-- area: pipeline-builder; pr: 1044; media: builder-presets -->
+
+#### Clarify open questions from the header
+The spec header counts the ==open questions left== in the spec, and pressing it runs Clarify.
+<!-- area: spec-viewer; pr: 1046; media: open-questions -->
+
+#### See when a spec was amended
+The Overview counts the amendments and ==names the last change==.
+<!-- area: overview; pr: 1042; media: overview-amended -->
+
+### Added
+- **A project health check in the sidebar.** Project health lists ==the CLI, Companion, constitution and AI agent==, and a click runs the fix. ([#1048](https://github.com/alfredoperez/speckit-companion/pull/1048)) <!-- area: sidebar -->
+- **Stage times for bugs run in chat.** A bug's page shows ==how long assess, fix and test took== and marks a stage that stopped early. ([#1023](https://github.com/alfredoperez/speckit-companion/pull/1023)) <!-- area: spec-viewer -->
+
+### Fixed
+- **Custom workflows open the spec like stock ones.** A workflow's Specification step ==opens the feature spec== and keeps it out of the sub-documents. ([#1062](https://github.com/alfredoperez/speckit-companion/pull/1062)) <!-- area: spec-viewer -->
+- **Phases with several files read cleanly.** A phase listing two or more files shows ==one files chip== instead of stray markup. ([#1059](https://github.com/alfredoperez/speckit-companion/pull/1059)) <!-- area: spec-viewer -->
+
 ## [0.40.0] - 2026-11-17
 
 Bugs paused at review get their answer from the pane, and task phases take comments again.
