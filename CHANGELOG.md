@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. <!-- area: spec-viewer -->
+
 ## [0.43.0] - 2026-12-19
 
 Follow specs across your worktrees and across their own history, and comment on a spec after it is done.
