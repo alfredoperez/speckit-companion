@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
-- **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. <!-- area: spec-viewer -->
+- **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103)) <!-- area: spec-viewer -->
 
 ## [0.43.0] - 2026-12-19
 
