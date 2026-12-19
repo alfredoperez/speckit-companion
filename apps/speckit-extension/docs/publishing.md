@@ -102,3 +102,13 @@ The community site (`speckit-community.github.io/extensions/<id>`) is a static s
 
 - **`documentation` IS the rendered README.** The page's main content area is whatever the catalog `documentation` URL points at, fetched as markdown. **It must be a specific `.md` file** (`…/apps/speckit-extension/README.md`), never a directory — a directory URL fetches nothing and the page renders a blank README (`readmeContent: null`). This is why the snippet above sets `documentation` explicitly.
 - **The displayed version is the GitHub release tag, not the catalog `version`.** The site shows the repo's release tag (with a `release` badge). Because our tag is **prefixed** (`speckit-ext-v*`, required so the release doesn't trigger the VS Code Marketplace publish on `v*`), the page shows `speckit-ext-v0.3.0` instead of `0.3.0`. It also tracks whichever release is newest in the repo, so a later VS Code `/publish` (a `v*` tag) can surface on the companion page. A dedicated single-purpose repo with clean `v*` tags (README at root, standard `archive/refs/tags/v*.zip` install) is the only way to get a clean version + install line matching the other catalog extensions; the monorepo can't without colliding with the Marketplace release tag.
+
+## Reading usage
+
+The spec-kit extension sends nothing, so its usage is read from three places:
+
+- **Installs through the stable URL**: the running log in the notes of the [`companion-latest` release](https://github.com/alfredoperez/speckit-companion/releases/tag/companion-latest). The release flow appends one line per release, because replacing the asset resets GitHub's counter.
+- **Downloads of the versioned zips**: `gh api repos/alfredoperez/speckit-companion/releases --paginate -q '.[] | select(.tag_name|startswith("speckit-ext-v")) | [.tag_name, ([.assets[].download_count]|add // 0)] | @tsv'`.
+- **Share of VS Code users who have it**: the install-rate query in `apps/vscode/docs/telemetry.md`, under HogQL samples.
+
+Download counts include CI, bots and the maintainer's own installs, and nothing here shows use after install.

@@ -52,6 +52,9 @@ Release the **spec-kit extension** (`apps/speckit-extension/`, `id: companion`) 
    ```bash
    cp /tmp/cb/companion-$V.zip /tmp/cb/companion.zip
    if gh release view companion-latest >/dev/null 2>&1; then
+     n=$(gh release view companion-latest --json assets -q '.assets[] | select(.name=="companion.zip") | .downloadCount')
+     b=$(gh release view companion-latest --json body -q .body) && gh release edit companion-latest --notes "$b
+   - $(date +%F), before v$V: ${n:-unknown} downloads"
      gh release upload companion-latest /tmp/cb/companion.zip --clobber
    else
      gh release create companion-latest /tmp/cb/companion.zip \
@@ -61,6 +64,7 @@ Release the **spec-kit extension** (`apps/speckit-extension/`, `id: companion`) 
    fi
    gh release edit companion-latest --prerelease   # idempotent — re-asserts prerelease every run so a mis-marked prior release can't become /releases/latest
    ```
+   - **Log the count before the upload.** `--clobber` replaces the asset and GitHub resets its download counter, so the line appended to the release notes is the only record of installs through the stable URL.
    - **`--prerelease` is mandatory.** It keeps `companion-latest` out of the repo's `/releases/latest` (which resolves across BOTH products — a `v*` VS Code release would otherwise hijack it). The stable URL `…/releases/download/companion-latest/companion.zip` resolves by **tag**, so it's immune to the `v*`/`speckit-ext-v*` interleaving. The trailing `gh release edit … --prerelease` re-asserts the flag on every run (the create path sets it, but an existing release that lost the flag would otherwise stay a normal release). Never document `…/releases/latest/download/…` for this repo.
    - The `companion-latest` tag is non-`v*`, so it does **not** trigger `release.yml` (the VS Code Marketplace publish).
 8. **Verify the deployed install** (simulate a user) in a scratch dir — install from the **stable** URL, the same one users run:
