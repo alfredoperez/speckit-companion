@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass or Fail== on the page. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: spec-viewer -->
+
 ### Fixed
 - **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103)) <!-- area: spec-viewer -->
 

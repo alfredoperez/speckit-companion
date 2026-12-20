@@ -9,7 +9,7 @@ reads: [implement-exec]
 
 **Hand the requirements and the diff to one worker that knows nothing about how you built this.** Re-reading your own work confirms your own reasoning, which is how a run ships a broken feature with every test green — so this check is only worth anything done by someone else.
 
-Dispatch one worker with three things and nothing else: the **Functional Requirements** from `spec.md` verbatim, the diff of what this run changed (against the commit implement started from, new files included), and the project's conventions. No plan, no task list, no summary of your approach. Those are what you want checked; handing them over is what breaks the check, because a worker told why the code is right will agree that it is right.
+Dispatch one worker in the foreground and take its answer in this same turn; never start it in the background and end your turn, because the step then sits idle until a notification arrives. Give it three things and nothing else: the **Functional Requirements** from `spec.md` verbatim, the diff of what this run changed (against the commit implement started from, new files included), and the project's conventions. No plan, no task list, no summary of your approach. Those are what you want checked; handing them over is what breaks the check, because a worker told why the code is right will agree that it is right.
 
 Ask for one line per requirement, one of three verdicts, judging each requirement **as written** rather than as the implementation narrows it:
 

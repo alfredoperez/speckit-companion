@@ -1,4 +1,4 @@
-"""One call closes a whole wave, and the doctor reads it as one timed unit, not a batch."""
+"""One call closes a whole phase, and the doctor reads it as one timed unit, not a batch."""
 import json
 import subprocess
 import sys
@@ -48,7 +48,7 @@ class WaveClose(unittest.TestCase):
             "- [ ] **T003** c\n## Phase 2: Polish\n- [ ] **T004** d\n- [ ] **T005** e\n",
             encoding="utf-8")
 
-    def test_tasks_from_several_waves_closed_together_are_one_unit(self):
+    def test_tasks_from_several_phases_closed_together_are_one_unit(self):
         self._two_waves()
         self.write("--close-task", "T001,T002,T003,T004,T005", "--by", "ai", "--did", "everything at the end")
         summaries = self.ctx()["task_summaries"]
@@ -63,39 +63,38 @@ class WaveClose(unittest.TestCase):
         self.assertNotIn("task-cadence-span", [c["id"] for c in rows if c["status"] == "FAIL"])
         _status, findings = check_record(self.spec, self.ctx())
         titles = [f.title for f in findings]
-        self.assertTrue(any("3 waves closed in 1 call" in t for t in titles), titles)
+        self.assertTrue(any("2 phases closed in 1 call" in t for t in titles), titles)
         self.assertFalse(any("journaling was batched" in t for t in titles), titles)
 
-    def test_waves_closed_one_by_one_raise_no_deferred_finding(self):
+    def test_phases_closed_one_by_one_raise_no_deferred_finding(self):
         self._two_waves()
-        self.write("--close-task", "T001,T002", "--by", "ai", "--did", "wave one")
-        self.write("--close-task", "T003", "--by", "ai", "--did", "wave two")
+        self.write("--close-task", "T001,T002,T003", "--by", "ai", "--did", "setup")
         self.write("--close-task", "T004,T005", "--by", "ai", "--did", "polish")
         _status, findings = check_record(self.spec, self.ctx())
         self.assertFalse(any("instead of one call each" in f.title for f in findings))
 
-    def _wave_close_row(self):
+    def _phase_close_row(self):
         from check_capture import run_checks
         rows = run_checks(self.spec).to_dict()["checks"]
-        return next(c for c in rows if c["id"] == "task-wave-close")
+        return next(c for c in rows if c["id"] == "task-phase-close")
 
-    def test_the_bench_fails_a_close_that_spans_several_waves(self):
+    def test_the_bench_fails_a_close_that_spans_several_phases(self):
         self._two_waves()
         self.write("--close-task", "T001,T002,T003,T004,T005", "--by", "ai", "--did", "everything at the end")
-        row = self._wave_close_row()
+        row = self._phase_close_row()
         self.assertEqual(row["status"], "FAIL")
-        self.assertIn("T001-T005 spans 3 waves", row["detail"])
+        self.assertIn("T001-T005 spans 2 phases", row["detail"])
 
-    def test_the_bench_passes_waves_closed_one_by_one(self):
+    def test_the_bench_passes_phases_closed_one_by_one(self):
         self._two_waves()
-        self.write("--close-task", "T001,T002", "--by", "ai", "--did", "wave one")
+        self.write("--close-task", "T001,T002,T003", "--by", "ai", "--did", "setup")
         self.write("--close-task", "T004,T005", "--by", "ai", "--did", "polish")
-        self.assertEqual(self._wave_close_row()["status"], "PASS")
+        self.assertEqual(self._phase_close_row()["status"], "PASS")
 
-    def test_a_close_names_the_next_wave_to_close(self):
+    def test_a_close_names_the_next_phase_to_close(self):
         self._two_waves()
         out = subprocess.run([sys.executable, str(WRITER), "--close-task", "T001,T002", "--by", "ai",
-                              "--did", "wave one"], cwd=self.root, capture_output=True, text=True, check=True)
+                              "--did", "setup"], cwd=self.root, capture_output=True, text=True, check=True)
         self.assertIn("--close-task T003", out.stdout + out.stderr)
 
     def test_a_single_id_still_closes_one_task_without_a_wave(self):

@@ -12,6 +12,7 @@ import { historyEntries, markdownHtml, navState, viewerMode, viewerState } from 
 import { applyHighlighting, initializeMermaid } from '../view/highlighting';
 import { buildToc } from '../view/toc';
 import { applyPendingFragment, setupDocumentLinkClickHandler } from '../view/documentLinks';
+import { setupDocReview } from '../view/docReview';
 
 export type { SpecContext } from '../contract/specContext';
 export type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
@@ -100,6 +101,7 @@ export class SpeckitViewerElement extends HTMLElement {
         }
         if (!linksWired) {
             setupDocumentLinkClickHandler();
+            setupDocReview();
             linksWired = true;
         }
         setActionHandler((action) => this.#handle(action));

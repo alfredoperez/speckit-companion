@@ -13,6 +13,7 @@ import { setupAnswerActions } from './editor/answerEditor';
 import { setupLedgerTasks } from './markdown/ledger/tasksInteractions';
 import { setupCheckboxToggle, setupFileRefClickHandler } from './actions';
 import { applyPendingFragment, setupDocumentLinkClickHandler } from './documentLinks';
+import { setupDocReview } from 'speckit-viewer/view/docReview';
 import { applyViewerState, createMessageRouter } from './messageHandlers';
 import { App } from './App';
 import { buildToc } from './toc';
@@ -134,6 +135,7 @@ function init(): void {
     setupLedgerTasks();
     setupLedgerRefs();
     setupDocumentLinkClickHandler();
+    setupDocReview();
     restoreScrollPosition();
 
     // Handle initial raw content from template
