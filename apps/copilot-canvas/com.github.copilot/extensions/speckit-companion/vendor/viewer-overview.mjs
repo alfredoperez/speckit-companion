@@ -958,10 +958,32 @@ function ExpectationsSection({ state }) {
     ] })
   ] });
 }
+var CHECK_RAN = {
+  worker: "The run says a fresh worker did it.",
+  session: "The run says the session that wrote the code did it.",
+  skipped: "The run says it was skipped."
+};
+function CloseOutLines({ state }) {
+  const check = state.requirementsCheck;
+  if (!check && !state.leastSure) return null;
+  return /* @__PURE__ */ u3("div", { class: "dossier-closeout", children: [
+    check && /* @__PURE__ */ u3("p", { children: [
+      /* @__PURE__ */ u3("b", { children: "Requirements check" }),
+      " ",
+      CHECK_RAN[check.ran],
+      check.worker_left && ` A worker failed first and left: ${check.worker_left}`
+    ] }),
+    state.leastSure && /* @__PURE__ */ u3("p", { children: [
+      /* @__PURE__ */ u3("b", { children: "Least sure about" }),
+      " ",
+      state.leastSure
+    ] })
+  ] });
+}
 function VerifiedSection({ state }) {
   const items = state.verified ?? [];
-  const risk = state.risk;
-  if (items.length === 0) return null;
+  const risk = items.length > 0 ? state.risk : void 0;
+  if (items.length === 0 && !state.requirementsCheck && !state.leastSure) return null;
   const checked = items.filter((v3) => v3.source === "derived");
   const reported = items.filter((v3) => v3.source !== "derived");
   const failed = checked.filter((v3) => v3.exitCode !== void 0 && v3.exitCode !== 0).length;
@@ -983,11 +1005,12 @@ function VerifiedSection({ state }) {
       {
         kicker: "Verified",
         title: "What was checked, and what happened",
-        count,
+        count: items.length > 0 ? count : void 0,
         tone: failed > 0 || stale ? "warn" : checked.length > 0 ? "good" : void 0
       }
     ),
     depthLine,
+    /* @__PURE__ */ u3(CloseOutLines, { state }),
     checked.length > 0 && /* @__PURE__ */ u3(EvidenceRows, { items: checked }),
     reported.length > 0 && /* @__PURE__ */ u3(S, { children: [
       checked.length > 0 && /* @__PURE__ */ u3("p", { class: "dossier-evidence__label", children: "Reported \u2014 the run's own account" }),
@@ -1055,19 +1078,9 @@ function Decision({ d: d3, num }) {
     ] })
   ] });
 }
-function DecisionsSection({ state }) {
-  const items = state.decisions;
-  if (!items || items.length === 0) return null;
+function DecisionList({ items }) {
   const rest = items.slice(DECISIONS_SHOWN);
-  return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Decisions", children: [
-    /* @__PURE__ */ u3(
-      SectionHead,
-      {
-        kicker: "Decisions",
-        title: "Choices future work should not have to rediscover",
-        count: String(items.length)
-      }
-    ),
+  return /* @__PURE__ */ u3(S, { children: [
     /* @__PURE__ */ u3("div", { class: "dossier-decisions", children: items.slice(0, DECISIONS_SHOWN).map((d3, i3) => /* @__PURE__ */ u3(Decision, { d: d3, num: i3 + 1 }, i3)) }),
     rest.length > 0 && /* @__PURE__ */ u3("details", { class: "dossier-more", children: [
       /* @__PURE__ */ u3("summary", { children: [
@@ -1078,6 +1091,21 @@ function DecisionsSection({ state }) {
       ] }),
       /* @__PURE__ */ u3("div", { class: "dossier-more__body", children: rest.map((d3, i3) => /* @__PURE__ */ u3(Decision, { d: d3, num: DECISIONS_SHOWN + i3 + 1 }, i3)) })
     ] })
+  ] });
+}
+function DecisionsSection({ state }) {
+  const items = state.decisions;
+  if (!items || items.length === 0) return null;
+  return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Decisions", children: [
+    /* @__PURE__ */ u3(
+      SectionHead,
+      {
+        kicker: "Decisions",
+        title: "Choices future work should not have to rediscover",
+        count: String(items.length)
+      }
+    ),
+    /* @__PURE__ */ u3(DecisionList, { items })
   ] });
 }
 var COVERAGE_SHOWN = 6;

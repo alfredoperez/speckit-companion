@@ -332,6 +332,13 @@ export interface RiskEntry {
     raised?: { tier: 'low' | 'normal' | 'high'; reason: string; by: string; at: string };
 }
 
+/** Who checked the requirements: a fresh worker, the session that wrote the code, or nobody. */
+export interface RequirementsCheckEntry {
+    ran: 'worker' | 'session' | 'skipped';
+    /** What a worker that failed left behind; `nothing` when it left nothing. */
+    worker_left?: string;
+}
+
 /** A per-step rollup written at that step's close. */
 export interface StepSummaryEntry {
     summary: string;
@@ -460,6 +467,9 @@ export interface SpecContext {
     /** The size classification's inputs + verdict. */
     classification?: ClassificationEntry;
     risk?: RiskEntry;
+    requirements_check?: RequirementsCheckEntry;
+    /** The author's answer to "What are you least sure about?". */
+    least_sure?: string;
     /** The ticket the spec came from (an id or URL), as the brief wrote it. */
     source?: string;
     /** An earlier spec folder this one extends. */

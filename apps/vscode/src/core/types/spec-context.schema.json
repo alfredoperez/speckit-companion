@@ -155,6 +155,15 @@
         "verdict": { "type": "string", "enum": ["simple", "normal", "oversized"] }
       }
     },
+    "requirements_check": {
+      "type": "object",
+      "required": ["ran"],
+      "properties": {
+        "ran": { "type": "string", "enum": ["worker", "session", "skipped"] },
+        "worker_left": { "type": "string" }
+      }
+    },
+    "least_sure": { "type": "string" },
     "risk": {
       "type": "object",
       "required": ["tier", "computed", "reasons"],

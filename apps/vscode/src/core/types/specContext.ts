@@ -12,6 +12,7 @@ import type {
     HistoryEntry,
     LivingSpecsView,
     ReviewComment,
+    RequirementsCheckEntry,
     RiskEntry,
     SpecContext,
     Status,
@@ -26,8 +27,8 @@ import type {
 } from 'speckit-viewer/contract/specContext';
 
 export * from 'speckit-viewer/contract/specContext';
-import type { SpecLink } from 'speckit-viewer/contract/viewerState';
-export type { SpecLink };
+import type { EarlierDecisions, SpecLink } from 'speckit-viewer/contract/viewerState';
+export type { EarlierDecisions, SpecLink };
 
 /**
  * Visibility predicate for a footer action.
@@ -99,6 +100,8 @@ export interface ViewerState {
     replacedBy?: SpecLink[];
     /** Later specs that extend this one. */
     extendedBy?: SpecLink[];
+    /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
+    earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];
     expectations?: string[];
     context?: string[];
@@ -106,6 +109,8 @@ export interface ViewerState {
     coverage?: ViewerCoverageRow[];
     classification?: ClassificationEntry;
     risk?: RiskEntry;
+    requirementsCheck?: RequirementsCheckEntry;
+    leastSure?: string;
     /** Persisted inline review comments, surfaced for restore + Activity. */
     reviewComments?: ReviewComment[];
     /** Living specs loaded/synced for this feature (LS·7). Absent when none. */

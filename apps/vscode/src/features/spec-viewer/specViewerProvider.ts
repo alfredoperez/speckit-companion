@@ -74,7 +74,7 @@ import { FRESHNESS_TIMEOUT_MS, staleCounts } from "./checkFreshness";
 import { deriveConvergeResult } from "./convergeResult";
 import { bugDirectoryOf } from "../bugs/bugReports";
 import { ideaDirectoryOf, ideaPageFile } from "../ideas/ideaReports";
-import { lineageFor, resolveSpecLink } from "../specs/specLineage";
+import { earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
 import { withHeaderLine } from "../reports/reportMeta";
@@ -1371,6 +1371,8 @@ export class SpecViewerProvider {
               const row = self && lineage.get(self.path);
               if (row?.replacedBy.length) derivedVs.replacedBy = row.replacedBy;
               if (row?.extendedBy.length) derivedVs.extendedBy = row.extendedBy;
+              const earlier = earlierDecisions(index, specDirectory, specCtx);
+              if (earlier.length) derivedVs.earlierDecisions = earlier;
             }
           } catch { /* links stay plain text */ }
         }

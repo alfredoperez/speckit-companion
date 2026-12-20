@@ -129,6 +129,10 @@ export const SpecContextSchema = z.looseObject({
             raised: z.looseObject({ tier, reason: z.string(), by: z.string(), at: z.string() }).optional(),
         })
         .optional(),
+    requirements_check: z
+        .looseObject({ ran: z.enum(['worker', 'session', 'skipped']), worker_left: z.string().optional() })
+        .optional(),
+    least_sure: z.string().optional(),
     source: z.string().optional(),
     extends: z.string().optional(),
     supersedes: z.string().optional(),

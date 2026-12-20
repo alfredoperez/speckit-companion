@@ -415,6 +415,16 @@
     background: var(--sk-warning-subtle);
 }
 
+.dossier-closeout {
+    margin: 0 0 var(--sk-space-4);
+    color: var(--sk-text-body);
+    max-width: 72ch;
+}
+
+.dossier-closeout p {
+    margin: 3px 0;
+}
+
 /* ── Expectations: the paired fence — peers, not footnotes ── */
 
 .dossier-fence-grid {
@@ -664,6 +674,7 @@
     max-width: 72ch;
 }
 
+.dossier-closeout b,
 .dossier-decision b {
     margin-right: 5px;
     color: var(--sk-text-label);

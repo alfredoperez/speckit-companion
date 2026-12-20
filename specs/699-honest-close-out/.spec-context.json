@@ -1,0 +1,571 @@
+{
+  "workflow": "companion",
+  "specName": "Honest Close-out",
+  "branch": "main",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:45:51.187Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T18:47:05.636Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:47:08.762Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:48:11.902Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:48:37.094Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:48:37.791Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:48:53.610Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:50:11.439Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:50:11.442Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:50:11.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:50:11.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:50:11.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:51:38.122Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:51:38.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:51:38.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:51:38.124Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.053Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.053Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.204Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.205Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.205Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.205Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.370Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:53:00.371Z"
+    }
+  ],
+  "request": "Issue #1105: Make the close-out of a change more honest: a leaner review, recorded isolation, and decisions the next spec can read. Read the full issue with `gh issue view 1105`. Three close-out changes. (1) Record whether a fresh worker or the same session checked the requirements, and if the worker failed record what it produced, including nothing; add the close-out question \"What are you least sure about?\". (2) Give the existing independent reviewer a short rubric first: fresh read-only context, inspect the diff for duplication and code the change doesn't need, grade only changed lines, older problems are advice, a finding can be challenged with a file and line. (3) During the requirements check, follow `extends` and `supersedes`, read the earlier specs' recorded decisions in place, compare them with the diff and name any conflict; show those earlier decisions on the new spec's Overview with a link. Keep each decision in its own spec's record; never copy them into a central file. Keep the existing --verify-run, skipped-check and Risk: behavior, and record isolation separately from the risk tier. Test on a copy of ~/dev/sandboxes/forward-specs, where one spec extends another with 10 recorded decisions. The PR body must carry `Closes #1105`. No version bump, no tag.",
+  "unattended": true,
+  "expectations": [
+    "The whole chain of specs (#1090)",
+    "Finding the earlier spec when nobody named it (#1104)",
+    "A project-wide list of decisions (retired in #1008)",
+    "Flagging drift on finished specs",
+    "A second review pass or a change to when reviews run"
+  ],
+  "context": [
+    "area: apps/speckit-extension (implement nodes, capture and receipts scripts)",
+    "area: packages/viewer and apps/vscode spec-viewer (Overview, lineage)",
+    "constraint: earlier decisions are read in place, never copied",
+    "constraint: the isolation record is separate from the risk tier"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The record says who checked the requirements: a fresh worker, the same session, or skipped",
+      "tasks": [
+        "T001",
+        "T003",
+        "T006",
+        "T008"
+      ]
+    },
+    "FR-002": {
+      "title": "The record says what a failed worker left, including nothing",
+      "tasks": [
+        "T003",
+        "T006",
+        "T008"
+      ]
+    },
+    "FR-003": {
+      "title": "The close-out asks what you are least sure about and records the answer",
+      "tasks": [
+        "T003",
+        "T006",
+        "T008"
+      ]
+    },
+    "FR-004": {
+      "title": "The receipts show the three facts, and none for an older record",
+      "tasks": [
+        "T006",
+        "T009"
+      ]
+    },
+    "FR-005": {
+      "title": "The Overview shows the same three facts beside the checks",
+      "tasks": [
+        "T004",
+        "T005",
+        "T007"
+      ]
+    },
+    "FR-006": {
+      "title": "How the check ran is stored apart from the risk tier",
+      "tasks": [
+        "T006",
+        "T008"
+      ]
+    },
+    "FR-007": {
+      "title": "The check reads the decisions of every spec this one extends or replaces",
+      "tasks": [
+        "T002",
+        "T010"
+      ]
+    },
+    "FR-008": {
+      "title": "The check names each decision the diff goes against and never closes with one unanswered",
+      "tasks": [
+        "T002",
+        "T010",
+        "T011"
+      ]
+    },
+    "FR-009": {
+      "title": "The Overview shows the earlier spec's decisions with a link",
+      "tasks": [
+        "T005",
+        "T012",
+        "T013",
+        "T014"
+      ]
+    },
+    "FR-010": {
+      "title": "Earlier decisions are never copied",
+      "tasks": [
+        "T010",
+        "T012",
+        "T014"
+      ]
+    },
+    "FR-011": {
+      "title": "Each independent reviewer gets a short rubric first",
+      "tasks": [
+        "T003",
+        "T016",
+        "T017"
+      ]
+    },
+    "FR-012": {
+      "title": "Recorded checks, skipped-check concerns and the Risk line keep working",
+      "tasks": [
+        "T006",
+        "T020"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 14,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Make a finished change say who checked it, what is uncertain and which earlier decisions it touches",
+  "size": "normal",
+  "source": "#1105",
+  "workingBranch": "feat/1105-honest-close-out",
+  "planBlocks": [
+    "calls",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/699-honest-close-out --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[plan-check] plan.md: 3 call paths, 9 lines, 1 screen, 9 parts. Every cited file and line checks out."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Two top-level record fields, requirements_check and least_sure, written by --batch",
+      "why": "The batch already runs at that moment, and a field of its own stays apart from the risk tier",
+      "rejected": "A verified entry, a field inside risk, or a new flag",
+      "by": "agent",
+      "at": "2026-12-20T18:48:11.202Z"
+    },
+    {
+      "decision": "The command reads the linked record's decisions itself and hands them to the worker",
+      "why": "The link is a folder and the decisions are a JSON list, so one read does it",
+      "rejected": "A new script with its own link resolver and packing entries",
+      "by": "agent",
+      "at": "2026-12-20T18:48:11.202Z"
+    },
+    {
+      "decision": "A conflict closes by changing the code or by a new decision in this spec that names the earlier one",
+      "why": "The earlier record stays as written and the next spec reads both",
+      "rejected": "Marking the earlier decision as replaced",
+      "by": "agent",
+      "at": "2026-12-20T18:48:11.202Z"
+    },
+    {
+      "decision": "The host reads the linked record on each refresh and passes its decisions on the view state",
+      "why": "The package view never touches a file and nothing is stored twice",
+      "rejected": "Copying or caching the decisions",
+      "by": "agent",
+      "at": "2026-12-20T18:48:11.202Z"
+    },
+    {
+      "decision": "The reviewer's rubric is a reference file the reviewer reads",
+      "why": "The main session does not pay for text only the reviewer needs",
+      "rejected": "The rubric inside record-verified",
+      "by": "agent",
+      "at": "2026-12-20T18:48:11.202Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Two new record facts, a conflict verdict and the earlier decisions on the Overview",
+      "key_finding": "The link resolver and the reference folder already exist, so no new script is needed"
+    },
+    "tasks": {
+      "summary": "20 tasks: shared files first, then four stories, then polish"
+    }
+  },
+  "approach": "The close-out batch records who checked the requirements and what the author doubts, and the receipts and the Overview print both. The requirements check reads the linked spec's own decisions and names any the diff breaks. The viewer reads the same record and lists them on the new spec's Overview.",
+  "currentTask": "T017",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Record contract, the two nodes and the Overview parts both stories share",
+      "files": [
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/stateDerivation.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/speckit-extension/nodes/implement/check-requirements.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Record contract, the two nodes and the Overview parts both stories share",
+      "files": [
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/stateDerivation.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/speckit-extension/nodes/implement/check-requirements.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Record contract, the two nodes and the Overview parts both stories share",
+      "files": [
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/stateDerivation.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/speckit-extension/nodes/implement/check-requirements.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Record contract, the two nodes and the Overview parts both stories share",
+      "files": [
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/stateDerivation.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/speckit-extension/nodes/implement/check-requirements.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Record contract, the two nodes and the Overview parts both stories share",
+      "files": [
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/stateDerivation.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/speckit-extension/nodes/implement/check-requirements.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "The batch records both facts and the receipts and Overview print them",
+      "files": [
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/receipts.py",
+        "apps/speckit-extension/tests/test_close_out.py",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T006-T009"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "The batch records both facts and the receipts and Overview print them",
+      "files": [
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/receipts.py",
+        "apps/speckit-extension/tests/test_close_out.py",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T006-T009"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "The batch records both facts and the receipts and Overview print them",
+      "files": [
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/receipts.py",
+        "apps/speckit-extension/tests/test_close_out.py",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T006-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "The batch records both facts and the receipts and Overview print them",
+      "files": [
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/receipts.py",
+        "apps/speckit-extension/tests/test_close_out.py",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T006-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "A fresh worker named both earlier decisions a planted change broke; the earlier record stayed the same",
+      "files": [
+        "apps/speckit-extension/tests/test_requirements_check.py"
+      ],
+      "wave": "T010-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "A fresh worker named both earlier decisions a planted change broke; the earlier record stayed the same",
+      "files": [
+        "apps/speckit-extension/tests/test_requirements_check.py"
+      ],
+      "wave": "T010-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "The host reads the linked specs' decisions and the Overview lists them",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ActivityPanel.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/EarlierDecisions.test.tsx",
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
+      ],
+      "wave": "T012-T015"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "The host reads the linked specs' decisions and the Overview lists them",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ActivityPanel.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/EarlierDecisions.test.tsx",
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
+      ],
+      "wave": "T012-T015"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "The host reads the linked specs' decisions and the Overview lists them",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ActivityPanel.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/EarlierDecisions.test.tsx",
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
+      ],
+      "wave": "T012-T015"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "The host reads the linked specs' decisions and the Overview lists them",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ActivityPanel.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/EarlierDecisions.test.tsx",
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
+      ],
+      "wave": "T012-T015"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "The rubric ships and a reviewer given only it found the duplicate and kept the older bug as advice",
+      "files": [
+        "apps/speckit-extension/commands/reference/review-rubric.md",
+        "apps/speckit-extension/tests/test_review_rubric.py",
+        ".specify/companion.yml"
+      ],
+      "wave": "T016-T017"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "The rubric ships and a reviewer given only it found the duplicate and kept the older bug as advice",
+      "files": [
+        "apps/speckit-extension/commands/reference/review-rubric.md",
+        "apps/speckit-extension/tests/test_review_rubric.py",
+        ".specify/companion.yml"
+      ],
+      "wave": "T016-T017"
+    }
+  }
+}

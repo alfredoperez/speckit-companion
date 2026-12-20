@@ -28,6 +28,7 @@ The Overview is the first tab in the viewer's rail. It reads the run record, a `
 | Evidence in Coverage | The viewer checks that each named test file is on disk | Nothing runs the test |
 | "Out of date" on a check | The viewer compares the files the check ran on with the files now | Measured |
 | Review depth | Computed from the files the change touched; the assistant can only raise it, with a reason | Computed, then the assistant's raise |
+| Requirements check and Least sure about | The assistant says who checked the requirements and what it doubts | The assistant's account |
 | Weak in Coverage | Your mutation tool's report, when you turned the check on | Measured by that tool |
 | Intent, Expectations, Decisions | The assistant writes them during the run | As good as the run that wrote them |
 
@@ -73,6 +74,8 @@ A checked row reads `at 4f2c9a1`, the commit it ran on. When files outside the s
   caption="Reported rows, each with a quote mark: the assistant's account, not a run."
 />
 
+Two more lines say how far to trust the rest. **Requirements check** names who compared the code with the requirements: a fresh worker, the session that wrote the code, or nobody when the check was skipped. If a worker failed first, the line says what it left behind. **Least sure about** is the assistant's answer to "What are you least sure about?", so start your own review there.
+
 ### Decisions
 
 Each decision keeps the choice, the reason, what was rejected, and who answered it and when: the assistant, or you when a step stopped to ask. A decision answered again keeps its earlier answer, struck through beneath it. The first three show and the rest sit behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
@@ -82,6 +85,8 @@ Each decision keeps the choice, the reason, what was rejected, and who answered 
   alt="The Decisions region, titled Choices future work should not have to rediscover. Three numbered decisions, each with a Why line and a Rejected line."
   caption="Each decision keeps its reason and the option it turned down."
 />
+
+When a spec extends or replaces another, an **Earlier decisions** region follows, with the choices that spec recorded. Its name opens it. They are read from that spec each time, so there is no second copy to keep up.
 
 ### Coverage
 
@@ -116,7 +121,7 @@ Collapsed until you open it: the latest activity, when each phase started and en
 
 ## Receipts in the pull request
 
-When the run opens a pull request, its body carries a **Receipts** section built from this record, not typed by the assistant: each check with its command and exit code, `claimed by the agent, not run` for reported ones, `out of date` for checks the code moved past, the mutation result, the review depth and the requirements that rest on an assumption. `receipts.py` prints it, and you can run it yourself:
+When the run opens a pull request, its body carries a **Receipts** section built from this record, not typed by the assistant: each check with its command and exit code, `claimed by the agent, not run` for reported ones, `out of date` for checks the code moved past, the mutation result, the review depth, how the requirements check ran, what the assistant is least sure about and the requirements that rest on an assumption. `receipts.py` prints it, and you can run it yourself:
 
 ```bash
 python3 .specify/extensions/companion/scripts/receipts.py --feature-dir specs/042-saved-filters

@@ -522,6 +522,14 @@ function pickRisk(ctx) {
   }
   return out;
 }
+var CHECK_RUNS = ["worker", "session", "skipped"];
+function pickRequirementsCheck(ctx) {
+  const v = ctx.requirements_check;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
+  const e = v;
+  if (typeof e.ran !== "string" || !CHECK_RUNS.includes(e.ran)) return void 0;
+  return { ran: e.ran, worker_left: optString(e.worker_left) };
+}
 function pickConcerns(ctx) {
   const v = ctx.concerns;
   if (!Array.isArray(v) || v.length === 0) return void 0;
@@ -673,6 +681,8 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     coverage: pickCoverage(ctx),
     classification: pickClassification(ctx),
     risk: pickRisk(ctx),
+    requirementsCheck: pickRequirementsCheck(ctx),
+    leastSure: optString(ctx.least_sure),
     converge
   };
 }

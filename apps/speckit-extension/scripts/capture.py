@@ -912,6 +912,29 @@ def apply_mutation_report(feature_dir: Path, path: Path) -> tuple[Path, dict]:
     return target, {**report, "weak": sorted(weak)}
 
 
+CHECK_RUNS = ("worker", "session", "skipped")
+
+
+def set_close_out(feature_dir: Path, check: dict | None, least_sure: str | None) -> Path | None:
+    """Store who checked the requirements and what the author is least sure about."""
+    fields = {}
+    if check:
+        fields["requirements_check"] = {"ran": check["ran"]}
+        if "worker_left" in check:
+            fields["requirements_check"]["worker_left"] = check["worker_left"].strip() or "nothing"
+    if least_sure and least_sure.strip():
+        fields["least_sure"] = least_sure.strip()
+    if not fields:
+        return None
+    target = feature_dir / ".spec-context.json"
+    branch = _git_branch(_repo_root_for(feature_dir)) or "main"
+    ctx = read_ctx(target)
+    fill_required(ctx, feature_dir, branch)
+    ctx.update(fields)
+    atomic_write(target, ctx)
+    return target
+
+
 def set_classification(feature_dir: Path, raw: str) -> Path:
     """Store the size classification's inputs + verdict as one object."""
     obj = _parsed_classification(raw)
@@ -934,7 +957,8 @@ def set_classification(feature_dir: Path, raw: str) -> Path:
 # --------------------------------------------------------------------------- #
 
 BATCH_KEYS = ("verified", "decisions", "amendments", "concerns", "expectations", "context",
-              "coverage", "step_summary", "last_action", "classification", "set")
+              "coverage", "step_summary", "last_action", "classification", "set",
+              "requirements_check", "least_sure")
 
 
 def _parsed_batch(raw: str) -> dict:
@@ -972,6 +996,14 @@ def _parsed_batch(raw: str) -> dict:
             raise ValueError("--batch 'coverage' entries need a 'req' key")
     if "step_summary" in doc and not isinstance(doc["step_summary"], dict):
         raise ValueError("--batch 'step_summary' must be an object")
+    if "requirements_check" in doc:
+        check = doc["requirements_check"]
+        if not isinstance(check, dict) or check.get("ran") not in CHECK_RUNS:
+            raise ValueError(f"--batch 'requirements_check.ran' must be one of: {', '.join(CHECK_RUNS)}")
+        if not isinstance(check.get("worker_left", ""), str):
+            raise ValueError("--batch 'requirements_check.worker_left' must be text")
+    if "least_sure" in doc and not isinstance(doc["least_sure"], str):
+        raise ValueError("--batch 'least_sure' must be text")
     return doc
 
 
@@ -1033,6 +1065,7 @@ def apply_batch(feature_dir: Path, raw: str, step: str) -> tuple:
     if isinstance(classification, dict) and classification:
         note(set_classification(feature_dir, json.dumps(classification, ensure_ascii=False)),
              "classification")
+    note(set_close_out(feature_dir, doc.get("requirements_check"), doc.get("least_sure")), "close-out")
     pairs = doc.get("set")
     if isinstance(pairs, dict) and pairs:
         note(set_fields(feature_dir, [f"{k}={v}" for k, v in pairs.items()

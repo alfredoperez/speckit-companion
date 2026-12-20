@@ -337,6 +337,40 @@ export const DossierSpecLinks: Story = {
     },
 };
 
+// The decisions of the extended and the replaced spec, each under its own name.
+export const DossierEarlierDecisions: Story = {
+    render: () => {
+        viewerState.value = {
+            ...richReasoningState,
+            extends: 'specs/041-saved-filters',
+            extendsIsSpec: true,
+            supersedes: 'specs/030-old-filters',
+            supersedesIsSpec: true,
+            earlierDecisions: [
+                {
+                    folder: 'specs/041-saved-filters',
+                    name: 'Saved filters',
+                    relation: 'extends',
+                    decisions: [
+                        { decision: 'Filters live in workspace state', why: 'They belong to one project', rejected: 'Global state' },
+                        { decision: 'A filter name is unique per user', why: 'The list has no other handle', rejected: 'A generated id in the list' },
+                        { decision: 'Deleting a filter asks first', why: 'There is no undo' },
+                        { decision: 'The last filter used opens on start', why: 'Most people keep one' },
+                    ],
+                },
+                {
+                    folder: 'specs/030-old-filters',
+                    name: 'Filters, first version',
+                    relation: 'supersedes',
+                    decisions: [{ decision: 'One filter at a time', why: 'It kept the query simple' }],
+                },
+            ],
+        };
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
 // A plain ticket id stays text.
 export const DossierSourceId: Story = {
     render: () => {
@@ -417,6 +451,20 @@ export const DossierStaleCheck: Story = {
                 { what: 'Checked the empty state by hand', result: 'looked fine' },
             ],
             risk: { tier: 'high', computed: 'normal', reasons: ['12 files'], raised: { tier: 'high', reason: 'touches the orders query', by: 'ai', at: '2026-11-07T10:00:00Z' } },
+        };
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
+// The worker that checks the requirements failed, so the session did it, and says what it doubts.
+export const DossierCloseOut: Story = {
+    render: () => {
+        viewerState.value = {
+            ...richReasoningState,
+            risk: { tier: 'normal', computed: 'normal', reasons: ['4 files changed'] },
+            requirementsCheck: { ran: 'session', worker_left: 'verdicts for FR-001 to FR-003, then nothing' },
+            leastSure: 'The theme choice after a window reload on a slow disk.',
         };
         navState.value = { installPrompt: null } as NavState;
         return <div style="max-width: 900px;"><ActivityPanel /></div>;

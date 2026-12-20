@@ -8,6 +8,7 @@ import type {
     HistoryEntry,
     LivingSpecsView,
     ReviewComment,
+    RequirementsCheckEntry,
     RiskEntry,
     StepBadgeState,
     StepHistoryEntry,
@@ -30,6 +31,11 @@ export interface SerializedFooterAction {
 export interface SpecLink {
     folder: string;
     name: string;
+}
+
+export interface EarlierDecisions extends SpecLink {
+    relation: 'extends' | 'supersedes';
+    decisions: ViewerDecision[];
 }
 
 /** What the viewer draws for a spec, derived by the host from `.spec-context.json`. */
@@ -80,6 +86,8 @@ export interface ViewerState {
     replacedBy?: SpecLink[];
     /** Later specs that extend this one. */
     extendedBy?: SpecLink[];
+    /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
+    earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];
     expectations?: string[];
     context?: string[];
@@ -87,6 +95,8 @@ export interface ViewerState {
     coverage?: ViewerCoverageRow[];
     classification?: ClassificationEntry;
     risk?: RiskEntry;
+    requirementsCheck?: RequirementsCheckEntry;
+    leastSure?: string;
     /** Converge result; absent when converge never ran. */
     converge?: ConvergeResult;
 }

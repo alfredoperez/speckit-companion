@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
 import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
@@ -284,7 +285,7 @@ function SpecLinkList({ label, links }: { label: string; links?: ViewerState['re
 
 function SectionHead({ kicker, title, count, tone }: {
     kicker: string;
-    title: string;
+    title: ComponentChildren;
     count?: string;
     tone?: 'good' | 'warn';
 }) {
@@ -426,11 +427,34 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
     );
 }
 
+const CHECK_RAN = {
+    worker: 'The run says a fresh worker did it.',
+    session: 'The run says the session that wrote the code did it.',
+    skipped: 'The run says it was skipped.',
+};
+
+/** How the requirements check ran, and what the author is least sure about. */
+function CloseOutLines({ state }: { state: ViewerState }) {
+    const check = state.requirementsCheck;
+    if (!check && !state.leastSure) return null;
+    return (
+        <div class="dossier-closeout">
+            {check && (
+                <p>
+                    <b>Requirements check</b> {CHECK_RAN[check.ran]}
+                    {check.worker_left && ` A worker failed first and left: ${check.worker_left}`}
+                </p>
+            )}
+            {state.leastSure && <p><b>Least sure about</b> {state.leastSure}</p>}
+        </div>
+    );
+}
+
 export function VerifiedSection({ state }: { state: ViewerState }) {
     const items = state.verified ?? [];
-    const risk = state.risk;
-    // A depth line alone would read as verification, so the section waits for a check.
-    if (items.length === 0) return null;
+    // A depth line alone would read as verification, so it waits for a check.
+    const risk = items.length > 0 ? state.risk : undefined;
+    if (items.length === 0 && !state.requirementsCheck && !state.leastSure) return null;
     // Derived means something other than the agent produced the outcome. Everything written
     // before that field existed was the agent's own account, so an absent source is a claim
     // rather than an unknown, and rendering the two alike is what let a sentence wear a check.
@@ -457,10 +481,11 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
             <SectionHead
                 kicker="Verified"
                 title="What was checked, and what happened"
-                count={count}
+                count={items.length > 0 ? count : undefined}
                 tone={failed > 0 || stale ? 'warn' : checked.length > 0 ? 'good' : undefined}
             />
             {depthLine}
+            <CloseOutLines state={state} />
             {checked.length > 0 && <EvidenceRows items={checked} />}
             {reported.length > 0 && (
                 <>
@@ -561,18 +586,10 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
     );
 }
 
-export function DecisionsSection({ state }: { state: ViewerState }) {
-    const items = state.decisions;
-    if (!items || items.length === 0) return null;
+function DecisionList({ items }: { items: NonNullable<ViewerState['decisions']> }) {
     const rest = items.slice(DECISIONS_SHOWN);
-
     return (
-        <section class="dossier-section" aria-label="Decisions">
-            <SectionHead
-                kicker="Decisions"
-                title="Choices future work should not have to rediscover"
-                count={String(items.length)}
-            />
+        <>
             <div class="dossier-decisions">
                 {items.slice(0, DECISIONS_SHOWN).map((d, i) => (
                     <Decision key={i} d={d} num={i + 1} />
@@ -588,7 +605,44 @@ export function DecisionsSection({ state }: { state: ViewerState }) {
                     </div>
                 </details>
             )}
+        </>
+    );
+}
+
+export function DecisionsSection({ state }: { state: ViewerState }) {
+    const items = state.decisions;
+    if (!items || items.length === 0) return null;
+    return (
+        <section class="dossier-section" aria-label="Decisions">
+            <SectionHead
+                kicker="Decisions"
+                title="Choices future work should not have to rediscover"
+                count={String(items.length)}
+            />
+            <DecisionList items={items} />
         </section>
+    );
+}
+
+/** The decisions of each spec this one extends or replaces, under that spec's name. */
+export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
+    return (
+        <>
+            {state.earlierDecisions?.map(spec => (
+                <section class="dossier-section" aria-label={`Earlier decisions from ${spec.name}`} key={spec.folder}>
+                    <SectionHead
+                        kicker={`Earlier decisions, from the spec this one ${spec.relation === 'extends' ? 'extends' : 'replaces'}`}
+                        title={
+                            <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder: spec.folder })}>
+                                {spec.name}
+                            </button>
+                        }
+                        count={String(spec.decisions.length)}
+                    />
+                    <DecisionList items={spec.decisions} />
+                </section>
+            ))}
+        </>
     );
 }
 

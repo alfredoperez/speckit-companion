@@ -32,6 +32,22 @@ class RequirementsCheckByDefault(unittest.TestCase):
         self.assertNotIn("wait for", check.lower())
         self.assertIn("On a host without subagents", check)
 
+    def test_it_reads_the_linked_specs_decisions_where_they_are(self) -> None:
+        check = node("check-requirements")
+        self.assertIn("`extends` or `supersedes`", check)
+        self.assertIn("copy them into no file", check)
+        self.assertIn("Never edit the earlier record", check)
+
+    def test_a_conflict_is_a_verdict_that_must_be_answered(self) -> None:
+        check = node("check-requirements")
+        self.assertIn("**`conflict`**", check)
+        self.assertIn("unanswered `missing` or `conflict`", check)
+
+    def test_the_close_out_asks_who_ran_it_and_what_is_in_doubt(self) -> None:
+        record = node("record-verified")
+        self.assertIn('"ran": "<worker|session|skipped>"', record)
+        self.assertIn("What are you least sure about?", record)
+
     def test_the_panel_no_longer_offers_it_as_an_add_on(self) -> None:
         project = Project()
         self.addCleanup(project.close)

@@ -6,6 +6,7 @@ import {
     ExpectationsSection,
     VerifiedSection,
     DecisionsSection,
+    EarlierDecisionsSection,
     CoverageSection,
 } from './OverviewDossier';
 import { PhasesCard } from './cards/PhasesCard';
@@ -83,6 +84,7 @@ export function ActivityPanel() {
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
             <DecisionsSection state={state} />
+            <EarlierDecisionsSection state={state} />
             <CoverageSection state={state} />
             {hasRunLogData(state) && (
                 <details class="dossier-log">
