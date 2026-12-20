@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Fixed
+- **SpecKit stays visible in Restricted Mode.** The Specs view says what is off ==until you trust the folder==, with a button to trust it. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: sidebar -->
 - **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103)) <!-- area: spec-viewer -->
 - **Upgrade Spec Kit on Windows.** The upgrade command ==runs uv for you== when Spec Kit was installed with it. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: install -->
 - **A bug review keeps your answer.** Approve and Reject send ==the answer you clicked==, even when your project reorders the gate's options. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: sidebar -->

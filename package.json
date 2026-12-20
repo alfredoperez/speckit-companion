@@ -47,6 +47,12 @@
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Until you trust this folder, SpecKit Companion can't list or open specs, run a step or an assistant, or open the Workflow Builder."
+    }
+  },
   "main": "./dist/extension.js",
   "workspaces": [
     "packages/*"
@@ -80,13 +86,13 @@
         {
           "id": "speckit.views.steering",
           "name": "Steering",
-          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.steering.visible"
+          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.steering.visible && isWorkspaceTrusted"
         },
         {
           "id": "speckit.views.settings",
           "name": "Settings & Feedback",
           "visibility": "collapsed",
-          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.settings.visible"
+          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.settings.visible && isWorkspaceTrusted"
         }
       ]
     },
@@ -95,6 +101,11 @@
         "view": "speckit.views.explorer",
         "contents": "Open a folder to start using SpecKit.\n\n[$(folder-opened) Open Folder](command:vscode.openFolder)",
         "when": "workbenchState == empty || workspaceFolderCount == 0"
+      },
+      {
+        "view": "speckit.views.explorer",
+        "contents": "This folder is in Restricted Mode, so SpecKit is off.\n\nUntil you trust it, you can't list or open specs, run a step or an assistant, or open the Workflow Builder.\n\n[$(shield) Manage Workspace Trust](command:workbench.trust.manage)",
+        "when": "!isWorkspaceTrusted && workspaceFolderCount != 0"
       },
       {
         "view": "speckit.views.explorer",
@@ -126,427 +137,500 @@
         "command": "speckit.installCli",
         "title": "Install SpecKit CLI",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(cloud-download)"
       },
       {
         "command": "speckit.initWorkspace",
         "title": "Initialize SpecKit",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(rocket)"
       },
       {
         "command": "speckit.create",
         "title": "New Spec",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(plus)"
       },
       {
         "command": "speckit.openSampleSpec",
         "title": "Open a Live Sample",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(play)"
       },
       {
         "command": "speckit.companion.auto.run",
         "title": "Run Spec Hands-Off (Auto)",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(run-all)"
       },
       {
         "command": "speckit.specify",
         "title": "Specify",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(note)"
       },
       {
         "command": "speckit.plan",
         "title": "Plan",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(list-tree)"
       },
       {
         "command": "speckit.tasks",
         "title": "Tasks",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(checklist)"
       },
       {
         "command": "speckit.implement",
         "title": "Implement",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(code)"
       },
       {
         "command": "speckit.clarify",
         "title": "Clarify",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(question)"
       },
       {
         "command": "speckit.analyze",
         "title": "Analyze",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(search)"
       },
       {
         "command": "speckit.checklist",
         "title": "Checklist",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(tasklist)"
       },
       {
         "command": "speckit.taskstoissues",
         "title": "Create GitHub Issues from Tasks",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(github)"
       },
       {
         "command": "speckit.converge",
         "title": "Converge",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(check-all)"
       },
       {
         "command": "speckit.customCommand",
         "title": "Run Custom Command",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(terminal)"
       },
       {
         "command": "speckit.constitution",
         "title": "Constitution",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(law)"
       },
       {
         "command": "speckit.refresh",
         "title": "Refresh Specs",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.specs.toggleCollapseAll",
         "title": "Toggle Collapse/Expand All",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.specs.collapseAll",
         "title": "Collapse All",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(collapse-all)"
       },
       {
         "command": "speckit.specs.expandAll",
         "title": "Expand All",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(expand-all)"
       },
       {
         "command": "speckit.specs.filter",
         "title": "Filter…",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(filter)"
       },
       {
         "command": "speckit.specs.filter.clear",
         "title": "Clear Filter",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(clear-all)"
       },
       {
         "command": "speckit.specs.sort",
         "title": "Sort…",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(sort-precedence)"
       },
       {
         "command": "speckit.delete",
         "title": "Delete",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(trash)"
       },
       {
         "command": "speckit.markCompleted",
         "title": "Mark Complete",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(check)"
       },
       {
         "command": "speckit.archive",
         "title": "Archive",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(archive)"
       },
       {
         "command": "speckit.reactivate",
         "title": "Reactivate",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(debug-restart)"
       },
       {
         "command": "speckit.specs.resume",
         "title": "Resume",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(play)"
       },
       {
         "command": "speckit.specs.setStatus",
         "title": "Set Status…",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(settings-gear)"
       },
       {
         "command": "speckit.group.markAllCompleted",
         "title": "Mark All Complete",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(check-all)"
       },
       {
         "command": "speckit.group.archiveAll",
         "title": "Archive All",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(archive)"
       },
       {
         "command": "speckit.group.reactivateAll",
         "title": "Reactivate All",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(debug-restart)"
       },
       {
         "command": "speckit.steering.create",
         "title": "New Steering Document…",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(plus)"
       },
       {
         "command": "speckit.steering.createUserRule",
         "title": "Create User Rule",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(globe)"
       },
       {
         "command": "speckit.steering.createProjectRule",
         "title": "Create Project Rule",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(root-folder)"
       },
       {
         "command": "speckit.steering.refine",
         "title": "Refine Steering",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(sparkle)"
       },
       {
         "command": "speckit.steering.delete",
         "title": "Delete Steering",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(trash)"
       },
       {
         "command": "speckit.steering.refresh",
         "title": "Refresh Steering",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.agents.refresh",
         "title": "Refresh Agents",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.skills.refresh",
         "title": "Refresh Skills",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.hooks.refresh",
         "title": "Refresh Hooks",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.settings.open",
         "title": "SpecKit Settings",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(gear)"
       },
       {
         "command": "speckit.checkForUpdates",
         "title": "Check for Updates",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(sync)"
       },
       {
         "command": "speckit.feedback.bugReport",
         "title": "Report a Bug",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(bug)"
       },
       {
         "command": "speckit.feedback.featureRequest",
         "title": "Request a Feature",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(lightbulb)"
       },
       {
         "command": "speckit.feedback.review",
         "title": "Rate on Marketplace",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(star-empty)"
       },
       {
         "command": "speckit.sponsor",
         "title": "Sponsor SpecKit Companion",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(heart)"
       },
       {
         "command": "speckit.upgradeCli",
         "title": "Upgrade CLI",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(cloud-download)"
       },
       {
         "command": "speckit.upgradeProject",
         "title": "Upgrade Project Files",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.upgradeAll",
         "title": "Upgrade All (CLI + Project)",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(sync)"
       },
       {
         "command": "speckit.upgrade",
         "title": "Upgrade…",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(cloud-download)"
       },
       {
         "command": "speckit.companion.installSpecKitExtension",
         "title": "Install Companion Extension",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(desktop-download)"
       },
       {
         "command": "speckit.companion.openReadme",
         "title": "About the Companion Extension",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(book)"
       },
       {
         "command": "speckit.openSpecEditor",
         "title": "Open Spec Editor",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(edit)"
       },
       {
         "command": "speckit.viewSpecDocument",
         "title": "View Spec Document",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(preview)"
       },
       {
         "command": "speckit.openSpec",
         "title": "Open Spec",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(preview)"
       },
       {
         "command": "speckit.openSpecSource",
         "title": "Open Source File",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(go-to-file)"
       },
       {
         "command": "speckit.specs.reveal",
         "title": "Reveal in File Manager",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.specs.revealInExplorer",
         "title": "Reveal in VS Code Explorer",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.revealItemInOS",
         "title": "Reveal in File Manager",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.revealItemInExplorer",
         "title": "Reveal in VS Code Explorer",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.specs.copyPath",
         "title": "Copy Spec Path",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.specs.copyName",
         "title": "Copy Spec Name",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.specs.showTerminal",
         "title": "Show Terminal",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(terminal)"
       },
       {
         "command": "speckit.bugs.refresh",
         "title": "Refresh Bugs",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.bugs.create",
         "title": "New Bug",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(plus)"
       },
       {
         "command": "speckit.ideas.create",
         "title": "New Idea",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(plus)"
       },
       {
         "command": "speckit.ideas.refresh",
         "title": "Refresh Ideas",
         "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(refresh)"
       },
       {
         "command": "speckit.processes.installExtension",
         "title": "Install Spec Kit Process Extension",
-        "category": "SpecKit"
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.companion.installNudge",
         "title": "Install SpecKit Companion",
-        "category": "SpecKit Companion"
+        "category": "SpecKit Companion",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.companion.buildPipeline",
         "title": "Build Pipeline from companion.yml",
-        "category": "SpecKit Companion"
+        "category": "SpecKit Companion",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.companion.previewPipelineBuild",
         "title": "Preview Pipeline Build",
-        "category": "SpecKit Companion"
+        "category": "SpecKit Companion",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.companion.openPipelineBuilder",
         "title": "Open Workflow Builder",
         "category": "SpecKit Companion",
+        "enablement": "isWorkspaceTrusted",
         "icon": "$(circuit-board)"
       }
     ],
@@ -909,7 +993,8 @@
       {
         "command": "speckit.openSpecEditor",
         "key": "ctrl+shift+n",
-        "mac": "cmd+shift+n"
+        "mac": "cmd+shift+n",
+        "when": "isWorkspaceTrusted"
       }
     ],
     "configuration": [
@@ -1339,6 +1424,7 @@
       {
         "id": "speckitCompanionGettingStarted",
         "title": "Get started with SpecKit Companion",
+        "when": "isWorkspaceTrusted",
         "description": "Read a real spec in about a minute, then take an idea of your own from spec to plan to tasks without leaving the editor.",
         "steps": [
           {
