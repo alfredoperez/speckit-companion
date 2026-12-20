@@ -102,6 +102,9 @@ steps:
           options: [approve, reject]
           on_reject: abort
           verdict_input: review_plan
+        - id: oversized-plan-answered
+          type: shell
+          run: "python3 .specify/extensions/companion/scripts/status-context.py --plan-answered"
         - id: oversized-tasks
           command: speckit.companion.tasks
           integration: "{{ inputs.integration }}"
@@ -131,6 +134,10 @@ steps:
         options: [approve, reject]
         on_reject: abort
         verdict_input: review_plan
+      # Approving the gate above never answers a question ask-choice left open; resume re-checks.
+      - id: plan-answered
+        type: shell
+        run: "python3 .specify/extensions/companion/scripts/status-context.py --plan-answered"
       - id: tasks
         command: speckit.companion.tasks
         integration: "{{ inputs.integration }}"

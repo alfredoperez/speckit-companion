@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -317,6 +318,23 @@ def _print_size(feature_dir) -> int:
     return 0
 
 
+_OPEN_DECIDE = re.compile(r"\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*([^\]]*)", re.I)
+
+
+def _check_plan_answer(feature_dir) -> int:
+    """Fail while the plan's `Decide:` line still waits for a person; anything unreadable passes."""
+    try:
+        plan = (feature_dir / "plan.md").read_text(encoding="utf-8")
+    except (OSError, ValueError, TypeError):
+        return 0
+    waiting = _OPEN_DECIDE.search(plan)
+    if waiting is None:
+        return 0
+    print(f"[companion] The plan still waits for your answer: {waiting.group(1).strip()}", file=sys.stderr)
+    print("Approving the gate does not answer it. Run the plan command with your answer, then resume this run.", file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
         description="Resolve a feature's pipeline position and next action."
@@ -326,6 +344,8 @@ def main() -> int:
                         help="only the lines a person reads: no RESOLUTION line, and a missing spec said on stdout")
     parser.add_argument("--size", action="store_true",
                         help="print only the recorded size (simple|normal|oversized), or nothing; for the workflow engine's route step")
+    parser.add_argument("--plan-answered", action="store_true",
+                        help="exit 1 while the plan's Decide line waits for a person's answer; for the workflow engine")
     args = parser.parse_args()
     _console_safe()
 
@@ -333,6 +353,8 @@ def main() -> int:
     feature_dir = wc.resolve_feature_dir(root, args.feature_dir)
     if args.size:
         return _print_size(feature_dir)
+    if args.plan_answered:
+        return _check_plan_answer(feature_dir)
     if feature_dir is None or not feature_dir.is_dir():
         print(
             "[companion] Could not resolve the active feature directory "

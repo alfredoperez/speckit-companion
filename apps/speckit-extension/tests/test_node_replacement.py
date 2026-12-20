@@ -322,5 +322,45 @@ class TheProjectContextAddOn(unittest.TestCase):
         self.assertLess(body.index("Against project non-goal"), body.index("Self-check the spec once"))
 
 
+class TheAskChoiceAddOns(unittest.TestCase):
+    """Asking an open choice is an add-on in specify and plan, and never runs unless picked."""
+
+    ORDERS = {
+        "specify": "resolve-dir,classify-size,persist-size,draft-spec,review-first,quality-checklist,ask-choice,branch,finalize,handoff",
+        "plan": "size-budget,gather-context,plan-doc,review-first,pick-blocks,constitution-check,side-files,mark-claims,verify,ask-choice,handoff",
+    }
+
+    def setUp(self):
+        from builder_harness import Project
+        self.project = Project()
+        self.addCleanup(self.project.close)
+
+    def test_the_panel_offers_them_and_the_defaults_leave_them_out(self):
+        self.project.build_ok()
+        steps = {s["name"]: s for s in self.project.graph()["steps"]}
+        for command, node in (("specify", "ask-choice"), ("plan", "ask-choice"), ("plan", "mark-claims")):
+            self.assertIn(node, steps[command]["addOns"])
+            self.assertNotIn(node, self.project.nodes_in(command))
+
+    def test_picked_they_ask_before_the_step_moves_on_and_stop_when_nobody_can_answer(self):
+        for command, following in (("specify", "branch"), ("plan", "handoff")):
+            with self.subTest(command=command):
+                self.project.write("--command", command, "--nodes", self.ORDERS[command])
+                self.project.build_ok()
+                nodes = self.project.nodes_in(command)
+                self.assertEqual(nodes.index("ask-choice") + 1, nodes.index(following))
+                body = self.project.body(command)
+                self.assertIn(f'"id": "ask-choice-{command}", "by": "you"', body)
+                self.assertIn("or an approved gate does not: ask again", body)
+                self.assertIn("or the input says `workflow engine step`): never pick for them", body)
+
+    def test_without_review_first_the_recipe_is_refused(self):
+        for command, order in self.ORDERS.items():
+            with self.subTest(command=command), self.assertRaises(Exception) as refused:
+                self.project.write("--command", command, "--nodes", order.replace("review-first,", ""))
+                self.project.build_ok()
+            self.assertIn("review-first", str(refused.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

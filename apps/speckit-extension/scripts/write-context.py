@@ -536,7 +536,7 @@ def _finished_step(feature_dir: Path):
 
 
 def _written_past_template(doc: Path, step: str) -> bool:
-    """False while the document is still spec-kit's template copy, or a spec still waits on answers."""
+    """False while the document is still spec-kit's template copy, or a spec or plan still waits on answers."""
     try:
         text = doc.read_text(encoding="utf-8")
     except (OSError, ValueError):
@@ -544,7 +544,7 @@ def _written_past_template(doc: Path, step: str) -> bool:
     stub = core_template_text(_repo_root(), STEP_TEMPLATES.get(step, STEP_TEMPLATES["tasks"]))
     if stub is not None and text.strip() == stub.strip():
         return False
-    return not (step == "specify" and "[NEEDS CLARIFICATION" in text)
+    return not (step in ("specify", "plan") and "[NEEDS CLARIFICATION" in text)
 
 
 def _age_s(stamp: str) -> float:

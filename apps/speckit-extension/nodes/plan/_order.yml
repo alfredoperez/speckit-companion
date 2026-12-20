@@ -30,3 +30,5 @@ optional:
   - review-first
   - options
   - verify
+  - mark-claims
+  - ask-choice
