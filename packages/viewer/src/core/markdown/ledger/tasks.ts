@@ -352,7 +352,7 @@ export function renderTaskRow(input: TaskRowInput): string {
         : '';
     const idChip = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : '';
     const files = task.files.map((f) =>
-        `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}">${codicon('file')}<code>${escapeHtml(f.split('/').pop() ?? f)}</code></button>`).join('');
+        `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}"><code>${escapeHtml(f.split('/').pop() ?? f)}</code></button>`).join('');
     const waits = task.waitsOn ? `<span class="lg-task-waits">waits on ${escapeHtml(task.waitsOn)}</span>` : '';
     const meta = files || waits ? `<span class="lg-task-meta">${files}${waits}</span>` : '';
     const done = task.doneWhen ? `<span class="lg-task-donewhen"><span>Done when</span> ${parseInline(task.doneWhen)}</span>` : '';
