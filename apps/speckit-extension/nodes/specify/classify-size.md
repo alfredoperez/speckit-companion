@@ -20,8 +20,12 @@ reads: [resolve-dir]
              else "normal"
    ```
 
-   When the verdict is not `simple` because a high-risk item applies, print this line verbatim, naming the item, then run the branch the verdict names:
+   **A size the request states wins over this rule.** "Treat this as simple" is `simple`, "run the full pipeline on this" is `normal`. Only words about how to run count: "a simple login form" states no size. One exception: when the change touches an item in **Contained risk**, a stated simple still runs the full pipeline, sized by the rule above.
+
+   Then print the verdict on every run, with the one reason that decided it, and run the branch it names:
 
    ```
-   [companion] Change touches <the high-risk item> — running the full pipeline as <normal|oversized>.
+   [companion] Size: <simple|normal|oversized> (<reason>).
    ```
+
+   The reason is `you asked for it`, `touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did), or the test above that decided, in a few plain words about this change.

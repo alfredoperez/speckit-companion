@@ -1,0 +1,50 @@
+# A shipped starting point. Pick it from the pipeline panel — "New workflow…",
+# then "Start from". Nothing here is final: everything it sets can be changed
+# afterwards, one node or one section at a time.
+preset: More checks
+summary: For a change that needs a careful review. The spec and plan open with what to review first, and a person checks the result by hand before it is called done.
+
+commands:
+  specify:
+    nodes: [resolve-dir, classify-size, persist-size, draft-spec, review-first, code-gaps, quality-checklist, branch, finalize, handoff]
+    phases:
+      - name: gather
+        nodes: [resolve-dir]
+      - name: classify
+        nodes: [classify-size, persist-size]
+      - name: author
+        nodes: [draft-spec, review-first, code-gaps, quality-checklist]
+      - name: wrap-up
+        nodes: [branch, finalize, handoff]
+
+  plan:
+    nodes: [size-budget, gather-context, plan-doc, review-first, options, pick-blocks, constitution-check, verify, side-files, handoff]
+    phases:
+      - name: gather
+        nodes: [size-budget, gather-context]
+      - name: author
+        nodes: [plan-doc, review-first, options, pick-blocks]
+      - name: check
+        nodes: [constitution-check, verify]
+      - name: wrap-up
+        nodes: [side-files, handoff]
+
+  tasks:
+    nodes: [size-budget, tasks-doc, tests-in-place, handoff]
+    phases:
+      - name: gather
+        nodes: [size-budget]
+      - name: author
+        nodes: [tasks-doc, tests-in-place]
+      - name: wrap-up
+        nodes: [handoff]
+
+  implement:
+    nodes: [implement-exec, check-requirements, record-verified, verify-manually, complete, handoff]
+    phases:
+      - name: execute
+        nodes: [implement-exec, check-requirements, record-verified]
+      - name: verify
+        nodes: [verify-manually]
+      - name: wrap-up
+        nodes: [complete, handoff]

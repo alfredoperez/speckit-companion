@@ -54,7 +54,7 @@ Specify creates a `specs/<number>-<name>/` folder and writes the spec in it, nam
 
 Where the brief leaves a question open, specify asks you before plan: up to three questions in one numbered table, each with options. Your answers go into the spec and onto the spec's record as your decisions. **Clarify**, under **Other actions** in the footer, runs a fresh round of questions on the spec whenever you want one.
 
-The Companion command sizes the change before it writes the spec. There's no setting for this.
+The Companion command sizes the change before it writes the spec, and prints the size with its reason. To choose the size yourself, say it in the request: "treat this as simple" or "run the full pipeline on this".
 
 | Verdict | The bar | What specify does |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ The Companion command sizes the change before it writes the spec. There's no set
 | Normal | Anything else | Writes only the spec. You continue with plan, then tasks. |
 | Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal. The verdict is recorded. |
 
-A migration, deleted stored data or a contract other code depends on is sized normal whatever its file count, so a risky change never skips plan and tasks. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Sized simple: 6 files, 8 tasks projected`.
+A migration, deleted stored data or a contract other code depends on is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Sized simple: 6 files, 8 tasks projected`.
 
 When specify settles, **Specification** is checked in the rail, the badge reads **Specified**, and the footer offers **Next: Plan**. After a simple verdict, Plan and Tasks are checked too and the footer offers **Next: Implement**.
 
@@ -81,7 +81,7 @@ When specify settles, **Specification** is checked in the rail, the badge reads 
 
 Plan always writes `plan.md`: a summary, a check against the constitution, and the project structure. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
 
-Six optional nodes add review sections, and you turn each one on in the [Workflow Builder](/docs/customize/workflow-builder). Specify gets **Review this first** (the problem, the biggest unknown, the assumption to check) and **What the code does not tell us**. Plan gets its own **Review this first** (the decision, the riskiest file, what must not break), the approach with the ones it skipped, and a do-this, see-that list to check by hand. Tasks can put each story's tests in the files the area already tests in. The viewer draws each section when it is there and shows nothing when it is not.
+Six optional nodes add review sections, and you turn each one on in the [Workflow Builder](/docs/customize/workflow-builder), or all six with its More checks template. Specify gets **Review this first** (the problem, the biggest unknown, the assumption to check) and **What the code does not tell us**. Plan gets its own **Review this first** (the decision, the riskiest file, what must not break), the approach with the ones it skipped, and a do-this, see-that list to check by hand. Tasks can put each story's tests in the files the area already tests in. The viewer draws each section when it is there and shows nothing when it is not.
 
 When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Next: Tasks**.
 

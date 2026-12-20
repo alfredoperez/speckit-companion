@@ -1,0 +1,370 @@
+{
+  "workflow": "companion",
+  "specName": "Workflow Templates and a Stated Size",
+  "branch": "feat/1104-workflow-templates",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:13:34.190Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:14:28.507Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:14:28.640Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:15:03.956Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:15:04.131Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:15:04.701Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:15:04.798Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.168Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.168Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.168Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.168Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:21:01.293Z"
+    }
+  ],
+  "request": "Issue #1104, first pull request only: add Normal, More checks and Turbo workflow templates, and honor a size stated in the request. Read the full issue with `gh issue view 1104`. Ship the three templates and the printed size in one pull request; Architecture and Forward specs come later and the ticket stays open. More checks turns on all six review additions (review-first and code-gaps in specify; review-first, options and verify in plan; tests-in-place in tasks) and verify-manually in implement. Turbo goes from a short spec straight to the code: no separate plan or tasks step, no approval stops, no self-check, no requirements check, three files in one pass; a high-risk item still forces the full pipeline. Normal is only the label on the shipped start. Print the size verdict with its reason on every run; honor a size stated in the request, except that a high-risk change still runs the full pipeline and the run says why. Never reuse the id `companion-turbo`. The PR body says `Part of #1104`, not Closes. No version bump, no tag.",
+  "unattended": true,
+  "expectations": [
+    "Architecture and Forward specs templates",
+    "A template picker in New Spec",
+    "Turbo as a single file",
+    "A model or effort setting per step",
+    "A Bugfix template"
+  ],
+  "context": [
+    "area: apps/speckit-extension/workflows/presets (shipped starting points)",
+    "area: apps/speckit-extension/nodes/specify (size step and its order file)",
+    "area: apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx",
+    "constraint: never reuse companion-turbo or the retired turbo settings"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The dialog offers Normal, More checks and Turbo beside Brownfield and Classic",
+      "tasks": [
+        "T006",
+        "T008"
+      ]
+    },
+    "FR-002": {
+      "title": "More checks turns on the six review additions and the check by hand",
+      "tasks": [
+        "T005",
+        "T007",
+        "T010"
+      ]
+    },
+    "FR-003": {
+      "title": "Turbo treats the change as small, with no self-check, plan step, tasks step, stops or requirements check",
+      "tasks": [
+        "T002",
+        "T005",
+        "T007"
+      ]
+    },
+    "FR-004": {
+      "title": "A high-risk change runs the full pipeline under Turbo and says why",
+      "tasks": [
+        "T002",
+        "T009",
+        "T010"
+      ]
+    },
+    "FR-005": {
+      "title": "Every template builds and stays editable",
+      "tasks": [
+        "T005"
+      ]
+    },
+    "FR-006": {
+      "title": "Every run prints the size and the reason",
+      "tasks": [
+        "T001",
+        "T009",
+        "T010"
+      ]
+    },
+    "FR-007": {
+      "title": "A stated size is used, except simple on a high-risk change",
+      "tasks": [
+        "T001",
+        "T009",
+        "T010"
+      ]
+    },
+    "FR-008": {
+      "title": "With no stated size, today's rules decide",
+      "tasks": [
+        "T001",
+        "T009"
+      ]
+    },
+    "FR-009": {
+      "title": "A routing change reaches the built command whichever size step runs",
+      "tasks": [
+        "T003",
+        "T005"
+      ]
+    },
+    "FR-010": {
+      "title": "Turbo leaves no open question marker",
+      "tasks": [
+        "T002",
+        "T009"
+      ]
+    },
+    "FR-011": {
+      "title": "A project with no template sees only the printed and the stated size",
+      "tasks": [
+        "T005"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 13,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Offer Normal, More checks and Turbo as starting points, and honor and print the size",
+  "size": "normal",
+  "source": "#1104",
+  "planBlocks": [
+    "calls",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/700-workflow-templates --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 2 call paths, 5 lines, 1 screen, 7 parts. Every cited file and line checks out."
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Turbo uses a variant of the size step that reuses the shared high-risk list",
+      "why": "The short files are written only for a simple verdict, and the guard must stay",
+      "rejected": "Dropping the size step and always writing the short files",
+      "by": "agent",
+      "at": "2026-12-20T19:15:03.330Z"
+    },
+    {
+      "decision": "The Turbo size step settles open questions by writing the default under Assumptions",
+      "why": "Turbo leaves out the self-check, which is where markers are settled today",
+      "rejected": "Keeping the self-check",
+      "by": "agent",
+      "at": "2026-12-20T19:15:03.330Z"
+    },
+    {
+      "decision": "One printed size line replaces the high-risk one",
+      "why": "One shape to look for on every run",
+      "rejected": "A second line beside it",
+      "by": "agent",
+      "at": "2026-12-20T19:15:03.330Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Two template files, one variant of the size step, one build fix and a label",
+      "key_finding": "A routing change is lost today when a variant stands in for the size step"
+    },
+    "tasks": {
+      "summary": "12 tasks in four phases"
+    }
+  },
+  "approach": "Add two files to the presets folder the Builder already lists, a small-size variant of the size step, and a printed, overridable size. The build places a routing change after whichever size step runs.",
+  "currentTask": "T008",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The size steps, the variant and the routing fix",
+      "files": [
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/nodes/specify/classify-size-simple.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The size steps, the variant and the routing fix",
+      "files": [
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/nodes/specify/classify-size-simple.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The size steps, the variant and the routing fix",
+      "files": [
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/nodes/specify/classify-size-simple.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The size steps, the variant and the routing fix",
+      "files": [
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/nodes/specify/classify-size-simple.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Two template files, the Normal label and their tests",
+      "files": [
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx"
+      ],
+      "wave": "T005-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Two template files, the Normal label and their tests",
+      "files": [
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx"
+      ],
+      "wave": "T005-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Two template files, the Normal label and their tests",
+      "files": [
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx"
+      ],
+      "wave": "T005-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Two template files, the Normal label and their tests",
+      "files": [
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx"
+      ],
+      "wave": "T005-T008"
+    }
+  }
+}
