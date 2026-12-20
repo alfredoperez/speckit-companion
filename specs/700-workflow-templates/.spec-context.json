@@ -337,43 +337,43 @@
       "command": "cd \"$CLEAN_CLONE\" && python3 -m unittest discover -s apps/speckit-extension/tests -p test_command_emissions.py",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 0.6,
-      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.503s · OK",
-      "commit": "f1bd9ac2",
-      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+      "durationSeconds": 0.2,
+      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.130s · OK",
+      "commit": "882503ab",
+      "tree": "abce5abdea0178afe13ad24df88b703bc9460962"
     },
     {
       "what": "Lint",
       "command": "npm run lint",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 1.4,
+      "durationSeconds": 0.5,
       "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
-      "commit": "f1bd9ac2",
-      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+      "commit": "882503ab",
+      "tree": "abce5abdea0178afe13ad24df88b703bc9460962"
     },
     {
       "what": "Type check",
       "command": "npx tsc --noEmit -p ./",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 6.1,
+      "durationSeconds": 2.5,
       "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
-      "commit": "f1bd9ac2",
-      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+      "commit": "882503ab",
+      "tree": "abce5abdea0178afe13ad24df88b703bc9460962"
     },
     {
       "what": "Full test suite",
       "command": "npm run test:all",
       "source": "derived",
       "exitCode": 1,
-      "durationSeconds": 234.8,
-      "result": "---------------------------------------------------------------------- · Ran 1635 tests in 133.404s · FAILED (failures=2, skipped=14)",
+      "durationSeconds": 220.1,
+      "result": "---------------------------------------------------------------------- · Ran 1642 tests in 121.139s · FAILED (failures=2, skipped=14)",
       "warnings": [
         "exited 1"
       ],
-      "commit": "f1bd9ac2",
-      "tree": "4abe81d9abe326d285193608c52e7eb6330921a4"
+      "commit": "882503ab",
+      "tree": "66b1a0c146a81bf67985b4fa71ba72fa723bb125"
     }
   ],
   "decisions": [
