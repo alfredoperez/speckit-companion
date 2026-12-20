@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "Workflow Templates and a Stated Size",
   "branch": "feat/1104-workflow-templates",
-  "currentStep": "implement",
-  "status": "implementing",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -117,6 +117,59 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-20T19:21:01.293Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:28:06.878Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:28:06.878Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:28:07.014Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:35:30.004Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:35:30.043Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:35:30.512Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:35:36.318Z"
     }
   ],
   "request": "Issue #1104, first pull request only: add Normal, More checks and Turbo workflow templates, and honor a size stated in the request. Read the full issue with `gh issue view 1104`. Ship the three templates and the printed size in one pull request; Architecture and Forward specs come later and the ticket stays open. More checks turns on all six review additions (review-first and code-gaps in specify; review-first, options and verify in plan; tests-in-place in tasks) and verify-manually in implement. Turbo goes from a short spec straight to the code: no separate plan or tasks step, no approval stops, no self-check, no requirements check, three files in one pass; a high-risk item still forces the full pipeline. Normal is only the label on the shipped start. Print the size verdict with its reason on every run; honor a size stated in the request, except that a high-risk change still runs the full pipeline and the run says why. Never reuse the id `companion-turbo`. The PR body says `Part of #1104`, not Closes. No version bump, no tag.",
@@ -140,6 +193,9 @@
       "tasks": [
         "T006",
         "T008"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/NewWorkflowModal.test.tsx"
       ]
     },
     "FR-002": {
@@ -148,6 +204,9 @@
         "T005",
         "T007",
         "T010"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
       ]
     },
     "FR-003": {
@@ -156,6 +215,9 @@
         "T002",
         "T005",
         "T007"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
       ]
     },
     "FR-004": {
@@ -164,12 +226,18 @@
         "T002",
         "T009",
         "T010"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py"
       ]
     },
     "FR-005": {
       "title": "Every template builds and stays editable",
       "tasks": [
         "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
       ]
     },
     "FR-006": {
@@ -178,6 +246,9 @@
         "T001",
         "T009",
         "T010"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py"
       ]
     },
     "FR-007": {
@@ -186,6 +257,9 @@
         "T001",
         "T009",
         "T010"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py"
       ]
     },
     "FR-008": {
@@ -193,6 +267,9 @@
       "tasks": [
         "T001",
         "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py"
       ]
     },
     "FR-009": {
@@ -200,6 +277,9 @@
       "tasks": [
         "T003",
         "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
       ]
     },
     "FR-010": {
@@ -207,12 +287,18 @@
       "tasks": [
         "T002",
         "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py"
       ]
     },
     "FR-011": {
       "title": "A project with no template sees only the printed and the stated size",
       "tasks": [
         "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
       ]
     }
   },
@@ -241,6 +327,53 @@
       "exitCode": 0,
       "durationSeconds": 0.0,
       "result": "[plan-check] plan.md: 2 call paths, 5 lines, 1 screen, 7 parts. Every cited file and line checks out."
+    },
+    {
+      "what": "Nine sample runs on a small app with a cheap model",
+      "result": "Turbo wrote the short files and finished a small change; a stored-data change ran the full pipeline under Turbo; stated sizes were used; More checks wrote its additions and left the check by hand open for a person"
+    },
+    {
+      "what": "Command inventory tests in a clean clone",
+      "command": "cd \"$CLEAN_CLONE\" && python3 -m unittest discover -s apps/speckit-extension/tests -p test_command_emissions.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.503s · OK",
+      "commit": "f1bd9ac2",
+      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "f1bd9ac2",
+      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.1,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "f1bd9ac2",
+      "tree": "7a34f7debc9c39bab60c7a2d92c07f3d46454397"
+    },
+    {
+      "what": "Full test suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 234.8,
+      "result": "---------------------------------------------------------------------- · Ran 1635 tests in 133.404s · FAILED (failures=2, skipped=14)",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "f1bd9ac2",
+      "tree": "4abe81d9abe326d285193608c52e7eb6330921a4"
     }
   ],
   "decisions": [
@@ -264,6 +397,13 @@
       "rejected": "A second line beside it",
       "by": "agent",
       "at": "2026-12-20T19:15:03.330Z"
+    },
+    {
+      "decision": "Auto repeats the size line to the person",
+      "why": "In the first Turbo run the size was only said inside the step, so nobody saw it",
+      "rejected": "Leaving it to the specify step",
+      "by": "agent",
+      "at": "2026-12-20T19:28:36.169Z"
     }
   ],
   "step_summaries": {
@@ -273,10 +413,13 @@
     },
     "tasks": {
       "summary": "12 tasks in four phases"
+    },
+    "implement": {
+      "summary": "Three templates to start from, and a size you can state"
     }
   },
   "approach": "Add two files to the presets folder the Builder already lists, a small-size variant of the size step, and a printed, overridable size. The build places a routing change after whichever size step runs.",
-  "currentTask": "T008",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -365,13 +508,71 @@
         "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx"
       ],
       "wave": "T005-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Size steps tested; nine sample runs read",
+      "files": [
+        "apps/speckit-extension/tests/test_size_steps.py"
+      ],
+      "wave": "T009-T010"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Size steps tested; nine sample runs read",
+      "files": [
+        "apps/speckit-extension/tests/test_size_steps.py"
+      ],
+      "wave": "T009-T010"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Docs, changelogs and the dialog picture updated",
+      "files": [
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "CHANGELOG.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Type check, lint, clean-clone and full suite run; two findings from the last review fixed",
+      "files": [
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ]
     }
   },
   "risk": {
-    "tier": "normal",
-    "computed": "normal",
+    "tier": "high",
+    "computed": "high",
     "reasons": [
-      "19 files changed"
+      "23 files changed"
     ]
-  }
+  },
+  "concerns": [
+    {
+      "note": "A cheap model did not always print the size line word for word; it did state the size and the reason in every run",
+      "step": "implement"
+    },
+    {
+      "note": "Turbo runs a large change as small when it touches nothing high-risk; a person who picks Turbo chose that",
+      "step": "implement"
+    },
+    {
+      "note": "The full suite fails 2 command-inventory tests on this machine because of old worktrees under .claude/worktrees; they pass in a clean clone",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Checks recorded; ready for converge",
+  "convergeStartedAt": "2026-12-20T19:35:30.553Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-20T19:35:30.594Z",
+      "by": "extension",
+      "finishedAt": "2026-12-20T19:35:36.384Z",
+      "added": [],
+      "completed": true
+    }
+  ]
 }

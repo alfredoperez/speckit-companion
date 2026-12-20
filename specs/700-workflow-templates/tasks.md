@@ -32,15 +32,15 @@ Files: apps/speckit-extension/workflows/presets/, apps/vscode/webview/src/pipeli
 
 ### Tests
 
-- [ ] **T009** [US3] Test the size steps' wording: printed line, stated size, high-risk exception, no marker left (FR-004, FR-006, FR-007, FR-008, FR-010) · apps/speckit-extension/tests/test_size_steps.py
-- [ ] **T010** [US2] Run Turbo and More checks on a small change, and the four sizing requests, in a sample project · specs/700-workflow-templates/
+- [x] **T009** [US3] Test the size steps' wording: printed line, stated size, high-risk exception, no marker left (FR-004, FR-006, FR-007, FR-008, FR-010) · apps/speckit-extension/tests/test_size_steps.py
+- [x] **T010** [US2] Run Turbo and More checks on a small change, and the four sizing requests, in a sample project · specs/700-workflow-templates/
 
 **Checkpoint**: the runs show the right files, path and line.
 
 ## Phase 4: Polish
 
-- [ ] **T011** [P] Update the docs and changelogs and recapture the dialog · apps/website/src/content/docs/docs/customize/workflow-builder.mdx, apps/website/src/content/docs/docs/steps/index.mdx, apps/speckit-extension/docs/node-model.md, apps/speckit-extension/CHANGELOG.md, CHANGELOG.md, docs/screenshots/generated/builder-preset.png
-- [ ] **T012** Run the full test and lint suites against the Success Criteria · repository root
+- [x] **T011** [P] Update the docs and changelogs and recapture the dialog · apps/website/src/content/docs/docs/customize/workflow-builder.mdx, apps/website/src/content/docs/docs/steps/index.mdx, apps/speckit-extension/docs/node-model.md, apps/speckit-extension/CHANGELOG.md, CHANGELOG.md, docs/screenshots/generated/builder-preset.png
+- [x] **T012** Run the full test and lint suites against the Success Criteria · repository root
 
 ## Dependencies & Execution Order
 
