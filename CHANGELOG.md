@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass or Fail== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113)) <!-- area: spec-viewer -->
-- **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#PR](https://github.com/alfredoperez/speckit-companion/pull/PR)) <!-- area: pipeline-builder -->
+- **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline-builder -->
 
 ### Fixed
 - **SpecKit stays visible in Restricted Mode.** The Specs view says what is off ==until you trust the folder==, with a button to trust it. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: sidebar -->
