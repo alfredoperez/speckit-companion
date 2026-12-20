@@ -111,7 +111,8 @@ jobs:
 
 
       - name: Publish to VSCode Marketplace
-        run: vsce publish -p ${{ secrets.VSCE_PAT }}
+        id: marketplace
+        run: vsce publish --skip-duplicate -p ${{ secrets.VSCE_PAT }}
         continue-on-error: true
 
       - name: Install ovsx
@@ -123,5 +124,13 @@ jobs:
         continue-on-error: true
 
       - name: Publish to OpenVSX
-        run: ovsx publish -p ${{ secrets.OVSX_PAT }}
+        id: openvsx
+        run: ovsx publish --skip-duplicate -p ${{ secrets.OVSX_PAT }}
         continue-on-error: true
+
+      # Each store publishes on its own, then the run goes red if either failed.
+      - name: Fail when a store publish failed
+        if: steps.marketplace.outcome != 'success' || steps.openvsx.outcome != 'success'
+        run: |
+          echo "::error::VS Code Marketplace: ${{ steps.marketplace.outcome }}, Open VSX: ${{ steps.openvsx.outcome }}"
+          exit 1
