@@ -39,6 +39,7 @@ import { TelemetryService, initTelemetry, sendTelemetryEvent, buildActivatedProp
 import { getConfiguredProviderType } from './ai-providers/aiProvider';
 import { suggestIntegrationProvider } from './speckit/integrationProvider';
 import { resolveSpecDirectories } from './core/specDirectoryResolver';
+import { startWhenTrusted } from './core/workspaceTrust';
 import { BUG_SET } from './features/bugs/bugReports';
 import { bugsPaneConfig } from './features/bugs/bugsPane';
 import { WORKFLOW_RUNS_DIR } from './features/bugs/engineRuns';
@@ -70,7 +71,11 @@ export function getAIProvider(): IAIProvider {
     return aiProvider;
 }
 
-export async function activate(context: vscode.ExtensionContext) {
+export function activate(context: vscode.ExtensionContext): Promise<void> {
+    return startWhenTrusted(context, () => start(context));
+}
+
+async function start(context: vscode.ExtensionContext): Promise<void> {
     // Create output channel for debugging
     outputChannel = vscode.window.createOutputChannel('SpecKit Companion');
     context.subscriptions.push(outputChannel);

@@ -144,6 +144,13 @@ export function createMockFileSystemWatcher(pattern: any) {
 
 const workspaceFoldersEmitter = new EventEmitter<any>();
 const configurationEmitter = new EventEmitter<any>();
+const workspaceTrustEmitter = new EventEmitter<void>();
+
+/** Trust the workspace, as `onDidGrantWorkspaceTrust` would report it. */
+export function __grantWorkspaceTrust(): void {
+    workspace.isTrusted = true;
+    workspaceTrustEmitter.fire();
+}
 
 /** Report a workspace-folder change, as `onDidChangeWorkspaceFolders` would. */
 export function __fireWorkspaceFoldersChange(): void {
@@ -172,6 +179,8 @@ export const workspace = {
         delete: jest.fn().mockResolvedValue(undefined),
     },
     workspaceFolders: undefined as any,
+    isTrusted: true,
+    onDidGrantWorkspaceTrust: jest.fn(workspaceTrustEmitter.event),
     // Faithful enough for path-owner resolution: the folder whose fsPath prefixes the uri.
     getWorkspaceFolder: jest.fn((uri: any): any =>
         currentFolders()?.find(
@@ -393,6 +402,7 @@ export const window = {
     createWebviewPanel: jest.fn().mockImplementation(createMockWebviewPanel),
     createStatusBarItem: jest.fn().mockImplementation(createMockStatusBarItem),
     createTreeView: jest.fn().mockImplementation(createMockTreeView),
+    registerTreeDataProvider: jest.fn(() => ({ dispose: jest.fn() })),
     showInformationMessage: jest.fn(),
     showErrorMessage: jest.fn(),
     showWarningMessage: jest.fn(),

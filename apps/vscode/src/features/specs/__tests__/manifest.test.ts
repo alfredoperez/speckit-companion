@@ -518,3 +518,40 @@ describe('Get Started walkthrough — contributes.walkthroughs', () => {
         }
     });
 });
+
+describe('Restricted Mode', () => {
+    const TRUSTED = 'isWorkspaceTrusted';
+
+    it('stays installed and tells VS Code what it cannot do', () => {
+        const { supported, description } = manifest.capabilities.untrustedWorkspaces;
+        expect(supported).toBe('limited');
+        expect(description).toMatch(/trust/i);
+    });
+
+    it('keeps the Specs view and hides the panes that need the project', () => {
+        for (const view of views) {
+            if (view.id === SPECS_VIEW) {
+                expect(view.when).toBeUndefined();
+            } else {
+                // `speckit.detected` is only ever set after the folder is trusted.
+                expect(view.when).toMatch(/&& (speckit\.detected|isWorkspaceTrusted)/);
+            }
+        }
+    });
+
+    it('explains the limit in the Specs view, with a button to trust the folder', () => {
+        const notices = manifest.contributes.viewsWelcome.filter((w: { when?: string }) => w.when?.includes(`!${TRUSTED}`));
+        expect(notices).toHaveLength(1);
+        expect(notices[0].view).toBe(SPECS_VIEW);
+        expect(notices[0].contents).toContain('(command:workbench.trust.manage)');
+        for (const limit of ['list or open specs', 'run a step or an assistant', 'open the Workflow Builder']) {
+            expect(notices[0].contents).toContain(limit);
+        }
+    });
+
+    it('turns off every command, shortcut and walkthrough until the folder is trusted', () => {
+        expect(manifest.contributes.walkthroughs.filter((w: { when?: string }) => !w.when?.includes(TRUSTED))).toEqual([]);
+        expect(manifest.contributes.commands.filter((c: { enablement?: string }) => !c.enablement?.includes(TRUSTED))).toEqual([]);
+        expect(manifest.contributes.keybindings.filter((k: { when?: string }) => !k.when?.includes(TRUSTED))).toEqual([]);
+    });
+});
