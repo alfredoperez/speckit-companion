@@ -132,3 +132,7 @@ assets/mascot/explore/
 
 # A damaged run record the writer kept aside before starting a fresh one
 .spec-context.damaged-*.json
+
+# Python bytecode
+__pycache__/
+*.pyc
