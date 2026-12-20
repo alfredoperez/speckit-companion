@@ -5,16 +5,10 @@ Usage: python3 .claude/scripts/subagent-tally.py specs/<NNN>-<slug> [--session <
 Reads the Claude Code transcript for this session (CLAUDE_CODE_SESSION_ID). Logs, never enforces.
 """
 import argparse
-import importlib.util
 import json
 import os
 import re
 from pathlib import Path
-
-_spec = importlib.util.spec_from_file_location(
-    "dispatch_briefs", Path(__file__).resolve().parents[2] / "apps" / "speckit-extension" / "scripts" / "dispatch-briefs.py")
-dispatch_briefs = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(dispatch_briefs)
 
 STEPS = ("specify", "plan", "tasks", "implement")
 
@@ -74,23 +68,7 @@ def expected(spec_dir):
         plan = f"{min(len(areas), 4)} readers (one per area, at most 4)" if len(areas) >= 2 else f"0 readers ({len(areas)} area recorded)"
         plan += ", 2 design-doc writers"
 
-    tasks = spec_dir / "tasks.md"
-    big = []
-    waves = []
-    if tasks.exists():
-        sizes = [len(w) for w in dispatch_briefs.foundational_waves(tasks.read_text())]
-        waves = [(n, size) for n, size in enumerate(sizes, 1) if size >= dispatch_briefs.MIN_WAVE]
-        phase = None
-        for line in tasks.read_text().splitlines():
-            if line.startswith("## Phase"):
-                phase = line[3:].strip()
-            elif phase and re.match(r"Files( owned by this phase)?:", line) and not re.search(r"Setup|Foundational|Polish", phase):
-                if len(re.findall(r"`[^`]+`", line)) >= 5:
-                    big.append(phase.split(" - ")[0])
-    implement = f"{len(big)} ({', '.join(big)} own 5+ files)" if big else "0 (no story phase owns 5+ files)"
-    if waves:
-        implement += f", plus {sum(min(size, 4) for _, size in waves)} across Foundational waves " + ", ".join(
-            f"{n} ({size} tasks)" for n, size in waves)
+    implement = "0 (simple size)" if (ctx.get("size") or "normal") == "simple" else "1 (the requirements check)"
     return {
         "specify": "judgement (one per code area when the request names 2+)",
         "plan": plan,

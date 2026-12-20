@@ -5,7 +5,7 @@ interface Props {
 }
 
 const {
-  caption = 'One Companion run, from a feature request to finished code. Implement hands each large user story to its own worker.',
+  caption = 'One Companion run, from a feature request to finished code. Implement builds every phase itself, in one session.',
 } = Astro.props;
 ---
 
@@ -34,7 +34,7 @@ const {
         <p class="wfd__num">04</p>
         <p class="wfd__name">Implement</p>
         <p class="wfd__out">The code and its tests. Ticks each task and runs the project's own checks.</p>
-        <p class="wfd__workers">Workers for groundwork and for each large story, below.</p>
+        <p class="wfd__workers">One worker, to check the requirements. A small change skips it.</p>
       </li>
     </ol>
 
@@ -44,22 +44,17 @@ const {
         <li class="wfd__card">
           <p class="wfd__tag">First</p>
           <p class="wfd__title">Shared groundwork, in waves</p>
-          <p>The work every story depends on. A wave of four or more tasks goes to up to four workers, a smaller one is built in place, and the next wave waits for every worker.</p>
+          <p>The work every story depends on. The next wave starts only when the one before it is done.</p>
         </li>
         <li class="wfd__card">
           <p class="wfd__tag">Then</p>
-          <p class="wfd__title">One worker per large story</p>
-          <ul class="wfd__chips" role="list" aria-label="For example">
-            <li class="wfd__chip">P1 story: worker</li>
-            <li class="wfd__chip">P2 story: worker</li>
-            <li class="wfd__chip wfd__chip--inline">Small story: no worker</li>
-          </ul>
-          <p>A story that owns five or more files gets a worker and the requirements for its files. Stories never share a file.</p>
+          <p class="wfd__title">One story at a time</p>
+          <p>Stories are built in priority order, in the same session. Stories never share a file.</p>
         </li>
         <li class="wfd__card">
-          <p class="wfd__tag">Join</p>
-          <p class="wfd__title">Check, then merge</p>
-          <p>Each worker appends its own finishes and reports what it built, never file contents. The run checks each claim is on disk, then merges the finishes and ticks the tasks one at a time.</p>
+          <p class="wfd__tag">Each phase</p>
+          <p class="wfd__title">Record once, then go on</p>
+          <p>When a phase's last task is done, one call records the finishes and ticks the phase's tasks.</p>
         </li>
       </ol>
     </div>
@@ -228,30 +223,6 @@ const {
 
   .wfd__fan > li {
     position: relative;
-  }
-
-  .wfd__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-6);
-    margin: var(--space-4) 0 var(--space-4);
-  }
-
-  .wfd__chip {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    line-height: var(--lh-ui);
-    color: var(--text-body);
-    padding: 0 var(--space-8);
-    border: 1px solid var(--border-accent);
-    border-radius: var(--radius-pill);
-    background: var(--accent-solid-a12);
-  }
-
-  .wfd__chip--inline {
-    background: transparent;
-    border-color: var(--border-strong);
-    color: var(--text-muted);
   }
 
   .wfd__notes {
