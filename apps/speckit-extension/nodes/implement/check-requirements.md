@@ -11,7 +11,7 @@ reads: [implement-exec]
 
 Dispatch one worker in the foreground and take its answer in this same turn; never start it in the background and end your turn, because the step then sits idle until a notification arrives. Give it these and nothing else: the **Functional Requirements** from `spec.md` verbatim, the diff of what this run changed (against the commit implement started from, new files included), the project's conventions and, when there are any, the earlier decisions below. No plan, no task list, no summary of your approach. Those are what you want checked; handing them over is what breaks the check, because a worker told why the code is right will agree that it is right.
 
-**Earlier decisions.** When `.spec-context.json` has `extends` or `supersedes`, open the `.spec-context.json` in each folder it names (a path from the project root, or a folder name under the specs folder) and take its `decisions`: each `decision`, `why` and `rejected`, with that spec's folder. Read them there and copy them into no file. Follow the direct link only. No link, or a record you cannot read: leave them out.
+**Earlier decisions.** When `.spec-context.json` has `extends` or `supersedes`, open the `.spec-context.json` in each folder it names (a path from the project root, or a folder name under the specs folder) and take its `decisions`: each `decision`, `why` and `rejected`, with that spec's folder. Read them there and copy them into no file. Follow the direct link only. No link, a link that leaves this project or points at this spec, or a record you cannot read: leave them out.
 
 Ask for one line per requirement, one of three verdicts, judging each requirement **as written** rather than as the implementation narrows it:
 

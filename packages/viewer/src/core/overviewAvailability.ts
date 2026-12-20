@@ -11,6 +11,9 @@ export interface RecordedActivity {
     coverage?: readonly unknown[];
     concerns?: readonly unknown[];
     amendments?: readonly unknown[];
+    requirementsCheck?: unknown;
+    leastSure?: string;
+    earlierDecisions?: readonly unknown[];
     filesModified?: readonly unknown[];
     livingSpecs?: unknown;
     history?: readonly unknown[];
@@ -28,6 +31,8 @@ export function hasAnyData(state: RecordedActivity): boolean {
     if (state.concerns && state.concerns.length > 0) return true;
     if (state.amendments && state.amendments.length > 0) return true;
     if (state.filesModified && state.filesModified.length > 0) return true;
+    if (state.requirementsCheck || state.leastSure) return true;
+    if (state.earlierDecisions && state.earlierDecisions.length > 0) return true;
     if (state.livingSpecs) return true;
     if (state.history && state.history.length > 0) return true;
     if (state.stepHistory && Object.keys(state.stepHistory).length > 0) return true;

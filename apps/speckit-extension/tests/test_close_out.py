@@ -39,6 +39,15 @@ class CloseOut(unittest.TestCase):
         self.assertIn("**What the agent is least sure about:** the retry", out)
         self.assertNotIn("@someone", out)
 
+    def test_a_comment_in_the_doubt_stays_readable(self):
+        self.batch(least_sure="whether <!-- retries are safe")
+        self.assertIn("whether &lt;!-- retries are safe", self.receipts())
+
+    def test_a_plain_set_cannot_replace_the_check(self):
+        self.batch(requirements_check={"ran": "worker"})
+        self.write("--set", "requirements_check=robot")
+        self.assertEqual(self.record()["requirements_check"], {"ran": "worker"})
+
     def test_an_unknown_way_to_run_refuses_the_whole_batch(self):
         self.batch(least_sure="first")
         before = self.record()

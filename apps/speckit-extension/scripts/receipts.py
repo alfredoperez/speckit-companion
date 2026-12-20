@@ -28,7 +28,7 @@ SCOPE = ["--", ":(top)", ":(top,exclude)specs", ":(top,exclude).specify", ":(top
 def cell(text) -> str:
     """Text safe inside a Markdown table cell, with no @mention that would notify anyone."""
     text = " ".join(str(text).split()).replace("\\", "\\\\").replace("|", "\\|")
-    return text.replace("@", "@​")
+    return text.replace("@", "@​").replace("<!--", "&lt;!--")
 
 
 def code(text) -> str:

@@ -35,6 +35,14 @@ describe('overview availability', () => {
             expect(hasAnyData({ amendments: [{ what: 'Add export' }] })).toBe(true);
         });
 
+        it.each([
+            ['who checked the requirements', { requirementsCheck: { ran: 'skipped' as const } }],
+            ['a doubt', { leastSure: 'the retry' }],
+            ['earlier decisions', { earlierDecisions: [{ folder: 'specs/001-a', name: 'A', relation: 'extends' as const, decisions: [{ decision: 'Keep it' }] }] }],
+        ])('is true for a spec that only records %s', (_, state) => {
+            expect(hasAnyData(state)).toBe(true);
+        });
+
         it('does not count a status and a current step alone', () => {
             const { reviewComments: _comments, ...ctx } = readFixture();
             expect(hasAnyData(deriveViewerState(ctx))).toBe(false);
