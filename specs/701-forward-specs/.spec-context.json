@@ -1,0 +1,121 @@
+{
+  "workflow": "companion",
+  "specName": "Start from an earlier spec",
+  "branch": "feat/1104-forward-specs",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:32:00.770Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.786Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.955Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.956Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.957Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.958Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:13.098Z"
+    }
+  ],
+  "request": "Issue #1104, second pull request: ship the Forward specs step as an optional step, off by default, with a Forward specs template that turns it on. The step (`follow-spec`, in nodes/specify/_order.yml, reads `resolve-dir`) looks for the finished spec a change follows, asks before linking it, and reads its recorded decisions before drafting. The link goes in the existing `extends` or `supersedes` field. Start from the tried version in speckit-sandboxes/evidence/2026-12-19-forward-specs/step/.",
+  "unattended": true,
+  "expectations": [
+    "Drawing the whole chain of specs (#1090)",
+    "Checking the code against the earlier decisions (#1105)"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify",
+    "constraint: an optional piece stays off by default"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The dialog offers Forward specs and it stays editable",
+      "tasks": [
+        "T002",
+        "T003"
+      ]
+    },
+    "FR-002": {
+      "title": "Optional and off by default",
+      "tasks": [
+        "T001",
+        "T003"
+      ]
+    },
+    "FR-003": {
+      "title": "Lists finished specs, without replaced or broken ones",
+      "tasks": [
+        "T001",
+        "T003"
+      ]
+    },
+    "FR-004": {
+      "title": "Asks before linking and records the answer as the person's",
+      "tasks": [
+        "T001",
+        "T003"
+      ]
+    },
+    "FR-005": {
+      "title": "With nobody to ask, links only a spec the request names",
+      "tasks": [
+        "T001",
+        "T003"
+      ]
+    },
+    "FR-006": {
+      "title": "Uses the existing link fields and never edits the earlier spec",
+      "tasks": [
+        "T001"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Find the finished spec a change follows, ask, and link it before drafting",
+  "size": "simple",
+  "source": "#1104",
+  "approach": "One optional Specify step and a template that turns it on"
+}
