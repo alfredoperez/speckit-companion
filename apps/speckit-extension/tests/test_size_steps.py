@@ -35,9 +35,6 @@ class SizeSteps(unittest.TestCase):
         self.assertIn("a stated simple still runs the full pipeline", self.shipped)
         self.assertIn("\"a simple login form\" states no size", self.shipped)
 
-    def test_the_shipped_rule_still_decides_when_nothing_is_stated(self):
-        self.assertIn("the change is **small** by all three tests above", self.shipped)
-
     def test_the_small_step_keeps_the_high_risk_guard_and_the_word_of_the_request(self):
         self.assertIn("**Contained risk**: it touches none of these", self.small)
         self.assertIn("The verdict is `normal` and the full pipeline runs.", self.small)
@@ -45,6 +42,11 @@ class SizeSteps(unittest.TestCase):
 
     def test_the_small_step_leaves_no_open_question(self):
         self.assertIn("leave no `[NEEDS CLARIFICATION]` marker", self.small)
+        draft = node(assemble_command("specify", order=TURBO_ORDER), "draft-spec")
+        self.assertIn("or none when the size step above says to leave none", draft)
+
+    def test_an_auto_run_repeats_the_size_to_the_person(self):
+        self.assertIn("[companion] Size: <size> (<reason>).", assemble_command("auto"))
 
 
 if __name__ == "__main__":

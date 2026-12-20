@@ -366,5 +366,12 @@
       ],
       "wave": "T005-T008"
     }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "19 files changed"
+    ]
   }
 }

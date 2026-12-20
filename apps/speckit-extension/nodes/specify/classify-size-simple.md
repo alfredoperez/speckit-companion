@@ -15,7 +15,7 @@ reads: [resolve-dir]
 
 <!-- /speckit-companion:part sizing -->
 
-   Use this list for **Contained risk** only: an unclear or large change is still `simple` here. Estimate `projectedFiles` and `projectedTasks` as you go, with `scopeSignal` `"none"`.
+   Use this list for **Contained risk** only: an unclear or large change is still `simple` here, never `oversized`. Estimate `projectedFiles` and `projectedTasks` as you go, with `scopeSignal` `"none"`.
 
    **No later step settles open questions in this workflow.** Choose the most reasonable default for each one, write it under Assumptions, and leave no `[NEEDS CLARIFICATION]` marker in the spec.
 
