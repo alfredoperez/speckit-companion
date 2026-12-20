@@ -1,0 +1,342 @@
+{
+  "workflow": "companion",
+  "specName": "Start from an earlier spec",
+  "branch": "feat/1104-forward-specs",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:32:00.770Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.786Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.955Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.956Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.957Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:33:12.958Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:33:13.098Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:36:18.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:36:18.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:36:18.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:36:18.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:40:47.408Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:40:47.431Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:40:48.342Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:40:48.524Z"
+    }
+  ],
+  "request": "Issue #1104, second pull request: ship the Forward specs step as an optional step, off by default, with a Forward specs template that turns it on. The step (`follow-spec`, in nodes/specify/_order.yml, reads `resolve-dir`) looks for the finished spec a change follows, asks before linking it, and reads its recorded decisions before drafting. The link goes in the existing `extends` or `supersedes` field. Start from the tried version in speckit-sandboxes/evidence/2026-12-19-forward-specs/step/.",
+  "unattended": true,
+  "expectations": [
+    "Drawing the whole chain of specs (#1090)",
+    "Checking the code against the earlier decisions (#1105)"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify",
+    "constraint: an optional piece stays off by default"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The dialog offers Forward specs and it stays editable",
+      "tasks": [
+        "T002",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Optional and off by default",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-003": {
+      "title": "Lists finished specs, without replaced or broken ones",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_follow_spec.py"
+      ]
+    },
+    "FR-004": {
+      "title": "Asks before linking and records the answer as the person's",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_follow_spec.py"
+      ]
+    },
+    "FR-005": {
+      "title": "With nobody to ask, links only a spec the request names",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_follow_spec.py"
+      ]
+    },
+    "FR-006": {
+      "title": "Uses the existing link fields and never edits the earlier spec",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_follow_spec.py"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Find the finished spec a change follows, ask, and link it before drafting",
+  "size": "simple",
+  "source": "#1104",
+  "approach": "One optional Specify step and a template that turns it on",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The step, the template, the tests and the docs",
+      "files": [
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/workflows/presets/forward-specs.yml",
+        "apps/speckit-extension/tests/test_follow_spec.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The step, the template, the tests and the docs",
+      "files": [
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/workflows/presets/forward-specs.yml",
+        "apps/speckit-extension/tests/test_follow_spec.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The step, the template, the tests and the docs",
+      "files": [
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/workflows/presets/forward-specs.yml",
+        "apps/speckit-extension/tests/test_follow_spec.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The step, the template, the tests and the docs",
+      "files": [
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/workflows/presets/forward-specs.yml",
+        "apps/speckit-extension/tests/test_follow_spec.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Five sample runs and the suites",
+      "files": [
+        "specs/701-forward-specs/tasks.md"
+      ]
+    }
+  },
+  "verified": [
+    {
+      "what": "Command inventory tests in a clean clone",
+      "command": "cd \"$CLEAN_CLONE\" && python3 -m unittest discover -s apps/speckit-extension/tests -p test_command_emissions.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.144s · OK",
+      "commit": "5097c13a",
+      "tree": "e17e9089eaedb4cfb837400732778e78fce064c4"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "5097c13a",
+      "tree": "e17e9089eaedb4cfb837400732778e78fce064c4"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "5097c13a",
+      "tree": "e17e9089eaedb4cfb837400732778e78fce064c4"
+    },
+    {
+      "what": "Full test suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 263.4,
+      "result": "---------------------------------------------------------------------- · Ran 1633 tests in 146.151s · OK (skipped=14)",
+      "commit": "5097c13a",
+      "tree": "34723eeeab9a58f3716d61383a41084230b5b60e"
+    },
+    {
+      "what": "Sample runs on copies of the forward-specs sandbox with a cheap model",
+      "result": "It found the earlier spec without its name and waited; after an answer it linked it and wrote Builds on; a request that follows nothing said so; hands-off it linked a named spec and only noted an unnamed one"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "The step writes the link itself",
+      "why": "The later step only links when the brief names a spec",
+      "rejected": "Leaving the link to finalize",
+      "by": "agent",
+      "at": "2026-12-20T19:40:47.563Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The list of finished specs has no cap; 143 finished specs print about 30,000 characters",
+      "step": "implement"
+    },
+    {
+      "note": "The full suite fails 2 command-inventory tests on this machine because of old worktrees; they pass in a clean clone",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "An optional step and a template that start a spec from the one it follows"
+    }
+  },
+  "last_action": "Built; ready for converge",
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "10 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-20T19:40:48.379Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-20T19:40:48.417Z",
+      "by": "extension",
+      "finishedAt": "2026-12-20T19:40:48.589Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

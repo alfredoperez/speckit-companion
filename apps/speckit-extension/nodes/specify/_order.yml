@@ -57,6 +57,7 @@ optional:
   - code-gaps
   - ask-first
   - project-context
+  - follow-spec
 
 variants:
   draft-spec: [draft-spec-bugfix]

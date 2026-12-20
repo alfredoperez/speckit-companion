@@ -211,6 +211,12 @@ class WhatEachPresetChanges(unittest.TestCase):
         project = self.build_with("brownfield")
         self.assertIn("quality-checklist", project.nodes_in("specify"))
 
+    def test_forward_specs_looks_for_the_earlier_spec_before_sizing(self):
+        project = self.build_with("forward-specs")
+        nodes = project.nodes_in("specify")
+        self.assertEqual([n for n in nodes if n != "follow-spec"], assemble.default_order("specify"))
+        self.assertEqual(nodes.index("follow-spec") + 1, nodes.index("classify-size"))
+
     def resolved(self, project: Project, template: str) -> str:
         """A template after the preset's fragments were spliced into it."""
         return (project.root / ".specify" / "companion" / "built" / template).read_text(encoding="utf-8")

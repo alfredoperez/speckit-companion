@@ -213,6 +213,10 @@ Each spec's `.spec-context.json` can record three lineage fields:
 | `extends` | An earlier spec folder this one builds on |
 | `supersedes` | An earlier spec folder this one replaces |
 
+### Starting from an earlier spec
+
+The **Forward specs** template in the [Workflow Builder](/docs/customize/workflow-builder) adds a step to Specify for a change that follows an earlier one. It looks through your finished specs, shows the one it found with the decisions to keep or change, and asks before it links it. The new spec then opens with a **Builds on** section that says which decisions it keeps and which it changes. In a hands-off run it links only a spec your request names.
+
 ### Following the chain
 
 In VS Code, the spec's Overview shows these links as **Extends** and **Replaces**. Click one to open that spec. A folder that no longer exists stays plain text.
