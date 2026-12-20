@@ -32,6 +32,7 @@ var STEP_STATUS = {
   implement: { inFlight: "implementing", completed: "implemented" }
 };
 var DEFAULT_PIPELINE_STEPS = ["specify", "plan", "tasks", "implement"];
+var REQUIREMENTS_CHECK_RUNS = ["worker", "session", "skipped"];
 
 // packages/viewer/src/core/statuses.ts
 var SpecStatuses = {
@@ -522,13 +523,12 @@ function pickRisk(ctx) {
   }
   return out;
 }
-var CHECK_RUNS = ["worker", "session", "skipped"];
 function pickRequirementsCheck(ctx) {
   const v = ctx.requirements_check;
   if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
   const e = v;
-  if (typeof e.ran !== "string" || !CHECK_RUNS.includes(e.ran)) return void 0;
-  return { ran: e.ran, worker_left: optString(e.worker_left) };
+  const ran = REQUIREMENTS_CHECK_RUNS.find((r) => r === e.ran);
+  return ran && { ran, worker_left: optString(e.worker_left) };
 }
 function pickConcerns(ctx) {
   const v = ctx.concerns;

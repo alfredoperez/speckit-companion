@@ -333,8 +333,10 @@ export interface RiskEntry {
 }
 
 /** Who checked the requirements: a fresh worker, the session that wrote the code, or nobody. */
+export const REQUIREMENTS_CHECK_RUNS = ['worker', 'session', 'skipped'] as const;
+
 export interface RequirementsCheckEntry {
-    ran: 'worker' | 'session' | 'skipped';
+    ran: (typeof REQUIREMENTS_CHECK_RUNS)[number];
     /** What a worker that failed left behind; `nothing` when it left nothing. */
     worker_left?: string;
 }

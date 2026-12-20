@@ -22,6 +22,7 @@ import {
     ViewerVerification,
     ViewerCoverageRow,
     ClassificationEntry,
+    REQUIREMENTS_CHECK_RUNS,
     RequirementsCheckEntry,
     RiskEntry,
     TaskSummary,
@@ -282,14 +283,12 @@ function pickRisk(ctx: SpecContext): RiskEntry | undefined {
     return out;
 }
 
-const CHECK_RUNS = ['worker', 'session', 'skipped'];
-
 function pickRequirementsCheck(ctx: SpecContext): RequirementsCheckEntry | undefined {
     const v: unknown = ctx.requirements_check;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
     const e = v as Record<string, unknown>;
-    if (typeof e.ran !== 'string' || !CHECK_RUNS.includes(e.ran)) return undefined;
-    return { ran: e.ran as RequirementsCheckEntry['ran'], worker_left: optString(e.worker_left) };
+    const ran = REQUIREMENTS_CHECK_RUNS.find(r => r === e.ran);
+    return ran && { ran, worker_left: optString(e.worker_left) };
 }
 
 function pickConcerns(ctx: SpecContext): ConcernEntry[] | undefined {
