@@ -23,3 +23,4 @@ export { toStringArray } from './components/cards/toStringArray';
 export * from './toc';
 export * from './highlighting';
 export * from './documentLinks';
+export { setupDocReview } from './docReview';

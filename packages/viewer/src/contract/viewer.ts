@@ -523,7 +523,54 @@ export type ViewerToExtensionMessage =
           type: 'dismissInstallBanner';
           /** The banner that was closed, so the right dismissal flag is written even if the gap has since changed. */
           prompt: InstallPrompt;
+      }
+    | DocReviewAction;
+
+/** What a person decides on a document's review parts. Each names the file line it is about, so the host can write it back. */
+export type DocReviewAction =
+    // Keep, Overrule or Answer on a "Review this first" row
+    | {
+          type: 'reviewChoice';
+          field: ReviewField;
+          choice: 'keep' | 'overrule' | 'answer';
+          lineNum: number;
+          lineContent: string;
+      }
+    // A pick on the decision card; `option` is its letter
+    | {
+          type: 'pickOption';
+          option: string;
+          lineNum: number;
+          lineContent: string;
+      }
+    // A Pass or Fail on a verify.md step; `none` clears it
+    | {
+          type: 'verifyResult';
+          step: number;
+          result: 'pass' | 'fail' | 'none';
+          lineNum: number;
       };
+
+/** The rows of a "Review this first" card and the label each is written with. */
+export const REVIEW_FIELD_LABELS = {
+    problem: 'Problem',
+    unknown: 'Biggest unknown',
+    assumption: 'Check this assumption',
+    decide: 'Decide',
+    risky: 'Riskiest file',
+    mustnot: 'Must not break',
+} as const;
+
+export type ReviewField = keyof typeof REVIEW_FIELD_LABELS;
+
+export function isReviewField(value: unknown): value is ReviewField {
+    return typeof value === 'string' && Object.prototype.hasOwnProperty.call(REVIEW_FIELD_LABELS, value);
+}
+
+/** The decision id a review choice is kept under: `review-spec-check-this-assumption`. */
+export function reviewDecisionId(doc: string, field: ReviewField): string {
+    return `review-${doc}-${REVIEW_FIELD_LABELS[field].toLowerCase().replace(/\s+/g, '-')}`;
+}
 
 /** A message the viewer sends to the host, named for what the element emits. */
 export type ViewerAction = ViewerToExtensionMessage;

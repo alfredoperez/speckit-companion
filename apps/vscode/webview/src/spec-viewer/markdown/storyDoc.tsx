@@ -1,9 +1,10 @@
 import { useEffect } from 'preact/hooks';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from 'speckit-viewer/core/markdown/index';
 import { setupLedgerTasks } from './ledger/tasksInteractions';
-import { applyHighlighting } from '../highlighting';
+import { applyHighlighting, initializeMermaid } from '../highlighting';
 import { resolveLedgerRefs } from './ledger/refs';
 import { setupLedgerRefs } from '../ledgerRefs';
+import { setupDocReview } from 'speckit-viewer/view/docReview';
 
 /**
  * Shared Storybook host: renders markdown through the real `renderMarkdown`
@@ -26,8 +27,10 @@ export function MarkdownDoc({ md, summaries, currentTask, width }: MarkdownDocPr
     useEffect(() => {
         setupLedgerRefs();
         setupLedgerTasks();
+        setupDocReview();
         const id = requestAnimationFrame(() => {
             applyHighlighting();
+            initializeMermaid();
             const root = document.getElementById('markdown-content');
             if (root) resolveLedgerRefs(root);
         });

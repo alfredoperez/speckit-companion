@@ -1,0 +1,163 @@
+import type { Meta, StoryObj } from '@storybook/preact';
+import { MarkdownDoc } from './storyDoc';
+
+/** The review parts the new nodes write: Review this first, the decision card, the unverified marker and the verify checklist. */
+const meta: Meta<typeof MarkdownDoc> = {
+    title: 'VS Code Extension/Spec Viewer/Markdown Rendering/Review/Components',
+    component: MarkdownDoc,
+};
+export default meta;
+type Story = StoryObj<typeof MarkdownDoc>;
+
+const specReview = [
+    '# Feature Specification: Saved filters',
+    '',
+    '## Review this first',
+    '',
+    '- **Problem:** People rebuild the same three filters every morning, because the board forgets them on reload.',
+    '- **Biggest unknown:** Whether a saved filter belongs to the person or to the board.',
+    '- **Check this assumption:** Nobody shares filters today, so per-person storage is enough.',
+    '',
+    '## User Scenarios',
+    '',
+    'A person opens the board and their filters are already there.',
+].join('\n');
+
+const planReview = [
+    '# Implementation Plan: Saved filters',
+    '',
+    '## Review this first',
+    '',
+    '- **Decide:** Store filters in the URL or in local storage.',
+    '- **Riskiest file:** `src/board/filterState.ts`',
+    '- **Must not break:** Deep links that already carry a filter query.',
+    '',
+    '## Summary',
+    '',
+    'Keep the active filters across reloads.',
+    '',
+    '- **One way:** Write the filters to local storage. Read them back when the board mounts. Costs: one more key per board.',
+    '- **Not the URL:** links grow long and the history fills with filter changes.',
+    '- **Not a server table:** needs an API and a migration for a per-person preference.',
+].join('\n');
+
+const optionsWithPictures = [
+    '# Implementation Plan: Saved filters',
+    '',
+    '## Summary',
+    '',
+    'Keep the active filters across reloads.',
+    '',
+    '- **Option A (recommended):** Local storage. One key per board, read on mount. Costs: filters stay on one machine.',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    '  Board -->|mount| Store[(localStorage)]',
+    '  Store --> Filters',
+    '```',
+    '',
+    '- **Option B:** URL query. Filters ride in the link. Costs: long links and a noisy history.',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    '  Board --> URL[?filter=...]',
+    '  URL --> Filters',
+    '```',
+    '',
+    '- **Option C:** Server table. Filters follow the person. Costs: an API, a migration and a login check.',
+    '',
+    '```mermaid',
+    'flowchart LR',
+    '  Board --> API --> DB[(filters)]',
+    '```',
+].join('\n');
+
+const unverified = [
+    '## Requirements',
+    '',
+    '- **FR-001**: The board restores the last filters on reload.',
+    '- **FR-002**: Restoring takes under 50 ms on a board of 500 cards (unverified)',
+    '- **FR-003**: Clearing filters also clears the saved copy (unverified)',
+    '',
+    'Code keeps its text as written: `isSaved() // (unverified)`.',
+].join('\n');
+
+const steps = (marks: string[]) => [
+    '# Verify by hand: Saved filters',
+    '',
+    '## Steps',
+    '',
+    ...[
+        ['Open the board and pick the "Mine" filter.', 'Only your cards show.'],
+        ['Reload the page.', 'The "Mine" filter is still on.'],
+        ['Open a link that carries `?filter=team`.', 'The link\'s filter wins over the saved one.'],
+        ['Clear all filters, then reload.', 'The board opens with no filter.'],
+        ['Open the board in a private window.', 'No saved filter shows.'],
+        ['Save a filter on board A, open board B.', 'Board B keeps its own filters.'],
+        ['Pick three filters at once, then reload.', 'All three come back in the same order.'],
+        ['Rename the "Mine" filter.', 'The new name shows after a reload.'],
+        ['Delete the saved filter from settings.', 'The board opens with no filter.'],
+    ].slice(0, marks.length).flatMap(([d, s], i) => [`- [${marks[i] === 'x' ? 'x' : ' '}] **Do:** ${d}`, `  **See:** ${s}`]),
+].join('\n');
+
+const failNote = (n: number, note: string) => `\n\n## What did not work\n\n- **Step ${n}:** ${note}`;
+
+export const SpecReviewThisFirst: Story = {
+    name: 'Review this first: spec',
+    args: { md: specReview },
+};
+
+export const PlanReviewThisFirst: Story = {
+    name: 'Review this first: plan with options',
+    args: { md: planReview },
+};
+
+export const DecisionCardWithPictures: Story = {
+    name: 'Decision card: pictures',
+    args: { md: optionsWithPictures },
+};
+
+export const DecisionCardNarrow: Story = {
+    name: 'Decision card: narrow pane',
+    args: { md: optionsWithPictures, width: 380 },
+};
+
+export const UnverifiedMarker: Story = {
+    name: 'Unverified marker',
+    args: { md: unverified },
+};
+
+export const VerifyNothingChecked: Story = {
+    name: 'Verify checklist: nothing checked',
+    args: { md: steps([' ', ' ', ' ', ' ']) },
+};
+
+export const VerifyChecking: Story = {
+    name: 'Verify checklist: one fail, the rest not run',
+    args: { md: steps(['x', ' ', ' ', ' ']) + failNote(2, 'The filter reset to "All" after the reload.') },
+};
+
+export const VerifyFoldedBeforeStart: Story = {
+    name: 'Verify checklist: long list, not started',
+    args: { md: steps(Array(9).fill(' ')) },
+};
+
+export const VerifyFoldedAfterPasses: Story = {
+    name: 'Verify checklist: long list, passes folded',
+    args: { md: steps(['x', 'x', 'x', 'x', 'x', ' ', 'x', ' ', ' ']) + failNote(6, 'Board B showed board A\'s filter.') },
+};
+
+export const VerifyNarrow: Story = {
+    name: 'Verify checklist: narrow pane',
+    args: { md: steps(['x', ' ', ' ', ' ']) + failNote(2, 'The filter reset to "All".'), width: 380 },
+};
+
+export const PlanVerifyReadOnly: Story = {
+    name: 'Verify lines in a plan (read only)',
+    args: { md: ['## Verify', '', '- [ ] **Do:** Reload the board.', '  **See:** The filter is still on.', '- [ ] **Do:** Open a `?filter=team` link.', '  **See:** The link wins.'].join('\n') },
+};
+
+export const MissingSections: Story = {
+    name: 'No review sections: plain document',
+    args: { md: ['# Feature Specification: Saved filters', '', '## Summary', '', 'Keep the active filters across reloads.', '', '- [ ] A plain task, not a verify step.'].join('\n') },
+};

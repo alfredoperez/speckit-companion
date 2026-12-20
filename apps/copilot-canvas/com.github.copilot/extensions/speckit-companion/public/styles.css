@@ -417,13 +417,15 @@ button { font: inherit; color: inherit; }
 
 /* ---------- the viewer's document, embedded ----------
    vendor/viewer.css styles #markdown-content and .dossier exactly as the VS Code viewer does.
-   The board has no line comments, checkbox editing or file opening, so those affordances stay inert. */
+   The board has no line comments, checkbox editing, review choices or file opening, so those affordances stay inert. */
 .viewer-scope { container-type: inline-size; container-name: viewer; }
 .viewer-scope .content-area { padding: 0; overflow: visible; grid-template-columns: minmax(0, 1fr); }
 .viewer-scope #markdown-content { max-width: none; margin: 0; }
 .viewer-scope .dossier { grid-column: 1 / -1; }
 .viewer-scope .line-add-btn,
-.viewer-scope .calls-strike { display: none !important; }
+.viewer-scope .calls-strike,
+.viewer-scope :is(.sk-rf-actions, .sk-dc-hint, .sk-dc-open, .sk-dc-pick, .sk-vc-actions, .sk-vc-empty, .sk-vc-fold, .sk-vc-foot) { display: none !important; }
+.viewer-scope #markdown-content .sk-vc .sk-vc-row[data-folded] { display: grid; }
 .viewer-scope #markdown-content input[type="checkbox"] { pointer-events: none; }
 .viewer-scope .file-ref,
 .viewer-scope #markdown-content .file-ref { cursor: default; pointer-events: none; }

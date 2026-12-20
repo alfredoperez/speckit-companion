@@ -36,7 +36,7 @@ describe('the viewer package stylesheet', () => {
         const all = partials.map(read).join('\n');
         const local = new Set([...all.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
         // Set inline by the renderer and the step tab: a bar's width, a lane's depth, implement progress.
-        for (const inline of ['--w', '--d', '--impl-progress']) local.add(inline);
+        for (const inline of ['--w', '--d', '--impl-progress', '--dc-order', '--dc-open-order']) local.add(inline);
         const stray = [...all.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]).filter((t) => !t.startsWith('--sk-') && !local.has(t));
         expect([...new Set(stray)]).toEqual([]);
     });

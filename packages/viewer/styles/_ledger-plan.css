@@ -190,28 +190,44 @@
 
 /* ── Project tree ── */
 #markdown-content .pl-tree-row {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--sk-space-3);
-  padding: 4px 0 4px calc(var(--d, 0) * 20px);
-  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  padding: 0 4px 0 calc(var(--d, 0) * 14px + 4px);
+  border-radius: var(--sk-radius-sm, 4px);
+  font-size: var(--sk-text-sm);
 }
-#markdown-content .pl-tree-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--sk-space-3); min-width: 0; }
-#markdown-content .pl-tree-dir { display: inline-flex; align-items: center; gap: 6px; font-family: var(--sk-font-mono); font-size: var(--sk-text-sm); color: var(--sk-text-primary); }
-#markdown-content .pl-tree-note { color: var(--sk-text-secondary); font-size: var(--sk-text-sm); overflow-wrap: anywhere; }
+#markdown-content .pl-tree-row:hover { background: var(--sk-bg-inset); }
+#markdown-content .pl-tree-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--d, 0) * 14px);
+  background: repeating-linear-gradient(90deg, transparent 0 10px, var(--sk-border) 10px 11px, transparent 11px 14px);
+}
+#markdown-content .pl-tree-row > .codicon { flex: none; font-size: 14px; color: var(--sk-text-muted); }
+#markdown-content .pl-tree-row--dir > .codicon { color: var(--sk-text-secondary); }
+#markdown-content .pl-tree-name { flex: none; font-family: var(--sk-font-mono); color: var(--sk-text-primary); white-space: nowrap; }
+#markdown-content .pl-tree-row--dir .pl-tree-name { color: var(--sk-text-secondary); }
+#markdown-content .pl-tree-row--new .pl-tree-name, #markdown-content .pl-tree-row--new > .codicon { color: var(--sk-success); }
+#markdown-content .pl-tree-pre { color: var(--sk-text-muted); }
+#markdown-content .pl-tree-note { flex: 1; min-width: 0; margin-left: 4px; color: var(--sk-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #markdown-content .pl-tree-stat {
   flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--sk-text-sm);
-  color: var(--sk-text-primary);
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  border-radius: 4px;
+  font: 700 10px/1 var(--sk-font-mono);
 }
-#markdown-content .pl-tree-stat--modified { color: var(--sk-text-body); }
-#markdown-content .pl-tree .lg-file .codicon { font-size: 13px; }
+#markdown-content .pl-tree-stat--new { background: var(--sk-success-subtle); color: var(--sk-success); }
+#markdown-content .pl-tree-stat--modified { background: var(--sk-warning-subtle); color: var(--sk-warning); }
 @container (max-width: 480px) {
-  #markdown-content .pl-tree-row { align-items: flex-start; }
+  #markdown-content .pl-tree-note { display: none; }
 }
 
 /* ── Ledger skin for the plan cards ── */

@@ -4,6 +4,10 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ## [Unreleased]
 
+### Added
+
+- **Review parts on the board.** Specs and plans show ==what to review first==, the plan options and the steps to check by hand, to read only. <!-- area: copilot-app -->
+
 ## [0.3.1] - 2026-12-09
 
 ### Changed
