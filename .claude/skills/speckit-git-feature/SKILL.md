@@ -4,12 +4,11 @@ description: Create a feature branch with sequential or timestamp numbering
 compatibility: Requires spec-kit project structure with .specify/ directory
 metadata:
   author: spec-kit-core
-  source: extension:git
+  source: git:commands/speckit.git.feature.md
+  version: 1.0.11
 user-invocable: true
 disable-model-invocation: false
 ---
-
-# Git Feature Skill
 
 # Create Feature Branch
 
