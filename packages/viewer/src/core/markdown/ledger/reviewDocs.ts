@@ -1,11 +1,4 @@
-/**
- * The review parts of a spec and a plan: the "Review this first" card, the decision
- * card, the unverified marker and the verify checklist. Each preprocessor turns its
- * section into one line of component HTML and leaves the document as written when the
- * section is missing, which is how a project that switched the node off sees it.
- * Repository text goes through parseInline or escapeHtml; attributes hold only values
- * built here.
- */
+/** Turns each review section into one line of component HTML; a document without the section stays as written. */
 
 import { REVIEW_FIELD_LABELS, type ReviewField } from '../../../contract/viewer';
 import { escapeHtml, parseInline } from '../inline';
@@ -45,18 +38,16 @@ function lineAttr(n: number): string {
 }
 
 
-export type UnverifiedState = 'no-check' | 'not-run' | 'not-in-map';
+export type UnverifiedState = 'no-check' | 'not-run';
 
 const UNVERIFIED_WORD: Record<UnverifiedState, string> = {
     'no-check': 'no check',
     'not-run': 'not run',
-    'not-in-map': 'not in the map',
 };
 
 const UNVERIFIED_TITLE: Record<UnverifiedState, string> = {
     'no-check': 'Nothing checks this yet',
     'not-run': 'A check exists but has no result yet',
-    'not-in-map': 'A file changed that the code map never named',
 };
 
 /** One amber pill with a hollow dot: the dot keeps it readable without color. */
@@ -196,8 +187,11 @@ function readPicture(lines: string[], from: number): { picture: Picture; next: n
     return { picture: { lang: open[2]!.toLowerCase(), code: lines.slice(i + 1, j).join('\n') }, next: j + 1 };
 }
 
-/** The plan's "One way" and "Not …" lines, or its lettered options: the first run of two or more. */
+const PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
+
+/** The plan's "One way" and "Not …" lines, or its lettered options: the first run of two or more. Null outside a plan. */
 export function findOptionGroup(lines: string[]): OptionGroup | null {
+    if (!lines.some((l) => PLAN_DOC.test(l))) return null;
     let inFence = false;
     for (let i = 0; i < lines.length; i++) {
         if (FENCE.test(lines[i]!)) { inFence = !inFence; continue; }
@@ -341,7 +335,7 @@ function stepRow(s: VerifyStep, interactive: boolean, folded: boolean): string {
     const actions = interactive
         ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === 'pass'}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === 'fail'}">${FAIL_ICON}Fail</button></div>`
         : '';
-    return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}"${folded ? ' data-folded="true"' : ''}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note}</div>${actions}</li>`;
+    return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ''}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note}</div>${actions}</li>`;
 }
 
 /** The steps a person runs by hand, with Pass and Fail when the document is verify.md. */

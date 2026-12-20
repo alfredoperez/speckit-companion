@@ -42,6 +42,8 @@ const planReview = [
 ].join('\n');
 
 const optionsWithPictures = [
+    '# Implementation Plan: Saved filters',
+    '',
     '## Summary',
     '',
     'Keep the active filters across reloads.',

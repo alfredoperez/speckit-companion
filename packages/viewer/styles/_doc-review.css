@@ -1,8 +1,4 @@
-/**
- * The review parts of a spec and a plan: "Review this first", the decision card, the
- * unverified marker and the verify checklist. The review hue marks the card's edge and
- * head; green fills only a choice already made; amber means "not proved yet".
- */
+/* The review hue marks a card's edge and head; green fills only a choice already made; amber means "not proved yet". */
 
 /* ── Unverified marker ── */
 

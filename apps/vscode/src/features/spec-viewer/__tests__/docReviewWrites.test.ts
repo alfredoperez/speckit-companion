@@ -54,6 +54,13 @@ describe('applyVerifyResult', () => {
         expect(applyVerifyResult(passed, 1, 'none', 3)).toContain('- [ ] **Do:** reload the board');
     });
 
+    it('keeps the note of step 10 when step 1 passes', () => {
+        const noted = VERIFY.replace('_(leave empty if everything above passed)_', '- **Step 1:** one\n- **Step 10:** ten');
+        const out = applyVerifyResult(noted, 1, 'pass', 3)!;
+        expect(out).not.toContain('**Step 1:**');
+        expect(out).toContain('- **Step 10:** ten');
+    });
+
     it('refuses a line that is not the named step', () => {
         expect(applyVerifyResult(VERIFY, 1, 'pass', 4)).toBeNull();
         expect(applyVerifyResult(VERIFY, 2, 'pass', 3)).toBeNull();
@@ -84,9 +91,10 @@ describe('recordDecision', () => {
         ]);
     });
 
-    it('leaves the record alone when the answer is the same', () => {
-        const before = ctx([{ id: 'plan-option', decision: 'Option A: Local' }]);
-        expect(recordDecision(before, { id: 'plan-option', decision: 'Option A: Local' })).toBe(before);
+    it('takes only the new date when the answer is the same, so a Keep after an Overrule is the latest choice', () => {
+        const stored = { id: 'plan-option', decision: 'Option A: Local', by: 'you', at: '2026-12-01T00:00:00Z', earlier: [{ decision: 'Option B: URL' }] };
+        const out = recordDecision(ctx([stored]), { id: 'plan-option', decision: 'Option A: Local', by: 'you', at: '2026-12-05T00:00:00Z' });
+        expect(out.decisions).toEqual([{ ...stored, at: '2026-12-05T00:00:00Z' }]);
     });
 });
 

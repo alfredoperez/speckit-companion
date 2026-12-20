@@ -97,6 +97,12 @@ class WaveClose(unittest.TestCase):
                               "--did", "setup"], cwd=self.root, capture_output=True, text=True, check=True)
         self.assertIn("--close-task T003", out.stdout + out.stderr)
 
+    def test_a_heading_inside_a_phase_does_not_start_a_new_one(self):
+        from task_sync import phases_spanned
+        (self.spec / "tasks.md").write_text(
+            "## Phase 3: Story\n### Tests\n- [ ] **T001** a\n### Implementation\n- [ ] **T002** b\n", encoding="utf-8")
+        self.assertEqual(phases_spanned(self.spec / "tasks.md", ["T001", "T002"]), 1)
+
     def test_a_single_id_still_closes_one_task_without_a_wave(self):
         self.write("--close-task", "T004", "--by", "ai", "--did", "one task")
         self.assertNotIn("wave", self.ctx()["task_summaries"]["T004"])

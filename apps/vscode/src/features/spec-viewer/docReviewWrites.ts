@@ -1,8 +1,3 @@
-/**
- * What the review parts' choices write: a Pass or Fail into verify.md, a pick or a Keep as a
- * decision, and an Overrule or Answer as a review comment. Pure, so the handlers only read and write.
- */
-
 import type { DecisionEntry, ReviewComment, SpecContext } from '../../core/types/specContext';
 import { extractBlock } from './extractBlock';
 
@@ -12,7 +7,7 @@ const ANY_HEADING = /^#{1,6}[ \t]/;
 const PLACEHOLDER = /^\s*_?\(leave empty\b/i;
 const FENCE = /^\s*(```|~~~)/;
 
-const entryFor = (step: number) => new RegExp(`^\\s*[-*][ \\t]+\\*{0,2}Step\\s+${step}\\*{0,2}\\s*[:.—–-]?`, 'i');
+const entryFor = (step: number) => new RegExp(`^\\s*[-*][ \\t]+\\*{0,2}Step\\s+${step}(?!\\d)\\*{0,2}\\s*[:.—–-]?`, 'i');
 
 /** Ticks, unticks and notes a verify.md step. Null when the line is not that step, so nothing is written. */
 export function applyVerifyResult(text: string, step: number, result: 'pass' | 'fail' | 'none', lineNum: number, note = ''): string | null {
@@ -62,16 +57,19 @@ function sectionEnd(lines: string[], heading: number): number {
     return i;
 }
 
-/** Stores a decision the way the capture script does: one with the same id takes its place and keeps the old answer in `earlier`. */
+/** A decision with the same id is replaced and its old answer kept in `earlier`; the same answer again only takes the new date. */
 export function recordDecision(ctx: SpecContext, entry: DecisionEntry): SpecContext {
     const prior = Array.isArray(ctx.decisions) ? ctx.decisions : [];
     const at = prior.findIndex((d) => typeof d === 'object' && d !== null && d.id === entry.id);
     if (at < 0) return { ...ctx, decisions: [...prior, entry] };
     const stored = prior[at] as DecisionEntry;
-    if (stored.decision.trim() === entry.decision.trim()) return ctx;
+    const next = [...prior];
+    if (stored.decision.trim() === entry.decision.trim()) {
+        next[at] = { ...stored, ...entry };
+        return { ...ctx, decisions: next };
+    }
     const earlier = Array.isArray(stored.earlier) ? stored.earlier.filter((e) => typeof e === 'object' && e !== null) : [];
     const previous = { decision: stored.decision, ...(stored.by ? { by: stored.by } : {}), ...(stored.at ? { at: stored.at } : {}) };
-    const next = [...prior];
     next[at] = { ...entry, earlier: [...earlier, previous] };
     return { ...ctx, decisions: next };
 }
@@ -83,10 +81,7 @@ export function keptDecisionText(content: string): string {
     return `Kept: ${oneLine(content)}`;
 }
 
-/**
- * The review comment an Overrule or an Answer becomes, anchored on the row's own line as it
- * reads on disk, so the Refine loop sees it like any inline comment. Null when the line is gone.
- */
+/** The review comment an Overrule or an Answer becomes, anchored on the row's line on disk. Null when the line is gone. */
 export function reviewRowComment(
     reviewId: string,
     doc: string,

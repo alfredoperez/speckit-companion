@@ -3489,13 +3489,11 @@ function lineAttr(n) {
 }
 var UNVERIFIED_WORD = {
   "no-check": "no check",
-  "not-run": "not run",
-  "not-in-map": "not in the map"
+  "not-run": "not run"
 };
 var UNVERIFIED_TITLE = {
   "no-check": "Nothing checks this yet",
-  "not-run": "A check exists but has no result yet",
-  "not-in-map": "A file changed that the code map never named"
+  "not-run": "A check exists but has no result yet"
 };
 function unverifiedPill(state) {
   return `<span class="sk-unverified" data-unverified="${state}" title="${UNVERIFIED_TITLE[state]}"><span class="sk-unverified-dot" aria-hidden="true"></span>${UNVERIFIED_WORD[state]}</span>`;
@@ -3579,7 +3577,9 @@ function readPicture(lines, from) {
   while (j < lines.length && !lines[j].trimStart().startsWith(open[1])) j++;
   return { picture: { lang: open[2].toLowerCase(), code: lines.slice(i + 1, j).join("\n") }, next: j + 1 };
 }
+var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function findOptionGroup(lines) {
+  if (!lines.some((l) => PLAN_DOC.test(l))) return null;
   let inFence = false;
   for (let i = 0; i < lines.length; i++) {
     if (FENCE5.test(lines[i])) {
@@ -3697,7 +3697,7 @@ function stepRow(s, interactive, folded) {
   const note2 = s.note ? `<div class="sk-vc-note"><span class="sk-vc-note-label">What did not work</span><p>${parseInline(s.note)}</p></div>` : "";
   const notRun = interactive ? `<span class="sk-vc-notrun">${unverifiedPill("not-run")}</span>` : "";
   const actions = interactive ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === "pass"}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === "fail"}">${FAIL_ICON}Fail</button></div>` : "";
-  return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}"${folded ? ' data-folded="true"' : ""}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note2}</div>${actions}</li>`;
+  return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ""}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note2}</div>${actions}</li>`;
 }
 function renderVerifyChecklist(steps, interactive, looseNotes = []) {
   const folded = interactive ? foldedSteps(steps) : /* @__PURE__ */ new Set();

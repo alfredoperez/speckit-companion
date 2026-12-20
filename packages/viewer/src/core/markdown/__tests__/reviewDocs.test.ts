@@ -117,7 +117,7 @@ describe('the decision card', () => {
     });
 
     it('takes a fenced block under an option as its picture', () => {
-        const md = ['- **Option A:** Local. Costs: one key.', '', '```mermaid', 'flowchart LR', '  A --> B', '```', '', '- **Option B:** URL. Costs: long links.'].join('\n');
+        const md = ['# Plan', '', '- **Option A:** Local. Costs: one key.', '', '```mermaid', 'flowchart LR', '  A --> B', '```', '', '- **Option B:** URL. Costs: long links.'].join('\n');
         const html = renderMarkdown(md);
         expect(html).toContain('data-dc-thumb="A"');
         expect(html).toContain('<pre class="mermaid">flowchart LR\n  A --&gt; B</pre>');
@@ -126,7 +126,12 @@ describe('the decision card', () => {
     });
 
     it('needs two options', () => {
-        const md = '## Summary\n\n- **One way:** Local storage. Costs: a key.\n\nMore text.';
+        const md = '# Plan\n\n## Summary\n\n- **One way:** Local storage. Costs: a key.\n\nMore text.';
+        expect(preprocessOptions(md)).toBe(md);
+    });
+
+    it('leaves a lettered list alone outside a plan', () => {
+        const md = '# Feature Specification: Cache\n\n- A) Redis: fast\n- B) Postgres: durable';
         expect(preprocessOptions(md)).toBe(md);
     });
 });
@@ -147,7 +152,7 @@ describe('the unverified marker', () => {
 
     it('has a word for every state', () => {
         expect(unverifiedPill('not-run')).toContain('not run');
-        expect(unverifiedPill('not-in-map')).toContain('not in the map');
+        expect(unverifiedPill('no-check')).toContain('no check');
     });
 });
 

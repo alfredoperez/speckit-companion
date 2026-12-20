@@ -129,8 +129,22 @@ describe('the review parts on the host', () => {
 
         it('ignores a letter the card never draws', async () => {
             captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir))({ type: 'pickOption', option: 'Z', lineNum: 1, lineContent: 'x' });
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'pickOption', option: 'Z', lineNum: 1, lineContent: 'x' });
             expect(updateSpecContext).not.toHaveBeenCalled();
+        });
+
+        it('ignores a pick outside the plan', async () => {
+            captureWrite(ctx());
+            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'pickOption', option: 'A', lineNum: 1, lineContent: 'x' });
+            expect(updateSpecContext).not.toHaveBeenCalled();
+        });
+
+        it('sends the page again when there is no record to write to', async () => {
+            captureWrite(null);
+            const d = deps(dir, 'plan', 'plan.md');
+            await createMessageHandlers(dir, d)({ type: 'pickOption', option: 'A', lineNum: 1, lineContent: 'x' });
+            expect(updateSpecContext).not.toHaveBeenCalled();
+            expect(d.sendContentUpdateMessage).toHaveBeenCalledWith(dir, 'plan');
         });
     });
 

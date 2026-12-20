@@ -822,10 +822,7 @@ async function handleVerifyResult(
 
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
 
-/**
- * Keep on a "Review this first" row is a decision, `review-<doc>-<field>`. Overrule and Answer ask
- * for their text and become a pending review comment on the row's line, so they wait for Refine.
- */
+/** Keep on a "Review this first" row is a decision; Overrule and Answer ask for text and become a pending comment for Refine. */
 async function handleReviewChoice(
   specDirectory: string,
   msg: MessageOf<"reviewChoice">,
@@ -839,7 +836,7 @@ async function handleReviewChoice(
   const putBack = () => deps.refreshContextIfDisplaying(path.join(specDirectory, SPEC_CONTEXT_FILENAME));
 
   if (msg.choice === "keep") {
-    await persistContextMutation(specDirectory, (ctx) => setReviewRowComment(
+    await persistReviewChoice(specDirectory, (ctx) => setReviewRowComment(
       recordDecision(ctx, { id: reviewId, decision: keptDecisionText(content), by: "you", at: new Date().toISOString() }),
       reviewId,
       null,
@@ -872,7 +869,7 @@ async function handleReviewChoice(
     await putBack();
     return;
   }
-  await persistContextMutation(specDirectory, (ctx) => setReviewRowComment(ctx, reviewId, comment), deps);
+  await persistReviewChoice(specDirectory, (ctx) => setReviewRowComment(ctx, reviewId, comment), deps);
 }
 
 /** A pick on the plan's decision card, kept as decision `plan-option`; a later pick replaces it. */
@@ -881,21 +878,22 @@ async function handlePickOption(
   msg: MessageOf<"pickOption">,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
+  if (deps.getInstance(specDirectory)?.state.currentDocument !== "plan") return;
   if (typeof msg.option !== "string" || !/^[A-F]$/.test(msg.option)) return;
   const name = typeof msg.lineContent === "string" ? msg.lineContent : "";
-  await persistDecision(specDirectory, { id: "plan-option", decision: pickDecisionText(msg.option, name) }, deps);
+  const entry = { id: "plan-option", decision: pickDecisionText(msg.option, name), by: "you", at: new Date().toISOString() };
+  await persistReviewChoice(specDirectory, (ctx) => recordDecision(ctx, entry), deps);
 }
 
-async function persistDecision(
+/** Writes a choice the page already shows; when nothing could be written, the page is sent again so it drops the choice. */
+async function persistReviewChoice(
   specDirectory: string,
-  entry: { id: string; decision: string },
+  mutate: (ctx: SpecContext) => SpecContext,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
-  await persistContextMutation(
-    specDirectory,
-    (ctx) => recordDecision(ctx, { ...entry, by: "you", at: new Date().toISOString() }),
-    deps,
-  );
+  if (await persistContextMutation(specDirectory, mutate, deps)) return;
+  const instance = deps.getInstance(specDirectory);
+  if (instance) await deps.sendContentUpdateMessage(specDirectory, instance.state.currentDocument);
 }
 
 function validLine(line: unknown): number | undefined {

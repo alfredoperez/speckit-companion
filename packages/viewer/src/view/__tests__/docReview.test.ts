@@ -10,6 +10,7 @@ import { setActionHandler } from '../host';
 import type { NavState, ReportSummary, ViewerAction } from '../../contract';
 
 const PLAN = [
+    '# Plan',
     '## Review this first',
     '',
     '- **Decide:** URL or local storage.',
@@ -51,7 +52,7 @@ describe('the review parts on the page', () => {
         const keep = root.querySelector('[data-field="mustnot"] [data-rf-choice="keep"]')!;
         click(keep);
         expect(keep.getAttribute('aria-pressed')).toBe('true');
-        expect(seen).toEqual([{ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 4, lineContent: 'Deep links.' }]);
+        expect(seen).toEqual([{ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 5, lineContent: 'Deep links.' }]);
         click(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]'));
         expect(keep.getAttribute('aria-pressed')).toBe('false');
     });
@@ -63,7 +64,7 @@ describe('the review parts on the page', () => {
         radio.dispatchEvent(new Event('change', { bubbles: true }));
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
         expect(root.querySelector('[data-option="B"] .sk-dc-pick-text')!.textContent).toBe('Picked');
-        expect(seen).toEqual([{ type: 'pickOption', option: 'B', lineNum: 15, lineContent: 'URL.' }]);
+        expect(seen).toEqual([{ type: 'pickOption', option: 'B', lineNum: 16, lineContent: 'URL.' }]);
     });
 
     it('opens a picture full width and puts it back on close', () => {
@@ -152,10 +153,20 @@ describe('the saved choices', () => {
         expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
     });
 
+    it('puts a step back to its saved state when the host saved nothing', () => {
+        const root = mount(VERIFY.replace('[ ]', '[x]'));
+        click(root.querySelector('[data-step="2"] [data-vc-result="fail"]'));
+        applySavedChoices(root, {}, 'verify');
+        expect(root.querySelector<HTMLElement>('[data-step="1"]')!.dataset.state).toBe('pass');
+        expect(root.querySelector<HTMLElement>('[data-step="2"]')!.dataset.state).toBe('');
+        expect(root.querySelector('[data-step="2"] [data-vc-result="fail"]')!.getAttribute('aria-pressed')).toBe('false');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 pass0 fail1 not run');
+    });
+
     it('makes each review row a commentable line', () => {
         const row = mount(PLAN).querySelector<HTMLElement>('[data-field="mustnot"]')!;
         expect(row.classList.contains('line')).toBe(true);
-        expect(row.dataset.line).toBe('4');
+        expect(row.dataset.line).toBe('5');
         expect(row.querySelector('.line-comment-slot')).not.toBeNull();
     });
 

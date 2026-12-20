@@ -1,8 +1,4 @@
-/**
- * Clicks on a document's review parts: the "Review this first" buttons, the decision
- * card's pictures and pick, and the verify checklist's Pass and Fail. The page shows
- * the choice at once; the host hears it through onAction and owns writing it down.
- */
+/** Clicks on a document's review parts: the page shows the choice at once, the host hears it through onAction and writes it down. */
 
 import { effect } from '@preact/signals';
 import type { ReviewComment, ViewerDecision } from '../contract/specContext';
@@ -114,15 +110,19 @@ function refreshCounts(list: HTMLElement): void {
     counts.replaceChildren(...parts);
 }
 
+function markStep(row: HTMLElement, state: string): void {
+    row.dataset.state = state;
+    row.querySelectorAll<HTMLElement>('[data-vc-result]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vcResult === state)));
+    const list = row.closest<HTMLElement>('.sk-vc');
+    if (list) refreshCounts(list);
+}
+
 function onVerifyResult(button: HTMLElement): void {
     const row = button.closest<HTMLElement>('.sk-vc-row');
-    const list = button.closest<HTMLElement>('.sk-vc');
     const result = button.dataset.vcResult;
-    if (!row || !list || (result !== 'pass' && result !== 'fail')) return;
+    if (!row || (result !== 'pass' && result !== 'fail')) return;
     const next = row.dataset.state === result ? '' : result;
-    row.dataset.state = next;
-    row.querySelectorAll<HTMLElement>('[data-vc-result]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vcResult === next)));
-    refreshCounts(list);
+    markStep(row, next);
     onAction({ type: 'verifyResult', step: Number(row.dataset.step) || 0, result: next || 'none', lineNum: lineOf(row) });
 }
 
@@ -156,6 +156,10 @@ export function applySavedChoices(root: ParentNode, saved: SavedChoices | null |
         const field = row.dataset.field;
         const choice = doc && isReviewField(field) ? rowChoice(record, doc, reviewDecisionId(doc, field)) : undefined;
         pressOnly(row, choice ? byData(row, 'rfChoice', choice) : null);
+    });
+    // A cancelled Fail leaves the document's HTML unchanged, so the page never redraws the row by itself.
+    root.querySelectorAll<HTMLElement>('.sk-vc-row').forEach((row) => {
+        if (row.dataset.state !== row.dataset.saved) markStep(row, row.dataset.saved ?? '');
     });
 }
 
