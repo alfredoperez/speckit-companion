@@ -215,7 +215,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
 | --- | --- | --- |
 | **Normal** | Most changes | Nothing. It's the shipped workflow. |
 | **More checks** | A change that needs a careful review | Turns on the six [review sections](/docs/steps#plan) and a list to check by hand before the change counts as done. |
-| **Turbo** | A small change you already understand | Goes from a short spec straight to the code, with no plan step, tasks step, stops, self-check or requirements check. A risky change still gets the full pipeline. |
+| **Turbo** | A small change you already understand | Goes from a short spec straight to the code, with no plan step, tasks step, approval stops, self-check or requirements check. A risky change still gets the full pipeline, without the spec's self-check. |
 | **Brownfield** | Changing an existing system | The task list is challenged before it runs, and a person opens the result before it counts as done. |
 | **Classic spec-kit** | Stock document shapes | Only the documents: P1/P2/P3 stories and the full Technical Context block. |
 

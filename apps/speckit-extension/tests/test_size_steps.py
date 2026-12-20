@@ -46,7 +46,7 @@ class SizeSteps(unittest.TestCase):
         self.assertIn("or none when the size step above says to leave none", draft)
 
     def test_an_auto_run_repeats_the_size_to_the_person(self):
-        self.assertIn("[companion] Size: <size> (<reason>).", assemble_command("auto"))
+        self.assertIn("repeat its `[companion] Size:` line to the person", assemble_command("auto"))
 
 
 if __name__ == "__main__":
