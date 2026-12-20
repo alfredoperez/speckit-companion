@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ## [Unreleased]
 
 ### Changed
-- **The code step stays in one session.** It builds every phase itself, ==records progress once per phase==, and never sits idle behind the requirements check. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: pipeline -->
+- **The code step stays in one session.** It builds every phase itself, ==records progress once per phase==, and never sits idle behind the requirements check. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113)) <!-- area: pipeline -->
 
 ## [0.31.0] - 2026-12-19
 
