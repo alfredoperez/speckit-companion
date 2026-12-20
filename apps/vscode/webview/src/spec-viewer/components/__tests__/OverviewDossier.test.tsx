@@ -543,7 +543,7 @@ describe('converge in the overview', () => {
     });
 });
 
-describe('source ticket and lineage', () => {
+describe('source ticket and amendments', () => {
     const mount = (state: ViewerState) => {
         const host = document.createElement('div');
         render(h(IntentSection, { state }), host);
@@ -592,51 +592,13 @@ describe('source ticket and lineage', () => {
         expect(value?.textContent).toBe('ENG/42');
     });
 
-    it('shows the folder a spec extends and the one it replaces as text when the host did not find them', () => {
-        const host = mount(base({ extends: 'specs/041-saved-filters', supersedes: 'specs/030-old' }));
-        expect(row(host, 'Extends')?.textContent).toBe('specs/041-saved-filters');
-        expect(row(host, 'Replaces')?.textContent).toBe('specs/030-old');
-        expect(host.querySelector('.dossier-intent__context button')).toBeNull();
-    });
-
-    it('opens the extended and replaced specs when the host flags them', () => {
-        const postMessage = jest.fn();
-        (globalThis as { vscode?: unknown }).vscode = { postMessage };
-        try {
-            const host = mount(base({ extends: 'specs/041-saved-filters', extendsIsSpec: true, supersedes: 'specs/030-old', supersedesIsSpec: true }));
-            row(host, 'Extends')?.querySelector('button')?.click();
-            row(host, 'Replaces')?.querySelector('button')?.click();
-            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/041-saved-filters' });
-            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/030-old' });
-        } finally {
-            delete (globalThis as { vscode?: unknown }).vscode;
-        }
-    });
-
-    it('lists the newer specs that replace or extend this one, each opening that spec', () => {
-        const postMessage = jest.fn();
-        (globalThis as { vscode?: unknown }).vscode = { postMessage };
-        try {
-            const host = mount(base({
-                replacedBy: [{ folder: 'specs/120-v3', name: '<b>x</b>' }],
-                extendedBy: [{ folder: 'specs/118-a', name: 'A' }, { folder: 'specs/119-b', name: 'B' }],
-            }));
-            const replaced = row(host, 'Replaced by');
-            expect(replaced?.textContent).toBe('<b>x</b>');
-            expect(replaced?.querySelector('b')).toBeNull();
-            const extended = row(host, 'Extended by');
-            expect(extended?.querySelectorAll('button')).toHaveLength(2);
-            extended?.querySelectorAll('button')[1]?.click();
-            expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/119-b' });
-        } finally {
-            delete (globalThis as { vscode?: unknown }).vscode;
-        }
-    });
-
-    it('shows neither reverse row when there are none', () => {
-        const host = mount(base({ replacedBy: [], extendedBy: [] }));
-        expect(row(host, 'Replaced by')).toBeFalsy();
-        expect(row(host, 'Extended by')).toBeFalsy();
+    it('leaves the links to the chain card, and draws no Intent box for a spec with only links', () => {
+        const specChain = { open: 'specs/2-b', specs: [{ folder: 'specs/1-a', name: 'A' }, { folder: 'specs/2-b', name: 'B', extends: 'specs/1-a' }] };
+        const links = { extends: 'specs/1-a', supersedes: 'specs/0-z', specChain };
+        const host = mount(base({ ...links, source: 'TODO-42', context: ['area: viewer'], classification: { verdict: 'normal' } as never, amendments: [{ what: 'Add export' }] as never }));
+        for (const gone of ['Extends', 'Replaces', 'Replaced by', 'Extended by']) expect(row(host, gone)).toBeFalsy();
+        for (const kept of ['Source', 'Amended', 'Working area', 'Size']) expect(row(host, kept)).toBeTruthy();
+        expect(mount(base(links)).children).toHaveLength(0);
     });
 
     it('shows how many times a spec was amended and the last change', () => {
@@ -645,9 +607,9 @@ describe('source ticket and lineage', () => {
         expect(row(mount(base({ amendments: [{ what: 'Add export' }] } as never)), 'Amended')?.textContent).toBe('1 time · last: Add export');
     });
 
-    it('shows no Amended row without amendments, and renders one when it is the only lineage', () => {
+    it('shows no Amended row without amendments, and renders one when it is the only fact', () => {
         expect(row(mount(base({})), 'Amended')).toBeFalsy();
-        expect(row(mount(base({ source: undefined, extends: undefined, supersedes: undefined, amendments: [{ what: 'Only change' }] } as never)), 'Amended')?.textContent).toBe('1 time · last: Only change');
+        expect(row(mount(base({ amendments: [{ what: 'Only change' }] } as never)), 'Amended')?.textContent).toBe('1 time · last: Only change');
     });
 });
 

@@ -27,8 +27,8 @@ import type {
 } from 'speckit-viewer/contract/specContext';
 
 export * from 'speckit-viewer/contract/specContext';
-import type { EarlierDecisions, SpecLink } from 'speckit-viewer/contract/viewerState';
-export type { EarlierDecisions, SpecLink };
+import type { EarlierDecisions, SpecChain, SpecChainNode } from 'speckit-viewer/contract/viewerState';
+export type { EarlierDecisions, SpecChain, SpecChainNode };
 
 /**
  * Visibility predicate for a footer action.
@@ -92,14 +92,8 @@ export interface ViewerState {
     extends?: string;
     /** An earlier spec folder this one replaces. */
     supersedes?: string;
-    /** True when `extends` names one of the project's specs, so the Overview can open it. */
-    extendsIsSpec?: boolean;
-    /** True when `supersedes` names one of the project's specs, so the Overview can open it. */
-    supersedesIsSpec?: boolean;
-    /** Later specs that replace this one. */
-    replacedBy?: SpecLink[];
-    /** Later specs that extend this one. */
-    extendedBy?: SpecLink[];
+    /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
+    specChain?: SpecChain;
     /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
     earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];

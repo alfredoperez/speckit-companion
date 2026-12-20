@@ -9,6 +9,7 @@ import {
     EarlierDecisionsSection,
     CoverageSection,
 } from './OverviewDossier';
+import { SpecChainSection } from './SpecChainSection';
 import { PhasesCard } from './cards/PhasesCard';
 import { TasksCard } from './cards/TasksCard';
 import { ConcernsCard } from './cards/ConcernsCard';
@@ -81,6 +82,7 @@ export function ActivityPanel() {
         <div class="activity-panel dossier">
             {installBanner}
             <IntentSection state={state} />
+            <SpecChainSection state={state} />
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
             <DecisionsSection state={state} />

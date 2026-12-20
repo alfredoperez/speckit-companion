@@ -252,38 +252,7 @@ function SourceValue({ source, isIdea }: { source: string; isIdea?: boolean }) {
     return <>{source}</>;
 }
 
-/** A recorded spec folder opens that spec when the host found it in the project; otherwise it stays text. */
-function SpecLinkValue({ folder, isSpec }: { folder: string; isSpec?: boolean }) {
-    if (!isSpec) return <p>{folder}</p>;
-    return (
-        <p>
-            <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder })}>
-                {folder}
-            </button>
-        </p>
-    );
-}
-
-function SpecLinkList({ label, links }: { label: string; links?: ViewerState['replacedBy'] }) {
-    if (!links?.length) return null;
-    return (
-        <>
-            <span class="dossier-meta-label">{label}</span>
-            <p>
-                {links.map((l, i) => (
-                    <span key={l.folder}>
-                        {i > 0 && ', '}
-                        <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder: l.folder })}>
-                            {l.name}
-                        </button>
-                    </span>
-                ))}
-            </p>
-        </>
-    );
-}
-
-function SectionHead({ kicker, title, count, tone }: {
+export function SectionHead({ kicker, title, count, tone }: {
     kicker: string;
     title: ComponentChildren;
     count?: string;
@@ -303,14 +272,13 @@ function SectionHead({ kicker, title, count, tone }: {
 }
 
 export function IntentSection({ state }: { state: ViewerState }) {
-    const { intent, request, approach, context, classification, source, supersedes, amendments } = state;
-    const extendsFolder = state.extends;
+    const { intent, request, approach, context, classification, source, amendments } = state;
     const area = context?.find(item => item.startsWith(AREA_PREFIX))?.slice(AREA_PREFIX.length);
     const livingSpecs = state.livingSpecs;
     const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
     const hasTiming = phaseNames(state).length > 0;
-    const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length || state.replacedBy?.length || state.extendedBy?.length);
-    const hasIntentContent = Boolean(intent || request || approach || area || classification || lineage || livingSpecsCount > 0);
+    const origin = Boolean(source || amendments?.length);
+    const hasIntentContent = Boolean(intent || request || approach || area || classification || origin || livingSpecsCount > 0);
     if (!hasIntentContent && !hasTiming) return null;
 
     return (
@@ -325,7 +293,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
             )}
             <OverviewTiming state={state} />
             <ConvergeCard state={state} />
-            {(approach || area || classification || lineage || livingSpecsCount > 0) && (
+            {(approach || area || classification || origin || livingSpecsCount > 0) && (
                 <div class="dossier-intent__meta">
                     {(approach || (livingSpecs && livingSpecsCount > 0)) && (
                         <div class="dossier-intent__approach">
@@ -343,7 +311,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             )}
                         </div>
                     )}
-                    {(area || classification || lineage) && (
+                    {(area || classification || origin) && (
                         <div class="dossier-intent__context">
                             {source && (
                                 <>
@@ -351,20 +319,6 @@ export function IntentSection({ state }: { state: ViewerState }) {
                                     <p><SourceValue source={source} isIdea={state.sourceIsIdea} /></p>
                                 </>
                             )}
-                            {extendsFolder && (
-                                <>
-                                    <span class="dossier-meta-label">Extends</span>
-                                    <SpecLinkValue folder={extendsFolder} isSpec={state.extendsIsSpec} />
-                                </>
-                            )}
-                            {supersedes && (
-                                <>
-                                    <span class="dossier-meta-label">Replaces</span>
-                                    <SpecLinkValue folder={supersedes} isSpec={state.supersedesIsSpec} />
-                                </>
-                            )}
-                            <SpecLinkList label="Replaced by" links={state.replacedBy} />
-                            <SpecLinkList label="Extended by" links={state.extendedBy} />
                             {amendments && amendments.length > 0 && (
                                 <>
                                     <span class="dossier-meta-label">Amended</span>

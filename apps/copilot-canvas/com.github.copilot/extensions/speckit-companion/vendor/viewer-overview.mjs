@@ -849,20 +849,6 @@ function SourceValue({ source, isIdea }) {
   }
   return /* @__PURE__ */ u3(S, { children: source });
 }
-function SpecLinkValue({ folder, isSpec }) {
-  if (!isSpec) return /* @__PURE__ */ u3("p", { children: folder });
-  return /* @__PURE__ */ u3("p", { children: /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder }), children: folder }) });
-}
-function SpecLinkList({ label, links }) {
-  if (!links?.length) return null;
-  return /* @__PURE__ */ u3(S, { children: [
-    /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: label }),
-    /* @__PURE__ */ u3("p", { children: links.map((l3, i3) => /* @__PURE__ */ u3("span", { children: [
-      i3 > 0 && ", ",
-      /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder: l3.folder }), children: l3.name })
-    ] }, l3.folder)) })
-  ] });
-}
 function SectionHead({ kicker, title, count, tone }) {
   return /* @__PURE__ */ u3("header", { class: "dossier-section__head", children: [
     /* @__PURE__ */ u3("div", { children: [
@@ -873,14 +859,13 @@ function SectionHead({ kicker, title, count, tone }) {
   ] });
 }
 function IntentSection({ state }) {
-  const { intent, request, approach, context, classification, source, supersedes, amendments } = state;
-  const extendsFolder = state.extends;
+  const { intent, request, approach, context, classification, source, amendments } = state;
   const area = context?.find((item) => item.startsWith(AREA_PREFIX))?.slice(AREA_PREFIX.length);
   const livingSpecs = state.livingSpecs;
   const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
   const hasTiming = phaseNames(state).length > 0;
-  const lineage = Boolean(source || extendsFolder || supersedes || amendments?.length || state.replacedBy?.length || state.extendedBy?.length);
-  const hasIntentContent = Boolean(intent || request || approach || area || classification || lineage || livingSpecsCount > 0);
+  const origin = Boolean(source || amendments?.length);
+  const hasIntentContent = Boolean(intent || request || approach || area || classification || origin || livingSpecsCount > 0);
   if (!hasIntentContent && !hasTiming) return null;
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Run overview", children: [
     hasIntentContent && /* @__PURE__ */ u3("p", { class: "dossier-kicker", children: "Intent" }),
@@ -891,7 +876,7 @@ function IntentSection({ state }) {
     ] }),
     /* @__PURE__ */ u3(OverviewTiming, { state }),
     /* @__PURE__ */ u3(ConvergeCard, { state }),
-    (approach || area || classification || lineage || livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__meta", children: [
+    (approach || area || classification || origin || livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__meta", children: [
       (approach || livingSpecs && livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__approach", children: [
         approach && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Approach" }),
@@ -902,21 +887,11 @@ function IntentSection({ state }) {
           /* @__PURE__ */ u3(LivingSpecLinks, { livingSpecs })
         ] })
       ] }),
-      (area || classification || lineage) && /* @__PURE__ */ u3("div", { class: "dossier-intent__context", children: [
+      (area || classification || origin) && /* @__PURE__ */ u3("div", { class: "dossier-intent__context", children: [
         source && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Source" }),
           /* @__PURE__ */ u3("p", { children: /* @__PURE__ */ u3(SourceValue, { source, isIdea: state.sourceIsIdea }) })
         ] }),
-        extendsFolder && /* @__PURE__ */ u3(S, { children: [
-          /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Extends" }),
-          /* @__PURE__ */ u3(SpecLinkValue, { folder: extendsFolder, isSpec: state.extendsIsSpec })
-        ] }),
-        supersedes && /* @__PURE__ */ u3(S, { children: [
-          /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Replaces" }),
-          /* @__PURE__ */ u3(SpecLinkValue, { folder: supersedes, isSpec: state.supersedesIsSpec })
-        ] }),
-        /* @__PURE__ */ u3(SpecLinkList, { label: "Replaced by", links: state.replacedBy }),
-        /* @__PURE__ */ u3(SpecLinkList, { label: "Extended by", links: state.extendedBy }),
         amendments && amendments.length > 0 && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Amended" }),
           /* @__PURE__ */ u3("p", { children: `${amendments.length} ${amendments.length === 1 ? "time" : "times"} \xB7 last: ${amendments[amendments.length - 1]?.what ?? ""}` })
@@ -1182,11 +1157,145 @@ function CoverageSection({ state }) {
   ] });
 }
 
+// packages/viewer/src/core/specChain.ts
+var PATH_SHOWN = 7;
+var BESIDE_OPEN = 2;
+var folderName = (spec) => spec.folder.split(/[\\/]/).filter(Boolean).pop() ?? "";
+var specNumber = (spec) => /^\d{1,6}(?=[-_]|$)/.exec(folderName(spec))?.[0];
+function byAge(a3, b3) {
+  const order = (s3) => Number(/^\d+(?=[-_]|$)/.exec(folderName(s3))?.[0] ?? Infinity);
+  const [x3, y3] = [order(a3), order(b3)];
+  return x3 === y3 ? folderName(a3).localeCompare(folderName(b3)) : x3 - y3;
+}
+function layoutSpecChain(chain) {
+  const specs = [...chain.specs].sort(byAge);
+  const byFolder = new Map(specs.map((s3) => [s3.folder, s3]));
+  const open = byFolder.get(chain.open);
+  if (!open) return [];
+  const placed = /* @__PURE__ */ new Set([open]);
+  const take = (spec) => {
+    placed.add(spec);
+    return spec;
+  };
+  const free = (spec) => spec && !placed.has(spec) ? spec : void 0;
+  const target = (folder) => folder === void 0 ? void 0 : byFolder.get(folder);
+  const path = [open];
+  for (let at = open, prev; prev = free(target(at.supersedes)) ?? free(target(at.extends)); at = prev) path.unshift(take(prev));
+  for (let at = open, next; next = specs.filter((s3) => free(s3) && s3.supersedes === at.folder).pop() ?? specs.filter((s3) => free(s3) && s3.extends === at.folder).pop(); at = next) path.push(take(next));
+  const collect = (start) => {
+    const found = [take(start)];
+    for (const at of found) {
+      for (const s3 of specs) {
+        const joined = s3.folder === at.extends || s3.folder === at.supersedes || s3.extends === at.folder || s3.supersedes === at.folder;
+        if (joined && free(s3)) found.push(take(s3));
+      }
+    }
+    return found.sort(byAge);
+  };
+  const ref = (spec) => specNumber(spec) ?? spec.name;
+  const toRow = (spec, folded) => {
+    const [replaces, extended] = [spec.supersedes, spec.extends].map((f4) => target(f4)).map((to) => to === folded ? void 0 : to);
+    const words = [
+      ...replaces ? [`Replaces ${ref(replaces)}`] : [],
+      ...extended ? [`${replaces ? "extends" : "Extends"} ${ref(extended)}`] : []
+    ];
+    return {
+      kind: "spec",
+      spec,
+      number: spec.isSpec || spec === open ? specNumber(spec) : void 0,
+      links: words.join(", "),
+      replaced: specs.some((s3) => s3.supersedes === spec.folder),
+      above: target(spec.supersedes) ? "replaces" : target(spec.extends) ? "extends" : void 0
+    };
+  };
+  const steps = path.map((spec, i3) => {
+    const parent = free(target(spec.supersedes)) ?? free(target(spec.extends));
+    const earlier = parent ? collect(parent) : [];
+    const later = specs.filter((s3) => s3.extends === spec.folder || s3.supersedes === spec.folder).flatMap((s3) => free(s3) ? collect(s3) : []).sort(byAge);
+    const prev = path[i3 - 1];
+    const above = prev && (spec.supersedes === prev.folder ? "replaces" : "extends");
+    return { spec, parent, earlier, later, above };
+  });
+  const openAt = path.indexOf(open);
+  const shown = (i3) => path.length <= PATH_SHOWN || i3 === 0 || i3 === path.length - 1 || Math.abs(i3 - openAt) <= BESIDE_OPEN;
+  const items = [];
+  for (let i3 = 0; i3 < steps.length; i3++) {
+    let end = i3;
+    while (!shown(end)) end++;
+    if (end - i3 > 1) {
+      const rows = steps.slice(i3, end).flatMap((s3) => [...s3.earlier, s3.spec, ...s3.later]).map((s3) => toRow(s3));
+      items.push({ kind: "fold", text: `${rows.length} specs in between`, rows, line: "gap" });
+      i3 = end;
+    }
+    const { spec, parent, earlier, later, above } = steps[i3];
+    const below = steps[i3 + 1]?.above;
+    if (parent) {
+      const verb = spec.supersedes === parent.folder ? "replaces" : "extends";
+      const others = earlier.length - 1;
+      const what = others ? `${ref(parent)} and its ${others} linked spec${others === 1 ? "" : "s"}` : "1 earlier spec";
+      items.push({ kind: "fold", text: `${ref(spec)} also ${verb} ${what}`, rows: earlier.map((s3) => s3 === parent ? { ...toRow(s3), above: verb } : toRow(s3)), line: above });
+    }
+    items.push({ ...toRow(spec, parent), above, below });
+    if (later.length) {
+      const verb = later.every((s3) => s3.extends === spec.folder) ? "extend" : later.every((s3) => s3.supersedes === spec.folder) ? "replace" : "branch from";
+      const count = later.length === 1 ? `1 more spec ${verb}s` : `${later.length} more specs ${verb}`;
+      items.push({ kind: "fold", text: `${count} ${ref(spec)}`, rows: later.map((s3) => toRow(s3)), line: below });
+    }
+  }
+  return items;
+}
+
+// packages/viewer/src/core/statuses.ts
+var STATUS_LABEL_OVERRIDES = /* @__PURE__ */ new Map([
+  ["tasking", "Creating Tasks"],
+  ["ready-to-implement", "Tasks Created"]
+]);
+function formatStatusLabel(status) {
+  return STATUS_LABEL_OVERRIDES.get(status) ?? status.split("-").map((w3) => w3.charAt(0).toUpperCase() + w3.slice(1)).join(" ");
+}
+
+// packages/viewer/src/view/components/SpecChainSection.tsx
+function Row({ row, open, status }) {
+  const { folder, name, isSpec } = row.spec;
+  const marks = [
+    row.above && `is-above-${row.above}`,
+    row.below && `is-below-${row.below}`,
+    row.replaced && "is-replaced",
+    open && "is-open",
+    !row.number && "is-unnumbered"
+  ].filter(Boolean).join(" ");
+  return /* @__PURE__ */ u3("li", { class: `spec-chain__row ${marks}`, "aria-current": open ? "true" : void 0, children: [
+    /* @__PURE__ */ u3("span", { class: "spec-chain__dot", "aria-hidden": "true" }),
+    row.number && /* @__PURE__ */ u3("span", { class: "spec-chain__number", children: row.number }),
+    /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isSpec && !open ? /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder }), children: name }) : name }),
+    /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: [
+      row.links && /* @__PURE__ */ u3("span", { class: "spec-chain__links", children: row.links }),
+      typeof status === "string" && status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: formatStatusLabel(status) }),
+      row.replaced && /* @__PURE__ */ u3("span", { class: "sr-only", children: "Replaced by a later spec" })
+    ] })
+  ] });
+}
+function Fold({ fold }) {
+  return /* @__PURE__ */ u3("li", { class: `spec-chain__fold is-${fold.line}`, children: /* @__PURE__ */ u3("details", { children: [
+    /* @__PURE__ */ u3("summary", { children: fold.text }),
+    /* @__PURE__ */ u3("ol", { class: "spec-chain", children: fold.rows.map((row) => /* @__PURE__ */ u3(Row, { row, open: false, status: row.spec.status }, row.spec.folder)) })
+  ] }) });
+}
+function SpecChainSection({ state }) {
+  const chain = state.specChain;
+  if (!chain) return null;
+  return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Spec chain", children: [
+    /* @__PURE__ */ u3(SectionHead, { kicker: "Spec chain", title: "What came before and after", count: `${chain.specs.length} specs` }),
+    /* @__PURE__ */ u3("ol", { class: "spec-chain", children: layoutSpecChain(chain).map((item) => item.kind === "fold" ? /* @__PURE__ */ u3(Fold, { fold: item }, `fold ${item.rows[0]?.spec.folder}`) : /* @__PURE__ */ u3(Row, { row: item, open: item.spec.folder === chain.open, status: item.spec.folder === chain.open ? state.status : item.spec.status }, item.spec.folder)) }, chain.open)
+  ] });
+}
+
 // apps/copilot-canvas/overview-entry.tsx
 function renderDossier(state) {
   return q2(
     /* @__PURE__ */ u3(S, { children: [
       /* @__PURE__ */ u3(IntentSection, { state }),
+      /* @__PURE__ */ u3(SpecChainSection, { state }),
       /* @__PURE__ */ u3(ExpectationsSection, { state }),
       /* @__PURE__ */ u3(VerifiedSection, { state }),
       /* @__PURE__ */ u3(DecisionsSection, { state }),

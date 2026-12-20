@@ -1,7 +1,10 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { buildLineage, earlierDecisions, indexSpecs, resolveSpecLink } from '../specLineage';
+import { buildChainNodes, chainOf, earlierDecisions, indexSpecs, invalidateLineage, lineageFor, resolveSpecLink } from '../specLineage';
+
+jest.mock('../../../core/specDirectoryResolver', () => ({ resolveSpecDirectories: jest.fn() }));
+import { resolveSpecDirectories } from '../../../core/specDirectoryResolver';
 
 describe('specLineage', () => {
     let root: string;
@@ -48,28 +51,50 @@ describe('specLineage', () => {
         });
     });
 
-    describe('buildLineage', () => {
-        it('lists every newer spec that replaces or extends the older one', () => {
-            const index = indexSpecs(root, specs);
-            const lineage = buildLineage(index, [
-                { spec: specs[0], name: 'Old', ctx: {} },
-                { spec: specs[1], name: 'New', ctx: { supersedes: 'specs/100-old' } },
-                { spec: specs[2], name: 'Newer', ctx: { supersedes: '100-old', extends: 'specs/200-new' } },
-            ]);
-            expect(lineage.get('specs/100-old')).toEqual({
-                replacedBy: [{ folder: 'specs/200-new', name: 'New' }, { folder: 'specs/300-newer', name: 'Newer' }],
-                extendedBy: [],
-            });
-            expect(lineage.get('specs/200-new')).toEqual({
-                replacedBy: [],
-                extendedBy: [{ folder: 'specs/300-newer', name: 'Newer' }],
-            });
+    describe('chainOf', () => {
+        const chain = (open: string, ...ctxs: Array<Record<string, string> | null>) =>
+            chainOf(buildChainNodes(indexSpecs(root, specs), ctxs.map((ctx, i) => ({ spec: specs[i], name: `Spec ${i}`, ctx }))), open);
+
+        it('holds every spec joined to the open one, through others and in both directions', () => {
+            const found = chain('specs/200-new', { status: 'completed' }, { extends: '100-old', status: 'planned' }, { supersedes: 'specs/200-new/' });
+            expect(found?.open).toBe('specs/200-new');
+            expect(found?.specs).toEqual(expect.arrayContaining([
+                { folder: 'specs/100-old', name: 'Spec 0', isSpec: true, status: 'completed', extends: undefined, supersedes: undefined },
+                { folder: 'specs/200-new', name: 'Spec 1', isSpec: true, status: 'planned', extends: 'specs/100-old', supersedes: undefined },
+                { folder: 'specs/300-newer', name: 'Spec 2', isSpec: true, status: undefined, extends: undefined, supersedes: 'specs/200-new' },
+            ]));
+            expect(found?.specs).toHaveLength(3);
         });
 
-        it('adds nothing for a spec that links to itself', () => {
-            const index = indexSpecs(root, specs);
-            const lineage = buildLineage(index, [{ spec: specs[0], name: 'Old', ctx: { extends: 'specs/100-old' } }]);
-            expect(lineage.size).toBe(0);
+        it('is absent for a spec nothing links to, or one that only names itself', () => {
+            expect(chain('specs/100-old', {}, { extends: 'specs/300-newer' }, {})).toBeUndefined();
+            expect(chain('specs/100-old', { extends: 'specs/100-old' })).toBeUndefined();
+        });
+
+        it('keeps a folder outside the project once, as the text that was recorded', () => {
+            const found = chain('specs/100-old', { extends: '../gone/001-a' }, { supersedes: '../gone/001-a/' });
+            expect(found?.specs).toHaveLength(3);
+            expect(found?.specs).toContainEqual({ folder: '../gone/001-a', name: '../gone/001-a' });
+        });
+
+        it('shows the rest when one record cannot be read', async () => {
+            const project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'lineage-broken-')));
+            const write = (folder: string, text: string) => {
+                fs.mkdirSync(path.join(project, 'specs', folder), { recursive: true });
+                fs.writeFileSync(path.join(project, 'specs', folder, '.spec-context.json'), text);
+            };
+            write('001-a', '{ not json');
+            write('002-b', JSON.stringify({ specName: 'B', status: 'planned', extends: '001-a' }));
+            write('003-c', JSON.stringify({ specName: 'C', status: 'planned', extends: 'specs/002-b' }));
+            invalidateLineage();
+            (resolveSpecDirectories as jest.Mock).mockResolvedValue(['001-a', '002-b', '003-c'].map(name => ({ name, path: `specs/${name}` })));
+            try {
+                const found = chainOf((await lineageFor(project)).nodes, 'specs/003-c');
+                expect(found?.specs.map(s => `${s.folder} ${s.status}`).sort()).toEqual(['specs/001-a undefined', 'specs/002-b planned', 'specs/003-c planned']);
+            } finally {
+                invalidateLineage();
+                fs.rmSync(project, { recursive: true, force: true });
+            }
         });
     });
 
