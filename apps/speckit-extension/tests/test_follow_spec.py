@@ -46,9 +46,10 @@ class TheListOfEarlierSpecs(unittest.TestCase):
         self.assertIn("002-export-csv |", out)
 
     def test_one_broken_record_does_not_hide_the_others(self):
-        out = self.listed({"001-broken": "{", "002-fine": {"status": "archived", "intent": "Fine"}})
+        out = self.listed({"001-broken": "{", "002-list": "[]", "003-fine": {"status": "archived", "intent": "Fine\nas is", "expectations": "none"}})
         self.assertIn("001-broken | record not readable", out)
-        self.assertIn("002-fine | Fine", out)
+        self.assertIn("002-list | record not readable", out)
+        self.assertIn("003-fine | Fine as is | non-goals: none\n", out)
 
 
 class WhatItMayLink(unittest.TestCase):
@@ -58,9 +59,14 @@ class WhatItMayLink(unittest.TestCase):
         self.assertIn('"id": "follow-spec", "by": "you"', BODY)
 
     def test_unattended_links_only_a_named_spec(self):
-        unattended = BODY.split("**Unattended**", 1)[1]
-        self.assertIn("link only a spec the request names", unattended)
-        self.assertIn("not linked, nobody to ask", unattended)
+        named, unattended, asked = (BODY.index(text) for text in (
+            "The request itself names that spec", "**Unattended**", "show the person what you found"))
+        self.assertLess(named, unattended)
+        self.assertLess(unattended, asked)
+        self.assertIn("not linked, nobody to ask", BODY[unattended:asked])
+
+    def test_writes_the_link_itself(self):
+        self.assertIn("--set extends=<folder>", BODY)
 
 
 if __name__ == "__main__":
