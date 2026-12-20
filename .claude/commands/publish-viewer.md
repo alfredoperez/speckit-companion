@@ -18,7 +18,7 @@ Release **speckit-viewer** (`packages/viewer/`) to npm. Nothing here publishes: 
 
 ### Steps
 
-1. **Preflight.** The working tree is clean and the branch is `main`, or abort. With no pending changeset, stop: there is nothing to release.
+1. **Preflight.** The working tree is clean and the branch is `main`, or abort. With no pending changeset, stop: there is nothing to release. Compare `npm view speckit-viewer version` with `packages/viewer/package.json`: npm behind the repo means the last publish run failed unnoticed (it has four times), so read `gh run list --workflow=publish-viewer.yml --limit 3` and stop until that is settled.
 2. **Publishing is trusted, not by token.** npm accepts the workflow through the trusted publisher linked on the package's settings page (`alfredoperez/speckit-companion`, `publish-viewer.yml`); there is no token secret. A publish that fails with `EOTP`, `ENEEDAUTH` or `E404 Not Found - PUT https://registry.npmjs.org/speckit-viewer` means that link is missing or names another workflow file; the owner fixes it on npmjs.com and reruns the run with `gh run rerun <id>`.
 3. **Version.** `npx changeset version`: it consumes the changesets, bumps `packages/viewer/package.json` and writes `packages/viewer/CHANGELOG.md`.
 4. **Build and test**, and stop on the first failure: `npm run viewer:build` and `npx jest packages/viewer`.

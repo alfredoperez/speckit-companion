@@ -71,6 +71,7 @@ SKIP_DIRS = {
     # Source of an emission, not an emission — scanning it compares the manifest to itself.
     "speckit-extension": "extension source",
     ".specify": "install source, checked as records instead",
+    "worktrees": "nested checkouts of this repo, scanned as their own tree",
 }
 
 # How a command name becomes an entry in each agent's install dir. `dir` areas hold

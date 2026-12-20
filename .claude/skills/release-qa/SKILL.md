@@ -41,7 +41,7 @@ Re-declare them in every Bash call; shell state does not persist. `$RESULTS` is 
 
 ## Step 0. Scope the run from the release
 
-Stop on a dirty tree, then read the release:
+Stop on a dirty tree. Then look for a run already under way: `grep -l "$(git -C $REPO rev-parse --short HEAD)" "$EVIDENCE_DIR"/*release-qa*/stage.env "$EVIDENCE_DIR"/*qa-*/stage.env`. A hit on the same HEAD means reuse its results folder and handoff, and never stage a second build. Then read the release:
 
 ```bash
 TAG=$(git -C $REPO describe --tags --abbrev=0 --match 'v[0-9]*')
@@ -58,7 +58,7 @@ Then build the checklist:
 3. Each Unreleased bullet is a claim the release makes. Name the check that would show it; a bullet no check reaches gets one extra desktop check of its own. An empty Unreleased section goes in the report as such.
 4. Write the checklist to `$RESULTS/checks.md` (`| check | kind | why | status | note |`). Every later step updates the status as it goes, and the report table is built from this file.
 
-`/release-qa recheck` is the re-run after fixes: it repeats the automated gates and only the checks that ended FAIL or BLOCKED, and carries a PASS over only when nothing changed since then matches its surface. A scripted check reruns the whole real-window check and regrades, since its steps build on one another.
+`/release-qa recheck` is the re-run after fixes: it repeats the automated gates and only the checks that ended FAIL or BLOCKED, and carries a PASS over only when nothing changed since then matches its surface. A scripted check reruns the whole real-window check and regrades, since its steps build on one another. When the recheck passes, set the report's `head` to the current short sha and add a `recheck` line under the verdict; the publish gate reads `head` and refuses a report older than the tree.
 
 ## Step 1. Automated gates, Bash only
 
@@ -85,7 +85,7 @@ Claude Code, on the Mac:
    It writes `<results>/canvas-checks.json` (`checks[]` with `id`, `result`, `evidence`, plus `model`) and every sent message, reply and tool call (with the file or command it named) under `<results>/canvas-transcripts/`.
 4. **`qa-stage.sh <run-name>`**. It builds the sandbox and fixtures from the `vscode-qa` recipe and the stock workspace from `vscode-qa-stock`, answers Claude Code's folder-trust prompt once for the sandbox and the stock workspace, creates the timed-run spec headlessly (so nothing needs typing), installs this build into the user's normal VS Code, opens the three QA windows in the Default profile, starts `record-windows.sh`, and writes `desktop-handoff.md` from the template. It prints `READY` only when every gate passed, or `NOT READY` and the gate that failed. Never hand anything to Claude Desktop before `READY`.
 
-Then the user pastes the handoff path into Claude Desktop, which clicks through the four parts that still need eyes (first open, the stock workspace and two roots, the timed run, the GitHub Copilot app) and replies with one line per step. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
+Then the user pastes the handoff path into Claude Desktop, which clicks through the four parts that still need eyes (first open, the stock workspace and two roots, the timed run, the GitHub Copilot app) and replies with one line per step. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. Trim the template to the surfaces the release changed, naming the PRs that changed them, and tell the user to close idle Claude Code sessions first: computer use refuses clicks while other sessions hold it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
 
 Run release QA from its own worktree (`tooling/scripts/new-worktree.sh`) and replace the linked `node_modules` there with a real `npm ci`, so a second session switching the main checkout cannot break the run. The Copilot canvas dev loader in `~/.copilot/extensions/speckit-companion/` still imports the board from the main checkout by absolute path, so keep the main checkout's branch steady during a canvas run.
 

@@ -123,6 +123,7 @@ Two runs of the capture script must produce byte-identical files. A pixel diff b
 - Each capture story declares `parameters.capture = { width, height }`. The preview decorator (`.storybook/preview.tsx`) turns that into an exact-pixel box, and the script screenshots it at device pixel ratio 2.
 - Nothing in `capture-theme.ts` may read the clock, the environment or the DOM.
 - `playwright-core` is pinned to an exact version in `package.json` and drives the installed Google Chrome (`channel: 'chrome'`). Keep the pin exact, and do not swap in full `playwright`.
+- Runs are not always byte-identical in practice: `clips:capture` has rewritten 13 to 14 unchanged PNGs with noise-only diffs. Before committing, pixel-diff each changed PNG against `HEAD` and `git checkout` the ones that differ by noise only.
 - To prove a change to `tooling/scripts/lib/storybook-browser.mjs` was harmless, re-run the capture and expect no diff under `docs/screenshots/generated/`. Re-run `npm run test:visual` too, which shares that file.
 
 ## The sidebar is a recreation

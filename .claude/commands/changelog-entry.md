@@ -16,7 +16,7 @@ Write the entry for `$ARGUMENTS` (a PR number: `gh pr view <N>` and `gh pr diff 
    - `apps/copilot-canvas/` → `apps/copilot-canvas/CHANGELOG.md` (no PR link, no area tag)
    - the VS Code extension → root `CHANGELOG.md`
 4. **Bullet or highlight.** A highlight is a feature worth a picture; everything else is a bullet under Added, Changed, Fixed or Security.
-5. **Write it** under `## [Unreleased]`, never under a version, and leave every version number alone.
+5. **Write it** under `## [Unreleased]`, never under a version, and leave every version number alone. Before the PR exists, take its number as the next one: `gh api repos/alfredoperez/speckit-companion/issues?per_page=1\&state=all --jq '.[0].number + 1'`, then confirm it against `gh pr view` once the PR is created, since the docs-consistency test demands the link.
    - Bullet: `- **Title of at most 8 words.** One sentence of at most 22 words. ([#N](https://github.com/alfredoperez/speckit-companion/pull/N)) <!-- area: <id> -->`
    - Highlight: a `#### Title`, at most two such sentences, then `<!-- area: <id>; pr: N; media: <ids> -->`
    - Second person, present tense, what you do or see first. At most one `==phrase==` of two to four words. Setting keys, commands and button names in code or bold. No file or symbol names, no "now", no "previously", no history of the bug.

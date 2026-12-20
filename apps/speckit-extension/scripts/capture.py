@@ -187,7 +187,10 @@ def append_verification_runs(feature_dir: Path, specs: list[str]) -> tuple[Path 
         if not sep or not command.strip():
             skipped.append(spec)
             continue
-        entries.append(json.dumps(run_verification(what.strip(), command.strip(), at=feature_dir)))
+        entry = run_verification(what.strip(), command.strip(), at=feature_dir)
+        # Exit stays 0 (the receipt is the record); the line is what stops a red check reading as a pass.
+        print(f"[companion] Verify run {entry['what']!r}: exit {entry['exitCode']}", file=sys.stderr)
+        entries.append(json.dumps(entry))
     target = append_capture_entries(feature_dir, "verified", "what", entries, replace=True) if entries else None
     if entries:
         import subprocess
