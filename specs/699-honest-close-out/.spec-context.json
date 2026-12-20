@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "Honest Close-out",
   "branch": "main",
-  "currentStep": "implement",
-  "status": "implementing",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -189,6 +189,51 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-20T18:53:00.371Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:01:54.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:01:54.429Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:01:54.430Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:01:54.546Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:12:30.219Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:12:39.416Z"
     }
   ],
   "request": "Issue #1105: Make the close-out of a change more honest: a leaner review, recorded isolation, and decisions the next spec can read. Read the full issue with `gh issue view 1105`. Three close-out changes. (1) Record whether a fresh worker or the same session checked the requirements, and if the worker failed record what it produced, including nothing; add the close-out question \"What are you least sure about?\". (2) Give the existing independent reviewer a short rubric first: fresh read-only context, inspect the diff for duplication and code the change doesn't need, grade only changed lines, older problems are advice, a finding can be challenged with a file and line. (3) During the requirements check, follow `extends` and `supersedes`, read the earlier specs' recorded decisions in place, compare them with the diff and name any conflict; show those earlier decisions on the new spec's Overview with a link. Keep each decision in its own spec's record; never copy them into a central file. Keep the existing --verify-run, skipped-check and Risk: behavior, and record isolation separately from the risk tier. Test on a copy of ~/dev/sandboxes/forward-specs, where one spec extends another with 10 recorded decisions. The PR body must carry `Closes #1105`. No version bump, no tag.",
@@ -214,6 +259,9 @@
         "T003",
         "T006",
         "T008"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_close_out.py::test_a_fresh_worker_is_named_and_nothing_is_said_about_a_failure"
       ]
     },
     "FR-002": {
@@ -222,6 +270,9 @@
         "T003",
         "T006",
         "T008"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_close_out.py::test_a_session_check_says_what_the_failed_worker_left"
       ]
     },
     "FR-003": {
@@ -230,6 +281,9 @@
         "T003",
         "T006",
         "T008"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_requirements_check.py"
       ]
     },
     "FR-004": {
@@ -237,6 +291,9 @@
       "tasks": [
         "T006",
         "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_close_out.py::test_an_older_or_damaged_record_prints_neither_line"
       ]
     },
     "FR-005": {
@@ -245,6 +302,9 @@
         "T004",
         "T005",
         "T007"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
       ]
     },
     "FR-006": {
@@ -252,6 +312,9 @@
       "tasks": [
         "T006",
         "T008"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_close_out.py::test_the_tier_and_the_check_never_touch_each_other"
       ]
     },
     "FR-007": {
@@ -259,6 +322,9 @@
       "tasks": [
         "T002",
         "T010"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
       ]
     },
     "FR-008": {
@@ -267,6 +333,9 @@
         "T002",
         "T010",
         "T011"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_requirements_check.py::test_a_conflict_is_a_verdict_that_must_be_answered"
       ]
     },
     "FR-009": {
@@ -276,6 +345,9 @@
         "T012",
         "T013",
         "T014"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/EarlierDecisions.test.tsx"
       ]
     },
     "FR-010": {
@@ -284,6 +356,9 @@
         "T010",
         "T012",
         "T014"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specLineage.test.ts"
       ]
     },
     "FR-011": {
@@ -292,6 +367,9 @@
         "T003",
         "T016",
         "T017"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_review_rubric.py"
       ]
     },
     "FR-012": {
@@ -299,6 +377,9 @@
       "tasks": [
         "T006",
         "T020"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_receipts.py"
       ]
     }
   },
@@ -328,6 +409,61 @@
       "exitCode": 0,
       "durationSeconds": 0.1,
       "result": "[plan-check] plan.md: 3 call paths, 9 lines, 1 screen, 9 parts. Every cited file and line checks out."
+    },
+    {
+      "what": "Earlier decisions compared on a sample project",
+      "result": "a fresh worker given only the node's inputs named both earlier decisions a planted change broke, with the spec and the code, and the earlier record's checksum did not change"
+    },
+    {
+      "what": "Review rubric on the same planted change",
+      "result": "a fresh reviewer found the duplicate helper with file and line, and listed an older bug under already there"
+    },
+    {
+      "what": "Rubric after an install",
+      "result": "specify extension add puts review-rubric.md where the prompts say it is"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "2623fad0",
+      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.1,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "2623fad0",
+      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+    },
+    {
+      "what": "Full test suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 569.9,
+      "result": "---------------------------------------------------------------------- · Ran 1656 tests in 377.087s · FAILED (failures=2, skipped=14)",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "2623fad0",
+      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+    },
+    {
+      "what": "Command inventory tests in a clean clone",
+      "command": "cd \"$CLEAN_CLONE\" && python3 -m unittest discover -s apps/speckit-extension/tests -p test_command_emissions.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.154s · OK",
+      "commit": "2623fad0",
+      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
     }
   ],
   "decisions": [
@@ -365,6 +501,20 @@
       "rejected": "The rubric inside record-verified",
       "by": "agent",
       "at": "2026-12-20T18:48:11.202Z"
+    },
+    {
+      "decision": "The receipts and the Overview say these two lines are reported by the agent",
+      "why": "No script can observe who did the check",
+      "rejected": "Printing them like recorded exit codes",
+      "by": "agent",
+      "at": "2026-12-20T19:01:55.296Z"
+    },
+    {
+      "decision": "A repeated run replaces the requirements check and the doubt",
+      "why": "Only the last close-out describes the code that ships",
+      "rejected": "Keeping a list of every answer",
+      "by": "agent",
+      "at": "2026-12-20T19:01:55.296Z"
     }
   ],
   "step_summaries": {
@@ -374,10 +524,13 @@
     },
     "tasks": {
       "summary": "20 tasks: shared files first, then four stories, then polish"
+    },
+    "implement": {
+      "summary": "The close-out records who checked the requirements and what is in doubt, names earlier decisions the diff breaks, and shows those decisions on the Overview"
     }
   },
   "approach": "The close-out batch records who checked the requirements and what the author doubts, and the receipts and the Overview print both. The requirements check reads the linked spec's own decisions and names any the diff breaks. The viewer reads the same record and lists them on the new spec's Overview.",
-  "currentTask": "T017",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -566,6 +719,86 @@
         ".specify/companion.yml"
       ],
       "wave": "T016-T017"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Rebuilt the command and vendored viewer, updated docs and changelogs, ran the related suites",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "CHANGELOG.md",
+        "apps/speckit-extension/CHANGELOG.md",
+        ".changeset/earlier-decisions.md"
+      ],
+      "wave": "T018-T020"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Rebuilt the command and vendored viewer, updated docs and changelogs, ran the related suites",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "CHANGELOG.md",
+        "apps/speckit-extension/CHANGELOG.md",
+        ".changeset/earlier-decisions.md"
+      ],
+      "wave": "T018-T020"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Rebuilt the command and vendored viewer, updated docs and changelogs, ran the related suites",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "CHANGELOG.md",
+        "apps/speckit-extension/CHANGELOG.md",
+        ".changeset/earlier-decisions.md"
+      ],
+      "wave": "T018-T020"
     }
-  }
+  },
+  "concerns": [
+    {
+      "note": "A small change skips the requirements check, so its diff is not compared with earlier decisions.",
+      "step": "implement"
+    },
+    {
+      "note": "An open Overview keeps an earlier spec's old decisions until it is refreshed, as the existing links to newer specs already do.",
+      "step": "implement"
+    },
+    {
+      "note": "The Copilot board shows the two close-out lines but not the earlier decisions.",
+      "step": "implement"
+    },
+    {
+      "note": "Full suite on this Mac: the command scanner walks into old worktrees under .claude/worktrees, so up to 2 Python tests fail here. They pass in a clean clone.",
+      "step": "implement"
+    },
+    {
+      "note": "The Overview was checked in Storybook, not in a real VS Code window; release QA covers it.",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Close-out recorded, full checks running",
+  "requirements_check": {
+    "ran": "worker"
+  },
+  "least_sure": "Whether agents reliably fill in who checked the requirements and what a failed worker left, because only the instructions ask for it and no code can tell when it is left out.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "convergeStartedAt": "2026-12-20T19:12:30.266Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-20T19:12:30.317Z",
+      "by": "extension",
+      "finishedAt": "2026-12-20T19:12:39.495Z",
+      "added": [],
+      "completed": true
+    }
+  ]
 }

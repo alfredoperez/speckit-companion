@@ -87,9 +87,9 @@ Files: apps/speckit-extension/commands/reference/review-rubric.md, .specify/comp
 
 ## Phase 7: Polish
 
-- [ ] **T018** Rebuild the implement command and the board's vendored viewer · apps/speckit-extension/commands/speckit.companion.implement.md, apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/
-- [ ] **T019** Update the docs, changelogs and changeset · apps/website/src/content/docs/docs/results/the-overview.mdx, apps/website/src/content/docs/docs/steps/index.mdx, apps/speckit-extension/docs/node-model.md, CHANGELOG.md, apps/speckit-extension/CHANGELOG.md, .changeset/earlier-decisions.md
-- [ ] **T020** Run the full test and lint suites against the Success Criteria · repository root
+- [x] **T018** Rebuild the implement command and the board's vendored viewer · apps/speckit-extension/commands/speckit.companion.implement.md, apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/
+- [x] **T019** Update the docs, changelogs and changeset · apps/website/src/content/docs/docs/results/the-overview.mdx, apps/website/src/content/docs/docs/steps/index.mdx, apps/speckit-extension/docs/node-model.md, CHANGELOG.md, apps/speckit-extension/CHANGELOG.md, .changeset/earlier-decisions.md
+- [x] **T020** Run the full test and lint suites against the Success Criteria · repository root
 
 ## Dependencies & Execution Order
 
