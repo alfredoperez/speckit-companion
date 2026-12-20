@@ -186,7 +186,7 @@ Next: [the mod in Claude Code](/docs/claude-code).
 
 | Piece | How to update it |
 | --- | --- |
-| Spec Kit CLI | Run `specify self upgrade`. A CLI too old to have it takes the `uv tool install` command from step 1 again. |
+| Spec Kit CLI | Run `specify self upgrade`. On Windows, a CLI installed with uv prints the `uv` command to run instead. A CLI too old to have it takes the `uv tool install` command from step 1 again. |
 | Your assistant's Spec Kit files | Run `specify integration upgrade <assistant>` once per assistant. It stops when you edited a file it would replace, and `--force` replaces it anyway. Your constitution and specs are not touched. |
 | Companion extension for Spec Kit | Run the step 2 command again. `specify extension update` skips Companion, because the catalog lists it for discovery only, so the `--from` URL is the update. |
 | Two assistants in one project | Spec Kit adds an extension for the active assistant only. After adding Companion, run `specify integration use <other assistant>`. `/speckit.companion.doctor` names any assistant still missing it. |

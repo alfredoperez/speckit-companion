@@ -289,6 +289,30 @@ describe('SpecKitDetector', () => {
                 expect(lastSentText()).toMatch(/^specify self upgrade; if \(-not \$\?\) \{ uv tool install .* \}$/);
             });
 
+            describe('on Windows', () => {
+                const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+                beforeEach(() => Object.defineProperty(process, 'platform', { ...platform, value: 'win32' }));
+                afterEach(() => Object.defineProperty(process, 'platform', platform));
+
+                it('runs uv itself for a uv install, where self upgrade only prints the command', async () => {
+                    mockExecAsync.mockImplementation(async (cmd: string) => ({
+                        stdout: cmd === 'uv tool list' ? 'ruff v0.9.0\n- ruff\nspecify-cli v1.5.1\n- specify\n' : VERSION_JSON,
+                        stderr: '',
+                    }));
+                    await SpecKitDetector.getInstance().upgradeCli();
+                    expect(lastSentText()).toBe('uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git');
+                });
+
+                it('keeps self upgrade for a CLI uv did not install', async () => {
+                    mockExecAsync.mockImplementation(async (cmd: string) => {
+                        if (cmd === 'uv tool list') throw new Error('uv not found');
+                        return { stdout: VERSION_JSON, stderr: '' };
+                    });
+                    await SpecKitDetector.getInstance().upgradeCli();
+                    expect(lastSentText()).toMatch(/^specify self upgrade/);
+                });
+            });
+
             it('never passes an agent key that is not a plain name to the shell', async () => {
                 disk.readFileSync.mockReturnValue(JSON.stringify({ installed_integrations: ['claude', 'x; rm -rf ~'] }));
                 await SpecKitDetector.getInstance().upgradeProject();

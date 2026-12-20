@@ -24,17 +24,23 @@ upstreams:
       - templates/
       - scripts/bash/
       - src/specify_cli/
-      - extensions/EXTENSION-API-REFERENCE.md
-      - extensions/RFC-EXTENSION-SYSTEM.md
+      - docs/extensions/
+      - docs/presets/
+      - docs/integrations/api.md
+      - docs/workflows/
+      - docs/workflow-steps/
+      - extensions/assess/
+      - extensions/bug/
       - extensions/git/
-      - workflows/ARCHITECTURE.md
+      - extensions/github/
+      - workflows/assess/
+      - workflows/bugfix/
       - workflows/speckit/
       - workflows/step-catalog.json
-      - presets/ARCHITECTURE.md
       - integrations/catalog.json
-    ref: 4ca46a0706a662b1edc07086ef16f021820c2db0
-    ref_date: 2026-10-13
-    last_checked: 2026-10-15
+    ref: 76b80b5f439b7413978c2b28c752a09f92918b3e
+    ref_date: 2026-12-15
+    last_checked: 2026-12-20
     license: MIT
     what: >-
       The engine the extension drives: `/speckit.*` commands and their templates,
@@ -42,22 +48,36 @@ upstreams:
       the extension and workflow-step APIs our spec-kit extension rides, and the
       integration catalog that decides which agents the extension can target.
     notes: >-
-      Pinned to the v1.2.0 tag commit, adopted 2026-10-15: the repo's fixtures were refreshed
-      with `specify` 1.2.0 (claude default, codex and copilot command sets, git
-      extension 1.0.1, bundled workflow 1.0.1), the full suite passed, and the
-      Copilot canvas now reads `feature_numbering` before `branch_numbering`.
-      Still unsupported from 1.2.0: the bundled `github` extension's
-      `speckit.github.taskstoissues` (the viewer still sends the deprecated core
-      `speckit.taskstoissues`); the `agent-context` extension and the bundled
-      `assess`/`bugfix` workflows as their own pipelines; Claude
-      `--no-model-invocation`; the GitHub workflow step and composed workflows;
-      `--json` on version, preset info and extension info; the experimental MCP
-      server; MiniMax Code and catalog-installed agent adapters; `--script py`;
-      git `branch_template` in Companion's own branch creation; the
-      Copilot canvas still numbers its own folders; hook `priority` ordering in Companion's command bodies.
-      Extension commands now register only for the default integration, so the
-      codex and copilot fixtures no longer carry the git commands.
-      The extension's install floor stays >=0.9.5 in
-      apps/speckit-extension/extension.yml; the pin is about what we have read,
-      not what we require. Community catalogs are left out of paths because they
-      change daily and never need support work.
+      Tested against Spec Kit v1.5.1 on 2026-12-20, by reading the v1.2.0 to v1.5.1 diff and not only the
+      release notes. The repo's fixtures were refreshed with `specify` 1.5.1 itself (claude default, codex skills,
+      copilot `--commands` layout, git extension 1.0.11, bundled workflow 1.0.2) and the full suite passed with that CLI first on PATH.
+      SUPPORTED.
+      Bundled `bugfix` workflow: the bug page reads its runs and answers its gate, by option name, so an overlay that reorders the options cannot flip the answer.
+      Bundled `speckit` workflow: it calls stock commands whose hooks Companion already records.
+      Verdict inputs on bundled gates: an empty one still asks in the terminal, which is how the bug page answers.
+      Overlays: Companion's workflow resolves with a step or gate replaced, because it installs like any other workflow.
+      `replace-section` presets: a build reads the document through spec-kit's own resolver, and the stock board lists the layer.
+      `specify self upgrade` on Windows since 1.3.1: it only prints the uv command for a uv install, so the extension runs that command.
+      `speckit.taskstoissues` left core in 1.3.0: the extension sends the `github` extension's command when it is installed.
+      Version stamp in generated skills: a build swaps the body and leaves the frontmatter alone.
+      Empty or missing plan template now stops `setup-plan`: Companion writes plan.md itself.
+      The `none` integration: install and upgrade work, and the extension suggests no provider for it.
+      WORTH BUILDING.
+      Constrained-field citations (1.4.2): stock tasks cites `data-model.md` and `Entity.field`, and stock analyze reports each
+      uncited field as HIGH. Companion's tasks step never asks for the citation, so Analyze may flag a covered field; found by reading, not yet seen in a run.
+      SKIPPED.
+      Bundled `assess` workflow: the Ideas list reads the reports its commands write; its run and final gate only confirm a verdict already on disk.
+      Shipping Companion's gates as stock workflow steps: left to #1100, not decided yet.
+      `reasoning_effort` and `context_size` per step: a value fails the step on an assistant that cannot take it (only
+      Copilot, Codex and Claude do, Claude for effort alone), and no bench shows a gain. A project can set them with an overlay.
+      Skill `resources`: Companion's scripts live once under the extension folder, and a copy per skill could go stale.
+      Custom workflow functions, strict shell, `output_encoding`, nested bundles: Companion's workflow uses literal commands and ships no bundle.
+      `workflow definition` and the MCP workflow list: the extension reads the run files directly.
+      `--no-model-invocation` (Claude, now Copilot, Droid and Vibe): opt-in, and it blocks the assistant from starting a stock command by itself.
+      OpenCode `--configure-ignore-file`: Companion's commands name their files by exact path, so no search is needed.
+      PowerShell 5.1 deprecation, Windows encoding and handle-based file fixes, gh and az credentials: inside spec-kit, with no change for Companion.
+      Skipped earlier and still skipped: the `agent-context` extension, the GitHub workflow step, composed workflows, MiniMax
+      Code and catalog-installed adapters, `--script py`, git `branch_template` in Companion's own branch creation, and hook
+      `priority` ordering in Companion's command bodies.
+      The install floor is a separate fact, in apps/speckit-extension/extension.yml; the pin is about what we have read and
+      tested. Community catalogs are left out of paths because they change daily and never need support work.
