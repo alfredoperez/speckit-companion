@@ -24,15 +24,12 @@ beforeEach(() => {
 afterEach(() => createTerminal.mockImplementation(defaultCreateTerminal));
 
 describe('answerReviewGate', () => {
-    it.each([
-        ['approve', '1'],
-        ['reject', '2'],
-    ] as const)('resumes the run in a terminal and types the %s choice at the gate', async (verdict, choice) => {
+    it.each(['approve', 'reject'] as const)('resumes the run in a terminal and types %s by name, so an overlay that reorders the options cannot flip it', async verdict => {
         const terminal = await answerReviewGate('/work/project', paused, verdict);
 
         expect(createTerminal).toHaveBeenCalledWith(expect.objectContaining({ cwd: '/work/project' }));
         expect(terminal!.show).toHaveBeenCalled();
-        expect(createTerminal.mock.results[0].value.__commands()).toEqual(['specify workflow resume 3471d74b', choice]);
+        expect(createTerminal.mock.results[0].value.__commands()).toEqual(['specify workflow resume 3471d74b', verdict]);
     });
 
     it('opens nothing for a run that is not waiting at the bundled review gate', async () => {

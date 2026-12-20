@@ -198,9 +198,10 @@ export class SpecKitDetector {
      * Upgrade SpecKit CLI the way spec-kit documents it
      */
     async upgradeCli(): Promise<void> {
+        const command = await cliUpgradeCommand(detectShell());
         const terminal = vscode.window.createTerminal('Upgrade SpecKit CLI');
         terminal.show();
-        await runInTerminal(terminal, cliUpgradeCommand(detectShell()));
+        await runInTerminal(terminal, command);
 
         const selection = await vscode.window.showInformationMessage(
             'Upgrading SpecKit CLI... Reload window after upgrade completes.',
@@ -247,7 +248,7 @@ export class SpecKitDetector {
     async upgradeAll(): Promise<void> {
         // The upgraded CLI has `integration upgrade` whatever the installed one had.
         await this.runUpgrade('Upgrade SpecKit (All)', 'Upgrading SpecKit CLI and project files...', async root =>
-            [cliUpgradeCommand(detectShell()), ...(await this.projectUpgradeSteps(root, true))]);
+            [await cliUpgradeCommand(detectShell()), ...(await this.projectUpgradeSteps(root, true))]);
     }
 
     private async runUpgrade(name: string, message: string, steps: (root: string) => Promise<string[]>): Promise<void> {

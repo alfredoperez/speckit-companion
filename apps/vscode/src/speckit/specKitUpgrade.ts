@@ -9,8 +9,17 @@ const execAsync = promisify(exec);
 /** The uv command spec-kit's install page gives, for a CLI too old to have `specify self upgrade`. */
 export const UV_UPGRADE_COMMAND = 'uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git';
 
+/** On Windows a uv-installed CLI cannot replace itself: since 1.3.1 `specify self upgrade` prints the uv command and exits 0. */
+async function needsUvUpgrade(): Promise<boolean> {
+    if (process.platform !== 'win32') return false;
+    return execAsync('uv tool list', { timeout: 5000 })
+        .then(({ stdout }) => /^specify-cli\b/m.test(stdout))
+        .catch(() => false);
+}
+
 /** `specify self upgrade`, falling back to uv only when it fails. Windows PowerShell 5.1 has no `||`. */
-export function cliUpgradeCommand(shell: Shell): string {
+export async function cliUpgradeCommand(shell: Shell): Promise<string> {
+    if (await needsUvUpgrade()) return UV_UPGRADE_COMMAND;
     return shell === 'powershell'
         ? `specify self upgrade; if (-not $?) { ${UV_UPGRADE_COMMAND} }`
         : `specify self upgrade || ${UV_UPGRADE_COMMAND}`;
