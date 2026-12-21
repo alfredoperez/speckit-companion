@@ -71,8 +71,8 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `_frame` | — | new file (frontmatter + User Input + Outline lead-in) |
 | specify | `resolve-dir` | control | new file (feature-dir setup + START bash) |
 | specify | `draft-spec` | author | new file (spec.md sections) |
-| specify | `review-first` | author | optional, off by default: the spec's Review this first lines (problem, biggest unknown, assumption to check) |
-| specify | `code-gaps` | author | optional, off by default: the spec's What the code does not tell us section, where `(unverified)` claims live |
+| specify | `review-first` | author | optional, off by default: the spec's Decisions needed lines (problem, biggest unknown, assumption to check) |
+| specify | `code-gaps` | author | optional, off by default: the spec's Open questions section, where `(unverified)` claims live |
 | specify | `ask-first` | gate | optional, off by default: when the request is still unclear after a bounded look, asks up to three questions before drafting; unattended, records them as `Asked first:` concerns and stops |
 | specify | `project-context` | author | optional, off by default: reads `.specify/memory/project.md` before drafting, warns past 60 lines, and records a concern for each requirement that contradicts a project non-goal |
 | specify | `follow-spec` | gate | optional, off by default, turned on by the Forward specs preset: finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting; unattended, it links only a spec the request names |
@@ -86,7 +86,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `_frame` | — | new file |
 | plan | `gather-context` | investigate | new file |
 | plan | `plan-doc` | author | new file (plan.md) |
-| plan | `review-first` | author | optional, off by default: the plan's Review this first lines (decide, riskiest file, must not break) |
+| plan | `review-first` | author | optional, off by default: the plan's Decisions needed lines (decide, riskiest file, must not break) |
 | plan | `options` | author | optional, off by default: the Summary's `One way` and `Not <alternative>` lines |
 | plan | `verify` | author | optional, off by default: the plan's Verify do/see lines, the seed for verify.md |
 | plan | `pick-blocks` | author | new file, decides which plan blocks to write and records the pick as `planBlocksPicked`; `planBlocks` is what the plan holds, set again whenever the plan check runs and when the step closes |

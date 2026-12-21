@@ -392,7 +392,7 @@ export function preprocessSpecLedger(markdown: string): string {
                 else if (label === 'input') model.input = value;
             }
             i = j - 1;
-            slot(() => `${renderSpecHeader(model)}\n${renderStoryIndex(model)}`);
+            slot(() => renderSpecHeader(model));
             continue;
         }
 
@@ -454,11 +454,14 @@ export function preprocessSpecLedger(markdown: string): string {
             if (section === 'entities' && prev !== 'entities') { slot(() => sectionEyebrow('data', 'Key entities', model.entities.length)); continue; }
             if (section === 'assume' && prev !== 'assume') { slot(() => sectionEyebrow('guard', 'Assumptions', model.assumptions.length, `· ${model.assumptions.filter((a) => !a.confirmed).length} unconfirmed`)); continue; }
             if (prev === 'sc' && section === 'sc' && /^measurable outcomes/.test(lower)) continue;
+            if (prev === 'req' && section === 'req' && /^functional requirements/.test(lower)) continue;
             if (section === 'req' && /^(?:functional )?requirements\b/.test(lower) && prev !== 'req') {
                 reqOpen = true;
                 slot(() => sectionEyebrow('req', 'Requirements', model.reqs.length, tasks.length ? `· ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ''));
+                continue;
             }
             out.push(`${head[1]} ${text}`);
+            if (section === 'stories' && prev !== 'stories') slot(() => renderStoryIndex(model));
             continue;
         }
 

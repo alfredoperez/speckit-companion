@@ -172,7 +172,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
       handleAddComment(dir, msg.id, msg.doc, msg.lineNum, msg.lineContent, msg.comment, deps),
     removeComment: (msg, dir, deps) => handleRemoveComment(dir, msg.id, deps),
     editComment: (msg, dir, deps) => handleEditComment(dir, msg.id, msg.comment, deps),
-    runDocRefinement: (msg, dir, deps) => dispatchDocRefinement(dir, msg.doc, deps),
+    runDocRefinement: (msg, dir, deps) => dispatchDocRefinement(dir, msg.doc, deps, msg.ids),
     completeSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.COMPLETED, deps),
     archiveSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ARCHIVED, deps),
     reactivateSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ACTIVE, deps),
@@ -776,7 +776,7 @@ async function handleToggleCheckbox(
 
 type MessageOf<T extends ViewerToExtensionMessage["type"]> = Extract<ViewerToExtensionMessage, { type: T }>;
 
-/** Pass ticks the step, Fail asks what went wrong and notes it under "What did not work", none clears both. */
+/** Pass ticks the step, Fail asks what went wrong for "What did not work", Skip asks why for "Skipped", none clears them all. */
 async function handleVerifyResult(
   specDirectory: string,
   msg: MessageOf<"verifyResult">,
@@ -789,15 +789,16 @@ async function handleVerifyResult(
   const step = validLine(msg.step);
   const resend = () => deps.sendContentUpdateMessage(specDirectory, instance.state.currentDocument);
   if (!doc?.exists || path.basename(doc.filePath) !== "verify.md" || !lineNum || !step) return;
-  if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "none") return;
+  if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "skip" && msg.result !== "none") return;
 
   let note = "";
-  if (msg.result === "fail") {
+  if (msg.result === "fail" || msg.result === "skip") {
+    const fail = msg.result === "fail";
     const answer = await vscode.window.showInputBox({
-      title: `What did not work in step ${step}?`,
-      prompt: 'Written under "What did not work" in verify.md.',
+      title: fail ? `What did not work in step ${step}?` : `Why skip step ${step}?`,
+      prompt: fail ? 'Written under "What did not work" in verify.md.' : 'Written under "Skipped" in verify.md. A skipped step never counts as passed.',
       ignoreFocusOut: true,
-      validateInput: (value) => (value.trim() ? undefined : "Say what you saw."),
+      validateInput: (value) => (value.trim() ? undefined : fail ? "Say what you saw." : "Say why it cannot be run."),
     });
     if (answer === undefined || !answer.trim()) {
       await resend();
@@ -1355,6 +1356,7 @@ async function dispatchDocRefinement(
   specDirectory: string,
   doc: ReviewCommentDoc,
   deps: MessageHandlerDependencies,
+  ids?: unknown,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -1369,7 +1371,8 @@ async function dispatchDocRefinement(
   }
   if (!ctx) return;
 
-  const pending = pendingForDoc(ctx, doc);
+  const only = Array.isArray(ids) ? new Set(ids.filter((id): id is string => typeof id === "string")) : null;
+  const pending = pendingForDoc(ctx, doc).filter((c) => !only || only.has(c.id));
   if (pending.length === 0) {
     deps.outputChannel.appendLine(
       `[SpecViewer] No pending comments for ${doc} — nothing to refine`,

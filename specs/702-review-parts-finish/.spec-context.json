@@ -1,0 +1,317 @@
+{
+  "workflow": "companion",
+  "specName": "Finish the review parts and the first viewer fixes",
+  "branch": "feat/1102-review-parts",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T13:53:30.525Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T13:59:51.710Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T13:59:56.285Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T14:01:10.642Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T14:01:37.866Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T14:01:38.575Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T14:01:42.494Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T14:01:42.638Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T14:01:42.639Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T14:01:50.427Z"
+    }
+  ],
+  "unattended": true,
+  "request": "Issue #1102: Finish the Spec Viewer review components and fix-first items. Read the full issue with `gh issue view 1102`. The owner picked: section names option A (Standard words: \"Review this first\" becomes \"Decisions needed\", \"What the code does not tell us\" becomes \"Open questions\"), and the first batch is the four review parts plus the six fix-first items still open on main (items 1 and 3 are already fixed by #1078 and #1103). The running-status and in-place composer cleanup stays out. Reproduce the option-card thumbnail issue in a real VS Code window before choosing a fix. After viewer changes run `npm run canvas:build` and `npm run clips:capture` and commit. A Verify by hand check can be skipped with a reason, and a skipped check never counts as passed. The PR body must carry `Closes #1102`. No version bump, no tag.",
+  "expectations": [
+    "One color for running",
+    "The in-place composer for Overrule, Answer and Fail",
+    "Renaming sections the review nodes do not write",
+    "Command palette titles"
+  ],
+  "context": [
+    "area: packages/viewer/src/core/markdown/ledger/reviewDocs.ts (review card, decision card, verify checklist)",
+    "area: packages/viewer/src/core/markdown/ledger/specDoc.ts (spec header, story index, requirements eyebrow)",
+    "area: packages/viewer/src/view/docReview.ts and apps/vscode/src/features/spec-viewer/docReviewWrites.ts, messageHandlers.ts (clicks and writes)",
+    "area: apps/vscode/webview/src/spec-viewer/editor/refinements.ts and components/footer (Refine, narrow footer)",
+    "area: apps/speckit-extension/nodes/{specify,plan}/review-first.md, specify/code-gaps.md (section names)",
+    "constraint: emitted review HTML must stay on one line, or the renderer splits it into commentable lines",
+    "constraint: the Copilot board hides controls it cannot wire"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Nodes write Decisions needed and Open questions; viewer renders both names",
+      "tasks": [
+        "T004",
+        "T007",
+        "T008"
+      ]
+    },
+    "FR-002": {
+      "title": "Spec review card before the stories",
+      "tasks": [
+        "T005",
+        "T009"
+      ]
+    },
+    "FR-003": {
+      "title": "Card tag reads Spec or Plan",
+      "tasks": [
+        "T004",
+        "T008"
+      ]
+    },
+    "FR-004": {
+      "title": "Keep and Overrule only on the assumption",
+      "tasks": [
+        "T004",
+        "T008"
+      ]
+    },
+    "FR-005": {
+      "title": "Settled approach shows Considered and dropped, no pick",
+      "tasks": [
+        "T006",
+        "T008",
+        "T011"
+      ]
+    },
+    "FR-006": {
+      "title": "Option diagrams draw as readable pictures",
+      "tasks": [
+        "T006",
+        "T008",
+        "T011",
+        "T002"
+      ]
+    },
+    "FR-007": {
+      "title": "Skip a hand check with a reason",
+      "tasks": [
+        "T012",
+        "T014",
+        "T015",
+        "T016",
+        "T017"
+      ]
+    },
+    "FR-008": {
+      "title": "Skipped never counts as passed and looks different",
+      "tasks": [
+        "T012",
+        "T013",
+        "T017"
+      ]
+    },
+    "FR-009": {
+      "title": "Unverified marker reads unverified",
+      "tasks": [
+        "T023"
+      ]
+    },
+    "FR-010": {
+      "title": "Requirements count is the section's only heading",
+      "tasks": [
+        "T023"
+      ]
+    },
+    "FR-011": {
+      "title": "No repeated title or status under the page header",
+      "tasks": [
+        "T005",
+        "T011"
+      ]
+    },
+    "FR-012": {
+      "title": "No colored side stripes",
+      "tasks": [
+        "T024"
+      ]
+    },
+    "FR-013": {
+      "title": "Refine sends one comment",
+      "tasks": [
+        "T018",
+        "T020"
+      ]
+    },
+    "FR-014": {
+      "title": "Archive and Regenerate reachable below 500px",
+      "tasks": [
+        "T019",
+        "T021"
+      ]
+    },
+    "FR-015": {
+      "title": "Sentence case labels, one completion label",
+      "tasks": [
+        "T022"
+      ]
+    },
+    "FR-016": {
+      "title": "Readable diagram theme",
+      "tasks": [
+        "T010"
+      ]
+    },
+    "FR-017": {
+      "title": "Stories for the review states",
+      "tasks": [
+        "T025"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 24,
+    "projectedTasks": 22,
+    "scopeSignal": "none",
+    "verdict": "oversized"
+  },
+  "intent": "Finish the review parts and fix the six open viewer items",
+  "size": "oversized",
+  "source": "#1102",
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/702-review-parts-finish --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 2 call paths, 6 lines, 1 state block (4 states). Every cited file and line checks out."
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "states"
+  ],
+  "decisions": [
+    {
+      "decision": "Keep emitted cards on one line and scale thumbnails with max-width, not a transform",
+      "why": "Reproduced in VS Code: split lines broke two diagrams and the transform clipped labels on the third",
+      "rejected": "A separate mermaid.render path into images",
+      "by": "agent",
+      "at": "2026-12-21T14:01:10.448Z"
+    },
+    {
+      "decision": "Skips live under ## Skipped in verify.md with the box unticked",
+      "why": "Same shape as What did not work, and no pass count can read it as done",
+      "rejected": "A [-] box or a record in .spec-context.json",
+      "by": "agent",
+      "at": "2026-12-21T14:01:10.448Z"
+    },
+    {
+      "decision": "A One way group renders as a settled card with Considered and dropped",
+      "why": "The options node writes One way exactly when there is no real fork",
+      "rejected": "Hiding radios only when Decide is none",
+      "by": "agent",
+      "at": "2026-12-21T14:01:10.448Z"
+    },
+    {
+      "decision": "Narrow footer moves secondary actions into Other actions",
+      "why": "The menu exists; today Archive is hidden and Regenerate runs off the edge",
+      "rejected": "A two-row footer",
+      "by": "agent",
+      "at": "2026-12-21T14:01:10.448Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Plan: per-item fixes in their owning files, a skipped verify state, two widened messages",
+      "key_finding": "The thumbnail bug is the multi-line card HTML being split by the renderer, plus a CSS transform during measurement"
+    },
+    "tasks": {
+      "summary": "28 tasks in 7 phases; four independent stories after one contract change"
+    }
+  },
+  "approach": "Fix each item where its cause lives. Add a skipped verify state on the existing Pass/Fail write path. Keep emitted review HTML on one line and scale thumbnails with max-width.",
+  "currentTask": "T003",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Saved-filters fixture and the real-window review-parts step; reproduced both thumbnail bugs",
+      "files": [
+        "apps/vscode/tests/fixtures/plan-blocks/004-saved-filters",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Saved-filters fixture and the real-window review-parts step; reproduced both thumbnail bugs",
+      "files": [
+        "apps/vscode/tests/fixtures/plan-blocks/004-saved-filters",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "runDocRefinement takes ids, verifyResult takes skip",
+      "files": [
+        "packages/viewer/src/contract/viewer.ts"
+      ]
+    }
+  }
+}

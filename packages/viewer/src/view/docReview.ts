@@ -96,8 +96,9 @@ function refreshCounts(list: HTMLElement): void {
     const rows = Array.from(list.querySelectorAll<HTMLElement>('.sk-vc-row'));
     const pass = rows.filter((r) => r.dataset.state === 'pass').length;
     const fail = rows.filter((r) => r.dataset.state === 'fail').length;
-    const open = rows.length - pass - fail;
-    const started = pass + fail > 0;
+    const skip = rows.filter((r) => r.dataset.state === 'skip').length;
+    const open = rows.length - pass - fail - skip;
+    const started = pass + fail + skip > 0;
     list.dataset.started = String(started);
     const counts = list.querySelector<HTMLElement>('[data-vc-counts]');
     if (!counts) return;
@@ -106,6 +107,7 @@ function refreshCounts(list: HTMLElement): void {
         return;
     }
     const parts = [count('pass', `${pass} pass`), count('fail', `${fail} fail`)];
+    if (skip) parts.push(count('skip', `${skip} skipped`));
     if (open) parts.push(count('open', `${open} not run`));
     counts.replaceChildren(...parts);
 }
@@ -120,7 +122,7 @@ function markStep(row: HTMLElement, state: string): void {
 function onVerifyResult(button: HTMLElement): void {
     const row = button.closest<HTMLElement>('.sk-vc-row');
     const result = button.dataset.vcResult;
-    if (!row || (result !== 'pass' && result !== 'fail')) return;
+    if (!row || (result !== 'pass' && result !== 'fail' && result !== 'skip')) return;
     const next = row.dataset.state === result ? '' : result;
     markStep(row, next);
     onAction({ type: 'verifyResult', step: Number(row.dataset.step) || 0, result: next || 'none', lineNum: lineOf(row) });
