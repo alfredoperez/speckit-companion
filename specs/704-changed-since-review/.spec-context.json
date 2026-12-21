@@ -1,0 +1,181 @@
+{
+  "workflow": "companion",
+  "specName": "Mark a spec or plan that changed since its review",
+  "branch": "feat/1106-changed-since-review",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:44:44.478Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T21:45:14.411Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:45:14.564Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:45:29.759Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:45:29.968Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:45:30.585Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:45:30.712Z"
+    }
+  ],
+  "request": "Mark a review stale when the spec or plan changes after it\n\nA reviewer can approve a plan, come back after someone edits it and see nothing to indicate that the approval covered different text. The same gap applies to a reviewed spec. Once the review components in #1102 are in, record which version the person reviewed and show **Changed since review** beside the affected document in both the viewer and the sidebar.\n\n## What exists today\n\nCheck receipts already go out of date when code changes after a check. The viewer tracks staleness per document, and review comments record whether they’re pending or applied. None of those records identifies the content a person reviewed or approved.\n\n## What is left\n\nSave a fingerprint of the spec or plan at review or approval. Compare it with the current document when showing the review. A fresh review should replace the old fingerprint so the marker clears. #1102 keeps its scope on the existing review components and viewer fixes.\n\n## Drift on finished specs: held, and why\n\nA Reddit commenter asked for “a check that flags a diff touching an area whose spec section didn't change”. Companion had a drift report for this. In #723 it flagged 34 capabilities, 32 from one baseline, so a maintainer couldn’t pick out the one that needed attention. #1008 retired the report and its registry. A finished spec now records one change, and later work is expected to edit the files it cites. Comparing those files with their state at completion would raise the same noisy warnings. [Reddit discussion](https://www.reddit.com/r/SpecDrivenDevelopment/comments/1yftdms/is_specdriven_development_running_into_the_exact/) · [Drift report #723](https://github.com/alfredoperez/speckit-companion/issues/723) · [Retirement PR #1008](https://github.com/alfredoperez/speckit-companion/pull/1008)\n\nReopen the drift idea when there’s a rule that can distinguish a broken promise from ordinary later edits on real finished specs. #1105 addresses the same request when someone makes the next change: its requirements check compares the new diff with decisions in specs it extends or replaces.\n\n## Done when\n\n- Reviewing or approving a spec or plan leaves it current while its content matches what the person saw.\n- Editing that document shows “Changed since review” in both the viewer and the sidebar. Editing only the plan leaves the spec’s review current.\n- Reviewing the edited document clears its marker in both places. The reviewer can still see which comments are pending or applied.\n\n<details><summary>Technical details</summary>\n\n`StalenessMap` already holds state per document type. `ReviewComment` has `pending` and `applied` statuses. Store the content fingerprint with the human review or approval. The git tree used by `receipts.py` and `filesChangedSince` answers a different question about code changed after a check.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Showing what changed",
+    "Flagging finished specs whose code later changed",
+    "Reviews of tasks or other documents"
+  ],
+  "context": [
+    "area: apps/vscode/src/features/spec-viewer/messageHandlers.ts (approve, refine, review answers, option picks)",
+    "area: apps/vscode/src/features/spec-viewer/specViewerProvider.ts (navigation state)",
+    "area: apps/vscode/src/features/specs/specExplorerProvider.ts (document rows)",
+    "area: packages/viewer/src/core/staleness.ts (which specs may show a mark)",
+    "constraint: unknown fields of .spec-context.json survive every write"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Approving or marking reviewed records which text was reviewed",
+      "tasks": [
+        "T002",
+        "T003",
+        "T005"
+      ]
+    },
+    "FR-002": {
+      "title": "An answer, a pick or a Refine starts a review and never replaces one",
+      "tasks": [
+        "T002",
+        "T010",
+        "T011"
+      ]
+    },
+    "FR-003": {
+      "title": "The page and the rail item say Changed since review",
+      "tasks": [
+        "T004",
+        "T006",
+        "T007"
+      ]
+    },
+    "FR-004": {
+      "title": "The sidebar row carries the same mark",
+      "tasks": [
+        "T004",
+        "T008"
+      ]
+    },
+    "FR-005": {
+      "title": "One document's review ignores the other's text",
+      "tasks": [
+        "T002",
+        "T003"
+      ]
+    },
+    "FR-006": {
+      "title": "A new review clears the mark in both places",
+      "tasks": [
+        "T009",
+        "T011"
+      ]
+    },
+    "FR-007": {
+      "title": "Comments keep pending or applied",
+      "tasks": [
+        "T009"
+      ]
+    },
+    "FR-008": {
+      "title": "A completed or archived spec shows no mark",
+      "tasks": [
+        "T002",
+        "T003"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 14,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Show when a spec or plan changed after someone reviewed it",
+  "size": "normal",
+  "source": "#1106",
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/704-changed-since-review --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 3 call paths, 6 lines, 1 state block (3 states). Every cited file and line checks out."
+    }
+  ],
+  "planBlocks": [
+    "calls",
+    "states"
+  ],
+  "decisions": [
+    {
+      "decision": "Store a SHA-256 of the document's text with the time of the review",
+      "why": "It answers whether the text is the same, and nothing else",
+      "rejected": "File dates change on a checkout; a git revision misses text that is not committed",
+      "by": "agent",
+      "at": "2026-12-21T21:45:29.506Z"
+    },
+    {
+      "decision": "Answers, picks and Refine start a review but never replace one",
+      "why": "One row is not the whole document, so it must not clear a mark",
+      "rejected": "Letting every click count as a new review",
+      "by": "agent",
+      "at": "2026-12-21T21:45:29.506Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "One shared comparison, two surfaces",
+      "key_finding": "The sidebar already refreshes when any file of a spec changes, so it needs no new watcher"
+    },
+    "tasks": {
+      "summary": "14 tasks in 4 phases"
+    }
+  },
+  "approach": "Store a fingerprint per reviewed document on the spec's record. The viewer and the sidebar compare it with the file through one shared function, and finished specs are never marked."
+}

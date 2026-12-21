@@ -303,6 +303,8 @@ export interface NavState<Report = unknown> {
     removedDocument?: string | null;
     /** Branch or folder of the other worktree this spec belongs to; set only when the page is read-only for that reason. */
     otherWorktree?: string;
+    /** Documents whose text changed after a person reviewed them, by document type, with the date of that review. */
+    reviewChanges?: Record<string, { reviewedAt: string }>;
     /** Which banner the Activity panel renders (viewer only): install, update, or none. */
     installPrompt?: InstallPrompt | null;
     /** Run-recovery affordance for a quiet in-flight run (issue #418). */
@@ -455,6 +457,10 @@ export type ViewerToExtensionMessage =
           doc: ReviewCommentDoc;
           /** Only these pending comments; all of the document's when absent. */
           ids?: string[];
+      }
+    // The reader read the open spec or plan again after it changed
+    | {
+          type: 'markReviewed';
       }
     // Lifecycle actions
     | {

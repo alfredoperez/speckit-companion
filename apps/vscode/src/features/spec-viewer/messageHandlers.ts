@@ -67,6 +67,7 @@ import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../pro
 import { reportFile } from "../reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
 import { lineageFor, resolveSpecLink } from "../specs/specLineage";
+import { recordReview, reviewedDocOf } from "../specs/documentReviews";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";
 import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
@@ -174,6 +175,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     removeComment: (msg, dir, deps) => handleRemoveComment(dir, msg.id, deps),
     editComment: (msg, dir, deps) => handleEditComment(dir, msg.id, msg.comment, deps),
     runDocRefinement: (msg, dir, deps) => dispatchDocRefinement(dir, msg.doc, deps, msg.ids),
+    markReviewed: (_msg, dir, deps) => saveReview(dir, deps.getInstance(dir)?.state.currentDocument, "whole", deps),
     completeSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.COMPLETED, deps),
     archiveSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ARCHIVED, deps),
     reactivateSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ACTIVE, deps),
@@ -491,6 +493,7 @@ async function handleApprove(
 
   const nextStep = nextWorkflowStep(steps, currentName);
   if (nextStep) {
+    await saveReview(specDirectory, currentName, "whole", deps);
     const watch = watchStepDispatch({
       specDir: specDirectory,
       step: nextStep.name,
@@ -899,13 +902,34 @@ async function handlePickOption(
   await persistReviewChoice(specDirectory, (ctx) => recordDecision(ctx, entry), deps);
 }
 
+/** Records the text on disk as reviewed; `name` is a step or a document type, and one that is not a spec or a plan is ignored. */
+async function saveReview(
+  specDirectory: string,
+  name: string | undefined,
+  mode: "whole" | "first",
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  const doc = reviewedDocOf(name);
+  const file = doc && deps.getInstance(specDirectory)?.state.availableDocuments.find((d) => d.type === doc && d.exists);
+  if (!doc || !file) return;
+  try {
+    const text = await fs.promises.readFile(file.filePath, "utf-8");
+    await persistContextMutation(specDirectory, (ctx) => recordReview(ctx, doc, text, mode), deps);
+  } catch (error) {
+    deps.outputChannel.appendLine(`[SpecViewer] Could not record the review of ${doc}: ${error}`);
+  }
+}
+
 /** Writes a choice the page already shows; when nothing could be written, the page is sent again so it drops the choice. */
 async function persistReviewChoice(
   specDirectory: string,
   mutate: (ctx: SpecContext) => SpecContext,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
-  if (await persistContextMutation(specDirectory, mutate, deps)) return;
+  if (await persistContextMutation(specDirectory, mutate, deps)) {
+    await saveReview(specDirectory, deps.getInstance(specDirectory)?.state.currentDocument, "first", deps);
+    return;
+  }
   const instance = deps.getInstance(specDirectory);
   if (instance) await deps.sendContentUpdateMessage(specDirectory, instance.state.currentDocument);
 }
@@ -1408,6 +1432,7 @@ async function dispatchDocRefinement(
   deps.outputChannel.appendLine(
     `[SpecViewer] Dispatching ${pending.length} refinement(s) for ${doc} (direct edit)`,
   );
+  await saveReview(specDirectory, doc, "first", deps);
   // Applied before the send: starting a terminal takes seconds, and a second Refine in that time would send them again.
   const ids = pending.map((c) => c.id);
   await persistContextMutation(specDirectory, (c) => markApplied(c, ids), deps);

@@ -28,7 +28,7 @@ A spec in flight shows its last finished task and how long ago anything happened
 
 Specs from the project's other git worktrees join the same list, each tagged with its worktree's branch, like `feat/700-x · T004 · 5m ago`. They update as that worktree's run goes on. They open read-only, because the run belongs to the window it runs in. The page says so and names the worktree to open, shows the saved comments and choices, and hides every button that would change the spec or send work.
 
-Each document under a spec has a mark: a green check when it's done, a blue dot while in progress, a hollow circle when the file exists and the workflow hasn't reached it, and `not created` when it isn't on disk.
+Each document under a spec has a mark: a green check when it's done, a blue dot while in progress, a hollow circle when the file exists and the workflow hasn't reached it, and `not created` when it isn't on disk. A spec or plan edited after you reviewed it reads `Changed since review`.
 
 The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow Builder and New Spec. Filter matches the folder slug or the readable name, and an empty value clears it. Sort offers Number (the default, highest first), Name, Date Created, Date Modified and Workflow Step.
 
@@ -147,6 +147,8 @@ A link to another document or another spec opens in the viewer at the heading it
 ### Banners
 
 A document written before the one above it changed gets a banner with **Regenerate**, so editing the spec after the plan exists marks the plan as stale.
+
+A spec or plan whose text differs from what you last reviewed says **Changed since review**, with the date of that review, and its tab reads "changed". Moving on with the footer's Next button counts as a review. So does a first answer, option pick or Refine on a document you never reviewed. Read the change and press **Mark reviewed** to clear it. A change to the plan leaves the review of the spec alone, your comments keep their state, and completed and archived specs never show it.
 
 <DocFigure src="viewer-removed-doc.png" caption="plan.md was deleted while it was open, so the viewer fell back to the Specification and named what happened." />
 

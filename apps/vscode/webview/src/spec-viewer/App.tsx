@@ -3,6 +3,7 @@ import { ReportPage } from './report-pages/ReportPage';
 import { StaleBanner } from './components/StaleBanner';
 import { ReadOnlyBanner } from './components/ReadOnlyBanner';
 import { RemovedDocBanner } from './components/RemovedDocBanner';
+import { ChangedSinceReviewBanner } from './components/ChangedSinceReviewBanner';
 import { FooterActions } from './components/FooterActions';
 import { InstallBanner } from './components/InstallBanner';
 import { navState } from './signals';
@@ -21,6 +22,7 @@ export function App({ specStatus }: AppProps) {
                 <ReadOnlyBanner />
                 <RemovedDocBanner />
                 <StaleBanner />
+                <ChangedSinceReviewBanner />
             </>
         ),
         footer: <FooterActions initialSpecStatus={specStatus} />,

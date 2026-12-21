@@ -497,3 +497,21 @@ describe('StepTab — a report tab written for an earlier assessment', () => {
         }
     });
 });
+
+describe('StepTab: a document that changed since its review', () => {
+    afterEach(() => {
+        navState.value = null;
+    });
+
+    it('marks that tab and no other', () => {
+        navState.value = { reviewChanges: { spec: { reviewedAt: '2026-12-21T10:00:00Z' } } } as unknown as typeof navState.value;
+        for (const [type, label, mark] of [['spec', 'Spec', 'changed'], ['plan', 'Plan', undefined]] as const) {
+            const c = renderTab(baseProps({ doc: doc(type, true, label) }));
+            try {
+                expect(c.querySelector('.stale-badge')?.textContent).toBe(mark);
+            } finally {
+                cleanup(c);
+            }
+        }
+    });
+});

@@ -62,6 +62,7 @@ import { readSpecContext, SPEC_CONTEXT_FILENAME, SpecContextParseError } from ".
 import { writeSpecContext } from "../specs/specContextWriter";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { makeDefaultGitRunner } from "../../core/utils/git";
+import { changedSinceReview } from "../specs/documentReviews";
 import { isInOtherCheckout, otherWorktreeTag, WORKTREES_TIMEOUT_MS } from "../../core/worktrees";
 import { deriveStepHistory } from "../specs/stepHistoryDerivation";
 import { backfillMinimalContext } from "../specs/specContextBackfill";
@@ -926,6 +927,7 @@ export class SpecViewerProvider {
         await this.readSpecTitle(doc, documents, content),
         viewerState,
         instance.otherWorktree,
+        this.reviewChanges(specDirectory, documents),
       );
 
       this.outputChannel.appendLine(
@@ -1298,6 +1300,7 @@ export class SpecViewerProvider {
       landing: instance.state.landing,
       removedDocument: instance.state.removedDocument ?? null,
       otherWorktree: instance.otherWorktree,
+      reviewChanges: this.reviewChanges(specDirectory, instance.state.availableDocuments),
       // Must be re-sent on every update: the webview replaces the whole navState
       // object, so omitting this would make the relocated Activity-panel banner
       // (#255) vanish on the first content/spec-context refresh after load.
@@ -1308,6 +1311,15 @@ export class SpecViewerProvider {
     instance.overviewAvailable = hasOverview(viewerState, navState.activityPanelEnabled ?? true);
 
     return { doc, content, navState, viewerState, featureCtx, derived };
+  }
+
+  /** The spec and plan whose text is not the one a person last reviewed. */
+  private reviewChanges(specDirectory: string, documents: SpecDocument[]): NavState["reviewChanges"] {
+    const ctx = readSpecContextSyncSafe(specDirectory);
+    return Object.fromEntries(documents.flatMap(d => {
+      const reviewedAt = d.exists && changedSinceReview(ctx, d.type, d.filePath);
+      return reviewedAt ? [[d.type, { reviewedAt }]] : [];
+    }));
   }
 
   /** A spec from another worktree: its run belongs to that window, so this one only shows it. */

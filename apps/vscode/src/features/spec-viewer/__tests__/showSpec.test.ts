@@ -124,7 +124,7 @@ describe('SpecViewerProvider.showSpec', () => {
         const lastArg = () => {
             const calls = (generateHtml as jest.Mock).mock.calls;
             const call = calls[calls.length - 1];
-            return call[call.length - 4];
+            return call[call.length - 5];
         };
         const fileBytes = (files: Record<string, string>) => (uri: vscode.Uri) =>
             files[uri.fsPath] === undefined
