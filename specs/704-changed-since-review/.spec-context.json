@@ -312,10 +312,10 @@
       "command": "npx tsc --noEmit -p ./",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 2.7,
+      "durationSeconds": 2.6,
       "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
-      "commit": "1a0e3539",
-      "tree": "81f47e44fdddff82555a4b933748ed4aa0f3712d"
+      "commit": "c8271cb8",
+      "tree": "ac9c4d7b9904e4d3eefb0964c994c418d8356b70"
     },
     {
       "what": "webview types",
@@ -324,8 +324,8 @@
       "exitCode": 0,
       "durationSeconds": 3.1,
       "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' -p tsconfig.webview.json --noEmit",
-      "commit": "1a0e3539",
-      "tree": "0ce4a61a836f6fdaa6bfd424c2f022cbb9ee566e"
+      "commit": "c8271cb8",
+      "tree": "3a225c2af9c54e12d2ba1c4a862a1f4f2c8f6ea5"
     },
     {
       "what": "lint",
@@ -334,18 +334,18 @@
       "exitCode": 0,
       "durationSeconds": 0.4,
       "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
-      "commit": "1a0e3539",
-      "tree": "e5c3a1a36e3390d25556d24f8f98deaee4c17371"
+      "commit": "c8271cb8",
+      "tree": "4e1d51374bf859ff2a1f6646d3ee6da98fc130d5"
     },
     {
       "what": "command bodies",
       "command": "python3 apps/speckit-extension/scripts/build.py --check",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 0.0,
+      "durationSeconds": 0.1,
       "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
-      "commit": "1a0e3539",
-      "tree": "15dfbecbebeca4d7b4bc1a9f29e849ec846407e9"
+      "commit": "c8271cb8",
+      "tree": "aadaf7ce665913f2894ead1ad6348c10fa8c1aa0"
     },
     {
       "what": "storyboards and media",
@@ -354,18 +354,18 @@
       "exitCode": 0,
       "durationSeconds": 0.2,
       "result": "  not built locally 14 · Not built locally: content/media/feature-clips/*/renders/ is gitignored (content/media/.gitignore). These rebuild with `npm run render` in the composition directory, and a fresh clone will always list them. · OK every output in the manifest exists and both READMEs agree with it.",
-      "commit": "1a0e3539",
-      "tree": "6b76e0c731451402e1505261590187552d02e465"
+      "commit": "c8271cb8",
+      "tree": "72afa2bd53bd9f20ad3be2e9e22b93d6b8025bcc"
     },
     {
       "what": "review flow tests",
       "command": "npx jest documentReview docReview showSpec",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 3.3,
-      "result": "Snapshots:   0 total · Time:        2.213 s · Ran all test suites matching /documentReview|docReview|showSpec/i.",
-      "commit": "1a0e3539",
-      "tree": "88eff3d69715eae8a7b994211c9682b76b07ddf1"
+      "durationSeconds": 3.8,
+      "result": "Snapshots:   0 total · Time:        2.999 s, estimated 10 s · Ran all test suites matching /documentReview|docReview|showSpec/i.",
+      "commit": "c8271cb8",
+      "tree": "0a454d6d99645c7e3cfcb4dfd859554672c71052"
     },
     {
       "what": "The full suite: jest 5,244, tooling, canvas 230, python 1,680",
