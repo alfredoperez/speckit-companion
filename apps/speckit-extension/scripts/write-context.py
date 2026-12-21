@@ -984,7 +984,7 @@ def _main() -> int:
         "--batch", dest="batch", default=None, metavar="JSON",
         help="Apply the whole end-of-step capture volley in one call — a JSON object with "
              "any of verified/decisions/concerns/amendments/expectations/context/coverage (with tasks/tests/"
-             "title/assumes)/step_summary/"
+             "title/assumes)/requirements_check/least_sure/step_summary/"
              "last_action, written through the same additive writers. Collapses the volley "
              "to one invocation; each writer still performs its own atomic write. Every list "
              "de-dupes except amendments, which appends on each run.",

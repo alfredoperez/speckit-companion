@@ -5,7 +5,7 @@
  * Legacy records (`transitions`, status `active`) need the extension's normalizer first.
  */
 import { z } from 'zod';
-import { HISTORY_ENTRY_BY, STATUSES, STEP_NAMES, type HistoryEntryBy, type Status, type StepName } from './specContext';
+import { HISTORY_ENTRY_BY, REQUIREMENTS_CHECK_RUNS, STATUSES, STEP_NAMES, type HistoryEntryBy, type Status, type StepName } from './specContext';
 
 const stepName = z.enum(STEP_NAMES as [StepName, ...StepName[]]);
 const status = z.enum(STATUSES as [Status, ...Status[]]);
@@ -129,6 +129,10 @@ export const SpecContextSchema = z.looseObject({
             raised: z.looseObject({ tier, reason: z.string(), by: z.string(), at: z.string() }).optional(),
         })
         .optional(),
+    requirements_check: z
+        .looseObject({ ran: z.enum(REQUIREMENTS_CHECK_RUNS), worker_left: z.string().optional() })
+        .optional(),
+    least_sure: z.string().optional(),
     source: z.string().optional(),
     extends: z.string().optional(),
     supersedes: z.string().optional(),

@@ -4,6 +4,7 @@ import { IntentSection, OverviewTiming, CoverageSection, DecisionsSection, Verif
 import type { HistoryEntry, ViewerState } from '../../types';
 import { deriveStepHistory, deriveTimingSummary } from '../../../../../src/features/specs/stepHistoryDerivation';
 import { deriveConvergeResult } from '../../../../../src/features/spec-viewer/convergeResult';
+import { deriveViewerState } from '../../../../../src/features/spec-viewer/stateDerivation';
 import type { SpecContext } from '../../../../../src/core/types/specContext';
 
 const base = (overrides: Partial<ViewerState>): ViewerState => ({
@@ -738,6 +739,36 @@ describe('VerifiedSection', () => {
     it('stays hidden with a risk but nothing checked, so the depth does not read as verification', () => {
         const host = mount([], { risk: { tier: 'low', computed: 'low', reasons: [] } });
         expect(host.querySelector('.dossier-depth')).toBeNull();
+    });
+
+    describe('how the requirements check ran', () => {
+        const drawn = (record: Record<string, unknown>, verified: unknown[] = [{ what: 'Jest' }]) => {
+            const state = deriveViewerState({ currentStep: 'implement', status: 'implemented', history: [], verified, ...record } as never) as unknown as ViewerState;
+            const host = document.createElement('div');
+            render(h(VerifiedSection, { state }), host);
+            return host;
+        };
+
+        it.each([
+            [{ ran: 'worker' }, 'Requirements check The run says a fresh worker did it.'],
+            [{ ran: 'session', worker_left: 'nothing' }, 'Requirements check The run says the session that wrote the code did it. A worker failed first and left: nothing'],
+            [{ ran: 'skipped' }, 'Requirements check The run says it was skipped.'],
+        ])('reads %j from the record', (requirements_check, text) => {
+            expect(drawn({ requirements_check }).querySelector('.dossier-closeout')?.textContent).toBe(text);
+        });
+
+        it('shows the doubt as text, with or without a recorded check', () => {
+            const host = drawn({ least_sure: 'the <b>retry</b>' }, []);
+            expect(host.querySelector('.dossier-closeout')?.textContent).toBe('Least sure about the <b>retry</b>');
+            expect(host.querySelector('.dossier-count')).toBeNull();
+        });
+
+        it.each([{}, { requirements_check: 'worker' }, { requirements_check: { ran: 'constructor' } }, { requirements_check: ['worker'], least_sure: 7 }])(
+            'adds nothing for %j',
+            record => {
+                expect(drawn(record).querySelector('.dossier-closeout')).toBeNull();
+            },
+        );
     });
 
     it('shows no pill without a risk', () => {

@@ -2,7 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { resolveSpecDirectories, type SpecDirectoryInfo } from '../../core/specDirectoryResolver';
 import { resolveSpecDisplayName } from '../../core/utils/specDisplayName';
-import type { SpecContext, SpecLink } from '../../core/types/specContext';
+import type { EarlierDecisions, SpecContext, SpecLink } from '../../core/types/specContext';
+import { pickDecisions } from 'speckit-viewer/core/stateDerivation';
 import { readSpecContextSyncSafe } from './specContextReader';
 
 export interface SpecLineage {
@@ -90,6 +91,26 @@ export function lineageFor(root: string): Promise<{ index: SpecIndex; lineage: M
         build.catch(() => { if (cached === build) invalidateLineage(); });
     }
     return cached;
+}
+
+/** The decisions of each spec this one extends or replaces, read from that spec's own record. */
+export function earlierDecisions(
+    index: SpecIndex,
+    selfFolder: string,
+    ctx: Pick<SpecContext, 'extends' | 'supersedes'>,
+): EarlierDecisions[] {
+    const self = resolveSpecLink(index, selfFolder);
+    const out: EarlierDecisions[] = [];
+    for (const relation of ['extends', 'supersedes'] as const) {
+        const target = resolveSpecLink(index, ctx[relation]);
+        if (!target || target.path === self?.path || out.some(e => e.folder === target.path)) continue;
+        try {
+            const earlier = readSpecContextSyncSafe(path.join(index.root, target.path));
+            const decisions = earlier && pickDecisions(earlier);
+            if (decisions) out.push({ folder: target.path, name: resolveSpecDisplayName(earlier.specName, target.name), relation, decisions });
+        } catch { /* an unreadable record shows no decisions */ }
+    }
+    return out;
 }
 
 export function invalidateLineage(): void {

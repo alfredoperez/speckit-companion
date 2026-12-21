@@ -75,7 +75,9 @@ Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as
 
 **Hand the requirements and the diff to one worker that knows nothing about how you built this.** Re-reading your own work confirms your own reasoning, which is how a run ships a broken feature with every test green — so this check is only worth anything done by someone else.
 
-Dispatch one worker in the foreground and take its answer in this same turn; never start it in the background and end your turn, because the step then sits idle until a notification arrives. Give it three things and nothing else: the **Functional Requirements** from `spec.md` verbatim, the diff of what this run changed (against the commit implement started from, new files included), and the project's conventions. No plan, no task list, no summary of your approach. Those are what you want checked; handing them over is what breaks the check, because a worker told why the code is right will agree that it is right.
+Dispatch one worker in the foreground and take its answer in this same turn; never start it in the background and end your turn, because the step then sits idle until a notification arrives. Give it these and nothing else: the **Functional Requirements** from `spec.md` verbatim, the diff of what this run changed (against the commit implement started from, new files included), the project's conventions and, when there are any, the earlier decisions below. No plan, no task list, no summary of your approach. Those are what you want checked; handing them over is what breaks the check, because a worker told why the code is right will agree that it is right.
+
+**Earlier decisions.** When `.spec-context.json` has `extends` or `supersedes`, open the `.spec-context.json` in each folder it names (a path from the project root, or a folder name under the specs folder) and take its `decisions`: each `decision`, `why` and `rejected`, with that spec's folder. Read them there and copy them into no file. Follow the direct link only. No link, a link that leaves this project or points at this spec, or a record you cannot read: leave them out.
 
 Ask for one line per requirement, one of three verdicts, judging each requirement **as written** rather than as the implementation narrows it:
 
@@ -83,16 +85,24 @@ Ask for one line per requirement, one of three verdicts, judging each requiremen
 - **`missing`** — nothing in the diff does this.
 - **`at risk`** — something does this and something else can undo it. Name both. This is the verdict that earns the node: a requirement can be satisfied in one place and defeated a few lines later by code that was already there, and both readings look reasonable alone. Tell it to say, too, whether a test covers the real screen the requirement describes or a component built inside the test file, because the second proves nothing about the app.
 
+With earlier decisions in hand, ask for one more line for each one the diff goes against, and none for the rest:
+
+- **`conflict`** — name the earlier decision, the spec that recorded it and the code that goes against it.
+
+**A `conflict` closes in one of two ways.** Change the code so the decision holds, or, when the request means to change it, record a decision in this spec that names the earlier one, its spec and why it changed. Never edit the earlier record.
+
 **An `at risk` closes with a test, never with an argument.** This is the whole point of the node and the one place it leaks: the reasoning that created a risk is the reasoning that will wave it away, and it sounds just as good the second time. A verdict answered with "that cannot happen because the library behaves this way" is not answered — that is a claim about the world, and the test is what settles it. Write the test that exercises the risk under the conditions the requirement names, not the conditions your implementation assumes. If the test passes, the risk was imaginary and you have proof. If you cannot write it, the risk is real and the code changes. A `missing` closes the same way: by code, not by explanation.
 
-On a host without subagents, do the same check yourself from only those three things: set the plan and the task list aside, read each requirement against the diff as if someone else wrote it, and say in your summary that the check ran inline.
+On a host without subagents, or when the worker fails, do the same check yourself from only those things: set the plan and the task list aside and read each requirement against the diff as if someone else wrote it. Keep what a failed worker returned, even if that is nothing: the record below asks for it.
 
-Anything you still disagree with after that goes in your summary as an open concern, in one sentence, so the next reader sees it. When the check ran, never record this step done with an unanswered `missing` or an untested `at risk`.
+Anything you still disagree with after that goes in your summary as an open concern, in one sentence, so the next reader sees it. When the check ran, never record this step done with an unanswered `missing` or `conflict`, or an untested `at risk`.
 <!-- /speckit-companion:node check-requirements -->
 <!-- speckit-companion:node record-verified -->
 6b. **Prove each requested rule where a reader meets it, before you call it verified.** For every requirement, at least one test drives the app's public surface (the rendered screen, the CLI, the API) in the exact condition the rule names, and none passes by reading internal state such as storage, a store or a private module. "Survives a reload" means building the app again from what storage kept and reading the screen; "sends in order" means counting the calls the app makes. A rule with no such test gets one now; if it fails, the code changes.
 
    Then name the risk in one line of your summary, `Risk: <item> (<why>)` or `Risk: none`, against these items: stored data or a stored format, security, a contract others consume, concurrency or ordering, delivery or dependencies, or behavior no test would catch. Before writing `Risk: none`, check whether your change edits code that behavior the request did not mention also uses.
+
+   Then ask yourself **"What are you least sure about?"** and answer in one honest sentence: the part you would check first if someone else had written this. It goes in `least_sure` below and in your summary.
 
 7. **Capture what was verified and decided in one call** the moment validation ends (best-effort; skip silently if `python3` is unavailable). Include only the keys you have; on a clean run `concerns` is absent:
    ```bash
@@ -101,17 +111,21 @@ Anything you still disagree with after that goes in your summary as an open conc
      "decisions":  [{"decision": "<implementation choice>", "why": "<why>", "rejected": "<alternative>"}],
      "concerns":   [{"note": "<friction, residual risk, or a `// simplified:` ceiling>", "step": "implement"}],
      "coverage":   [{"req": "FR-001", "tests": "<path.test.ts::case>"}, {"req": "FR-004", "assumes": "<what it relies on without a test>"}],
+     "requirements_check": {"ran": "<worker|session|skipped>", "worker_left": "<only when a worker failed: what it returned, or nothing>"},
+     "least_sure": "<the one thing you are least sure about>",
      "step_summary": {"summary": "<what shipped in one line>"},
      "last_action": "<final breadcrumb>"
    }'; python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --verify-run "<what>::<command>" --verify-run "<what>::<command>"
    ```
+   `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. It says nothing about the risk tier in step 8.
+
    Every suite, build and lint goes through `--verify-run`, which runs the command and keeps its exit code. `verified` is only for what cannot be run, a manual pass or a judgement. A check you could not run is a `concerns` entry naming what was skipped; do **not** record a `--verified` for it. Finish every edit, changelog included, before the `--verify-run` calls: a later non-spec edit marks the checks out of date in the receipts.
 
 8. **Set the review depth from the risk tier** in the same breath:
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --risk
    ```
-   It prints the tier the changed files call for; raise it with `--risk-raise <normal|high> "<reason>"` if you know more, never lower. Review the diff before it is committed at that depth: low is your own careful read, normal one independent review, high two. When the work becomes a pull request, paste `python3 .specify/extensions/companion/scripts/receipts.py --feature-dir <feature_directory>` into its body unedited.
+   It prints the tier the changed files call for; raise it with `--risk-raise <normal|high> "<reason>"` if you know more, never lower. Review the diff before it is committed at that depth: low is your own careful read, normal one independent review, high two. Each independent reviewer starts fresh and read-only, and reads `.specify/extensions/companion/commands/reference/review-rubric.md` before the diff. One that fails is a `concerns` entry saying what it left, even if that is nothing. When the work becomes a pull request, paste `python3 .specify/extensions/companion/scripts/receipts.py --feature-dir <feature_directory>` into its body unedited.
 
 9. **Mutation check, only when the project turned it on.** If `.specify/companion.yml` sets `mutation: { enabled: true }`, read `.specify/extensions/companion/commands/reference/mutation-check.md` and follow it. Otherwise skip this.
 <!-- /speckit-companion:node record-verified -->

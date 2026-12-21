@@ -22,6 +22,8 @@ import {
     ViewerVerification,
     ViewerCoverageRow,
     ClassificationEntry,
+    REQUIREMENTS_CHECK_RUNS,
+    RequirementsCheckEntry,
     RiskEntry,
     TaskSummary,
     ConcernEntry,
@@ -145,7 +147,7 @@ function optTime(v: unknown): string | undefined {
     return s && !Number.isNaN(Date.parse(s)) ? s : undefined;
 }
 
-function pickDecisions(ctx: SpecContext): ViewerDecision[] | undefined {
+export function pickDecisions(ctx: Pick<SpecContext, 'decisions'>): ViewerDecision[] | undefined {
     const raw = pickEntryList<Record<string, unknown>>(ctx.decisions, 'decision');
     return raw?.map(e => {
         const earlier = (pickEntryList<Record<string, unknown>>(e.earlier, 'decision') ?? [])
@@ -279,6 +281,14 @@ function pickRisk(ctx: SpecContext): RiskEntry | undefined {
         out.raised = r as NonNullable<RiskEntry['raised']>;
     }
     return out;
+}
+
+function pickRequirementsCheck(ctx: SpecContext): RequirementsCheckEntry | undefined {
+    const v: unknown = ctx.requirements_check;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;
+    const e = v as Record<string, unknown>;
+    const ran = REQUIREMENTS_CHECK_RUNS.find(r => r === e.ran);
+    return ran && { ran, worker_left: optString(e.worker_left) };
 }
 
 function pickConcerns(ctx: SpecContext): ConcernEntry[] | undefined {
@@ -501,6 +511,8 @@ export function deriveViewerState<Footer = never, Step extends StepConfigLike = 
         coverage: pickCoverage(ctx),
         classification: pickClassification(ctx),
         risk: pickRisk(ctx),
+        requirementsCheck: pickRequirementsCheck(ctx),
+        leastSure: optString(ctx.least_sure),
         converge,
     };
 }

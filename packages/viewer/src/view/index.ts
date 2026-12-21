@@ -8,7 +8,7 @@ export { documentTitle, SpecHeader } from './components/SpecHeader';
 export { PageChrome } from './components/PageChrome';
 export { ActivityPanel } from './components/ActivityPanel';
 export { ActivityErrorBoundary } from './components/ActivityErrorBoundary';
-export { OverviewTiming, ConvergeCard, IntentSection, ExpectationsSection, VerifiedSection, DecisionsSection, CoverageSection } from './components/OverviewDossier';
+export { OverviewTiming, ConvergeCard, IntentSection, ExpectationsSection, VerifiedSection, DecisionsSection, EarlierDecisionsSection, CoverageSection } from './components/OverviewDossier';
 export { RunStrip } from './components/RunStrip';
 export { TimelineEvent, type TimelineEventProps } from './components/TimelineEvent';
 export { ElapsedTimer } from './components/ElapsedTimer';

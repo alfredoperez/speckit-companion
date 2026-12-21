@@ -7810,6 +7810,14 @@
   color: var(--sk-warning);
   background: var(--sk-warning-subtle);
 }
+:where(.sk-viewer) .dossier-closeout {
+  margin: 0 0 var(--sk-space-4);
+  color: var(--sk-text-body);
+  max-width: 72ch;
+}
+:where(.sk-viewer) .dossier-closeout p {
+  margin: 3px 0;
+}
 :where(.sk-viewer) .dossier-fence-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -8015,6 +8023,7 @@
   color: var(--sk-text-body);
   max-width: 72ch;
 }
+:where(.sk-viewer) .dossier-closeout b,
 :where(.sk-viewer) .dossier-decision b {
   margin-right: 5px;
   color: var(--sk-text-label);

@@ -32,6 +32,7 @@ var STEP_STATUS = {
   implement: { inFlight: "implementing", completed: "implemented" }
 };
 var DEFAULT_PIPELINE_STEPS = ["specify", "plan", "tasks", "implement"];
+var REQUIREMENTS_CHECK_RUNS = ["worker", "session", "skipped"];
 var SpecStatuses = {
   ACTIVE: "active",
   TASKS_DONE: "tasks-done",
@@ -489,6 +490,13 @@ function pickRisk(ctx) {
   }
   return out;
 }
+function pickRequirementsCheck(ctx) {
+  const v = ctx.requirements_check;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return void 0;
+  const e = v;
+  const ran = REQUIREMENTS_CHECK_RUNS.find((r) => r === e.ran);
+  return ran && { ran, worker_left: optString(e.worker_left) };
+}
 function pickConcerns(ctx) {
   const v = ctx.concerns;
   if (!Array.isArray(v) || v.length === 0) return void 0;
@@ -640,6 +648,8 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     coverage: pickCoverage(ctx),
     classification: pickClassification(ctx),
     risk: pickRisk(ctx),
+    requirementsCheck: pickRequirementsCheck(ctx),
+    leastSure: optString(ctx.least_sure),
     converge
   };
 }
