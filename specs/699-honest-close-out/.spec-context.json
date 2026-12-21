@@ -427,33 +427,30 @@
       "command": "npx tsc --noEmit -p ./",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 35.0,
+      "durationSeconds": 2.9,
       "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
-      "commit": "2623fad0",
-      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+      "commit": "a531cdb0",
+      "tree": "1e6752623facc517b64bb676661b8a7b6c072180"
     },
     {
       "what": "Lint",
       "command": "npm run lint",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 4.1,
+      "durationSeconds": 0.5,
       "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
-      "commit": "2623fad0",
-      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+      "commit": "a531cdb0",
+      "tree": "1e6752623facc517b64bb676661b8a7b6c072180"
     },
     {
       "what": "Full test suite",
-      "command": "npm run test:all",
+      "command": "npm run test:all > /tmp/all1118.log 2>&1",
       "source": "derived",
-      "exitCode": 1,
-      "durationSeconds": 569.9,
-      "result": "---------------------------------------------------------------------- · Ran 1656 tests in 377.087s · FAILED (failures=2, skipped=14)",
-      "warnings": [
-        "exited 1"
-      ],
-      "commit": "2623fad0",
-      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+      "exitCode": 0,
+      "durationSeconds": 261.3,
+      "result": "no output",
+      "commit": "a531cdb0",
+      "tree": "cab097622a6c9b1b8bf4fa813bcde36b8bfdf7e5"
     },
     {
       "what": "Command inventory tests in a clean clone",
@@ -461,9 +458,9 @@
       "source": "derived",
       "exitCode": 0,
       "durationSeconds": 0.2,
-      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.154s · OK",
-      "commit": "2623fad0",
-      "tree": "8a08e2d718572282ab7f14db3ded48b87f21048a"
+      "result": "---------------------------------------------------------------------- · Ran 30 tests in 0.146s · OK",
+      "commit": "a531cdb0",
+      "tree": "1e6752623facc517b64bb676661b8a7b6c072180"
     }
   ],
   "decisions": [
