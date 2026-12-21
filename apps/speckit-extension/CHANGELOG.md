@@ -8,11 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
-<<<<<<< HEAD
+### Added
 - **Start from the spec that came before.** The Forward specs template ==finds the finished spec your change follows== and asks before linking it. ([#1121](https://github.com/alfredoperez/speckit-companion/pull/1121)) <!-- area: pipeline -->
 - **Two more workflow templates.** Start from ==More checks for a careful review or Turbo for a small change==, and edit every step afterwards. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline -->
-=======
->>>>>>> 2623fad0 (fix(companion): keep the close-out lines readable and in this project)
+- **Say the size you want.** Write "treat this as simple" in a request, and ==every run prints the size it chose and why==. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline -->
+- **A straighter close-out.** The requirements check ==names any earlier decision you broke==, and the receipts say who ran it and what is in doubt. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: pipeline -->
 
 ### Changed
 - **The code step stays in one session.** It builds every phase itself, ==records progress once per phase==, and never sits idle behind the requirements check. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113)) <!-- area: pipeline -->
