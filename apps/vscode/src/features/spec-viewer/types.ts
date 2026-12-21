@@ -30,6 +30,7 @@ export interface ViewerPanelConfig {
     /** Webview options */
     options: {
         enableScripts: true;
+        enableFindWidget: true;
         retainContextWhenHidden: false;
         localResourceRoots: vscode.Uri[];
     };

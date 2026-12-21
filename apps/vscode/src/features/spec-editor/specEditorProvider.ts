@@ -198,6 +198,7 @@ export class SpecEditorProvider {
             vscode.ViewColumn.One,
             {
                 enableScripts: true,
+                enableFindWidget: true,
                 retainContextWhenHidden: false,
                 localResourceRoots: [
                     vscode.Uri.joinPath(this.context.extensionUri, 'apps', 'vscode', 'webview'),
