@@ -2,7 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import type { SpecContext } from '../../../core/types/specContext';
-import { changedSinceReview, recordReview, reviewedDocOf } from '../documentReviews';
+import { reviewedDocOf } from 'speckit-viewer/contract';
+import { changedSinceReview, recordReview } from '../documentReviews';
 
 const AT = new Date('2026-12-21T10:00:00Z');
 const LATER = new Date('2026-12-22T10:00:00Z');
@@ -25,7 +26,7 @@ describe('the review of a spec or a plan', () => {
     const reviewed = () => recordReview(recordReview(base, 'spec', fs.readFileSync(spec, 'utf-8'), 'whole', AT), 'plan', '# Plan\n', 'whole', AT);
 
     it('knows the steps that write the spec and the plan, and no other', () => {
-        expect(['spec', 'specify', 'clarify', 'plan', 'tasks', 'verify', undefined].map(reviewedDocOf)).toEqual(['spec', 'spec', 'spec', 'plan', undefined, undefined, undefined]);
+        expect(['spec', 'specify', 'plan', 'tasks', 'verify', undefined].map(reviewedDocOf)).toEqual(['spec', 'spec', 'plan', undefined, undefined, undefined]);
     });
 
     it('is current while the file holds the reviewed text', () => {
@@ -74,7 +75,9 @@ describe('the review of a spec or a plan', () => {
         expect(changedSinceReview(base, 'spec', spec)).toBeUndefined();
         expect(changedSinceReview(reviewed(), 'spec', path.join(dir, 'gone.md'))).toBeUndefined();
         for (const review of [{ at }, { fingerprint: 'x' }, { fingerprint: 'x', at: 'soon' }, 'x', null]) {
-            expect(changedSinceReview({ ...base, reviews: { spec: review } } as unknown as SpecContext, 'spec', spec)).toBeUndefined();
+            const ctx = { ...base, reviews: { spec: review } } as unknown as SpecContext;
+            expect(changedSinceReview(ctx, 'spec', spec)).toBeUndefined();
+            expect(recordReview(ctx, 'spec', 'text', 'first', AT).reviews?.spec?.at).toBe(at);
         }
     });
 });

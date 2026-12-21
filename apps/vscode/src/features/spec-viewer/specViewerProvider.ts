@@ -418,7 +418,7 @@ export class SpecViewerProvider {
    * `.spec-context.json` change — post-action and external (FR-007). Uses the
    * same shared payload builder as the tab-switch path so the footer never
    * mixes a fresh viewerState with a stale partial navState, but skips
-   * document-content, tasks.md, and staleness reads (none are used by
+   * document-content and tasks.md reads (neither is used by
    * `viewerStateUpdated`). No-op when no panel is open.
    */
   public async refreshContextIfDisplaying(specContextPath: string): Promise<void> {
@@ -428,7 +428,7 @@ export class SpecViewerProvider {
 
     try {
       const built = await this.buildViewerPayload(specDir, instance.state.currentDocument, {
-        skipContentAndStaleness: true,
+        skipContent: true,
       });
       if (!built) return;
       this.refreshPanelTitle(specDir);
@@ -1179,14 +1179,13 @@ export class SpecViewerProvider {
     documentType: DocumentType,
     options?: {
       /**
-       * When true, skips reading document content, `tasks.md`, and
-       * recomputing the staleness map. Use for `viewerStateUpdated` refreshes
+       * When true, skips reading document content and `tasks.md`. Use for `viewerStateUpdated` refreshes
        * triggered by `.spec-context.json` changes: the message doesn't carry
        * `content`, so the extra disk I/O is unnecessary and increases the risk
        * of transient failures. Cached `taskCompletionPercent` and `specStatus`
        * are reused to keep navState self-consistent.
        */
-      skipContentAndStaleness?: boolean;
+      skipContent?: boolean;
     },
   ): Promise<{
     doc: SpecDocument;
@@ -1216,7 +1215,7 @@ export class SpecViewerProvider {
     // that adds latency and transient-failure surface area.
     let content = "";
     let tasksContent = "";
-    if (!options?.skipContentAndStaleness) {
+    if (!options?.skipContent) {
       ({ content } = await this.readDocumentContent(doc));
       tasksContent = await this.readTasksContent(doc, instance.state.availableDocuments, content);
     }
@@ -1244,21 +1243,19 @@ export class SpecViewerProvider {
     // For context-only refreshes, reuse the cached task-completion percent and
     // re-derive specStatus from it so navState stays self-consistent without
     // re-reading tasks.md.
-    const effectiveTaskPct = options?.skipContentAndStaleness
+    const effectiveTaskPct = options?.skipContent
       ? instance.state.taskCompletionPercent
       : derived.taskCompletionPercent;
-    const effectiveTaskCounts = options?.skipContentAndStaleness
+    const effectiveTaskCounts = options?.skipContent
       ? instance.state.taskCounts
       : derived.taskCounts;
-    const effectiveSpecStatus = options?.skipContentAndStaleness
+    const effectiveSpecStatus = options?.skipContent
       ? resolveSpecStatus(featureCtx, effectiveTaskPct)
       : derived.specStatus;
 
-    // Skip staleness recompute for context-only refreshes; the UI only updates
-    // staleness indicators on full content refreshes (tab switches, file saves).
-    const stalenessMap = options?.skipContentAndStaleness || !isStalenessRelevant(featureCtx?.status)
-      ? {}
-      : await computeStaleness(instance.state.availableDocuments);
+    const stalenessMap = isStalenessRelevant(featureCtx?.status)
+      ? await computeStaleness(instance.state.availableDocuments)
+      : {};
 
     const runInfo = this.deriveRunningStepInfo(derived.derivedStepHistory);
 
@@ -1269,7 +1266,7 @@ export class SpecViewerProvider {
       workflowPhase: derived.workflowPhase,
       taskCompletionPercent: effectiveTaskPct,
       taskCounts: effectiveTaskCounts,
-      tasksMarkdown: options?.skipContentAndStaleness || resolvedType !== CORE_DOCUMENTS.SPEC ? undefined : tasksContent,
+      tasksMarkdown: options?.skipContent || resolvedType !== CORE_DOCUMENTS.SPEC ? undefined : tasksContent,
       isViewingRelatedDoc: derived.isViewingRelatedDoc,
       enhancementButtons,
       stalenessMap,
@@ -1282,7 +1279,7 @@ export class SpecViewerProvider {
       lastUpdatedDate: derived.lastUpdatedDate,
       specContextName: resolveSpecDisplayName(featureCtx?.specName, specDirectory),
       specTitle: await this.readSpecTitle(
-        options?.skipContentAndStaleness ? undefined : doc,
+        options?.skipContent ? undefined : doc,
         instance.state.availableDocuments,
         content,
       ),
@@ -1317,7 +1314,7 @@ export class SpecViewerProvider {
   private reviewChanges(specDirectory: string, documents: SpecDocument[]): NavState["reviewChanges"] {
     const ctx = readSpecContextSyncSafe(specDirectory);
     return Object.fromEntries(documents.flatMap(d => {
-      const reviewedAt = d.exists && changedSinceReview(ctx, d.type, d.filePath);
+      const reviewedAt = d.isCore && d.exists && changedSinceReview(ctx, d.type, d.filePath);
       return reviewedAt ? [[d.type, { reviewedAt }]] : [];
     }));
   }

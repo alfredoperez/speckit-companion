@@ -34,6 +34,7 @@ jest.mock('../../specs/specContextWriter', () => ({
 
 jest.mock('../../specs/specContextReader', () => ({
     readSpecContext: jest.fn(),
+    readSpecContextSyncSafe: jest.fn(),
     SPEC_CONTEXT_FILENAME: '.spec-context.json',
     SpecContextParseError: class extends Error {},
 }));

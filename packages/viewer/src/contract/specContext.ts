@@ -252,7 +252,7 @@ export interface ReviewComment {
 export type ReviewedDoc = 'spec' | 'plan';
 
 export interface DocumentReview {
-    /** SHA-256 of the document's text, line endings normalized. */
+    /** SHA-256 of the document's text, line endings and outer blank space normalized. */
     fingerprint: string;
     at: string;
 }

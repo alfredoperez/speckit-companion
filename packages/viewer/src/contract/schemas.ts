@@ -224,6 +224,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'reviewChoice',
     'pickOption',
     'verifyResult',
+    'markReviewed',
 ] as const;
 
 /** Checks the discriminant only; each message's payload is the host's to read. */

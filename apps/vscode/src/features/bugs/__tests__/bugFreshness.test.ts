@@ -4,7 +4,8 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { ProcessPaneProvider } from '../../processes/processPaneProvider';
 import { bugActions } from '../../processes/processActions';
-import { assessmentHash, referenceFreshness, worstFreshness } from '../bugFreshness';
+import { textHash } from '../../../core/utils/textHash';
+import { referenceFreshness, worstFreshness } from '../bugFreshness';
 import { readBugReport, readBugReports, staleReports } from '../bugReports';
 import { bugsPaneConfig } from '../bugsPane';
 
@@ -35,7 +36,7 @@ function writeBug(root: string, files: Record<string, string>, slug = 'cart'): s
 
 describe('referenceFreshness', () => {
     const text = ASSESSMENT('2026-11-03T08:00:00Z');
-    const hash = assessmentHash(text);
+    const hash = textHash(text);
 
     it('is current when the reference carries the hash of the assessment as it stands', () => {
         expect(referenceFreshness(`./assessment.md (sha256:${hash.slice(0, 12)})`, text, '2026-11-03T08:00:00Z')).toBe('current');
@@ -47,7 +48,7 @@ describe('referenceFreshness', () => {
     });
 
     it('hashes the same through a CRLF checkout and trailing blank lines', () => {
-        expect(assessmentHash(text.replace(/\n/g, '\r\n') + '\n\n')).toBe(hash);
+        expect(textHash(text.replace(/\n/g, '\r\n') + '\n\n')).toBe(hash);
     });
 
     it('compares full Created stamps exactly', () => {
@@ -144,7 +145,7 @@ describe('a bug that was assessed again after its fix and test', () => {
 describe('a bug whose reports carry the current key', () => {
     it('stays Verified', () => {
         const text = ASSESSMENT('2026-11-03T08:00:00Z');
-        const ref = `./assessment.md (sha256:${assessmentHash(text).slice(0, 12)})`;
+        const ref = `./assessment.md (sha256:${textHash(text).slice(0, 12)})`;
         const root = workspaceWith(r => writeBug(r, { 'assessment.md': text, 'fix.md': FIX(ref), 'test.md': TEST(ref) }));
         const bug = readBugReports(root)[0];
         expect(bug.state).toBe('verified');

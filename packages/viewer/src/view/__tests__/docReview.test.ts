@@ -150,6 +150,16 @@ describe('the saved choices', () => {
         expect(seen).toEqual([]);
     });
 
+    it('reads the choices of a spec whose tab is named after its step', () => {
+        const kept = { decisions: [{ id: 'review-spec-check-this-assumption', decision: 'Kept: Nobody shares.', at: '2026-12-04T00:00:00Z' }] };
+        const commented = { reviewComments: saved.reviewComments!.map((c) => (c.doc === 'spec' ? { ...c, doc: 'specify' } : c)) };
+        for (const [record, choice] of [[kept, 'keep'], [commented, 'overrule']] as const) {
+            const root = mount(SPEC);
+            applySavedChoices(root, record, 'specify');
+            expect(root.querySelector(`[data-field="assumption"] [data-rf-choice="${choice}"]`)!.getAttribute('aria-pressed')).toBe('true');
+        }
+    });
+
     it('lets the later of a Keep and a comment win', () => {
         const root = mount(SPEC);
         const keptLater = {

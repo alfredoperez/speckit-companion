@@ -176,7 +176,7 @@ export function StepTab(props: StepTabProps) {
             {isStale && navState.value?.report
                 ? <span class="stale-badge stale-badge--old" title={staleReason}>old</span>
                 : (isStale || changedSinceReview) && (
-                    <span class="stale-badge" title={[isStale && staleReason, changedSinceReview && 'Changed since review'].filter(Boolean).join('. ')}>!</span>
+                    <span class="stale-badge" title={[isStale && staleReason, changedSinceReview && 'Changed since review'].filter(Boolean).join(' ')}>!</span>
                 )}
         </button>
     );

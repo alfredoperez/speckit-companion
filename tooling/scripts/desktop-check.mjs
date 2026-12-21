@@ -1651,11 +1651,11 @@ try {
     }, { needs: 'fixtures', shots: true });
 
     await step('shot-changed-since-review', 'A spec edited after its review says so on the page, its tab and its sidebar row, and Mark reviewed clears all three', async () => {
+        await clear();
         writeTeamboardRun(EXTENSION, walkFolder, 'planned');
         const recordFile = join(walkFolder, '.spec-context.json');
         const reviews = { spec: { fingerprint: 'the text before this one', at: new Date(Date.now() - 86400000).toISOString() } };
         writeFileSync(recordFile, JSON.stringify({ ...JSON.parse(readFileSync(recordFile, 'utf8')), reviews }, null, 2));
-        await clear();
         await page.waitForTimeout(2500);
         const spec = await row('Specs', 'Profile photo upload');
         await spec.click();

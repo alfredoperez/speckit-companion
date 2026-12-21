@@ -67,7 +67,8 @@ import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../pro
 import { reportFile } from "../reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
 import { lineageFor, resolveSpecLink } from "../specs/specLineage";
-import { recordReview, reviewedDocOf } from "../specs/documentReviews";
+import { recordReview } from "../specs/documentReviews";
+import type { ReviewedDoc } from "speckit-viewer/contract";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";
 import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
@@ -78,6 +79,7 @@ import {
   DocumentType,
   isReviewField,
   reviewDecisionId,
+  reviewedDocOf,
   SpecViewerState,
   ViewerToExtensionMessage,
 } from "./types";
@@ -846,14 +848,15 @@ async function handleReviewChoice(
   deps: MessageHandlerDependencies,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
-  const doc = instance?.state.currentDocument;
-  if (!instance || (doc !== "spec" && doc !== "plan") || !isReviewField(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
+  const type = instance?.state.currentDocument;
+  const doc = reviewedDocOf(type);
+  if (!instance || !type || !doc || !isReviewField(msg.field) || !REVIEW_CHOICES.has(msg.choice)) return;
   const reviewId = reviewDecisionId(doc, msg.field);
   const content = typeof msg.lineContent === "string" ? msg.lineContent : "";
   const putBack = () => deps.refreshContextIfDisplaying(path.join(specDirectory, SPEC_CONTEXT_FILENAME));
 
   if (msg.choice === "keep") {
-    await persistReviewChoice(specDirectory, (ctx) => setReviewRowComment(
+    await persistReviewChoice(specDirectory, doc, (ctx) => setReviewRowComment(
       recordDecision(ctx, { id: reviewId, decision: keptDecisionText(content), by: "you", at: new Date().toISOString() }),
       reviewId,
       null,
@@ -873,20 +876,20 @@ async function handleReviewChoice(
     return;
   }
 
-  const source = instance.state.availableDocuments.find((d) => d.type === doc);
+  const source = instance.state.availableDocuments.find((d) => d.type === type);
   let lines: string[] = [];
   try {
     if (source) lines = (await fs.promises.readFile(source.filePath, "utf-8")).split(/\r?\n/);
   } catch (error) {
     deps.outputChannel.appendLine(`[SpecViewer] Could not read ${doc}.md for a review comment: ${error}`);
   }
-  const comment = reviewRowComment(reviewId, doc, overrule ? "overrule" : "answer", text, lines, validLine(msg.lineNum) ?? 0);
+  const comment = reviewRowComment(reviewId, type, overrule ? "overrule" : "answer", text, lines, validLine(msg.lineNum) ?? 0);
   if (!comment) {
     deps.outputChannel.appendLine(`[SpecViewer] Review row moved under the page: no comment written for ${reviewId}`);
     await putBack();
     return;
   }
-  await persistReviewChoice(specDirectory, (ctx) => setReviewRowComment(ctx, reviewId, comment), deps);
+  await persistReviewChoice(specDirectory, doc, (ctx) => setReviewRowComment(ctx, reviewId, comment), deps);
 }
 
 /** A pick on the plan's decision card, kept as decision `plan-option`; a later pick replaces it. */
@@ -899,7 +902,7 @@ async function handlePickOption(
   if (typeof msg.option !== "string" || !/^[A-F]$/.test(msg.option)) return;
   const name = typeof msg.lineContent === "string" ? msg.lineContent : "";
   const entry = { id: "plan-option", decision: pickDecisionText(msg.option, name), by: "you", at: new Date().toISOString() };
-  await persistReviewChoice(specDirectory, (ctx) => recordDecision(ctx, entry), deps);
+  await persistReviewChoice(specDirectory, "plan", (ctx) => recordDecision(ctx, entry), deps);
 }
 
 /** Records the text on disk as reviewed; `name` is a step or a document type, and one that is not a spec or a plan is ignored. */
@@ -910,7 +913,7 @@ async function saveReview(
   deps: MessageHandlerDependencies,
 ): Promise<void> {
   const doc = reviewedDocOf(name);
-  const file = doc && deps.getInstance(specDirectory)?.state.availableDocuments.find((d) => d.type === doc && d.exists);
+  const file = doc && deps.getInstance(specDirectory)?.state.availableDocuments.find((d) => d.isCore && d.exists && reviewedDocOf(d.type) === doc);
   if (!doc || !file) return;
   try {
     const text = await fs.promises.readFile(file.filePath, "utf-8");
@@ -923,11 +926,12 @@ async function saveReview(
 /** Writes a choice the page already shows; when nothing could be written, the page is sent again so it drops the choice. */
 async function persistReviewChoice(
   specDirectory: string,
+  doc: ReviewedDoc,
   mutate: (ctx: SpecContext) => SpecContext,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
   if (await persistContextMutation(specDirectory, mutate, deps)) {
-    await saveReview(specDirectory, deps.getInstance(specDirectory)?.state.currentDocument, "first", deps);
+    await saveReview(specDirectory, doc, "first", deps);
     return;
   }
   const instance = deps.getInstance(specDirectory);
@@ -1432,10 +1436,10 @@ async function dispatchDocRefinement(
   deps.outputChannel.appendLine(
     `[SpecViewer] Dispatching ${pending.length} refinement(s) for ${doc} (direct edit)`,
   );
-  await saveReview(specDirectory, doc, "first", deps);
   // Applied before the send: starting a terminal takes seconds, and a second Refine in that time would send them again.
   const ids = pending.map((c) => c.id);
   await persistContextMutation(specDirectory, (c) => markApplied(c, ids), deps);
+  await saveReview(specDirectory, doc, "first", deps);
   try {
     await deps.executeInTerminal(prompt);
   } catch (err) {
