@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ### Changed
 - **The code step stays in one session.** It builds every phase itself, ==records progress once per phase==, and never sits idle behind the requirements check. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113)) <!-- area: pipeline -->
+- **Plainer names for the review sections.** The optional review nodes title their sections ==Decisions needed and Open questions==. ([#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: pipeline -->
 
 ### Fixed
 - **A ticket id is not the spec number.** A request that names `#931` ==gets the next spec number==, instead of a folder numbered 931. ([#1114](https://github.com/alfredoperez/speckit-companion/pull/1114)) <!-- area: pipeline -->

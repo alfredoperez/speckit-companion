@@ -451,6 +451,8 @@ export type ViewerToExtensionMessage =
     | {
           type: 'runDocRefinement';
           doc: ReviewCommentDoc;
+          /** Only these pending comments; all of the document's when absent. */
+          ids?: string[];
       }
     // Lifecycle actions
     | {
@@ -528,7 +530,7 @@ export type ViewerToExtensionMessage =
 
 /** What a person decides on a document's review parts. Each names the file line it is about, so the host can write it back. */
 export type DocReviewAction =
-    // Keep, Overrule or Answer on a "Review this first" row
+    // Keep, Overrule or Answer on a "Decisions needed" row
     | {
           type: 'reviewChoice';
           field: ReviewField;
@@ -543,15 +545,15 @@ export type DocReviewAction =
           lineNum: number;
           lineContent: string;
       }
-    // A Pass or Fail on a verify.md step; `none` clears it
+    // A Pass, Fail or Skip on a verify.md step; `none` clears it
     | {
           type: 'verifyResult';
           step: number;
-          result: 'pass' | 'fail' | 'none';
+          result: 'pass' | 'fail' | 'skip' | 'none';
           lineNum: number;
       };
 
-/** The rows of a "Review this first" card and the label each is written with. */
+/** The rows of a "Decisions needed" card and the label each is written with. */
 export const REVIEW_FIELD_LABELS = {
     problem: 'Problem',
     unknown: 'Biggest unknown',

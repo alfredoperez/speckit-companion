@@ -98,17 +98,13 @@ export function initializeMermaid(): void {
     }
 
     try {
-        // Detect theme based on body class
-        const isDark = document.body.classList.contains('vscode-dark') ||
-                       document.body.classList.contains('vscode-high-contrast');
-
-        // Get computed CSS variables for theme-aware colors
-        const computedStyle = getComputedStyle(document.documentElement);
-        const accent = computedStyle.getPropertyValue('--accent').trim() || '#007fd4';
-        const bgPrimary = computedStyle.getPropertyValue('--bg-primary').trim() || (isDark ? '#1e1e1e' : '#ffffff');
-        const bgSecondary = computedStyle.getPropertyValue('--bg-secondary').trim() || (isDark ? '#252526' : '#f3f3f3');
-        const textPrimary = computedStyle.getPropertyValue('--text-primary').trim() || (isDark ? '#d4d4d4' : '#333333');
-        const headerSection = computedStyle.getPropertyValue('--header-section').trim() || '#ee9d28';
+        // Read from the diagram itself: a theme sets its tokens on the root, the body or a wrapper.
+        const computedStyle = getComputedStyle(mermaidBlocks[0]!);
+        const token = (name: string, fallback: string) => computedStyle.getPropertyValue(name).trim() || fallback;
+        const accent = token('--sk-accent', '#087d63');
+        const bgPrimary = token('--sk-bg-primary', '#ffffff');
+        const bgSecondary = token('--sk-bg-secondary', '#f3f3f3');
+        const textPrimary = token('--sk-text-primary', '#333333');
 
         mermaid.initialize({
             startOnLoad: false,
@@ -141,7 +137,7 @@ export function initializeMermaid(): void {
 
                 // State diagram specific
                 labelBackground: bgSecondary,
-                labelTextColor: headerSection,
+                labelTextColor: textPrimary,
 
                 // Node styling
                 nodeBorder: accent,

@@ -172,7 +172,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
       handleAddComment(dir, msg.id, msg.doc, msg.lineNum, msg.lineContent, msg.comment, deps),
     removeComment: (msg, dir, deps) => handleRemoveComment(dir, msg.id, deps),
     editComment: (msg, dir, deps) => handleEditComment(dir, msg.id, msg.comment, deps),
-    runDocRefinement: (msg, dir, deps) => dispatchDocRefinement(dir, msg.doc, deps),
+    runDocRefinement: (msg, dir, deps) => dispatchDocRefinement(dir, msg.doc, deps, msg.ids),
     completeSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.COMPLETED, deps),
     archiveSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ARCHIVED, deps),
     reactivateSpec: (_msg, dir, deps) => handleLifecycleAction(dir, SpecStatuses.ACTIVE, deps),
@@ -776,7 +776,7 @@ async function handleToggleCheckbox(
 
 type MessageOf<T extends ViewerToExtensionMessage["type"]> = Extract<ViewerToExtensionMessage, { type: T }>;
 
-/** Pass ticks the step, Fail asks what went wrong and notes it under "What did not work", none clears both. */
+/** Pass ticks the step, Fail asks what went wrong for "What did not work", Skip asks why for "Skipped", none clears them all. */
 async function handleVerifyResult(
   specDirectory: string,
   msg: MessageOf<"verifyResult">,
@@ -789,15 +789,16 @@ async function handleVerifyResult(
   const step = validLine(msg.step);
   const resend = () => deps.sendContentUpdateMessage(specDirectory, instance.state.currentDocument);
   if (!doc?.exists || path.basename(doc.filePath) !== "verify.md" || !lineNum || !step) return;
-  if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "none") return;
+  if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "skip" && msg.result !== "none") return;
 
   let note = "";
-  if (msg.result === "fail") {
+  if (msg.result === "fail" || msg.result === "skip") {
+    const fail = msg.result === "fail";
     const answer = await vscode.window.showInputBox({
-      title: `What did not work in step ${step}?`,
-      prompt: 'Written under "What did not work" in verify.md.',
+      title: fail ? `What did not work in step ${step}?` : `Why skip step ${step}?`,
+      prompt: fail ? 'Written under "What did not work" in verify.md.' : 'Written under "Skipped" in verify.md. A skipped step never counts as passed.',
       ignoreFocusOut: true,
-      validateInput: (value) => (value.trim() ? undefined : "Say what you saw."),
+      validateInput: (value) => (value.trim() ? undefined : fail ? "Say what you saw." : "Say why it cannot be run."),
     });
     if (answer === undefined || !answer.trim()) {
       await resend();
@@ -822,7 +823,7 @@ async function handleVerifyResult(
 
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
 
-/** Keep on a "Review this first" row is a decision; Overrule and Answer ask for text and become a pending comment for Refine. */
+/** Keep on a "Decisions needed" row is a decision; Overrule and Answer ask for text and become a pending comment for Refine. */
 async function handleReviewChoice(
   specDirectory: string,
   msg: MessageOf<"reviewChoice">,
@@ -1344,8 +1345,8 @@ function refinementPrompt(target: string, pending: ReviewComment[]): string {
 }
 
 /**
- * Dispatch a document's pending comments to the AI as a direct-edit prompt,
- * then mark them `applied` (kept as history). Used by both the inline Refine
+ * Mark a document's pending comments `applied` (kept as history) and dispatch
+ * them to the AI as a direct-edit prompt. Used by both the inline Refine
  * button and the Activity per-document Run refinement action.
  *
  * Never invoke a per-step slash command (e.g. /speckit.plan) — those re-run
@@ -1355,6 +1356,7 @@ async function dispatchDocRefinement(
   specDirectory: string,
   doc: ReviewCommentDoc,
   deps: MessageHandlerDependencies,
+  onlyIds?: string[],
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -1369,7 +1371,7 @@ async function dispatchDocRefinement(
   }
   if (!ctx) return;
 
-  const pending = pendingForDoc(ctx, doc);
+  const pending = pendingForDoc(ctx, doc).filter((c) => !onlyIds || onlyIds.includes(c.id));
   if (pending.length === 0) {
     deps.outputChannel.appendLine(
       `[SpecViewer] No pending comments for ${doc} — nothing to refine`,
@@ -1391,10 +1393,13 @@ async function dispatchDocRefinement(
   deps.outputChannel.appendLine(
     `[SpecViewer] Dispatching ${pending.length} refinement(s) for ${doc} (direct edit)`,
   );
-  await deps.executeInTerminal(prompt);
-
-  // Mark the dispatched comments applied — kept in .spec-context.json as
-  // history (no separate file). The viewer refreshes to show the new status.
+  // Applied before the send: starting a terminal takes seconds, and a second Refine in that time would send them again.
   const ids = pending.map((c) => c.id);
   await persistContextMutation(specDirectory, (c) => markApplied(c, ids), deps);
+  try {
+    await deps.executeInTerminal(prompt);
+  } catch (err) {
+    await persistContextMutation(specDirectory, (c) => markApplied(c, ids, "pending"), deps);
+    throw err;
+  }
 }

@@ -3258,10 +3258,16 @@ function preprocessSpecLedger(markdown) {
   let section = "";
   let sawH1 = false;
   let reqOpen = false;
+  let indexed = false;
   let edgeN = 0;
   let assumeN = 0;
   let questionN = 0;
   const slot = (render) => out.push({ render });
+  const indexStories = () => {
+    if (indexed) return;
+    indexed = true;
+    slot(() => renderStoryIndex(model));
+  };
   const closeReq = () => {
     if (!reqOpen) return;
     reqOpen = false;
@@ -3299,8 +3305,7 @@ function preprocessSpecLedger(markdown) {
         else if (label === "input") model.input = value;
       }
       i = j - 1;
-      slot(() => `${renderSpecHeader(model)}
-${renderStoryIndex(model)}`);
+      slot(() => renderSpecHeader(model));
       continue;
     }
     const head = line.match(/^(#{1,6})[ \t]+(.*)$/);
@@ -3313,6 +3318,7 @@ ${renderStoryIndex(model)}`);
         const parsed = parseStory(lines, i, story);
         model.stories.push(parsed.story);
         const s = parsed.story;
+        indexStories();
         slot(() => renderStoryCard(s, model));
         i = parsed.next - 1;
         continue;
@@ -3378,11 +3384,14 @@ ${renderStoryIndex(model)}`);
         continue;
       }
       if (prev === "sc" && section === "sc" && /^measurable outcomes/.test(lower)) continue;
+      if (prev === "req" && section === "req" && /^functional requirements$/.test(lower)) continue;
       if (section === "req" && /^(?:functional )?requirements\b/.test(lower) && prev !== "req") {
         reqOpen = true;
         slot(() => sectionEyebrow("req", "Requirements", model.reqs.length, tasks.length ? `\xB7 ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ""));
+        continue;
       }
       out.push(`${head[1]} ${text}`);
+      if (section === "stories") indexStories();
       continue;
     }
     if (section === "req" || section === "sc") {
@@ -3488,7 +3497,7 @@ function lineAttr(n) {
   return n > 0 ? ` data-line="${n}"` : "";
 }
 var UNVERIFIED_WORD = {
-  "no-check": "no check",
+  "no-check": "unverified",
   "not-run": "not run"
 };
 var UNVERIFIED_TITLE = {
@@ -3513,27 +3522,27 @@ function markUnverified(html) {
 }
 var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
 var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
-var REVIEW_HEADING = /^(#{2,3})[ \t]+\**Review this first\**[ \t]*$/i;
+var REVIEW_HEADING = /^(#{2,3})[ \t]+\**(?:Decisions needed|Review this first)\**[ \t]*$/i;
+var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function button(choice, label) {
   return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
 function rowActions(row, hasOptions) {
   if (row.id === "unknown") return button("answer", "Answer");
-  if (row.id === "assumption" || row.id === "mustnot") return button("keep", "Keep") + button("overrule", "Overrule");
+  if (row.id === "assumption") return button("keep", "Keep") + button("overrule", "Overrule");
   if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text)) {
     return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
   }
   return "";
 }
-function renderReviewFirst(rows, hasOptions) {
+function renderReviewFirst(rows, hasOptions, inPlan) {
   const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id).kind === "understand") ? "understand" : "solve";
   const body = rows.map((r) => {
     const actions = rowActions(r, hasOptions);
     const line = r.line > 0;
     return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
   }).join("");
-  const meta = kind === "understand" ? "Understand" : "Solve";
-  return `<section class="sk-rf" data-kind="${kind}" id="review-this-first" data-toc="Review this first"><div class="sk-rf-head"><span class="sk-rf-title">Review this first</span><span class="sk-rf-meta">${meta}</span></div>${body}</section>`;
+  return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${inPlan ? "Plan" : "Spec"}</span></div>${body}</section>`;
 }
 function preprocessReviewFirst(markdown, source = markdown) {
   const lines = markdown.split("\n");
@@ -3554,8 +3563,9 @@ function preprocessReviewFirst(markdown, source = markdown) {
     }
   }
   if (!rows.length) return markdown;
-  const hasOptions = !!findOptionGroup(lines);
-  return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions)), ...lines.slice(end)].join("\n");
+  const group2 = findOptionGroup(lines);
+  const hasOptions = !!group2 && !group2.settled;
+  return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions, lines.some((l) => PLAN_DOC.test(l)))), ...lines.slice(end)].join("\n");
 }
 var ONE_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}One way\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/i;
 var NOT_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}Not ([^:*]+?)\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/;
@@ -3577,7 +3587,6 @@ function readPicture(lines, from) {
   while (j < lines.length && !lines[j].trimStart().startsWith(open[1])) j++;
   return { picture: { lang: open[2].toLowerCase(), code: lines.slice(i + 1, j).join("\n") }, next: j + 1 };
 }
-var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function findOptionGroup(lines) {
   if (!lines.some((l) => PLAN_DOC.test(l))) return null;
   let inFence = false;
@@ -3628,26 +3637,36 @@ function findOptionGroup(lines) {
       options.push(option);
     }
     while (j > i && !lines[j - 1].trim()) j--;
-    if (options.length >= 2) return { start: i, end: j, options };
+    if (options.length >= 2) return { start: i, end: j, options, settled: !!one };
     i = Math.max(i, j - 1);
   }
   return null;
 }
 var OPEN_ICON = '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>';
+var pictureCode = (code) => escapeHtml(code).replace(/\r?\n/g, "&#10;");
 function pictureHtml(p) {
-  if (p.lang === "mermaid") return `<div class="mermaid-container"><pre class="mermaid">${escapeHtml(p.code)}</pre></div>`;
-  return `<pre class="sk-dc-pre"><code>${escapeHtml(p.code)}</code></pre>`;
+  if (p.lang === "mermaid") return `<div class="mermaid-container"><pre class="mermaid">${pictureCode(p.code)}</pre></div>`;
+  return `<pre class="sk-dc-pre"><code>${pictureCode(p.code)}</code></pre>`;
+}
+function optionText(o) {
+  const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : "";
+  const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : "";
+  return line + cost;
 }
 function optionCard(o) {
   const thumb = o.picture ? `<div class="sk-dc-thumb" data-dc-thumb="${o.letter}"><div class="sk-dc-picture" data-dc-picture="${o.letter}">${pictureHtml(o.picture)}</div><button type="button" class="sk-dc-open" data-dc-open="${o.letter}" aria-label="Open the picture of option ${o.letter}">${OPEN_ICON}</button></div>` : "";
   const badge = o.recommended ? '<span class="sk-dc-badge">Recommended</span>' : "";
-  const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : "";
-  const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : "";
-  return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${line}${cost}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
+  return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${optionText(o)}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
 }
-function renderDecisionCard(options) {
+function renderSettledCard([chosen, ...dropped]) {
+  const picture = (o) => o.picture ? `<div class="sk-dc-picture">${pictureHtml(o.picture)}</div>` : "";
+  const rows = dropped.map((o) => `<li${lineAttr(o.sourceLine)}><strong>${parseInline(o.name)}</strong> ${parseInline(o.cost)}${picture(o)}</li>`).join("");
+  return `<section class="sk-dc" id="plan-options" data-toc="Approach"><div class="sk-dc-head"><span class="sk-dc-title">Approach</span></div><article class="sk-dc-chosen"${lineAttr(chosen.sourceLine)}><p class="sk-dc-name">${parseInline(chosen.name)}</p>${optionText(chosen)}${picture(chosen)}</article><div class="sk-dc-dropped"><span class="sk-dc-dropped-title">Considered and dropped</span><ul>${rows}</ul></div></section>`;
+}
+function renderDecisionCard(options, settled = false) {
+  if (settled) return renderSettledCard(options);
   const opened = options.some((o) => o.picture) ? '<div class="sk-dc-opened" data-dc-panel><div class="sk-dc-opened-head"><span class="sk-dc-opened-title" data-dc-title></span><button type="button" class="ghost sk-dc-close" data-dc-close>Close</button></div><div class="sk-dc-opened-body" data-dc-body></div></div>' : "";
-  return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join("")}${opened}</div></section>`;
+  return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" data-count="${options.length}" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join("")}${opened}</div></section>`;
 }
 function preprocessOptions(markdown, source = markdown) {
   const lines = markdown.split("\n");
@@ -3660,13 +3679,14 @@ function preprocessOptions(markdown, source = markdown) {
   return [
     ...lines.slice(0, group2.start),
     ...lines.slice(group2.end, sectionEnd),
-    emit(renderDecisionCard(group2.options)),
+    emit(renderDecisionCard(group2.options, group2.settled)),
     ...lines.slice(sectionEnd)
   ].join("\n");
 }
 var STEP = /^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*\s*(.*?)\s*(?:\*\*See:\*\*\s*(.*))?$/;
 var SEE = /^\s+\*\*See:\*\*\s*(.+)$/;
 var FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
+var SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
 var FAILED_ENTRY = /^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)\*{0,2}\s*[:.—–-]?\*{0,2}\s*(.+)$/i;
 var VERIFY_DOC = /^#[ \t]+Verify by hand\b/im;
 var FOLD_OVER = 5;
@@ -3677,12 +3697,14 @@ var pad = (n) => String(n).padStart(2, "0");
 function verifyCounts(steps) {
   const pass = steps.filter((s) => s.state === "pass").length;
   const fail = steps.filter((s) => s.state === "fail").length;
-  return { pass, fail, open: steps.length - pass - fail, started: pass + fail > 0 };
+  const skip = steps.filter((s) => s.state === "skip").length;
+  return { pass, fail, skip, open: steps.length - pass - fail - skip, started: pass + fail + skip > 0 };
 }
 function countsHtml(steps) {
   const c = verifyCounts(steps);
   if (!c.started) return `${steps.length} steps \xB7 0 checked`;
   const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} pass</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} fail</span>`];
+  if (c.skip) parts.push(`<span class="sk-vc-count" data-kind="skip">${c.skip} skipped</span>`);
   if (c.open) parts.push(`<span class="sk-vc-count" data-kind="open">${c.open} not run</span>`);
   return parts.join("");
 }
@@ -3694,9 +3716,10 @@ function foldedSteps(steps) {
 }
 function stepRow(s, interactive, folded) {
   const see = s.see ? `<p class="sk-vc-see">See: ${parseInline(s.see)}</p>` : "";
-  const note2 = s.note ? `<div class="sk-vc-note"><span class="sk-vc-note-label">What did not work</span><p>${parseInline(s.note)}</p></div>` : "";
+  const skipped = s.state === "skip";
+  const note2 = s.note ? `<div class="sk-vc-note sk-vc-note--${skipped ? "skip" : "fail"}"><span class="sk-vc-note-label">${skipped ? "Skipped" : "What did not work"}</span><p>${parseInline(s.note)}</p></div>` : "";
   const notRun = interactive ? `<span class="sk-vc-notrun">${unverifiedPill("not-run")}</span>` : "";
-  const actions = interactive ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === "pass"}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === "fail"}">${FAIL_ICON}Fail</button></div>` : "";
+  const actions = interactive ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === "pass"}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === "fail"}">${FAIL_ICON}Fail</button><button type="button" class="secondary sk-vc-btn" data-vc-result="skip" aria-pressed="${skipped}">Skip</button></div>` : "";
   return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ""}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note2}</div>${actions}</li>`;
 }
 function renderVerifyChecklist(steps, interactive, looseNotes = []) {
@@ -3714,7 +3737,7 @@ function renderVerifyChecklist(steps, interactive, looseNotes = []) {
     }
     rows.push(stepRow(s, interactive, isFolded));
   }
-  const empty = interactive ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass or Fail.</p>' : "";
+  const empty = interactive ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>' : "";
   const loose = looseNotes.length ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join("")}</div>` : "";
   const more = folded.size ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>` : "";
   const counts2 = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
@@ -3758,22 +3781,27 @@ function preprocessVerifyChecklist(markdown, source = markdown) {
   let out = [...lines.slice(0, start), "\0CHECKLIST\0", ...lines.slice(end)];
   const looseNotes = [];
   if (interactive) {
-    const at = out.findIndex((l) => FAILED_HEADING.test(l));
-    if (at >= 0) {
+    for (const [heading, state] of [[SKIPPED_HEADING, "skip"], [FAILED_HEADING, "fail"]]) {
+      const at = out.findIndex((l) => heading.test(l));
+      if (at < 0) continue;
       let stop = at + 1;
       while (stop < out.length && !ANY_HEADING2.test(out[stop])) stop++;
+      const unmatched = [];
       for (const l of out.slice(at + 1, stop)) {
         const f = l.match(FAILED_ENTRY);
         const step = f ? steps[Number(f[1]) - 1] : void 0;
         if (f && step) {
-          step.state = "fail";
+          step.state = state;
           step.note = f[2].trim();
           continue;
         }
         const text = l.replace(/^\s*[-*][ \t]+/, "").trim();
-        if (text && !/^_?\(leave empty/i.test(text)) looseNotes.push(text);
+        if (!text || /^_?\(leave empty/i.test(text)) continue;
+        if (state === "fail") looseNotes.push(text);
+        else unmatched.push(l);
       }
-      out = [...out.slice(0, at), ...out.slice(stop)];
+      const kept = unmatched.length ? [out[at], "", ...unmatched, ""] : [];
+      out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
     }
   }
   const html = emit(renderVerifyChecklist(steps, interactive, looseNotes));

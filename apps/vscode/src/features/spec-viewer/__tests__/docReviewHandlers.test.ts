@@ -78,10 +78,18 @@ describe('the review parts on the host', () => {
             expect(read()).toContain('## What did not work\n\n- **Step 1:** the filter reset\n');
         });
 
-        it('writes nothing when the note is cancelled, and puts the page back', async () => {
+        it('asks why on skip and writes the reason under Skipped', async () => {
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('no board here');
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'skip', lineNum: 3 });
+            expect(vscode.window.showInputBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'Why skip step 1?' }));
+            expect(read()).toContain('## Skipped\n\n- **Step 1:** no board here\n');
+            expect(read()).toContain('- [ ] **Do:** reload the board');
+        });
+
+        it.each(['fail', 'skip'] as const)('writes nothing when the %s note is cancelled, and puts the page back', async (result) => {
             (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
             const d = deps(dir);
-            await createMessageHandlers(dir, d)({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 });
+            await createMessageHandlers(dir, d)({ type: 'verifyResult', step: 1, result, lineNum: 3 });
             expect(read()).toBe(VERIFY);
             expect(d.sendContentUpdateMessage).toHaveBeenCalled();
         });

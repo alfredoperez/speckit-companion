@@ -95,11 +95,6 @@ a.lg-chip:focus-visible {
 .lg-priority i.on { background: var(--sk-text-body); }
 .lg-priority span { margin-left: 4px; }
 
-.lg-block {
-    border-left: 2px solid var(--fam, var(--sk-border));
-    padding-left: var(--sk-space-3);
-}
-
 .lg-wash {
     background: color-mix(in srgb, var(--fam, var(--sk-text-muted)) var(--sk-ledger-wash), transparent);
 }

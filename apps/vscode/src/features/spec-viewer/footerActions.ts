@@ -5,8 +5,8 @@
  * - Tooltips are auto-suffixed with a scope phrase at render time.
  * - The `Approve` button's visible label is the next step's label
  *   (e.g. `Plan`, `Tasks`, `Implement`) when a workflow definition is
- *   provided, falling back to `Approve` / `Complete`.
- * - `Archive` and `Mark Completed` are gated by `isSpecDone(ctx)` so
+ *   provided, falling back to `Approve` / `Mark complete`.
+ * - `Archive` and `Mark complete` are gated by `isSpecDone(ctx)` so
  *   they only surface once the spec has reached the closure-eligible
  *   stages (`ready-to-implement` / `implementing` / `completed`). The
  *   user never sees them while a step is mid-generation.
@@ -50,7 +50,7 @@ function isTerminal(status: string | undefined): boolean {
  * to just `implemented` + `completed`: while the AI is still creating
  * tasks or building (`tasks-created`, `implementing`), the footer
  * stays focused on the forward action and the sidebar's per-row
- * Archive remains the escape hatch. `Mark Completed` and `Archive`
+ * Archive remains the escape hatch. `Mark complete` and `Archive`
  * only appear once the build is done and the user is at the final
  * approval gate.
  */
@@ -73,7 +73,7 @@ function isSpecDone(ctx: SpecContext): boolean {
  *
  * The "later step exists" check is what hides `Approve` once the
  * final step (`implement`) has its `completedAt` — at that point the
- * spec-scope `Mark Completed` is the right surface, not Approve.
+ * spec-scope `Mark complete` is the right surface, not Approve.
  */
 /**
  * Ordered step names for the active workflow. Lifecycle steps always resolve
@@ -110,7 +110,7 @@ function shouldShowApprove(
 ): boolean {
     // A done spec never advances — guards the fast-path status/currentStep skew.
     if (isSpecDone(ctx)) return false;
-    // Implement step closure is owned by `Mark Completed` (gated on
+    // Implement step closure is owned by `Mark complete` (gated on
     // `isSpecDone(ctx)`). Approve here would surface a duplicate
     // "Complete" button the moment every task box gets ticked, before
     // status actually flips to `implemented` — unless the project placed a
@@ -171,7 +171,7 @@ function laterStepIsAhead(
 
 /**
  * Resolve the visible label for the `Approve` action based on the active
- * workflow's step ordering. Returns the next step's label, or `Complete`
+ * workflow's step ordering. Returns the next step's label, or `Mark complete`
  * for the final step, or `Approve` if the workflow definition is missing.
  */
 export function getApproveLabel(
@@ -181,7 +181,7 @@ export function getApproveLabel(
     if (!workflowSteps || workflowSteps.length === 0) return 'Approve';
     if (workflowStepIndex(workflowSteps, currentStep) < 0) return 'Approve';
     const next = nextWorkflowStep(workflowSteps, currentStep);
-    if (!next) return 'Complete';
+    if (!next) return 'Mark complete';
     return next.label ?? capitalize(next.name);
 }
 
@@ -208,7 +208,7 @@ export const FOOTER_ACTIONS: FooterAction[] = [
     },
     {
         id: FooterActionIds.COMPLETE,
-        label: 'Mark Completed',
+        label: 'Mark complete',
         scope: 'spec',
         tooltip: 'Mark this spec as completed',
         visibleWhen: (ctx) => !isTerminal(ctx.status) && isSpecDone(ctx),

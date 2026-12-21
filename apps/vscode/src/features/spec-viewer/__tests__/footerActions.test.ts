@@ -105,8 +105,8 @@ describe("the forward action reaches a project's added step (US3)", () => {
 
     it('offers the step after the added one once the run has recorded it', () => {
         expect(getApproveLabel('bench-run', steps)).toBe('Code Review');
-        expect(getApproveLabel('code-review', steps)).toBe('Mark Complete');
-        expect(getApproveLabel('mark-complete', steps)).toBe('Complete');
+        expect(getApproveLabel('code-review', steps)).toBe('Mark complete');
+        expect(getApproveLabel('mark-complete', steps)).toBe('Mark complete');
     });
 
     it('reads a run that recorded the added step as completed', () => {
@@ -186,7 +186,7 @@ describe('a spec on converge keeps the implement footer', () => {
         ],
     }) as unknown as SpecContext;
 
-    it('offers Mark Completed and Archive at implemented, with no forward button or Regenerate', () => {
+    it('offers Mark complete and Archive at implemented, with no forward button or Regenerate', () => {
         const ids = footerIds(onConverge('implemented', true));
         expect(ids).toEqual(expect.arrayContaining(['complete', 'archive']));
         expect(ids).not.toContain('approve');
@@ -238,7 +238,7 @@ describe('a converge that added tasks', () => {
     const footer = (status: SpecContext['status'], converge?: ConvergeResult) =>
         deriveViewerState(ctxAt(status), 'converge', WORKFLOW_STEPS, converge).footer;
 
-    it('offers Implement N new tasks and Open tasks, and hides Mark Completed', () => {
+    it('offers Implement N new tasks and Open tasks, and hides Mark complete', () => {
         const f = footer('implemented', result({ openAdded: 3 }));
         expect(f.find(a => a.id === 'implement-gaps')?.label).toBe('Implement 3 new tasks');
         expect(f.map(a => a.id)).toContain('open-tasks');

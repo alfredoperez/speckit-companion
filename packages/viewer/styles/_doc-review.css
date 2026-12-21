@@ -30,7 +30,7 @@
   box-sizing: border-box;
 }
 
-/* ── Review this first ── */
+/* ── Decisions needed ── */
 
 #markdown-content .sk-rf {
   container-type: inline-size;
@@ -128,10 +128,17 @@
 #markdown-content .sk-dc-hint { font-family: var(--sk-font-mono); font-size: 12px; color: var(--sk-text-muted); }
 
 #markdown-content .sk-dc-grid {
+  --dc-count: 2;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  /* Never more columns than options, or the opened picture's full-width row would keep an empty one. */
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, (100% - (var(--dc-count) - 1) * var(--sk-space-3)) / var(--dc-count) - 0.1px), 1fr));
   gap: var(--sk-space-3);
 }
+
+#markdown-content .sk-dc-grid[data-count="3"] { --dc-count: 3; }
+#markdown-content .sk-dc-grid[data-count="4"] { --dc-count: 4; }
+#markdown-content .sk-dc-grid[data-count="5"] { --dc-count: 5; }
+#markdown-content .sk-dc-grid[data-count="6"] { --dc-count: 6; }
 
 #markdown-content .sk-dc-card {
   display: flex;
@@ -150,27 +157,50 @@
 
 #markdown-content .sk-dc-thumb {
   position: relative;
-  height: 72px;
+  height: 120px;
   margin: 12px 12px 0;
   border: 1px solid var(--sk-border);
   border-radius: var(--sk-radius-sm);
-  background: var(--sk-bg-elevated);
+  background: var(--sk-bg-secondary);
   overflow: hidden;
   cursor: zoom-in;
 }
 
 #markdown-content .sk-dc-thumb .sk-dc-picture {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 300%;
-  transform: scale(0.33);
-  transform-origin: top left;
+  height: 100%;
+  padding: 6px;
+  box-sizing: border-box;
   pointer-events: none;
 }
 
-#markdown-content .sk-dc-thumb .mermaid-container,
-#markdown-content .sk-dc-thumb .sk-dc-pre { margin: 0; }
+#markdown-content .sk-dc-thumb .mermaid-container {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+#markdown-content .sk-dc-thumb .mermaid {
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+
+/* The drawn SVG shrinks, never its box: Mermaid measures labels in the page, so a CSS transform clips them. */
+#markdown-content .sk-dc-thumb .mermaid svg {
+  width: auto;
+  min-width: 0;
+  max-width: 100% !important;
+  max-height: 100%;
+}
+
+#markdown-content .sk-dc-thumb .sk-dc-pre { margin: 0; font-size: 11px; }
 #markdown-content .sk-dc-thumb .mermaid-controls { display: none; }
 
 #markdown-content .sk-dc-open {
@@ -206,6 +236,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sk-text-muted);
+  white-space: nowrap;
 }
 
 #markdown-content .sk-dc-badge {
@@ -270,17 +301,44 @@
 
 @container (max-width: 560px) {
   #markdown-content .sk-dc-grid { grid-template-columns: minmax(0, 1fr); gap: var(--sk-space-2); }
-  #markdown-content .sk-dc-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    order: var(--dc-order, 0);
-  }
-  #markdown-content .sk-dc-thumb { width: 72px; height: 64px; margin: 12px 0 12px 12px; }
-  #markdown-content .sk-dc-card:not(:has(.sk-dc-thumb)) .sk-dc-body { grid-column: 1 / -1; }
-  #markdown-content .sk-dc-line { display: none; }
-  #markdown-content .sk-dc-pick { grid-column: 1 / -1; }
+  #markdown-content .sk-dc-card { order: var(--dc-order, 0); }
+  #markdown-content .sk-dc-grid .sk-dc-line { display: none; }
   #markdown-content .sk-dc-opened { order: var(--dc-open-order, 1); }
 }
+
+/* A plan that already chose: one card, then what it dropped. */
+#markdown-content .sk-dc-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-md);
+  background: var(--sk-bg-secondary);
+}
+
+#markdown-content .sk-dc-chosen .mermaid-container { margin: var(--sk-space-2) 0 0; }
+#markdown-content .sk-dc-dropped { margin-top: var(--sk-space-3); }
+
+#markdown-content .sk-dc-dropped-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--sk-text-primary);
+}
+
+#markdown-content .sk-dc-dropped ul { margin: var(--sk-space-1) 0 0; padding: 0; list-style: none; }
+
+#markdown-content .sk-dc-dropped li {
+  margin: 0;
+  padding: var(--sk-space-2) 0;
+  border-top: 1px solid var(--sk-border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sk-text-body);
+}
+
+#markdown-content .sk-dc-dropped li:first-child { border-top: 0; }
+#markdown-content .sk-dc-dropped li strong { margin-right: 4px; color: var(--sk-text-primary); }
 
 /* ── Verify checklist ── */
 
@@ -403,7 +461,18 @@
   background: var(--sk-error-subtle);
 }
 
-#markdown-content .sk-vc-row:not([data-state="fail"]) .sk-vc-note { display: none; }
+#markdown-content .sk-vc .sk-vc-btn[data-vc-result="skip"][aria-pressed="true"] {
+  border-color: var(--sk-text-muted);
+  background: var(--sk-bg-inset);
+}
+
+/* A skip is a choice with a reason, not a failure and not an untouched step. */
+#markdown-content .sk-vc-row[data-state="skip"] { background: var(--sk-bg-elevated); }
+#markdown-content .sk-vc-row[data-state="skip"] .sk-vc-do { color: var(--sk-text-body); }
+#markdown-content .sk-vc-note--skip { border: 1px dashed var(--sk-border-hover); background: transparent; }
+
+#markdown-content .sk-vc-row:not([data-state="fail"]) .sk-vc-note--fail,
+#markdown-content .sk-vc-row:not([data-state="skip"]) .sk-vc-note--skip { display: none; }
 #markdown-content .sk-vc-note--loose { margin-top: var(--sk-space-3); }
 
 #markdown-content .sk-vc-note-label {
@@ -413,6 +482,8 @@
   text-transform: uppercase;
   color: var(--sk-error);
 }
+
+#markdown-content .sk-vc-note--skip .sk-vc-note-label { color: var(--sk-text-body); }
 
 #markdown-content .sk-vc-note p { margin: 4px 0 0; font-size: 14px; line-height: 1.5; color: var(--sk-text-primary); }
 

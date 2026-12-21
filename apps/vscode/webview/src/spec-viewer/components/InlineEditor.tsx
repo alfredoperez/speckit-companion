@@ -91,7 +91,7 @@ export function InlineEditor(props: InlineEditorProps) {
                 </div>
                 <div class="editor-buttons">
                     <button class="editor-cancel" onClick={onCancel}>Cancel</button>
-                    <button class="editor-add" onClick={submitDraft}>{submitLabel ?? 'Add Comment'}</button>
+                    <button class="editor-add" onClick={submitDraft}>{submitLabel ?? 'Add comment'}</button>
                 </div>
             </div>
         </div>

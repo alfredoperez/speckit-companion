@@ -399,7 +399,8 @@ body {
         font-size: 12px;
     }
 
-    .actions-right .secondary {
+    /* A narrow footer keeps its main action; the secondary ones move into "Other actions". */
+    .actions:has(.action-wrap) :is(.actions-left, .actions-right) > .secondary {
         display: none;
     }
 

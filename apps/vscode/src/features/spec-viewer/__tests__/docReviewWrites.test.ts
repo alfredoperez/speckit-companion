@@ -61,6 +61,30 @@ describe('applyVerifyResult', () => {
         expect(out).toContain('- **Step 10:** ten');
     });
 
+    it('writes a skip reason under Skipped and leaves the box unticked', () => {
+        const out = applyVerifyResult(VERIFY.replace('- [ ] **Do:** reload', '- [x] **Do:** reload'), 1, 'skip', 3, 'no board here')!;
+        expect(out).toContain('- [ ] **Do:** reload the board');
+        expect(out).toContain('## Skipped\n\n- **Step 1:** no board here\n');
+        expect(out).toContain('_(leave empty');
+    });
+
+    it.each(['none', 'pass', 'fail'] as const)('drops the reason, and the emptied section, on %s', (result) => {
+        const skipped = applyVerifyResult(VERIFY, 1, 'skip', 3, 'no board here')!;
+        const out = applyVerifyResult(skipped, 1, result, 3, 'broke')!;
+        expect(out).not.toContain('no board here');
+        expect(out).not.toContain('## Skipped');
+        expect(out).toContain('## What did not work');
+    });
+
+    it('keeps the other skipped steps and what the reviewer wrote after them', () => {
+        const one = applyVerifyResult(VERIFY, 1, 'skip', 3, 'first')!;
+        const both = `${applyVerifyResult(one, 2, 'skip', 5, 'second')!}\n## Notes\n\nMine.\n`;
+        const out = applyVerifyResult(both, 1, 'none', 3)!;
+        expect(out).toContain('## Skipped\n\n- **Step 2:** second\n');
+        expect(out).toContain('## Notes\n\nMine.\n');
+        expect(applyVerifyResult(out, 2, 'none', 5)).toContain('## Notes\n\nMine.\n');
+    });
+
     it('refuses a line that is not the named step', () => {
         expect(applyVerifyResult(VERIFY, 1, 'pass', 4)).toBeNull();
         expect(applyVerifyResult(VERIFY, 2, 'pass', 3)).toBeNull();

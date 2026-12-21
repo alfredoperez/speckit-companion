@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/preact';
 import { MarkdownDoc } from './storyDoc';
 
-/** The review parts the new nodes write: Review this first, the decision card, the unverified marker and the verify checklist. */
+/** The review parts the new nodes write: Decisions needed, the decision card, the unverified marker and the verify checklist. */
 const meta: Meta<typeof MarkdownDoc> = {
     title: 'VS Code Extension/Spec Viewer/Markdown Rendering/Review/Components',
     component: MarkdownDoc,
@@ -12,7 +12,7 @@ type Story = StoryObj<typeof MarkdownDoc>;
 const specReview = [
     '# Feature Specification: Saved filters',
     '',
-    '## Review this first',
+    '## Decisions needed',
     '',
     '- **Problem:** People rebuild the same three filters every morning, because the board forgets them on reload.',
     '- **Biggest unknown:** Whether a saved filter belongs to the person or to the board.',
@@ -26,7 +26,7 @@ const specReview = [
 const planReview = [
     '# Implementation Plan: Saved filters',
     '',
-    '## Review this first',
+    '## Decisions needed',
     '',
     '- **Decide:** Store filters in the URL or in local storage.',
     '- **Riskiest file:** `src/board/filterState.ts`',
@@ -101,20 +101,39 @@ const steps = (marks: string[]) => [
 ].join('\n');
 
 const failNote = (n: number, note: string) => `\n\n## What did not work\n\n- **Step ${n}:** ${note}`;
+const skipNote = (n: number, note: string) => `\n\n## Skipped\n\n- **Step ${n}:** ${note}`;
 
-export const SpecReviewThisFirst: Story = {
-    name: 'Review this first: spec',
+export const SpecDecisionsNeeded: Story = {
+    name: 'Decisions needed: spec',
     args: { md: specReview },
 };
 
-export const PlanReviewThisFirst: Story = {
-    name: 'Review this first: plan with options',
+export const PlanDecisionsNeeded: Story = {
+    name: 'Decisions needed: plan with its approach settled',
     args: { md: planReview },
+};
+
+export const SpecAssumptionKept: Story = {
+    name: 'Decisions needed: assumption kept',
+    args: {
+        md: specReview,
+        saved: { doc: 'spec', decisions: [{ id: 'review-spec-check-this-assumption', decision: 'Kept: Nobody shares filters today, so per-person storage is enough.' }] },
+    },
 };
 
 export const DecisionCardWithPictures: Story = {
     name: 'Decision card: pictures',
     args: { md: optionsWithPictures },
+};
+
+export const DecisionCardPicked: Story = {
+    name: 'Decision card: option picked',
+    args: { md: optionsWithPictures, saved: { doc: 'plan', decisions: [{ id: 'plan-option', decision: 'Option B: URL query' }] } },
+};
+
+export const DecisionCardOpened: Story = {
+    name: 'Decision card: picture open',
+    args: { md: optionsWithPictures, openOption: 'A' },
 };
 
 export const DecisionCardNarrow: Story = {
@@ -135,6 +154,11 @@ export const VerifyNothingChecked: Story = {
 export const VerifyChecking: Story = {
     name: 'Verify checklist: one fail, the rest not run',
     args: { md: steps(['x', ' ', ' ', ' ']) + failNote(2, 'The filter reset to "All" after the reload.') },
+};
+
+export const VerifySkipped: Story = {
+    name: 'Verify checklist: one step skipped',
+    args: { md: steps(['x', ' ', ' ', 'x']) + failNote(2, 'The filter reset to "All" after the reload.') + skipNote(3, 'No team filter exists on this board yet.') },
 };
 
 export const VerifyFoldedBeforeStart: Story = {

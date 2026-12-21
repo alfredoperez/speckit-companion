@@ -71,8 +71,8 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `_frame` | — | new file (frontmatter + User Input + Outline lead-in) |
 | specify | `resolve-dir` | control | new file (feature-dir setup + START bash) |
 | specify | `draft-spec` | author | new file (spec.md sections) |
-| specify | `review-first` | author | optional, off by default: the spec's Review this first lines (problem, biggest unknown, assumption to check) |
-| specify | `code-gaps` | author | optional, off by default: the spec's What the code does not tell us section, where `(unverified)` claims live; checks git before calling a file missing |
+| specify | `review-first` | author | optional, off by default: the spec's Decisions needed lines (problem, biggest unknown, assumption to check) |
+| specify | `code-gaps` | author | optional, off by default: the spec's Open questions section, where `(unverified)` claims live; checks git before calling a file missing |
 | specify | `ask-first` | gate | optional, off by default: when the request is still unclear after a bounded look, asks up to three questions before drafting; unattended, records them as `Asked first:` concerns and stops |
 | specify | `ask-choice` | gate | optional, off by default, placed after `quality-checklist` and before `branch`: on a `simple` change, asks the one choice the request left open and waits; unattended or under the workflow engine, records it as an `Asked choice:` concern and stops |
 | specify | `project-context` | author | optional, off by default: reads `.specify/memory/project.md` before drafting, warns past 60 lines, and records a concern for each requirement that contradicts a project non-goal |
@@ -87,7 +87,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `_frame` | — | new file |
 | plan | `gather-context` | investigate | new file |
 | plan | `plan-doc` | author | new file (plan.md) |
-| plan | `review-first` | author | optional, off by default: the plan's Review this first lines (decide, riskiest file, must not break) |
+| plan | `review-first` | author | optional, off by default: the plan's Decisions needed lines (decide, riskiest file, must not break) |
 | plan | `options` | author | optional, off by default: the Summary's `One way` and `Not <alternative>` lines |
 | plan | `verify` | author | optional, off by default: the plan's Verify do/see lines, each ending with the requirement it proves, the seed for verify.md |
 | plan | `mark-claims` | author | optional, off by default: each claim about today's code cites `path:line` or ends `(unverified)` |

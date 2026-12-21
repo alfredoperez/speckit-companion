@@ -422,7 +422,7 @@
     padding: 6px 10px;
     font-size: 12px;
   }
-  :where(.sk-viewer) .actions-right .secondary {
+  :where(.sk-viewer) .actions:has(.action-wrap) :is(.actions-left, .actions-right) > .secondary {
     display: none;
   }
   :where(.sk-viewer) .phase-stepper {
@@ -702,10 +702,6 @@
 :where(.sk-viewer) .lg-priority span {
   margin-left: 4px;
 }
-:where(.sk-viewer) .lg-block {
-  border-left: 2px solid var(--fam, var(--sk-border));
-  padding-left: var(--sk-space-3);
-}
 :where(.sk-viewer) .lg-wash {
   background: color-mix(in srgb, var(--fam, var(--sk-text-muted)) var(--sk-ledger-wash), transparent);
 }
@@ -841,7 +837,7 @@
 :where(.sk-viewer) #markdown-content .lg-why {
   margin: var(--sk-space-3) 0 0;
   padding: var(--sk-space-2) var(--sk-space-3);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 :where(.sk-viewer) #markdown-content .lg-why p {
@@ -948,7 +944,7 @@
 :where(.sk-viewer) #markdown-content .lg-pick {
   margin-top: var(--sk-space-3);
   padding: var(--sk-space-1) var(--sk-space-3);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 :where(.sk-viewer) #markdown-content .lg-evidence > summary {
@@ -956,10 +952,6 @@
   color: var(--sk-info);
   font-size: 0.9em;
   border-radius: var(--sk-radius-sm);
-}
-:where(.sk-viewer) #markdown-content .lg-strip {
-  padding-left: var(--sk-space-3);
-  border-left: 2px solid var(--fam);
 }
 :where(.sk-viewer) #markdown-content .lg-strip__head {
   margin-bottom: var(--sk-space-1);
@@ -1677,8 +1669,6 @@
   margin-bottom: var(--sk-space-3);
 }
 :where(.sk-viewer) #markdown-content .lg-wave {
-  border-left: 2px solid var(--sk-fam-task);
-  padding-left: var(--sk-space-3);
   min-width: 0;
 }
 :where(.sk-viewer) #markdown-content .lg-wave-head {
@@ -1893,7 +1883,6 @@
 :where(.sk-viewer) #markdown-content .lg-checkpoint {
   margin: var(--sk-space-3) 0 0;
   padding: var(--sk-space-2) var(--sk-space-3);
-  border-left: 2px solid var(--sk-fam-task);
   background: var(--sk-bg-inset);
   border-radius: var(--sk-radius-sm);
 }
@@ -2031,8 +2020,14 @@
   gap: var(--sk-space-4);
   flex-wrap: wrap;
 }
-:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header h1.lg-sp-title {
-  display: block;
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content :is(.lg-sp-header .lg-sp-meta, .lg-sp-title, .lg-sp-statuschip) {
+  display: none;
+}
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header {
+  margin-bottom: var(--sk-space-3);
+}
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header .lg-sp-sub {
+  grid-column: 1 / -1;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-title {
   margin: var(--sk-space-1) 0;
@@ -2211,8 +2206,6 @@
 :where(.sk-viewer) #markdown-content .lg-sp-answer {
   display: block;
   margin-top: var(--sk-space-1);
-  padding-left: var(--sk-space-3);
-  border-left: 2px solid var(--sk-fam-decision);
   color: var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-story {
@@ -2272,8 +2265,6 @@
   gap: 6px;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-scn {
-  border-left: 2px solid var(--sk-scenario);
-  padding-left: var(--sk-space-3);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2344,7 +2335,7 @@
 :where(.sk-viewer) #markdown-content .lg-sp-quote {
   margin: 0;
   padding: 0 0 0 var(--sk-space-3);
-  border-left: 2px solid var(--sk-fam-decision);
+  border-left: 2px solid var(--sk-border-hover);
   color: var(--sk-text-body);
   font-style: normal;
 }
@@ -3548,7 +3539,13 @@
   color: var(--sk-text-primary) !important;
   fill: var(--sk-text-primary) !important;
 }
-:where(.sk-viewer) .mermaid .edgePath .path {
+:where(.sk-viewer) .mermaid .edgePath .path,
+:where(.sk-viewer) .mermaid .flowchart-link,
+:where(.sk-viewer) .mermaid path.transition,
+:where(.sk-viewer) .mermaid .relation,
+:where(.sk-viewer) .mermaid .relationshipLine,
+:where(.sk-viewer) .mermaid .messageLine0,
+:where(.sk-viewer) .mermaid .messageLine1 {
   stroke: var(--sk-accent) !important;
   stroke-width: 2px !important;
 }
@@ -3567,12 +3564,11 @@
   fill: var(--sk-text-primary) !important;
   font-weight: 600;
 }
-:where(.sk-viewer) .mermaid .transition,
 :where(.sk-viewer) .mermaid .edgeLabel span,
 :where(.sk-viewer) .mermaid .edgeLabel p,
 :where(.sk-viewer) .mermaid text.edgeLabel {
-  fill: var(--sk-header-section) !important;
-  color: var(--sk-header-section) !important;
+  fill: var(--sk-text-primary) !important;
+  color: var(--sk-text-primary) !important;
   font-weight: 500;
 }
 :where(.sk-viewer) .mermaid .start-state,
@@ -4200,9 +4196,8 @@
 :where(.sk-viewer) #markdown-content .code-pin {
   margin: var(--sk-space-1) 40px var(--sk-space-1) calc(var(--sk-space-3) + var(--code-num-w) + var(--sk-space-3));
   padding: var(--sk-space-1) var(--sk-space-3);
-  border-left: 3px solid var(--sk-accent);
   background: color-mix(in srgb, var(--sk-code-text) 10%, var(--sk-bg-code));
-  border-radius: 0 var(--sk-radius-sm) var(--sk-radius-sm) 0;
+  border-radius: var(--sk-radius-sm);
   font-family: var(--sk-font-family);
   font-size: var(--sk-text-sm);
   font-weight: 400;
@@ -5513,7 +5508,7 @@
 :where(.sk-viewer) #markdown-content .pl-gate-note--why {
   margin-top: var(--sk-space-1);
   padding: var(--sk-space-2) var(--sk-space-3);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 @container (max-width: 480px) {
@@ -5550,7 +5545,7 @@
 }
 :where(.sk-viewer) #markdown-content .pl-cx-why {
   padding: var(--sk-space-1) var(--sk-space-2);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 :where(.sk-viewer) #markdown-content .pl-cx-missing {
@@ -5823,9 +5818,22 @@
   color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .sk-dc-grid {
+  --dc-count: 2;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, (100% - (var(--dc-count) - 1) * var(--sk-space-3)) / var(--dc-count) - 0.1px), 1fr));
   gap: var(--sk-space-3);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="3"] {
+  --dc-count: 3;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="4"] {
+  --dc-count: 4;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="5"] {
+  --dc-count: 5;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="6"] {
+  --dc-count: 6;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-card {
   display: flex;
@@ -5842,26 +5850,46 @@
 }
 :where(.sk-viewer) #markdown-content .sk-dc-thumb {
   position: relative;
-  height: 72px;
+  height: 120px;
   margin: 12px 12px 0;
   border: 1px solid var(--sk-border);
   border-radius: var(--sk-radius-sm);
-  background: var(--sk-bg-elevated);
+  background: var(--sk-bg-secondary);
   overflow: hidden;
   cursor: zoom-in;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-thumb .sk-dc-picture {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  width: 300%;
-  transform: scale(0.33);
-  transform-origin: top left;
+  height: 100%;
+  padding: 6px;
+  box-sizing: border-box;
   pointer-events: none;
 }
-:where(.sk-viewer) #markdown-content .sk-dc-thumb .mermaid-container,
+:where(.sk-viewer) #markdown-content .sk-dc-thumb .mermaid-container {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-thumb .mermaid {
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-thumb .mermaid svg {
+  width: auto;
+  min-width: 0;
+  max-width: 100% !important;
+  max-height: 100%;
+}
 :where(.sk-viewer) #markdown-content .sk-dc-thumb .sk-dc-pre {
   margin: 0;
+  font-size: 11px;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-thumb .mermaid-controls {
   display: none;
@@ -5901,6 +5929,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sk-text-muted);
+  white-space: nowrap;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-badge {
   padding: 2px 8px;
@@ -5991,27 +6020,54 @@
     gap: var(--sk-space-2);
   }
   :where(.sk-viewer) #markdown-content .sk-dc-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
     order: var(--dc-order, 0);
   }
-  :where(.sk-viewer) #markdown-content .sk-dc-thumb {
-    width: 72px;
-    height: 64px;
-    margin: 12px 0 12px 12px;
-  }
-  :where(.sk-viewer) #markdown-content .sk-dc-card:not(:has(.sk-dc-thumb)) .sk-dc-body {
-    grid-column: 1 / -1;
-  }
-  :where(.sk-viewer) #markdown-content .sk-dc-line {
+  :where(.sk-viewer) #markdown-content .sk-dc-grid .sk-dc-line {
     display: none;
-  }
-  :where(.sk-viewer) #markdown-content .sk-dc-pick {
-    grid-column: 1 / -1;
   }
   :where(.sk-viewer) #markdown-content .sk-dc-opened {
     order: var(--dc-open-order, 1);
   }
+}
+:where(.sk-viewer) #markdown-content .sk-dc-chosen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-md);
+  background: var(--sk-bg-secondary);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-chosen .mermaid-container {
+  margin: var(--sk-space-2) 0 0;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped {
+  margin-top: var(--sk-space-3);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped-title {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--sk-text-primary);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped ul {
+  margin: var(--sk-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped li {
+  margin: 0;
+  padding: var(--sk-space-2) 0;
+  border-top: 1px solid var(--sk-border);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped li:first-child {
+  border-top: 0;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-dropped li strong {
+  margin-right: 4px;
+  color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .sk-vc {
   container-type: inline-size;
@@ -6153,7 +6209,22 @@
   border-radius: var(--sk-radius-sm);
   background: var(--sk-error-subtle);
 }
-:where(.sk-viewer) #markdown-content .sk-vc-row:not([data-state=fail]) .sk-vc-note {
+:where(.sk-viewer) #markdown-content .sk-vc .sk-vc-btn[data-vc-result=skip][aria-pressed=true] {
+  border-color: var(--sk-text-muted);
+  background: var(--sk-bg-inset);
+}
+:where(.sk-viewer) #markdown-content .sk-vc-row[data-state=skip] {
+  background: var(--sk-bg-elevated);
+}
+:where(.sk-viewer) #markdown-content .sk-vc-row[data-state=skip] .sk-vc-do {
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) #markdown-content .sk-vc-note--skip {
+  border: 1px dashed var(--sk-border-hover);
+  background: transparent;
+}
+:where(.sk-viewer) #markdown-content .sk-vc-row:not([data-state=fail]) .sk-vc-note--fail,
+:where(.sk-viewer) #markdown-content .sk-vc-row:not([data-state=skip]) .sk-vc-note--skip {
   display: none;
 }
 :where(.sk-viewer) #markdown-content .sk-vc-note--loose {
@@ -6165,6 +6236,9 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--sk-error);
+}
+:where(.sk-viewer) #markdown-content .sk-vc-note--skip .sk-vc-note-label {
+  color: var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .sk-vc-note p {
   margin: 4px 0 0;
@@ -6762,6 +6836,24 @@
   margin-top: 2px;
   color: var(--sk-text-muted);
   font-size: 11px;
+}
+:where(.sk-viewer) .action-wrap--narrow,
+:where(.sk-viewer) .actions .action-menu .action-menu__narrow {
+  display: none;
+}
+@container viewer (max-width: 500px) {
+  :where(.sk-viewer) .action-wrap--narrow,
+  :where(.sk-viewer) .actions .action-menu .action-menu__narrow {
+    display: block;
+  }
+  :where(.sk-viewer) .action-wrap {
+    position: static;
+  }
+  :where(.sk-viewer) .action-menu {
+    right: auto;
+    left: 0;
+    max-width: 100%;
+  }
 }
 @container viewer (max-width: 700px) {
   :where(.sk-viewer) .actions {

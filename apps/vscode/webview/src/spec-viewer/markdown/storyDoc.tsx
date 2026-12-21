@@ -4,7 +4,7 @@ import { setupLedgerTasks } from './ledger/tasksInteractions';
 import { applyHighlighting, initializeMermaid } from '../highlighting';
 import { resolveLedgerRefs } from './ledger/refs';
 import { setupLedgerRefs } from '../ledgerRefs';
-import { setupDocReview } from 'speckit-viewer/view/docReview';
+import { applySavedChoices, setupDocReview, type SavedChoices } from 'speckit-viewer/view/docReview';
 
 /**
  * Shared Storybook host: renders markdown through the real `renderMarkdown`
@@ -16,9 +16,13 @@ export interface MarkdownDocProps {
     summaries?: Record<string, { did?: string; files?: string[] }>;
     currentTask?: string;
     width?: number;
+    /** What the spec's record already holds for the document. */
+    saved?: { doc: string } & SavedChoices;
+    /** Opens this option's picture. */
+    openOption?: string;
 }
 
-export function MarkdownDoc({ md, summaries, currentTask, width }: MarkdownDocProps) {
+export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOption }: MarkdownDocProps) {
     setCurrentTask(currentTask ?? null);
     setHasSpecContext(false);
     setTaskSummaries(summaries ?? null);
@@ -32,7 +36,10 @@ export function MarkdownDoc({ md, summaries, currentTask, width }: MarkdownDocPr
             applyHighlighting();
             initializeMermaid();
             const root = document.getElementById('markdown-content');
-            if (root) resolveLedgerRefs(root);
+            if (!root) return;
+            resolveLedgerRefs(root);
+            if (saved) applySavedChoices(root, saved, saved.doc);
+            if (openOption) root.querySelector<HTMLButtonElement>(`[data-dc-open="${openOption}"]`)?.click();
         });
         return () => cancelAnimationFrame(id);
     }, [html]);

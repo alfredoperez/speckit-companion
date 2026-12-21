@@ -78,7 +78,7 @@ const pauseFooter = (forwardLabel: string): FooterEntry[] => [
 
 const finalApprovalFooter: FooterEntry[] = [
     { id: 'archive', label: 'Archive', scope: 'spec', tooltip: 'Archive this spec' },
-    { id: 'complete', label: 'Mark Completed', scope: 'spec', tooltip: 'Mark this spec as completed' },
+    { id: 'complete', label: 'Mark complete', scope: 'spec', tooltip: 'Mark this spec as completed' },
     { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Re-run only the current step' },
 ];
 
@@ -237,7 +237,7 @@ export const InFlightImplementing: Story = {
     name: 'In-flight — Implementing',
     render: () => {
         navState.value = mockNavState({ specStatus: 'implementing' });
-        viewerState.value = inFlightViewerState('implementing', 'implement', pauseFooter('Mark Completed'));
+        viewerState.value = inFlightViewerState('implementing', 'implement', pauseFooter('Mark complete'));
         return <FooterActions initialSpecStatus="implementing" />;
     },
 };
@@ -270,5 +270,25 @@ export const CompletedByCleanConverge: Story = {
             converge: { outcome: 'clean', passCount: 2, passes: [], addedTasks: [], openAdded: 0 },
         });
         return <FooterActions initialSpecStatus="completed" />;
+    },
+};
+
+export const NarrowMenu: Story = {
+    name: 'Narrow pane, menu open',
+    render: () => {
+        navState.value = mockNavState({ specStatus: 'implemented' });
+        viewerState.value = baseViewerState('implemented', 'implement', [
+            { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Run this step again' },
+            { id: 'archive', label: 'Archive', scope: 'spec', tooltip: 'Archive this spec' },
+            { id: 'complete', label: 'Mark complete', scope: 'spec', tooltip: 'Close this spec' },
+        ]);
+        useLayoutEffect(() => {
+            document.querySelector<HTMLButtonElement>('.action-wrap > button')?.click();
+        }, []);
+        return (
+            <div class="viewer-container" style={{ width: '380px', height: '320px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                <FooterActions initialSpecStatus="implemented" />
+            </div>
+        );
     },
 };

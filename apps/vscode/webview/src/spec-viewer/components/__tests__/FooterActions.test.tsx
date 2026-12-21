@@ -169,6 +169,47 @@ describe('FooterActions — single source (viewerState)', () => {
     });
 });
 
+describe('FooterActions — narrow menu', () => {
+    const posted: unknown[] = [];
+    const global = globalThis as unknown as { vscode: { postMessage: (m: unknown) => void } };
+    const original = global.vscode;
+    beforeEach(() => {
+        posted.length = 0;
+        global.vscode = { postMessage: (m) => posted.push(m) };
+        viewerState.value = vs({
+            status: 'implemented',
+            footer: [
+                { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Run again' },
+                { id: 'archive', label: 'Archive', scope: 'spec', tooltip: 'Archive this spec' },
+                { id: 'complete', label: 'Mark complete', scope: 'spec', tooltip: 'Close this spec' },
+            ],
+        });
+    });
+    afterEach(() => {
+        global.vscode = original;
+        viewerState.value = null;
+        navState.value = null;
+    });
+
+    it('repeats the secondary actions as menu items, and a pick sends it and closes the menu', async () => {
+        const container = renderInto();
+        try {
+            const toggle = container.querySelector('.action-wrap--narrow > button') as HTMLButtonElement;
+            toggle.click();
+            await new Promise((resolve) => setTimeout(resolve));
+            const items = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]'));
+            expect(items.map((b) => b.firstChild?.textContent)).toEqual(['Regenerate', 'Archive']);
+
+            items[1].click();
+            await new Promise((resolve) => setTimeout(resolve));
+            expect(posted).toEqual([{ type: 'footerAction', id: 'archive' }]);
+            expect(container.querySelector('[role="menu"]')).toBeNull();
+        } finally {
+            cleanup(container);
+        }
+    });
+});
+
 describe('FooterActions — bug and idea report pages', () => {
     const host = globalThis as unknown as { vscode: { postMessage: (m: unknown) => void } };
     const original = host.vscode.postMessage;

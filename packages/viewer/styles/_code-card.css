@@ -170,9 +170,8 @@
 #markdown-content .code-pin {
   margin: var(--sk-space-1) 40px var(--sk-space-1) calc(var(--sk-space-3) + var(--code-num-w) + var(--sk-space-3));
   padding: var(--sk-space-1) var(--sk-space-3);
-  border-left: 3px solid var(--sk-accent);
   background: color-mix(in srgb, var(--sk-code-text) 10%, var(--sk-bg-code));
-  border-radius: 0 var(--sk-radius-sm) var(--sk-radius-sm) 0;
+  border-radius: var(--sk-radius-sm);
   font-family: var(--sk-font-family);
   font-size: var(--sk-text-sm);
   font-weight: 400;

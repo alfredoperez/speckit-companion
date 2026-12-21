@@ -102,6 +102,20 @@ describe('Ledger spec document', () => {
             expect(out).toContain('one is P1');
             expect(out).toContain('An operator opens the monitor and sees whether the instance is healthy.');
         });
+        it('puts the review card before the story list', () => {
+            const html = renderMarkdown(SPEC.replace('## User Scenarios', '## Decisions needed\n\n- **Problem:** Nobody sees the health.\n\n## User Scenarios'));
+            const card = html.indexOf('class="sk-rf"');
+            expect(card).toBeGreaterThan(html.indexOf('lg-sp-header'));
+            expect(card).toBeLessThan(html.indexOf('lg-sp-index'));
+        });
+        it('keeps the story list when no User Scenarios heading holds it', () => {
+            const html = renderMarkdown(SPEC.replace(/^## User Scenarios.*$/m, '## Decisions needed\n\n- **Problem:** Nobody sees the health.\n'));
+            expect(html).toContain('lg-sp-index');
+            expect(html.indexOf('class="sk-rf"')).toBeLessThan(html.indexOf('lg-sp-index'));
+        });
+        it('heads Requirements once', () => {
+            expect(out).not.toMatch(/^#+ (?:Functional )?Requirements$/m);
+        });
         it('strips (mandatory) and the include-if note from headings', () => {
             expect(out).toContain('## User Scenarios & Testing\n');
             expect(out).not.toMatch(/\(mandatory\)|include if/);

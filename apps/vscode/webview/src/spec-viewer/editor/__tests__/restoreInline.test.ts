@@ -123,6 +123,25 @@ describe('restoreComments', () => {
         expect(pendingRefinements.value).toEqual([]);
     });
 
+    it('refines only the comment whose Refine was pressed and leaves the other pending', async () => {
+        renderDocument(['intro', 'the target line', 'another line']);
+        viewerState.value = {
+            reviewComments: [comment(), comment({ id: 'c2', anchor: { heading: null, blockText: 'another line', line: 3 } })],
+        } as never;
+        restoreComments();
+
+        (document.querySelector('[data-line="2"] .comment-disclosure') as HTMLElement).click();
+        await new Promise(resolve => setTimeout(resolve));
+        (document.querySelector('[data-line="2"] .comment-action--refine') as HTMLElement).click();
+
+        expect(postMessage.mock.calls).toEqual([[{ type: 'runDocRefinement', doc: 'spec', ids: ['c1'] }]]);
+        expect(pendingRefinements.value.map(r => r.id)).toEqual(['c2']);
+        expect(annotations().map(a => a.className)).toEqual([
+            expect.stringContaining('inline-comment--applied'),
+            expect.stringContaining('inline-comment--pending'),
+        ]);
+    });
+
     it('picks up a comment\'s revised text on the next restore', () => {
         renderDocument(['intro', 'the target line']);
         viewerState.value = { reviewComments: [comment()] } as never;

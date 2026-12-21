@@ -55,7 +55,7 @@ export const UserStoryMode: Story = {
     },
 };
 
-// Edit mode: the same composer, pre-filled — "Save" instead of "Add Comment", and no
+// Edit mode: the same composer, pre-filled — "Save" instead of "Add comment", and no
 // line-removal actions, since revising a comment is not the moment to delete the line.
 export const EditMode: Story = {
     args: {

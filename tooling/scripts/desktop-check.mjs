@@ -938,7 +938,7 @@ try {
     }, { needs: 'fixtures', record: true });
 
     // Plan blocks: three real plans from the Conduit runs (apps/vscode/tests/fixtures/plan-blocks), each card shot on its own, then three short films of a reader clicking through them.
-    const PLAN_SPECS = { favorites: ['001-offline-favorites', 'Offline Favorites'], drafts: ['002-article-drafts', 'Article Drafts and Review'], race: ['003-feed-tag-race', 'Feed always matches the selected tag'] };
+    const PLAN_SPECS = { favorites: ['001-offline-favorites', 'Offline Favorites'], drafts: ['002-article-drafts', 'Article Drafts and Review'], race: ['003-feed-tag-race', 'Feed always matches the selected tag'], filters: ['004-saved-filters', 'Saved filters'] };
     // Wide and tall enough that the tallest card (a state with its screen under it) fits above the footer.
     const PLAN_WINDOW = { width: 1440, height: 1000 };
     let planSpecsAdded = false;
@@ -1022,6 +1022,45 @@ try {
             await status.locator('.states-shown').waitFor({ timeout: 5000 });
             await cardShot('plan-blocks-state-shows-screen', status);
             return 'six pictures';
+        } finally {
+            await closePlan();
+        }
+    }, { needs: 'fixtures', shots: true });
+
+    await step('shot-review-parts', 'The plan\'s option cards draw each diagram as a picture, a thumbnail opens full width, and a skipped hand check keeps its reason', async () => {
+        try {
+            await openPlan('filters');
+            const card = webview().locator('#markdown-content .sk-dc').first();
+            await showCard(card);
+            for (const option of ['A', 'B', 'C']) await card.locator(`[data-dc-thumb="${option}"] .mermaid svg .node`).first().waitFor({ timeout: 15000 }).catch(() => { throw new Error(`option ${option}'s thumbnail has no drawn diagram`); });
+            const smallest = await card.locator('.sk-dc-thumb .nodeLabel').evaluateAll(labels => Math.min(...labels.map(label => label.getBoundingClientRect().height)));
+            if (smallest < 9) throw new Error(`a thumbnail label is only ${Math.round(smallest)}px high`);
+            await cardShot('review-options', card);
+            await card.locator('[data-dc-thumb="A"]').click();
+            await card.locator('[data-dc-body] .mermaid svg').waitFor({ timeout: 5000 });
+            const opened = card.locator('.sk-dc-opened');
+            await showCard(opened);
+            await cardShot('review-options-opened', opened);
+
+            await webview().locator('.step-tab', { hasText: 'Specification' }).first().click();
+            const review = webview().locator('#markdown-content .sk-rf').first();
+            await showCard(review);
+            await cardShot('review-decisions', review);
+
+            await webview().locator('.doc-rail button, .step-child', { hasText: 'Verify' }).first().click();
+            const list = webview().locator('#markdown-content .sk-vc').first();
+            await list.waitFor({ timeout: 15000 });
+            await list.locator('[data-step="3"] [data-vc-result="skip"]').click();
+            const reason = page.locator('.quick-input-widget input').first();
+            await reason.waitFor({ timeout: 5000 });
+            await reason.fill('No team filter exists on this board yet.');
+            await reason.press('Enter');
+            await list.locator('.sk-vc-note--skip', { hasText: 'No team filter' }).waitFor({ timeout: 10000 });
+            const written = readFileSync(join(built.project, 'specs', '004-saved-filters', 'verify.md'), 'utf8');
+            if (!/## Skipped\n\n- \*\*Step 3:\*\* No team filter/.test(written)) throw new Error('verify.md does not hold the skip and its reason');
+            await showCard(list);
+            await cardShot('review-verify-skipped', list);
+            return 'four pictures';
         } finally {
             await closePlan();
         }

@@ -150,7 +150,7 @@
 #markdown-content .pl-gate-note--why {
   margin-top: var(--sk-space-1);
   padding: var(--sk-space-2) var(--sk-space-3);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 @container (max-width: 480px) {
@@ -172,7 +172,7 @@
 #markdown-content .pl-cx-name { font-weight: 600; color: var(--sk-text-primary); }
 #markdown-content .pl-cx-why {
   padding: var(--sk-space-1) var(--sk-space-2);
-  border-left: 2px solid var(--fam);
+  border-radius: var(--sk-radius-sm);
   background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 #markdown-content .pl-cx-missing { color: var(--sk-text-muted); border: 1px dashed var(--sk-border); padding: 0 var(--sk-space-2); border-radius: var(--sk-radius-sm); }

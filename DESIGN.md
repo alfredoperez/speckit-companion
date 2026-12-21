@@ -36,7 +36,7 @@ The viewer reads as a calm operational surface for spec documents — structured
 ### Bans (impeccable + repo rules)
 
 - No accent-flip hover fills or viewfinder/corner-bracket decoration (rejected in the Codex evaluation — competes with dense document content).
-- No side-stripe accent borders **except** the Codex-specified user-story card edge and neutral structural edges (blockquote, spec-input).
+- No side-stripe accent borders **except** the Codex-specified user-story card edge, neutral structural edges (blockquote, spec-input), and the per-row marks inside the calls and code cards (added, changed, removed, pinned line).
 - No gradient text; no decorative glassmorphism (the footer's backdrop blur is the one sanctioned glass moment).
 - Readable text must clear WCAG AA in **both** owned palettes.
 - Mono + uppercase is metadata voice only — never buttons or body copy.

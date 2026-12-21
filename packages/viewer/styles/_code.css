@@ -299,7 +299,13 @@ pre.code-block code.hljs {
     fill: var(--sk-text-primary) !important;
 }
 
-.mermaid .edgePath .path {
+.mermaid .edgePath .path,
+.mermaid .flowchart-link,
+.mermaid path.transition,
+.mermaid .relation,
+.mermaid .relationshipLine,
+.mermaid .messageLine0,
+.mermaid .messageLine1 {
     stroke: var(--sk-accent) !important;
     stroke-width: 2px !important;
 }
@@ -324,12 +330,11 @@ pre.code-block code.hljs {
 }
 
 /* Edge labels (transition labels) */
-.mermaid .transition,
 .mermaid .edgeLabel span,
 .mermaid .edgeLabel p,
 .mermaid text.edgeLabel {
-    fill: var(--sk-header-section) !important;
-    color: var(--sk-header-section) !important;
+    fill: var(--sk-text-primary) !important;
+    color: var(--sk-text-primary) !important;
     font-weight: 500;
 }
 
