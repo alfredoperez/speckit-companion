@@ -186,6 +186,7 @@ export class PipelineBuilderPanel {
             vscode.ViewColumn.One,
             {
                 enableScripts: true,
+                enableFindWidget: true,
                 retainContextWhenHidden: true,
                 localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'dist'))],
             },
