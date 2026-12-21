@@ -20,6 +20,7 @@ import {
   SpecStatuses,
 } from "../../core/constants";
 import { getProjectRoot } from "../../core/projectRoot";
+import { otherCheckoutOf } from "../../core/worktrees";
 import type { CustomCommandConfig } from "../../core/types/config";
 import {
   commandMatchesStep,
@@ -242,6 +243,16 @@ const BUG_PANEL_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Se
   "reportAnswer",
 ]);
 
+/** A spec from another worktree also takes the messages that only move around the page, open something in this project, or answer the install banner. */
+const WORKTREE_SPEC_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Set<ViewerToExtensionMessage["type"]>([
+  "overviewChosen",
+  "openIdea",
+  "openSpecFolder",
+  "installSpecKitExtension",
+  "openReadme",
+  "dismissInstallBanner",
+]);
+
 /**
  * Create message handlers for a spec directory.
  *
@@ -266,9 +277,11 @@ export function createMessageHandlers(
   });
   return async (message: ViewerToExtensionMessage) => {
     deps.outputChannel.appendLine(`[SpecViewer] Received message: ${message.type}`);
-    const readOnly = deps.readOnly || deps.getInstance(specDirectory)?.state.bug;
-    if (readOnly && !BUG_PANEL_MESSAGES.has(message.type)) {
-      deps.outputChannel.appendLine(`[SpecViewer] Report is read-only: ${message.type} dropped`);
+    const report = deps.getInstance(specDirectory)?.state.bug;
+    const readOnly = deps.readOnly || report;
+    const allowed = BUG_PANEL_MESSAGES.has(message.type) || (!report && WORKTREE_SPEC_MESSAGES.has(message.type));
+    if (readOnly && !allowed) {
+      deps.outputChannel.appendLine(`[SpecViewer] ${report ? 'Report' : 'Spec'} is read-only: ${message.type} dropped`);
       return;
     }
     await dispatch(message, specDirectory, deps);
@@ -951,7 +964,9 @@ async function handleOpenFile(
     return;
   }
   if (/[\\/]/.test(filename)) {
-    const roots = [getProjectRoot(), specDirectory].filter((r): r is string => !!r);
+    const project = getProjectRoot();
+    // A spec from another worktree names that worktree's files, not this window's copies.
+    const roots = [project && otherCheckoutOf(project, specDirectory), project, specDirectory].filter((r): r is string => !!r && path.dirname(r) !== r);
     for (const root of roots) {
       const candidate = path.resolve(root, filename);
       if (isInsideRoot(root, candidate) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {

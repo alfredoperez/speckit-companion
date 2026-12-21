@@ -1,0 +1,412 @@
+{
+  "workflow": "companion",
+  "specName": "Say why a spec from another worktree is read-only",
+  "branch": "fix/1098-read-only-worktree-spec",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:10:55.516Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.162Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.368Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.369Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.370Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.371Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:11:26.517Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.542Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.542Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.542Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.735Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.936Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T21:15:33.965Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T21:25:55.593Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T21:25:55.914Z"
+    }
+  ],
+  "request": "Label specs from other worktrees as read-only and hide Refine\n\n**Context**\n\nThe build after v0.42.0 adds specs from other Git worktrees to the Specs list and tags each one with its branch (#1088). These specs open read-only, but the viewer still offers to refine them.\n\n**Expected**\n\nThe viewer explains that the spec is read-only because it belongs to another worktree. It shows only actions you can use.\n\n**Actual**\n\nThere's no read-only badge or banner. The only hint is that the Next, Regenerate, and step buttons are missing. The footer still shows Refine with its comment count, such as “Refine (2)”, even though it can't apply changes to the other worktree.\n\n**Reproduction**\n\n1. Add a second Git worktree with a spec that has review comments.\n2. Open the first worktree in VS Code.\n3. In the Specs list, select the spec tagged with the other branch.\n\n**Acceptance criteria**\n\n- When you open a spec from another worktree, the viewer tells you it's read-only and explains why.\n- The viewer hides Refine and other editing buttons for that spec, even when it has review comments.\n- You can still use Refine on a spec with review comments in the worktree you opened in VS Code.\n\n<details><summary>Technical details</summary>\n\nIn `specViewerProvider.ts`, `isWorktreeSpec` clears the footer actions and enhancement buttons and passes `readOnly` to the message handlers. Refine is separate from the footer actions that get cleared, so it stays visible.\n\nFor a read-only panel, `messageHandlers.ts` drops every message outside the allowed set of read operations. No write reaches the other worktree. Whether clicking Refine shows any feedback is unverified.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Acting on the other worktree from this window",
+    "A button that opens the other worktree"
+  ],
+  "context": [
+    "area: apps/vscode/src/features/spec-viewer/specViewerProvider.ts and messageHandlers.ts (what a worktree spec may do)",
+    "area: apps/vscode/webview/src/spec-viewer (banners, footer, Refine)",
+    "area: packages/viewer/src/view and styles (rail, header, review parts)"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A banner says it is read-only, why, and where to change it",
+      "tasks": [
+        "T001",
+        "T002",
+        "T003"
+      ],
+      "tests": [
+        "apps/vscode/src/core/__tests__/worktrees.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/ReadOnlyBanner.test.tsx"
+      ]
+    },
+    "FR-002": {
+      "title": "No control that writes or sends work shows",
+      "tasks": [
+        "T004",
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/FooterActions.test.tsx"
+      ]
+    },
+    "FR-003": {
+      "title": "Saved comments and choices still show",
+      "tasks": [
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "packages/viewer/src/view/__tests__/docReview.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Navigation and links left on the page work",
+      "tasks": [
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "Own specs keep Refine; bug and idea pages do not change",
+      "tasks": [
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/FooterActions.test.tsx",
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 8,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Say why a spec from another worktree is read-only and hide what cannot work",
+  "size": "simple",
+  "source": "#1098",
+  "approach": "Send the owning worktree's name in the navigation state, draw a banner from it, drop the footer, and hide the other writing controls with the read-only styles.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Banner names the other worktree, in both payloads",
+      "files": [
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ReadOnlyBanner.tsx"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Banner names the other worktree, in both payloads",
+      "files": [
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ReadOnlyBanner.tsx"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Banner names the other worktree, in both payloads",
+      "files": [
+        "apps/vscode/src/core/worktrees.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/html/generator.ts",
+        "apps/vscode/webview/src/spec-viewer/components/ReadOnlyBanner.tsx"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Footer gone, writing controls hidden, choices inert, navigation let through",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "packages/viewer/styles/_line-actions.css",
+        "packages/viewer/src/view/docReview.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T004-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Footer gone, writing controls hidden, choices inert, navigation let through",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "packages/viewer/styles/_line-actions.css",
+        "packages/viewer/src/view/docReview.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T004-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Footer gone, writing controls hidden, choices inert, navigation let through",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "packages/viewer/styles/_line-actions.css",
+        "packages/viewer/src/view/docReview.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T004-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Footer gone, writing controls hidden, choices inert, navigation let through",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "packages/viewer/styles/_line-actions.css",
+        "packages/viewer/src/view/docReview.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T004-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Stories, desktop check step, docs, changelog, changeset",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/OtherWorktree.stories.tsx",
+        "tooling/scripts/desktop-check.mjs",
+        "CHANGELOG.md"
+      ]
+    }
+  },
+  "verified": [
+    {
+      "what": "types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 22.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "79192474",
+      "tree": "dde884741a413cd092718ca67d2776c50242b427"
+    },
+    {
+      "what": "webview types",
+      "command": "npx tsc -p tsconfig.webview.json --noEmit",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' -p tsconfig.webview.json --noEmit",
+      "commit": "79192474",
+      "tree": "68b38e71100cced62aab4a501d714524482ee478"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "79192474",
+      "tree": "bd73be10a28eafd42b21d8f2d73ec815172e0de4"
+    },
+    {
+      "what": "command bodies",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "79192474",
+      "tree": "34e4ea9ab16b72657102c997e272d07f29d7edb1"
+    },
+    {
+      "what": "storyboards and media",
+      "command": "npm run clips:check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "result": "  not built locally 14 · Not built locally: content/media/feature-clips/*/renders/ is gitignored (content/media/.gitignore). These rebuild with `npm run render` in the composition directory, and a fresh clone will always list them. · OK every output in the manifest exists and both READMEs agree with it.",
+      "commit": "79192474",
+      "tree": "339a0e5292865620a7d9438f7ffb965afff742ba"
+    },
+    {
+      "what": "The banner, the kept comment and no actions, on a spec in a real second worktree in a real VS Code window (light theme)",
+      "evidence": "desktop-check shot-other-worktree"
+    },
+    {
+      "what": "Spec, plan, verify and Overview pages in dark and light in Storybook",
+      "evidence": "Spec from another worktree stories"
+    },
+    {
+      "what": "the test that timed out under load, alone",
+      "command": "npx jest apps/vscode/webview/src/pipeline-builder/__tests__/NodePopover.test.tsx",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.5,
+      "result": "Snapshots:   0 total · Time:        6.947 s, estimated 15 s · Ran all test suites matching /apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/NodePopover.test.tsx/i.",
+      "commit": "79192474",
+      "tree": "96b5222d628fc149860fe8f2cd752631be5a43d1"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Drop the whole footer instead of hiding Refine alone",
+      "why": "Refine is added into the footer, and every other footer action is already cleared for these specs",
+      "by": "agent",
+      "at": "2026-12-21T21:21:35.778Z"
+    },
+    {
+      "decision": "Read the branch once per page build",
+      "why": "A run in the other worktree refreshes this page often, and each refresh would start git",
+      "by": "agent",
+      "at": "2026-12-21T21:21:35.778Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The page names the owning worktree and offers only what works."
+    }
+  },
+  "last_action": "Reviews fixed and checks run",
+  "requirements_check": {
+    "ran": "worker"
+  },
+  "least_sure": "A specs folder that is its own git repository is called another worktree.",
+  "convergeStartedAt": "2026-12-21T21:25:55.668Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-21T21:25:55.735Z",
+      "by": "extension",
+      "finishedAt": "2026-12-21T21:25:56.060Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

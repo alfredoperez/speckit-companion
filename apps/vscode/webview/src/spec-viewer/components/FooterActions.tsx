@@ -19,7 +19,8 @@ export function FooterActions(_props: FooterActionsProps) {
     const ns = navState.value;
 
     if (ns?.reportActions?.length) return <ReportFooter />;
-    if (!vs) return null;
+    // Refine is added into the footer, so a spec from another worktree gets neither.
+    if (!vs || ns?.otherWorktree) return null;
 
     const status = vs.status;
     // The spec is still active (so refinement/enhancement buttons may show) until

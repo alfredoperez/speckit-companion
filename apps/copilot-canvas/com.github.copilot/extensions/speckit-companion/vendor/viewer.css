@@ -6447,6 +6447,23 @@
 :where(.sk-viewer)[data-read-only=true] .row-add-btn {
   display: none !important;
 }
+:where(.sk-viewer)[data-read-only=true] .comments-run-btn,
+:where(.sk-viewer)[data-read-only=true] .spec-header-questions-btn,
+:where(.sk-viewer)[data-read-only=true] .spec-header-terminal-btn,
+:where(.sk-viewer)[data-read-only=true] .run-recovery__actions,
+:where(.sk-viewer)[data-read-only=true] .stale-regen-btn,
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-rf-btn[aria-pressed=false],
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-vc-btn[aria-pressed=false],
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-card:not([data-picked]) .sk-dc-pick,
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-hint,
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-pick input {
+  display: none;
+}
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-rf-btn[aria-pressed],
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-vc-btn,
+:where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-pick {
+  pointer-events: none;
+}
 :where(.sk-viewer)[data-spec-status=archived] .line:hover,
 :where(.sk-viewer)[data-spec-status=archived] li.line:hover,
 :where(.sk-viewer)[data-read-only=true] .line:hover,
@@ -7039,6 +7056,14 @@
   border-radius: var(--sk-radius-md);
   font-size: 12px;
   line-height: 1.45;
+}
+:where(.sk-viewer) .stale-banner--info {
+  background: var(--sk-bg-elevated);
+  border-color: var(--sk-border);
+}
+:where(.sk-viewer) .stale-banner--info .stale-banner__icon,
+:where(.sk-viewer) .stale-banner--info .stale-banner__title {
+  color: var(--sk-text-primary);
 }
 :where(.sk-viewer) .stale-banner__icon {
   flex-shrink: 0;

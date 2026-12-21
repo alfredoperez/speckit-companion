@@ -62,7 +62,7 @@ import { readSpecContext, SPEC_CONTEXT_FILENAME, SpecContextParseError } from ".
 import { writeSpecContext } from "../specs/specContextWriter";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { makeDefaultGitRunner } from "../../core/utils/git";
-import { isInOtherCheckout } from "../../core/worktrees";
+import { isInOtherCheckout, otherWorktreeTag, WORKTREES_TIMEOUT_MS } from "../../core/worktrees";
 import { deriveStepHistory } from "../specs/stepHistoryDerivation";
 import { backfillMinimalContext } from "../specs/specContextBackfill";
 import { resetMalformedContext } from "../specs/specContextReset";
@@ -838,6 +838,8 @@ export class SpecViewerProvider {
         }
       }
       instance.firstOpenComplete = true;
+      const root = getProjectRoot();
+      instance.otherWorktree = root ? await otherWorktreeTag(root, specDirectory, makeDefaultGitRunner(WORKTREES_TIMEOUT_MS)) : undefined;
 
       // Resolve which document to display (cascading fallback)
       const doc = resolveDisplayDocument(documents, documentType);
@@ -923,6 +925,7 @@ export class SpecViewerProvider {
         doc?.type === CORE_DOCUMENTS.SPEC ? tasksContent : undefined,
         await this.readSpecTitle(doc, documents, content),
         viewerState,
+        instance.otherWorktree,
       );
 
       this.outputChannel.appendLine(
@@ -1294,6 +1297,7 @@ export class SpecViewerProvider {
       // document request on the first content refresh after it opened.
       landing: instance.state.landing,
       removedDocument: instance.state.removedDocument ?? null,
+      otherWorktree: instance.otherWorktree,
       // Must be re-sent on every update: the webview replaces the whole navState
       // object, so omitting this would make the relocated Activity-panel banner
       // (#255) vanish on the first content/spec-context refresh after load.
