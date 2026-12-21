@@ -27,13 +27,28 @@ export interface SerializedFooterAction {
     tooltip: string;
 }
 
-/** Another spec in the project, by its folder and readable name. */
-export interface SpecLink {
+/** One spec in a chain. `extends` and `supersedes` name other entries by folder. */
+export interface SpecChainNode {
+    /** The path from the project root, or the recorded text when it is not a spec here. */
     folder: string;
     name: string;
+    /** True when the host found it in the project, so the Overview can open it. */
+    isSpec?: boolean;
+    status?: string;
+    extends?: string;
+    supersedes?: string;
 }
 
-export interface EarlierDecisions extends SpecLink {
+/** The specs joined to the open one by extends and replaces links. */
+export interface SpecChain {
+    /** The open spec's folder. */
+    open: string;
+    specs: SpecChainNode[];
+}
+
+export interface EarlierDecisions {
+    folder: string;
+    name: string;
     relation: 'extends' | 'supersedes';
     decisions: ViewerDecision[];
 }
@@ -78,14 +93,8 @@ export interface ViewerState {
     extends?: string;
     /** An earlier spec folder this one replaces. */
     supersedes?: string;
-    /** True when `extends` names one of the project's specs, so the Overview can open it. */
-    extendsIsSpec?: boolean;
-    /** True when `supersedes` names one of the project's specs, so the Overview can open it. */
-    supersedesIsSpec?: boolean;
-    /** Later specs that replace this one. */
-    replacedBy?: SpecLink[];
-    /** Later specs that extend this one. */
-    extendedBy?: SpecLink[];
+    /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
+    specChain?: SpecChain;
     /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
     earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];

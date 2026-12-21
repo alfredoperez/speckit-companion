@@ -307,31 +307,10 @@ export const DossierRich: Story = {
     },
 };
 
-// Where the work came from: a ticket URL as a link, and the earlier spec it extends.
-export const DossierSourceAndLineage: Story = {
+// Where the work came from: a ticket URL as a link.
+export const DossierSource: Story = {
     render: () => {
-        viewerState.value = {
-            ...richReasoningState,
-            source: 'https://github.com/acme/app/issues/42',
-            extends: 'specs/041-saved-filters',
-        };
-        navState.value = { installPrompt: null } as NavState;
-        return <div style="max-width: 900px;"><ActivityPanel /></div>;
-    },
-};
-
-// Links both ways: Extends and Replaces open the older specs, Replaced by and Extended by open the newer ones.
-export const DossierSpecLinks: Story = {
-    render: () => {
-        viewerState.value = {
-            ...richReasoningState,
-            extends: 'specs/041-saved-filters',
-            extendsIsSpec: true,
-            supersedes: 'specs/030-old-filters',
-            supersedesIsSpec: true,
-            replacedBy: [{ folder: 'specs/120-filters-v3', name: 'Filters v3' }],
-            extendedBy: [{ folder: 'specs/118-filter-export', name: 'Filter export' }, { folder: 'specs/119-filter-share', name: 'Filter share' }],
-        };
+        viewerState.value = { ...richReasoningState, source: 'https://github.com/acme/app/issues/42' };
         navState.value = { installPrompt: null } as NavState;
         return <div style="max-width: 900px;"><ActivityPanel /></div>;
     },
@@ -343,9 +322,7 @@ export const DossierEarlierDecisions: Story = {
         viewerState.value = {
             ...richReasoningState,
             extends: 'specs/041-saved-filters',
-            extendsIsSpec: true,
             supersedes: 'specs/030-old-filters',
-            supersedesIsSpec: true,
             earlierDecisions: [
                 {
                     folder: 'specs/041-saved-filters',
@@ -374,7 +351,7 @@ export const DossierEarlierDecisions: Story = {
 // A plain ticket id stays text.
 export const DossierSourceId: Story = {
     render: () => {
-        viewerState.value = { ...richReasoningState, source: 'TODO-42', supersedes: 'specs/030-old-filters' };
+        viewerState.value = { ...richReasoningState, source: 'TODO-42' };
         navState.value = { installPrompt: null } as NavState;
         return <div style="max-width: 900px;"><ActivityPanel /></div>;
     },

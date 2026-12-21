@@ -10,6 +10,7 @@ export * from './capabilityNames';
 export * from './historyHelpers';
 export * from './phaseCalculation';
 export * from './stateDerivation';
+export * from './specChain';
 export * from './statuses';
 export * from './stepHistoryDerivation';
 export * from './taskCheckboxes';

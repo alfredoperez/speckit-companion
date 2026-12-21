@@ -74,7 +74,7 @@ import { FRESHNESS_TIMEOUT_MS, staleCounts } from "./checkFreshness";
 import { deriveConvergeResult } from "./convergeResult";
 import { bugDirectoryOf } from "../bugs/bugReports";
 import { ideaDirectoryOf, ideaPageFile } from "../ideas/ideaReports";
-import { earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
+import { chainOf, earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
 import { withHeaderLine } from "../reports/reportMeta";
@@ -1364,13 +1364,9 @@ export class SpecViewerProvider {
           try {
             const wsRoot = getProjectRoot();
             if (wsRoot) {
-              const { index, lineage } = await lineageFor(wsRoot);
-              derivedVs.extendsIsSpec = !!resolveSpecLink(index, derivedVs.extends);
-              derivedVs.supersedesIsSpec = !!resolveSpecLink(index, derivedVs.supersedes);
+              const { index, nodes } = await lineageFor(wsRoot);
               const self = resolveSpecLink(index, specDirectory);
-              const row = self && lineage.get(self.path);
-              if (row?.replacedBy.length) derivedVs.replacedBy = row.replacedBy;
-              if (row?.extendedBy.length) derivedVs.extendedBy = row.extendedBy;
+              if (self) derivedVs.specChain = chainOf(nodes, self.path);
               const earlier = earlierDecisions(index, specDirectory, specCtx);
               if (earlier.length) derivedVs.earlierDecisions = earlier;
             }

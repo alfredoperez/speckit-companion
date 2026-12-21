@@ -16,7 +16,7 @@ import { makeDefaultGitRunner } from '../../core/utils/git';
 import { SpecStatuses, WorkflowSteps, ConfigKeys } from '../../core/constants';
 import { getProjectRoot } from '../../core/projectRoot';
 import { readSpecContextSyncSafe } from './specContextReader';
-import { invalidateLineage, lineageFor, type SpecLineage } from './specLineage';
+import { invalidateLineage, lineageFor } from './specLineage';
 import type { SpecContext } from '../../core/types/specContext';
 import { featureSpecName, isFeatureSpecFile, resolveStepFile } from './featureSpecPath';
 import { deriveDocumentState } from './stepHistoryDerivation';
@@ -316,9 +316,11 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
             const specs = element.groupSpecs || [];
             const allSpecs = this.lastSpecs ?? await this.getSpecs();
             const duplicateNames = hasDuplicateNames(allSpecs.filter(s => !s.worktree));
-            let lineage: Map<string, SpecLineage> | undefined;
+            const replacedBy = new Map<string, string[]>();
             try {
-                lineage = (await lineageFor(basePath)).lineage;
+                for (const { supersedes, name } of (await lineageFor(basePath)).nodes.values()) {
+                    if (supersedes) replacedBy.set(supersedes, [...(replacedBy.get(supersedes) ?? []), name]);
+                }
             } catch { /* rows show without replaced-by */ }
 
             return specs.map(spec => {
@@ -357,9 +359,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                     const assistant = resolveSpecAssistant(specContext);
                     item.description = assistant ? `${parentDir} · ${assistant}` : parentDir;
                 }
-                const newer = spec.worktree ? undefined : lineage?.get(spec.path)?.replacedBy;
+                const newer = spec.worktree ? undefined : replacedBy.get(spec.path);
                 if (newer?.length) {
-                    item.description = [item.description, `replaced by ${newer.map(s => s.name).join(', ')}`].filter(Boolean).join(' · ');
+                    item.description = [item.description, `replaced by ${newer.join(', ')}`].filter(Boolean).join(' · ');
                 }
                 // Encode the toggle flag into the item id so VS Code treats
                 // the item as fresh on each toggle and honors the emitted

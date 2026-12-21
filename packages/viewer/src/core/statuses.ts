@@ -27,3 +27,17 @@ export type DocumentStatus = 'empty' | 'partial' | 'complete';
 
 /** What a document row renders — one value drives both its icon and its tooltip. */
 export type DocumentState = 'missing' | 'pending' | 'in-progress' | 'complete';
+
+/** Statuses whose hyphen-split words are not the friendliest reading. */
+const STATUS_LABEL_OVERRIDES = new Map([
+    ['tasking', 'Creating Tasks'],
+    ['ready-to-implement', 'Tasks Created'],
+]);
+
+/** A recorded status as the viewer words it. */
+export function formatStatusLabel(status: string): string {
+    return STATUS_LABEL_OVERRIDES.get(status) ?? status
+        .split('-')
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+}

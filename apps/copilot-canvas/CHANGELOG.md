@@ -8,6 +8,7 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 - **Review parts on the board.** Specs and plans show ==what to review first==, the plan options and the steps to check by hand, to read only. <!-- area: copilot-app -->
 - **Who checked the requirements.** The Overview says ==who compared the code with the spec==, and what the assistant is least sure about. <!-- area: copilot-app -->
+- **A card for linked specs.** The Overview shows ==the specs this one extends or replaces== in order, in their own card. <!-- area: copilot-app -->
 
 ## [0.3.1] - 2026-12-09
 

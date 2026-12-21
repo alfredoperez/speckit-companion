@@ -1,23 +1,7 @@
 import { markdownHtml, navState, viewerState } from '../signals';
 import { onAction } from '../host';
 import { TITLE_PREFIX } from '../../core/specTitle';
-
-
-// Visible-label overrides for canonical status keys whose default
-// hyphen-split capitalization isn't the friendliest reading. Keeps
-// on-disk `.spec-context.json` keys unchanged.
-const STATUS_LABEL_OVERRIDES: Record<string, string> = {
-    tasking: 'Creating Tasks',
-    'ready-to-implement': 'Tasks Created',
-};
-
-function formatStatusLabel(status: string): string {
-    if (STATUS_LABEL_OVERRIDES[status]) return STATUS_LABEL_OVERRIDES[status];
-    return status
-        .split('-')
-        .map(w => w.charAt(0).toUpperCase() + w.slice(1))
-        .join(' ');
-}
+import { formatStatusLabel } from '../../core/statuses';
 
 /** The document's own H1 as a plain title ("Feature Specification: X" becomes "X"), or null. */
 export function documentTitle(html: string): string | null {

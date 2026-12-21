@@ -1,0 +1,865 @@
+{
+  "workflow": "companion",
+  "specName": "Spec chain card",
+  "branch": "1090",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:51:15.387Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T18:54:13.979Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:54:19.404Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:59:30.480Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T18:59:54.799Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T18:59:55.691Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:00:06.495Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:02:41.972Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:02:41.980Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:02:41.980Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:02:41.981Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:02:41.982Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.755Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.756Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.757Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:18.956Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:19.113Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:12:19.113Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.210Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.210Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.210Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.233Z"
+    },
+    {
+      "step": "implement",
+      "substep": "implement-exec",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-20T19:39:04.354Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-20T19:39:04.958Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-20T19:39:05.158Z"
+    }
+  ],
+  "request": "Issue #1090: Flow-forward: a whole-chain lineage view for a feature's specs. Read the full body with `gh issue view 1090` (it holds the approved design). In short: one card on the viewer's Overview, directly below Intent, kicker \"Spec chain\", title \"What came before and after\", that draws the feature's whole chain of specs oldest first with extends (solid) and replaces (dashed) links, status, the open spec lifted and unlinked, other names opening their spec, other branches folded in place, long paths folded past seven, and every edge case listed in the issue (no links, unreadable record, folder outside the project, folder with no number, loops, long names, under 560 px, high contrast). Extends, Replaces, Replaced by and Extended by move out of the Intent box into the card; Source, Amended, Working area and Size stay. The sidebar stays flat. The PR body must carry `Closes #1090`.",
+  "unattended": true,
+  "expectations": [
+    "Nesting specs in the sidebar",
+    "A separate chain page or a sidebar chain view",
+    "Creating or editing links from the card",
+    "Updating an open card the moment another spec in its chain changes"
+  ],
+  "context": [
+    "area: packages/viewer (contract, core layout, Overview view, styles)",
+    "area: apps/vscode/src/features/specs/specLineage.ts and spec-viewer/specViewerProvider.ts",
+    "area: apps/copilot-canvas/overview-entry.tsx",
+    "constraint: the package view never talks to VS Code; open a spec through onAction openSpecFolder",
+    "constraint: record text reaches the page as text, never markup",
+    "constraint: the canvas renders the Overview to static HTML, so folds must work without script and without inline styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The card shows directly below Intent only when the open spec has a link",
+      "tasks": [
+        "T007",
+        "T010",
+        "T012",
+        "T013"
+      ],
+      "tests": [
+        "SpecChainSection.test.tsx",
+        "specChainState.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "The count covers every spec in the chain, folded ones included",
+      "tasks": [
+        "T004",
+        "T005",
+        "T006",
+        "T009"
+      ],
+      "tests": [
+        "SpecChainSection.test.tsx::sits directly below Intent and counts every spec",
+        "folded ones included"
+      ]
+    },
+    "FR-003": {
+      "title": "The path runs oldest first, replaced before extended, replacement before newest extender",
+      "tasks": [
+        "T004",
+        "T005",
+        "T014"
+      ],
+      "tests": [
+        "specChain.test.ts::follows the path through the open spec and folds the side branches"
+      ]
+    },
+    "FR-004": {
+      "title": "Rows show number, name, link in words and status, with solid, dashed and hollow marks",
+      "tasks": [
+        "T003",
+        "T007",
+        "T011"
+      ],
+      "tests": [
+        "SpecChainSection.test.tsx::shows number",
+        "name",
+        "link words and status",
+        "and marks the links and the replaced spec; specChain.test.ts::keeps the kind of link on the rows inside a fold"
+      ]
+    },
+    "FR-005": {
+      "title": "The open row is lifted and unlinked; other project specs open",
+      "tasks": [
+        "T007",
+        "T011"
+      ],
+      "tests": [
+        "SpecChainSection.test.tsx"
+      ]
+    },
+    "FR-006": {
+      "title": "Specs off the path fold into one line that opens in place",
+      "tasks": [
+        "T004",
+        "T005",
+        "T007",
+        "T011"
+      ],
+      "tests": [
+        "SpecChainSection.test.tsx",
+        "specChain.test.ts"
+      ]
+    },
+    "FR-007": {
+      "title": "A path over seven keeps both ends and two on each side of the open spec",
+      "tasks": [
+        "T004",
+        "T005",
+        "T014"
+      ],
+      "tests": [
+        "specChain.test.ts::folds the gaps of a longer path",
+        "keeping both ends and two on each side of the open spec"
+      ]
+    },
+    "FR-008": {
+      "title": "Loops draw each spec once",
+      "tasks": [
+        "T004",
+        "T005",
+        "T014"
+      ],
+      "tests": [
+        "specChain.test.ts::places every spec exactly once and gives every fold a line",
+        "whatever the links"
+      ]
+    },
+    "FR-009": {
+      "title": "Outside folders are plain text and an unreadable record does not break the chain",
+      "tasks": [
+        "T004",
+        "T006",
+        "T008",
+        "T009"
+      ],
+      "tests": [
+        "specLineage.test.ts::shows the rest when one record cannot be read"
+      ]
+    },
+    "FR-010": {
+      "title": "Folders with no number are linked by name",
+      "tasks": [
+        "T004",
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "specChain.test.ts"
+      ]
+    },
+    "FR-011": {
+      "title": "Long names wrap and narrow panes stack the words under the name",
+      "tasks": [
+        "T011",
+        "T014"
+      ],
+      "assumes": "Looked at in the narrow pane and long name stories; jest does not see CSS"
+    },
+    "FR-012": {
+      "title": "Readable in every theme, by keyboard and by screen reader",
+      "tasks": [
+        "T011",
+        "T014"
+      ],
+      "assumes": "Checked in Chrome on the stories; the words for a screen reader are tested in SpecChainSection.test.tsx"
+    },
+    "FR-013": {
+      "title": "The four link rows leave the Intent box",
+      "tasks": [
+        "T015",
+        "T016"
+      ],
+      "tests": [
+        "OverviewDossier.test.tsx"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 12,
+    "projectedTasks": 14,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Show a feature's whole chain of specs in one card on the Overview, so a reader sees its history without clicking from spec to spec",
+  "size": "normal",
+  "source": "#1090",
+  "planBlocks": [
+    "calls",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/699-spec-chain-card --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.3,
+      "result": "[plan-check] plan.md: 2 call paths, 11 lines, 1 screen, 9 parts. Every cited file and line checks out."
+    },
+    {
+      "what": "All thirteen card stories against the approved board, in light, dark, high contrast and forced colors, wide and narrow",
+      "result": "match, looked at in Chrome"
+    },
+    {
+      "what": "Keyboard and contrast on the card in three themes",
+      "result": "Tab reaches every link and fold, Enter opens a fold, focus ring shows, text contrast 4.6:1 or better"
+    },
+    {
+      "what": "Requirements checked by a fresh worker given only the requirements and the diff",
+      "result": "one gap fixed (dashed line inside a fold), the rest met or covered by a new test"
+    },
+    {
+      "what": "Documentation images recaptured",
+      "result": "no visible change, none committed"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "f6b8b9c8",
+      "tree": "1310f6e3c2dbf091fd103e96cf2452467e85d92a"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.9,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "f6b8b9c8",
+      "tree": "1310f6e3c2dbf091fd103e96cf2452467e85d92a"
+    },
+    {
+      "what": "Tooling tests",
+      "command": "npm run test:tooling",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "# duration_ms 375.105208 · npm notice run speckit-companion@0.43.0 test:tooling · npm notice run node --test tooling/scripts/lib/per-step.test.mjs",
+      "commit": "f6b8b9c8",
+      "tree": "5725062ab84bdac8570f6b74db4732e39bd9ffd0"
+    },
+    {
+      "what": "Canvas tests",
+      "command": "npm run test:canvas",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 30.6,
+      "result": "npm notice run tsc -p tsconfig.json && tsc -p tsconfig.view.json && node scripts/build-css.mjs && node scripts/build-element.mjs · npm notice run speckit-companion@0.43.0 mod:build · npm notice run node apps/claude-mod/build.mjs",
+      "commit": "f6b8b9c8",
+      "tree": "fbe796d33ac878e9c03d9f6af1023952baf5a94a"
+    },
+    {
+      "what": "Unit tests",
+      "command": "npx jest --maxWorkers=8",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 71.5,
+      "result": "Snapshots:   0 total · Time:        70.569 s · Ran all test suites.",
+      "commit": "f6b8b9c8",
+      "tree": "5725062ab84bdac8570f6b74db4732e39bd9ffd0"
+    },
+    {
+      "what": "Spec Kit extension tests",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p 'test_*.py'",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 152.4,
+      "result": "---------------------------------------------------------------------- · Ran 1626 tests in 152.021s · OK (skipped=14)",
+      "commit": "f6b8b9c8",
+      "tree": "e38dc43ab9149626419fcb8913bb3b949c751b09"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "The host sends a flat chain and the viewer package lays it out",
+      "why": "Only the host reads records; path, folds and words are display rules",
+      "rejected": "The host sends finished rows",
+      "by": "agent",
+      "at": "2026-12-20T18:59:28.592Z"
+    },
+    {
+      "decision": "Hosts with one record show its links as plain text in the card",
+      "why": "The canvas, the element and worktree specs must not lose Extends and Replaces when the Intent rows go",
+      "rejected": "Keep the Intent rows on those hosts",
+      "by": "agent",
+      "at": "2026-12-20T18:59:28.592Z"
+    },
+    {
+      "decision": "Remove the four host-only link fields from the viewer state",
+      "why": "Nothing reads them once the rows go",
+      "rejected": "Leave unused fields on a published type",
+      "by": "agent",
+      "at": "2026-12-20T18:59:28.592Z"
+    },
+    {
+      "decision": "Draw lines and dots with borders, folds with details",
+      "why": "Borders survive forced colors, and the canvas has no script and blocks inline styles",
+      "rejected": "SVG per row and button state",
+      "by": "agent",
+      "at": "2026-12-20T18:59:28.592Z"
+    },
+    {
+      "decision": "Newest is the highest folder number, then name, unnumbered last",
+      "why": "It matches the sidebar and survives a fresh clone",
+      "rejected": "Folder dates",
+      "by": "agent",
+      "at": "2026-12-20T18:59:28.592Z"
+    },
+    {
+      "decision": "A gap of one spec on a long path shows as its own row",
+      "why": "A fold would take the same single line and hide the name",
+      "rejected": "Folding every gap",
+      "by": "agent",
+      "at": "2026-12-20T19:24:28.696Z"
+    },
+    {
+      "decision": "The sidebar's replaced-by text reads the same resolved links as the card",
+      "why": "Two resolvers could disagree about which specs are linked",
+      "rejected": "Keeping the older reverse map beside the new one",
+      "by": "agent",
+      "at": "2026-12-20T19:24:28.696Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Host sends the whole chain, a pure layout picks the path and folds, a new card draws it",
+      "key_finding": "The canvas and the viewer element only know the open record, so the state derivation must build a fallback chain"
+    },
+    "tasks": {
+      "summary": "20 tasks: shared layout first, then the card, its states, the Intent cleanup, and polish"
+    },
+    "implement": {
+      "summary": "The Overview shows every linked spec in one card"
+    }
+  },
+  "approach": "VS Code's link index also returns the open spec's whole chain with names and statuses. A pure function in the viewer package picks the path, folds the rest and writes the link words. A new card below Intent draws it with borders and native folds, and hosts that know only one record show its links as plain text.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Added the chain type, shared the status wording, and wrote the layout with its tests",
+      "files": [
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "packages/viewer/src/core/statuses.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/core/specChain.ts",
+        "packages/viewer/src/core/__tests__/specChain.test.ts",
+        "packages/viewer/src/core/index.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Added the chain type, shared the status wording, and wrote the layout with its tests",
+      "files": [
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "packages/viewer/src/core/statuses.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/core/specChain.ts",
+        "packages/viewer/src/core/__tests__/specChain.test.ts",
+        "packages/viewer/src/core/index.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Added the chain type, shared the status wording, and wrote the layout with its tests",
+      "files": [
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "packages/viewer/src/core/statuses.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/core/specChain.ts",
+        "packages/viewer/src/core/__tests__/specChain.test.ts",
+        "packages/viewer/src/core/index.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Added the chain type, shared the status wording, and wrote the layout with its tests",
+      "files": [
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "packages/viewer/src/core/statuses.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/core/specChain.ts",
+        "packages/viewer/src/core/__tests__/specChain.test.ts",
+        "packages/viewer/src/core/index.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Added the chain type, shared the status wording, and wrote the layout with its tests",
+      "files": [
+        "packages/viewer/src/contract/viewerState.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "packages/viewer/src/core/statuses.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/core/specChain.ts",
+        "packages/viewer/src/core/__tests__/specChain.test.ts",
+        "packages/viewer/src/core/index.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "The host sends the whole chain, and the Overview and the canvas draw it as a card after Intent",
+      "files": [
+        "apps/vscode/src/features/specs/specLineage.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "packages/viewer/src/view/components/SpecChainSection.tsx",
+        "packages/viewer/styles/_spec-chain.css",
+        "packages/viewer/src/view/components/ActivityPanel.tsx",
+        "apps/copilot-canvas/overview-entry.tsx"
+      ],
+      "wave": "T006-T013"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Thirteen stories, checked against the board in light, dark, high contrast and forced colors, wide and narrow",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/SpecChain.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/ActivityPanel.stories.tsx"
+      ]
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Intent no longer shows the four link rows",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T015-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Intent no longer shows the four link rows",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ],
+      "wave": "T015-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Site pages, changelogs, changeset and bundles updated; the full suite passes",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "CHANGELOG.md",
+        "apps/copilot-canvas/CHANGELOG.md",
+        ".changeset/spec-chain.md"
+      ],
+      "wave": "T017-T020"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "Site pages, changelogs, changeset and bundles updated; the full suite passes",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "CHANGELOG.md",
+        "apps/copilot-canvas/CHANGELOG.md",
+        ".changeset/spec-chain.md"
+      ],
+      "wave": "T017-T020"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "Site pages, changelogs, changeset and bundles updated; the full suite passes",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "CHANGELOG.md",
+        "apps/copilot-canvas/CHANGELOG.md",
+        ".changeset/spec-chain.md"
+      ],
+      "wave": "T017-T020"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "Site pages, changelogs, changeset and bundles updated; the full suite passes",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "CHANGELOG.md",
+        "apps/copilot-canvas/CHANGELOG.md",
+        ".changeset/spec-chain.md"
+      ],
+      "wave": "T017-T020"
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "36 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "An open card refreshes only when its own spec's Overview does, so a neighbour's new status can lag",
+      "step": "implement"
+    },
+    {
+      "note": "A spec whose own record cannot be read has no Overview, so it has no card",
+      "step": "implement"
+    },
+    {
+      "note": "Not opened in a real VS Code window; release QA covers it",
+      "step": "implement"
+    },
+    {
+      "note": "Doctor: older spec folders share the numbers 634 and 682, and the workflow is not registered with the engine here; neither comes from this run",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Reviews answered; running the full suite",
+  "convergeStartedAt": "2026-12-20T19:39:04.997Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-20T19:39:05.041Z",
+      "by": "extension",
+      "finishedAt": "2026-12-20T19:39:05.233Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

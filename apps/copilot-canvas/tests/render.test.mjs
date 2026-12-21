@@ -43,6 +43,16 @@ describe('overview dossier', () => {
         assert.ok(!/style\s*=/i.test(html));
     });
 
+    it('shows the links a record names as text, right after Intent', () => {
+        const html = renderOverview({ intent: 'Search offline', specName: 'Offline search', status: 'planned', extends: 'specs/014-offline-reading', expectations: ['No sync'] }, null);
+        const order = ['dossier-intent', 'aria-label="Spec chain"', 'aria-label="Expectations"'].map(marker => html.indexOf(marker));
+        assert.ok(order.every(i => i >= 0));
+        assert.deepEqual(order, [...order].sort((a, b) => a - b));
+        assert.match(html, /Extends 014/);
+        assert.ok(!html.includes('<button'));
+        assert.ok(!/style\s*=/i.test(html));
+    });
+
     it('says how the board timed the run under the timing card', () => {
         const html = renderOverview(ctx, TEAMBOARD, { boardTimed: true });
         assert.match(html, /dossier-timing__note/);
@@ -121,5 +131,11 @@ describe('a malformed record', () => {
     it('still renders what it holds', () => {
         const html = renderOverview({ intent: 'Keep going', history: [null, 'x'] }, null);
         assert.match(html, /Keep going/);
+    });
+
+    it('draws the spec chain without a status it cannot read', () => {
+        for (const status of [42, 'constructor']) {
+            assert.match(renderOverview({ status, extends: 'specs/001-a', history: [] }, null), /Extends 001/);
+        }
     });
 });

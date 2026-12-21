@@ -366,6 +366,21 @@ function clarificationsIn(markdown) {
   return questions;
 }
 
+// packages/viewer/src/core/specChain.ts
+var recordedFolder = (value) => typeof value === "string" && value.trim().replace(/[\\/]+$/, "") || void 0;
+function recordChain(record) {
+  const links = { extends: recordedFolder(record.extends), supersedes: recordedFolder(record.supersedes) };
+  const folders = [...new Set([links.supersedes, links.extends].filter((f) => f !== void 0))];
+  if (folders.length === 0) return void 0;
+  return {
+    open: "",
+    specs: [
+      ...folders.map((folder) => ({ folder, name: folder })),
+      { folder: "", name: record.specName ?? "This spec", status: record.status, ...links }
+    ]
+  };
+}
+
 // packages/viewer/src/core/stateDerivation.ts
 function asString(v) {
   return typeof v === "string" && v.length > 0 ? v : void 0;
@@ -674,6 +689,12 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     source: optString(ctx.source),
     extends: optString(ctx.extends),
     supersedes: optString(ctx.supersedes),
+    specChain: recordChain({
+      specName: optString(ctx.specName),
+      status: optString(ctx.status),
+      extends: optString(ctx.extends),
+      supersedes: optString(ctx.supersedes)
+    }),
     amendments: pickAmendments(ctx),
     expectations: asStringArray(ctx.expectations),
     context: asStringArray(ctx.context),

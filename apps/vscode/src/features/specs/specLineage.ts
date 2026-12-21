@@ -2,14 +2,10 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { resolveSpecDirectories, type SpecDirectoryInfo } from '../../core/specDirectoryResolver';
 import { resolveSpecDisplayName } from '../../core/utils/specDisplayName';
-import type { EarlierDecisions, SpecContext, SpecLink } from '../../core/types/specContext';
+import type { EarlierDecisions, SpecChain, SpecChainNode, SpecContext } from '../../core/types/specContext';
 import { pickDecisions } from 'speckit-viewer/core/stateDerivation';
+import { recordedFolder } from 'speckit-viewer/core/specChain';
 import { readSpecContextSyncSafe } from './specContextReader';
-
-export interface SpecLineage {
-    replacedBy: SpecLink[];
-    extendedBy: SpecLink[];
-}
 
 /** The project's own specs, keyed by real path and by folder name, so a link resolves without a rescan. */
 export interface SpecIndex {
@@ -21,7 +17,7 @@ export interface SpecIndex {
 export interface LineageEntry {
     spec: SpecDirectoryInfo;
     name: string;
-    ctx: Pick<SpecContext, 'extends' | 'supersedes'> | null | undefined;
+    ctx: Partial<Pick<SpecContext, 'extends' | 'supersedes' | 'status'>> | null | undefined;
 }
 
 function realPath(p: string): string | undefined {
@@ -54,26 +50,50 @@ export function resolveSpecLink(index: SpecIndex, value: unknown): SpecDirectory
     return named?.length === 1 ? named[0] : undefined;
 }
 
-/** For each spec path, the specs whose record replaces or extends it. A spec never links to itself. */
-export function buildLineage(index: SpecIndex, entries: LineageEntry[]): Map<string, SpecLineage> {
-    const lineage = new Map<string, SpecLineage>();
+/** Every spec and every folder a record names, by folder, with each spec's own links resolved. */
+export function buildChainNodes(index: SpecIndex, entries: LineageEntry[]): Map<string, SpecChainNode> {
+    const nodes = new Map<string, SpecChainNode>();
+    const outside: string[] = [];
     for (const { spec, name, ctx } of entries) {
-        for (const [field, list] of [['supersedes', 'replacedBy'], ['extends', 'extendedBy']] as const) {
-            const target = resolveSpecLink(index, ctx?.[field]);
-            if (!target || target.path === spec.path) continue;
-            const row = lineage.get(target.path) ?? { replacedBy: [], extendedBy: [] };
-            row[list].push({ folder: spec.path, name });
-            lineage.set(target.path, row);
-        }
+        const link = (value: unknown): string | undefined => {
+            const raw = recordedFolder(value);
+            const found = resolveSpecLink(index, raw)?.path;
+            if (raw && !found) outside.push(raw);
+            return found === spec.path ? undefined : found ?? raw;
+        };
+        nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: ctx?.status, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
     }
-    return lineage;
+    for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
+    return nodes;
 }
 
-let cached: Promise<{ index: SpecIndex; lineage: Map<string, SpecLineage> }> | undefined;
+/** Every spec joined to this one by extends or replaces links, in either direction. */
+export function chainOf(nodes: Map<string, SpecChainNode>, open: string): SpecChain | undefined {
+    const joined = new Map<string, Set<string>>();
+    const join = (a: string, b: string) => joined.set(a, (joined.get(a) ?? new Set()).add(b));
+    for (const node of nodes.values()) {
+        for (const other of [node.extends, node.supersedes]) {
+            if (other === undefined) continue;
+            join(node.folder, other);
+            join(other, node.folder);
+        }
+    }
+    const found = new Set([open]);
+    for (const folder of found) joined.get(folder)?.forEach(f => found.add(f));
+    const specs = [...found].flatMap(f => nodes.get(f) ?? []);
+    return specs.length > 1 ? { open, specs } : undefined;
+}
+
+interface ProjectLineage {
+    index: SpecIndex;
+    nodes: Map<string, SpecChainNode>;
+}
+
+let cached: Promise<ProjectLineage> | undefined;
 let cachedRoot: string | undefined;
 
-/** The project's spec index and reverse links, built once and kept until a spec record changes. */
-export function lineageFor(root: string): Promise<{ index: SpecIndex; lineage: Map<string, SpecLineage> }> {
+/** The project's spec index and links, built once and kept until a spec record changes. */
+export function lineageFor(root: string): Promise<ProjectLineage> {
     if (!cached || cachedRoot !== root) {
         cachedRoot = root;
         cached = resolveSpecDirectories(root).then(specs => {
@@ -85,7 +105,7 @@ export function lineageFor(root: string): Promise<{ index: SpecIndex; lineage: M
                 } catch { /* an unreadable record adds no links */ }
                 return { spec, name: resolveSpecDisplayName(ctx?.specName, spec.name), ctx };
             });
-            return { index, lineage: buildLineage(index, entries) };
+            return { index, nodes: buildChainNodes(index, entries) };
         });
         const build = cached;
         build.catch(() => { if (cached === build) invalidateLineage(); });

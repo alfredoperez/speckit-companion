@@ -50,7 +50,7 @@ jest.mock('../../workflows', () => ({
 }));
 
 jest.mock('../specLineage', () => ({
-    lineageFor: jest.fn().mockResolvedValue({ index: undefined, lineage: new Map() }),
+    lineageFor: jest.fn().mockResolvedValue({ index: undefined, nodes: new Map() }),
     invalidateLineage: jest.fn(),
 }));
 
@@ -490,10 +490,7 @@ describe('SpecExplorerProvider', () => {
         describe('a spec another spec replaces', () => {
             const replaced = (newer: string[]) => (lineageFor as jest.Mock).mockResolvedValueOnce({
                 index: undefined,
-                lineage: new Map([['specs/a/my-feature', {
-                    replacedBy: newer.map((name, i) => ({ folder: `specs/90${i}-new`, name })),
-                    extendedBy: [],
-                }]]),
+                nodes: new Map(newer.map((name, i) => [`specs/90${i}-new`, { folder: `specs/90${i}-new`, name, supersedes: 'specs/a/my-feature' }])),
             });
 
             it('says which specs replaced it', async () => {

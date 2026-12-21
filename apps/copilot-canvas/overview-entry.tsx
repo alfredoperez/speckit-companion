@@ -7,12 +7,14 @@ import {
     DecisionsSection,
     CoverageSection,
 } from '../../packages/viewer/src/view/components/OverviewDossier';
+import { SpecChainSection } from '../../packages/viewer/src/view/components/SpecChainSection';
 
 /** The Overview's sections as HTML, in the order and classes the viewer's ActivityPanel uses. */
 export function renderDossier(state: ViewerState): string {
     return render(
         <>
             <IntentSection state={state} />
+            <SpecChainSection state={state} />
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
             <DecisionsSection state={state} />

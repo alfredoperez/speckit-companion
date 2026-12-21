@@ -9,6 +9,7 @@ export { PageChrome } from './components/PageChrome';
 export { ActivityPanel } from './components/ActivityPanel';
 export { ActivityErrorBoundary } from './components/ActivityErrorBoundary';
 export { OverviewTiming, ConvergeCard, IntentSection, ExpectationsSection, VerifiedSection, DecisionsSection, EarlierDecisionsSection, CoverageSection } from './components/OverviewDossier';
+export { SpecChainSection } from './components/SpecChainSection';
 export { RunStrip } from './components/RunStrip';
 export { TimelineEvent, type TimelineEventProps } from './components/TimelineEvent';
 export { ElapsedTimer } from './components/ElapsedTimer';

@@ -37,6 +37,7 @@ import {
     TimingSummary,
 } from '../contract/specContext';
 import type { ViewerState as ContractViewerState } from '../contract/viewerState';
+import { recordChain } from './specChain';
 import { deriveStepHistory, deriveTimingSummary } from './stepHistoryDerivation';
 
 /** The part of a workflow step the derivation reads; the host's step config satisfies it. */
@@ -504,6 +505,12 @@ export function deriveViewerState<Footer = never, Step extends StepConfigLike = 
         source: optString(ctx.source),
         extends: optString(ctx.extends),
         supersedes: optString(ctx.supersedes),
+        specChain: recordChain({
+            specName: optString(ctx.specName),
+            status: optString(ctx.status),
+            extends: optString(ctx.extends),
+            supersedes: optString(ctx.supersedes),
+        }),
         amendments: pickAmendments(ctx),
         expectations: asStringArray(ctx.expectations),
         context: asStringArray(ctx.context),
