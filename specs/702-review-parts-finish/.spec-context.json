@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "Finish the review parts and the first viewer fixes",
   "branch": "feat/1102-review-parts",
-  "currentStep": "implement",
-  "status": "implementing",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -77,6 +77,227 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-21T14:01:50.427Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.905Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.907Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.907Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.907Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:49.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.642Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.644Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.644Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.644Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.645Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:50.645Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:51.582Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:51.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:51.627Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:51.628Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:51.628Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:52.301Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:52.323Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:53.024Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:53.025Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:53.026Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:53.027Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-21T20:34:53.095Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T20:43:56.174Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-21T20:43:56.372Z"
     }
   ],
   "unattended": true,
@@ -178,13 +399,15 @@
       "tasks": [
         "T005",
         "T011"
-      ]
+      ],
+      "assumes": "Looked at in the stories and the real window; jest does not see CSS"
     },
     "FR-012": {
       "title": "No colored side stripes",
       "tasks": [
         "T024"
-      ]
+      ],
+      "assumes": "Looked at in the stories; jest does not see CSS"
     },
     "FR-013": {
       "title": "Refine sends one comment",
@@ -210,7 +433,8 @@
       "title": "Readable diagram theme",
       "tasks": [
         "T010"
-      ]
+      ],
+      "assumes": "Looked at in the stories and the real window"
     },
     "FR-017": {
       "title": "Stories for the review states",
@@ -236,6 +460,74 @@
       "exitCode": 0,
       "durationSeconds": 0.0,
       "result": "[plan-check] plan.md: 2 call paths, 6 lines, 1 state block (4 states). Every cited file and line checks out."
+    },
+    {
+      "what": "types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 17.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "webview types",
+      "command": "npx tsc -p tsconfig.webview.json --noEmit",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' -p tsconfig.webview.json --noEmit",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.3,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "every suite: jest, tooling, canvas, python",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 481.4,
+      "result": "OK (skipped=14) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "command bodies",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "storyboards and media",
+      "command": "npm run clips:check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "result": "  not built locally 14 · Not built locally: content/media/feature-clips/*/renders/ is gitignored (content/media/.gitignore). These rebuild with `npm run render` in the composition directory, and a fresh clone will always list them. · OK every output in the manifest exists and both READMEs agree with it.",
+      "commit": "5b424156",
+      "tree": "17dc1644378dac6a60b64e41bda1eb5d34dc0429"
+    },
+    {
+      "what": "Option pictures, the opened picture, the spec card and a Skip with its reason in a real VS Code window (light theme)",
+      "result": "npm run shots -- --only shot-review-parts passed"
+    },
+    {
+      "what": "All review and footer stories in dark and light, wide and narrow",
+      "result": "looked at, three faults found and fixed"
     }
   ],
   "planBlocks": [
@@ -274,6 +566,27 @@
       "rejected": "A two-row footer",
       "by": "agent",
       "at": "2026-12-21T14:01:10.448Z"
+    },
+    {
+      "decision": "Sidebar menu titles keep title case (Mark Complete)",
+      "why": "VS Code writes menu commands in title case, and every other entry in that menu does",
+      "rejected": "Sentence case for one entry",
+      "by": "agent",
+      "at": "2026-12-21T20:43:55.632Z"
+    },
+    {
+      "decision": "The marks on rows inside the calls and code cards stay",
+      "why": "They mark one row as added, changed or removed; the request was about stripes on blocks. DESIGN.md names them",
+      "rejected": "Removing them",
+      "by": "agent",
+      "at": "2026-12-21T20:43:55.632Z"
+    },
+    {
+      "decision": "Comments are marked applied before the send and put back when it fails",
+      "why": "Starting a terminal takes seconds, and a second Refine in that time sent them again",
+      "rejected": "Marking after the send",
+      "by": "agent",
+      "at": "2026-12-21T20:43:55.632Z"
     }
   ],
   "step_summaries": {
@@ -283,10 +596,13 @@
     },
     "tasks": {
       "summary": "28 tasks in 7 phases; four independent stories after one contract change"
+    },
+    "implement": {
+      "summary": "The review parts are finished: new names, a settled approach, drawn pictures, Skip, one-comment Refine and a narrow footer that keeps every action"
     }
   },
   "approach": "Fix each item where its cause lives. Add a skipped verify state on the existing Pass/Fail write path. Keep emitted review HTML on one line and scale thumbnails with max-width.",
-  "currentTask": "T003",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -312,6 +628,241 @@
       "files": [
         "packages/viewer/src/contract/viewer.ts"
       ]
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Decisions needed cards, settled approach, drawn option pictures, one page title",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_doc-review.css"
+      ],
+      "wave": "T004-T011"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "Skip a hand check with a reason",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "packages/viewer/src/view/docReview.ts"
+      ],
+      "wave": "T012-T017"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "One-comment Refine, narrow menu, sentence case labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/editor/refinements.ts",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx"
+      ],
+      "wave": "T018-T022"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "One-comment Refine, narrow menu, sentence case labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/editor/refinements.ts",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx"
+      ],
+      "wave": "T018-T022"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "One-comment Refine, narrow menu, sentence case labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/editor/refinements.ts",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx"
+      ],
+      "wave": "T018-T022"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "One-comment Refine, narrow menu, sentence case labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/editor/refinements.ts",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx"
+      ],
+      "wave": "T018-T022"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "One-comment Refine, narrow menu, sentence case labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/editor/refinements.ts",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx"
+      ],
+      "wave": "T018-T022"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Colored stripes removed",
+      "files": [
+        "packages/viewer/styles/_ledger-plan.css"
+      ],
+      "wave": "T023-T024"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Colored stripes removed",
+      "files": [
+        "packages/viewer/styles/_ledger-plan.css"
+      ],
+      "wave": "T023-T024"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, rebuilt bundles and a real-window check",
+      "files": [
+        ".storybook/main.ts",
+        "CHANGELOG.md",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T025-T028"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, rebuilt bundles and a real-window check",
+      "files": [
+        ".storybook/main.ts",
+        "CHANGELOG.md",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T025-T028"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, rebuilt bundles and a real-window check",
+      "files": [
+        ".storybook/main.ts",
+        "CHANGELOG.md",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T025-T028"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, rebuilt bundles and a real-window check",
+      "files": [
+        ".storybook/main.ts",
+        "CHANGELOG.md",
+        "tooling/scripts/desktop-check.mjs"
+      ],
+      "wave": "T025-T028"
     }
   },
   "risk": {
@@ -320,5 +871,31 @@
     "reasons": [
       "touches apps/vscode/webview/src/spec-viewer/editor/__tests__/restoreInline.test.ts, apps/vscode/webview/src/spec-viewer/editor/refinements.ts, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx and 5 more"
     ]
-  }
+  },
+  "concerns": [
+    {
+      "note": "A drawn diagram keeps its colors when the VS Code theme changes, until the document is opened again; it did before too",
+      "step": "implement"
+    },
+    {
+      "note": "The real window was checked in the light theme only",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Implement finished, all suites green",
+  "requirements_check": {
+    "ran": "worker"
+  },
+  "least_sure": "How the review parts look in a real VS Code window in a dark theme: only Storybook showed them.",
+  "workingBranch": "feat/1102-review-parts-finish",
+  "convergeStartedAt": "2026-12-21T20:43:56.218Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-21T20:43:56.265Z",
+      "by": "extension",
+      "finishedAt": "2026-12-21T20:43:56.454Z",
+      "added": [],
+      "completed": true
+    }
+  ]
 }
