@@ -938,7 +938,7 @@ try {
     }, { needs: 'fixtures', record: true });
 
     // Plan blocks: three real plans from the Conduit runs (apps/vscode/tests/fixtures/plan-blocks), each card shot on its own, then three short films of a reader clicking through them.
-    const PLAN_SPECS = { favorites: ['001-offline-favorites', 'Offline Favorites'], drafts: ['002-article-drafts', 'Article Drafts and Review'], race: ['003-feed-tag-race', 'Feed always matches the selected tag'] };
+    const PLAN_SPECS = { favorites: ['001-offline-favorites', 'Offline Favorites'], drafts: ['002-article-drafts', 'Article Drafts and Review'], race: ['003-feed-tag-race', 'Feed always matches the selected tag'], filters: ['004-saved-filters', 'Saved filters'] };
     // Wide and tall enough that the tallest card (a state with its screen under it) fits above the footer.
     const PLAN_WINDOW = { width: 1440, height: 1000 };
     let planSpecsAdded = false;
@@ -1022,6 +1022,22 @@ try {
             await status.locator('.states-shown').waitFor({ timeout: 5000 });
             await cardShot('plan-blocks-state-shows-screen', status);
             return 'six pictures';
+        } finally {
+            await closePlan();
+        }
+    }, { needs: 'fixtures', shots: true });
+
+    await step('shot-review-parts', 'The plan\'s option cards draw each diagram as a picture, and a thumbnail opens full width', async () => {
+        try {
+            await openPlan('filters');
+            const card = webview().locator('#markdown-content .sk-dc').first();
+            await showCard(card);
+            await card.locator('.sk-dc-thumb svg').first().waitFor({ timeout: 15000 }).catch(() => { throw new Error('an option thumbnail has no drawn diagram'); });
+            await cardShot('review-options', card);
+            await card.locator('[data-dc-thumb="A"]').click();
+            await card.locator('[data-dc-body] svg').waitFor({ timeout: 5000 });
+            await cardShot('review-options-opened', card);
+            return 'two pictures';
         } finally {
             await closePlan();
         }

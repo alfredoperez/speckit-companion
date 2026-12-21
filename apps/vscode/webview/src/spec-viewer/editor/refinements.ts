@@ -235,15 +235,16 @@ export function updateRefineButton(): void {
     }
 }
 
-export function submitAllRefinements(): void {
+/** Sends the document's pending comments, or only `id` when one card's Refine was pressed. */
+export function submitAllRefinements(id?: string): void {
     const refinements = pendingRefinements.value;
     if (refinements.length === 0) return;
 
     const doc = currentDoc();
     if (!doc) return;
 
-    // Comments are already persisted on add; the extension dispatches the doc's pending ones and marks them applied, and the refreshed context re-restores the cards cleared below.
-    vscode.postMessage({ type: 'runDocRefinement', doc });
+    // Comments are already persisted on add; the extension dispatches the pending ones and marks them applied, and the refreshed context re-restores the cards cleared below.
+    vscode.postMessage(typeof id === 'string' ? { type: 'runDocRefinement', doc, ids: [id] } : { type: 'runDocRefinement', doc });
 
     clearAllRefinements();
 }

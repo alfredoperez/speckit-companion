@@ -451,6 +451,8 @@ export type ViewerToExtensionMessage =
     | {
           type: 'runDocRefinement';
           doc: ReviewCommentDoc;
+          /** Only these pending comments; all of the document's when absent. */
+          ids?: string[];
       }
     // Lifecycle actions
     | {
@@ -543,11 +545,11 @@ export type DocReviewAction =
           lineNum: number;
           lineContent: string;
       }
-    // A Pass or Fail on a verify.md step; `none` clears it
+    // A Pass, Fail or Skip on a verify.md step; `none` clears it
     | {
           type: 'verifyResult';
           step: number;
-          result: 'pass' | 'fail' | 'none';
+          result: 'pass' | 'fail' | 'skip' | 'none';
           lineNum: number;
       };
 
