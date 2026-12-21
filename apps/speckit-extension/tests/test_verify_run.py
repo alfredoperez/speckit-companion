@@ -46,6 +46,10 @@ class RunningAVerification(unittest.TestCase):
         self.assertLessEqual(len(v["result"]), 300)
         self.assertIn("line 200", v["result"])
 
+    def test_the_tail_is_the_last_step_that_ran_even_when_an_earlier_one_wrote_to_stderr(self):
+        v = capture.run_verification("Two steps", "echo first-step-done 1>&2 && echo second-step-failed && exit 1")
+        self.assertTrue(v["result"].endswith("second-step-failed"))
+
     def test_it_times_out_rather_than_hanging_the_run(self):
         v = capture.run_verification("Hangs", "sleep 30", timeout=1)
         self.assertEqual(v["exitCode"], 124)
