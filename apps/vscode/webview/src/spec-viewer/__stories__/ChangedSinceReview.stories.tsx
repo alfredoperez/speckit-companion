@@ -29,7 +29,7 @@ const viewer = (doc: string, extraNav = {}) => (
         docs={docs}
         initialDoc={doc}
         view="document"
-        vs={vsFromContext(ctx, [{ id: 'approve', label: 'Next: Tasks', scope: 'step', tooltip: 'Approve the plan' }])}
+        vs={vsFromContext(ctx, [])}
         extraNav={{ reviewChanges: { spec: { reviewedAt: '2026-12-18T10:00:00Z' } }, ...extraNav }}
     />
 );

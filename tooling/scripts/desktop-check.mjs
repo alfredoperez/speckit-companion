@@ -1657,9 +1657,11 @@ try {
         writeFileSync(recordFile, JSON.stringify({ ...JSON.parse(readFileSync(recordFile, 'utf8')), reviews }, null, 2));
         await clear();
         await page.waitForTimeout(2500);
-        await (await row('Specs', 'Profile photo upload')).click();
+        const spec = await row('Specs', 'Profile photo upload');
+        await spec.click();
         const tab = webview().locator('.step-tab', { hasText: 'Specification' }).first();
         await tab.click();
+        if ((await spec.getAttribute('aria-expanded')) === 'false') await spec.locator('.monaco-tl-twistie').click();
         const banner = webview().locator('#changed-since-review-banner');
         const marks = [banner, tab.locator('.stale-badge'), pane('Specs').locator('.monaco-list-row', { hasText: 'Changed since review' }).first()];
         const all = (state) => Promise.all(marks.map(mark => mark.waitFor({ state, timeout: 15000 })));

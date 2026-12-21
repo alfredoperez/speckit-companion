@@ -505,10 +505,10 @@ describe('StepTab: a document that changed since its review', () => {
 
     it('marks that tab and no other', () => {
         navState.value = { reviewChanges: { spec: { reviewedAt: '2026-12-21T10:00:00Z' } } } as unknown as typeof navState.value;
-        for (const [type, label, mark] of [['spec', 'Spec', 'changed'], ['plan', 'Plan', undefined]] as const) {
+        for (const [type, label, mark] of [['spec', 'Spec', 'Changed since review'], ['plan', 'Plan', undefined]] as const) {
             const c = renderTab(baseProps({ doc: doc(type, true, label) }));
             try {
-                expect(c.querySelector('.stale-badge')?.textContent).toBe(mark);
+                expect(c.querySelector('.stale-badge')?.getAttribute('title') ?? undefined).toBe(mark);
             } finally {
                 cleanup(c);
             }
