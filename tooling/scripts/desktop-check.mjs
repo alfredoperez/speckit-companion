@@ -1621,6 +1621,35 @@ try {
         return text;
     }, { needs: 'fixtures', shots: true });
 
+    await step('shot-other-worktree', 'A spec from another worktree names that worktree, keeps its comment and offers no Refine or other action', async () => {
+        const branch = 'feat/profile-photo';
+        const other = join(dirname(built.project), 'other-worktree');
+        const git = (...args) => execFileSync('git', ['-C', built.project, ...args], { stdio: 'pipe' });
+        git('worktree', 'add', '-b', branch, other);
+        try {
+            const at = new Date(Date.now() - 60000).toISOString();
+            writeTeamboardRun(EXTENSION, join(other, 'specs', '043-photo-in-another-worktree'), 'specified', { comments: [
+                { id: 'ref-other-1', doc: 'spec', anchor: { heading: 'Why this exists', blockText: 'Members want to put their own photo there, without filing a ticket.', line: 11 }, comment: 'Name who approves a photo.', status: 'pending', createdAt: at },
+            ] });
+            await clear();
+            await pane('Specs').locator('.pane-header').hover();
+            await pane('Specs').locator('.pane-header a.action-label[aria-label^="Refresh"]').click();
+            await page.waitForTimeout(2500);
+            await pane('Specs').locator('.monaco-list-row', { hasText: branch }).first().click();
+            await webview().locator('.step-tab', { hasText: 'Specification' }).first().click();
+            const text = await expectText(webview().locator('#read-only-banner'), new RegExp(branch));
+            await webview().locator('.inline-comment', { hasText: 'Name who approves' }).first().waitFor({ timeout: 10000 });
+            const offered = await webview().locator('#refine-submit-btn, footer.actions, .line-add-btn, .comments-run-btn').filter({ visible: true }).count();
+            if (offered) throw new Error(`${offered} actions show on a spec this window cannot change`);
+            await capture('other-worktree', { target: 'editor', ratio: 16 / 9 });
+            return text.replace(/\s+/g, ' ');
+        } finally {
+            await clear();
+            git('worktree', 'remove', '--force', other);
+            git('branch', '-D', branch);
+        }
+    }, { needs: 'fixtures', shots: true });
+
     await step('shot-new-spec', 'New Spec opens the create screen with the workflow, the brief, and Auto beside Create Spec', async () => {
         await clear();
         await pane('Specs').locator('.pane-header').hover();

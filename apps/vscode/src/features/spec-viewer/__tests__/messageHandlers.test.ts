@@ -336,6 +336,41 @@ describe('messageHandlers - showTerminal', () => {
     });
 });
 
+describe('messageHandlers - a spec from another worktree', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('opens the Overview, the install and the README, which write nothing to that spec', async () => {
+        const instance = { state: { specDirectory: SPEC_DIR, landing: 'document' } };
+        const deps = createMockDeps({ readOnly: true, getInstance: jest.fn().mockReturnValue(instance) });
+        const handler = createMessageHandlers(SPEC_DIR, deps);
+
+        await handler({ type: 'overviewChosen' });
+        await handler({ type: 'installSpecKitExtension' });
+        await handler({ type: 'openReadme' });
+
+        expect(instance.state.landing).toBe('overview');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.openReadme');
+    });
+
+    it.each([
+        [{ type: 'runDocRefinement', doc: 'spec' }],
+        [{ type: 'regenerate' }],
+        [{ type: 'completeSpec' }],
+        [{ type: 'resumeRun' }],
+    ])('drops %j and says so', async (message) => {
+        const deps = createMockDeps({ readOnly: true });
+
+        await createMessageHandlers(SPEC_DIR, deps)(message as any);
+
+        expect(deps.executeInTerminal).not.toHaveBeenCalled();
+        expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+        expect(deps.outputChannel.appendLine).toHaveBeenCalledWith(`[SpecViewer] Spec is read-only: ${message.type} dropped`);
+    });
+});
+
 describe('messageHandlers - read-only bug and idea pages', () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -902,6 +937,20 @@ describe('messageHandlers - openFile', () => {
         const columns = (vscode.window.showTextDocument as jest.Mock).mock.calls.map(c => c[1].viewColumn);
         expect(columns).toEqual([vscode.ViewColumn.Two, vscode.ViewColumn.Two]);
         expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith('speckit.viewSpecDocument', expect.anything());
+    });
+
+    it('opens the other worktree\'s copy of a file for a spec that belongs to it', async () => {
+        const other = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'other-worktree-')));
+        fs.writeFileSync(path.join(other, '.git'), 'gitdir: x\n');
+        for (const checkout of [root, other]) {
+            fs.mkdirSync(path.join(checkout, 'src'));
+            fs.writeFileSync(path.join(checkout, 'src', 'App.tsx'), '');
+        }
+
+        await createMessageHandlers(path.join(other, 'specs', '700-x'), createMockDeps({ readOnly: true }))({ type: 'openFile', filename: 'src/App.tsx' } as any);
+
+        expect((vscode.workspace.openTextDocument as jest.Mock).mock.calls[0][0].fsPath).toBe(path.join(other, 'src', 'App.tsx'));
+        fs.rmSync(other, { recursive: true, force: true });
     });
 
     it('still finds a bare file name by searching the workspace', async () => {

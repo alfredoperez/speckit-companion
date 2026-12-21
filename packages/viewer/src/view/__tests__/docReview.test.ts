@@ -110,6 +110,18 @@ describe('the review parts on the page', () => {
         ]);
     });
 
+    it('takes no choice on a read-only page', () => {
+        document.body.dataset.readOnly = 'true';
+        const spec = mount(SPEC);
+        click(spec.querySelector('[data-field="assumption"] [data-rf-choice="keep"]'));
+        expect(spec.querySelector('[data-rf-choice="keep"]')!.getAttribute('aria-pressed')).toBe('false');
+        const verify = mount(VERIFY);
+        click(verify.querySelector('[data-step="1"] [data-vc-result="pass"]'));
+        expect(verify.querySelector<HTMLElement>('[data-step="1"]')!.dataset.state).toBe('');
+        expect(seen).toEqual([]);
+        delete document.body.dataset.readOnly;
+    });
+
     it('shows every step on Show all', () => {
         const md = ['# Verify by hand', '', ...[1, 2, 3, 4, 5, 6].map((n) => `- [ ] **Do:** Step ${n}.`)].join('\n');
         const root = mount(md);

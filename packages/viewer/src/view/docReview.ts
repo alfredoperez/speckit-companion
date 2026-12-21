@@ -8,6 +8,8 @@ import { markdownHtml, navState, viewerState } from './signals';
 
 let wired = false;
 
+/** A page the host marked read-only: it shows the saved choices, and nothing on it may write. */
+export const isReadOnlyPage = (): boolean => document.body.dataset.readOnly === 'true';
 
 const lineOf = (el: HTMLElement | null): number => Number(el?.dataset.line) || 0;
 const textOf = (el: Element | null): string => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -184,7 +186,7 @@ export function setupDocReview(): void {
         if (!target?.closest('#markdown-content')) return;
 
         const choice = target.closest<HTMLElement>('[data-rf-choice]');
-        if (choice) return onReviewChoice(choice);
+        if (choice) return isReadOnlyPage() ? undefined : onReviewChoice(choice);
 
         const compare = target.closest<HTMLElement>('[data-rf-compare]');
         if (compare) {
@@ -198,7 +200,7 @@ export function setupDocReview(): void {
         if (card && thumb?.dataset.dcThumb) return openPicture(card, thumb.dataset.dcThumb);
 
         const result = target.closest<HTMLElement>('[data-vc-result]');
-        if (result) return onVerifyResult(result);
+        if (result) return isReadOnlyPage() ? undefined : onVerifyResult(result);
 
         const showAll = target.closest<HTMLElement>('[data-vc-showall]');
         const list = showAll?.closest<HTMLElement>('.sk-vc');

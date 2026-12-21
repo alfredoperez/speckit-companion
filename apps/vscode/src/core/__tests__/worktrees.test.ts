@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
-import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout } from '../worktrees';
+import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout, otherWorktreeTag } from '../worktrees';
 import { resolveWorktreeSpecs } from '../specDirectoryResolver';
 import { makeDefaultGitRunner, type GitRunner } from '../utils/git';
 
@@ -96,5 +96,23 @@ describe('isInOtherCheckout', () => {
         expect(isInOtherCheckout(root, path.join(root, 'specs/700-x'))).toBe(false);
         expect(isInOtherCheckout(root, path.join(nested, 'specs/700-x'))).toBe(true);
         expect(isInOtherCheckout(root, path.join(outside, 'specs/700-x'))).toBe(true);
+    });
+});
+
+describe('otherWorktreeTag', () => {
+    it('names the branch, the folder when detached or when git fails, and nothing inside the project', async () => {
+        const root = tmp();
+        fs.mkdirSync(path.join(root, '.git'));
+        const other = tmp();
+        fs.writeFileSync(path.join(other, '.git'), 'gitdir: x\n');
+        const spec = path.join(other, 'specs/700-x');
+        const asked: string[] = [];
+        const answers = (branch: string): GitRunner => async (_args, cwd) => { asked.push(cwd); return branch; };
+
+        expect(await otherWorktreeTag(root, spec, answers('feat/700-x\n'))).toBe('feat/700-x');
+        expect(asked).toEqual([other]);
+        expect(await otherWorktreeTag(root, spec, answers(''))).toBe(path.basename(other));
+        expect(await otherWorktreeTag(root, spec, async () => { throw new Error('timeout'); })).toBe(path.basename(other));
+        expect(await otherWorktreeTag(root, path.join(root, 'specs/700-x'), answers('main'))).toBeUndefined();
     });
 });

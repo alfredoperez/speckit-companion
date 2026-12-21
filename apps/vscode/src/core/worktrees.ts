@@ -49,10 +49,22 @@ export async function listOtherWorktrees(projectRoot: string, git: GitRunner): P
     }
 }
 
-/** A folder in another checkout: outside the project, or under a nested worktree's own `.git`. */
-export function isInOtherCheckout(projectRoot: string, dir: string): boolean {
+/** The other checkout a folder is in: outside the project, or under a nested worktree's own `.git`. Undefined inside the project. */
+export function otherCheckoutOf(projectRoot: string, dir: string): string | undefined {
     for (let d = path.resolve(dir); ; d = path.dirname(d)) {
-        if (samePath(d, projectRoot)) return false;
-        if (fs.existsSync(path.join(d, '.git')) || path.dirname(d) === d) return true;
+        if (samePath(d, projectRoot)) return undefined;
+        if (fs.existsSync(path.join(d, '.git')) || path.dirname(d) === d) return d;
     }
+}
+
+export function isInOtherCheckout(projectRoot: string, dir: string): boolean {
+    return otherCheckoutOf(projectRoot, dir) !== undefined;
+}
+
+/** The label of the other checkout a folder is in, the same one its specs carry in the list; undefined inside the project. */
+export async function otherWorktreeTag(projectRoot: string, dir: string, git: GitRunner): Promise<string | undefined> {
+    const checkout = otherCheckoutOf(projectRoot, dir);
+    if (!checkout) return undefined;
+    const branch = await git(['branch', '--show-current'], checkout).catch(() => '');
+    return branch.trim() || path.basename(checkout) || checkout;
 }

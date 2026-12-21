@@ -301,6 +301,8 @@ export interface NavState<Report = unknown> {
     landing?: 'overview' | 'document';
     /** Label of the document that was deleted while it was showing, so the fallback is not silent. */
     removedDocument?: string | null;
+    /** Branch or folder of the other worktree this spec belongs to; set only when the page is read-only for that reason. */
+    otherWorktree?: string;
     /** Which banner the Activity panel renders (viewer only): install, update, or none. */
     installPrompt?: InstallPrompt | null;
     /** Run-recovery affordance for a quiet in-flight run (issue #418). */

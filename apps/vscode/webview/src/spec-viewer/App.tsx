@@ -1,6 +1,7 @@
 import { App as ViewerApp, ViewerSlotsContext, type ViewerSlots } from 'speckit-viewer/view';
 import { ReportPage } from './report-pages/ReportPage';
 import { StaleBanner } from './components/StaleBanner';
+import { ReadOnlyBanner } from './components/ReadOnlyBanner';
 import { RemovedDocBanner } from './components/RemovedDocBanner';
 import { FooterActions } from './components/FooterActions';
 import { InstallBanner } from './components/InstallBanner';
@@ -17,6 +18,7 @@ export function App({ specStatus }: AppProps) {
     const slots: ViewerSlots = {
         banners: (
             <>
+                <ReadOnlyBanner />
                 <RemovedDocBanner />
                 <StaleBanner />
             </>

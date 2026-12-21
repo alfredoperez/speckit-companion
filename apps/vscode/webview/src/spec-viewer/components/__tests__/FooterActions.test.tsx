@@ -15,7 +15,9 @@
 
 import { render } from 'preact';
 import { FooterActions } from '../FooterActions';
-import { navState, viewerState } from '../../signals';
+import { navState, pendingRefinements, viewerState } from '../../signals';
+import { updateRefineButton } from '../../editor';
+import { mockNavState } from '../__stories__/mockData';
 import type { ViewerState } from '../../types';
 
 // `<Toast>` reaches for a `vscode.postMessage` global at mount.
@@ -297,5 +299,32 @@ describe('FooterActions — bug and idea report pages', () => {
         } finally {
             cleanup(container);
         }
+    });
+});
+
+describe('FooterActions with pending comments', () => {
+    afterEach(() => {
+        navState.value = null;
+        viewerState.value = null;
+        pendingRefinements.value = [];
+    });
+
+    const refineIn = (otherWorktree?: string) => {
+        viewerState.value = vs({});
+        navState.value = mockNavState({ otherWorktree });
+        const container = renderInto();
+        pendingRefinements.value = [{ id: 'a', lineNum: 1, lineContent: 'x', comment: 'c', lineType: 'paragraph', status: 'pending' }];
+        updateRefineButton();
+        const found = labels(container);
+        cleanup(container);
+        return found;
+    };
+
+    it('offers Refine on a spec in the opened worktree', () => {
+        expect(refineIn()).toContain('✨ Refine (1)');
+    });
+
+    it('offers nothing on a spec from another worktree', () => {
+        expect(refineIn('feat/700-x')).toEqual([]);
     });
 });

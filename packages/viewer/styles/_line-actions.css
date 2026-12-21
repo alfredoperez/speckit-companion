@@ -224,6 +224,26 @@ body[data-read-only="true"] .row-add-btn {
   display: none !important;
 }
 
+/* A read-only page keeps what was chosen or recorded and drops every control that would write or send work. */
+body[data-read-only="true"] .comments-run-btn,
+body[data-read-only="true"] .spec-header-questions-btn,
+body[data-read-only="true"] .spec-header-terminal-btn,
+body[data-read-only="true"] .run-recovery__actions,
+body[data-read-only="true"] .stale-regen-btn,
+body[data-read-only="true"] #markdown-content .sk-rf-btn[aria-pressed="false"],
+body[data-read-only="true"] #markdown-content .sk-vc-btn[aria-pressed="false"],
+body[data-read-only="true"] #markdown-content .sk-dc-card:not([data-picked]) .sk-dc-pick,
+body[data-read-only="true"] #markdown-content .sk-dc-hint,
+body[data-read-only="true"] #markdown-content .sk-dc-pick input {
+  display: none;
+}
+
+body[data-read-only="true"] #markdown-content .sk-rf-btn[aria-pressed],
+body[data-read-only="true"] #markdown-content .sk-vc-btn,
+body[data-read-only="true"] #markdown-content .sk-dc-pick {
+  pointer-events: none;
+}
+
 /* Disable hover backgrounds when spec is archived */
 body[data-spec-status="archived"] .line:hover,
 body[data-spec-status="archived"] li.line:hover,

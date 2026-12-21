@@ -124,7 +124,7 @@ describe('SpecViewerProvider.showSpec', () => {
         const lastArg = () => {
             const calls = (generateHtml as jest.Mock).mock.calls;
             const call = calls[calls.length - 1];
-            return call[call.length - 3];
+            return call[call.length - 4];
         };
         const fileBytes = (files: Record<string, string>) => (uri: vscode.Uri) =>
             files[uri.fsPath] === undefined
@@ -224,6 +224,7 @@ describe('SpecViewerProvider.showSpec', () => {
 
     describe('a spec from another worktree', () => {
         const READ_ONLY_ARG = 26;
+        const OTHER_WORKTREE_ARG = 35;
         const lastRender = () => {
             const calls = (generateHtml as jest.Mock).mock.calls;
             return calls[calls.length - 1];
@@ -235,8 +236,18 @@ describe('SpecViewerProvider.showSpec', () => {
             await provider.showSpec('/wt/feat/specs/700-x');
 
             expect(lastRender()[READ_ONLY_ARG]).toBe(true);
+            expect(lastRender()[OTHER_WORKTREE_ARG]).toBeTruthy();
             expect(lastRender()[10]).toEqual([]);
             expect(writeSpecContext).not.toHaveBeenCalled();
+        });
+
+        it('still says which worktree it belongs to after a refresh', async () => {
+            (scanDocuments as jest.Mock).mockResolvedValue([coreDoc('spec', true)]);
+            await provider.showSpec('/wt/feat/specs/700-x');
+
+            const payload = await (provider as any).buildViewerPayload('/wt/feat/specs/700-x', 'spec');
+
+            expect(payload.navState.otherWorktree).toBe(lastRender()[OTHER_WORKTREE_ARG]);
         });
 
         it('leaves a spec in the open folder editable', async () => {
@@ -245,6 +256,7 @@ describe('SpecViewerProvider.showSpec', () => {
             await provider.showSpec(SPEC_DIR);
 
             expect(lastRender()[READ_ONLY_ARG]).toBe(false);
+            expect(lastRender()[OTHER_WORKTREE_ARG]).toBeUndefined();
             expect(lastRender()[10].length).toBeGreaterThan(0);
             expect(writeSpecContext).toHaveBeenCalled();
         });

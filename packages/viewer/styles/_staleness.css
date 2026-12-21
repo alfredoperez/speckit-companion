@@ -21,6 +21,17 @@
     line-height: 1.45;
 }
 
+/* A fact about the page, not a problem with it. */
+.stale-banner--info {
+    background: var(--sk-bg-elevated);
+    border-color: var(--sk-border);
+}
+
+.stale-banner--info .stale-banner__icon,
+.stale-banner--info .stale-banner__title {
+    color: var(--sk-text-primary);
+}
+
 .stale-banner__icon {
     flex-shrink: 0;
     margin-top: 1px;
