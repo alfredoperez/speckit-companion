@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== in the spec viewer, the spec editor, the Workflow Builder and the create panels to search the panel with VS Code's find box. <!-- area: spec-viewer -->
+- **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== in the spec viewer, the spec editor, the Workflow Builder and the create panels to search the panel with VS Code's find box. ([#1126](https://github.com/alfredoperez/speckit-companion/pull/1126)) <!-- area: spec-viewer -->
 - **See what an earlier spec decided.** The Overview lists ==the decisions of the spec this one extends== or replaces, and who checked the requirements. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: overview -->
 - **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
 - **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline-builder -->
