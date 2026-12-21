@@ -47,6 +47,8 @@ export function StepTab(props: StepTabProps) {
     const exists = stepDocExists || !!hasRelatedChildren;
     const isViewing = phase === currentDoc || (isViewingRelatedDoc && phase === parentPhaseForRelated);
     const isStale = stalenessMap?.[phase]?.isStale ?? false;
+    const staleReason = stalenessMap?.[phase]?.staleReason;
+    const changedSinceReview = !!navState.value?.reviewChanges?.[phase];
 
     // `activeStep` / `stepHistory` are keyed by step name ('specify'), not doc type ('spec').
     const stepName = DOC_TO_STEP[phase] ?? phase;
@@ -171,9 +173,11 @@ export function StepTab(props: StepTabProps) {
                     +{convergeAdded}
                 </span>
             )}
-            {isStale && (navState.value?.report
-                ? <span class="stale-badge stale-badge--old" title={stalenessMap?.[phase]?.staleReason}>old</span>
-                : <span class="stale-badge">!</span>)}
+            {isStale && navState.value?.report
+                ? <span class="stale-badge stale-badge--old" title={staleReason}>old</span>
+                : (isStale || changedSinceReview) && (
+                    <span class="stale-badge" title={[isStale && staleReason, changedSinceReview && 'Changed since review'].filter(Boolean).join(' ')}>!</span>
+                )}
         </button>
     );
 }

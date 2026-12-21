@@ -46,6 +46,11 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
     isCompanionInstalled: jest.fn().mockReturnValue(false),
 }));
 
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { recordReview } from '../../specs/documentReviews';
+import type { SpecContext } from '../../../core/types/specContext';
 import { scanDocuments } from '../documentScanner';
 import { generateHtml } from '../html';
 import { writeSpecContext } from '../../specs/specContextWriter';
@@ -124,7 +129,7 @@ describe('SpecViewerProvider.showSpec', () => {
         const lastArg = () => {
             const calls = (generateHtml as jest.Mock).mock.calls;
             const call = calls[calls.length - 1];
-            return call[call.length - 4];
+            return call[call.length - 5];
         };
         const fileBytes = (files: Record<string, string>) => (uri: vscode.Uri) =>
             files[uri.fsPath] === undefined
@@ -220,6 +225,32 @@ describe('SpecViewerProvider.showSpec', () => {
         expect(panel.webview.postMessage).not.toHaveBeenCalledWith(
             expect.objectContaining({ type: 'error' }),
         );
+    });
+
+    it('tells the page which reviewed document changed, and keeps the stale marks when only the record changed', async () => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'show-review-'));
+        try {
+            const reviewed = recordReview({ workflow: 'speckit', currentStep: 'plan', status: 'planned', history: [] } as unknown as SpecContext, 'spec', 'the reviewed text', 'whole');
+            fs.writeFileSync(path.join(dir, '.spec-context.json'), JSON.stringify(recordReview(reviewed, 'plan', '# Plan', 'whole')));
+            const documents = [['specify', 'spec.md', '# Spec', 9000], ['plan', 'plan.md', '# Plan', 1000]].map(([type, fileName, text, mtime]) => {
+                const filePath = path.join(dir, fileName as string);
+                fs.writeFileSync(filePath, text as string);
+                fs.utimesSync(filePath, mtime as number, mtime as number);
+                return { ...coreDoc('spec', true), type, label: type, fileName, filePath } as SpecDocument;
+            });
+            (scanDocuments as jest.Mock).mockResolvedValue(documents);
+            (vscode.workspace.fs.stat as jest.Mock).mockImplementation(async (uri: vscode.Uri) => ({ mtime: fs.statSync(uri.fsPath).mtimeMs }));
+            await provider.showSpec(dir);
+
+            const { navState } = await (provider as any).buildViewerPayload(dir, 'plan', { skipContent: true });
+
+            expect(navState.reviewChanges).toEqual({ specify: { reviewedAt: reviewed.reviews!.spec!.at } });
+            const calls = (generateHtml as jest.Mock).mock.calls;
+            expect(calls[calls.length - 1].at(-1)).toEqual(navState.reviewChanges);
+            expect(navState.stalenessMap.plan.isStale).toBe(true);
+        } finally {
+            fs.rmSync(dir, { recursive: true, force: true });
+        }
     });
 
     describe('a spec from another worktree', () => {

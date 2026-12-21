@@ -75,6 +75,7 @@ export const SpecContextSchema = z.looseObject({
             })
         )
         .optional(),
+    reviews: z.record(z.string(), z.looseObject({ fingerprint: z.string(), at: z.string() })).optional(),
     last_action: z.string().optional(),
     progress: z.string().nullable().optional(),
     files_modified: z.array(z.string()).optional(),
@@ -223,6 +224,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'reviewChoice',
     'pickOption',
     'verifyResult',
+    'markReviewed',
 ] as const;
 
 /** Checks the discriminant only; each message's payload is the host's to read. */

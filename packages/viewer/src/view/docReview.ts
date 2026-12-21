@@ -2,7 +2,7 @@
 
 import { effect } from '@preact/signals';
 import type { ReviewComment, ViewerDecision } from '../contract/specContext';
-import { isReviewField, reviewDecisionId } from '../contract/viewer';
+import { isReviewField, reviewDecisionId, reviewedDocOf } from '../contract/viewer';
 import { onAction } from './host';
 import { markdownHtml, navState, viewerState } from './signals';
 
@@ -152,13 +152,14 @@ function rowChoice(saved: SavedChoices, doc: string, reviewId: string): string |
 /** Shows the choices the record holds for the open document: the picked option and each review row's Keep, Overrule or Answer. */
 export function applySavedChoices(root: ParentNode, saved: SavedChoices | null | undefined, doc: string | undefined): void {
     const record = saved ?? {};
+    const reviewed = reviewedDocOf(doc);
     const pick = record.decisions?.find((d) => d.id === 'plan-option')?.decision.match(/^Option ([A-F])\b/)?.[1];
     root.querySelectorAll('.sk-dc').forEach((card) => {
         markPicked(card, pick ? byData(card, 'option', pick) : null);
     });
     root.querySelectorAll<HTMLElement>('.sk-rf-row').forEach((row) => {
         const field = row.dataset.field;
-        const choice = doc && isReviewField(field) ? rowChoice(record, doc, reviewDecisionId(doc, field)) : undefined;
+        const choice = doc && reviewed && isReviewField(field) ? rowChoice(record, doc, reviewDecisionId(reviewed, field)) : undefined;
         pressOnly(row, choice ? byData(row, 'rfChoice', choice) : null);
     });
     // A cancelled Fail leaves the document's HTML unchanged, so the page never redraws the row by itself.

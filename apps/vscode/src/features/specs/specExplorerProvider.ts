@@ -19,6 +19,7 @@ import { readSpecContextSyncSafe } from './specContextReader';
 import { invalidateLineage, lineageFor } from './specLineage';
 import type { SpecContext } from '../../core/types/specContext';
 import { featureSpecName, isFeatureSpecFile, resolveStepFile } from './featureSpecPath';
+import { changedSinceReview } from './documentReviews';
 import { deriveDocumentState } from './stepHistoryDerivation';
 import { deriveLastTransition } from './lastTransition';
 import { specStatusLabel, documentStateLabel, DocumentStatus } from './specStatusLabel';
@@ -662,7 +663,7 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
 
             const relativeFilePath = path.relative(basePath, resolvedFilePath).replace(/\\/g, '/');
 
-            items.push(new SpecItem(
+            const item = new SpecItem(
                 label,
                 collapsible,
                 'spec-document',
@@ -677,7 +678,11 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 undefined,
                 undefined,
                 specContext
-            ));
+            );
+            if (hasMainFile && changedSinceReview(specContext, step.name, resolvedFilePath)) {
+                item.description = 'Changed since review';
+            }
+            items.push(item);
         }
 
         return items;

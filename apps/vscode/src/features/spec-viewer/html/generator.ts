@@ -58,7 +58,8 @@ export function generateHtml(
     tasksMarkdown?: string,
     specTitle?: string | null,
     viewerState?: ViewerState,
-    otherWorktree?: string
+    otherWorktree?: string,
+    reviewChanges?: NavState['reviewChanges']
 ): string {
     // Get URIs for resources
     const styleUri = webview.asWebviewUri(
@@ -131,6 +132,7 @@ export function generateHtml(
         landing,
         removedDocument: removedDocument ?? null,
         otherWorktree,
+        reviewChanges,
         ...(reportActions.length > 0 ? { reportActions } : {}),
         ...(report ? { report } : {}),
     };

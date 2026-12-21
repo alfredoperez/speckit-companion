@@ -31,6 +31,17 @@
       "type": "array",
       "items": { "$ref": "#/$defs/reviewComment" }
     },
+    "reviews": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["fingerprint", "at"],
+        "properties": {
+          "fingerprint": { "type": "string", "minLength": 1 },
+          "at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
     "last_action": { "type": "string" },
     "profile": { "type": "string", "enum": ["standard", "turbo"] },
     "telemetryInstanceId": { "type": "string" },

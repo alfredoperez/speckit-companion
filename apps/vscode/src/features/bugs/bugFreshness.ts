@@ -1,15 +1,10 @@
-import { createHash } from 'crypto';
+import { textHash } from '../../core/utils/textHash';
 
 export type Freshness = 'current' | 'stale' | 'unknown';
 
 const HASH_KEY = /sha256:([0-9a-f]{8,64})(?![0-9a-z])/i;
 const SAME_INSTANT_MS = 2000;
 const STAMP_KEY = /(\d{4}-\d{2}-\d{2})(T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?/;
-
-/** SHA-256 of the assessment with line endings and outer blank space normalised, so a fresh clone hashes the same. */
-export function assessmentHash(text: string): string {
-    return createHash('sha256').update(text.replace(/\r\n/g, '\n').trim()).digest('hex');
-}
 
 /**
  * Whether a fix or test report was written for the assessment as it stands.
@@ -23,7 +18,7 @@ export function referenceFreshness(
 ): Freshness {
     if (!reference || assessmentText === undefined) return 'unknown';
     const hash = HASH_KEY.exec(reference);
-    if (hash) return assessmentHash(assessmentText).startsWith(hash[1].toLowerCase()) ? 'current' : 'stale';
+    if (hash) return textHash(assessmentText).startsWith(hash[1].toLowerCase()) ? 'current' : 'stale';
 
     const named = STAMP_KEY.exec(reference);
     const actual = assessmentCreated ? STAMP_KEY.exec(assessmentCreated) : null;

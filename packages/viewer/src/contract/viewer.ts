@@ -1,4 +1,4 @@
-import type { ReviewCommentDoc } from './specContext';
+import type { ReviewCommentDoc, ReviewedDoc } from './specContext';
 import type { ViewerState } from './viewerState';
 
 /** Ticked and total task boxes in a tasks document. */
@@ -303,6 +303,8 @@ export interface NavState<Report = unknown> {
     removedDocument?: string | null;
     /** Branch or folder of the other worktree this spec belongs to; set only when the page is read-only for that reason. */
     otherWorktree?: string;
+    /** Documents whose text changed after a person reviewed them, by document type, with the date of that review. */
+    reviewChanges?: Record<string, { reviewedAt: string }>;
     /** Which banner the Activity panel renders (viewer only): install, update, or none. */
     installPrompt?: InstallPrompt | null;
     /** Run-recovery affordance for a quiet in-flight run (issue #418). */
@@ -456,6 +458,10 @@ export type ViewerToExtensionMessage =
           /** Only these pending comments; all of the document's when absent. */
           ids?: string[];
       }
+    // The reader read the open spec or plan again after it changed
+    | {
+          type: 'markReviewed';
+      }
     // Lifecycle actions
     | {
           type: 'completeSpec';
@@ -571,8 +577,14 @@ export function isReviewField(value: unknown): value is ReviewField {
     return typeof value === 'string' && Object.prototype.hasOwnProperty.call(REVIEW_FIELD_LABELS, value);
 }
 
+/** The document a step or a document type stands for in a review; undefined for the ones nobody reviews as a whole. */
+export function reviewedDocOf(type: string | undefined): ReviewedDoc | undefined {
+    if (type === 'spec' || type === 'specify') return 'spec';
+    return type === 'plan' ? 'plan' : undefined;
+}
+
 /** The decision id a review choice is kept under: `review-spec-check-this-assumption`. */
-export function reviewDecisionId(doc: string, field: ReviewField): string {
+export function reviewDecisionId(doc: ReviewedDoc, field: ReviewField): string {
     return `review-${doc}-${REVIEW_FIELD_LABELS[field].toLowerCase().replace(/\s+/g, '-')}`;
 }
 

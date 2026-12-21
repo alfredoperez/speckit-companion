@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Know when a review is out of date.** A spec or plan edited after you approved it says ==Changed since review== in the viewer and the sidebar. ([#1127](https://github.com/alfredoperez/speckit-companion/pull/1127)) <!-- area: spec-viewer -->
 - **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== to search the spec viewer, spec editor, Workflow Builder and create panels with VS Code's find box. ([#1126](https://github.com/alfredoperez/speckit-companion/pull/1126)) <!-- area: spec-viewer -->
 - **See what an earlier spec decided.** The Overview lists ==the decisions of the spec this one extends== or replaces, and who checked the requirements. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: overview -->
 - **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->

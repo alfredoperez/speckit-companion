@@ -1650,6 +1650,34 @@ try {
         }
     }, { needs: 'fixtures', shots: true });
 
+    await step('shot-changed-since-review', 'A spec edited after its review says so on the page, its tab and its sidebar row, and Mark reviewed clears all three', async () => {
+        await clear();
+        writeTeamboardRun(EXTENSION, walkFolder, 'planned');
+        const recordFile = join(walkFolder, '.spec-context.json');
+        const reviews = { spec: { fingerprint: 'the text before this one', at: new Date(Date.now() - 86400000).toISOString() } };
+        writeFileSync(recordFile, JSON.stringify({ ...JSON.parse(readFileSync(recordFile, 'utf8')), reviews }, null, 2));
+        await page.waitForTimeout(2500);
+        const spec = await row('Specs', 'Profile photo upload');
+        await spec.click();
+        const tab = webview().locator('.step-tab', { hasText: 'Specification' }).first();
+        await tab.click();
+        if ((await spec.getAttribute('aria-expanded')) === 'false') await spec.locator('.monaco-tl-twistie').click();
+        const banner = webview().locator('#changed-since-review-banner');
+        const marks = [banner, tab.locator('.stale-badge'), pane('Specs').locator('.monaco-list-row', { hasText: 'Changed since review' }).first()];
+        const all = (state) => Promise.all(marks.map(mark => mark.waitFor({ state, timeout: 15000 })));
+        await all('visible');
+        await banner.locator('button').click();
+        await all('detached');
+
+        appendFileSync(join(walkFolder, 'spec.md'), '\nA line added after the review.\n');
+        await all('visible');
+        const text = await expectText(banner, /Changed since review.*Last reviewed/s);
+        await capture('changed-since-review', { target: 'window' });
+        await banner.locator('button').click();
+        await all('detached');
+        return text.replace(/\s+/g, ' ');
+    }, { needs: 'fixtures', shots: true });
+
     await step('shot-new-spec', 'New Spec opens the create screen with the workflow, the brief, and Auto beside Create Spec', async () => {
         await clear();
         await pane('Specs').locator('.pane-header').hover();

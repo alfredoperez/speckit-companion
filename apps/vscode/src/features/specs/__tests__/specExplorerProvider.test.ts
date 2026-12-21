@@ -8,6 +8,8 @@ import {
     isSpecGroupItem,
 } from '../specExplorerProvider';
 import { SpecsFilterState } from '../specsFilterState';
+import { recordReview } from '../documentReviews';
+import type { SpecContext } from '../../../core/types/specContext';
 import { rememberSpecTerminal, _resetForTests as resetSpecTerminals } from '../specTerminals';
 
 // Mock fs module
@@ -971,6 +973,21 @@ describe('SpecExplorerProvider', () => {
             for (const doc of documents) {
                 expect(doc.description).toBeUndefined();
             }
+        });
+
+        it('says which document changed since its review, and only that one', async () => {
+            (resolveSpecDirectories as jest.Mock).mockResolvedValue([{ name: 'feature', path: 'specs/feature' }]);
+            (hasDuplicateNames as jest.Mock).mockReturnValue(new Set());
+            const reviewed = recordReview({ workflow: 'default', currentStep: 'tasks', status: 'tasked' } as unknown as SpecContext, 'spec', 'the reviewed text', 'whole');
+            (readSpecContextSyncSafe as jest.Mock).mockReturnValue(recordReview(reviewed, 'plan', '# Title', 'whole'));
+            (mockFs.existsSync as jest.Mock).mockReturnValue(true);
+            (mockFs.readFileSync as jest.Mock).mockReturnValue('# Title');
+
+            const groups = await provider.getChildren();
+            const specs = await provider.getChildren(groups[0]);
+            const documents = await provider.getChildren(specs[0]);
+
+            expect(documents.map(doc => doc.description)).toEqual(['Changed since review', undefined, undefined]);
         });
     });
 

@@ -248,6 +248,15 @@ export interface ReviewComment {
     createdAt: string;
 }
 
+/** The documents a person reviews as a whole. */
+export type ReviewedDoc = 'spec' | 'plan';
+
+export interface DocumentReview {
+    /** SHA-256 of the document's text, line endings and outer blank space normalized. */
+    fingerprint: string;
+    at: string;
+}
+
 /**
  * Living-specs context (LS·2/LS·3): which durable capability specs a feature
  * loaded into context at specify time and which it folded its changes back
@@ -407,6 +416,8 @@ export interface SpecContext {
     history: HistoryEntry[];
     /** Persisted inline review comments (replaces `<doc>-extra.md`). */
     reviewComments?: ReviewComment[];
+    /** The text of the spec and the plan as a person last reviewed it. */
+    reviews?: Partial<Record<ReviewedDoc, DocumentReview>>;
     // Skill-authored fields, viewer-relevant — declared optional; preserving an undeclared field on write is the writer's job, not this type's.
     /** Last action one-liner written by the implement skill. */
     last_action?: string;
