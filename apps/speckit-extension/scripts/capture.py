@@ -154,8 +154,9 @@ def run_verification(what: str, command: str, timeout: int = 900, at: Path | Non
     code_at = _code_at(at) if at is not None else {}
     started = time.monotonic()
     try:
-        proc = subprocess.run(command, shell=True, capture_output=True, text=True, timeout=timeout)
-        code, out = proc.returncode, (proc.stdout or "") + (proc.stderr or "")
+        # One stream in the order it was written, so the tail is the last thing that ran, not the last of stderr.
+        proc = subprocess.run(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+        code, out = proc.returncode, proc.stdout or ""
     except subprocess.TimeoutExpired:
         code, out = 124, f"timed out after {timeout}s"
     except Exception as err:  # noqa: BLE001
