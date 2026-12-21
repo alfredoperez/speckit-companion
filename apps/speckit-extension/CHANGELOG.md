@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ### Fixed
 - **A ticket id is not the spec number.** A request that names `#931` ==gets the next spec number==, instead of a folder numbered 931. ([#1114](https://github.com/alfredoperez/speckit-companion/pull/1114)) <!-- area: pipeline -->
+- **A failed check names the step that failed.** A recorded check that chains steps ==ends its result on the last step that ran==. ([#1123](https://github.com/alfredoperez/speckit-companion/pull/1123)) <!-- area: pipeline -->
 
 ## [0.31.0] - 2026-12-19
 
