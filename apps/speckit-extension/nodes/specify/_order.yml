@@ -57,6 +57,7 @@ optional:
   - review-first
   - code-gaps
   - ask-first
+  - ask-choice
   - project-context
   - follow-spec
 

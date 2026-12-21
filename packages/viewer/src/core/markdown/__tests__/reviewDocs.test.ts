@@ -189,6 +189,13 @@ describe('the verify checklist', () => {
         expect(html).not.toContain('data-vc-result');
     });
 
+    it('reads a verify line that ends with its requirement', () => {
+        const html = renderMarkdown('## Verify\n\n- [ ] **Do:** Reload. **See:** It stays. (FR-002)\n- [ ] **Do:** Clear.\n  **See:** It is gone. (FR-003)');
+        expect(html.match(/class="sk-vc-row"/g)).toHaveLength(2);
+        expect(html).toMatch(/See: It stays\. \(<a [^>]*data-ref="FR-002"/);
+        expect(html).toMatch(/See: It is gone\. \(<a [^>]*data-ref="FR-003"/);
+    });
+
     it('leaves plain tasks alone', () => {
         const md = '# Verify by hand\n\n- [ ] A plain task.';
         expect(preprocessVerifyChecklist(md)).toBe(md);

@@ -90,7 +90,7 @@ specify workflow resume <run id> --input review_spec=approve
 specify workflow resume <run id> --input review_plan=approve
 ```
 
-`reject` stops the run. Each gate has its own input, so approving the spec never approves the plan.
+`reject` stops the run. Each gate has its own input, so approving the spec never approves the plan. If the optional `ask-choice` node left a question in the plan, approving the gate does not answer it: the run stops before tasks, and you run the plan command with your answer, then resume.
 
 The engine runs each step as a headless agent with that agent's own permission settings, so a step that cannot write files stops. Pass the flags your agent needs through `SPECKIT_INTEGRATION_<AGENT>_EXTRA_ARGS`, for example `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS="--permission-mode acceptEdits"`.
 

@@ -72,8 +72,9 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `resolve-dir` | control | new file (feature-dir setup + START bash) |
 | specify | `draft-spec` | author | new file (spec.md sections) |
 | specify | `review-first` | author | optional, off by default: the spec's Review this first lines (problem, biggest unknown, assumption to check) |
-| specify | `code-gaps` | author | optional, off by default: the spec's What the code does not tell us section, where `(unverified)` claims live |
+| specify | `code-gaps` | author | optional, off by default: the spec's What the code does not tell us section, where `(unverified)` claims live; checks git before calling a file missing |
 | specify | `ask-first` | gate | optional, off by default: when the request is still unclear after a bounded look, asks up to three questions before drafting; unattended, records them as `Asked first:` concerns and stops |
+| specify | `ask-choice` | gate | optional, off by default, placed after `quality-checklist` and before `branch`: on a `simple` change, asks the one choice the request left open and waits; unattended or under the workflow engine, records it as an `Asked choice:` concern and stops |
 | specify | `project-context` | author | optional, off by default: reads `.specify/memory/project.md` before drafting, warns past 60 lines, and records a concern for each requirement that contradicts a project non-goal |
 | specify | `follow-spec` | gate | optional, off by default, turned on by the Forward specs preset: finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting; unattended, it links only a spec the request names |
 | specify | `resolve-dir-worktree` | control | optional variant of `resolve-dir`: mints the spec in a new git worktree beside the project, on a branch named after the spec (`mint-spec-dir.py --worktree`); skips outside git or inside a linked worktree |
@@ -88,7 +89,9 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `plan-doc` | author | new file (plan.md) |
 | plan | `review-first` | author | optional, off by default: the plan's Review this first lines (decide, riskiest file, must not break) |
 | plan | `options` | author | optional, off by default: the Summary's `One way` and `Not <alternative>` lines |
-| plan | `verify` | author | optional, off by default: the plan's Verify do/see lines, the seed for verify.md |
+| plan | `verify` | author | optional, off by default: the plan's Verify do/see lines, each ending with the requirement it proves, the seed for verify.md |
+| plan | `mark-claims` | author | optional, off by default: each claim about today's code cites `path:line` or ends `(unverified)` |
+| plan | `ask-choice` | gate | optional, off by default, placed last before `handoff`: asks the open `Decide:` choice as the plan's review stop, and corrects the plan before the step closes; approving a gate never answers it, and the workflow file's `plan-answered` step stops the engine until it is answered |
 | plan | `pick-blocks` | author | new file, decides which plan blocks to write and records the pick as `planBlocksPicked`; `planBlocks` is what the plan holds, set again whenever the plan check runs and when the step closes |
 | plan | `constitution-check` | gate | new file |
 | plan | `side-files` | author | new file |

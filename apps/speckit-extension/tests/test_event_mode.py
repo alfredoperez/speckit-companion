@@ -102,6 +102,17 @@ class EventMode(unittest.TestCase):
         self.run_event("stop", json.dumps({"last_assistant_message": "Which database should it use?"}))
         self.assertEqual(self.plan_entries("complete"), [])
 
+    def test_a_plan_still_waiting_on_an_answer_closes_nothing(self):
+        self.prompt("/speckit-plan")
+        self.age_start()
+        plan = self.feature / "plan.md"
+        plan.write_text("# plan\n\nDecide: [NEEDS CLARIFICATION: keep the label?]\n", encoding="utf-8")
+        self.stop()
+        self.assertEqual(self.plan_entries("complete"), [])
+        plan.write_text("# plan\n\nDecide: keep the label\n", encoding="utf-8")
+        self.stop()
+        self.assertEqual(len(self.plan_entries("complete")), 1)
+
     def test_converge_is_left_to_its_hooks(self):
         self.prompt("/speckit-converge")
         self.assertFalse(self.ctx.exists())
