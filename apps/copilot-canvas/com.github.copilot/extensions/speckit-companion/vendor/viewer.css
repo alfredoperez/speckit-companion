@@ -2023,6 +2023,12 @@
 :where(.sk-viewer)[data-has-spec-context=true] #markdown-content :is(.lg-sp-header .lg-sp-meta, .lg-sp-title, .lg-sp-statuschip) {
   display: none;
 }
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header {
+  margin-bottom: var(--sk-space-3);
+}
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header .lg-sp-sub {
+  grid-column: 1 / -1;
+}
 :where(.sk-viewer) #markdown-content .lg-sp-title {
   margin: var(--sk-space-1) 0;
   font-size: 1.9em;
@@ -3537,6 +3543,7 @@
 :where(.sk-viewer) .mermaid .flowchart-link,
 :where(.sk-viewer) .mermaid path.transition,
 :where(.sk-viewer) .mermaid .relation,
+:where(.sk-viewer) .mermaid .relationshipLine,
 :where(.sk-viewer) .mermaid .messageLine0,
 :where(.sk-viewer) .mermaid .messageLine1 {
   stroke: var(--sk-accent) !important;
@@ -5811,9 +5818,22 @@
   color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .sk-dc-grid {
+  --dc-count: 2;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(max(180px, (100% - (var(--dc-count) - 1) * var(--sk-space-3)) / var(--dc-count) - 0.1px), 1fr));
   gap: var(--sk-space-3);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="3"] {
+  --dc-count: 3;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="4"] {
+  --dc-count: 4;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="5"] {
+  --dc-count: 5;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-grid[data-count="6"] {
+  --dc-count: 6;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-card {
   display: flex;
@@ -6825,6 +6845,14 @@
   :where(.sk-viewer) .action-wrap--narrow,
   :where(.sk-viewer) .actions .action-menu .action-menu__narrow {
     display: block;
+  }
+  :where(.sk-viewer) .action-wrap {
+    position: static;
+  }
+  :where(.sk-viewer) .action-menu {
+    right: auto;
+    left: 0;
+    max-width: 100%;
   }
 }
 @container viewer (max-width: 700px) {

@@ -3263,6 +3263,11 @@ function preprocessSpecLedger(markdown) {
   let assumeN = 0;
   let questionN = 0;
   const slot = (render) => out.push({ render });
+  const indexStories = () => {
+    if (indexed) return;
+    indexed = true;
+    slot(() => renderStoryIndex(model));
+  };
   const closeReq = () => {
     if (!reqOpen) return;
     reqOpen = false;
@@ -3300,8 +3305,7 @@ function preprocessSpecLedger(markdown) {
         else if (label === "input") model.input = value;
       }
       i = j - 1;
-      slot(() => indexed ? renderSpecHeader(model) : `${renderSpecHeader(model)}
-${renderStoryIndex(model)}`);
+      slot(() => renderSpecHeader(model));
       continue;
     }
     const head = line.match(/^(#{1,6})[ \t]+(.*)$/);
@@ -3314,6 +3318,7 @@ ${renderStoryIndex(model)}`);
         const parsed = parseStory(lines, i, story);
         model.stories.push(parsed.story);
         const s = parsed.story;
+        indexStories();
         slot(() => renderStoryCard(s, model));
         i = parsed.next - 1;
         continue;
@@ -3379,17 +3384,14 @@ ${renderStoryIndex(model)}`);
         continue;
       }
       if (prev === "sc" && section === "sc" && /^measurable outcomes/.test(lower)) continue;
-      if (prev === "req" && section === "req" && /^functional requirements/.test(lower)) continue;
+      if (prev === "req" && section === "req" && /^functional requirements$/.test(lower)) continue;
       if (section === "req" && /^(?:functional )?requirements\b/.test(lower) && prev !== "req") {
         reqOpen = true;
         slot(() => sectionEyebrow("req", "Requirements", model.reqs.length, tasks.length ? `\xB7 ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ""));
         continue;
       }
       out.push(`${head[1]} ${text}`);
-      if (section === "stories" && !indexed) {
-        indexed = true;
-        slot(() => renderStoryIndex(model));
-      }
+      if (section === "stories") indexStories();
       continue;
     }
     if (section === "req" || section === "sc") {
@@ -3521,6 +3523,7 @@ function markUnverified(html) {
 var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
 var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
 var REVIEW_HEADING = /^(#{2,3})[ \t]+\**(?:Decisions needed|Review this first)\**[ \t]*$/i;
+var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function button(choice, label) {
   return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
@@ -3532,15 +3535,14 @@ function rowActions(row, hasOptions) {
   }
   return "";
 }
-function renderReviewFirst(rows, hasOptions) {
+function renderReviewFirst(rows, hasOptions, inPlan) {
   const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id).kind === "understand") ? "understand" : "solve";
   const body = rows.map((r) => {
     const actions = rowActions(r, hasOptions);
     const line = r.line > 0;
     return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
   }).join("");
-  const meta = kind === "understand" ? "Spec" : "Plan";
-  return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${meta}</span></div>${body}</section>`;
+  return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${inPlan ? "Plan" : "Spec"}</span></div>${body}</section>`;
 }
 function preprocessReviewFirst(markdown, source = markdown) {
   const lines = markdown.split("\n");
@@ -3561,8 +3563,9 @@ function preprocessReviewFirst(markdown, source = markdown) {
     }
   }
   if (!rows.length) return markdown;
-  const hasOptions = !!findOptionGroup(lines);
-  return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions)), ...lines.slice(end)].join("\n");
+  const group2 = findOptionGroup(lines);
+  const hasOptions = !!group2 && !group2.settled;
+  return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions, lines.some((l) => PLAN_DOC.test(l)))), ...lines.slice(end)].join("\n");
 }
 var ONE_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}One way\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/i;
 var NOT_WAY = /^\s*(?:[-*+]\s+)?\*{0,2}Not ([^:*]+?)\*{0,2}\s*:\s*\*{0,2}\s*(.+)$/;
@@ -3584,7 +3587,6 @@ function readPicture(lines, from) {
   while (j < lines.length && !lines[j].trimStart().startsWith(open[1])) j++;
   return { picture: { lang: open[2].toLowerCase(), code: lines.slice(i + 1, j).join("\n") }, next: j + 1 };
 }
-var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function findOptionGroup(lines) {
   if (!lines.some((l) => PLAN_DOC.test(l))) return null;
   let inFence = false;
@@ -3646,24 +3648,25 @@ function pictureHtml(p) {
   if (p.lang === "mermaid") return `<div class="mermaid-container"><pre class="mermaid">${pictureCode(p.code)}</pre></div>`;
   return `<pre class="sk-dc-pre"><code>${pictureCode(p.code)}</code></pre>`;
 }
+function optionText(o) {
+  const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : "";
+  const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : "";
+  return line + cost;
+}
 function optionCard(o) {
   const thumb = o.picture ? `<div class="sk-dc-thumb" data-dc-thumb="${o.letter}"><div class="sk-dc-picture" data-dc-picture="${o.letter}">${pictureHtml(o.picture)}</div><button type="button" class="sk-dc-open" data-dc-open="${o.letter}" aria-label="Open the picture of option ${o.letter}">${OPEN_ICON}</button></div>` : "";
   const badge = o.recommended ? '<span class="sk-dc-badge">Recommended</span>' : "";
-  const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : "";
-  const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : "";
-  return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${line}${cost}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
+  return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${optionText(o)}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
 }
 function renderSettledCard([chosen, ...dropped]) {
-  const picture = chosen.picture ? `<div class="sk-dc-picture">${pictureHtml(chosen.picture)}</div>` : "";
-  const line = chosen.line ? `<p class="sk-dc-line">${parseInline(chosen.line)}</p>` : "";
-  const cost = chosen.cost ? `<p class="sk-dc-cost"><strong>${chosen.costLabel}</strong> ${parseInline(chosen.cost)}</p>` : "";
-  const rows = dropped.map((o) => `<li${lineAttr(o.sourceLine)}><strong>${parseInline(o.name)}</strong> ${parseInline(o.cost)}</li>`).join("");
-  return `<section class="sk-dc" id="plan-options" data-toc="Approach" data-settled="true"><div class="sk-dc-head"><span class="sk-dc-title">Approach</span></div><article class="sk-dc-chosen"${lineAttr(chosen.sourceLine)}><p class="sk-dc-name">${parseInline(chosen.name)}</p>${line}${cost}${picture}</article><div class="sk-dc-dropped"><span class="sk-dc-dropped-title">Considered and dropped</span><ul>${rows}</ul></div></section>`;
+  const picture = (o) => o.picture ? `<div class="sk-dc-picture">${pictureHtml(o.picture)}</div>` : "";
+  const rows = dropped.map((o) => `<li${lineAttr(o.sourceLine)}><strong>${parseInline(o.name)}</strong> ${parseInline(o.cost)}${picture(o)}</li>`).join("");
+  return `<section class="sk-dc" id="plan-options" data-toc="Approach"><div class="sk-dc-head"><span class="sk-dc-title">Approach</span></div><article class="sk-dc-chosen"${lineAttr(chosen.sourceLine)}><p class="sk-dc-name">${parseInline(chosen.name)}</p>${optionText(chosen)}${picture(chosen)}</article><div class="sk-dc-dropped"><span class="sk-dc-dropped-title">Considered and dropped</span><ul>${rows}</ul></div></section>`;
 }
 function renderDecisionCard(options, settled = false) {
   if (settled) return renderSettledCard(options);
   const opened = options.some((o) => o.picture) ? '<div class="sk-dc-opened" data-dc-panel><div class="sk-dc-opened-head"><span class="sk-dc-opened-title" data-dc-title></span><button type="button" class="ghost sk-dc-close" data-dc-close>Close</button></div><div class="sk-dc-opened-body" data-dc-body></div></div>' : "";
-  return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" style="--dc-count:${options.length}" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join("")}${opened}</div></section>`;
+  return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" data-count="${options.length}" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join("")}${opened}</div></section>`;
 }
 function preprocessOptions(markdown, source = markdown) {
   const lines = markdown.split("\n");
@@ -3683,7 +3686,7 @@ function preprocessOptions(markdown, source = markdown) {
 var STEP = /^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*\s*(.*?)\s*(?:\*\*See:\*\*\s*(.*))?$/;
 var SEE = /^\s+\*\*See:\*\*\s*(.+)$/;
 var FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
-var SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped\b/i;
+var SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
 var FAILED_ENTRY = /^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)\*{0,2}\s*[:.—–-]?\*{0,2}\s*(.+)$/i;
 var VERIFY_DOC = /^#[ \t]+Verify by hand\b/im;
 var FOLD_OVER = 5;
@@ -3783,6 +3786,7 @@ function preprocessVerifyChecklist(markdown, source = markdown) {
       if (at < 0) continue;
       let stop = at + 1;
       while (stop < out.length && !ANY_HEADING2.test(out[stop])) stop++;
+      const unmatched = [];
       for (const l of out.slice(at + 1, stop)) {
         const f = l.match(FAILED_ENTRY);
         const step = f ? steps[Number(f[1]) - 1] : void 0;
@@ -3792,9 +3796,12 @@ function preprocessVerifyChecklist(markdown, source = markdown) {
           continue;
         }
         const text = l.replace(/^\s*[-*][ \t]+/, "").trim();
-        if (state === "fail" && text && !/^_?\(leave empty/i.test(text)) looseNotes.push(text);
+        if (!text || /^_?\(leave empty/i.test(text)) continue;
+        if (state === "fail") looseNotes.push(text);
+        else unmatched.push(l);
       }
-      out = [...out.slice(0, at), ...out.slice(stop)];
+      const kept = unmatched.length ? [out[at], "", ...unmatched, ""] : [];
+      out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
     }
   }
   const html = emit(renderVerifyChecklist(steps, interactive, looseNotes));
