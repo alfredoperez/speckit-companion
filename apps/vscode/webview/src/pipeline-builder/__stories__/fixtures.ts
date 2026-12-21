@@ -95,6 +95,10 @@ export const CHOICES: PipelineChoices = {
           summary: "Stock spec-kit's document shapes — prioritized P1/P2/P3 user stories." },
         { name: 'brownfield', label: 'Brownfield',
           summary: 'For changing a system that already exists.' },
+        { name: 'more-checks', label: 'More checks',
+          summary: 'For a change that needs a careful review.' },
+        { name: 'turbo', label: 'Turbo',
+          summary: 'For a small change you already understand.' },
     ],
 };
 

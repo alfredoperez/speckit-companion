@@ -9,6 +9,8 @@ afterEach(() => { document.body.innerHTML = ''; });
 
 const PRESETS: PipelinePreset[] = [
     { name: 'brownfield', label: 'Brownfield', summary: 'For a system that already exists.' },
+    { name: 'more-checks', label: 'More checks', summary: 'For a careful review.' },
+    { name: 'turbo', label: 'Turbo', summary: 'For a small change.' },
 ];
 
 function open(more: { hasProject?: boolean; active?: string } = {}) {
@@ -35,14 +37,14 @@ const starts = (host: HTMLElement) =>
     Array.from(host.querySelectorAll('.pb-nw-start-label')).map(el => el.textContent);
 
 describe('a new workflow (FR-010)', () => {
-    it('starts from shipped, this project, or a preset the host offers', () => {
+    it('starts from Normal, this project, or a preset the host offers', () => {
         const { host } = open();
-        expect(starts(host)).toEqual(['Shipped', 'This project', 'Brownfield']);
+        expect(starts(host)).toEqual(['Normal', 'This project', 'Brownfield', 'More checks', 'Turbo']);
     });
 
     it('leaves This project out when the project has no configuration of its own', () => {
         const { host } = open({ hasProject: false });
-        expect(starts(host)).toEqual(['Shipped', 'Brownfield']);
+        expect(starts(host)).toEqual(['Normal', 'Brownfield', 'More checks', 'Turbo']);
     });
 
     it('offers the saved workflow in force, and starts there', () => {
@@ -70,6 +72,13 @@ describe('a new workflow (FR-010)', () => {
         await flush();
         create().click();
         expect(created).toEqual([['tight', 'preset:brownfield']]);
+    });
+
+    it('creates Normal from the shipped workflow', async () => {
+        const { create, type, created } = open({ hasProject: false });
+        await type('everyday');
+        create().click();
+        expect(created).toEqual([['everyday', 'shipped']]);
     });
 
     it('closes on Escape and takes the keyboard to the name first', () => {

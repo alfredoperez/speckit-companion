@@ -740,8 +740,12 @@ def render(command: str, entry: dict, template=None) -> str:
     note = decisions_mod.render_override_note(
         entry.get("decisions") or [], entry.get("decisionsChanged") or [])
     if note:
-        for decision in entry["decisions"]:
-            marker = f"<!-- /speckit-companion:node {decision['node']} -->\n"
+        # A variant of the deciding node decides in its place.
+        deciders = [node for decision in entry["decisions"]
+                    for node in (decision["node"],
+                                 *assemble.slot_variants(command).get(decision["node"], []))]
+        for node in deciders:
+            marker = f"<!-- /speckit-companion:node {node} -->\n"
             if marker in body:
                 body = body.replace(marker, marker + note + "\n", 1)
                 break

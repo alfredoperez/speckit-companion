@@ -79,6 +79,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `resolve-dir-worktree` | control | optional variant of `resolve-dir`: mints the spec in a new git worktree beside the project, on a branch named after the spec (`mint-spec-dir.py --worktree`); skips outside git or inside a linked worktree |
 | specify | `quality-checklist` | author | self-check of spec.md in place, no checklist file |
 | specify | `classify-size` | control | new file — absorbs the `sizing` part fence inline |
+| specify | `classify-size-simple` | control | optional variant of `classify-size`, used by the Turbo preset: the verdict is `simple` unless the change is high risk or the request asks for the full pipeline |
 | specify | `branch` | control | new file (simple/normal branching) |
 | specify | `finalize` | control | new file (Output + completion + fast-path-fold bash) |
 | specify | `handoff` | control | new file — absorbs the `timing` + `self-advance` part fences |

@@ -10,4 +10,4 @@ reads: [classify-size]
    "set": {"size": "<simple|normal|oversized>", …},
    "classification": {"projectedFiles": <n>, "projectedTasks": <n>, "scopeSignal": "<larger|smaller|none>", "verdict": "<simple|normal|oversized>"}
    ```
-   Write `simple` when the change is the small, fast-trackable size; `oversized` when it crossed the guardrail; otherwise `normal`. Neither field touches the lifecycle log.
+   Write the verdict you printed, in both fields. Neither touches the lifecycle log.

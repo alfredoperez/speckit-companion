@@ -86,11 +86,15 @@ Produce a feature specification: prioritized user stories with acceptance scenar
              else "normal"
    ```
 
-   When the verdict is not `simple` because a high-risk item applies, print this line verbatim, naming the item, then run the branch the verdict names:
+   **A size the request states wins over this rule.** "Treat this as simple" is `simple`, "run the full pipeline on this" is `normal`. Only words about how to run count: "a simple login form" states no size. One exception: when the change touches an item in **Contained risk**, a stated simple still runs the full pipeline, sized by the rule above.
+
+   Then print the verdict on every run, with the one reason that decided it, and run the branch it names:
 
    ```
-   [companion] Change touches <the high-risk item> — running the full pipeline as <normal|oversized>.
+   [companion] Size: <simple|normal|oversized> (<reason>).
    ```
+
+   The reason is `you asked for it`, `touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did), or the test above that decided, in a few plain words about this change.
 <!-- /speckit-companion:node classify-size -->
 <!-- speckit-companion:node persist-size -->
 **Carry the size verdict into the wrap-up call**, so `plan` and `tasks` can right-size their output without re-deciding it. Do not record it on its own: the finalize step's single `--batch` takes it, with the classification's **inputs** so a later resume can judge whether the call was borderline or clear-cut. Add both to that call:
@@ -98,7 +102,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
    "set": {"size": "<simple|normal|oversized>", …},
    "classification": {"projectedFiles": <n>, "projectedTasks": <n>, "scopeSignal": "<larger|smaller|none>", "verdict": "<simple|normal|oversized>"}
    ```
-   Write `simple` when the change is the small, fast-trackable size; `oversized` when it crossed the guardrail; otherwise `normal`. Neither field touches the lifecycle log.
+   Write the verdict you printed, in both fields. Neither touches the lifecycle log.
 <!-- /speckit-companion:node persist-size -->
 <!-- /speckit-companion:phase classify -->
 <!-- speckit-companion:phase author -->
@@ -109,7 +113,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 
    - **User Scenarios & Testing** *(mandatory)*: prioritized user stories, each an independently testable slice. Per story: `### User Story N - <short title> (Priority: P1|P2|P3)` and a one-paragraph journey; **Why this priority** in one line; **Independent Test**, how this story alone proves value; **Acceptance Scenarios**, numbered `**Given** … **When** … **Then** …`. P1 first, as many stories as the feature needs.
    - **Edge Cases**: the boundary and error questions the implementation must answer (empty input, removal while in use, duplicates, reload and persistence).
-   - **Requirements › Functional Requirements** *(mandatory)*: numbered `FR-001…`, each one testable MUST/SHOULD statement. A genuinely unresolvable choice is `[NEEDS CLARIFICATION: …]` (max 3); prefer an informed default recorded under Assumptions.
+   - **Requirements › Functional Requirements** *(mandatory)*: numbered `FR-001…`, each one testable MUST/SHOULD statement. A genuinely unresolvable choice is `[NEEDS CLARIFICATION: …]` (max 3, or none when the size step above says to leave none); prefer an informed default recorded under Assumptions.
    - **Key Entities** *(when the feature involves data)*: what each represents, its key attributes and relationships, no implementation detail. Mark an entity that already exists and that this feature does not reshape with *(existing)* after its name, so plan writes no data model for it.
    - **Success Criteria › Measurable Outcomes** *(mandatory)*: technology-agnostic `SC-001…` outcomes (time, count, percentage, pass/fail).
    - **Non-goals**: what this change deliberately leaves out.

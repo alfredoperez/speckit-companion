@@ -217,6 +217,48 @@ class WhatEachPresetChanges(unittest.TestCase):
         self.assertEqual([n for n in nodes if n != "follow-spec"], assemble.default_order("specify"))
         self.assertEqual(nodes.index("follow-spec") + 1, nodes.index("classify-size"))
 
+    def test_more_checks_turns_on_every_review_addition_and_the_check_by_hand(self):
+        project = self.build_with("more-checks")
+        for command, additions in {
+            "specify": ["review-first", "code-gaps"],
+            "plan": ["review-first", "options", "verify"],
+            "tasks": ["tests-in-place"],
+            "implement": ["verify-manually"],
+        }.items():
+            with self.subTest(command=command):
+                nodes = project.nodes_in(command)
+                self.assertEqual([n for n in nodes if n not in additions], assemble.default_order(command))
+                self.assertEqual([n for n in nodes if n in additions], additions)
+
+    def test_turbo_goes_from_a_short_spec_to_the_code(self):
+        project = self.build_with("turbo")
+        nodes = project.nodes_in("specify")
+        self.assertIn("classify-size-simple", nodes)
+        self.assertNotIn("classify-size", nodes)
+        self.assertFalse([n for n in nodes if n.startswith("quality-checklist")])
+        specify = next(s for s in project.graph()["steps"] if s["name"] == "specify")
+        simple = next(v for v in specify["decisions"][0]["verdicts"] if v["name"] == "simple")
+        self.assertEqual(simple["folds"], ["plan", "tasks"])
+
+    def test_turbo_can_take_a_step_back(self):
+        project = self.build_with("turbo")
+        project.write("--command", "specify", "--nodes",
+                      "resolve-dir,classify-size-simple,persist-size,draft-spec,quality-checklist,branch,finalize,handoff",
+                      "--phases", json.dumps([
+                          {"name": "gather", "nodes": ["resolve-dir"]},
+                          {"name": "classify", "nodes": ["classify-size-simple", "persist-size"]},
+                          {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
+                          {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
+                      ]))
+        project.build_ok()
+        self.assertIn("quality-checklist", project.nodes_in("specify"))
+
+    def test_a_routing_change_reaches_a_turbo_build(self):
+        project = self.build_with("turbo")
+        project.write("--command", "specify", "--decision", "classify-size", "simple", "--folds", "tasks")
+        project.build_ok()
+        self.assertIn("This project has changed how this step's verdict routes", project.body("specify"))
+
     def resolved(self, project: Project, template: str) -> str:
         """A template after the preset's fragments were spliced into it."""
         return (project.root / ".specify" / "companion" / "built" / template).read_text(encoding="utf-8")

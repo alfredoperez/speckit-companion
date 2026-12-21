@@ -49,6 +49,7 @@ decisions:
 # `variants:` says which of them stand in for which default node, so replacing
 # one is a pick rather than a rewrite.
 optional:
+  - classify-size-simple
   - draft-spec-bugfix
   - quality-checklist-blocking
   - resolve-dir-git
@@ -60,6 +61,7 @@ optional:
   - follow-spec
 
 variants:
+  classify-size: [classify-size-simple]
   draft-spec: [draft-spec-bugfix]
   quality-checklist: [quality-checklist-blocking]
   resolve-dir: [resolve-dir-git, resolve-dir-worktree]

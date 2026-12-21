@@ -30,7 +30,7 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
         : !NAME.test(clean) ? 'Lowercase letters, digits and dashes: it becomes a filename.'
             : taken.includes(clean) ? `There is already a workflow called ${clean}.` : '';
     const starts = [
-        { id: 'shipped', label: 'Shipped', trail: 'nothing changed', note: '' },
+        { id: 'shipped', label: 'Normal', trail: 'as shipped', note: 'For most changes. The shipped workflow, nothing changed.' },
         ...(hasProject ? [{ id: 'this', label: 'This project', trail: 'a copy of yours', note: '' }] : []),
         ...(saved ? [{ id: saved, label: saved, trail: 'a copy of it', note: 'The workflow in force' }] : []),
         ...presets.map(p => ({ id: `preset:${p.name}`, label: p.label, trail: 'preset', note: p.summary })),
