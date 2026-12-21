@@ -8,7 +8,8 @@ export const REPO = resolve(HERE, '../../../..');
 export const BOARD = 'speckit-spec-board';
 
 const APP = process.env.COPILOT_APP ?? '/Applications/GitHub Copilot.app';
-export const APP_SDK = join(APP, 'Contents/Resources/copilot-sdk');
+// The board gets the SDK this harness runs: the app's copy can speak a newer protocol than the pinned server, and the extension then fails to load.
+const SDK = join(HERE, 'node_modules/@github/copilot-sdk/dist');
 export const RESOLVER = join(APP, 'Contents/Resources/copilot-extension-host/preloads/extension_sdk_resolver.mjs');
 export const SESSION_TIMEOUT_MS = Number(process.env.CANVAS_SESSION_TIMEOUT ?? 300) * 1000;
 
@@ -35,7 +36,7 @@ export async function openSession(cwd) {
         logLevel: 'error',
         extensionLaunchProvider: {
             async resolve(req) {
-                return { launch: { executable: process.execPath, args: [join(HERE, 'bootstrap.mjs')], env: { EXTENSION_PATH: req.modulePath, COPILOT_SDK_PATH: APP_SDK, COPILOT_RESOLVER: RESOLVER } } };
+                return { launch: { executable: process.execPath, args: [join(HERE, 'bootstrap.mjs')], env: { EXTENSION_PATH: req.modulePath, COPILOT_SDK_PATH: SDK, COPILOT_RESOLVER: RESOLVER } } };
             },
         },
     });
@@ -43,7 +44,7 @@ export async function openSession(cwd) {
     let session;
     try {
         await withDeadline(client.start(), 90_000, 'Copilot client start');
-        session = await withDeadline(client.createSession({ workingDirectory: cwd, onPermissionRequest: approveAll, requestCanvasRenderer: true, requestExtensions: true, extensionSdkPath: APP_SDK }), 90_000, 'session create');
+        session = await withDeadline(client.createSession({ workingDirectory: cwd, onPermissionRequest: approveAll, requestCanvasRenderer: true, requestExtensions: true, extensionSdkPath: SDK }), 90_000, 'session create');
     } catch (error) {
         await stopClient(client);
         throw error;
