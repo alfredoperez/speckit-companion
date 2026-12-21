@@ -38,10 +38,10 @@ Each change to the extension is one PR-sized change:
 ## Tests
 
 ```bash
-python3 -m unittest discover -s apps/speckit-extension/tests -p "test_*.py"
+npm run test:py
 ```
 
-That is what CI runs, and it is all deterministic — no network, no model. `test_builder_flow.py` drives every change the Workflow Builder can make through `config_write.py`, builds, and reads the built command bodies back; `test_customised_quality.py` then holds that customised build to the same quality eval and instruction budget as the shipped commands.
+It runs `python3 -m unittest discover -s apps/speckit-extension/tests -p "test_*.py"` (what CI runs), writes the full output to `python-tests.log`, prints only the `Ran` / `OK` / `FAILED` lines and exits with the suite's own code. Read the log for a failure; don't pipe the suite through `tail`, which swaps its exit code for `tail`'s. It is all deterministic — no network, no model. `test_builder_flow.py` drives every change the Workflow Builder can make through `config_write.py`, builds, and reads the built command bodies back; `test_customised_quality.py` then holds that customised build to the same quality eval and instruction budget as the shipped commands.
 
 One test is opt-in, because it runs a real model and takes a few minutes:
 

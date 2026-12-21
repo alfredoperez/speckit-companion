@@ -117,13 +117,13 @@ Nothing here passes through `content/media/manifest.json`. The manifest's `masco
 
 ## Determinism
 
-Two runs of the capture script must produce byte-identical files. A pixel diff between runs is a bug.
+Two runs of the capture script must produce the same image. A diff on a PNG whose picture did not change is a bug.
 
 - The `CaptureFrame` decorator (`apps/vscode/webview/src/spec-viewer/__stories__/captureFrame.tsx`) freezes the clock at `CAPTURE_NOW_ISO` and kills animations, transitions and scrollbars.
 - Each capture story declares `parameters.capture = { width, height }`. The preview decorator (`.storybook/preview.tsx`) turns that into an exact-pixel box, and the script screenshots it at device pixel ratio 2.
 - Nothing in `capture-theme.ts` may read the clock, the environment or the DOM.
 - `playwright-core` is pinned to an exact version in `package.json` and drives the installed Google Chrome (`channel: 'chrome'`). Keep the pin exact, and do not swap in full `playwright`.
-- Runs are not always byte-identical in practice: `clips:capture` has rewritten 13 to 14 unchanged PNGs with noise-only diffs. Before committing, pixel-diff each changed PNG against `HEAD` and `git checkout` the ones that differ by noise only.
+- Chrome still jitters a few antialiased pixels between runs, so the script decodes each new render and leaves the file on disk untouched when at most `NOISE_PIXELS` (12) pixels move by more than `NOISE_LEVEL` (8) on any channel (`sameRender` in `tooling/scripts/capture-docs-images.mjs`, tested in `capture-docs-images.test.mjs`). Its log marks those files `unchanged`. A PNG that still shows up in `git status` after a capture changed for real.
 - To prove a change to `tooling/scripts/lib/storybook-browser.mjs` was harmless, re-run the capture and expect no diff under `docs/screenshots/generated/`. Re-run `npm run test:visual` too, which shares that file.
 
 ## The sidebar is a recreation

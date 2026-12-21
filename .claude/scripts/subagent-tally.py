@@ -24,6 +24,10 @@ def blocks(path):
             entry = json.loads(line)
         except ValueError:
             continue
+        # Compaction writes the conversation again as api-request-blob entries (same tool_use ids);
+        # only user/assistant entries are the transcript, so nothing is counted twice.
+        if entry.get("type") not in ("user", "assistant"):
+            continue
         content = (entry.get("message") or {}).get("content")
         if isinstance(content, str):
             yield {"type": "text", "text": content}

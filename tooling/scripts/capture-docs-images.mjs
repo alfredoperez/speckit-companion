@@ -18,7 +18,9 @@
  * Each story must declare `parameters.capture = { width, height }` (see
  * .storybook/preview.tsx), which is what gives it the exact-pixel box. The
  * capture stories freeze the clock and disable animations (captureFrame.tsx),
- * so two runs of this script produce byte-identical files.
+ * but Chrome still jitters a few antialiased pixels between runs, so a render
+ * that decodes to the file already on disk within NOISE_LEVEL/NOISE_PIXELS is
+ * not written: an unchanged image never shows up as a diff.
  *
  * HOW TO RUN
  *   node tooling/scripts/capture-docs-images.mjs                        documentation images
@@ -56,9 +58,10 @@
  * instead.
  */
 
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { PNG } from 'pngjs';
 import {
     REPO_ROOT, ensureStorybook, launchChrome, openStory, storyIndex,
 } from './lib/storybook-browser.mjs';
@@ -309,6 +312,35 @@ const ONLY = (process.argv.find((a) => a.startsWith('--only')) ?? '').split('=')
         ? process.argv[process.argv.indexOf('--only') + 1]
         : null);
 
+// Render noise: a pixel counts as changed when a channel moves more than
+// NOISE_LEVEL; a render with at most NOISE_PIXELS changed pixels is the same image.
+const NOISE_LEVEL = 8;
+const NOISE_PIXELS = 12;
+
+/** True when two PNG buffers decode to the same size and differ by render noise only. */
+export function sameRender(a, b) {
+    const x = PNG.sync.read(a);
+    const y = PNG.sync.read(b);
+    if (x.width !== y.width || x.height !== y.height) return false;
+    let changed = 0;
+    for (let i = 0; i < x.data.length; i += 4) {
+        for (let c = i; c < i + 4; c++) {
+            if (Math.abs(x.data[c] - y.data[c]) > NOISE_LEVEL) {
+                if (++changed > NOISE_PIXELS) return false;
+                break;
+            }
+        }
+    }
+    return true;
+}
+
+/** Writes the PNG unless the file on disk already holds the same render. Returns whether it wrote. */
+function writeIfChanged(path, png) {
+    if (existsSync(path) && sameRender(readFileSync(path), png)) return false;
+    writeFileSync(path, png);
+    return true;
+}
+
 /** Where one entry's PNG goes, and the label the log prints for it. */
 function targetFor(entry) {
     if (!entry.clip) return { dir: OUT_DIR, label: `generated/${entry.out}` };
@@ -432,16 +464,16 @@ async function main() {
 
                 const target = targetFor(entry);
                 const outPath = join(target.dir, entry.out);
-                await shell.screenshot({ path: outPath, animations: 'disabled' });
-                console.log(`  ${entry.story} -> ${target.label} (${box.width}x${box.height} css, @2x)`);
+                const wrote = writeIfChanged(outPath, await shell.screenshot({ animations: 'disabled' }));
+                console.log(`  ${entry.story} -> ${target.label} (${box.width}x${box.height} css, @2x)${wrote ? '' : ' unchanged'}`);
 
                 if (entry.annotate) {
                     const ok = await injectAnnotation(page, entry.annotate.selector, entry.annotate.label);
                     if (!ok) throw new Error(`annotation target ${entry.annotate.selector} not found`);
                     const annPath = join(target.dir, entry.annotate.out);
-                    await shell.screenshot({ path: annPath, animations: 'disabled' });
+                    const annWrote = writeIfChanged(annPath, await shell.screenshot({ animations: 'disabled' }));
                     await removeAnnotation(page);
-                    console.log(`  ${entry.story} -> generated/${entry.annotate.out} (annotated: ${entry.annotate.selector})`);
+                    console.log(`  ${entry.story} -> generated/${entry.annotate.out} (annotated: ${entry.annotate.selector})${annWrote ? '' : ' unchanged'}`);
                 }
             } catch (err) {
                 failures.push(`${entry.story}: ${err.message.split('\n')[0]}`);
