@@ -6,11 +6,12 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - **See what an earlier spec decided.** The Overview lists ==the decisions of the spec this one extends== or replaces, and who checked the requirements. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: overview -->
-- **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass or Fail== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113)) <!-- area: spec-viewer -->
+- **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
 - **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline-builder -->
 - **See a spec's whole chain.** The Overview lists ==every spec that came before and after==, and a click on a name opens it. ([#1122](https://github.com/alfredoperez/speckit-companion/pull/1122)) <!-- area: spec-viewer -->
 
 ### Fixed
+- **Refine sends one comment.** **Refine** on a comment sends ==only that comment==, and a narrow panel keeps Archive and Regenerate under Other actions. ([#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
 - **SpecKit stays visible in Restricted Mode.** The Specs view says what is off ==until you trust the folder==, with a button to trust it. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: sidebar -->
 - **Clearer scenarios and task files.** Given, When and Then labels are ==readable in light themes==, and each file in a task shows one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103)) <!-- area: spec-viewer -->
 - **Upgrade Spec Kit on Windows.** The upgrade command ==runs uv for you== when Spec Kit was installed with it. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: install -->

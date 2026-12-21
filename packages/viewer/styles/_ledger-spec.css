@@ -36,7 +36,10 @@
 #markdown-content .lg-sp-header { margin: 0 0 var(--sk-space-5); }
 #markdown-content .lg-sp-meta { font-family: var(--sk-font-mono); font-size: 11px; letter-spacing: 0.08em; color: var(--sk-text-muted); }
 #markdown-content .lg-sp-titlerow { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sk-space-4); flex-wrap: wrap; }
-body[data-has-spec-context="true"] #markdown-content .lg-sp-header h1.lg-sp-title { display: block; }
+/* The page header above already names the spec, its branch, its date and its status. */
+body[data-has-spec-context="true"] #markdown-content :is(.lg-sp-header .lg-sp-meta, .lg-sp-title, .lg-sp-statuschip) { display: none; }
+body[data-has-spec-context="true"] #markdown-content .lg-sp-header { margin-bottom: var(--sk-space-3); }
+body[data-has-spec-context="true"] #markdown-content .lg-sp-header .lg-sp-sub { grid-column: 1 / -1; }
 #markdown-content .lg-sp-title { margin: var(--sk-space-1) 0; font-size: 1.9em; line-height: 1.15; color: var(--sk-text-primary); border: 0; padding: 0; }
 #markdown-content .lg-sp-sub { color: var(--sk-text-muted); font-size: var(--sk-text-sm); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sk-space-2); }
 #markdown-content .lg-sp-statuschip { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 999px; background: var(--sk-bg-inset); color: var(--sk-text-primary); font-size: var(--sk-text-xs); }
@@ -75,7 +78,7 @@ body[data-has-spec-context="true"] #markdown-content .lg-sp-header h1.lg-sp-titl
 #markdown-content .lg-sp-unresolved .lg-sp-text { color: var(--sk-text-muted); }
 #markdown-content .lg-sp-withdrawn .lg-sp-text { color: var(--sk-text-muted); text-decoration: line-through; }
 #markdown-content .lg-sp-square { display: inline-block; width: 7px; height: 7px; background: var(--sk-fam-data); }
-#markdown-content .lg-sp-answer { display: block; margin-top: var(--sk-space-1); padding-left: var(--sk-space-3); border-left: 2px solid var(--sk-fam-decision); color: var(--sk-text-body); }
+#markdown-content .lg-sp-answer { display: block; margin-top: var(--sk-space-1); color: var(--sk-text-body); }
 
 /* story card */
 #markdown-content .lg-sp-story { padding: var(--sk-space-4) 0; border-top: 1px solid var(--sk-border); }
@@ -90,7 +93,7 @@ body[data-has-spec-context="true"] #markdown-content .lg-sp-header h1.lg-sp-titl
 #markdown-content .lg-sp-test { padding: var(--sk-space-3); border-radius: var(--sk-radius-sm); color: var(--sk-text-body); }
 #markdown-content .lg-sp-testlabel { font-weight: 600; color: var(--sk-text-primary); margin-bottom: 2px; }
 #markdown-content .lg-sp-notest { color: var(--sk-text-muted); font-size: var(--sk-text-sm); display: flex; align-items: center; gap: 6px; }
-#markdown-content .lg-sp-scn { border-left: 2px solid var(--sk-scenario); padding-left: var(--sk-space-3); display: flex; flex-direction: column; gap: 2px; }
+#markdown-content .lg-sp-scn { display: flex; flex-direction: column; gap: 2px; }
 #markdown-content .lg-sp-step { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: var(--sk-space-2); align-items: baseline; }
 #markdown-content .lg-sp-kw { font-family: var(--sk-font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--sk-scenario); }
 #markdown-content .lg-sp-steptext { color: var(--sk-text-body); overflow-wrap: anywhere; }
@@ -108,7 +111,7 @@ body[data-has-spec-context="true"] #markdown-content .lg-sp-header h1.lg-sp-titl
 
 /* verbatim */
 #markdown-content .lg-sp-verbatim { margin: var(--sk-space-5) 0 var(--sk-space-3); }
-#markdown-content .lg-sp-quote { margin: 0; padding: 0 0 0 var(--sk-space-3); border-left: 2px solid var(--sk-fam-decision); color: var(--sk-text-body); font-style: normal; }
+#markdown-content .lg-sp-quote { margin: 0; padding: 0 0 0 var(--sk-space-3); border-left: 2px solid var(--sk-border-hover); color: var(--sk-text-body); font-style: normal; }
 
 /* clarifications */
 #markdown-content .lg-sp-clars { margin: var(--sk-space-5) 0 var(--sk-space-3); }

@@ -289,7 +289,7 @@ function renderSlimLifecycleBody(_featureDir) {
 function renderAutoFinishClause(featureDir, writerPath) {
   return [
     "UNATTENDED AUTO RUN \u2014 FINISH THE LIFECYCLE, DO NOT STOP AT `implemented`.",
-    'This is a hands-off `:auto` run: no one is waiting to click "Mark Completed",',
+    'This is a hands-off `:auto` run: no one is waiting to click "Mark complete",',
     "so the final approval gate does not apply here. Once the implement step is",
     "closed at `implemented` (every task checked), end the run by running converge",
     "(`speckit.converge`) exactly once, last. Its after-hook completes the spec when",

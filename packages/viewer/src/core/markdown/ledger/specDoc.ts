@@ -355,11 +355,17 @@ export function preprocessSpecLedger(markdown: string): string {
     let section: Section = '';
     let sawH1 = false;
     let reqOpen = false;
+    let indexed = false;
     let edgeN = 0;
     let assumeN = 0;
     let questionN = 0;
 
     const slot = (render: () => string) => out.push({ render });
+    const indexStories = () => {
+        if (indexed) return;
+        indexed = true;
+        slot(() => renderStoryIndex(model));
+    };
     const closeReq = () => {
         if (!reqOpen) return;
         reqOpen = false;
@@ -406,6 +412,7 @@ export function preprocessSpecLedger(markdown: string): string {
                 const parsed = parseStory(lines, i, story);
                 model.stories.push(parsed.story);
                 const s = parsed.story;
+                indexStories();
                 slot(() => renderStoryCard(s, model));
                 i = parsed.next - 1;
                 continue;
@@ -454,14 +461,14 @@ export function preprocessSpecLedger(markdown: string): string {
             if (section === 'entities' && prev !== 'entities') { slot(() => sectionEyebrow('data', 'Key entities', model.entities.length)); continue; }
             if (section === 'assume' && prev !== 'assume') { slot(() => sectionEyebrow('guard', 'Assumptions', model.assumptions.length, `· ${model.assumptions.filter((a) => !a.confirmed).length} unconfirmed`)); continue; }
             if (prev === 'sc' && section === 'sc' && /^measurable outcomes/.test(lower)) continue;
-            if (prev === 'req' && section === 'req' && /^functional requirements/.test(lower)) continue;
+            if (prev === 'req' && section === 'req' && /^functional requirements$/.test(lower)) continue;
             if (section === 'req' && /^(?:functional )?requirements\b/.test(lower) && prev !== 'req') {
                 reqOpen = true;
                 slot(() => sectionEyebrow('req', 'Requirements', model.reqs.length, tasks.length ? `· ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ''));
                 continue;
             }
             out.push(`${head[1]} ${text}`);
-            if (section === 'stories' && prev !== 'stories') slot(() => renderStoryIndex(model));
+            if (section === 'stories') indexStories();
             continue;
         }
 

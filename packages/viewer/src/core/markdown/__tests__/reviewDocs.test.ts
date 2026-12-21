@@ -13,7 +13,7 @@ import { renderMarkdown } from '../renderer';
 const SPEC = [
     '# Feature Specification: Saved filters',
     '',
-    '## Review this first',
+    '## Decisions needed',
     '',
     '- **Problem:** People rebuild filters every morning.',
     '- **Biggest unknown:** Whether a filter belongs to the person or the board.',
@@ -27,7 +27,7 @@ const SPEC = [
 const PLAN = [
     '# Implementation Plan',
     '',
-    '## Review this first',
+    '## Decisions needed',
     '',
     '- **Decide:** URL or local storage.',
     '- **Riskiest file:** `src/board/filterState.ts`',
@@ -44,6 +44,8 @@ const PLAN = [
     '## Technical Context',
 ].join('\n');
 
+const LETTERED = ['# Plan', '', '- **Option A:** Local. Costs: one key.', '', '```mermaid', 'flowchart LR', '  A --> B', '```', '', '- **Option B:** URL. Costs: long links.'].join('\n');
+
 const verifyDoc = (marks: string[], failed = '') => [
     '# Verify by hand: Saved filters',
     '',
@@ -53,8 +55,27 @@ const verifyDoc = (marks: string[], failed = '') => [
 
 const step = (n: number, state: VerifyStep['state']): VerifyStep => ({ n, doText: `s${n}`, see: '', state, note: '', line: n });
 
-describe('Review this first', () => {
-    it('turns a spec section into an Understand card with one row a field', () => {
+describe('Decisions needed', () => {
+    it('reads the new heading and the older "Review this first" as the same card', () => {
+        const older = SPEC.replace('## Decisions needed', '## Review this first');
+        expect(older).not.toBe(SPEC);
+        expect(renderMarkdown(older)).toBe(renderMarkdown(SPEC));
+        expect(renderMarkdown(SPEC)).toContain('<span class="sk-rf-title">Decisions needed</span>');
+    });
+
+    it('tags the card with the document it reviews', () => {
+        expect(renderMarkdown(SPEC)).toContain('<span class="sk-rf-meta">Spec</span>');
+        expect(renderMarkdown(PLAN)).toContain('<span class="sk-rf-meta">Plan</span>');
+        expect(renderMarkdown(PLAN.replace('**Decide:**', '**Check this assumption:**'))).toContain('<span class="sk-rf-meta">Plan</span>');
+    });
+
+    it('offers no buttons on Must not break', () => {
+        const row = renderMarkdown(PLAN).match(/data-field="mustnot".*?<\/section>/)![0];
+        expect(row).toContain('Deep links with a filter.');
+        expect(row).not.toContain('<button');
+    });
+
+    it('turns a spec section into one card with a row a field', () => {
         const html = renderMarkdown(SPEC);
         expect(html).toContain('<section class="sk-rf" data-kind="understand"');
         expect(html).toMatch(/data-field="problem" data-line="5"/);
@@ -63,14 +84,15 @@ describe('Review this first', () => {
         expect(html).toContain('A person opens the board.');
     });
 
-    it('turns a plan section into a Solve card that links to its options', () => {
-        const html = renderMarkdown(PLAN);
+    it('links a plan\'s card to its options', () => {
+        const html = renderMarkdown(PLAN.replace('**One way:**', '**Option A:**').replace('**Not the URL:**', '**Option B:** URL.'));
         expect(html).toContain('data-kind="solve"');
         expect(html).toContain('data-rf-compare="plan-options"');
         expect(html).toContain('class="file-ref"');
     });
 
-    it('drops Compare when the plan names no options', () => {
+    it('drops Compare when the plan names no options or has settled on one', () => {
+        expect(renderMarkdown(PLAN)).not.toContain('data-rf-compare');
         const md = PLAN.split('\n').filter((l) => !/One way|Not the|Not a/.test(l)).join('\n');
         expect(renderMarkdown(md)).not.toContain('data-rf-compare');
     });
@@ -109,18 +131,31 @@ describe('the decision card', () => {
         expect(out).not.toContain('**One way:**');
     });
 
-    it('gives each option its source line and one radio', () => {
+    it('shows a settled approach with what it dropped, and nothing to pick', () => {
         const html = renderMarkdown(PLAN);
-        expect(html).toMatch(/data-option="A" data-line="13"/);
-        expect(html.match(/data-dc-pick/g)).toHaveLength(3);
+        expect(html).toMatch(/class="sk-dc-chosen" data-line="13"/);
+        expect(html).toContain('Considered and dropped');
+        expect(html).toMatch(/<li data-line="14"><strong>The URL<\/strong> links grow long\.<\/li>/);
+        expect(html).not.toContain('data-dc-pick');
+        expect(html).not.toContain('role="radiogroup"');
+    });
+
+    it('keeps the picture of an approach it dropped', () => {
+        const html = renderMarkdown(PLAN.replace('links grow long.', 'links grow long.\n\n```mermaid\nflowchart LR\n  A --> B\n```\n'));
+        expect(html).toMatch(/links grow long\.<div class="sk-dc-picture">.*class="mermaid"/);
+    });
+
+    it('gives each lettered option its source line and one radio', () => {
+        const html = renderMarkdown(LETTERED);
+        expect(html).toMatch(/data-option="A" data-line="3"/);
+        expect(html.match(/data-dc-pick/g)).toHaveLength(2);
         expect(html).toContain('role="radiogroup"');
     });
 
-    it('takes a fenced block under an option as its picture', () => {
-        const md = ['# Plan', '', '- **Option A:** Local. Costs: one key.', '', '```mermaid', 'flowchart LR', '  A --> B', '```', '', '- **Option B:** URL. Costs: long links.'].join('\n');
-        const html = renderMarkdown(md);
+    it('takes a fenced block under an option as its picture, inside the card\'s one line', () => {
+        const html = renderMarkdown(LETTERED);
         expect(html).toContain('data-dc-thumb="A"');
-        expect(html).toContain('<pre class="mermaid">flowchart LR\n  A --&gt; B</pre>');
+        expect(html).toContain('<pre class="mermaid">flowchart LR&#10;  A --&gt; B</pre>');
         expect(html).toContain('data-dc-panel');
         expect(html).not.toContain('data-dc-thumb="B"');
     });
@@ -137,9 +172,9 @@ describe('the decision card', () => {
 });
 
 describe('the unverified marker', () => {
-    it('swaps "(unverified)" for the no check pill', () => {
+    it('swaps "(unverified)" for a pill with the same word', () => {
         const html = renderMarkdown('- Restores in 50 ms (unverified)');
-        expect(html).toContain('data-unverified="no-check"');
+        expect(html).toMatch(/data-unverified="no-check"[^]*unverified<\/span>/);
         expect(html).not.toContain('(unverified)');
     });
 
@@ -152,7 +187,7 @@ describe('the unverified marker', () => {
 
     it('has a word for every state', () => {
         expect(unverifiedPill('not-run')).toContain('not run');
-        expect(unverifiedPill('no-check')).toContain('no check');
+        expect(unverifiedPill('no-check')).toMatch(/>unverified<\/span>$/);
     });
 });
 
@@ -175,6 +210,23 @@ describe('the verify checklist', () => {
         expect(html).toContain('<p>It reset.</p>');
         expect(html).toContain('1 not run');
         expect(html).not.toContain('<h2');
+    });
+
+    it('reads a Skipped entry as skipped with its reason, never as passed', () => {
+        const html = renderMarkdown(`${verifyDoc(['x', ' ', ' '])}\n## Skipped\n\n- **Step 2:** No shared link here.`);
+        expect(html).toMatch(/data-step="2" data-state="skip"/);
+        expect(html).toContain('<p>No shared link here.</p>');
+        expect(html).toContain('1 pass</span>');
+        expect(html).toContain('1 skipped</span>');
+        expect(html).toContain('1 not run</span>');
+        expect(html).not.toContain('<h2');
+    });
+
+    it('keeps a Skipped line that names no step on the page', () => {
+        const html = renderMarkdown(`${verifyDoc(['x', ' '])}\n## Skipped\n\n- **Step 2:** No link.\n- **Step 9:** The whole Windows pass.`);
+        expect(html).toContain('1 skipped</span>');
+        expect(html).toMatch(/<h2[^>]*>.*Skipped/);
+        expect(html).toContain('The whole Windows pass.');
     });
 
     it('keeps a note that names no step', () => {

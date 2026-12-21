@@ -81,6 +81,8 @@ const FIELDS: { id: FieldId; label: string; kind: 'understand' | 'solve' }[] = (
 const FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join('|')})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, 'i');
 const REVIEW_HEADING = /^(#{2,3})[ \t]+\**(?:Decisions needed|Review this first)\**[ \t]*$/i;
 
+const PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
+
 interface FieldRow {
     id: FieldId;
     label: string;
@@ -102,7 +104,7 @@ function rowActions(row: FieldRow, hasOptions: boolean): string {
 }
 
 /** The card for a spec's or a plan's "Decisions needed", written "Review this first" before. */
-export function renderReviewFirst(rows: FieldRow[], hasOptions: boolean): string {
+export function renderReviewFirst(rows: FieldRow[], hasOptions: boolean, inPlan: boolean): string {
     const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id)!.kind === 'understand') ? 'understand' : 'solve';
     const body = rows.map((r) => {
         const actions = rowActions(r, hasOptions);
@@ -110,8 +112,7 @@ export function renderReviewFirst(rows: FieldRow[], hasOptions: boolean): string
         const line = r.line > 0;
         return `<div class="sk-rf-row${line ? ' line' : ''}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ''}${line ? '<div class="line-comment-slot"></div>' : ''}</div>`;
     }).join('');
-    const meta = kind === 'understand' ? 'Spec' : 'Plan';
-    return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${meta}</span></div>${body}</section>`;
+    return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${inPlan ? 'Plan' : 'Spec'}</span></div>${body}</section>`;
 }
 
 export function preprocessReviewFirst(markdown: string, source = markdown): string {
@@ -134,8 +135,9 @@ export function preprocessReviewFirst(markdown: string, source = markdown): stri
         }
     }
     if (!rows.length) return markdown;
-    const hasOptions = !!findOptionGroup(lines);
-    return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions)), ...lines.slice(end)].join('\n');
+    const group = findOptionGroup(lines);
+    const hasOptions = !!group && !group.settled;
+    return [...lines.slice(0, at), emit(renderReviewFirst(rows, hasOptions, lines.some((l) => PLAN_DOC.test(l)))), ...lines.slice(end)].join('\n');
 }
 
 
@@ -188,8 +190,6 @@ function readPicture(lines: string[], from: number): { picture: Picture; next: n
     while (j < lines.length && !lines[j]!.trimStart().startsWith(open[1]!)) j++;
     return { picture: { lang: open[2]!.toLowerCase(), code: lines.slice(i + 1, j).join('\n') }, next: j + 1 };
 }
-
-const PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 
 /** The plan's "One way" and "Not …" lines, or its lettered options: the first run of two or more. Null outside a plan. */
 export function findOptionGroup(lines: string[]): OptionGroup | null {
@@ -250,23 +250,25 @@ function pictureHtml(p: Picture): string {
     return `<pre class="sk-dc-pre"><code>${pictureCode(p.code)}</code></pre>`;
 }
 
+function optionText(o: PlanOption): string {
+    const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : '';
+    const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : '';
+    return line + cost;
+}
+
 function optionCard(o: PlanOption): string {
     const thumb = o.picture
         ? `<div class="sk-dc-thumb" data-dc-thumb="${o.letter}"><div class="sk-dc-picture" data-dc-picture="${o.letter}">${pictureHtml(o.picture)}</div><button type="button" class="sk-dc-open" data-dc-open="${o.letter}" aria-label="Open the picture of option ${o.letter}">${OPEN_ICON}</button></div>`
         : '';
     const badge = o.recommended ? '<span class="sk-dc-badge">Recommended</span>' : '';
-    const line = o.line ? `<p class="sk-dc-line">${parseInline(o.line)}</p>` : '';
-    const cost = o.cost ? `<p class="sk-dc-cost"><strong>${o.costLabel}</strong> ${parseInline(o.cost)}</p>` : '';
-    return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${line}${cost}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
+    return `<article class="sk-dc-card" data-option="${o.letter}"${lineAttr(o.sourceLine)}>${thumb}<div class="sk-dc-body"><div class="sk-dc-meta"><span class="sk-dc-letter">Option ${o.letter}</span>${badge}</div><p class="sk-dc-name">${parseInline(o.name)}</p>${optionText(o)}</div><label class="sk-dc-pick"><input type="radio" name="sk-dc-pick" value="${o.letter}" data-dc-pick><span class="sk-dc-pick-text">Pick option ${o.letter}</span></label></article>`;
 }
 
 /** A plan that already chose: the approach as one card and the alternatives as a list, with nothing to pick. */
 function renderSettledCard([chosen, ...dropped]: PlanOption[]): string {
-    const picture = chosen!.picture ? `<div class="sk-dc-picture">${pictureHtml(chosen!.picture)}</div>` : '';
-    const line = chosen!.line ? `<p class="sk-dc-line">${parseInline(chosen!.line)}</p>` : '';
-    const cost = chosen!.cost ? `<p class="sk-dc-cost"><strong>${chosen!.costLabel}</strong> ${parseInline(chosen!.cost)}</p>` : '';
-    const rows = dropped.map((o) => `<li${lineAttr(o.sourceLine)}><strong>${parseInline(o.name)}</strong> ${parseInline(o.cost)}</li>`).join('');
-    return `<section class="sk-dc" id="plan-options" data-toc="Approach" data-settled="true"><div class="sk-dc-head"><span class="sk-dc-title">Approach</span></div><article class="sk-dc-chosen"${lineAttr(chosen!.sourceLine)}><p class="sk-dc-name">${parseInline(chosen!.name)}</p>${line}${cost}${picture}</article><div class="sk-dc-dropped"><span class="sk-dc-dropped-title">Considered and dropped</span><ul>${rows}</ul></div></section>`;
+    const picture = (o: PlanOption) => (o.picture ? `<div class="sk-dc-picture">${pictureHtml(o.picture)}</div>` : '');
+    const rows = dropped.map((o) => `<li${lineAttr(o.sourceLine)}><strong>${parseInline(o.name)}</strong> ${parseInline(o.cost)}${picture(o)}</li>`).join('');
+    return `<section class="sk-dc" id="plan-options" data-toc="Approach"><div class="sk-dc-head"><span class="sk-dc-title">Approach</span></div><article class="sk-dc-chosen"${lineAttr(chosen!.sourceLine)}><p class="sk-dc-name">${parseInline(chosen!.name)}</p>${optionText(chosen!)}${picture(chosen!)}</article><div class="sk-dc-dropped"><span class="sk-dc-dropped-title">Considered and dropped</span><ul>${rows}</ul></div></section>`;
 }
 
 /** Options side by side, each with its picture as a thumbnail that opens full width, and one radio to pick. */
@@ -275,7 +277,7 @@ export function renderDecisionCard(options: PlanOption[], settled = false): stri
     const opened = options.some((o) => o.picture)
         ? '<div class="sk-dc-opened" data-dc-panel><div class="sk-dc-opened-head"><span class="sk-dc-opened-title" data-dc-title></span><button type="button" class="ghost sk-dc-close" data-dc-close>Close</button></div><div class="sk-dc-opened-body" data-dc-body></div></div>'
         : '';
-    return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join('')}${opened}</div></section>`;
+    return `<section class="sk-dc" id="plan-options" data-toc="Options"><div class="sk-dc-head"><span class="sk-dc-title">Ways to make the change</span><span class="sk-dc-hint">Pick one</span></div><div class="sk-dc-grid" data-count="${options.length}" role="radiogroup" aria-label="Ways to make the change">${options.map(optionCard).join('')}${opened}</div></section>`;
 }
 
 /** Lifts the options out of their section and puts the card at the end of it, so the section keeps reading as prose. */
@@ -310,7 +312,7 @@ export interface VerifyStep {
 const STEP = /^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*\s*(.*?)\s*(?:\*\*See:\*\*\s*(.*))?$/;
 const SEE = /^\s+\*\*See:\*\*\s*(.+)$/;
 const FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
-const SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped\b/i;
+const SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
 const FAILED_ENTRY = /^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)\*{0,2}\s*[:.—–-]?\*{0,2}\s*(.+)$/i;
 const VERIFY_DOC = /^#[ \t]+Verify by hand\b/im;
 /** Above this many steps the list folds, so the rows that need a person stay in view. */
@@ -359,7 +361,7 @@ function stepRow(s: VerifyStep, interactive: boolean, folded: boolean): string {
     return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ''}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note}</div>${actions}</li>`;
 }
 
-/** The steps a person runs by hand, with Pass and Fail when the document is verify.md. */
+/** The steps a person runs by hand, with Pass, Fail and Skip when the document is verify.md. */
 export function renderVerifyChecklist(steps: VerifyStep[], interactive: boolean, looseNotes: string[] = []): string {
     const folded = interactive ? foldedSteps(steps) : new Set<number>();
     const started = verifyCounts(steps).started;
@@ -376,7 +378,7 @@ export function renderVerifyChecklist(steps: VerifyStep[], interactive: boolean,
         rows.push(stepRow(s, interactive, isFolded));
     }
     const empty = interactive
-        ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass or Fail.</p>'
+        ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>'
         : '';
     const loose = looseNotes.length
         ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join('')}</div>`
@@ -424,14 +426,19 @@ export function preprocessVerifyChecklist(markdown: string, source = markdown): 
             if (at < 0) continue;
             let stop = at + 1;
             while (stop < out.length && !ANY_HEADING.test(out[stop]!)) stop++;
+            const unmatched: string[] = [];
             for (const l of out.slice(at + 1, stop)) {
                 const f = l.match(FAILED_ENTRY);
                 const step = f ? steps[Number(f[1]) - 1] : undefined;
                 if (f && step) { step.state = state; step.note = f[2]!.trim(); continue; }
                 const text = l.replace(/^\s*[-*][ \t]+/, '').trim();
-                if (state === 'fail' && text && !/^_?\(leave empty/i.test(text)) looseNotes.push(text);
+                if (!text || /^_?\(leave empty/i.test(text)) continue;
+                if (state === 'fail') looseNotes.push(text);
+                else unmatched.push(l);
             }
-            out = [...out.slice(0, at), ...out.slice(stop)];
+            // A skip line that names no step stays on the page as written.
+            const kept = unmatched.length ? [out[at]!, '', ...unmatched, ''] : [];
+            out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
         }
     }
     const html = emit(renderVerifyChecklist(steps, interactive, looseNotes));

@@ -108,7 +108,7 @@ function renderComment(targetEl: HTMLElement, ref: Refinement, mode: 'line' | 'r
         readOnly: isReadOnly(),
         onDelete: (refId: string) => removeRefinement(refId, targetEl),
         onEdit: showInlineEditorForEdit,
-        onRefine: submitAllRefinements,
+        onRefine: submitRefinement,
     };
 
     const existing = commentContainers.get(ref.id);
@@ -235,16 +235,29 @@ export function updateRefineButton(): void {
     }
 }
 
-/** Sends the document's pending comments, or only `id` when one card's Refine was pressed. */
-export function submitAllRefinements(id?: string): void {
+/** Sends one comment and shows it as applied; the others stay pending. */
+export function submitRefinement(refId: string): void {
+    const doc = currentDoc();
+    const entry = mounted.get(refId);
+    if (!doc || !entry) return;
+
+    vscode.postMessage({ type: 'runDocRefinement', doc, ids: [refId] });
+
+    pendingRefinements.value = pendingRefinements.value.filter(r => r.id !== refId);
+    renderComment(entry.target, { ...entry.ref, status: 'applied' }, entry.mode);
+    updateRefineButton();
+}
+
+export function submitAllRefinements(): void {
     const refinements = pendingRefinements.value;
     if (refinements.length === 0) return;
 
     const doc = currentDoc();
     if (!doc) return;
 
-    // Comments are already persisted on add; the extension dispatches the pending ones and marks them applied, and the refreshed context re-restores the cards cleared below.
-    vscode.postMessage(typeof id === 'string' ? { type: 'runDocRefinement', doc, ids: [id] } : { type: 'runDocRefinement', doc });
+    // Comments are already persisted on add; the extension dispatches the doc's pending ones and marks them applied, and the refreshed context re-restores the cards cleared below.
+    // The ids keep a comment sent on its own a moment ago out of this send.
+    vscode.postMessage({ type: 'runDocRefinement', doc, ids: refinements.map(r => r.id) });
 
     clearAllRefinements();
 }

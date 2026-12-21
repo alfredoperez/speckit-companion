@@ -3,7 +3,7 @@ import { extractBlock } from './extractBlock';
 
 const STEP = /^(\s*[-*][ \t]+)\[([ xX])\]([ \t]+\*\*Do:\*\*)/;
 const FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
-const SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped\b/i;
+const SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
 const ANY_HEADING = /^#{1,6}[ \t]/;
 const PLACEHOLDER = /^\s*_?\(leave empty\b/i;
 const FENCE = /^\s*(```|~~~)/;

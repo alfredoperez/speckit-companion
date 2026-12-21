@@ -313,5 +313,12 @@
         "packages/viewer/src/contract/viewer.ts"
       ]
     }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches apps/vscode/webview/src/spec-viewer/editor/__tests__/restoreInline.test.ts, apps/vscode/webview/src/spec-viewer/editor/refinements.ts, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx and 5 more"
+    ]
   }
 }

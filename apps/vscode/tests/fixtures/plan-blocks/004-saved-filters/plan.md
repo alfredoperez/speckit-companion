@@ -1,6 +1,6 @@
 # Implementation Plan: Saved filters
 
-## Review this first
+## Decisions needed
 
 - **Decide:** Store filters in local storage, in the URL, or on the server.
 - **Riskiest file:** `src/board/filterState.ts`

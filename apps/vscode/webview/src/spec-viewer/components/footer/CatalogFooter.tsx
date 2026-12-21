@@ -51,7 +51,7 @@ export interface CatalogFooterProps {
  * Rendered when `viewerState.footer` is populated (the canonical
  * spec-driven shape, post-Phase-3). Splits actions into a left region
  * (Regenerate + enhancement commands) and a right region (lifecycle +
- * forward motion: Refine / Approve / Reactivate / Archive / Mark Completed).
+ * forward motion: Refine / Approve / Reactivate / Archive / Mark complete).
  */
 export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementButtons }: CatalogFooterProps) {
     const send = (msg: ViewerToExtensionMessage) => () => vscode.postMessage(msg);
@@ -70,7 +70,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
         (a) => RIGHT_IDS.has(a.id) && !(stepInFlight && FORWARD_MOTION_IDS.has(a.id)),
     );
 
-    // Once the spec is at the closure gate (Mark Completed / Reactivate are
+    // Once the spec is at the closure gate (Mark complete / Reactivate are
     // offered), the optional refinement commands no longer make sense — gate
     // on the footer's actual closure actions rather than the status string.
     const specClosureReady = visible.some((a) => a.id === 'complete' || a.id === 'reactivate');
@@ -100,7 +100,9 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     else if (forward) context = `Next: ${forward.label}`;
 
     // Workflow-provided commands collapse into an "Other actions" menu.
-    const showEnhancements = isActive && !specClosureReady && enhancementButtons.length > 0;
+    const enhancements = isActive && !specClosureReady ? enhancementButtons : [];
+    // Below 500px the footer has no room for these, so the menu carries them too; CSS shows one place at a time.
+    const narrowActions = [...leftActions, ...rightActions].filter((a) => actionVariant(a.id) === 'secondary');
 
     return (
         <footer class="actions">
@@ -108,8 +110,8 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
             {context && <span class="footer-context">{context}</span>}
             <div class="actions-left">
                 {leftActions.map(renderAction)}
-                {showEnhancements && (
-                    <div class="action-wrap">
+                {(enhancements.length > 0 || narrowActions.length > 0) && (
+                    <div class={`action-wrap${enhancements.length > 0 ? '' : ' action-wrap--narrow'}`}>
                         <button
                             type="button"
                             class="secondary"
@@ -121,7 +123,22 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                         </button>
                         {menuOpen && (
                             <div class="action-menu" role="menu">
-                                {enhancementButtons.map((btn) => (
+                                {narrowActions.map((a) => (
+                                    <button
+                                        key={a.id}
+                                        class="action-menu__narrow"
+                                        role="menuitem"
+                                        title={withScopeSuffix(a)}
+                                        onClick={() => {
+                                            sendFooter(a.id)();
+                                            setMenuOpen(false);
+                                        }}
+                                    >
+                                        {a.label}
+                                        <small>{a.tooltip}</small>
+                                    </button>
+                                ))}
+                                {enhancements.map((btn) => (
                                     <button
                                         key={btn.command}
                                         role="menuitem"

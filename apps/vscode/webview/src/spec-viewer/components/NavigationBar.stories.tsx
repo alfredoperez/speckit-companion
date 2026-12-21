@@ -49,7 +49,7 @@ export const ImplementingPercentOnTasks: Story = {
                 mockDoc('plan', true, 'Plan'),
                 mockDoc('tasks', true, 'Tasks'),
                 mockActionDoc('implement', 'Implement'),
-                mockActionDoc('mark-complete', 'Mark Complete'),
+                mockActionDoc('mark-complete', 'Mark complete'),
             ],
             currentDoc: 'tasks',
             workflowPhase: 'tasks',

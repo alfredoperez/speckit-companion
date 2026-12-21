@@ -1238,9 +1238,54 @@ describe('messageHandlers - persisted review comments', () => {
         expect(status).toEqual({ c1: 'applied', c2: 'applied', c3: 'pending' });
     });
 
-    it('does nothing when a doc has no pending comments', async () => {
+    it('sends and marks only the comments it is given', async () => {
+        (readSpecContext as jest.Mock).mockResolvedValue(baseCtx([
+            comment({ id: 'c1', doc: 'spec', comment: 'tighten wording' }),
+            comment({ id: 'c2', doc: 'spec', comment: 'add detail' }),
+        ]));
+        const written = captureWrite();
+        const deps = createMockDeps({
+            getInstance: jest.fn().mockReturnValue({
+                state: { currentDocument: 'spec', availableDocuments: [] },
+                debounceTimer: undefined,
+            }),
+        });
+
+        await createMessageHandlers(SPEC_DIR, deps)({ type: 'runDocRefinement', doc: 'spec', ids: ['c2'] });
+
+        const prompt = (deps.executeInTerminal as jest.Mock).mock.calls[0][0] as string;
+        expect(prompt).toContain('add detail');
+        expect(prompt).not.toContain('tighten wording');
+        expect(written.get().reviewComments.map((c: any) => c.status)).toEqual(['pending', 'applied']);
+    });
+
+    it('marks a comment applied before the send, and pending again when the send fails', async () => {
+        (readSpecContext as jest.Mock).mockResolvedValue(baseCtx([comment({ id: 'c1', doc: 'spec' })]));
+        const written = captureWrite();
+        let duringSend;
+        const deps = createMockDeps({
+            getInstance: jest.fn().mockReturnValue({
+                state: { currentDocument: 'spec', availableDocuments: [] },
+                debounceTimer: undefined,
+            }),
+            executeInTerminal: jest.fn().mockImplementation(async () => {
+                duringSend = written.get().reviewComments[0].status;
+                throw new Error('no assistant');
+            }),
+        });
+
+        await createMessageHandlers(SPEC_DIR, deps)({ type: 'runDocRefinement', doc: 'spec' }).catch(() => undefined);
+
+        expect(duringSend).toBe('applied');
+        expect(written.get().reviewComments[0].status).toBe('pending');
+    });
+
+    it.each([
+        ['a doc has no pending comments', undefined],
+        ['the named comment is no longer pending', ['c1']],
+    ])('does nothing when %s', async (_name, ids) => {
         (readSpecContext as jest.Mock).mockResolvedValue(
-            baseCtx([comment({ id: 'c1', doc: 'spec', status: 'applied' })]),
+            baseCtx([comment({ id: 'c1', doc: 'spec', status: 'applied' }), ...(ids ? [comment({ id: 'c2', doc: 'spec' })] : [])]),
         );
 
         const deps = createMockDeps({
@@ -1251,7 +1296,7 @@ describe('messageHandlers - persisted review comments', () => {
         });
         const handler = createMessageHandlers(SPEC_DIR, deps);
 
-        await handler({ type: 'runDocRefinement', doc: 'spec' } as any);
+        await handler({ type: 'runDocRefinement', doc: 'spec', ids });
 
         expect(deps.executeInTerminal).not.toHaveBeenCalled();
         expect(updateSpecContext).not.toHaveBeenCalled();

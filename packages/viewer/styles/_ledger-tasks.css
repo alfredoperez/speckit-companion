@@ -112,7 +112,7 @@
 /* ── Execution lanes ── */
 
 #markdown-content .lg-lanes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--sk-space-3) var(--sk-space-5); margin-bottom: var(--sk-space-3); }
-#markdown-content .lg-wave { border-left: 2px solid var(--sk-fam-task); padding-left: var(--sk-space-3); min-width: 0; }
+#markdown-content .lg-wave { min-width: 0; }
 #markdown-content .lg-wave-head {
   display: flex; align-items: baseline; gap: var(--sk-space-2); padding: 4px 0; cursor: pointer; list-style: none;
   font-family: var(--sk-font-mono); font-size: 11px; color: var(--sk-text-muted);
@@ -182,7 +182,7 @@
 
 /* ── Checkpoint ── */
 
-#markdown-content .lg-checkpoint { margin: var(--sk-space-3) 0 0; padding: var(--sk-space-2) var(--sk-space-3); border-left: 2px solid var(--sk-fam-task); background: var(--sk-bg-inset); border-radius: var(--sk-radius-sm); }
+#markdown-content .lg-checkpoint { margin: var(--sk-space-3) 0 0; padding: var(--sk-space-2) var(--sk-space-3); background: var(--sk-bg-inset); border-radius: var(--sk-radius-sm); }
 #markdown-content .lg-checkpoint p { margin: 2px 0 0; color: var(--sk-text-body); }
 #markdown-content .lg-checkpoint-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-2); font-size: var(--sk-text-sm); }
 #markdown-content .lg-checkpoint-state { display: inline-flex; align-items: center; gap: 6px; color: var(--sk-text-muted); font-family: var(--sk-font-mono); font-size: 11px; }

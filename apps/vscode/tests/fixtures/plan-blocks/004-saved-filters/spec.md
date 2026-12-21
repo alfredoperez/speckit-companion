@@ -4,7 +4,7 @@
 **Created**: 2026-12-21
 **Status**: Draft
 
-## Review this first
+## Decisions needed
 
 - **Problem:** People rebuild the same three filters every morning, because the board forgets them on reload.
 - **Biggest unknown:** Whether a saved filter belongs to the person or to the board.
@@ -35,7 +35,7 @@ A person sets filters on the board, reloads, and finds the same filters applied.
 
 - **SC-001**: A reload keeps every filter in 100% of tries.
 
-## What the code does not tell us
+## Open questions
 
 - Whether any team shares a board filter by link today (unverified).
 - `src/board/filterState.ts:40` reads the query once on mount.

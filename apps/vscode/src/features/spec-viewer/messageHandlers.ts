@@ -823,7 +823,7 @@ async function handleVerifyResult(
 
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);
 
-/** Keep on a "Review this first" row is a decision; Overrule and Answer ask for text and become a pending comment for Refine. */
+/** Keep on a "Decisions needed" row is a decision; Overrule and Answer ask for text and become a pending comment for Refine. */
 async function handleReviewChoice(
   specDirectory: string,
   msg: MessageOf<"reviewChoice">,
@@ -1345,8 +1345,8 @@ function refinementPrompt(target: string, pending: ReviewComment[]): string {
 }
 
 /**
- * Dispatch a document's pending comments to the AI as a direct-edit prompt,
- * then mark them `applied` (kept as history). Used by both the inline Refine
+ * Mark a document's pending comments `applied` (kept as history) and dispatch
+ * them to the AI as a direct-edit prompt. Used by both the inline Refine
  * button and the Activity per-document Run refinement action.
  *
  * Never invoke a per-step slash command (e.g. /speckit.plan) — those re-run
@@ -1356,7 +1356,7 @@ async function dispatchDocRefinement(
   specDirectory: string,
   doc: ReviewCommentDoc,
   deps: MessageHandlerDependencies,
-  ids?: unknown,
+  onlyIds?: string[],
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -1371,8 +1371,7 @@ async function dispatchDocRefinement(
   }
   if (!ctx) return;
 
-  const only = Array.isArray(ids) ? new Set(ids.filter((id): id is string => typeof id === "string")) : null;
-  const pending = pendingForDoc(ctx, doc).filter((c) => !only || only.has(c.id));
+  const pending = pendingForDoc(ctx, doc).filter((c) => !onlyIds || onlyIds.includes(c.id));
   if (pending.length === 0) {
     deps.outputChannel.appendLine(
       `[SpecViewer] No pending comments for ${doc} — nothing to refine`,
@@ -1394,10 +1393,13 @@ async function dispatchDocRefinement(
   deps.outputChannel.appendLine(
     `[SpecViewer] Dispatching ${pending.length} refinement(s) for ${doc} (direct edit)`,
   );
-  await deps.executeInTerminal(prompt);
-
-  // Mark the dispatched comments applied — kept in .spec-context.json as
-  // history (no separate file). The viewer refreshes to show the new status.
+  // Applied before the send: starting a terminal takes seconds, and a second Refine in that time would send them again.
   const ids = pending.map((c) => c.id);
   await persistContextMutation(specDirectory, (c) => markApplied(c, ids), deps);
+  try {
+    await deps.executeInTerminal(prompt);
+  } catch (err) {
+    await persistContextMutation(specDirectory, (c) => markApplied(c, ids, "pending"), deps);
+    throw err;
+  }
 }

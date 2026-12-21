@@ -86,13 +86,13 @@ export function editComment(ctx: SpecContext, id: string, comment: string): Spec
     };
 }
 
-/** Mark the given comment ids `applied` (kept as history). */
-export function markApplied(ctx: SpecContext, ids: string[]): SpecContext {
+/** Mark the given comment ids `applied` (kept as history), or `pending` again when their send failed. */
+export function markApplied(ctx: SpecContext, ids: string[], status: ReviewComment['status'] = 'applied'): SpecContext {
     const idSet = new Set(ids);
     return {
         ...ctx,
         reviewComments: getComments(ctx).map(c =>
-            idSet.has(c.id) ? { ...c, status: 'applied' } : c,
+            idSet.has(c.id) ? { ...c, status } : c,
         ),
     };
 }

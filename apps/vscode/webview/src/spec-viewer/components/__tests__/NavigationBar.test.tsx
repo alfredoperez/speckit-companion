@@ -59,7 +59,7 @@ function baseNav(over: Partial<NavState> = {}): NavState {
             doc('plan', true, 'Plan'),
             doc('tasks', true, 'Tasks'),
             actionDoc('implement', 'Implement'),
-            actionDoc('mark-complete', 'Mark Complete'),
+            actionDoc('mark-complete', 'Mark complete'),
         ],
         relatedDocs: [],
         currentDoc: 'spec',

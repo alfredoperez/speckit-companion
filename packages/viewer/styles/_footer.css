@@ -100,6 +100,29 @@
     font-size: 11px;
 }
 
+.action-wrap--narrow,
+.actions .action-menu .action-menu__narrow {
+    display: none;
+}
+
+@container viewer (max-width: 500px) {
+    .action-wrap--narrow,
+    .actions .action-menu .action-menu__narrow {
+        display: block;
+    }
+
+    /* The menu lines up with the footer, not the button, so it stays inside the pane. */
+    .action-wrap {
+        position: static;
+    }
+
+    .action-menu {
+        right: auto;
+        left: 0;
+        max-width: 100%;
+    }
+}
+
 @container viewer (max-width: 700px) {
     .actions {
         left: 12px;

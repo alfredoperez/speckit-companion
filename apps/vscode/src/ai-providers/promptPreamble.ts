@@ -211,7 +211,7 @@ function captureBlock(step: PromptStep, featureDir: string, writerPath: string):
 // The status each step ends at comes from the one map in specContext.ts, so
 // what the prompt tells the assistant and what the extension writes can never
 // disagree. Note that implement settles at `implemented`, not `completed` —
-// the final status is the user's Mark Completed click.
+// the final status is the user's Mark complete click.
 
 const DONE_PHRASE_BY_STEP: Record<PromptStep, string> = {
     specify: 'Done specifying',
@@ -373,7 +373,7 @@ function renderSlimLifecycleBody(_featureDir: string): string {
 function renderAutoFinishClause(featureDir: string, writerPath: string): string {
     return [
         'UNATTENDED AUTO RUN — FINISH THE LIFECYCLE, DO NOT STOP AT `implemented`.',
-        'This is a hands-off `:auto` run: no one is waiting to click "Mark Completed",',
+        'This is a hands-off `:auto` run: no one is waiting to click "Mark complete",',
         'so the final approval gate does not apply here. Once the implement step is',
         'closed at `implemented` (every task checked), end the run by running converge',
         '(`speckit.converge`) exactly once, last. Its after-hook completes the spec when',

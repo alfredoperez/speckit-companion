@@ -103,7 +103,7 @@ describe('getFooterActions (US6 — scope + visibility)', () => {
     });
 });
 
-describe('isSpecDone gate — Archive / Mark Completed visibility', () => {
+describe('isSpecDone gate — Archive / Mark complete visibility', () => {
     const NOT_DONE_STATUSES: SpecContext['status'][] = [
         'draft',
         'specifying',
@@ -116,7 +116,7 @@ describe('isSpecDone gate — Archive / Mark Completed visibility', () => {
     ];
 
     for (const status of NOT_DONE_STATUSES) {
-        it(`hides Archive and Mark Completed when status='${status}'`, () => {
+        it(`hides Archive and Mark complete when status='${status}'`, () => {
             const ctx = baseCtx({
                 workflow: 'my-workflow',
                 status,
@@ -128,7 +128,7 @@ describe('isSpecDone gate — Archive / Mark Completed visibility', () => {
         });
     }
 
-    it("shows Archive and Mark Completed when status='implemented' (final approval gate)", () => {
+    it("shows Archive and Mark complete when status='implemented' (final approval gate)", () => {
         const ctx = baseCtx({
             workflow: 'my-workflow',
             status: 'implemented',
@@ -140,7 +140,7 @@ describe('isSpecDone gate — Archive / Mark Completed visibility', () => {
         expect(ids).toContain(FooterActionIds.COMPLETE);
     });
 
-    it("shows Archive, Mark Completed, and Regenerate when status='implemented'", () => {
+    it("shows Archive, Mark complete, and Regenerate when status='implemented'", () => {
         const ctx = baseCtx({
             workflow: 'my-workflow',
             status: 'implemented',
@@ -154,7 +154,7 @@ describe('isSpecDone gate — Archive / Mark Completed visibility', () => {
         expect(ids).not.toContain(FooterActionIds.APPROVE);
     });
 
-    it("shows Archive but hides Mark Completed when status='completed' (terminal)", () => {
+    it("shows Archive but hides Mark complete when status='completed' (terminal)", () => {
         const ctx = baseCtx({
             workflow: 'my-workflow',
             status: SpecStatuses.COMPLETED,
@@ -249,7 +249,7 @@ describe('Approve advance button across the lifecycle', () => {
     });
 
     // F5 regression: the implement step never shows an Approve action. The
-    // closure surface for implement is `Mark Completed` (status === 'implemented'
+    // closure surface for implement is `Mark complete` (status === 'implemented'
     // or 'completed'). Letting Approve also surface produced a phantom
     // "Complete" button the moment Copilot ticked all task checkboxes — before
     // status had actually flipped to `implemented`.
@@ -311,8 +311,8 @@ describe('getApproveLabel', () => {
         expect(getApproveLabel('tasks', WORKFLOW_STEPS)).toBe('Implement');
     });
 
-    it('returns "Complete" for the final step', () => {
-        expect(getApproveLabel('implement', WORKFLOW_STEPS)).toBe('Complete');
+    it('returns "Mark complete" for the final step', () => {
+        expect(getApproveLabel('implement', WORKFLOW_STEPS)).toBe('Mark complete');
     });
 
     it('falls back to "Approve" when no workflow steps provided', () => {

@@ -59,7 +59,7 @@
 #markdown-content .lg-why {
     margin: var(--sk-space-3) 0 0;
     padding: var(--sk-space-2) var(--sk-space-3);
-    border-left: 2px solid var(--fam);
+    border-radius: var(--sk-radius-sm);
     background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 
@@ -144,7 +144,7 @@
 #markdown-content .lg-pick {
     margin-top: var(--sk-space-3);
     padding: var(--sk-space-1) var(--sk-space-3);
-    border-left: 2px solid var(--fam);
+    border-radius: var(--sk-radius-sm);
     background: color-mix(in srgb, var(--fam) var(--sk-ledger-wash), transparent);
 }
 
@@ -156,11 +156,6 @@
 }
 
 /* ── DecisionsStrip and follow-ups ── */
-#markdown-content .lg-strip {
-    padding-left: var(--sk-space-3);
-    border-left: 2px solid var(--fam);
-}
-
 #markdown-content .lg-strip__head { margin-bottom: var(--sk-space-1); }
 
 #markdown-content .lg-strip__row {

@@ -28,6 +28,8 @@ const PLAN = [
     '- **Option B:** URL. Costs: long links.',
 ].join('\n');
 
+const SPEC = ['# Spec', '## Decisions needed', '', '- **Biggest unknown:** Who owns a filter?', '- **Check this assumption:** Nobody shares.'].join('\n');
+
 const VERIFY = ['# Verify by hand', '', '- [ ] **Do:** Reload.', '  **See:** It stays.', '- [ ] **Do:** Clear.', '  **See:** It is gone.'].join('\n');
 
 let seen: ViewerAction[] = [];
@@ -48,12 +50,12 @@ afterEach(() => setActionHandler(null));
 
 describe('the review parts on the page', () => {
     it('presses Keep and sends the choice with its line', () => {
-        const root = mount(PLAN);
-        const keep = root.querySelector('[data-field="mustnot"] [data-rf-choice="keep"]')!;
+        const root = mount(SPEC);
+        const keep = root.querySelector('[data-field="assumption"] [data-rf-choice="keep"]')!;
         click(keep);
         expect(keep.getAttribute('aria-pressed')).toBe('true');
-        expect(seen).toEqual([{ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 5, lineContent: 'Deep links.' }]);
-        click(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]'));
+        expect(seen).toEqual([{ type: 'reviewChoice', field: 'assumption', choice: 'keep', lineNum: 5, lineContent: 'Nobody shares.' }]);
+        click(root.querySelector('[data-field="assumption"] [data-rf-choice="overrule"]'));
         expect(keep.getAttribute('aria-pressed')).toBe('false');
     });
 
@@ -96,6 +98,18 @@ describe('the review parts on the page', () => {
         ]);
     });
 
+    it('counts a skipped step as skipped, and Skip again clears it', () => {
+        const root = mount(VERIFY);
+        click(root.querySelector('[data-step="2"] [data-vc-result="skip"]'));
+        expect(root.querySelector<HTMLElement>('[data-step="2"]')!.dataset.state).toBe('skip');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 pass0 fail1 skipped1 not run');
+        click(root.querySelector('[data-step="2"] [data-vc-result="skip"]'));
+        expect(seen).toEqual([
+            { type: 'verifyResult', step: 2, result: 'skip', lineNum: 5 },
+            { type: 'verifyResult', step: 2, result: 'none', lineNum: 5 },
+        ]);
+    });
+
     it('shows every step on Show all', () => {
         const md = ['# Verify by hand', '', ...[1, 2, 3, 4, 5, 6].map((n) => `- [ ] **Do:** Step ${n}.`)].join('\n');
         const root = mount(md);
@@ -109,48 +123,52 @@ describe('the saved choices', () => {
     const saved = {
         decisions: [
             { id: 'plan-option', decision: 'Option B: URL.', by: 'you' },
-            { id: 'review-plan-decide', decision: 'Kept: URL or local storage.', by: 'you', at: '2026-12-02T00:00:00Z' },
         ],
-        reviewComments: [comment('review-plan-must-not-break-a1', 'Overrule: links change', '2026-12-03T00:00:00Z')],
+        reviewComments: [comment('review-spec-check-this-assumption-a1', 'Overrule: teams share', '2026-12-03T00:00:00Z', 'spec')],
     };
 
-    it('marks the saved pick, a Keep decision and an Overrule comment', () => {
-        const root = mount(PLAN);
-        applySavedChoices(root, saved, 'plan');
-        expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
-        expect(root.querySelector<HTMLInputElement>('[data-option="B"] input')!.checked).toBe(true);
-        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
+    it('marks the saved pick and an Overrule comment', () => {
+        const plan = mount(PLAN);
+        applySavedChoices(plan, saved, 'plan');
+        expect(plan.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
+        expect(plan.querySelector<HTMLInputElement>('[data-option="B"] input')!.checked).toBe(true);
+        const spec = mount(SPEC);
+        applySavedChoices(spec, saved, 'spec');
+        expect(spec.querySelector('[data-field="assumption"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
         expect(seen).toEqual([]);
     });
 
     it('lets the later of a Keep and a comment win', () => {
-        const root = mount(PLAN);
+        const root = mount(SPEC);
         const keptLater = {
-            decisions: [{ id: 'review-plan-must-not-break', decision: 'Kept: Deep links.', at: '2026-12-04T00:00:00Z' }],
+            decisions: [{ id: 'review-spec-check-this-assumption', decision: 'Kept: Nobody shares.', at: '2026-12-04T00:00:00Z' }],
             reviewComments: saved.reviewComments,
         };
-        applySavedChoices(root, keptLater, 'plan');
-        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="keep"]')!.getAttribute('aria-pressed')).toBe('true');
+        applySavedChoices(root, keptLater, 'spec');
+        expect(root.querySelector('[data-field="assumption"] [data-rf-choice="keep"]')!.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('keeps the choice after the row moves to another line', () => {
-        const root = mount(PLAN.replace('## Review this first\n', '## Review this first\n\nA new line above.\n'));
-        applySavedChoices(root, saved, 'plan');
-        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
+        const root = mount(SPEC.replace('## Decisions needed\n', '## Decisions needed\n\nA new line above.\n'));
+        applySavedChoices(root, saved, 'spec');
+        expect(root.querySelector('[data-field="assumption"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('ignores choices saved for another document', () => {
-        const root = mount(PLAN);
-        applySavedChoices(root, saved, 'spec');
-        expect(root.querySelector('[data-field="mustnot"] [aria-pressed="true"]')).toBeNull();
+        const root = mount(SPEC);
+        applySavedChoices(root, saved, 'plan');
+        expect(root.querySelector('[data-field="assumption"] [aria-pressed="true"]')).toBeNull();
     });
 
     it('clears what the record does not hold', () => {
-        const root = mount(PLAN);
-        applySavedChoices(root, saved, 'plan');
-        applySavedChoices(root, {}, 'plan');
-        expect(root.querySelector('[data-picked]')).toBeNull();
-        expect(root.querySelector('[aria-pressed="true"]')).toBeNull();
+        const plan = mount(PLAN);
+        applySavedChoices(plan, saved, 'plan');
+        applySavedChoices(plan, {}, 'plan');
+        expect(plan.querySelector('[data-picked]')).toBeNull();
+        const spec = mount(SPEC);
+        applySavedChoices(spec, saved, 'spec');
+        applySavedChoices(spec, {}, 'spec');
+        expect(spec.querySelector('[aria-pressed="true"]')).toBeNull();
     });
 
     it('puts a step back to its saved state when the host saved nothing', () => {
@@ -177,7 +195,6 @@ describe('the saved choices', () => {
         viewerState.value = saved as unknown as ViewerState;
         await new Promise((resolve) => requestAnimationFrame(resolve));
         expect(root.querySelector('[data-option="B"]')!.hasAttribute('data-picked')).toBe(true);
-        expect(root.querySelector('[data-field="mustnot"] [data-rf-choice="overrule"]')!.getAttribute('aria-pressed')).toBe('true');
         viewerState.value = null;
         navState.value = null;
         markdownHtml.value = '';

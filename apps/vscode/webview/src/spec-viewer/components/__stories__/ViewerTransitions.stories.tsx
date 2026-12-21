@@ -68,7 +68,7 @@ interface Frame {
 // Footer-array shorthands.
 //
 // Pause states (between phases) show the dynamic next-step button + Regenerate.
-// Closure-eligible pauses also show Archive + Mark Completed.
+// Closure-eligible pauses also show Archive + Mark complete.
 // In-flight stories pass an empty array — the renderer hides the buttons
 // rather than disabling them while the AI is mid-step.
 
@@ -79,7 +79,7 @@ const pauseFooter = (forwardLabel: string): SerializedFooterAction[] => [
 
 const finalApprovalFooter: SerializedFooterAction[] = [
     { id: 'archive', label: 'Archive', scope: 'spec', tooltip: 'Archive this spec' },
-    { id: 'complete', label: 'Mark Completed', scope: 'spec', tooltip: 'Mark this spec as completed' },
+    { id: 'complete', label: 'Mark complete', scope: 'spec', tooltip: 'Mark this spec as completed' },
     { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Re-run only the current step' },
 ];
 
@@ -258,7 +258,7 @@ export const CreatingTasks: Story = {
 
 // ── Tasks Created — tasks done, implement not started ─────
 // Status key on disk: `ready-to-implement`. Visible label: "Tasks Created".
-// Archive + Mark Completed are HIDDEN here — the user is meant to
+// Archive + Mark complete are HIDDEN here — the user is meant to
 // move forward to Implement, not to terminate. Closure controls
 // surface only at `implemented` (final approval gate).
 
@@ -276,7 +276,7 @@ export const TasksCreated: Story = {
             tasks: { startedAt: iso(1_800_000), completedAt: iso(120_000) },
         },
         footer: pauseFooter('Implement'),
-        note: 'tasks.md is done. Footer focuses on the forward action. Archive / Mark Completed wait until Implemented.',
+        note: 'tasks.md is done. Footer focuses on the forward action. Archive / Mark complete wait until Implemented.',
     }),
 };
 
@@ -305,7 +305,7 @@ export const Implementing: Story = {
     }),
 };
 
-// ── Implemented — implement done, awaiting Mark Completed ──
+// ── Implemented — implement done, awaiting Mark complete ──
 
 export const Implemented: Story = {
     name: 'Implemented',
@@ -322,7 +322,7 @@ export const Implemented: Story = {
             implement: { startedAt: iso(6_000_000), completedAt: iso(120_000) },
         },
         footer: finalApprovalFooter,
-        note: 'AI finished the build. The Approve button is hidden (no later step). User clicks Mark Completed to mark the spec terminally complete.',
+        note: 'AI finished the build. The Approve button is hidden (no later step). User clicks Mark complete to mark the spec terminally complete.',
     }),
 };
 

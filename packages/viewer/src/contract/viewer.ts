@@ -530,7 +530,7 @@ export type ViewerToExtensionMessage =
 
 /** What a person decides on a document's review parts. Each names the file line it is about, so the host can write it back. */
 export type DocReviewAction =
-    // Keep, Overrule or Answer on a "Review this first" row
+    // Keep, Overrule or Answer on a "Decisions needed" row
     | {
           type: 'reviewChoice';
           field: ReviewField;
@@ -553,7 +553,7 @@ export type DocReviewAction =
           lineNum: number;
       };
 
-/** The rows of a "Review this first" card and the label each is written with. */
+/** The rows of a "Decisions needed" card and the label each is written with. */
 export const REVIEW_FIELD_LABELS = {
     problem: 'Problem',
     unknown: 'Biggest unknown',
