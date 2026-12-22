@@ -13,7 +13,7 @@ import {
 } from './types';
 import { fileNameToDocType, fileNameToDisplayName, relativePathToDocType } from '../../core/utils/fileNaming';
 import type { WorkflowStepConfig } from '../workflows/types';
-import { declaredStepFile, featureSpecName, resolveStepFile } from '../specs/featureSpecPath';
+import { declaredStepFile, featureSpecName, resolveStepFile, stepDocType } from '../specs/featureSpecPath';
 
 /**
  * Legacy per-document scratchpad files (`*-extra.md`). Review comments now live
@@ -138,7 +138,7 @@ export async function scanDocuments(
 
             coreFiles.add(fileName);
             documents.push({
-                type: step.name,
+                type: stepDocType(step),
                 label,
                 fileName,
                 filePath,
@@ -169,7 +169,7 @@ export async function scanDocuments(
                                     exists: true,
                                     isCore: false,
                                     category: 'related',
-                                    parentStep: step.name
+                                    parentStep: stepDocType(step)
                                 });
                             }
                         } else if (fileType === vscode.FileType.File && name.endsWith('.md')) {
@@ -185,7 +185,7 @@ export async function scanDocuments(
                                 exists: true,
                                 isCore: false,
                                 category: 'related',
-                                parentStep: step.name
+                                parentStep: stepDocType(step)
                             });
                         }
                     }
@@ -294,19 +294,19 @@ export async function scanDocuments(
                 !s.actionOnly && s.subFiles?.some(f => doc.fileName === f || doc.fileName.endsWith(`/${f}`))
             );
             if (matchingStep) {
-                doc.parentStep = matchingStep.name;
+                doc.parentStep = stepDocType(matchingStep);
                 continue;
             }
 
             // 2. Assign to the step with includeRelatedDocs: true
             if (includeRelatedStep) {
-                doc.parentStep = includeRelatedStep.name;
+                doc.parentStep = stepDocType(includeRelatedStep);
                 continue;
             }
 
             // 3. Fall back to second content step (plan-like) or last if only one
             if (fallbackStep) {
-                doc.parentStep = fallbackStep.name;
+                doc.parentStep = stepDocType(fallbackStep);
             }
         }
     }

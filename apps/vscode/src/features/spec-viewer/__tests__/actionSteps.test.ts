@@ -133,6 +133,7 @@ describe('commandMatchesStep — the render and dispatch paths agree', () => {
 
     it('keeps document scoping and the all-wildcard intact', () => {
         expect(commandMatchesStep('plan', 'plan')).toBe(true);
+        expect(commandMatchesStep('specify', 'spec')).toBe(true);
         expect(commandMatchesStep('all', 'anything')).toBe(true);
         expect(commandMatchesStep(undefined, 'anything')).toBe(true);
         expect(commandMatchesStep('spec', 'plan')).toBe(false);

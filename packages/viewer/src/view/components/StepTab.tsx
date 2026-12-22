@@ -50,7 +50,7 @@ export function StepTab(props: StepTabProps) {
     const staleReason = stalenessMap?.[phase]?.staleReason;
     const changedSinceReview = !!navState.value?.reviewChanges?.[phase];
 
-    // `activeStep` / `stepHistory` are keyed by step name ('specify'), not doc type ('spec').
+    // A spec's steps are named by step ('specify'), its tabs by document ('spec').
     const stepName = DOC_TO_STEP[phase] ?? phase;
 
     const vs = viewerState.value;
@@ -124,7 +124,7 @@ export function StepTab(props: StepTabProps) {
         : baseTooltip;
 
     // A hosted implement run already carries its progress in the percent label; a hosted converge times itself.
-    const runEntry = hostsRunningConverge ? stepHistory?.[CONVERGE_STEP] : stepHistory?.[stepName];
+    const runEntry = hostsRunningConverge ? stepHistory?.[CONVERGE_STEP] : stepHistory?.[phase] ?? stepHistory?.[stepName];
     const runningStartedAt = canonicalState === 'in-flight'
         && runEntry?.startedAt
         && !runEntry.completedAt

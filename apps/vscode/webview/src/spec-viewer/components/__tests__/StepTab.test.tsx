@@ -206,6 +206,29 @@ describe('StepTab — #229 in-flight sync glyph', () => {
         }
     });
 
+    it('times a running spec, whose history the host keys by its tab', () => {
+        const c = renderTab(baseProps({
+            doc: doc('spec', false, 'Specification'),
+            index: 0,
+            activeStep: 'spec',
+            currentStep: 'specify',
+            stepHistory: { spec: { startedAt: '2026-05-20T20:05:00Z', completedAt: null } },
+        }));
+        viewerState.value = { status: 'specifying', highlights: [], activeSubstep: null } as any;
+        rerender(c, baseProps({
+            doc: doc('spec', false, 'Specification'),
+            index: 0,
+            activeStep: 'spec',
+            currentStep: 'specify',
+            stepHistory: { spec: { startedAt: '2026-05-20T20:05:00Z', completedAt: null } },
+        }));
+        try {
+            expect(c.querySelector('.step-tab__elapsed')).not.toBeNull();
+        } finally {
+            cleanup(c);
+        }
+    });
+
     it('spins a genuinely-running step driven by an in-flight status (#255)', () => {
         // `planning` is the in-flight status for the plan step — it must spin
         // even before any history `completedAt` exists.

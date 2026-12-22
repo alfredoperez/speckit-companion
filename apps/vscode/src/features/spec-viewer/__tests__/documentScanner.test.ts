@@ -169,7 +169,7 @@ describe('scanDocuments - parentStep assignment for orphan related docs', () => 
         const subDoc = docs.find(d => d.type === 'sub-specs/auth');
         expect(subDoc).toBeDefined();
         // Should keep the original parentStep from subDir scan, not reassigned
-        expect(subDoc!.parentStep).toBe('specify');
+        expect(subDoc!.parentStep).toBe('spec');
     });
 });
 
@@ -288,12 +288,19 @@ describe('a custom workflow whose specify step declares no file', () => {
 
     it('opens the feature spec as the Specification step, not as a related document', async () => {
         const docs = await scanDocuments(dir, outputChannel, steps);
-        expect(docs.find(d => d.type === 'specify')).toMatchObject({
+        expect(docs.find(d => d.type === 'spec')).toMatchObject({
             label: 'Specification',
             fileName: 'article-draft-autosave.spec.md',
             exists: true,
             category: 'core',
         });
         expect(docs.filter(d => d.category === 'related')).toEqual([]);
+    });
+
+    it('keeps the step name for a specify step that writes another file, so spec.md beside it stays its own document', async () => {
+        mockFileExists(`${dir}/brief.md`, `${dir}/spec.md`);
+        mockReadDirectory({ [dir]: [['brief.md', vscode.FileType.File], ['spec.md', vscode.FileType.File]] });
+        const docs = await scanDocuments(dir, outputChannel, [{ name: 'specify', command: 'speckit.specify', file: 'brief.md' }]);
+        expect(docs.map(d => [d.type, d.fileName, d.parentStep])).toEqual([['specify', 'brief.md', undefined], ['spec', 'spec.md', 'specify']]);
     });
 });

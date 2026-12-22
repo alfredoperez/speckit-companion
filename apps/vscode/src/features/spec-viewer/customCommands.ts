@@ -33,5 +33,7 @@ export function commandMatchesStep(
     currentStep?: string,
 ): boolean {
     const scope = step || 'all';
+    // Settings may name the spec by its step; its tab is `spec`.
+    if (scope === 'specify' && docType === 'spec') return true;
     return scope === 'all' || scope === docType || scope === currentStep;
 }
