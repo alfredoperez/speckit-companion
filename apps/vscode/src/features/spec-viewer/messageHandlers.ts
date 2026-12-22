@@ -60,7 +60,7 @@ import {
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
 import { applyVerifyResult, keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
-import { isFeatureSpecFile } from "../specs/featureSpecPath";
+import { isFeatureSpecFile, stepDocType } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
 import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../processes/processActions";
@@ -472,14 +472,11 @@ async function handleApprove(
   let currentName: string | undefined = ctx?.currentStep;
   if (workflowStepIndex(steps, currentName) < 0) {
     const docType = instance.state.currentDocument;
-    if (workflowStepIndex(steps, docType) >= 0) {
-      currentName = docType;
-    } else {
-      const relatedDoc = instance.state.availableDocuments.find(
-        (d) => d.type === docType && d.category === "related",
-      );
-      currentName = relatedDoc?.parentStep;
-    }
+    const relatedDoc = instance.state.availableDocuments.find(
+      (d) => d.type === docType && d.category === "related",
+    );
+    const stepOf = (tab?: string) => steps?.find((s) => stepDocType(s) === tab)?.name;
+    currentName = stepOf(docType) ?? stepOf(relatedDoc?.parentStep);
   }
 
   const targetStep = ctx?.currentStep;

@@ -233,7 +233,7 @@ describe('SpecViewerProvider.showSpec', () => {
         try {
             const reviewed = recordReview({ workflow: 'speckit', currentStep: 'plan', status: 'planned', history: [] } as unknown as SpecContext, 'spec', 'the reviewed text', 'whole');
             fs.writeFileSync(path.join(dir, '.spec-context.json'), JSON.stringify(recordReview(reviewed, 'plan', '# Plan', 'whole')));
-            const documents = [['specify', 'spec.md', '# Spec', 9000], ['plan', 'plan.md', '# Plan', 1000]].map(([type, fileName, text, mtime]) => {
+            const documents = [['spec', 'spec.md', '# Spec', 9000], ['plan', 'plan.md', '# Plan', 1000]].map(([type, fileName, text, mtime]) => {
                 const filePath = path.join(dir, fileName as string);
                 fs.writeFileSync(filePath, text as string);
                 fs.utimesSync(filePath, mtime as number, mtime as number);
@@ -245,7 +245,7 @@ describe('SpecViewerProvider.showSpec', () => {
 
             const { navState } = await (provider as any).buildViewerPayload(dir, 'plan', { skipContent: true });
 
-            expect(navState.reviewChanges).toEqual({ specify: { reviewedAt: reviewed.reviews!.spec!.at } });
+            expect(navState.reviewChanges).toEqual({ spec: { reviewedAt: reviewed.reviews!.spec!.at } });
             const calls = (generateHtml as jest.Mock).mock.calls;
             expect(calls[calls.length - 1].at(-1)).toEqual(navState.reviewChanges);
             expect(navState.stalenessMap.plan.isStale).toBe(true);

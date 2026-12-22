@@ -125,7 +125,7 @@ export interface SpecDocument {
     /** Category for navigation grouping */
     category: DocumentCategory;
 
-    /** Parent workflow step name (e.g., 'specify') when discovered via subDir */
+    /** The `type` of the pipeline document this one sits under */
     parentStep?: string;
 }
 

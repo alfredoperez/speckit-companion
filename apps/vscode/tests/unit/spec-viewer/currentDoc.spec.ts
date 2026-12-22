@@ -26,9 +26,9 @@ describe("currentDoc()", () => {
     expect(currentDoc()).toBe("spec");
   });
 
-  it('returns "spec" when navState.currentDoc is "specify" (workflow step alias)', () => {
+  it('keeps "specify", the tab of a specify step that writes another file', () => {
     setCurrentDoc("specify");
-    expect(currentDoc()).toBe("spec");
+    expect(currentDoc()).toBe("specify");
   });
 
   it('returns "plan" when navState.currentDoc is "plan"', () => {
