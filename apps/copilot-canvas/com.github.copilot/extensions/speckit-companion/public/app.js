@@ -802,7 +802,7 @@ els.search.addEventListener('input', () => {
 
 els.detail.addEventListener('click', (event) => {
     const folder = event.target.closest?.('[data-folder]')?.dataset.folder;
-    if (folder) select(folder);
+    if (folder) select(folder, { pushView: true });
 });
 els.refresh.addEventListener('click', async () => {
     els.refresh.classList.remove('spinning');

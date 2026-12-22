@@ -13,13 +13,18 @@ describe('linksOf', () => {
 
     it('holds the specs before and after the open one, and the decisions of the one it extends', () => {
         const links = linksOf('specs/002-sync', specs, locate);
-        expect(links.specChain?.open).toBe('specs/002-sync');
-        expect(links.specChain?.specs.map(s => [s.folder, s.name, s.isSpec]).sort()).toEqual([
+        expect(links?.specChain?.open).toBe('specs/002-sync');
+        expect(links?.specChain?.specs.map(s => [s.folder, s.name, s.isSpec]).sort()).toEqual([
             ['specs/001-queue', 'Offline Queue', true],
             ['specs/002-sync', 'Sync', true],
             ['specs/003-retry', 'Retry', true],
         ]);
-        expect(links.earlierDecisions).toMatchObject([{ folder: 'specs/001-queue', name: 'Offline Queue', relation: 'extends', decisions: [{ decision: 'Keep it in the browser' }] }]);
+        expect(links?.earlierDecisions).toMatchObject([{ folder: 'specs/001-queue', name: 'Offline Queue', relation: 'extends', decisions: [{ decision: 'Keep it in the browser' }] }]);
+    });
+
+    it('finds the open spec by any spelling of its folder, and is null for one it does not hold', () => {
+        expect(linksOf('./specs/002-sync/', specs, locate)).toEqual(linksOf('specs/002-sync', specs, locate));
+        expect(linksOf('specs/999-gone', specs, locate)).toBeNull();
     });
 
     it('is empty for a spec nothing links to', () => {

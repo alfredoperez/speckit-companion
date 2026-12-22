@@ -3,6 +3,7 @@ import { resolveSpecDisplayName, toDisplayCase } from '../specDisplayName';
 describe('toDisplayCase', () => {
     it('title-cases ordinary words', () => {
         expect(toDisplayCase('install nudge feature')).toBe('Install Nudge Feature');
+        expect(toDisplayCase('constructor injection')).toBe('Constructor Injection');
     });
 
     it('preserves known acronyms in canonical upper form', () => {

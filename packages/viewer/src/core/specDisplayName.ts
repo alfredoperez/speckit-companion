@@ -29,7 +29,7 @@ const ACRONYMS: Record<string, string> = {
 
 function caseWord(word: string): string {
     const lower = word.toLowerCase();
-    const acronym = ACRONYMS[lower];
+    const acronym = Object.prototype.hasOwnProperty.call(ACRONYMS, lower) ? ACRONYMS[lower] : undefined;
     if (acronym) {
         return acronym;
     }

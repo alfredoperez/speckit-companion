@@ -21,7 +21,7 @@ export interface SpecIndex<S extends SpecFolder = SpecFolder> {
 export interface LineageEntry<S extends SpecFolder = SpecFolder> {
     spec: S;
     name: string;
-    ctx: { extends?: unknown; supersedes?: unknown; status?: string } | null | undefined;
+    ctx: { extends?: unknown; supersedes?: unknown; status?: unknown } | null | undefined;
 }
 
 export function indexSpecs<S extends SpecFolder>(specs: S[], locate: SpecIndex['locate']): SpecIndex<S> {
@@ -57,7 +57,7 @@ export function buildChainNodes(index: SpecIndex, entries: LineageEntry[]): Map<
             if (raw && !found) outside.push(raw);
             return found === spec.path ? undefined : found ?? raw;
         };
-        nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: ctx?.status, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+        nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: typeof ctx?.status === 'string' ? ctx.status : undefined, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
     }
     for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
     return nodes;
@@ -100,19 +100,20 @@ export function earlierDecisions<S extends SpecFolder>(
     return out;
 }
 
-/** What the viewer draws about the specs linked to the open one, from every spec's parsed `.spec-context.json`. */
+/** What the viewer draws about the specs linked to the open one, from every spec's parsed `.spec-context.json`; null when the open one is not among them. */
 export function linksOf(
     open: string,
     specs: Array<SpecFolder & { record: Record<string, unknown> | null }>,
     locate: SpecIndex['locate'],
-): SpecLinks {
+): SpecLinks | null {
     const index = indexSpecs(specs, locate);
     const nodes = buildChainNodes(index, specs.map(spec => ({
         spec,
         name: resolveSpecDisplayName(spec.record?.specName, spec.name),
-        ctx: spec.record && { ...spec.record, status: typeof spec.record.status === 'string' ? spec.record.status : undefined },
+        ctx: spec.record,
     })));
-    const record = specs.find(spec => spec.path === open)?.record ?? {};
-    const earlier = earlierDecisions(index, open, record, spec => spec.record);
-    return { specChain: chainOf(nodes, open), earlierDecisions: earlier.length > 0 ? earlier : undefined };
+    const self = resolveSpecLink(index, open);
+    if (!self) return null;
+    const earlier = earlierDecisions(index, self.path, self.record ?? {}, spec => spec.record);
+    return { specChain: chainOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : undefined };
 }

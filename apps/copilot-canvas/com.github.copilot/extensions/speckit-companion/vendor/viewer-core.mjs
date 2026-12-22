@@ -739,7 +739,7 @@ var ACRONYMS = {
 };
 function caseWord(word) {
   const lower = word.toLowerCase();
-  const acronym = ACRONYMS[lower];
+  const acronym = Object.prototype.hasOwnProperty.call(ACRONYMS, lower) ? ACRONYMS[lower] : void 0;
   if (acronym) {
     return acronym;
   }
@@ -808,7 +808,7 @@ function buildChainNodes(index, entries) {
       if (raw && !found) outside.push(raw);
       return found === spec.path ? void 0 : found ?? raw;
     };
-    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: ctx?.status, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: typeof ctx?.status === "string" ? ctx.status : void 0, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
   }
   for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
   return nodes;
@@ -847,11 +847,12 @@ function linksOf(open, specs, locate) {
   const nodes = buildChainNodes(index, specs.map((spec) => ({
     spec,
     name: resolveSpecDisplayName(spec.record?.specName, spec.name),
-    ctx: spec.record && { ...spec.record, status: typeof spec.record.status === "string" ? spec.record.status : void 0 }
+    ctx: spec.record
   })));
-  const record = specs.find((spec) => spec.path === open)?.record ?? {};
-  const earlier = earlierDecisions(index, open, record, (spec) => spec.record);
-  return { specChain: chainOf(nodes, open), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
+  const self = resolveSpecLink(index, open);
+  if (!self) return null;
+  const earlier = earlierDecisions(index, self.path, self.record ?? {}, (spec) => spec.record);
+  return { specChain: chainOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
 }
 
 // packages/viewer/src/core/staleness.ts
