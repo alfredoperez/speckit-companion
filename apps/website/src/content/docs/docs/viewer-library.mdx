@@ -45,6 +45,7 @@ Set its inputs as JavaScript properties, not HTML attributes.
 | `live` | `true` while a run works on this spec |
 | `taskCounts` | `{ checked, total }` for the task bar |
 | `specTitle` | The spec's title. Read from `spec.md` when you leave it out. |
+| `links` | The specs this one extends, replaces or is followed by, and their decisions. Build it with `linksOf` from `speckit-viewer/core/specLineage`. |
 
 The element moves between documents on its own. Everything else it says as a `speckit-action` event, with the action in `event.detail`.
 
@@ -53,6 +54,7 @@ The element moves between documents on its own. Everything else it says as a `sp
 | `stepperClick` or `switchDocument` | Read the file for `detail.phase` or `detail.documentType` and set `content` |
 | `overviewChosen` | Nothing. The viewer shows the Overview. |
 | `openFile` | Open `detail.filename` at `detail.line`, if your app can |
+| `openSpecFolder` | Show the spec in `detail.folder`, a path from the project root. Sent only when you set `links`. |
 
 A child with `slot="actions"` shows above the rail, outside the viewer's styles. Use it for your own buttons.
 

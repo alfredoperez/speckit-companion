@@ -53,8 +53,16 @@ export interface EarlierDecisions {
     decisions: ViewerDecision[];
 }
 
+/** What only the host can know, because it takes the project's other specs to tell. `linksOf` in the core builds it. */
+export interface SpecLinks {
+    /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
+    specChain?: SpecChain;
+    /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
+    earlierDecisions?: EarlierDecisions[];
+}
+
 /** What the viewer draws for a spec, derived by the host from `.spec-context.json`. */
-export interface ViewerState {
+export interface ViewerState extends SpecLinks {
     status: string;
     activeStep: string;
     steps: Record<string, StepBadgeState>;
@@ -93,10 +101,6 @@ export interface ViewerState {
     extends?: string;
     /** An earlier spec folder this one replaces. */
     supersedes?: string;
-    /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
-    specChain?: SpecChain;
-    /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
-    earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];
     expectations?: string[];
     context?: string[];

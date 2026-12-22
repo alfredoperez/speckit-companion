@@ -1,11 +1,11 @@
 // Reads spec folders off disk and hands what it read to the shared rules in spec-rules.mjs.
 
-import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, basename, relative, sep } from 'node:path';
+import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'node:fs';
+import { join, basename, relative, resolve, sep } from 'node:path';
 import { listTasks, phaseProgress } from './tasks.mjs';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from './vendor/viewer-markdown.mjs';
 import { renderOverview } from './overview.mjs';
-import { constitutionNeedsSetup, isStalenessRelevant, stalenessFrom } from './vendor/viewer-core.mjs';
+import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import {
     DEFAULT_SPEC_DIRS,
     buildSpecRow,
@@ -181,6 +181,18 @@ function asText(value) {
     return null;
 }
 
+/** The specs linked to this one, read from every spec's record. */
+function readLinks(root, id) {
+    const specs = listSpecFolders(root, resolveSpecDirs(root)).map(path => ({ name: basename(path), path, record: readSpecContext(join(root, path)) }));
+    return linksOf(id, specs, folder => {
+        try {
+            return realpathSync(resolve(root, folder));
+        } catch {
+            return undefined;
+        }
+    });
+}
+
 /** Everything the detail pane shows for one spec: rendered documents, tasks, history, and the record's narrative. */
 export function readSpecDetail(root, id, { html = true } = {}) {
     const spec = scanSpec(root, id);
@@ -194,7 +206,7 @@ export function readSpecDetail(root, id, { html = true } = {}) {
         const raw = readText(join(dir, doc.fileName));
         return html ? { ...doc, html: renderMarkdown(raw ?? '') } : doc;
     });
-    const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root) }) : undefined;
+    const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id) }) : undefined;
     const tasksText = spec.files.tasks ? readText(join(dir, 'tasks.md')) ?? '' : '';
     const history = (Array.isArray(ctx.history) ? ctx.history : [])
         .filter(e => e && typeof e.step === 'string' && typeof e.at === 'string')

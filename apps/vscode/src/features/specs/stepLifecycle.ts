@@ -26,7 +26,7 @@ import {
     updateSpecContext,
 } from './specContextWriter';
 import { Status } from '../../core/types/specContext';
-import { deriveSpecName } from '../../core/utils/specDisplayName';
+import { deriveSpecName } from 'speckit-viewer/core/specDisplayName';
 import { readSpecContextSyncSafe } from './specContextReader';
 
 let outputChannel: vscode.OutputChannel | undefined;

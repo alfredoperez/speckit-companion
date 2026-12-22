@@ -11,6 +11,8 @@ export * from './historyHelpers';
 export * from './phaseCalculation';
 export * from './stateDerivation';
 export * from './specChain';
+export * from './specDisplayName';
+export * from './specLineage';
 export * from './statuses';
 export * from './stepHistoryDerivation';
 export * from './taskCheckboxes';

@@ -12,3 +12,8 @@ describe.each(['tsconfig.json', 'tsconfig.view.json'])('%s', (config) => {
         expect(() => execFileSync(tsc, ['--noEmit', '-p', join(pkg, config)], { encoding: 'utf8' })).not.toThrow();
     }, 120_000);
 });
+
+it('lets a consumer that forbids untyped type imports read the core and the contract', () => {
+    const flags = ['--verbatimModuleSyntax', '--module', 'esnext', '--moduleResolution', 'bundler'];
+    expect(() => execFileSync(tsc, ['--noEmit', '-p', join(pkg, 'tsconfig.json'), ...flags], { encoding: 'utf8' })).not.toThrow();
+}, 120_000);

@@ -1,5 +1,3 @@
-import * as path from 'path';
-
 const ACRONYMS: Record<string, string> = {
     cli: 'CLI',
     api: 'API',
@@ -31,7 +29,7 @@ const ACRONYMS: Record<string, string> = {
 
 function caseWord(word: string): string {
     const lower = word.toLowerCase();
-    const acronym = ACRONYMS[lower];
+    const acronym = Object.prototype.hasOwnProperty.call(ACRONYMS, lower) ? ACRONYMS[lower] : undefined;
     if (acronym) {
         return acronym;
     }
@@ -52,20 +50,20 @@ export function toDisplayCase(name: string): string {
     }
     const out: string[] = [];
     for (let i = 0; i < words.length; i++) {
-        const lower = words[i].toLowerCase();
+        const lower = words[i]!.toLowerCase();
         if (lower === 'vs' && words[i + 1]?.toLowerCase() === 'code') {
             out.push('VS', 'Code');
             i++;
             continue;
         }
-        out.push(caseWord(words[i]));
+        out.push(caseWord(words[i]!));
     }
     return out.join(' ');
 }
 
 /** Humanize a spec directory slug: "046-spec-viewer-header-redesign" → "Spec Viewer Header Redesign". */
 export function deriveSpecName(specDir: string): string {
-    const slug = path.basename(specDir);
+    const slug = specDir.split(/[\\/]/).filter(Boolean).pop() ?? '';
     const withoutPrefix = slug.replace(/^\d+[-_]/, '');
     return withoutPrefix
         .split(/[-_]/)
@@ -84,11 +82,11 @@ export function deriveSpecName(specDir: string): string {
  * authored and returned verbatim.
  */
 export function resolveSpecDisplayName(
-    specName: string | undefined | null,
+    specName: unknown,
     specDir: string,
     heading?: string | null
 ): string {
-    const recorded = specName?.trim();
+    const recorded = typeof specName === 'string' && specName.trim();
     if (recorded) {
         return toDisplayCase(recorded);
     }

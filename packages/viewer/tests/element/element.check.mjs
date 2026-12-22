@@ -47,6 +47,10 @@ v.landing = 'document';
 v.currentDoc = 'spec';
 v.content = texts.spec;
 v.live = true;
+v.links = {
+    specChain: { open: 'specs/002-sync', specs: [{ folder: 'specs/001-queue', name: 'Offline Queue', isSpec: true }, { folder: 'specs/002-sync', name: 'Sync', isSpec: true, extends: 'specs/001-queue' }] },
+    earlierDecisions: [{ folder: 'specs/001-queue', name: 'Offline Queue', relation: 'extends', decisions: [{ decision: 'Keep it in the browser' }] }],
+};
 </script></body></html>`;
 
 const server = createServer((req, res) => {
@@ -86,9 +90,14 @@ const after = await tab.evaluate(() => ({ events: window.events, current: docume
 assert.deepEqual(after.events[0], { type: 'stepperClick', phase: 'plan' }, 'the rail click comes out as a speckit-action event');
 assert.equal(after.current, 'plan', 'the element switched document itself');
 assert.equal(after.title, 'Starred todos', 'the title stays on another tab');
+
+await tab.click('.rail-overview');
+await tab.click('[aria-label="Spec chain"] button');
+assert.deepEqual(await tab.evaluate(() => window.events.at(-1)), { type: 'openSpecFolder', folder: 'specs/001-queue' }, 'a linked spec opens through a speckit-action event');
+assert.ok(await tab.locator('[aria-label="Earlier decisions from Offline Queue"]').isVisible(), 'the earlier decisions show');
 assert.deepEqual(external, [], 'no request leaves the page (no CDN)');
 assert.deepEqual(errors, []);
 
 await browser.close();
 server.close();
-console.log('speckit-viewer element: rail, slot, highlighting, navigation, events and no CDN all check out.');
+console.log('speckit-viewer element: rail, slot, highlighting, navigation, linked specs, events and no CDN all check out.');

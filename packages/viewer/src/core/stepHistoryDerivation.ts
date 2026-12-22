@@ -36,14 +36,14 @@
  */
 
 import {
-    HistoryEntry,
+    type HistoryEntry,
     DEFAULT_PIPELINE_STEPS,
-    StepHistoryEntry,
+    type StepHistoryEntry,
     STEP_NAMES,
-    StepName,
-    Status,
-    SubstepEntry,
-    TimingSummary,
+    type StepName,
+    type Status,
+    type SubstepEntry,
+    type TimingSummary,
 } from '../contract/specContext';
 import { SpecStatuses } from './statuses';
 import { isStepLevelEntry } from './historyHelpers';

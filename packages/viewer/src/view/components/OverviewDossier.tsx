@@ -587,7 +587,7 @@ export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
                     <SectionHead
                         kicker={`Earlier decisions, from the spec this one ${spec.relation === 'extends' ? 'extends' : 'replaces'}`}
                         title={
-                            <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder: spec.folder })}>
+                            <button type="button" class="dossier-intent__source-link" data-folder={spec.folder} onClick={() => onAction({ type: 'openSpecFolder', folder: spec.folder })}>
                                 {spec.name}
                             </button>
                         }
