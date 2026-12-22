@@ -3,7 +3,9 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import {
+    getOpenProjects,
     getProjectRoot,
+    getProjectRootForPath,
     getProjectRootUri,
     hasSpecKitMarker,
     onDidChangeProjectRoot,
@@ -246,5 +248,59 @@ describe('watching the project folder', () => {
         setting = 'b';
         __fireConfigurationChange('speckit.projectFolder');
         expect(heard).toEqual([]);
+    });
+});
+
+describe('the project a path belongs to', () => {
+    const specIn = (root: string) => path.join(root, 'specs', '001-login');
+
+    it('is the open folder that holds it and has Spec Kit files', () => {
+        const [api, web] = [folder('api', '.specify'), folder('web', '.specify')];
+        open(api, web);
+        expect(getProjectRootForPath(specIn(web.uri.fsPath))).toBe(web.uri.fsPath);
+        expect(getProjectRootForPath(web.uri.fsPath)).toBe(web.uri.fsPath);
+    });
+
+    it('is the window\'s project when the open folder holding it has no Spec Kit files', () => {
+        const [api, docs] = [folder('api', '.specify'), folder('docs', 'specs')];
+        open(api, docs);
+        expect(getProjectRootForPath(specIn(docs.uri.fsPath))).toBe(api.uri.fsPath);
+    });
+
+    it('is the folder the setting names, even without Spec Kit files and inside another project', () => {
+        const [mono, web] = [folder('mono', '.specify'), folder(path.join('mono', 'apps', 'web'), 'specs')];
+        open(mono, web);
+        setting = web.uri.fsPath;
+        expect(getProjectRootForPath(specIn(web.uri.fsPath))).toBe(web.uri.fsPath);
+        expect(getProjectRootForPath(specIn(mono.uri.fsPath))).toBe(mono.uri.fsPath);
+        expect(getOpenProjects()).toEqual([mono.uri.fsPath, web.uri.fsPath]);
+    });
+
+    it('is the innermost folder when one open project is inside another', () => {
+        const [outer, inner] = [folder('mono', '.specify'), folder(path.join('mono', 'apps', 'web'), '.specify')];
+        open(outer, inner);
+        expect(getProjectRootForPath(specIn(inner.uri.fsPath))).toBe(inner.uri.fsPath);
+        expect(getProjectRootForPath(specIn(outer.uri.fsPath))).toBe(outer.uri.fsPath);
+    });
+
+    it('does not take a folder whose name only starts the same', () => {
+        const [web, webAdmin] = [folder('web', '.specify'), folder('web-admin', '.specify')];
+        open(web, webAdmin);
+        expect(getProjectRootForPath(specIn(webAdmin.uri.fsPath))).toBe(webAdmin.uri.fsPath);
+    });
+
+    it('is the window\'s project for a path in no open folder, a relative path or none', () => {
+        const [api, web] = [folder('api', '.specify'), folder('web', '.specify')];
+        open(api, web);
+        for (const target of [path.join(tmp, 'closed', 'specs', 'x'), 'specs/x', undefined]) {
+            expect(getProjectRootForPath(target)).toBe(api.uri.fsPath);
+        }
+    });
+
+    it('is the only open folder, wherever the path is', () => {
+        const only = folder('only');
+        folder('other', '.specify');
+        open(only);
+        expect(getProjectRootForPath(path.join(tmp, 'other', 'specs', 'x'))).toBe(only.uri.fsPath);
     });
 });

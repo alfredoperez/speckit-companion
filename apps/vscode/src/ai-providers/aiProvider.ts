@@ -9,7 +9,7 @@ import { validateProviderRegistry } from './providerRegistry';
 import { projectCommandFormat } from '../speckit/commandSeparator';
 import { resolveSpecKitAgent } from '../speckit/specKitAgent';
 import { detectHostIde as detectEditorHost } from './ideChatProvider';
-import { getProjectRoot } from '../core/projectRoot';
+import { getProjectRoot, getProjectRootForPath } from '../core/projectRoot';
 
 const CMD_LINE_MAX = 8000;
 
@@ -506,7 +506,7 @@ export const PROVIDER_PATHS: Record<AIProviderType, ProviderPaths> =
  * E.g., for Claude/Codex: speckit.specify → speckit-specify,
  * speckit.companion.specify → speckit-companion-specify.
  */
-export function formatCommandForProvider(command: string, providerType?: AIProviderType): string {
+export function formatCommandForProvider(command: string, providerType?: AIProviderType, root = getProjectRoot()): string {
     const config = vscode.workspace.getConfiguration('speckit');
     const userFormat = config.get<string>('commandFormat', 'auto');
 
@@ -519,7 +519,7 @@ export function formatCommandForProvider(command: string, providerType?: AIProvi
 
     // auto — what spec-kit recorded for the provider's agent, then the disk, then the table
     const type = providerType ?? getConfiguredProviderType();
-    const commandFormat = projectCommandFormat(getProjectRoot(), resolveSpecKitAgent(type, detectEditorHost()), PROVIDER_PATHS[type].skillsDir)
+    const commandFormat = projectCommandFormat(root, resolveSpecKitAgent(type, detectEditorHost()), PROVIDER_PATHS[type].skillsDir)
         ?? PROVIDER_PATHS[type].commandFormat;
     if (commandFormat === 'dash') {
         return toDashCommand(command);
@@ -542,12 +542,12 @@ function toDashCommand(command: string): string {
  * already applied to the name. Arguments are left alone — a path argument can
  * carry dots that must survive.
  */
-export function toSlashCommand(command: string, providerType?: AIProviderType): string {
+export function toSlashCommand(command: string, providerType?: AIProviderType, root?: string): string {
     const body = command.startsWith('/') ? command.slice(1) : command;
     const space = body.indexOf(' ');
     const name = space === -1 ? body : body.slice(0, space);
     const rest = space === -1 ? '' : body.slice(space);
-    return `/${formatCommandForProvider(name, providerType)}${rest}`;
+    return `/${formatCommandForProvider(name, providerType, root)}${rest}`;
 }
 
 /**
@@ -665,4 +665,9 @@ const EDITOR_DISPATCH_PROVIDERS: ReadonlySet<AIProviderType> = new Set<AIProvide
  */
 export function providerDispatchesToTerminal(type: AIProviderType): boolean {
     return !EDITOR_DISPATCH_PROVIDERS.has(type);
+}
+
+/** The project a prompt about this path runs in: the path's own in a terminal, the window's in an editor panel, which cannot change folder. */
+export function dispatchRoot(target: string | undefined): string | undefined {
+    return providerDispatchesToTerminal(getConfiguredProviderType()) ? getProjectRootForPath(target) : getProjectRoot();
 }

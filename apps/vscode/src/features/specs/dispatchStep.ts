@@ -16,7 +16,7 @@
 
 import * as vscode from 'vscode';
 import { noteSpecDispatch } from './specAssistant';
-import { formatCommandForProvider, getConfiguredProviderType } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider, getConfiguredProviderType } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
 import { resolveDispatchWithFallback } from './profileDispatch';
@@ -142,7 +142,7 @@ export async function dispatchStep<T>(
         ...(specTelemetry.specInstanceId ? { specInstanceId: specTelemetry.specInstanceId } : {}),
     });
 
-    const formatted = formatCommandForProvider(command);
+    const formatted = formatCommandForProvider(command, undefined, dispatchRoot(request.specDirectory));
     const rawPrompt = `/${formatted} ${request.targetPath}`;
     const commandLine = request.refinementContext
         ? `${rawPrompt}${request.refinementContext}`

@@ -50,7 +50,7 @@ import {
 import { getDocumentTypeFromPath, getSpecDirectoryFromPath } from "./utils";
 import { customCommandButtons, optionalCommandButtonsForTab } from "./optionalCommands";
 import { ConfigKeys, SpecStatuses } from "../../core/constants";
-import { getProjectRoot } from "../../core/projectRoot";
+import { getProjectRoot, getProjectRootForPath } from "../../core/projectRoot";
 import { readSpecContextSyncSafe } from "../specs/specContextReader";
 import { coerceLegacyBoolean } from "../../core/settingsMigration";
 import { hasOverview } from "../../core/utils/overviewAvailability";
@@ -221,7 +221,7 @@ export class SpecViewerProvider {
    * Compute the change root for a spec directory
    */
   private computeChangeRoot(specDirectory: string): string | null {
-    const projectRoot = getProjectRoot();
+    const projectRoot = getProjectRootForPath(specDirectory);
     if (!projectRoot) return null;
     return deriveChangeRoot(specDirectory, projectRoot);
   }
@@ -840,7 +840,7 @@ export class SpecViewerProvider {
         }
       }
       instance.firstOpenComplete = true;
-      const root = getProjectRoot();
+      const root = getProjectRootForPath(specDirectory);
       instance.otherWorktree = root ? await otherWorktreeTag(root, specDirectory, makeDefaultGitRunner(WORKTREES_TIMEOUT_MS)) : undefined;
 
       // Resolve which document to display (cascading fallback)
@@ -1322,7 +1322,7 @@ export class SpecViewerProvider {
 
   /** A spec from another worktree: its run belongs to that window, so this one only shows it. */
   private isWorktreeSpec(specDirectory: string): boolean {
-    const root = getProjectRoot();
+    const root = getProjectRootForPath(specDirectory);
     return !!root && isInOtherCheckout(root, specDirectory);
   }
 
@@ -1362,7 +1362,7 @@ export class SpecViewerProvider {
         // file, so the table would otherwise present a named test that is not
         // there exactly like one that is.
         {
-          const wsRoot = getProjectRoot();
+          const wsRoot = getProjectRootForPath(specDirectory);
           if (wsRoot) {
             derivedVs.coverage = markMissingTests(derivedVs.coverage, rel =>
               fs.existsSync(path.isAbsolute(rel) ? rel : path.join(wsRoot, rel))
@@ -1372,11 +1372,12 @@ export class SpecViewerProvider {
         if (derivedVs.source) {
           const wsRoot = getProjectRoot();
           const source = derivedVs.source.trim();
-          derivedVs.sourceIsIdea = Boolean(wsRoot && ideaPageFile(wsRoot, source));
+          // Idea pages work in the window's project only, so another project's source stays plain text.
+          derivedVs.sourceIsIdea = Boolean(wsRoot && wsRoot === getProjectRootForPath(specDirectory) && ideaPageFile(wsRoot, source));
         }
         if (!worktree) {
           try {
-            const wsRoot = getProjectRoot();
+            const wsRoot = getProjectRootForPath(specDirectory);
             if (wsRoot) {
               const { index, nodes } = await lineageFor(wsRoot);
               const self = resolveSpecLink(index, specDirectory);
@@ -1388,7 +1389,7 @@ export class SpecViewerProvider {
         }
         {
           const trees = [...new Set((derivedVs.verified ?? []).flatMap(v => (v.source === 'derived' && v.tree ? [v.tree] : [])))];
-          const wsRoot = getProjectRoot();
+          const wsRoot = getProjectRootForPath(specDirectory);
           if (trees.length > 0 && wsRoot) {
             try {
               derivedVs.verified = markStaleChecks(derivedVs.verified, await staleCounts(wsRoot, trees, makeDefaultGitRunner(FRESHNESS_TIMEOUT_MS)));

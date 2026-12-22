@@ -28,15 +28,14 @@ const DEFAULT_OPTIONS: InitOptions = { script: 'sh' };
 const cache = new Map<string, InitOptions>();
 
 /**
- * Read SpecKit init options for the current workspace folder.
+ * Read SpecKit init options for a project, the window's unless one is given.
  *
  * Synchronous: file is read with `fs.readFileSync` once per workspace and
  * cached thereafter. Errors never throw; they normalize to `{ script: 'sh' }`
  * and (except for ENOENT) log a single warning line to the optional output
  * channel.
  */
-export function readInitOptions(outputChannel?: vscode.OutputChannel): InitOptions {
-    const workspaceRoot = getProjectRoot();
+export function readInitOptions(outputChannel?: vscode.OutputChannel, workspaceRoot = getProjectRoot()): InitOptions {
     if (!workspaceRoot) {
         return DEFAULT_OPTIONS;
     }

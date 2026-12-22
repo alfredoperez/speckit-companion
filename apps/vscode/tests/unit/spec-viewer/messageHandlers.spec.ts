@@ -61,6 +61,7 @@ jest.mock("../../../src/features/specs/historyHelpers", () => ({
 }));
 
 jest.mock("../../../src/ai-providers/aiProvider", () => ({
+  dispatchRoot: () => undefined,
   formatCommandForProvider: (cmd: string) => cmd,
   getConfiguredProviderType: () => "claude",
 }));

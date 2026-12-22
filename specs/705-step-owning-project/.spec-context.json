@@ -1,0 +1,509 @@
+{
+  "workflow": "companion",
+  "specName": "Run each step in the spec's own project",
+  "branch": "fix/1070-step-project",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-21T23:59:33.371Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:00:39.676Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:00:39.884Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:00:39.885Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:00:39.886Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:00:39.887Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:00:40.029Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:15.538Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:17.098Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:18.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:18.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:18.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:18.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:18.192Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:20.258Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:20.261Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:22.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:09:22.462Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:18:19.813Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:18:21.038Z"
+    }
+  ],
+  "request": "Issue #1070: Native multi-root workspace support. Slice 1 of 4: Run each step in the spec's own project. Use that project for the terminal folder, pinned SPECIFY_FEATURE_DIRECTORY, spec path in the prompt, command spelling and Codex prompt file, and reuse one Wibey terminal per project. Move the commit and pull request checkpoints there too, since git add -A and gh pr create run in the window's project today.\nRules: a spec belongs to the open workspace folder that holds it if that folder contains Spec Kit files. Otherwise it uses the window's project, so specs in docs-only folders run where they do today. Read workspace folders only in core/projectRoot.ts. The Claude Code panel and IDE chat can't switch folders, so their prompts name the full spec path. A window with one project must behave exactly as today. The PR body says Part of #1070.",
+  "unattended": true,
+  "expectations": [
+    "Grouping the Specs list, New Spec project choice and the Workflow Builder switch",
+    "Bugs, Ideas, Steering and living specs stay on the window's project"
+  ],
+  "context": [
+    "area: apps/vscode/src/ai-providers",
+    "area: apps/vscode/src/features/specs",
+    "area: apps/vscode/src/features/workflows",
+    "constraint: workspace folders are read only in core/projectRoot.ts"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A spec belongs to the innermost open folder with Spec Kit files, else the window's project",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "apps/vscode/src/core/__tests__/projectRoot.test.ts::is the open folder that holds it and has Spec Kit files"
+      ]
+    },
+    "FR-002": {
+      "title": "Terminals open in the spec's project and pin the spec relative to it",
+      "tasks": [
+        "T001",
+        "T003"
+      ],
+      "tests": [
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts::opens both kinds of terminal there"
+      ]
+    },
+    "FR-003": {
+      "title": "Command spelling, Codex prompt file and spec path come from the spec's project",
+      "tasks": [
+        "T004",
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/stepOwningProject.test.ts::spells the command as"
+      ]
+    },
+    "FR-004": {
+      "title": "Wibey keeps one terminal per project",
+      "tasks": [
+        "T005"
+      ],
+      "tests": [
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts::Wibey keeps one terminal per project"
+      ]
+    },
+    "FR-005": {
+      "title": "Checkpoints run in the spec's project",
+      "tasks": [
+        "T001",
+        "T008"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/stepOwningProject.test.ts::commit in the repository that holds the spec"
+      ]
+    },
+    "FR-006": {
+      "title": "Panels name the full spec path outside the window's project",
+      "tasks": [
+        "T006"
+      ],
+      "tests": [
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts::is given the full path of a spec from another project"
+      ]
+    },
+    "FR-007": {
+      "title": "A one-project window behaves as today",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "apps/vscode/src/core/__tests__/projectRoot.test.ts::is the only open folder",
+        "wherever the path is"
+      ]
+    },
+    "FR-008": {
+      "title": "The viewer offers steps for another open project's spec",
+      "tasks": [
+        "T009"
+      ],
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 10,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Run every step, checkpoint and prompt in the open project that holds the spec",
+  "size": "simple",
+  "source": "#1070",
+  "approach": "One function in core/projectRoot.ts decides which open project owns a path; every dispatch reads it from the spec folder it already carries.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Reproduced the wrong folder with a failing test",
+      "files": [
+        "apps/vscode/src/features/specs/__tests__/stepOwningProject.test.ts",
+        "apps/vscode/src/core/__tests__/helpers/projects.ts"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "One function answers which open project owns a path",
+      "files": [
+        "apps/vscode/src/core/projectRoot.ts",
+        "apps/vscode/src/core/__tests__/projectRoot.test.ts"
+      ]
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Every step is sent in the spec's own project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/ai-providers/cliTerminalProvider.ts",
+        "apps/vscode/src/ai-providers/claudeCodeProvider.ts",
+        "apps/vscode/src/ai-providers/geminiCliProvider.ts",
+        "apps/vscode/src/ai-providers/codexCliProvider.ts",
+        "apps/vscode/src/ai-providers/wibeyCliProvider.ts",
+        "apps/vscode/src/ai-providers/initOptions.ts",
+        "apps/vscode/src/ai-providers/promptBuilder.ts",
+        "apps/vscode/src/features/specs/dispatchStep.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts"
+      ],
+      "wave": "T003-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Every step is sent in the spec's own project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/ai-providers/cliTerminalProvider.ts",
+        "apps/vscode/src/ai-providers/claudeCodeProvider.ts",
+        "apps/vscode/src/ai-providers/geminiCliProvider.ts",
+        "apps/vscode/src/ai-providers/codexCliProvider.ts",
+        "apps/vscode/src/ai-providers/wibeyCliProvider.ts",
+        "apps/vscode/src/ai-providers/initOptions.ts",
+        "apps/vscode/src/ai-providers/promptBuilder.ts",
+        "apps/vscode/src/features/specs/dispatchStep.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts"
+      ],
+      "wave": "T003-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Every step is sent in the spec's own project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/ai-providers/cliTerminalProvider.ts",
+        "apps/vscode/src/ai-providers/claudeCodeProvider.ts",
+        "apps/vscode/src/ai-providers/geminiCliProvider.ts",
+        "apps/vscode/src/ai-providers/codexCliProvider.ts",
+        "apps/vscode/src/ai-providers/wibeyCliProvider.ts",
+        "apps/vscode/src/ai-providers/initOptions.ts",
+        "apps/vscode/src/ai-providers/promptBuilder.ts",
+        "apps/vscode/src/features/specs/dispatchStep.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts"
+      ],
+      "wave": "T003-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Every step is sent in the spec's own project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/ai-providers/cliTerminalProvider.ts",
+        "apps/vscode/src/ai-providers/claudeCodeProvider.ts",
+        "apps/vscode/src/ai-providers/geminiCliProvider.ts",
+        "apps/vscode/src/ai-providers/codexCliProvider.ts",
+        "apps/vscode/src/ai-providers/wibeyCliProvider.ts",
+        "apps/vscode/src/ai-providers/initOptions.ts",
+        "apps/vscode/src/ai-providers/promptBuilder.ts",
+        "apps/vscode/src/features/specs/dispatchStep.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts"
+      ],
+      "wave": "T003-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Every step is sent in the spec's own project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/ai-providers/cliTerminalProvider.ts",
+        "apps/vscode/src/ai-providers/claudeCodeProvider.ts",
+        "apps/vscode/src/ai-providers/geminiCliProvider.ts",
+        "apps/vscode/src/ai-providers/codexCliProvider.ts",
+        "apps/vscode/src/ai-providers/wibeyCliProvider.ts",
+        "apps/vscode/src/ai-providers/initOptions.ts",
+        "apps/vscode/src/ai-providers/promptBuilder.ts",
+        "apps/vscode/src/features/specs/dispatchStep.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/vscode/src/ai-providers/__tests__/owningProject.test.ts"
+      ],
+      "wave": "T003-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Checkpoints and the viewer use the spec's project",
+      "files": [
+        "apps/vscode/src/features/workflows/checkpointHandler.ts",
+        "apps/vscode/src/features/workflows/pipelineResolution.ts",
+        "apps/vscode/src/features/workflows/workflowSelector.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T008-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Checkpoints and the viewer use the spec's project",
+      "files": [
+        "apps/vscode/src/features/workflows/checkpointHandler.ts",
+        "apps/vscode/src/features/workflows/pipelineResolution.ts",
+        "apps/vscode/src/features/workflows/workflowSelector.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+      ],
+      "wave": "T008-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Changelog and docs name the behavior",
+      "files": [
+        "CHANGELOG.md",
+        "apps/website/src/content/docs/docs/reference/configuration.mdx"
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "decision": "One function in core/projectRoot.ts says which open project owns a path",
+      "why": "every caller already carries the spec folder",
+      "rejected": "asking VS Code for the workspace folder at each call",
+      "by": "agent",
+      "at": "2026-12-22T00:15:18.309Z"
+    },
+    {
+      "decision": "A folder named in speckit.projectFolder owns its specs even without Spec Kit files",
+      "why": "the setting is the user's own choice and a parent project would take its steps otherwise",
+      "rejected": "markers only",
+      "by": "agent",
+      "at": "2026-12-22T00:15:18.309Z"
+    },
+    {
+      "decision": "A Wibey terminal that cannot say its folder is not reused while several projects are open",
+      "why": "typing into it could run a step in the wrong repository",
+      "rejected": "counting it as the window project",
+      "by": "agent",
+      "at": "2026-12-22T00:15:18.309Z"
+    },
+    {
+      "decision": "A Source link to an idea page shows only in the window project",
+      "why": "idea pages send their commands and answers to the window project",
+      "rejected": "opening another project's idea",
+      "by": "agent",
+      "at": "2026-12-22T00:15:18.309Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "No real VS Code window was opened; the terminal folder is checked with a mocked window and real folders on disk",
+      "step": "implement"
+    },
+    {
+      "note": "With an editor panel, the check for the Companion extension still looks in the spec project (resolveDispatchWithFallback), as before",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Every step, checkpoint and prompt runs in the open project that holds the spec"
+    }
+  },
+  "last_action": "Fixed the findings of two independent reviews",
+  "requirements_check": {
+    "ran": "worker"
+  },
+  "least_sure": "Whether VS Code reports the folder of a Wibey terminal restored after a reload; when it does not, a new terminal opens.",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 15.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "ebef3550",
+      "tree": "bb2d42be47ee44dbe2ca0fb7430a5daf6ad78bfe"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run -s lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.3,
+      "result": "no output",
+      "commit": "ebef3550",
+      "tree": "bb2d42be47ee44dbe2ca0fb7430a5daf6ad78bfe"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest --findRelatedTests apps/vscode/src/ai-providers/__tests__/terminalPinsSpec.test.ts apps/vscode/src/ai-providers/aiProvider.ts apps/vscode/src/ai-providers/claudeCodeProvider.ts apps/vscode/src/ai-providers/cliTerminalProvider.ts apps/vscode/src/ai-providers/codexCliProvider.ts apps/vscode/src/ai-providers/geminiCliProvider.ts apps/vscode/src/ai-providers/initOptions.ts apps/vscode/src/ai-providers/promptBuilder.ts apps/vscode/src/ai-providers/wibeyCliProvider.ts apps/vscode/src/core/__tests__/projectRoot.test.ts apps/vscode/src/core/projectRoot.ts apps/vscode/src/features/spec-viewer/__tests__/showSpec.test.ts apps/vscode/src/features/spec-viewer/messageHandlers.ts apps/vscode/src/features/spec-viewer/specViewerProvider.ts apps/vscode/src/features/specs/__tests__/dispatchStep.test.ts apps/vscode/src/features/specs/dispatchStep.ts apps/vscode/src/features/specs/specCommands.ts apps/vscode/src/features/specs/specLineage.ts apps/vscode/src/features/workflows/checkpointHandler.ts apps/vscode/src/features/workflows/pipelineResolution.ts apps/vscode/src/features/workflows/workflowSelector.ts apps/vscode/tests/integration/projectRootUsage.test.ts apps/vscode/tests/unit/spec-viewer/messageHandlers.spec.ts apps/vscode/src/ai-providers/__tests__/owningProject.test.ts apps/vscode/src/core/__tests__/helpers/projects.ts apps/vscode/src/features/specs/__tests__/stepOwningProject.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 122.8,
+      "result": "Snapshots:   0 total · Time:        119.68 s, estimated 130 s · Ran all test suites related to files matching /apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/terminalPinsSpec.test.ts|apps\\/vscode\\/src\\/ai-providers\\/aiProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/claudeCodeProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/cliTerminalProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/codexCliProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/geminiCliProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/initOptions.ts|apps\\/vscode\\/src\\/ai-providers\\/promptBuilder.ts|apps\\/vscode\\/src\\/ai-providers\\/wibeyCliProvider.ts|apps\\/vscode\\/src\\/core\\/__tests__\\/projectRoot.test.ts|apps\\/vscode\\/src\\/core\\/projectRoot.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/showSpec.test.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/messageHandlers.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/specViewerProvider.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/dispatchStep.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/dispatchStep.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/features\\/specs\\/specLineage.ts|apps\\/vscode\\/src\\/features\\/workflows\\/checkpointHandler.ts|apps\\/vscode\\/src\\/features\\/workflows\\/pipelineResolution.ts|apps\\/vscode\\/src\\/features\\/workflows\\/workflowSelector.ts|apps\\/vscode\\/tests\\/integration\\/projectRootUsage.test.ts|apps\\/vscode\\/tests\\/unit\\/spec-viewer\\/messageHandlers.spec.ts|apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/owningProject.test.ts|apps\\/vscode\\/src\\/core\\/__tests__\\/helpers\\/projects.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/stepOwningProject.test.ts/i.",
+      "commit": "ebef3550",
+      "tree": "bb2d42be47ee44dbe2ca0fb7430a5daf6ad78bfe"
+    },
+    {
+      "what": "Changelog and docs rules",
+      "command": "npx jest docs changelog",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 22.6,
+      "result": "Snapshots:   0 total · Time:        16.907 s, estimated 19 s · Ran all test suites matching /docs|changelog/i.",
+      "commit": "ebef3550",
+      "tree": "bb2d42be47ee44dbe2ca0fb7430a5daf6ad78bfe"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "28 files changed"
+    ]
+  },
+  "convergeStartedAt": "2026-12-22T00:18:20.045Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-22T00:18:20.367Z",
+      "by": "extension",
+      "finishedAt": "2026-12-22T00:18:21.432Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
