@@ -175,12 +175,13 @@ export function registerPipelineBuildCommands(
     context: vscode.ExtensionContext,
     outputChannel: vscode.OutputChannel,
 ): void {
+    type RunOptions = { quiet?: boolean; project?: string };
     /**
      * `quiet` is the builder panel, which draws the result itself. The toast is
      * for the palette, where there is no panel and the alternative is silence.
      */
-    const build = async (dryRun: boolean, quiet = false): Promise<BuildReport | null> => {
-        const workspaceRoot = getProjectRoot();
+    const build = async (dryRun: boolean, { quiet, project }: RunOptions = {}): Promise<BuildReport | null> => {
+        const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
             void vscode.window.showWarningMessage('Open a workspace folder to build its pipeline.');
             return null;
@@ -210,11 +211,10 @@ export function registerPipelineBuildCommands(
         return readBuildReport(result, dryRun);
     };
 
-    type RunOptions = { quiet?: boolean };
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.companion.buildPipeline',
-            (options?: RunOptions) => build(false, options?.quiet)),
+            (options?: RunOptions) => build(false, options)),
         vscode.commands.registerCommand('speckit.companion.previewPipelineBuild',
-            (options?: RunOptions) => build(true, options?.quiet)),
+            (options?: RunOptions) => build(true, options)),
     );
 }

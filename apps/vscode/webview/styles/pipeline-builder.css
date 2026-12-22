@@ -3982,9 +3982,25 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-menu-trail { flex: none; font-size: var(--text-xs); color: var(--text-label); }
 
+.pb-menu-trail--waiting { color: var(--warning); }
+
 .pb-menu-check { flex: none; color: var(--accent); }
 
 .pb-menu-chevron { flex: none; color: var(--text-label); }
+
+.builder-project,
+.builder-project > .pb-menu,
+.builder-project .pb-menu-trigger { min-width: 0; max-width: 100%; }
+
+.builder-project-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Outside the board, where its narrow rules do not reach. */
+.builder-error .builder-project { margin-bottom: var(--space-4); }
+.builder-error .builder-project .pb-menu-list { min-width: min(300px, calc(100vw - var(--space-6) * 2)); max-width: calc(100vw - var(--space-6) * 2); }
+
+/* The project list keeps its check in a column of its own, so "built" lines up at the row's end. */
+.builder-project .pb-menu-check { order: -1; }
+.builder-project .pb-menu-option:not(.pb-menu-option--on) { padding-left: calc(var(--space-3) + 24px); }
 
 .pb-menu-rule {
     height: 0;
@@ -5181,6 +5197,19 @@ body.vscode-high-contrast {
 @container builder (width <= 860px) {
     .builder-build { order: 2; }
     .builder-overflow { order: 3; }
+}
+
+/* With a project menu too, the name wraps inside its own space, so Build and `⋯` stay on the first row. */
+@container builder (width <= 640px) {
+    .builder-header:has(.builder-project) { flex-shrink: 0; align-items: flex-start; }
+
+    .builder-header > .builder-identity:has(.builder-project) {
+        flex: 1 1 0;
+        gap: var(--space-2) var(--space-3);
+        padding-block: var(--space-3);
+    }
+
+    .builder-header:has(.builder-project) > :is(.builder-build, .builder-overflow) { margin-top: var(--space-3); }
 }
 
 /* ---- Lanes: 318px, a 40px join, scrolled sideways rather than squeezed ---- */

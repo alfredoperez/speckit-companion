@@ -40,6 +40,9 @@ export interface SpecEditorWebviewState {
     /** IDs of attached images */
     attachedImageIds: string[];
 
+    /** The workflow the person picked, when they picked one */
+    workflow?: string;
+
     /** Timestamp of last save */
     lastSaved: number;
 }

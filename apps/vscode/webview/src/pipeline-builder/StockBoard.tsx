@@ -12,6 +12,7 @@ import {
     StockWorkflowView,
 } from '../../../src/protocol/pipeline';
 import { StatusIcon } from './Header';
+import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { GateIcon, HookIcon } from './HookIcon';
 import { StockDocuments, inForceWord } from './StockDocuments';
 import { StockHookModal } from './StockHookModal';
@@ -34,9 +35,13 @@ export type StockOpen =
 interface Props {
     view: StockWorkflowView;
     status: PipelineStatus | null;
+    /** The open projects, when there are several. */
+    projectMenu?: ProjectMenuProps;
     /** How the last write answered, for a modal kept open to add another. */
     answer?: WriteAnswer;
     narrow?: boolean;
+    /** Typed text in a hook form is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     /** Switch one registry hook on or off. */
     onSetHook: (flip: Flip) => void;
     /** Attach a hook of the person's own. */
@@ -261,6 +266,7 @@ export function StockBoard(props: Props) {
             <header class="builder-header">
                 <div class="builder-identity">
                     <span class="builder-title">Workflow</span>
+                    {props.projectMenu && <ProjectMenu {...props.projectMenu} />}
                     <span class="pb-sb-applies" title={`Drawing ${drawing}`}>Changes apply at once</span>
                 </div>
                 <div class="builder-facts">
@@ -374,6 +380,7 @@ export function StockBoard(props: Props) {
                 <StockHookModal step={open.step} when={open.when}
                     label={adding?.label ?? open.step}
                     answer={props.answer}
+                    onDraft={props.onDraft}
                     onCancel={() => setOpen(null)}
                     onSave={(hook, keep) => {
                         props.onAddHook({ step: open.step, when: open.when, hook });
@@ -384,6 +391,7 @@ export function StockBoard(props: Props) {
             {editing && (
                 <StockHookModal step={editing.hook.step} when={editing.hook.when}
                     label={editing.step.label} editing={editing.hook}
+                    onDraft={props.onDraft}
                     onCancel={() => setOpen(null)}
                     onSave={hook => {
                         const { step, when, index } = editing.hook;

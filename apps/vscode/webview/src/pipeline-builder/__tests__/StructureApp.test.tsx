@@ -5,7 +5,7 @@ import { flush, graph, node, step } from './support';
 
 const posted: Array<Record<string, unknown>> = [];
 (globalThis as unknown as { acquireVsCodeApi: () => unknown }).acquireVsCodeApi = () => ({
-    postMessage: (message: Record<string, unknown>) => { posted.push(message); },
+    postMessage: (message: Record<string, unknown>) => { if (message.type !== 'draft') { posted.push(message); } },
 });
 
 let root: HTMLElement;

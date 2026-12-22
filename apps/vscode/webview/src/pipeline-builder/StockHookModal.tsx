@@ -2,6 +2,7 @@
 import { useRef, useState } from 'preact/hooks';
 import { HookWhen, StockHookDraft, StockHookRow } from '../../../src/protocol/pipeline';
 import { useModal } from './useModal';
+import { useDraft } from './useDraft';
 import { AddedLine, WriteAnswer } from './AddedLine';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
     when: HookWhen;
     /** The person's own hook being changed, when this is an edit. */
     editing?: StockHookRow | null;
+    /** Typed text here is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onCancel: () => void;
     onSave: (hook: StockHookDraft, keepOpen: boolean) => void;
     onRemove?: () => void;
@@ -28,7 +31,7 @@ export function commandProblem(command: string): string {
     return 'A skill or command name: letters, digits and . _ : / - only.';
 }
 
-export function StockHookModal({ step, label, when, editing, onCancel, onSave, onRemove, answer }: Props) {
+export function StockHookModal({ step, label, when, editing, onDraft, onCancel, onSave, onRemove, answer }: Props) {
     const box = useRef<HTMLDivElement>(null);
     const [command, setCommand] = useState(editing?.command ?? '');
     const [description, setDescription] = useState(editing?.description ?? '');
@@ -37,6 +40,8 @@ export function StockHookModal({ step, label, when, editing, onCancel, onSave, o
     const [keep, setKeep] = useState(false);
     const [added, setAdded] = useState('');
     useModal(box, onCancel, 'input');
+    useDraft(command !== (editing?.command ?? '') || description !== (editing?.description ?? '')
+        || prompt !== (editing?.prompt ?? ''), onDraft);
 
     const problem = commandProblem(command);
     const ready = Boolean(command.trim() && description.trim() && !problem);

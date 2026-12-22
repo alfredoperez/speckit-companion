@@ -546,6 +546,13 @@ export function isGraphError(result: PipelineGraphResult): result is PipelineGra
 /** Whether the built pipeline still matches the configuration behind it. */
 export type PipelineBuildKind = 'unconfigured' | 'never-built' | 'stale' | 'current';
 
+/** An open project; one without a build state runs stock Spec Kit. */
+export interface BuilderProject {
+    root: string;
+    name: string;
+    buildState?: PipelineBuildKind;
+}
+
 /**
  * Whether there is a build to run. Lives beside the union rather than with the
  * build state itself, because that module reads the file system and the webview
@@ -811,6 +818,12 @@ export type BuilderToExtensionMessage =
     | { type: 'removeStockOverride'; path: string }
     /** Draw another installed workflow. Reads a second file; writes nothing. */
     | { type: 'selectStockWorkflow'; id: string }
+    /** Show another open project's board. */
+    | { type: 'selectProject'; root: string }
+    /** Typed text is waiting to be saved, or no longer is. */
+    | { type: 'draft'; open: boolean }
+    /** The project menu opened, so each project's build state is read again. */
+    | { type: 'readProjects' }
     /** Run a stock Spec Kit command that owns what a row is about. */
     | { type: 'runStockCommand'; command: 'constitution' }
     /** Add the Companion Spec Kit extension, the way every other install surface does. */
@@ -862,6 +875,8 @@ export type ExtensionToBuilderMessage =
     /** The Spec Kit presets installed here, sent after `stock` or `graph`. */
     | { type: 'specPresets'; presets: SpecPreset[] }
     | { type: 'busy'; busy: boolean }
+    /** The projects open in the window, the board's own included. */
+    | { type: 'projects'; projects: BuilderProject[]; project: string }
     /** A node's instructions, with the frontmatter and shared-part fences taken out. */
     | {
         type: 'nodeBody'; command: string; nodeId: string; body: string; parts: string[];

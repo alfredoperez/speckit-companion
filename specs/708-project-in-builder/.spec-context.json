@@ -1,0 +1,279 @@
+{
+  "workflow": "companion",
+  "specName": "Switch projects in the Workflow Builder",
+  "branch": "feat/1070-builder-project",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.066Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.278Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.432Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.594Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.751Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:34.913Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T01:04:35.132Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:35.250Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:35.396Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:35.543Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:35.722Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:04:35.880Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T01:06:11.339Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T01:06:11.576Z"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE"
+    },
+    "T002": {
+      "status": "DONE"
+    },
+    "T003": {
+      "status": "DONE"
+    },
+    "T004": {
+      "status": "DONE"
+    },
+    "T005": {
+      "status": "DONE"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related suites",
+      "command": "git diff --name-only origin/main | grep '\\.tsx\\?$' | grep -v 'stories\\|__mocks__' | xargs npx jest --maxWorkers=3 --findRelatedTests",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 73.4,
+      "result": "Snapshots:   0 total · Time:        72.46 s, estimated 207 s · Ran all test suites related to files matching /apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/owningProject.test.ts|apps\\/vscode\\/src\\/ai-providers\\/cliTerminalProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/promptBuilder.ts|apps\\/vscode\\/src\\/ai-providers\\/wibeyCliProvider.ts|apps\\/vscode\\/src\\/core\\/projectRoot.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/builderProjects.test.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/stockGuard.test.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/builderPanel.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/stockGuard.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/specEditorProvider.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/pipelineBuildCommands.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/rowOwningProject.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/pipelineBuildCommands.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/protocol\\/pipeline.ts|apps\\/vscode\\/src\\/protocol\\/spec-editor.ts|apps\\/vscode\\/tests\\/unit\\/pipeline-builder\\/builderPanel.spec.ts|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/BrokenPipeline.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Header.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/HookModal.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Inspector.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Menu.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/ProjectMenu.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/StockBoard.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/StockHookModal.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/HookModal.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/ProjectMenu.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/StockHooks.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/StructureApp.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/index.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/useDraft.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/__tests__\\/chosenProject.test.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/index.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/types.ts/i.",
+      "commit": "fb575982",
+      "tree": "74596fb2d2e56ff7daf43fdc3be922eccd942046"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p . && npx tsc --noEmit -p tsconfig.webview.json",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.1,
+      "result": "npm notice run 'tsc' --noEmit -p . · npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p tsconfig.webview.json",
+      "commit": "fb575982",
+      "tree": "be9e6aeeb2f5dc1fc3f9ff54317df0aa2e43b153"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "fb575982",
+      "tree": "75742918ad83a05056fdeaa4b37aebf72182d8d9"
+    },
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/708-project-in-builder --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "no output",
+      "commit": "fb575982",
+      "tree": "9de9da99cd84b2fc95880e0e2eb0816520621eb5"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Choosing a project starts a new board on the same tab",
+      "why": "a write already queued keeps its own project, and undo, watchers and the page start clean",
+      "rejected": "changing the project inside a live board",
+      "by": "agent",
+      "at": "2026-12-22T01:06:10.791Z"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The menu is on every board",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "ProjectMenu.test.tsx"
+      ]
+    },
+    "FR-002": {
+      "title": "Stock or Companion, built or not",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "ProjectMenu.test.tsx",
+        "builderProjects.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "The whole board moves",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "builderProjects.test.ts",
+        "pipelineBuildCommands.test.ts",
+        "rowOwningProject.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "A change finishes where it was made",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "builderProjects.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "A button on the project row",
+      "tasks": [
+        "T004"
+      ],
+      "tests": [
+        "builderProjects.test.ts"
+      ]
+    },
+    "FR-006": {
+      "title": "Falls back when the folder leaves",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "builderProjects.test.ts"
+      ]
+    },
+    "FR-007": {
+      "title": "One project is the same board",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "builderPanel.spec.ts",
+        "builderProjects.test.ts"
+      ]
+    },
+    "FR-008": {
+      "title": "No stale click, no lost edit",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "builderProjects.test.ts"
+      ]
+    }
+  },
+  "requirements_check": {
+    "ran": "session"
+  },
+  "least_sure": "How quickly VS Code replaces the page when the project changes, since that was only read in its source.",
+  "step_summaries": {
+    "implement": {
+      "summary": "The Workflow Builder has a project menu, and the whole board moves to the project it names."
+    }
+  },
+  "convergeStartedAt": "2026-12-22T01:06:11.387Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-22T01:06:11.440Z",
+      "by": "extension",
+      "finishedAt": "2026-12-22T01:06:11.667Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

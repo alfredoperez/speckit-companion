@@ -159,6 +159,9 @@ export async function readSpecDescription(filePath: string): Promise<string | nu
     }
 }
 
+/** The temp file the New Spec form writes, whichever command it goes to. */
+const NEW_SPEC_BRIEF = /[/\\]spec-editor[/\\][^/\\]+[/\\]spec\.md$/;
+
 /** The spec name from a path: the last segment, or its parent when it's a doc file. */
 export function specNameFromPath(p: string): string {
     const segments = p.split(/[/\\]/).filter(Boolean);
@@ -173,8 +176,8 @@ export function specNameFromPath(p: string): string {
  * Clean the argument of an already-verb-formatted `/speckit.* <arg>` command for
  * dispatch to a surface that prefills text a human reads (IDE chat, Claude panel):
  * - free-text / multi-token / non-path args are kept as-is;
- * - `specify <temp.md>` (create-new-spec writes the description into a temp md the
- *   surface can't open) is inlined to `specify <description>`;
+ * - `specify <temp.md>`, or any command given the New Spec form's temp file, is
+ *   inlined to `<command> <description>`, since the surface can't open the file;
  * - a spec outside the window's project keeps its full path, since the surface cannot change folder;
  * - any other spec-dir path arg is shortened to just the spec name.
  *
@@ -188,6 +191,8 @@ export async function cleanCommandArg(command: string): Promise<string> {
     const arg = trimmed.slice(sp + 1).trim();
     if (!arg) return cmd;
 
+    const brief = NEW_SPEC_BRIEF.test(arg) ? await readSpecDescription(arg) : null;
+    if (brief) return `${cmd} ${brief}`;
     if (/\s/.test(arg)) return `${cmd} ${arg}`;     // free-text / multi-token argument
     if (!/[/\\]/.test(arg)) return `${cmd} ${arg}`; // not a path
 

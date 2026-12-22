@@ -166,13 +166,13 @@ describe('building', () => {
     it('runs the same command the palette runs', async () => {
         await panel.__receive({ type: 'build' });
         expect(vscode.commands.executeCommand)
-            .toHaveBeenCalledWith('speckit.companion.buildPipeline', { quiet: true });
+            .toHaveBeenCalledWith('speckit.companion.buildPipeline', { quiet: true, project: workspace });
     });
 
     it('asks the command to keep quiet, since the panel reports the result itself', async () => {
         await panel.__receive({ type: 'preview' });
         expect(vscode.commands.executeCommand)
-            .toHaveBeenCalledWith('speckit.companion.previewPipelineBuild', { quiet: true });
+            .toHaveBeenCalledWith('speckit.companion.previewPipelineBuild', { quiet: true, project: workspace });
     });
 
     it('marks the panel busy while it runs, and free again after', async () => {
@@ -1386,7 +1386,7 @@ describe('what the stock board can change', () => {
 
     it('hands the constitution to the command that owns it', async () => {
         await panel.__receive({ type: 'runStockCommand', command: 'constitution' });
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.constitution');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.constitution', workspace);
     });
 
     it('names the templates it can open, each with the step that fills it', async () => {

@@ -119,6 +119,21 @@ describe('a provider running a spec from the second open project', () => {
         expect(cwds()).toEqual([api]);
     });
 
+    it('Wibey does not reuse a terminal of a project that left, even with one project open', async () => {
+        const wibey = new WibeyCliProvider(context, output);
+        await wibey.executeInTerminal('/speckit-plan', 'Plan', { specDir: webSpec });
+        projects.open(api);
+        await wibey.executeInTerminal('/speckit-constitution');
+        expect(cwds()).toEqual([web, api]);
+    });
+
+    it.each([ClaudeCodeProvider, CodexCliProvider, GeminiCliProvider, WibeyCliProvider])('%p starts nothing for a new spec whose project left the window', async Provider => {
+        projects.open(api);
+        await expect(new Provider(context, output).executeInTerminal('/speckit-specify', 'New Spec', { projectRoot: web }))
+            .rejects.toThrow('web is no longer open in this window.');
+        expect(cwds()).toEqual([]);
+    });
+
     it('Gemini pins the spec', async () => {
         await new GeminiCliProvider(context, output).executeInTerminal('/speckit-plan', 'Plan', { specDir: webSpec });
         expect(createTerminal.mock.calls[0][0].env).toEqual({ SPECIFY_FEATURE_DIRECTORY: 'specs/001-login' });
@@ -132,6 +147,13 @@ describe('an editor panel, which cannot change folder', () => {
         provider = 'claude-vscode';
         (vscode.extensions.getExtension as jest.Mock).mockReturnValue({});
         (vscode.env as { openExternal?: unknown }).openExternal = jest.fn().mockResolvedValue(true);
+    });
+
+    it('is given the whole brief of a new spec, whichever command it goes to', async () => {
+        (vscode.workspace.fs.readFile as jest.Mock).mockResolvedValueOnce(Buffer.from(`A checkout form\n\nCreate this spec in the project at ${web}.\n\n## Post-Specification\nbookkeeping`));
+        await new ClaudePanelProvider(context, output).executeInTerminal('/speckit.companion.auto /Users/x/Library/Application Support/Code/spec-editor/t1/spec.md');
+        expect(opened()).toContain(`/speckit.companion.auto A checkout form\n\nCreate this spec in the project at ${web}.`);
+        expect(opened()).not.toContain('bookkeeping');
     });
 
     it('is given the full path of a spec from another project', async () => {

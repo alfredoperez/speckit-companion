@@ -6,7 +6,7 @@ import { promisify } from 'util';
 import { ConfigManager } from '../core/utils/configManager';
 import { AIProviderType, AIExecutionResult, IAIProvider, buildPromptDispatchCommand, toSlashCommand } from './aiProvider';
 import { Timing } from '../core/constants';
-import { getProjectRootForPath } from '../core/projectRoot';
+import { getProjectRootForPath, isInWindow } from '../core/projectRoot';
 import { runInTerminal, executeCommandInHiddenTerminal } from '../core/utils/terminalUtils';
 import { createTempFile } from '../core/utils/tempFileUtils';
 import { ensureCliInstalled } from '../core/utils/installUtils';
@@ -49,9 +49,11 @@ export interface DispatchOptions {
     projectRoot?: string;
 }
 
-/** The project a dispatch runs in: its spec's, else the one it names, else the window's. */
+/** The project a dispatch runs in: its spec's, else the one it names, else the window's. Refuses a named one that left the window. */
 export function dispatchProject(options: DispatchOptions | undefined): string | undefined {
-    return getProjectRootForPath(options?.specDir ?? options?.projectRoot);
+    if (options?.specDir || !options?.projectRoot) return getProjectRootForPath(options?.specDir);
+    if (!isInWindow(options.projectRoot)) throw new Error(`${path.basename(options.projectRoot)} is no longer open in this window.`);
+    return options.projectRoot;
 }
 
 /** Terminal env that pins the spec, as a workspace-relative forward-slash path every resolver accepts. */

@@ -711,6 +711,11 @@
       ],
       "view/item/context": [
         {
+          "command": "speckit.companion.openPipelineBuilder",
+          "when": "view == speckit.views.explorer && viewItem == spec-project",
+          "group": "inline@1"
+        },
+        {
           "command": "speckit.create",
           "when": "view == speckit.views.explorer && viewItem == spec-project",
           "group": "inline@2"

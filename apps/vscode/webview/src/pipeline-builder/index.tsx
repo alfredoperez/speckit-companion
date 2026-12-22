@@ -11,6 +11,7 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
+    BuilderProject,
     ExtensionToBuilderMessage,
     PipelineBuildKind,
     BuildReport,
@@ -48,7 +49,10 @@ import { DecisionForm } from './DecisionForm';
 import { workflowLabel } from './WorkflowMenu';
 
 declare const acquireVsCodeApi: () => { postMessage: (message: unknown) => void };
-const vscode = acquireVsCodeApi();
+const host = acquireVsCodeApi();
+const page = document.body.dataset.page;
+/** Every message says which page sent it, so a click on a page being replaced is dropped. */
+const vscode = { postMessage: (message: object) => host.postMessage(page ? { ...message, page } : message) };
 
 interface Selection { command: string; nodeId: string }
 
@@ -177,6 +181,13 @@ function App() {
     const opens = useRef(0);
     // The workflow switched to from this panel, until a build makes it current.
     const [switchedTo, setSwitchedTo] = useState<string | null>(null);
+    const [open, setOpen] = useState<{ projects: BuilderProject[]; project: string }>({ projects: [], project: '' });
+    const projectMenu = {
+        ...open,
+        onOpen: () => vscode.postMessage({ type: 'readProjects' }),
+        onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }),
+    };
+    const onDraft = (open: boolean) => vscode.postMessage({ type: 'draft', open });
 
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {
@@ -194,6 +205,8 @@ function App() {
                 setGraph(null);
             } else if (message.type === 'specPresets') {
                 setSpecPresets(message.presets);
+            } else if (message.type === 'projects') {
+                setOpen(message);
             } else if (message.type === 'busy') {
                 setBusy(message.busy);
             } else if (message.type === 'notice') {
@@ -268,6 +281,8 @@ function App() {
         return (
             <StockBoard
                 view={stock}
+                projectMenu={projectMenu}
+                onDraft={onDraft}
                 status={status ?? (notice ? { tone: 'warning', text: notice } : null)}
                 answer={{ refusal: notice, written: wrote }}
                 narrow={narrow}
@@ -315,6 +330,7 @@ function App() {
                 repairs={graph.repairs ?? []}
                 notice={notice}
                 busy={busy}
+                projectMenu={projectMenu}
                 onRepair={repairId => vscode.postMessage({ type: 'repair', repairId })}
                 onOpenConfig={() => vscode.postMessage({ type: 'openConfig' })}
             />
@@ -348,8 +364,8 @@ function App() {
         ? graph.steps.find(s => s.name === attaching.command) ?? null
         : null;
 
-    const send = (message: unknown) => { setNotice(null); setWrote(false); vscode.postMessage(message); };
-    const sendMove = (message: unknown) => {
+    const send = (message: object) => { setNotice(null); setWrote(false); vscode.postMessage(message); };
+    const sendMove = (message: object) => {
         moving.current = true;
         setAnnounced('');
         send(message);
@@ -471,6 +487,7 @@ function App() {
             barUp ? ' builder--bar' : ''}`}>
             <Header
                 graph={graph}
+                projectMenu={projectMenu}
                 buildState={buildState}
                 busy={busy}
                 onPreview={() => vscode.postMessage({ type: 'preview' })}
@@ -566,6 +583,7 @@ function App() {
                         when={attaching.when}
                         choices={graph.choices}
                         editing={attaching.hook ?? null}
+                        onDraft={onDraft}
                         onCancel={() => setSide(null)}
                         onAttach={(a: Attachment, keepOpen: boolean) => {
                             if (!keepOpen) { setSide(null); }
@@ -741,6 +759,7 @@ function App() {
                         body={body?.key === key ? body.body : null}
                         editable={body?.key === key ? body.editable : ''}
                         parts={body?.key === key ? body.parts : []}
+                        onDraft={onDraft}
                         onClose={() => { setSide(null); setBody(null); }}
                         onOpenFile={() => act(selected, 'open-file')}
                         onSave={(text: string) => vscode.postMessage({

@@ -55,6 +55,17 @@ describe('the stock add modal', () => {
         expect(button(host, 'Add').disabled).toBe(true);
     });
 
+    it('says when typed text waits to be saved', async () => {
+        const onDraft = jest.fn();
+        const host = mount(<StockHookModal step="plan" label="Plan the work" when="before"
+            onDraft={onDraft} onCancel={noop} onSave={noop} />);
+        for (const [value, waits] of [['house-note', true], ['', false]] as const) {
+            type(host.querySelector<HTMLInputElement>('input[type="text"]')!, value);
+            await flush();
+            expect(onDraft).toHaveBeenLastCalledWith(waits);
+        }
+    });
+
     it('asks what an optional hook says only once it is optional, and sends it', async () => {
         const saved: Array<[StockHookDraft, boolean]> = [];
         const host = mount(<div />);

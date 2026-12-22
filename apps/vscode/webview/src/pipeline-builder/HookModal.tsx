@@ -10,6 +10,7 @@ import { HookIcon } from './HookIcon';
 import { hookName } from './Canvas';
 import { Menu } from './Menu';
 import { AddedLine, WriteAnswer } from './AddedLine';
+import { useDraft } from './useDraft';
 import { Attachment, boundaryOf } from './AttachForm';
 import {
     HookType, HookWhen, OfferedEntry, PipelineChoices, PipelineHook, PipelineStep, SkillChoice,
@@ -24,6 +25,8 @@ interface Props {
     choices: PipelineChoices;
     /** The hook being changed, when this is an edit rather than an addition. */
     editing?: PipelineHook | null;
+    /** Typed text here is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onCancel: () => void;
     /** `keepOpen` asks the parent to leave the modal up for another one. */
     onAttach: (attachment: Attachment, keepOpen: boolean) => void;
@@ -195,6 +198,8 @@ export function HookModal(props: Props) {
     const [stepAfter, setStepAfter] = useState(
         form?.after ?? form?.sequence[form.sequence.length - 1] ?? '');
     const [stepWrites, setStepWrites] = useState('');
+    useDraft(Boolean(stepName || stepWrites)
+        || value !== (editing?.summary ?? '') || note !== (editing?.note ?? ''), props.onDraft);
 
     const kind = KINDS.find(k => k.type === hookType)!;
     const all = places(step);

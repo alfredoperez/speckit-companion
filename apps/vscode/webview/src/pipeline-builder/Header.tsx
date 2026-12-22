@@ -10,6 +10,7 @@ import { PipelineBuildKind, PipelineGraph, needsBuild } from '../../../src/proto
 import { changed, unbuiltLine } from './changes';
 import { PipelineTotals, totals } from './counts';
 import { Menu, MenuOption } from './Menu';
+import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { WorkflowMenu } from './WorkflowMenu';
 
 interface Props {
@@ -32,6 +33,8 @@ interface Props {
     onDismissFirstRun?: () => void;
     /** The workflow was switched to from this panel and has not been built since. */
     selectedNotBuilt?: boolean;
+    /** The open projects, when there are several. */
+    projectMenu?: ProjectMenuProps;
     /** Render the workflow list open, for a story or a capture. */
     workflowsOpen?: boolean;
 }
@@ -151,6 +154,7 @@ export function Header(props: Props) {
         <header class="builder-header">
             <div class="builder-identity">
                 <span class="builder-title">Workflow</span>
+                {props.projectMenu && <ProjectMenu {...props.projectMenu} />}
                 <div class={`builder-workflow${selected ? ' builder-workflow--selected' : ''}`}>
                     <WorkflowMenu
                         available={graph.workflows.available}

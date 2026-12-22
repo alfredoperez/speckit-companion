@@ -25,7 +25,7 @@ import {
     routeReads,
 } from '../../protocol/pipeline';
 import { createDispatcher, DispatcherMap } from '../../core/utils/dispatcher';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
 import { cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from './specPresets';
@@ -38,7 +38,7 @@ import { latestRun, reportHolds } from './latestRun';
 import {
     formatStockCommands, hookableSteps, installedExtensions, readStockWorkflow, stockFileToOpen,
 } from './stockWorkflow';
-import { formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { readPipelineBuildState, COMPANION_CONFIG_REL } from '../specs/pipelineBuild';
 import {
     readPipelineGraph,
@@ -120,12 +120,18 @@ export class PipelineBuilderPanel {
     private report: BuildReport | null = null;
     /** The last graph drawn, so a status line can name a node the way its card does. */
     private drawn: PipelineGraphResult | null = null;
+    /** Names this board's page: the last one stays clickable until the new one loads. */
+    private readonly page = nonce();
+    private hasDraft = false;
+    /** Replaced by another project's board, or closed: a write still running must not draw here. */
+    private retired = false;
 
     private constructor(
         private readonly panel: vscode.WebviewPanel,
         private readonly context: vscode.ExtensionContext,
         private readonly outputChannel: vscode.OutputChannel,
         private readonly workspaceRoot: string,
+        private readonly fromMenu = false,
     ) {
         this.panel.webview.html = this.html();
         this.panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -167,17 +173,19 @@ export class PipelineBuilderPanel {
             watcher.onDidDelete(() => void this.send(), null, this.disposables);
             this.disposables.push(watcher);
         }
+        this.disposables.push(onDidChangeOpenProjects(() => this.followOpenProjects()));
     }
 
-    static show(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel): void {
-        const workspaceRoot = getProjectRoot();
+    static show(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string): void {
+        const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
             void vscode.window.showWarningMessage('Open a workspace folder to see its pipeline.');
             return;
         }
-        if (PipelineBuilderPanel.current) {
-            PipelineBuilderPanel.current.panel.reveal();
-            void PipelineBuilderPanel.current.send();
+        const shown = PipelineBuilderPanel.current;
+        if (shown) {
+            shown.panel.reveal();
+            if (project && project !== shown.workspaceRoot) { void shown.choose(project); } else { void shown.send(); }
             return;
         }
         const panel = vscode.window.createWebviewPanel(
@@ -195,8 +203,54 @@ export class PipelineBuilderPanel {
             panel, context, outputChannel, workspaceRoot);
     }
 
+    /** A new board on the same tab, so a write already queued still finishes in the project it was made for. */
+    private switchTo(root: string, fromMenu = false): void {
+        this.retire();
+        PipelineBuilderPanel.current = new PipelineBuilderPanel(
+            this.panel, this.context, this.outputChannel, root, fromMenu);
+    }
+
+    /** The person asked for another project, so an unsaved edit is theirs to keep. */
+    private async choose(root: string): Promise<void> {
+        if (this.hasDraft) {
+            const action = 'Discard and switch';
+            const choice = await vscode.window.showWarningMessage(
+                `Show ${projectName(root)} in the Workflow Builder?`,
+                { modal: true, detail: 'What you are editing is not saved.' }, action);
+            if (choice !== action || this.retired) { return; }
+        }
+        this.switchTo(root, true);
+    }
+
+    private followOpenProjects(): void {
+        const next = getProjectRoot();
+        // An unsaved edit keeps the board of a folder that left, until it is saved or dropped.
+        if (!next || this.hasDraft || isInWindow(this.workspaceRoot)) { this.sendProjects(); return; }
+        this.switchTo(next);
+        void vscode.window.showInformationMessage(
+            `${path.basename(this.workspaceRoot)} is no longer open in this window. The Workflow Builder shows ${projectName(next)}.`);
+    }
+
+    private sendProjects(): void {
+        const projects = [...new Set([...getOpenProjects(), this.workspaceRoot])].map(root => ({
+            root, name: projectName(root),
+            ...(projectKind(root) === 'stock' ? {} : { buildState: readPipelineBuildState(root).kind }),
+        }));
+        void this.post({ type: 'projects', projects, project: this.workspaceRoot });
+    }
+
     private readonly handlers: DispatcherMap<BuilderToExtensionMessage, []> = {
         ready: () => this.send(),
+        selectProject: async message => {
+            if (message.root !== this.workspaceRoot && getOpenProjects().includes(message.root)) {
+                await this.choose(message.root);
+            }
+        },
+        draft: message => {
+            this.hasDraft = message.open;
+            if (!message.open && !isInWindow(this.workspaceRoot)) { this.followOpenProjects(); }
+        },
+        readProjects: () => this.sendProjects(),
         readHookRuns: async () => {
             await this.post({ type: 'hookRuns', answer: await readHookRuns(this.workspaceRoot) });
         },
@@ -674,11 +728,11 @@ export class PipelineBuilderPanel {
         },
 
         runStockCommand: async () => {
-            await vscode.commands.executeCommand('speckit.constitution');
+            await vscode.commands.executeCommand('speckit.constitution', this.workspaceRoot);
         },
 
         installCompanion: async () => {
-            await vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+            await vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', this.workspaceRoot);
         },
 
         /**
@@ -779,8 +833,10 @@ export class PipelineBuilderPanel {
         status?: PipelineStatus,
     ): Promise<boolean> {
         // One at a time: each write reads the file the previous one left, so two quick moves cannot both read the old file.
-        const turn = this.writing.then(() => this.writeNow(run, what, status));
-        this.writing = turn.catch(() => undefined);
+        // Per project, since a board left and opened again is a new one.
+        const before = PipelineBuilderPanel.writing.get(this.workspaceRoot) ?? Promise.resolve();
+        const turn = before.then(() => this.writeNow(run, what, status));
+        PipelineBuilderPanel.writing.set(this.workspaceRoot, turn.catch(() => undefined));
         return turn;
     }
 
@@ -793,7 +849,7 @@ export class PipelineBuilderPanel {
         return node?.name || anchor;
     }
 
-    private writing: Promise<unknown> = Promise.resolve();
+    private static readonly writing = new Map<string, Promise<unknown>>();
 
     private async writeNow(
         run: (script: string) => Promise<string | null>,
@@ -905,6 +961,10 @@ export class PipelineBuilderPanel {
 
     /** Tell the panel, not the editor. */
     private say(text: string): void {
+        if (this.retired && PipelineBuilderPanel.current) {
+            void vscode.window.showWarningMessage(`${path.basename(this.workspaceRoot)}: ${text}`);
+            return;
+        }
         void this.post({ type: 'notice', text });
     }
 
@@ -1055,7 +1115,8 @@ export class PipelineBuilderPanel {
      * gain a `companion.yml`, a `.specify/companion/` directory or a build, and
      * the way to make that impossible is to refuse before a handler runs.
      */
-    private readonly route = async (message: BuilderToExtensionMessage): Promise<void> => {
+    private readonly route = async (message: BuilderToExtensionMessage & { page?: string }): Promise<void> => {
+        if (message.page && message.page !== this.page) { return; }
         const refusal = stockRefusal(projectKind(this.workspaceRoot), message.type);
         if (refusal) { this.say(refusal); return; }
         await this.dispatch(message);
@@ -1076,7 +1137,7 @@ export class PipelineBuilderPanel {
         let report: BuildReport | null = null;
         try {
             report = await vscode.commands.executeCommand<BuildReport | null>(
-                command, { quiet: true }) ?? null;
+                command, { quiet: true, project: this.workspaceRoot }) ?? null;
         } finally {
             // A Build pressed while Review's preview was still running answers last.
             if (this.runs.isNewest(ticket)) { await this.answer(ticket, report); }
@@ -1124,6 +1185,11 @@ export class PipelineBuilderPanel {
     }
 
     private async send(): Promise<void> {
+        if (this.retired) {
+            PipelineBuilderPanel.current?.sendProjects();
+            return;
+        }
+        this.sendProjects();
         try {
             await this.sendBoard();
         } finally {
@@ -1140,7 +1206,7 @@ export class PipelineBuilderPanel {
             // command the board draws is named the way a run of it is typed.
             const view = formatStockCommands(
                 readStockWorkflow(this.workspaceRoot, this.drawing),
-                formatCommandForProvider);
+                command => formatCommandForProvider(command, undefined, dispatchRoot(this.workspaceRoot)));
             await this.post({ type: 'stock', view });
             return;
         }
@@ -1167,7 +1233,7 @@ export class PipelineBuilderPanel {
     }
 
     private post(message: ExtensionToBuilderMessage): Thenable<boolean> {
-        return this.panel.webview.postMessage(message);
+        return this.retired ? Promise.resolve(false) : this.panel.webview.postMessage(message);
     }
 
     private html(): string {
@@ -1187,7 +1253,7 @@ export class PipelineBuilderPanel {
 <link href="${styles}" rel="stylesheet">
 <title>Workflow Builder</title>
 </head>
-<body>
+<body data-page="${this.page}"${this.fromMenu ? ' data-from-menu' : ''}>
 <div id="app-root"></div>
 <script nonce="${id}" src="${script}"></script>
 </body>
@@ -1197,6 +1263,11 @@ export class PipelineBuilderPanel {
     private dispose(): void {
         PipelineBuilderPanel.current = undefined;
         this.panel.dispose();
+        this.retire();
+    }
+
+    private retire(): void {
+        this.retired = true;
         while (this.disposables.length) {
             this.disposables.pop()?.dispose();
         }
@@ -1209,6 +1280,6 @@ export function registerPipelineBuilderCommands(
 ): void {
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.companion.openPipelineBuilder',
-            () => PipelineBuilderPanel.show(context, outputChannel)),
+            (row?: { projectRoot?: string }) => PipelineBuilderPanel.show(context, outputChannel, row?.projectRoot)),
     );
 }

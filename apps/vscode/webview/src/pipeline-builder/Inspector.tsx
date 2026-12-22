@@ -13,6 +13,7 @@ import { SidePanel } from './SidePanel';
 import { MoveTarget } from './moves';
 import { useState } from 'preact/hooks';
 import { PipelineNode } from '../../../src/protocol/pipeline';
+import { useDraft } from './useDraft';
 
 interface Props {
     node: PipelineNode;
@@ -24,6 +25,8 @@ interface Props {
     /** Shared blocks the build stitches in here. */
     parts: string[];
     onClose: () => void;
+    /** An unsaved edit is open, or no longer is. */
+    onDraft?: (open: boolean) => void;
     onOpenFile: () => void;
     onSave: (body: string) => void;
     onRestore: () => void;
@@ -156,6 +159,7 @@ export function Inspector(props: Props) {
     // thing you had to do first are the same action.
     const [draft, setDraft] = useState<string | null>(null);
     const editing = draft !== null;
+    useDraft(editing, props.onDraft);
 
     const frame = node.id === FRAME;
     const canRestore = Boolean(node.replaced && node.shipped);

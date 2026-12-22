@@ -37,6 +37,8 @@ export interface MenuOption {
     checked?: boolean;
     /** A quiet word at the row's end, such as "built". */
     trail?: string;
+    /** The quiet word says something is still to do. */
+    waiting?: boolean;
     /** A name that is a file stem, set in the mono face. */
     mono?: boolean;
     /** The row opens something further, drawn with a chevron. */
@@ -55,6 +57,8 @@ interface Props {
     title: string;
     options: MenuOption[];
     onPick: (id: string) => void;
+    /** A person opened it, so what it lists can be read again. */
+    onOpen?: () => void;
     /** Styling hook, so a phase tool and an inspector action can differ. */
     class?: string;
     /** Shown, and inert, when there is nothing to offer. */
@@ -121,7 +125,7 @@ function clippedAway(element: HTMLElement): boolean {
 }
 
 export function Menu({
-    trigger, title, options, onPick, disabled, disabledTitle, defaultOpen,
+    trigger, title, options, onPick, onOpen, disabled, disabledTitle, defaultOpen,
     label, caret = true, align = 'left', floating = false, heading, ...rest
 }: Props) {
     const [open, setOpen] = useState(Boolean(defaultOpen));
@@ -134,6 +138,12 @@ export function Menu({
 
     const items = () => Array.from(
         list.current?.querySelectorAll<HTMLButtonElement>('.pb-menu-option') ?? []);
+
+    const show = () => {
+        byHand.current = true;
+        setOpen(true);
+        onOpen?.();
+    };
 
     /** Close, and give the keyboard back where it came from. */
     const shut = () => {
@@ -228,12 +238,11 @@ export function Menu({
             <button type="button" class={`pb-menu-trigger ${rest.class ?? ''}`}
                 title={title} ref={button}
                 aria-label={label} aria-expanded={open} aria-haspopup="menu"
-                onClick={() => { byHand.current = true; setOpen(!open); }}
+                onClick={() => (open ? setOpen(false) : show())}
                 onKeyDown={(event: KeyboardEvent) => {
                     if (event.key !== 'ArrowDown' || open) { return; }
                     event.preventDefault();
-                    byHand.current = true;
-                    setOpen(true);
+                    show();
                 }}>
                 {trigger}
                 {caret && (
@@ -281,7 +290,11 @@ export function Menu({
                                             <span class="pb-menu-note">{option.note}</span>
                                         )}
                                     </span>
-                                    {option.trail && <span class="pb-menu-trail">{option.trail}</span>}
+                                    {option.trail && (
+                                        <span class={`pb-menu-trail${option.waiting ? ' pb-menu-trail--waiting' : ''}`}>
+                                            {option.trail}
+                                        </span>
+                                    )}
                                     {option.checked && (
                                         <svg class="pb-menu-check" width="14" height="14" viewBox="0 0 14 14"
                                             fill="none" stroke="currentColor" stroke-width="1.5"
