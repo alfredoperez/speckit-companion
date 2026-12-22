@@ -130,33 +130,33 @@
   "verified": [
     {
       "what": "Related suites",
-      "command": "git diff --name-only | grep '\\.tsx\\?$' | grep -v 'stories\\|__mocks__' | xargs npx jest --findRelatedTests apps/vscode/src/features/pipeline-builder/__tests__/builderProjects.test.ts apps/vscode/webview/src/pipeline-builder/__tests__/ProjectMenu.test.tsx",
+      "command": "git diff --name-only origin/main | grep '\\.tsx\\?$' | grep -v 'stories\\|__mocks__' | xargs npx jest --maxWorkers=3 --findRelatedTests",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 77.0,
-      "result": "Snapshots:   0 total · Time:        75.893 s · Ran all test suites related to files matching /apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/builderProjects.test.ts|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/ProjectMenu.test.tsx|apps\\/vscode\\/src\\/core\\/projectRoot.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/stockGuard.test.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/builderPanel.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/stockGuard.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/pipelineBuildCommands.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/rowOwningProject.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/pipelineBuildCommands.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/protocol\\/pipeline.ts|apps\\/vscode\\/tests\\/unit\\/pipeline-builder\\/builderPanel.spec.ts|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/BrokenPipeline.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Header.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Inspector.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Menu.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/StockBoard.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/index.tsx/i.",
-      "commit": "0cc70594",
-      "tree": "776ad4e8f9c8e50089a388d615f7dc70e5026b94"
+      "durationSeconds": 73.4,
+      "result": "Snapshots:   0 total · Time:        72.46 s, estimated 207 s · Ran all test suites related to files matching /apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/owningProject.test.ts|apps\\/vscode\\/src\\/ai-providers\\/cliTerminalProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/promptBuilder.ts|apps\\/vscode\\/src\\/ai-providers\\/wibeyCliProvider.ts|apps\\/vscode\\/src\\/core\\/projectRoot.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/builderProjects.test.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/__tests__\\/stockGuard.test.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/builderPanel.ts|apps\\/vscode\\/src\\/features\\/pipeline-builder\\/stockGuard.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/specEditorProvider.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/pipelineBuildCommands.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/rowOwningProject.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/pipelineBuildCommands.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/protocol\\/pipeline.ts|apps\\/vscode\\/src\\/protocol\\/spec-editor.ts|apps\\/vscode\\/tests\\/unit\\/pipeline-builder\\/builderPanel.spec.ts|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/BrokenPipeline.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Header.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/HookModal.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Inspector.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/Menu.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/ProjectMenu.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/StockBoard.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/StockHookModal.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/HookModal.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/ProjectMenu.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/StockHooks.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/__tests__\\/StructureApp.test.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/index.tsx|apps\\/vscode\\/webview\\/src\\/pipeline-builder\\/useDraft.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/__tests__\\/chosenProject.test.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/index.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/types.ts/i.",
+      "commit": "fb575982",
+      "tree": "74596fb2d2e56ff7daf43fdc3be922eccd942046"
     },
     {
       "what": "Type check",
       "command": "npx tsc --noEmit -p . && npx tsc --noEmit -p tsconfig.webview.json",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 6.8,
+      "durationSeconds": 7.1,
       "result": "npm notice run 'tsc' --noEmit -p . · npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p tsconfig.webview.json",
-      "commit": "0cc70594",
-      "tree": "3f8a45179bf105abc86e6a5a4d1b8fdacfa17162"
+      "commit": "fb575982",
+      "tree": "be9e6aeeb2f5dc1fc3f9ff54317df0aa2e43b153"
     },
     {
       "what": "Lint",
       "command": "npm run lint",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 0.5,
+      "durationSeconds": 0.6,
       "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
-      "commit": "0cc70594",
-      "tree": "6a9e5772de9b5aec75dcc8967463f2196ca21618"
+      "commit": "fb575982",
+      "tree": "75742918ad83a05056fdeaa4b37aebf72182d8d9"
     },
     {
       "what": "plan blocks check out",
@@ -165,8 +165,8 @@
       "exitCode": 0,
       "durationSeconds": 0.1,
       "result": "no output",
-      "commit": "0cc70594",
-      "tree": "5519bd8523cd222793bc44f94a51a5bdabd489ed"
+      "commit": "fb575982",
+      "tree": "9de9da99cd84b2fc95880e0e2eb0816520621eb5"
     }
   ],
   "decisions": [

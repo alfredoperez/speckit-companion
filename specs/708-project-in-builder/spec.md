@@ -30,7 +30,7 @@ Someone with several projects open looks at one project's workflow, then at anot
 - **FR-003**: Choosing a project MUST move the whole board there: what it draws, what it watches, what it writes, Build, Preview, presets, the constitution and the Companion install.
 - **FR-004**: A change already asked for MUST finish in the project it was made in.
 - **FR-005**: The Specs list MUST offer Open Workflow Builder on each project's row, before New Spec.
-- **FR-006**: When the shown project leaves the window, the board MUST show the window's project and say so.
+- **FR-006**: When the shown project leaves the window, the board MUST show the window's project and say so. An edit that is not saved keeps the board there until it is saved or dropped.
 - **FR-007**: With one open project, the board MUST look and behave as today.
 - **FR-008**: A click on the page of the project just left MUST change nothing, and leaving instructions being edited MUST ask first.
 
