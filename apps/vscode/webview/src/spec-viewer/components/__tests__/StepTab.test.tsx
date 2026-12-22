@@ -214,7 +214,7 @@ describe('StepTab — #229 in-flight sync glyph', () => {
             currentStep: 'specify',
             stepHistory: { spec: { startedAt: '2026-05-20T20:05:00Z', completedAt: null } },
         }));
-        viewerState.value = { status: 'specifying', highlights: [], activeSubstep: null } as any;
+        viewerState.value = { status: 'draft', highlights: [], activeSubstep: null } as any;
         rerender(c, baseProps({
             doc: doc('spec', false, 'Specification'),
             index: 0,

@@ -38,7 +38,7 @@ export function declaredStepFile(step: WorkflowStepConfig): string {
     return step.file ?? (step.name === 'specify' ? STOCK_SPEC_FILE : `${step.name}.md`);
 }
 
-/** The tab a step's document opens under. The feature spec is `spec` whatever its step is called; any other document takes its step's name. */
+/** The tab a step's document opens under: `spec` for the `specify` step's feature spec, else the step's own name. */
 export function stepDocType(step: WorkflowStepConfig): string {
     return step.name === 'specify' && isFeatureSpecFile(declaredStepFile(step)) ? 'spec' : step.name;
 }

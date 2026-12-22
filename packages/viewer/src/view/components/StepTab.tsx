@@ -57,7 +57,7 @@ export function StepTab(props: StepTabProps) {
 
     const run = {
         status: vs?.status,
-        activeStep,
+        activeStep: activeStep === phase ? stepName : activeStep,
         currentStep,
         stepBadges: vs?.steps,
         stepHistory,
