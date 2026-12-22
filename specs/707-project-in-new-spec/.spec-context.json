@@ -125,12 +125,11 @@
       "what": "plan blocks check out",
       "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/707-project-in-new-spec --strict",
       "source": "derived",
-      "exitCode": 1,
-      "durationSeconds": 0.0,
-      "result": "  WARNING plan.md:20  this spec is sized `simple`, which writes no screens (simple-size) ·   ERROR   plan.md:25  note 1 has no `(1)` dot in the block (note-without-dot) ·   1 error(s), 1 warning(s)",
-      "warnings": [
-        "exited 1"
-      ]
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "no output",
+      "commit": "87dd6311",
+      "tree": "bde6d83ac7ea8a534958c935311ba315f287d745"
     },
     {
       "what": "Related suites",
