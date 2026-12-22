@@ -41,7 +41,7 @@ This is Spec Kit's own step. It writes `.specify/memory/constitution.md`, once p
   caption="The Steering view, with the Constitution under SpecKit Project Files. Clicking it opens the file."
 />
 
-The plan step checks its design against the constitution and records the result in `plan.md`.
+The plan step checks its design against the constitution and records the result in `plan.md`. When your request itself breaks one of the rules, the Companion command stops and asks: follow the rule, or make an exception for this change. No tasks or code are written before you answer, and only your answer grants the exception.
 
 ## Specify
 
@@ -62,7 +62,7 @@ The Companion command sizes the change before it writes the spec, and prints the
 | Normal | Anything else | Writes only the spec. You continue with plan, then tasks. |
 | Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal. The verdict is recorded. |
 
-A migration, deleted stored data or a contract other code depends on is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Sized simple: 6 files, 8 tasks projected`.
+A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Sized simple: 6 files, 8 tasks projected`.
 
 When specify settles, **Specification** is checked in the rail, the badge reads **Specified**, and the footer offers **Next: Plan**. After a simple verdict, Plan and Tasks are checked too and the footer offers **Next: Implement**.
 
