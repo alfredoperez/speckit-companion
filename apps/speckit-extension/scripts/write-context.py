@@ -374,6 +374,11 @@ def _apply_hook(args):
         _record_outcome(True, None)
         return 0
     if args.hook == "start":
+        if step in ("tasks", "implement") and open_plan_question(resolve_feature_dir(_repo_root(), args.feature_dir)) is not None:
+            msg = f"not starting {step}: the plan still waits for your answer"
+            print(f"[companion] {msg}", file=sys.stderr)
+            _record_outcome(False, msg)
+            return 0
         args.kind, args.status = "start", HOOK_START_STATUS.get(step)
         return None
     if step == "implement":
@@ -471,6 +476,18 @@ _EVENT_NOOP = False
 
 def _epoch(stamp: str) -> float:
     return datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp()
+
+
+_OPEN_DECIDE = re.compile(r"\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*([^\]]*)", re.I)
+
+
+def open_plan_question(feature_dir: Path | None) -> str | None:
+    """The question the plan's `Decide:` line still waits on, or None; an unreadable plan waits on nothing."""
+    try:
+        waiting = _OPEN_DECIDE.search((feature_dir / "plan.md").read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return None
+    return waiting.group(1).strip() if waiting else None
 
 
 def _apply_event(args):

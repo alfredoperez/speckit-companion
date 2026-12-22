@@ -64,6 +64,13 @@ class AnOpenPlanQuestionStopsTheEngine(unittest.TestCase):
             self.assertEqual(r.returncode, 1, line)
             self.assertIn("Keep the label?", r.stderr)
 
+    def test_the_question_plan_asks_about_a_broken_rule_stops_it(self):
+        node = (SCRIPT.parents[1] / "nodes" / "plan" / "constitution-check.md").read_text(encoding="utf-8")
+        line = next(l.strip() for l in node.splitlines() if l.strip().startswith("Decide: ["))
+        r = self._run(f"# Plan\n\n## Decisions needed\n\n{line}\n")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("Follow the rule or make an exception?", r.stderr)
+
     def test_anything_else_passes(self):
         for plan in (None, "# Plan\n\nDecide: none\n", "# Plan\n\nDecide: keep it\n\nNo [NEEDS CLARIFICATION] left.\n"):
             self.assertEqual(self._run(plan).returncode, 0, plan)

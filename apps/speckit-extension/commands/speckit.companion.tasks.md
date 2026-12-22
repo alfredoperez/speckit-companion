@@ -8,6 +8,8 @@ description: "Companion tasks — user-story phased task list"
 $ARGUMENTS
 ```
 
+**First, before recording anything:** when the `Decide:` line of the feature's `plan.md` still holds a `[NEEDS CLARIFICATION` marker, record no start and write no tasks. Repeat that question, say the plan command takes the answer, and stop.
+
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
 

@@ -12,7 +12,7 @@ reads: [review-first]
 [companion] Open choice: <the question, or none>
 ```
 
-With `none`, write `Decide: none`, ask nothing and go on. When a `by: you` decision in `.spec-context.json` already answers this very question, name the answer there and go on.
+With `none`, write `Decide: none`, or keep the answer about a rule that the line already holds, ask nothing and go on. When a `by: you` decision in `.spec-context.json` already answers this very question, name the answer there and go on.
 
 Otherwise make the line `Decide: [NEEDS CLARIFICATION: <the question>] No tasks or code before the answer.`, which holds this step open. Say the plan is ready to review and that answering also approves the rest of it. Ask with at most three options and your recommendation first, then **end your turn and wait**:
 

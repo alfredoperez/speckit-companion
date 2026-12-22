@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -318,19 +317,12 @@ def _print_size(feature_dir) -> int:
     return 0
 
 
-_OPEN_DECIDE = re.compile(r"\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*([^\]]*)", re.I)
-
-
 def _check_plan_answer(feature_dir) -> int:
     """Fail while the plan's `Decide:` line still waits for a person; anything unreadable passes."""
-    try:
-        plan = (feature_dir / "plan.md").read_text(encoding="utf-8")
-    except (OSError, ValueError, TypeError):
-        return 0
-    waiting = _OPEN_DECIDE.search(plan)
+    waiting = wc.open_plan_question(feature_dir)
     if waiting is None:
         return 0
-    print(f"[companion] The plan still waits for your answer: {waiting.group(1).strip()}", file=sys.stderr)
+    print(f"[companion] The plan still waits for your answer: {waiting}", file=sys.stderr)
     print("Approving the gate does not answer it. Run the plan command with your answer, then resume this run.", file=sys.stderr)
     return 1
 

@@ -113,6 +113,16 @@ class EventMode(unittest.TestCase):
         self.stop()
         self.assertEqual(len(self.plan_entries("complete")), 1)
 
+    def test_tasks_asked_for_too_early_leaves_the_waiting_plan_open(self):
+        self.prompt("/speckit-companion-plan")
+        plan = self.feature / "plan.md"
+        plan.write_text("# plan\n\nDecide: [NEEDS CLARIFICATION: keep the rule?]\n", encoding="utf-8")
+        self.prompt("/speckit-companion-tasks")
+        self.assertEqual([e["step"] for e in self.log()], ["plan"])
+        plan.write_text("# plan\n\nDecide: keep the rule\n", encoding="utf-8")
+        self.prompt("/speckit-companion-tasks")
+        self.assertIn("tasks", [e["step"] for e in self.log()])
+
     def test_converge_is_left_to_its_hooks(self):
         self.prompt("/speckit-converge")
         self.assertFalse(self.ctx.exists())
