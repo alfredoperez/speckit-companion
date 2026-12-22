@@ -45,6 +45,13 @@ export interface DispatchOptions {
     effort?: string;
     /** The spec this dispatch works on; pinned as `SPECIFY_FEATURE_DIRECTORY` so the terminal never falls back to `.specify/feature.json`. */
     specDir?: string;
+    /** The open project a dispatch without a spec yet runs in. */
+    projectRoot?: string;
+}
+
+/** The project a dispatch runs in: its spec's, else the one it names, else the window's. */
+export function dispatchProject(options: DispatchOptions | undefined): string | undefined {
+    return getProjectRootForPath(options?.specDir ?? options?.projectRoot);
 }
 
 /** Terminal env that pins the spec, as a workspace-relative forward-slash path every resolver accepts. */
@@ -135,7 +142,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
     }
 
     async executeSlashCommand(command: string, title?: string, autoExecute: boolean = true, options?: DispatchOptions): Promise<vscode.Terminal> {
-        const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
+        const slashCommand = toSlashCommand(command, undefined, dispatchProject(options));
         return this.runVisible(
             { mode: 'slash', prompt: slashCommand, slashCommand, dispatchOptions: options },
             title ?? this.defaultTerminalTitle,
@@ -229,7 +236,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
 
             const terminal = vscode.window.createTerminal({
                 name: title,
-                cwd: getProjectRootForPath(ctx.dispatchOptions?.specDir),
+                cwd: dispatchProject(ctx.dispatchOptions),
                 location: { viewColumn: vscode.ViewColumn.Two },
                 ...specPinEnv(ctx.dispatchOptions?.specDir),
             });
@@ -281,7 +288,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
 
         return executeCommandInHiddenTerminal({
             commandLine: plan.commandLine,
-            cwd: getProjectRootForPath(ctx.dispatchOptions?.specDir),
+            cwd: dispatchProject(ctx.dispatchOptions),
             terminalName: this.headlessTerminalName,
             outputChannel: this.outputChannel,
             logPrefix: this.logPrefix,

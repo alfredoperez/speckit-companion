@@ -42,20 +42,27 @@ export interface WorkflowDefinition {
     supportsAuto?: boolean;
 }
 
+/** An open project a new spec can go to. */
+export interface ProjectChoice {
+    root: string;
+    name: string;
+}
+
 // ============================================
 // Message Types: Webview → Extension
 // ============================================
 
 export type SpecEditorToExtensionMessage =
-    | { type: 'submit'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs }
-    | { type: 'submitAuto'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs }
-    | { type: 'submitCommand'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs; command: string }
+    | { type: 'submit'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs; project?: string }
+    | { type: 'submitAuto'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs; project?: string }
+    | { type: 'submitCommand'; content: string; images: string[]; workflow: string; chosenAs: WorkflowChosenAs; project?: string; command: string }
     | { type: 'preview' }
     | { type: 'attachImage'; name: string; size: number; dataUri: string }
     | { type: 'removeImage'; imageId: string }
     | { type: 'ready' }
     | { type: 'cancel' }
     | { type: 'confirmPrefill' }
+    | { type: 'chooseProject'; root: string }
     | { type: 'installSpecKitExtension'; prompt?: InstallPrompt }
     | { type: 'openReadme' }
     | { type: 'dismissInstallBanner'; prompt: InstallPrompt };
@@ -65,7 +72,9 @@ export type SpecEditorToExtensionMessage =
 // ============================================
 
 export type ExtensionToSpecEditorMessage =
-    | { type: 'init'; workflows: WorkflowDefinition[]; defaultWorkflow?: string; prefill?: string }
+    | { type: 'init'; workflows: WorkflowDefinition[]; defaultWorkflow?: string; prefill?: string; installBanner: string }
+    /** Sent with two or more open projects, and with an empty list when only one is left. */
+    | { type: 'projects'; projects: ProjectChoice[]; project?: string }
     | { type: 'prefill'; content: string; replace?: boolean }
     | { type: 'imageSaved'; imageId: string; thumbnailUri: string; originalName: string }
     | { type: 'imageRemoved'; imageId: string }

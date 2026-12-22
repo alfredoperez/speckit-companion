@@ -74,13 +74,20 @@ describe('a provider running a spec from the second open project', () => {
         expect(cwds()).toEqual([web, web]);
     });
 
+    it('opens in the project a new spec was sent to, before the spec has a folder', async () => {
+        await new ClaudeCodeProvider(context, output).executeInTerminal('/speckit-specify', 'New Spec', { projectRoot: web });
+        expect(createTerminal.mock.calls[0][0]).toMatchObject({ cwd: web });
+        expect(createTerminal.mock.calls[0][0].env?.SPECIFY_FEATURE_DIRECTORY).toBeUndefined();
+    });
+
     it('Codex sends the prompt file of that project', async () => {
         for (const [root, body] of [[api, 'the api prompt'], [web, 'the web prompt']]) {
             fs.mkdirSync(path.join(root, '.agents/skills/speckit-plan'), { recursive: true });
             fs.writeFileSync(path.join(root, '.agents/skills/speckit-plan/SKILL.md'), body);
         }
         await new CodexCliProvider(context, output).executeInTerminal('/speckit-plan', 'Plan', { specDir: webSpec });
-        expect(prompts[0]).toContain('the web prompt');
+        await new CodexCliProvider(context, output).executeInTerminal('/speckit-plan', 'Plan', { projectRoot: web });
+        expect(prompts).toEqual([expect.stringContaining('the web prompt'), expect.stringContaining('the web prompt')]);
     });
 
     it('names the command the way that project spells it', () => {

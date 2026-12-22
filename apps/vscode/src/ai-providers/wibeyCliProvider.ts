@@ -2,9 +2,9 @@ import * as vscode from 'vscode';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { AIProviders } from '../core/constants';
-import { getOpenProjects, getProjectRootForPath } from '../core/projectRoot';
+import { getOpenProjects } from '../core/projectRoot';
 import { IAIProvider, AIExecutionResult, toSlashCommand } from './aiProvider';
-import type { DispatchOptions } from './cliTerminalProvider';
+import { dispatchProject, type DispatchOptions } from './cliTerminalProvider';
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { ensureCliInstalled } from '../core/utils/installUtils';
 import { splitContextPreamble } from './promptBuilder';
@@ -121,7 +121,7 @@ export class WibeyCliProvider implements IAIProvider {
     private async dispatch(prompt: string, options?: DispatchOptions): Promise<vscode.Terminal> {
         await this.ensureInstalled();
 
-        const { terminal, isNew } = this.findOrCreateTerminal(getProjectRootForPath(options?.specDir));
+        const { terminal, isNew } = this.findOrCreateTerminal(dispatchProject(options));
         terminal.show();
 
         // Strip the context-preamble injected by SpecKit so only the
@@ -162,7 +162,7 @@ export class WibeyCliProvider implements IAIProvider {
         _autoExecute?: boolean,
         options?: DispatchOptions,
     ): Promise<vscode.Terminal> {
-        const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
+        const slashCommand = toSlashCommand(command, undefined, dispatchProject(options));
         return this.dispatch(slashCommand, options);
     }
 

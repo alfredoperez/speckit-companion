@@ -16,6 +16,8 @@ export interface CreateSpecMockProps {
     narrow?: boolean;
     workflows?: MockWorkflowChoice[];
     selectedWorkflow?: string;
+    projects?: string[];
+    selectedProject?: string;
 }
 
 const MAX_CHARS = 50_000;
@@ -37,6 +39,8 @@ export function CreateSpecMock({
     narrow = false,
     workflows = MOCK_WORKFLOWS,
     selectedWorkflow = 'speckit',
+    projects = [],
+    selectedProject,
 }: CreateSpecMockProps) {
     const count = overLimit ? MAX_CHARS + 1200 : initialContent.length;
     const canSubmit = initialContent.trim().length > 0 && !overLimit && !submitting;
@@ -63,6 +67,14 @@ export function CreateSpecMock({
 
                 <div class="spec-editor-content">
                     <div class="workflow-row">
+                        {projects.length > 1 && (
+                            <div class="workflow-selector">
+                                <label class="workflow-selector-label" for="story-project">Project</label>
+                                <select class="workflow-select" id="story-project" value={selectedProject ?? projects[0]}>
+                                    {projects.map(name => <option value={name} key={name}>{name}</option>)}
+                                </select>
+                            </div>
+                        )}
                         {workflows.length > 1 && (
                             <div class="workflow-selector">
                                 <label class="workflow-selector-label" for="story-workflow">Workflow</label>

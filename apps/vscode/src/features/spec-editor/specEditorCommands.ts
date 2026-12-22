@@ -25,11 +25,11 @@ export function registerSpecEditorCommands(
 
     // Register open spec editor command
     context.subscriptions.push(
-        vscode.commands.registerCommand('speckit.openSpecEditor', (description?: unknown) => {
+        vscode.commands.registerCommand('speckit.openSpecEditor', (description?: unknown, project?: unknown) => {
             const prefill = typeof description === 'string' && description.trim()
                 ? description.slice(0, SIZE_LIMITS.DRAFT_CONTENT_CHARS)
                 : undefined;
-            return provider.show(prefill);
+            return provider.show(prefill, typeof project === 'string' ? project : undefined);
         })
     );
 

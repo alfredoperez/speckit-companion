@@ -10,7 +10,7 @@ import type {
     WorkflowDefinition
 } from './types';
 import { buildWorkflowChoices, resolveEffectiveDefaultWorkflow } from '../workflows';
-import { formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { warnCompanionFallback } from '../specs/dispatchStep';
 import { buildSpecifyCreationPreamble } from '../../ai-providers/promptBuilder';
 import { resolveDispatchForRoot } from '../specs/profileDispatch';
@@ -18,7 +18,7 @@ import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { resolveInstallPrompt, dismissInstallPrompt } from '../../speckit/specKitExtensionInstall';
 import { renderInstallBannerHtml } from './installBanner';
 import { AIProviders, WorkflowSteps, ConfigKeys, COMPANION_WORKFLOW_NAME, SPECKIT_WORKFLOW_NAME } from '../../core/constants';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { reportSpecCreated, sendTelemetryEvent, workflowTelemetryId, reportInstallPromptShown, reportInstallPromptClicked } from '../../core/telemetry';
 import * as crypto from 'crypto';
 
@@ -58,13 +58,82 @@ export class SpecEditorProvider {
     private workflows: Map<string, WorkflowDefinition> = new Map();
     private initPrefill: string | undefined;
     private offeredPrefill: string | undefined;
+    private chosenProject: string | undefined;
+    private shownName = '';
 
     constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly outputChannel: vscode.OutputChannel,
         private readonly tempFileManager: TempFileManager,
         private readonly draftManager: SpecDraftManager
-    ) {}
+    ) {
+        context.subscriptions.push(onDidChangeOpenProjects(() => this.followOpenProjects()));
+    }
+
+    /** The project the form shows, which is the window's once the chosen one is gone. */
+    private project(): string | undefined {
+        return this.chosenProject && getOpenProjects().includes(this.chosenProject) ? this.chosenProject : getProjectRoot();
+    }
+
+    private chooseProject(root: string | undefined): void {
+        const before = this.project();
+        this.chosenProject = root;
+        if (this.panel && this.project() !== before) {
+            this.sendProjects();
+            this.sendWorkflows();
+        }
+    }
+
+    private followOpenProjects(): void {
+        if (!this.panel) return;
+        const left = this.chosenProject;
+        const leftName = this.shownName;
+        const root = this.project();
+        this.sendProjects();
+        if (!left || left === root) return;
+        this.chosenProject = root;
+        this.sendWorkflows();
+        if (root) {
+            void vscode.window.showInformationMessage(
+                `${leftName} is no longer open in this window. The new spec will go to ${projectName(root)}.`
+            );
+        }
+    }
+
+    private sendProjects(): void {
+        const open = getOpenProjects();
+        const projects = open.length > 1 ? open.map(root => ({ root, name: projectName(root) })) : [];
+        const project = this.project();
+        this.shownName = project ? projectName(project) : '';
+        this.postMessage({ type: 'projects', projects, project });
+    }
+
+    private sendWorkflows(prefill?: string): void {
+        const root = this.project();
+        const workflows = this.buildWorkflowDefinitions();
+        const defaultWorkflow = resolveEffectiveDefaultWorkflow(root);
+        this.outputChannel.appendLine(`[SpecEditor] Sending ${workflows.length} workflows to webview (default: ${defaultWorkflow})`);
+        this.postMessage({
+            type: 'init',
+            workflows,
+            defaultWorkflow,
+            installBanner: this.renderBanner(root),
+            ...(prefill ? { prefill } : {}),
+        });
+    }
+
+    /** The install banner of a project: install when the spec-kit extension is missing, update when it is behind this build, else empty. */
+    private renderBanner(root: string | undefined): string {
+        const prompt = resolveInstallPrompt(this.context, root);
+        if (prompt) {
+            reportInstallPromptShown(prompt.kind === 'update' ? 'createSpecUpdate' : 'createSpec');
+        }
+        return renderInstallBannerHtml(prompt);
+    }
+
+    private installCompanion(root = this.project()): void {
+        void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', root);
+    }
 
     /**
      * The workflow entries sent to the webview: the shared pick-surface builder's
@@ -72,14 +141,14 @@ export class SpecEditorProvider {
      * provider-specific command formatting applied on top.
      */
     private buildWorkflowDefinitions(): WorkflowDefinition[] {
-        const root = getProjectRoot();
+        const root = this.project();
         const choices = buildWorkflowChoices(root, getConfiguredProviderType(), this.outputChannel);
         const workflows: WorkflowDefinition[] = choices.map(choice => ({
             name: choice.name,
             displayName: choice.displayName,
             description: choice.description,
             installed: choice.installed,
-            stepSpecify: `/${formatCommandForProvider(choice.entryCommand)}`,
+            stepSpecify: `/${formatCommandForProvider(choice.entryCommand, undefined, dispatchRoot(root))}`,
             ...(choice.supportsAuto ? { supportsAuto: true } : {}),
             ...(choice.specifyCommands?.length ? { specifyCommands: choice.specifyCommands } : {}),
         }));
@@ -101,11 +170,11 @@ export class SpecEditorProvider {
      * to the stock command because the spec-kit extension is missing
      * (FR-006/FR-007). Offers a one-click install without leaving the editor.
      */
-    private warnFellBackToStock(): void {
+    private warnFellBackToStock(root: string | undefined): void {
         this.outputChannel.appendLine(
             '[SpecEditor] Companion specify unavailable — spec-kit extension not installed; running stock speckit.specify.'
         );
-        warnCompanionFallback();
+        warnCompanionFallback(root);
     }
 
     /**
@@ -115,7 +184,7 @@ export class SpecEditorProvider {
      * (install kicked off — the caller aborts so no stock spec is silently made),
      * 'continue' (graceful stock downgrade), or 'cancel' (abort, create nothing).
      */
-    private async promptCompanionInstallFirst(): Promise<'install' | 'continue' | 'cancel'> {
+    private async promptCompanionInstallFirst(root: string | undefined): Promise<'install' | 'continue' | 'cancel'> {
         // Asked once. This is the only nudge that fires because the user asked for
         // something the extension provides, which is what earns it a modal — but a
         // modal that reappears after being answered is not asking, it is nagging.
@@ -132,7 +201,7 @@ export class SpecEditorProvider {
         );
         if (choice === 'Install SpecKit Companion') {
             reportInstallPromptClicked('createSpec');
-            void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+            this.installCompanion(root);
             return 'install';
         }
         if (choice === 'Use SpecKit Instead') {
@@ -148,7 +217,7 @@ export class SpecEditorProvider {
      * extension is missing. Auto has no stock twin, so it is suppressed rather
      * than downgraded — the run does not start.
      */
-    private warnAutoUnavailable(): void {
+    private warnAutoUnavailable(root: string | undefined): void {
         this.outputChannel.appendLine(
             '[SpecEditor] Companion auto unavailable — spec-kit extension not installed; Auto aborted.'
         );
@@ -159,7 +228,7 @@ export class SpecEditorProvider {
             )
             .then(choice => {
                 if (choice === 'Install spec-kit Extension') {
-                    void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+                    this.installCompanion(root);
                 }
             });
     }
@@ -167,13 +236,14 @@ export class SpecEditorProvider {
     /**
      * Show the spec editor webview
      */
-    public async show(prefill?: string): Promise<void> {
+    public async show(prefill?: string, project?: string): Promise<void> {
         if (prefill) {
             this.offeredPrefill = prefill;
         }
 
         // If panel exists, just reveal it
         if (this.panel) {
+            if (project) this.chooseProject(project);
             // A hidden panel has no live webview: it reloads on reveal and asks for init again.
             if (prefill && this.panel.visible) {
                 this.postMessage({ type: 'prefill', content: prefill });
@@ -185,6 +255,7 @@ export class SpecEditorProvider {
         }
 
         this.initPrefill = prefill;
+        this.chosenProject = project ?? getProjectRoot();
 
         // Create new session
         this.sessionId = generateSessionId();
@@ -225,6 +296,7 @@ export class SpecEditorProvider {
             this.sessionId = undefined;
             this.initPrefill = undefined;
             this.offeredPrefill = undefined;
+            this.chosenProject = undefined;
         });
     }
 
@@ -240,15 +312,15 @@ export class SpecEditorProvider {
                 break;
 
             case 'submit':
-                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs);
+                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs, message.project);
                 break;
 
             case 'submitAuto':
-                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs, undefined, true);
+                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs, message.project, undefined, true);
                 break;
 
             case 'submitCommand':
-                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs, message.command);
+                await this.handleSubmit(message.content, message.images, message.workflow, message.chosenAs, message.project, message.command);
                 break;
 
             case 'preview':
@@ -267,13 +339,17 @@ export class SpecEditorProvider {
                 this.handleCancel();
                 break;
 
+            case 'chooseProject':
+                this.chooseProject(message.root);
+                break;
+
             case 'confirmPrefill':
                 await this.handleConfirmPrefill();
                 break;
 
             case 'installSpecKitExtension':
                 reportInstallPromptClicked(message.prompt?.kind === 'update' ? 'createSpecUpdate' : 'createSpec');
-                void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+                this.installCompanion();
                 break;
 
             case 'openReadme':
@@ -290,13 +366,18 @@ export class SpecEditorProvider {
      * Handle webview ready - send initial data
      */
     private async handleReady(): Promise<void> {
-        const workflows = this.buildWorkflowDefinitions();
-        const workspaceRoot = getProjectRoot();
-        const defaultWorkflow = resolveEffectiveDefaultWorkflow(workspaceRoot);
-        this.outputChannel.appendLine(`[SpecEditor] Sending ${workflows.length} workflows to webview (default: ${defaultWorkflow})`);
         const prefill = this.initPrefill;
         this.initPrefill = undefined;
-        this.postMessage({ type: 'init', workflows, defaultWorkflow, ...(prefill ? { prefill } : {}) });
+        if (getOpenProjects().length > 1) this.sendProjects();
+        this.sendWorkflows(prefill);
+        if (this.attachedImages.size > 0) {
+            this.postMessage({
+                type: 'restoreImages',
+                images: Array.from(this.attachedImages.values(), image => ({
+                    id: image.id, thumbnailUri: image.thumbnailDataUri, originalName: image.originalName,
+                })),
+            });
+        }
     }
 
     private async handleConfirmPrefill(): Promise<void> {
@@ -317,7 +398,7 @@ export class SpecEditorProvider {
     /**
      * Handle spec submission
      */
-    private async handleSubmit(content: string, imageIds: string[], workflowName: string, chosenAs: WorkflowChosenAs, customCommand?: string, auto?: boolean): Promise<void> {
+    private async handleSubmit(content: string, imageIds: string[], workflowName: string, chosenAs: WorkflowChosenAs, shownProject: string | undefined, customCommand?: string, auto?: boolean): Promise<void> {
         if (!this.sessionId) {
             this.postMessage({ type: 'error', message: 'No active session' });
             return;
@@ -329,18 +410,23 @@ export class SpecEditorProvider {
         }
 
         // A not-installed Companion pick shows benefits + one-click install before any dispatch (Auto/custom opt out).
-        const root = getProjectRoot();
+        const root = this.project();
+        if (shownProject && shownProject !== root) {
+            this.sendProjects();
+            this.sendWorkflows();
+            this.postMessage({ type: 'error', message: 'The project you chose is no longer open. Check Project, then create the spec again.' });
+            return;
+        }
         const companionNeedsInstall =
             workflowName === COMPANION_WORKFLOW_NAME &&
             !auto &&
             !customCommand &&
             !(root ? isCompanionInstalled(root) : false);
-        let installFirstHandled = false;
         // The effective post-install-modal selection: what this spec actually runs,
         // seeded into its record and reported to telemetry (FR-009).
         let effectiveWorkflowName = workflowName;
         if (companionNeedsInstall) {
-            const decision = await this.promptCompanionInstallFirst();
+            const decision = await this.promptCompanionInstallFirst(root);
             // Nothing was posted yet, so the editor stays interactive on abort.
             if (decision === 'cancel') return;
             if (decision === 'install') {
@@ -349,7 +435,6 @@ export class SpecEditorProvider {
                 return;
             }
             // decision === 'continue' → the user chose stock; proceed with the graceful downgrade.
-            installFirstHandled = true;
             effectiveWorkflowName = SPECKIT_WORKFLOW_NAME;
         }
 
@@ -380,10 +465,13 @@ export class SpecEditorProvider {
                 this.outputChannel.appendLine('[SpecEditor] Warning: Copilot has limited image support');
             }
 
+            const workspaceRoot = dispatchRoot(root);
+
             // Create temp file set
             const tempFileSet = await this.tempFileManager.createTempFileSet(
                 this.sessionId,
-                content,
+                // An editor panel stays in the window's folder, so its prompt says where the spec goes.
+                root === workspaceRoot ? content : `${content}\n\nCreate this spec in the project at ${root}, not in the folder this chat is open in.`,
                 images
             );
             this.outputChannel.appendLine(`[SpecEditor] Created temp file set: ${tempFileSet.id}`);
@@ -399,7 +487,8 @@ export class SpecEditorProvider {
                 const rewriteMap = await this.tempFileManager.stageImagesInWorkspace(
                     tempFileSet.id,
                     images,
-                    tempFileSet.imageFilePaths
+                    tempFileSet.imageFilePaths,
+                    root ? vscode.Uri.file(root) : undefined
                 );
                 if (Object.keys(rewriteMap).length > 0) {
                     await this.tempFileManager.rewriteImageRefsInFile(
@@ -422,23 +511,23 @@ export class SpecEditorProvider {
             // command — but guard the missing-extension case: downgrade to stock
             // speckit.specify (and warn) when the spec-kit extension is absent so a
             // Companion pick never dispatches an unresolvable /speckit.companion.*.
-            const workspaceRoot = getProjectRoot();
             let command = customCommand ? `/${customCommand}` : workflow.stepSpecify;
             if (auto) {
                 // Auto has no stock twin, so a missing extension suppresses it (command: null) — warn and abort.
                 const resolution = resolveDispatchForRoot(COMPANION_AUTO_COMMAND, workspaceRoot);
                 if (!resolution.command) {
-                    this.warnAutoUnavailable();
+                    this.warnAutoUnavailable(workspaceRoot);
                     this.postMessage({ type: 'error', message: 'Auto needs the companion spec-kit extension, which is not installed.' });
                     return;
                 }
-                command = `/${formatCommandForProvider(resolution.command)}`;
+                command = `/${formatCommandForProvider(resolution.command, undefined, workspaceRoot)}`;
             } else if (!customCommand && effectiveWorkflowName === COMPANION_WORKFLOW_NAME) {
                 const resolution = resolveDispatchForRoot(COMPANION_SPECIFY_COMMAND, workspaceRoot);
                 // specify always has a stock twin, so command is never suppressed (null) here.
-                command = `/${formatCommandForProvider(resolution.command ?? 'speckit.specify')}`;
-                if (resolution.fellBack && !installFirstHandled) {
-                    this.warnFellBackToStock();
+                command = `/${formatCommandForProvider(resolution.command ?? 'speckit.specify', undefined, workspaceRoot)}`;
+                if (resolution.fellBack) {
+                    effectiveWorkflowName = SPECKIT_WORKFLOW_NAME;
+                    this.warnFellBackToStock(workspaceRoot);
                 }
             }
 
@@ -452,7 +541,7 @@ export class SpecEditorProvider {
             // family for every step — the same value telemetry attributes, so the
             // on-disk record and the reported workflow can never diverge. The
             // minted id rides along so later events for this spec carry it too.
-            const specContextInstruction = buildSpecifyCreationPreamble(effectiveWorkflowName, null, specInstanceId);
+            const specContextInstruction = buildSpecifyCreationPreamble(effectiveWorkflowName, null, specInstanceId, workspaceRoot);
             if (specContextInstruction) {
                 await this.tempFileManager.appendToMarkdownFile(
                     tempFileSet.markdownFilePath,
@@ -463,8 +552,12 @@ export class SpecEditorProvider {
             const prompt = `${command} ${tempFileSet.markdownFilePath}`;
             this.outputChannel.appendLine(`[SpecEditor] Using command: ${command} (temp file: ${tempFileSet.markdownFilePath})`);
 
+            if (root !== getProjectRoot() && !(root && getOpenProjects().includes(root))) {
+                throw new Error('the project you chose is no longer open.');
+            }
+
             // Execute in terminal
-            await provider.executeInTerminal(prompt, 'SpecKit - New Spec');
+            await provider.executeInTerminal(prompt, 'SpecKit - New Spec', { projectRoot: root });
 
             // Anonymous spec.created + phase.dispatched(specify), sharing the id
             // the preamble also seeds into the spec's record. Attribution is the
@@ -612,15 +705,6 @@ export class SpecEditorProvider {
 
         const nonce = generateNonce();
 
-        // Install banner: install when the spec-kit extension is missing, update when it is
-        // behind this build — installed, current projects see nothing (zero-regression).
-        // Visibility is the unit-tested gate; the markup is shared with the Activity panel.
-        const installPrompt = resolveInstallPrompt(this.context);
-        if (installPrompt) {
-            reportInstallPromptShown(installPrompt.kind === 'update' ? 'createSpecUpdate' : 'createSpec');
-        }
-        const installBanner = renderInstallBannerHtml(installPrompt);
-
         return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -645,10 +729,14 @@ export class SpecEditorProvider {
             </header>
 
             <div class="spec-editor-content">
-                ${installBanner}
+                <div id="installBannerSlot"></div>
                 <div id="error-container" role="alert" aria-live="assertive"></div>
 
                 <div class="workflow-row">
+                    <div class="workflow-selector" id="projectSelector" style="display: none;">
+                        <label class="workflow-selector-label" for="projectChoices">Project</label>
+                        <select class="workflow-select" id="projectChoices"></select>
+                    </div>
                     <div class="workflow-selector" id="workflowSelector" style="display: none;">
                         <label class="workflow-selector-label" id="workflowChoicesLabel" for="workflowChoices">Workflow</label>
                         <select class="workflow-select" id="workflowChoices"></select>

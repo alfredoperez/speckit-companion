@@ -14,6 +14,7 @@ jest.mock('../../../ai-providers', () => ({
 
 jest.mock('../../../ai-providers/aiProvider', () => ({
     formatCommandForProvider: (c: string) => c,
+    dispatchRoot: (root: string | undefined) => root,
 }));
 
 import { buildWorkflowChoices } from '../../workflows';
@@ -75,7 +76,7 @@ describe('Create Spec — Companion install nudge', () => {
             promptCompanionInstallFirst(): Promise<string>;
         }).promptCompanionInstallFirst();
         expect(decision).toBe('install');
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension', undefined);
     });
 
     it('the install-first prompt returns continue when the user keeps SpecKit', async () => {
@@ -85,7 +86,7 @@ describe('Create Spec — Companion install nudge', () => {
             promptCompanionInstallFirst(): Promise<string>;
         }).promptCompanionInstallFirst();
         expect(decision).toBe('continue');
-        expect(vscode.commands.executeCommand).not.toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+        expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
     });
 
     it('remembers Use SpecKit Instead so the modal is asked once, not every time', async () => {
@@ -127,7 +128,7 @@ describe('Create Spec — Companion install nudge', () => {
             handleSubmit(c: string, i: string[], w: string, chosenAs: string, cmd?: string, auto?: boolean): Promise<void>;
         }).handleSubmit('build a thing', [], COMPANION_WORKFLOW_NAME, 'picked');
         // Install kicked off, but no dispatch — submissionStarted must never post.
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension', undefined);
         expect(posted.find((m) => m.type === 'submissionStarted')).toBeUndefined();
         expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(expect.stringContaining('re-run New Spec'));
     });

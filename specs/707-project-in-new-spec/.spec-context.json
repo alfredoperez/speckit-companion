@@ -1,0 +1,284 @@
+{
+  "workflow": "companion",
+  "specName": "Choose the project in New Spec",
+  "branch": "feat/1070-new-spec-project",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.241Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.468Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.701Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.702Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.703Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.704Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:40:50.914Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:29.437Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:29.583Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:29.739Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:29.907Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:30.059Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:52:30.088Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:53:54.182Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:53:54.348Z"
+    }
+  ],
+  "size": "simple",
+  "unattended": true,
+  "source": "#1070",
+  "intent": "Let a person choose which open project a new spec is created in",
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/707-project-in-new-spec --strict",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 0.0,
+      "result": "  WARNING plan.md:20  this spec is sized `simple`, which writes no screens (simple-size) ·   ERROR   plan.md:25  note 1 has no `(1)` dot in the block (note-without-dot) ·   1 error(s), 1 warning(s)",
+      "warnings": [
+        "exited 1"
+      ]
+    },
+    {
+      "what": "Related suites",
+      "command": "git diff --name-only | grep '\\.tsx\\?$' | grep -v stories | xargs npx jest --findRelatedTests apps/vscode/webview/src/spec-editor/__tests__/chosenProject.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 75.4,
+      "result": "Snapshots:   0 total · Time:        74.384 s, estimated 78 s · Ran all test suites related to files matching /apps\\/vscode\\/webview\\/src\\/spec-editor\\/__tests__\\/chosenProject.test.ts|apps\\/vscode\\/src\\/ai-providers\\/__tests__\\/owningProject.test.ts|apps\\/vscode\\/src\\/ai-providers\\/aiProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/claudeCodeProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/cliTerminalProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/codexCliProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/geminiCliProvider.ts|apps\\/vscode\\/src\\/ai-providers\\/promptBuilder.ts|apps\\/vscode\\/src\\/ai-providers\\/wibeyCliProvider.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/__tests__\\/specEditorProvider.installNudge.test.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/__tests__\\/specEditorProvider.prefill.test.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/__tests__\\/specEditorProvider.telemetry.test.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/__tests__\\/tempFileManager.staging.test.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/specEditorCommands.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/specEditorProvider.ts|apps\\/vscode\\/src\\/features\\/spec-editor\\/tempFileManager.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/specCommands.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/protocol\\/spec-editor.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/CreateSpecMock.tsx|apps\\/vscode\\/webview\\/src\\/spec-editor\\/index.ts|apps\\/vscode\\/webview\\/src\\/spec-editor\\/types.ts/i.",
+      "commit": "46c7249c",
+      "tree": "61e2acaab6cbc4431238d72567bc01ab3c6afee0"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p . && npx tsc --noEmit -p tsconfig.webview.json",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.0,
+      "result": "npm notice run 'tsc' --noEmit -p . · npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p tsconfig.webview.json",
+      "commit": "46c7249c",
+      "tree": "b5a389b4baa8f872b0f2545597cb693611e450ea"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "46c7249c",
+      "tree": "f3c00e845a8b447f02303b7d1205a5adee78a041"
+    }
+  ],
+  "planBlocks": [
+    "screens"
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE"
+    },
+    "T002": {
+      "status": "DONE"
+    },
+    "T003": {
+      "status": "DONE"
+    },
+    "T004": {
+      "status": "DONE"
+    },
+    "T005": {
+      "status": "DONE"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Every submit says which project the form shows, and a mismatch creates nothing",
+      "why": "a project can stop being one without an event, and the spec would land in another",
+      "rejected": "trusting the panel's own state",
+      "by": "agent",
+      "at": "2026-12-22T00:53:53.314Z"
+    }
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Project before Workflow",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "chosenProject.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "Starts on the row's project",
+      "tasks": [
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "chosenProject.test.ts",
+        "specCommands.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "Reload keeps text and images",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "chosenProject.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Create and Auto run in the chosen project",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "chosenProject.test.ts",
+        "owningProject.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "An editor panel is told the path",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "chosenProject.test.ts"
+      ]
+    },
+    "FR-006": {
+      "title": "Falls back when the folder leaves",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "chosenProject.test.ts"
+      ]
+    },
+    "FR-007": {
+      "title": "One project is the same form",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "chosenProject.test.ts"
+      ]
+    }
+  },
+  "requirements_check": {
+    "ran": "session"
+  },
+  "least_sure": "Whether an editor panel's assistant follows the sentence that says which project the spec goes in.",
+  "step_summaries": {
+    "implement": {
+      "summary": "New Spec has a Project menu, and the spec is created in the project it shows."
+    }
+  },
+  "convergeStartedAt": "2026-12-22T00:53:54.219Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-22T00:53:54.258Z",
+      "by": "extension",
+      "finishedAt": "2026-12-22T00:53:54.415Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

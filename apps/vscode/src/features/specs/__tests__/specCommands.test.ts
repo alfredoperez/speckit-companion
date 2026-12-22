@@ -732,7 +732,12 @@ describe('speckit.create command handler', () => {
 
         await createHandler();
 
-        expect(mockCommands.executeCommand).toHaveBeenCalledWith('speckit.openSpecEditor');
+        expect(mockCommands.executeCommand).toHaveBeenCalledWith('speckit.openSpecEditor', undefined, undefined);
+    });
+
+    it('opens the editor on the project of the row it was pressed on', async () => {
+        await captureCommandHandlers(createMockContext()).get('speckit.create')!({ projectRoot: '/web' });
+        expect(mockCommands.executeCommand).toHaveBeenCalledWith('speckit.openSpecEditor', undefined, '/web');
     });
 
     it('does not check workspaceInitialized or show any init warning', async () => {

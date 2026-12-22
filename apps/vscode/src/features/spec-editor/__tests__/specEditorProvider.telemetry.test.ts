@@ -14,6 +14,7 @@ jest.mock('../../../ai-providers', () => ({
 
 jest.mock('../../../ai-providers/aiProvider', () => ({
     formatCommandForProvider: (c: string) => c,
+    dispatchRoot: (root: string | undefined) => root,
 }));
 
 jest.mock('../../../ai-providers/promptBuilder', () => ({

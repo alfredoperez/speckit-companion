@@ -1,11 +1,11 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import { AIProviders } from '../core/constants';
-import { getProjectRoot, getProjectRootForPath } from '../core/projectRoot';
+import { getProjectRoot } from '../core/projectRoot';
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { createTempFile } from '../core/utils/tempFileUtils';
 import { dispatchSlashCommandViaTempFile, buildPromptDispatchCommand, AIExecutionResult, toSlashCommand } from './aiProvider';
-import { CliTerminalProvider, DispatchContext, DispatchOptions, DispatchPlan, specPinEnv } from './cliTerminalProvider';
+import { CliTerminalProvider, DispatchContext, DispatchOptions, DispatchPlan, dispatchProject, specPinEnv } from './cliTerminalProvider';
 import { detectShell, formatPromptFileSubstitution, Shell } from '../core/utils/shellDetection';
 import { splitContextPreamble } from './promptBuilder';
 import { getPermissionFlagForProvider } from './permissionValidation';
@@ -106,7 +106,7 @@ export class ClaudeCodeProvider extends CliTerminalProvider {
         options?: DispatchOptions,
     ): Promise<vscode.Terminal> {
         try {
-            const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
+            const slashCommand = toSlashCommand(command, undefined, dispatchProject(options));
             const firstSpace = slashCommand.indexOf(' ');
             const slashName = firstSpace === -1 ? slashCommand : slashCommand.slice(0, firstSpace);
             const args = firstSpace === -1 ? '' : slashCommand.slice(firstSpace + 1).trimStart();
@@ -116,7 +116,7 @@ export class ClaudeCodeProvider extends CliTerminalProvider {
 
             const terminal = vscode.window.createTerminal({
                 name: title,
-                cwd: getProjectRootForPath(options?.specDir),
+                cwd: dispatchProject(options),
                 location: { viewColumn: vscode.ViewColumn.Two },
                 ...specPinEnv(options?.specDir),
             });

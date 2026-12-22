@@ -139,7 +139,7 @@ export interface IAIProvider {
      * @returns The terminal instance, or undefined for providers that dispatch
      *          somewhere other than a terminal (e.g. the IDE Chat provider)
      */
-    executeInTerminal(prompt: string, title?: string, options?: { model?: string; effort?: string; specDir?: string }): Promise<vscode.Terminal | undefined>;
+    executeInTerminal(prompt: string, title?: string, options?: { model?: string; effort?: string; specDir?: string; projectRoot?: string }): Promise<vscode.Terminal | undefined>;
 
     /**
      * Execute a prompt in headless/background mode

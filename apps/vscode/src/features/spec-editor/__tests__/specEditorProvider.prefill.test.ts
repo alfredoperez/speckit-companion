@@ -15,6 +15,7 @@ jest.mock('../../../ai-providers', () => ({
 
 jest.mock('../../../ai-providers/aiProvider', () => ({
     formatCommandForProvider: (c: string) => c,
+    dispatchRoot: (root: string | undefined) => root,
 }));
 
 jest.mock('../../../speckit/specKitExtensionInstall', () => ({
@@ -210,12 +211,12 @@ describe('speckit.openSpecEditor argument', () => {
 
     it('forwards a description string', () => {
         openSpecEditorHandler()('Dark mode for the viewer');
-        expect(show).toHaveBeenCalledWith('Dark mode for the viewer');
+        expect(show).toHaveBeenCalledWith('Dark mode for the viewer', undefined);
     });
 
     it('ignores the tree item a menu passes', () => {
         openSpecEditorHandler()({ label: 'Specs', contextValue: 'spec' });
-        expect(show).toHaveBeenCalledWith(undefined);
+        expect(show).toHaveBeenCalledWith(undefined, undefined);
     });
 
     it('ignores an empty or blank string', () => {
@@ -227,7 +228,7 @@ describe('speckit.openSpecEditor argument', () => {
 
     it('opens plainly with no argument', () => {
         openSpecEditorHandler()();
-        expect(show).toHaveBeenCalledWith(undefined);
+        expect(show).toHaveBeenCalledWith(undefined, undefined);
     });
 
     it('returns the promise of the open so a caller can wait for it', () => {
