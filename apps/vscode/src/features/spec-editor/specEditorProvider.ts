@@ -336,7 +336,7 @@ export class SpecEditorProvider {
                 break;
 
             case 'cancel':
-                this.handleCancel();
+                await this.handleCancel(message.typed);
                 break;
 
             case 'chooseProject':
@@ -686,7 +686,16 @@ export class SpecEditorProvider {
     /**
      * Handle cancel/close
      */
-    private handleCancel(): void {
+    private async handleCancel(typed?: boolean): Promise<void> {
+        // A webview cannot show its own confirm dialog, so the question is asked here.
+        if (typed) {
+            const choice = await vscode.window.showWarningMessage(
+                'Discard this spec? Your typed content will be lost.',
+                { modal: true },
+                'Discard'
+            );
+            if (choice !== 'Discard') return;
+        }
         this.outputChannel.appendLine('[SpecEditor] Cancelled by user');
         this.panel?.dispose();
     }

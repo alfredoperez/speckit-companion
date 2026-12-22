@@ -94,10 +94,13 @@ function button(choice: string, label: string): string {
     return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
 
+/** Plan can put a question about a project rule on the Decide line; the options do not answer it. */
+const RULE_QUESTION = /\b(?:follow the rule|make an exception)\b/i;
+
 function rowActions(row: FieldRow, hasOptions: boolean): string {
     if (row.id === 'unknown') return button('answer', 'Answer');
     if (row.id === 'assumption') return button('keep', 'Keep') + button('overrule', 'Overrule');
-    if (row.id === 'decide' && hasOptions && !/^none\b/i.test(row.text)) {
+    if (row.id === 'decide' && hasOptions && !/^none\b/i.test(row.text) && !RULE_QUESTION.test(row.text)) {
         return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
     }
     return '';

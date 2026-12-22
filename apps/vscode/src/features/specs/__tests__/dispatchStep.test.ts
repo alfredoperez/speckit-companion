@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { dispatchStep, resetCompanionFallbackWarnings } from '../dispatchStep';
 import { resolveDispatchWithFallback } from '../profileDispatch';
@@ -55,6 +58,24 @@ describe('dispatchStep', () => {
         expect(formatCommandForProvider).toHaveBeenCalledWith('speckit.companion.plan', undefined, '/project');
         expect(d.run).toHaveBeenCalledWith('WRAPPED:/speckit:companion:plan /ws/specs/001-x');
         expect(result).toBe('terminal');
+    });
+
+    it.each([
+        ['tasks', '[NEEDS CLARIFICATION: Follow the rule or make an exception?]', true],
+        ['tasks', 'Follow the rule.', false],
+        ['plan', '[NEEDS CLARIFICATION: Follow the rule or make an exception?]', false],
+    ])('sends %s with "Decide: %s", telling any command to stop: %s', async (step, decide, stops) => {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-'));
+        fs.writeFileSync(path.join(dir, 'plan.md'), `Decide: ${decide}`);
+        resolved.mockReturnValue({ command: 'team.tasks', fellBack: false });
+        const d = deps();
+
+        await dispatchStep({ ...request, step, specDirectory: dir }, d);
+
+        const sent = d.run.mock.calls[0][0] as string;
+        expect(sent.startsWith('WRAPPED:/team:tasks /ws/specs/001-x')).toBe(true);
+        expect(sent.includes('Write no tasks and no code')).toBe(stops);
+        fs.rmSync(dir, { recursive: true });
     });
 
     it('records the dispatch once, with the spec it belongs to', async () => {

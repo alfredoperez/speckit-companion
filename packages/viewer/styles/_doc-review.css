@@ -265,7 +265,22 @@
   cursor: pointer;
 }
 
-#markdown-content .sk-dc-pick input { margin: 0; accent-color: var(--sk-accent); }
+/* Drawn here: the browser's own radio is a solid white dot in dark themes, which reads as picked. */
+#markdown-content .sk-dc-pick input {
+  appearance: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1.5px solid var(--sk-text-muted);
+  border-radius: 50%;
+  background: transparent;
+  cursor: inherit;
+}
+
+#markdown-content .sk-dc-pick input:checked { border: 4px solid var(--sk-accent); }
+#markdown-content .sk-dc-pick input:focus-visible { outline: 2px solid var(--sk-accent); outline-offset: 2px; }
+
 #markdown-content .sk-dc-card[data-picked] .sk-dc-pick { background: var(--sk-accent-subtle); }
 
 #markdown-content .sk-dc-opened {

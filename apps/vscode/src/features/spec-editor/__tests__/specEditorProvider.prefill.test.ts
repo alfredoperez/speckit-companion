@@ -40,7 +40,8 @@ type MockPanel = {
     visible: boolean;
     reveal: jest.Mock;
     __posted: Posted[];
-    __receive(message: { type: string }): Promise<void>;
+    dispose: jest.Mock;
+    __receive(message: { type: string; typed?: boolean }): Promise<void>;
     __fireDispose(): void;
 };
 
@@ -240,5 +241,28 @@ describe('speckit.openSpecEditor argument', () => {
     it('caps a description over the size limit', () => {
         openSpecEditorHandler()('x'.repeat(SIZE_LIMITS.DRAFT_CONTENT_CHARS + 500));
         expect((show.mock.calls[0][0] as string)).toHaveLength(SIZE_LIMITS.DRAFT_CONTENT_CHARS);
+    });
+});
+
+describe('Cancel in New Spec', () => {
+    it('asks before it drops typed text, and stays open unless Discard is chosen', async () => {
+        await createProvider().show();
+        const panel = lastPanel();
+        (vscode.window.showWarningMessage as jest.Mock).mockResolvedValueOnce(undefined);
+        await panel.__receive({ type: 'cancel', typed: true });
+        expect(panel.dispose).not.toHaveBeenCalled();
+
+        (vscode.window.showWarningMessage as jest.Mock).mockResolvedValueOnce('Discard');
+        await panel.__receive({ type: 'cancel', typed: true });
+        expect(panel.dispose).toHaveBeenCalled();
+    });
+
+    it('closes an empty New Spec without asking', async () => {
+        await createProvider().show();
+        const panel = lastPanel();
+        (vscode.window.showWarningMessage as jest.Mock).mockClear();
+        await panel.__receive({ type: 'cancel', typed: false });
+        expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+        expect(panel.dispose).toHaveBeenCalled();
     });
 });

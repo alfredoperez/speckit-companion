@@ -327,13 +327,8 @@ function applyPrefill(content: string, replace = false): void {
     saveDraft();
 }
 
-function cancelWithConfirm(): void {
-    const { textarea } = getElements();
-    const hasContent = textarea.value.trim().length > 0;
-    if (hasContent && !window.confirm('Discard this spec? Your typed content will be lost.')) {
-        return;
-    }
-    vscode.postMessage({ type: 'cancel' });
+function cancel(): void {
+    vscode.postMessage({ type: 'cancel', typed: getElements().textarea.value.trim().length > 0 });
 }
 
 // ============================================
@@ -376,7 +371,7 @@ function setupEventListeners(): void {
 
     // Cancel button
     elements.cancelBtn.addEventListener('click', () => {
-        cancelWithConfirm();
+        cancel();
     });
 
     // Install banner actions (server-rendered, present only when the spec-kit
@@ -441,7 +436,7 @@ function setupEventListeners(): void {
         // Escape to cancel
         if (e.key === 'Escape') {
             e.preventDefault();
-            cancelWithConfirm();
+            cancel();
         }
     });
 

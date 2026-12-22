@@ -91,6 +91,15 @@ describe('Decisions needed', () => {
         expect(html).toContain('class="file-ref"');
     });
 
+    it.each([
+        '[NEEDS CLARIFICATION: "Status changes MUST be explicit." The request does it on merge. Follow the rule or make an exception?] No tasks or code before the answer.',
+        'Follow the rule.',
+    ])('drops Compare when the line is about a project rule: %s', (decide) => {
+        const html = renderMarkdown(PLAN.replace('URL or local storage.', decide).replace('**One way:**', '**Option A:**').replace('**Not the URL:**', '**Option B:** URL.'));
+        expect(html).toContain('id="plan-options"');
+        expect(html).not.toContain('data-rf-compare');
+    });
+
     it('drops Compare when the plan names no options or has settled on one', () => {
         expect(renderMarkdown(PLAN)).not.toContain('data-rf-compare');
         const md = PLAN.split('\n').filter((l) => !/One way|Not the|Not a/.test(l)).join('\n');

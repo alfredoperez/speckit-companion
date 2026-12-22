@@ -5974,8 +5974,22 @@
   cursor: pointer;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-pick input {
+  appearance: none;
+  flex: none;
+  width: 14px;
+  height: 14px;
   margin: 0;
-  accent-color: var(--sk-accent);
+  border: 1.5px solid var(--sk-text-muted);
+  border-radius: 50%;
+  background: transparent;
+  cursor: inherit;
+}
+:where(.sk-viewer) #markdown-content .sk-dc-pick input:checked {
+  border: 4px solid var(--sk-accent);
+}
+:where(.sk-viewer) #markdown-content .sk-dc-pick input:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
 }
 :where(.sk-viewer) #markdown-content .sk-dc-card[data-picked] .sk-dc-pick {
   background: var(--sk-accent-subtle);
@@ -7775,6 +7789,13 @@
 :where(.sk-viewer) .dossier-intent {
   padding: var(--sk-space-4) 0 var(--sk-space-6);
   border-bottom: 1px solid var(--sk-border);
+}
+:where(.sk-viewer) .dossier-intent:has(> .dossier-timing:last-child) {
+  padding-bottom: 0;
+}
+:where(.sk-viewer) .dossier-intent > .dossier-timing:last-child {
+  margin-bottom: 0;
+  border-bottom: 0;
 }
 :where(.sk-viewer) .dossier-intent > .dossier-kicker {
   color: var(--sk-purple);

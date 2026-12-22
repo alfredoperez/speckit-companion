@@ -20,6 +20,7 @@ import { dispatchRoot, formatCommandForProvider, getConfiguredProviderType } fro
 import { buildPrompt } from '../../ai-providers/promptBuilder';
 import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
+import { waitsOnPlan } from './planQuestion';
 import { resolveDispatchWithFallback } from './profileDispatch';
 
 export interface StepDispatchRequest {
@@ -117,6 +118,9 @@ export function resolveDispatchCommand(
     return resolution.command;
 }
 
+/** Companion's own commands stop on an open plan question by themselves; a stock or custom one has to be told. */
+const PLAN_WAITS = ' The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.';
+
 /**
  * Dispatch one pipeline step. Returns what `run` returned, or null when the
  * step was suppressed because there was no command to run.
@@ -145,9 +149,8 @@ export async function dispatchStep<T>(
 
     const formatted = formatCommandForProvider(command, undefined, dispatchRoot(request.specDirectory));
     const rawPrompt = `/${formatted} ${request.targetPath}`;
-    const commandLine = request.refinementContext
-        ? `${rawPrompt}${request.refinementContext}`
-        : rawPrompt;
+    const held = waitsOnPlan(request.specDirectory, request.step) ? PLAN_WAITS : '';
+    const commandLine = `${rawPrompt}${request.refinementContext ?? ''}${held}`;
 
     deps.outputChannel.appendLine(`[${deps.logPrefix}] Executing step "${request.step}": ${rawPrompt}`);
 

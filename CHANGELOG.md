@@ -31,6 +31,8 @@ The Overview draws ==every spec before and after== this one, and a click opens i
 - **A fuller, clearer Spec tab.** It shows ==each story's tasks and Clarify==, scenario labels are readable in light themes, and files show one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103), [#1133](https://github.com/alfredoperez/speckit-companion/pull/1133)) <!-- area: spec-viewer -->
 - **Upgrade Spec Kit on Windows.** The upgrade command ==runs uv for you== when Spec Kit was installed with it. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: install -->
 - **A bug review keeps your answer.** Approve and Reject send ==the answer you clicked==, even when your project reorders the gate's options. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: sidebar -->
+- **Cancel works in New Spec.** Cancel and Escape ask ==before they drop what you typed==, then close the panel. ([#1141](https://github.com/alfredoperez/speckit-companion/pull/1141)) <!-- area: create-spec -->
+- **A short spec's Overview has no empty band.** The run strip ==ends on one line== when the spec has nothing else to show. ([#1141](https://github.com/alfredoperez/speckit-companion/pull/1141)) <!-- area: overview -->
 
 ## [0.43.0] - 2026-12-19
 
