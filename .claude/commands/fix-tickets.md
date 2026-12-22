@@ -223,9 +223,11 @@ Mark the ticket task `completed` and loop to the next ticket.
 ### Closing install-local — after the last ticket
 
 ```bash
-git checkout main && git fetch origin && git pull --ff-only
+M=~/dev/GitHub/speckit-companion
+[ "$(git -C $M branch --show-current)" = main ] && [ -z "$(git -C $M status --porcelain)" ] || { echo "main checkout busy: skip the install"; exit 1; }
+git -C $M fetch origin && git -C $M pull --ff-only
 ```
-Run `/install-local`, then `git restore package.json package-lock.json .specify/` to drop the throwaway bump + regenerated registry artifacts. Optionally `code --command workbench.action.reloadWindow`. Record the installed version for the report.
+If it prints "main checkout busy", another session is working there: never switch its branch or touch its edits. Skip the install, say so in the report, and leave `/install-local` to the owner. Otherwise run `/install-local` there, then `git restore package.json package-lock.json .specify/` to drop the throwaway bump + regenerated registry artifacts. Optionally `code --command workbench.action.reloadWindow`. Record the installed version for the report.
 
 ### Final report
 
