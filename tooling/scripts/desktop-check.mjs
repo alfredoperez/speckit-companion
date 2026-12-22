@@ -109,6 +109,8 @@ if (TALK_PARENT) {
 const require = createRequire(join(EXTENSION, 'package.json'));
 const { _electron } = require('playwright-core');
 
+const gitIn = (folder, ...args) => execFileSync('git', ['-c', 'user.name=Desktop Check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=main', ...args], { cwd: folder, encoding: 'utf8' });
+
 /** A finished Teamboard run under Completed, with the tests its coverage names on disk and one commit of history. */
 function addCompletedRun(project) {
     const teamboard = join(EXTENSION, 'apps', 'vscode', 'webview', 'src', 'spec-viewer', '__fixtures__', 'teamboard');
@@ -123,10 +125,9 @@ function addCompletedRun(project) {
         writeFileSync(join(project, file), '');
     }
 
-    const git = (...args) => execFileSync('git', ['-c', 'user.name=Desktop Check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=main', ...args], { cwd: project, stdio: 'ignore' });
-    git('init');
-    git('add', '-A');
-    git('commit', '-m', 'Teamboard with a finished run');
+    gitIn(project, 'init');
+    gitIn(project, 'add', '-A');
+    gitIn(project, 'commit', '-m', 'Teamboard with a finished run');
 }
 
 /** The demo specs the navigation checks walk: the four pinned ones, then the four the release-qa sandbox derives from them. Added only when those checks start, so every earlier step and picture sees the project it always did. */
@@ -566,13 +567,18 @@ async function ownWindow(names, options, arrange, run) {
         await launch({ ...project, project: facts?.open ?? project.project }, options);
         await page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first().click({ force: true, timeout: 120000 });
         await run(project, facts);
+    } catch (error) {
+        // A window that never opened fails its own steps, and the rest of the run goes on.
+        const note = `the window did not open: ${String(error?.message ?? error).split('\n')[0]}`;
+        for (const name of names.filter(name => (!ONLY.length || ONLY.includes(name)) && !results.some(result => result.name === name))) {
+            results.push({ name, what: name, ok: false, note });
+            console.log(`FAIL ${name}: ${note}`);
+        }
     } finally {
         await app?.close().catch(() => undefined);
         rmSync(project.root, { recursive: true, force: true });
     }
 }
-
-const gitIn = (folder, ...args) => execFileSync('git', ['-c', 'user.name=Desktop Check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=main', ...args], { cwd: folder, encoding: 'utf8' });
 
 /** Clicks a button of the warning that names this text. */
 async function answerWarning(text, button) {
@@ -592,10 +598,10 @@ await ownWindow(['restricted-notice', 'restricted-trust'], { trust: true }, () =
         }
         await page.locator('.part.titlebar').click({ position: { x: 200, y: 8 } });
         await page.keyboard.press('F1');
-        await page.locator('.quick-input-widget input').fill('>SpecKit:');
+        await page.locator('.quick-input-widget input').fill('>SpecKit');
         await page.waitForTimeout(1200);
         // VS Code itself adds "Focus on Specs View" for every view that shows.
-        const offered = (await page.locator('.quick-input-list .monaco-list-row').allInnerTexts()).filter(label => /^SpecKit:/.test(label.trim()) && !/^SpecKit: Focus on /.test(label.trim()));
+        const offered = (await page.locator('.quick-input-list .monaco-list-row').allInnerTexts()).filter(label => /^SpecKit( Companion)?:/.test(label.trim()) && !/^SpecKit: Focus on /.test(label.trim()));
         await page.keyboard.press('Escape');
         if (offered.length) throw new Error(`the palette offers ${offered.map(label => label.split('\n')[0]).join(', ')}`);
         return text.replace(/\s+/g, ' ').slice(0, 160);
@@ -655,7 +661,9 @@ await ownWindow(['stock-add-companion'], {}, (project) => ({ open: addTwoProject
         await ask.locator('.monaco-button', { hasText: 'Add to project' }).click();
         // This window has no `specify`, so nothing installs: the command it would run is what the step reads.
         await terminalText(/specify extension add companion --from \S+companion\.zip/);
-        return `asked once, with ${buttons.join(', ')}; sent the install command`;
+        await row('Bugs', "Install Spec Kit's bug extension");
+        await row('Ideas', "Install Spec Kit's assess extension");
+        return `asked once, with ${buttons.join(', ')}; sent the install command; Bugs and Ideas offer their install rows`;
     }, { needs: 'fixtures', check: true });
 });
 
@@ -3805,6 +3813,8 @@ try {
     }, { needs: 'fixtures', check: true });
 
     await step('review-plan-pick', 'Each plan option draws its picture, one opens full width, and the option picked is saved', async () => {
+        await addReviewed();
+        await freshSpecs();
         await openSpec('Saved filters', 'Plan');
         const card = webview().locator('.sk-dc').first();
         for (const option of ['A', 'B', 'C']) await card.locator(`[data-dc-thumb="${option}"] .mermaid svg .node`).first().waitFor({ timeout: 15000 });
@@ -3823,6 +3833,9 @@ try {
     }, { needs: 'fixtures', check: true });
 
     await step('review-verify-results', 'Pass, Fail and Skip on the by-hand list land in verify.md, with the words given for Fail and Skip', async () => {
+        await addReviewed();
+        await freshSpecs();
+        await openSpec('Saved filters', 'Plan');
         await webview().locator('.doc-rail button, .step-child', { hasText: 'Verify' }).first().click();
         const mark = (n, result) => webview().locator(`.sk-vc [data-step="${n}"] [data-vc-result="${result}"]`).first();
         const file = () => readFileSync(join(built.project, 'specs', REVIEWED, 'verify.md'), 'utf8');
@@ -3886,13 +3899,18 @@ try {
         return said.join('; ');
     }, { needs: 'fixtures', check: true });
 
-    await step('spec-chain', 'The Overview draws the specs before and after, lists the earlier decisions, and a click opens the other spec', async () => {
+    const addChain = async () => {
+        if (existsSync(join(built.project, 'specs', '011-photo-first'))) return;
         const chain = [['011-photo-first', 'Photo first', {}], ['012-photo-second', 'Photo second', { extends: 'specs/011-photo-first' }], ['013-photo-third', 'Photo third', { supersedes: 'specs/012-photo-second' }]];
         for (const [folder, specName, links] of chain) {
             writeTeamboardRun(EXTENSION, join(built.project, 'specs', folder), 'implementing');
             editRecord(folder, { specName, ...links, ...(folder.startsWith('011') ? { decisions: [{ id: 'd1', decision: 'Photos are stored beside the profile, never in the feed.', by: 'you', at: new Date().toISOString() }] } : {}) });
         }
         await page.waitForTimeout(2500);
+    };
+
+    await step('spec-chain', 'The Overview draws the specs before and after, lists the earlier decisions, and a click opens the other spec', async () => {
+        await addChain();
         await freshSpecs();
         await openSpec('Photo second');
         await webview().locator('.rail-overview').first().click();
@@ -3966,9 +3984,9 @@ try {
         await finds(webview().locator('#markdown-content p, #markdown-content li').first(), 'CSV');
     }, { needs: 'fixtures', check: true });
 
-    await step('find-folded', 'What Cmd+F does with a word that sits only in a folded section', async () => {
-        await closeFind();
-        await clear();
+    await step('find-folded', 'Cmd+F finds a word that sits only in a folded section, and opens the fold', async () => {
+        await addChain();
+        await freshSpecs();
         await openSpec('Photo first');
         await webview().locator('.rail-overview').first().click();
         const fold = webview().locator('.dossier-log:not([open])');
@@ -3982,9 +4000,9 @@ try {
         });
         if (!word) throw new Error('every word in the folds also shows on the page');
         const input = await openFind(webview().getByText('Let a Teamboard member').first());
-        const hit = await found(input, word);
-        const opened = await webview().locator('.dossier-log[open]').count();
-        return `"${word}" ${hit ? 'found' : 'not found'}, the fold ${opened ? 'opened' : 'stayed shut'}`;
+        if (!(await found(input, word))) throw new Error(`"${word}" was not found`);
+        if (!(await webview().locator('.dossier-log[open]').count())) throw new Error(`"${word}" was found, but the fold stayed shut`);
+        return `"${word}" found, the fold opened`;
     }, { needs: 'fixtures', check: true });
 
     await step('find-builder', 'Cmd+F finds text in the Workflow Builder', async () => {
