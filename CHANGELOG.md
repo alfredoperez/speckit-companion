@@ -4,13 +4,25 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Highlights
+
+#### Several projects in one window
+Open a few projects together and the Specs list ==groups specs by project==. New Spec, the Workflow Builder and every step work in the project you choose.
+<!-- area: sidebar; pr: 1128, 1129, 1130, 1131 -->
+
+#### Answer the review on the page
+Pick a plan option from its drawing, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip==. **Refine** sends the assistant what you overruled or answered.
+<!-- area: spec-viewer; pr: 1113, 1124 -->
+
+#### See a spec's whole chain
+The Overview draws ==every spec before and after== this one, and a click opens it. It also lists what you decided in the spec it extends or replaces.
+<!-- area: overview; pr: 1118, 1122 -->
+
 ### Added
-- **Several projects in one window.** The Specs list ==groups specs by project==, and New Spec, the Workflow Builder and every step work in the project you choose. ([#1128](https://github.com/alfredoperez/speckit-companion/pull/1128), [#1129](https://github.com/alfredoperez/speckit-companion/pull/1129), [#1130](https://github.com/alfredoperez/speckit-companion/pull/1130), [#1131](https://github.com/alfredoperez/speckit-companion/pull/1131)) <!-- area: sidebar -->
 - **Know when a review is out of date.** A spec or plan edited after you approved it says ==Changed since review== in the viewer and the sidebar. ([#1127](https://github.com/alfredoperez/speckit-companion/pull/1127)) <!-- area: spec-viewer -->
 - **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== to search the spec viewer, spec editor, Workflow Builder and create panels with VS Code's find box. ([#1126](https://github.com/alfredoperez/speckit-companion/pull/1126)) <!-- area: spec-viewer -->
-- **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
+- **Know who checked the requirements.** The Overview says ==who compared the code with the spec==, and what the assistant is least sure about. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: overview -->
 - **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline-builder -->
-- **See a spec's whole chain.** The Overview links ==every spec before and after==, and lists the decisions of the one it extends or replaces. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118), [#1122](https://github.com/alfredoperez/speckit-companion/pull/1122)) <!-- area: overview -->
 
 ### Fixed
 - **Read-only specs say why.** A spec from another worktree ==names the worktree to open==, and hides Refine and every button that could not work there. ([#1125](https://github.com/alfredoperez/speckit-companion/pull/1125)) <!-- area: spec-viewer -->
