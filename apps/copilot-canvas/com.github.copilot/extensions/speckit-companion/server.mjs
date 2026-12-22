@@ -8,7 +8,7 @@ import { realpathSync, statSync, watch } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildSnapshot, findSpec, readConstitution, readSpecDetail, recordLive, resolveSpecDirs } from './specs-core.mjs';
-import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
+import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
 import { BUSY, recordStep } from './run-record.mjs';
 import { stepEvidence, withRunningStep } from './spec-rules.mjs';
 import { validateRepositoryRoot, validateRoot } from './workspace.mjs';
@@ -517,6 +517,8 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         const set = commandSetFor(state.root, spec.workflow);
         const spelling = availableCommands(set).includes(command) ? resolveCommand(state.root, command, set) : null;
         const line = buildPrompt(command, spec.id, set, spelling);
+        const hold = planHold(command, spec.id, state.root);
+        if (hold) return deliver(spec.id, command, line + hold);
         const startedAt = new Date(now());
         const preamble = buildStepPreamble(command, spec.id, state.root, set, startedAt, writer());
         const file = preamble ? writeRunInstructions(state.root, stepInstructionsName(command, spec.id), runInstructionsDoc(line.split('\n')[0], preamble, spelling?.instructions)) : null;

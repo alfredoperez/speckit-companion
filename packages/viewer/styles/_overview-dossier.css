@@ -234,6 +234,16 @@
     border-bottom: 1px solid var(--sk-border);
 }
 
+/* With nothing under the run strip, the section's own rule closes it; two would frame an empty band. */
+.dossier-intent:has(> .dossier-timing:last-child) {
+    padding-bottom: 0;
+}
+
+.dossier-intent > .dossier-timing:last-child {
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
 .dossier-intent > .dossier-kicker {
     color: var(--sk-purple);
 }

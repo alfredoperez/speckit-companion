@@ -47,6 +47,11 @@ class GradeScripted(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(lines, ["narrow PASS: 2 steps ok (light)", "looks PASS: 1 steps ok (light, dark)"])
 
+    def test_a_step_that_needed_a_second_click_is_named_on_the_pass(self):
+        self.write("light", [step("one", note="Fixed (opened on the second click)"), step("two")])
+        self.write("dark", [step("one")])
+        self.assertEqual(self.run_grader()[1][0], "narrow PASS: 2 steps ok (light); one (light) opened on the second click")
+
     def test_fails_naming_the_first_failed_step_and_its_note(self):
         self.write("light", [step("one"), step("two", ok=False, note="overflows at 426px\nstack")])
         self.write("dark", [step("one")])

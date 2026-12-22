@@ -18,8 +18,10 @@ import * as vscode from 'vscode';
 import { noteSpecDispatch } from './specAssistant';
 import { dispatchRoot, formatCommandForProvider, getConfiguredProviderType } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
+import { PLAN_WAITS } from '../../ai-providers/promptPreamble';
 import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
+import { waitsOnPlan } from './planQuestion';
 import { resolveDispatchWithFallback } from './profileDispatch';
 
 export interface StepDispatchRequest {
@@ -145,13 +147,12 @@ export async function dispatchStep<T>(
 
     const formatted = formatCommandForProvider(command, undefined, dispatchRoot(request.specDirectory));
     const rawPrompt = `/${formatted} ${request.targetPath}`;
-    const commandLine = request.refinementContext
-        ? `${rawPrompt}${request.refinementContext}`
-        : rawPrompt;
+    const held = waitsOnPlan(request.specDirectory, request.step) ? PLAN_WAITS : '';
+    const commandLine = `${rawPrompt}${request.refinementContext ?? ''}${held}`;
 
     deps.outputChannel.appendLine(`[${deps.logPrefix}] Executing step "${request.step}": ${rawPrompt}`);
 
-    const prompt = buildPrompt({
+    const prompt = held ? commandLine : buildPrompt({
         command: commandLine,
         step: request.step,
         specDir: request.promptSpecDir,

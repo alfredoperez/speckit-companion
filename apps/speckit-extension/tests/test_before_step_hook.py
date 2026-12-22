@@ -43,6 +43,10 @@ class StartHooks(unittest.TestCase):
     def test_before_step_tells_the_agent_to_pass_the_step_about_to_run(self):
         self.assertIn("--step", BEFORE_STEP.split("```")[0])
 
+    def test_before_step_stops_a_stock_step_on_the_words_the_writer_prints(self):
+        self.assertIn("`not starting`", BEFORE_STEP)
+        self.assertIn('f"not starting {step}: ', (EXT / "scripts" / "write-context.py").read_text(encoding="utf-8"))
+
 
 class OneLinePages(unittest.TestCase):
     def test_each_page_has_one_hook_call(self):

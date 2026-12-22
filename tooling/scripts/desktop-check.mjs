@@ -886,8 +886,12 @@ try {
     }, { needs: 'fixtures', shots: true });
 
     await step('bug-story', 'A bug opens on its Story page', async () => {
-        await (await row('Bugs', 'cartTotal skips the first cart item')).click();
-        const lead = await expectText(webview().locator('.rp-lead'), /Fixed and verified\./);
+        const bug = await row('Bugs', 'cartTotal skips the first cart item');
+        await bug.click();
+        // The first click after startup can select the row and open nothing; a second one tells that apart from a broken page.
+        const opened = await page.locator('.part.editor .tab').first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+        if (!opened) await bug.click();
+        const lead = `${await expectText(webview().locator('.rp-lead'), /Fixed and verified\./)}${opened ? '' : ' (opened on the second click)'}`;
         await capture('bug-story-verified', { target: 'editor', ratio: 3 / 2 });
         await capture('sidebar-and-story', { target: 'window' });
         return lead;
@@ -4041,6 +4045,24 @@ try {
         await page.waitForTimeout(800);
         if ((await area.inputValue()) !== text) throw new Error('the text is gone');
         return 'open and intact, empty and with text';
+    }, { needs: 'fixtures', check: true });
+
+    await step('new-spec-cancel', 'Cancel in New Spec asks before it drops typed text, keeps it when you stay, and closes on Discard', async () => {
+        const area = webview().locator('#specContent');
+        const text = 'Let a member mute a thread.';
+        await area.fill(text);
+        const box = page.locator('.monaco-dialog-box');
+        const cancel = () => webview().locator('#cancelBtn').click();
+        await cancel();
+        const asked = await expectText(box, /Discard this spec\?/);
+        await shot('new-spec-cancel-asks');
+        await box.locator('.monaco-button', { hasText: 'Cancel' }).click();
+        await box.waitFor({ state: 'detached', timeout: 5000 });
+        if ((await area.inputValue()) !== text) throw new Error('staying lost the text');
+        await cancel();
+        await box.locator('.monaco-button', { hasText: 'Discard' }).click();
+        await area.waitFor({ state: 'detached', timeout: 5000 });
+        return asked.match(/Discard this spec\?.*/)[0];
     }, { needs: 'fixtures', check: true });
 
     await step('one-project-alone', 'One project alone has no project rows', async () => {

@@ -3527,10 +3527,11 @@ var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function button(choice, label) {
   return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
+var RULE_QUESTION = /\[NEEDS CLARIFICATION:.*follow the rule or make an exception|^(?:follow the rule|make an exception)\b[^?]*$/i;
 function rowActions(row, hasOptions) {
   if (row.id === "unknown") return button("answer", "Answer");
   if (row.id === "assumption") return button("keep", "Keep") + button("overrule", "Overrule");
-  if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text)) {
+  if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text) && !RULE_QUESTION.test(row.text)) {
     return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
   }
   return "";

@@ -840,7 +840,7 @@ async function executeWorkflowStep(
     }
 
     // Execute checkpoints after implement step
-    if (step === WorkflowSteps.IMPLEMENT) {
+    if (!held && step === WorkflowSteps.IMPLEMENT) {
         await executeImplementCheckpoints(workflow, targetDir, outputChannel);
     }
 }

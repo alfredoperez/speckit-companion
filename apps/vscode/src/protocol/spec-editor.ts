@@ -60,7 +60,7 @@ export type SpecEditorToExtensionMessage =
     | { type: 'attachImage'; name: string; size: number; dataUri: string }
     | { type: 'removeImage'; imageId: string }
     | { type: 'ready' }
-    | { type: 'cancel' }
+    | { type: 'cancel'; typed?: boolean }
     | { type: 'confirmPrefill' }
     | { type: 'chooseProject'; root: string }
     | { type: 'installSpecKitExtension'; prompt?: InstallPrompt; project?: string }
