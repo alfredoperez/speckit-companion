@@ -28,6 +28,7 @@ import {
 import { Status } from '../../core/types/specContext';
 import { deriveSpecName } from 'speckit-viewer/core/specDisplayName';
 import { readSpecContextSyncSafe } from './specContextReader';
+import { waitsOnPlan } from './planQuestion';
 
 let outputChannel: vscode.OutputChannel | undefined;
 
@@ -60,6 +61,10 @@ export async function startStep(
     by: HistoryEntryBy,
     dedupe = true
 ): Promise<void> {
+    if (waitsOnPlan(specDir, step)) {
+        outputChannel?.appendLine(`[stepLifecycle] ${step} not started: the plan still waits for an answer`);
+        return;
+    }
     try {
         await updateSpecContext(
             specDir,
