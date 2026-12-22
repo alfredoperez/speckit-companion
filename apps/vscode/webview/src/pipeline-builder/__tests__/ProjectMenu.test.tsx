@@ -29,13 +29,15 @@ it('says what each project runs and which ones wait for Build', () => {
 
 it('asks for another project, and not for the one shown', async () => {
     const onSelect = jest.fn();
-    const host = mount(<ProjectMenu projects={PROJECTS} project="/web" onSelect={onSelect} defaultOpen />);
+    const onOpen = jest.fn();
+    const host = mount(<ProjectMenu projects={PROJECTS} project="/web" onSelect={onSelect} onOpen={onOpen} defaultOpen />);
     const [, web] = Array.from(host.querySelectorAll<HTMLButtonElement>('.pb-menu-option'));
     web.click();
     await flush();
     expect(onSelect).not.toHaveBeenCalled();
     host.querySelector<HTMLButtonElement>('.pb-menu-trigger')!.click();
     await flush();
+    expect(onOpen).toHaveBeenCalledTimes(1);
     host.querySelectorAll<HTMLButtonElement>('.pb-menu-option')[2].click();
     expect(onSelect).toHaveBeenCalledWith('/mobile');
 });

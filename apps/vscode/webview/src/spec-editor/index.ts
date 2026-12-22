@@ -86,15 +86,17 @@ function getChosenAs(): WorkflowChosenAs {
     return selected === preselectedWorkflow ? 'default' : 'picked';
 }
 
+const shownProject = () => getElements().projectChoices.value || undefined;
+
 /** What every way of submitting sends, with the project the form shows. */
 function submission() {
-    const { textarea, projectChoices } = getElements();
+    const { textarea } = getElements();
     return {
         content: textarea.value,
         images: attachedImages.map(img => img.id),
         workflow: getSelectedWorkflow(),
         chosenAs: getChosenAs(),
-        project: projectChoices.value || undefined,
+        project: shownProject(),
     };
 }
 
@@ -288,6 +290,7 @@ function saveDraft(): void {
             content: textarea.value,
             cursorPosition: textarea.selectionStart,
             attachedImageIds: attachedImages.map(img => img.id),
+            workflow: pickedWorkflow,
             lastSaved: Date.now()
         };
         vscode.setState(state);
@@ -296,6 +299,7 @@ function saveDraft(): void {
 
 function restoreDraft(): void {
     const state = vscode.getState<SpecEditorWebviewState>();
+    pickedWorkflow = state?.workflow;
     if (state?.content) {
         const { textarea } = getElements();
         textarea.value = state.content;
@@ -349,7 +353,7 @@ function setupEventListeners(): void {
     // Submit button
     elements.submitBtn.addEventListener('click', () => {
         if ((document.getElementById('submitBtn') as HTMLButtonElement | null)?.dataset.installs === 'true') {
-            vscode.postMessage({ type: 'installSpecKitExtension' });
+            vscode.postMessage({ type: 'installSpecKitExtension', project: shownProject() });
             return;
         }
         if (isSubmitting || !canSubmit(elements.textarea.value, MAX_CHARS)) return;
@@ -384,7 +388,7 @@ function setupEventListeners(): void {
         const action = el?.getAttribute('data-action');
         const prompt = promptFromDataset(installBanner);
         if (action === 'installSpecKitExtension') {
-            vscode.postMessage({ type: 'installSpecKitExtension', prompt });
+            vscode.postMessage({ type: 'installSpecKitExtension', prompt, project: shownProject() });
         } else if (action === 'openReadme') {
             vscode.postMessage({ type: 'openReadme' });
         } else if (action === 'dismissInstallBanner') {
@@ -400,6 +404,7 @@ function setupEventListeners(): void {
     elements.workflowChoices.addEventListener('change', () => {
         trialActive = false;
         pickedWorkflow = elements.workflowChoices.value;
+        saveDraft();
         renderWorkflowPitch(workflowList);
         updateCommandButtons(getSelectedWorkflow());
     });

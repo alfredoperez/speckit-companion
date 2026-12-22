@@ -151,7 +151,7 @@ function holds(root: string, target: string): boolean {
 
 /** Whether the folder is still in the window, with or without its Spec Kit files. */
 export function isInWindow(root: string): boolean {
-    return (vscode.workspace.workspaceFolders ?? []).some(folder => holds(folder.uri.fsPath, root));
+    return (vscode.workspace.workspaceFolders ?? []).some(folder => samePath(folder.uri.fsPath, root));
 }
 
 /** Every open folder with Spec Kit files, plus the window's project, in the window's order. */

@@ -18,7 +18,7 @@ import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { resolveInstallPrompt, dismissInstallPrompt } from '../../speckit/specKitExtensionInstall';
 import { renderInstallBannerHtml } from './installBanner';
 import { AIProviders, WorkflowSteps, ConfigKeys, COMPANION_WORKFLOW_NAME, SPECKIT_WORKFLOW_NAME } from '../../core/constants';
-import { getOpenProjects, getProjectRoot, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { reportSpecCreated, sendTelemetryEvent, workflowTelemetryId, reportInstallPromptShown, reportInstallPromptClicked } from '../../core/telemetry';
 import * as crypto from 'crypto';
 
@@ -72,7 +72,7 @@ export class SpecEditorProvider {
 
     /** The project the form shows, which is the window's once the chosen one is gone. */
     private project(): string | undefined {
-        return this.chosenProject && getOpenProjects().includes(this.chosenProject) ? this.chosenProject : getProjectRoot();
+        return this.chosenProject && isInWindow(this.chosenProject) ? this.chosenProject : getProjectRoot();
     }
 
     private chooseProject(root: string | undefined): void {
@@ -101,9 +101,9 @@ export class SpecEditorProvider {
     }
 
     private sendProjects(): void {
-        const open = getOpenProjects();
-        const projects = open.length > 1 ? open.map(root => ({ root, name: projectName(root) })) : [];
         const project = this.project();
+        const open = [...new Set([...getOpenProjects(), ...(project ? [project] : [])])];
+        const projects = open.length > 1 ? open.map(root => ({ root, name: projectName(root) })) : [];
         this.shownName = project ? projectName(project) : '';
         this.postMessage({ type: 'projects', projects, project });
     }
@@ -348,6 +348,7 @@ export class SpecEditorProvider {
                 break;
 
             case 'installSpecKitExtension':
+                if (!this.isShown(message.project)) break;
                 reportInstallPromptClicked(message.prompt?.kind === 'update' ? 'createSpecUpdate' : 'createSpec');
                 this.installCompanion();
                 break;
@@ -395,6 +396,15 @@ export class SpecEditorProvider {
         }
     }
 
+    /** Whether the page still names the project in use; when it does not, it is brought up to date. */
+    private isShown(shownProject: string | undefined): boolean {
+        if (!shownProject || shownProject === this.project()) return true;
+        this.sendProjects();
+        this.sendWorkflows();
+        this.postMessage({ type: 'error', message: 'The project you chose is no longer open. Check Project, then try again.' });
+        return false;
+    }
+
     /**
      * Handle spec submission
      */
@@ -410,11 +420,11 @@ export class SpecEditorProvider {
         }
 
         // A not-installed Companion pick shows benefits + one-click install before any dispatch (Auto/custom opt out).
+        if (!this.isShown(shownProject)) return;
         const root = this.project();
-        if (shownProject && shownProject !== root) {
-            this.sendProjects();
-            this.sendWorkflows();
-            this.postMessage({ type: 'error', message: 'The project you chose is no longer open. Check Project, then create the spec again.' });
+        const isOpen = () => root === getProjectRoot() || (root !== undefined && getOpenProjects().includes(root));
+        if (!isOpen()) {
+            this.postMessage({ type: 'error', message: `${this.shownName} has no Spec Kit files right now. Bring its .specify folder back, or choose another project.` });
             return;
         }
         const companionNeedsInstall =
@@ -552,7 +562,7 @@ export class SpecEditorProvider {
             const prompt = `${command} ${tempFileSet.markdownFilePath}`;
             this.outputChannel.appendLine(`[SpecEditor] Using command: ${command} (temp file: ${tempFileSet.markdownFilePath})`);
 
-            if (root !== getProjectRoot() && !(root && getOpenProjects().includes(root))) {
+            if (!isOpen()) {
                 throw new Error('the project you chose is no longer open.');
             }
 

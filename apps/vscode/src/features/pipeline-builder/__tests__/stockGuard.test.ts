@@ -19,7 +19,7 @@ const EVERY: Record<MessageType, true> = {
     updateStockHook: true, removeStockHook: true, installCompanion: true, presetSearch: true,
     presetAdd: true, presetUpdate: true, presetRemove: true, readHookRuns: true,
     viewStockFile: true, overrideStockTemplate: true, removeStockOverride: true,
-    selectProject: true, nodeDraft: true,
+    selectProject: true, draft: true, readProjects: true,
 };
 const EVERY_MESSAGE = Object.keys(EVERY) as MessageType[];
 
@@ -28,7 +28,7 @@ const ALLOWED: MessageType[] = [
     'selectStockWorkflow', 'runStockCommand', 'addStockHook', 'updateStockHook',
     'removeStockHook', 'installCompanion', 'presetSearch', 'presetAdd',
     'presetUpdate', 'presetRemove', 'readHookRuns', 'viewStockFile',
-    'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'nodeDraft',
+    'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'draft', 'readProjects',
 ];
 
 describe('what the builder may do on a stock Spec Kit project', () => {

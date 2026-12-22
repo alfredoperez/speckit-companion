@@ -161,7 +161,7 @@ it('drops a click made on the page of the project just left', async () => {
 it('asks before leaving instructions that are not saved', async () => {
     const ask = vscode.window.showWarningMessage as jest.Mock;
     await openOn([api, web]);
-    await send({ type: 'nodeDraft', open: true });
+    await send({ type: 'draft', open: true });
     ask.mockResolvedValueOnce(undefined);
     await send({ type: 'selectProject', root: web });
     expect(shown()?.project).toBe(api);
@@ -169,6 +169,34 @@ it('asks before leaving instructions that are not saved', async () => {
     await send({ type: 'selectProject', root: web });
     await send({ type: 'ready' });
     expect(shown()?.project).toBe(web);
+});
+
+it('keeps an unsaved edit on screen when its folder leaves, and moves on once it is closed', async () => {
+    await openOn([api, web], web);
+    await send({ type: 'draft', open: true });
+    projects.open(api);
+    __fireWorkspaceFoldersChange();
+    await settle();
+    expect(shown()?.project).toBe(web);
+    await send({ type: 'draft', open: false });
+    await send({ type: 'ready' });
+    expect(shown()?.project).toBe(api);
+});
+
+it('moves on from a folder that left while the folder around it stays open', async () => {
+    const around = path.dirname(web);
+    await openOn([api, around, web], web);
+    projects.open(api, around);
+    __fireWorkspaceFoldersChange();
+    await send({ type: 'ready' });
+    expect(shown()?.project).toBe(api);
+});
+
+it('reads every project\'s build state again when the menu opens', async () => {
+    await openOn([api, web]);
+    fs.rmSync(path.join(web, '.specify/companion.yml'));
+    await send({ type: 'readProjects' });
+    expect(shown()?.projects[1]).toMatchObject({ root: web, buildState: 'unconfigured' });
 });
 
 it('stays when the folder only lost its Spec Kit files', async () => {

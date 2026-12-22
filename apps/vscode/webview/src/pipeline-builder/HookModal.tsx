@@ -24,6 +24,8 @@ interface Props {
     choices: PipelineChoices;
     /** The hook being changed, when this is an edit rather than an addition. */
     editing?: PipelineHook | null;
+    /** Typed text here is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onCancel: () => void;
     /** `keepOpen` asks the parent to leave the modal up for another one. */
     onAttach: (attachment: Attachment, keepOpen: boolean) => void;
@@ -195,6 +197,13 @@ export function HookModal(props: Props) {
     const [stepAfter, setStepAfter] = useState(
         form?.after ?? form?.sequence[form.sequence.length - 1] ?? '');
     const [stepWrites, setStepWrites] = useState('');
+    const typed = Boolean(stepName || stepWrites)
+        || value !== (editing?.summary ?? '') || note !== (editing?.note ?? '');
+    useLayoutEffect(() => {
+        if (!typed) { return undefined; }
+        props.onDraft?.(true);
+        return () => props.onDraft?.(false);
+    }, [typed]);
 
     const kind = KINDS.find(k => k.type === hookType)!;
     const all = places(step);

@@ -13,8 +13,9 @@ const execAsync = promisify(exec);
 
 /** With several projects open, a terminal that cannot say its folder (one restored after a reload) is never reused. */
 function runsIn(terminal: vscode.Terminal, root: string | undefined): boolean {
-    if (getOpenProjects().length < 2) return true;
-    const cwd = (terminal.creationOptions as vscode.TerminalOptions | undefined)?.cwd ?? terminal.shellIntegration?.cwd;
+    const started = (terminal.creationOptions as vscode.TerminalOptions | undefined)?.cwd;
+    if (!started && getOpenProjects().length < 2) return true;
+    const cwd = started ?? terminal.shellIntegration?.cwd;
     return (typeof cwd === 'string' ? cwd : cwd?.fsPath) === root;
 }
 

@@ -182,7 +182,12 @@ function App() {
     // The workflow switched to from this panel, until a build makes it current.
     const [switchedTo, setSwitchedTo] = useState<string | null>(null);
     const [open, setOpen] = useState<{ projects: BuilderProject[]; project: string }>({ projects: [], project: '' });
-    const projectMenu = { ...open, onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }) };
+    const projectMenu = {
+        ...open,
+        onOpen: () => vscode.postMessage({ type: 'readProjects' }),
+        onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }),
+    };
+    const onDraft = (open: boolean) => vscode.postMessage({ type: 'draft', open });
 
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {
@@ -577,6 +582,7 @@ function App() {
                         when={attaching.when}
                         choices={graph.choices}
                         editing={attaching.hook ?? null}
+                        onDraft={onDraft}
                         onCancel={() => setSide(null)}
                         onAttach={(a: Attachment, keepOpen: boolean) => {
                             if (!keepOpen) { setSide(null); }
@@ -752,7 +758,7 @@ function App() {
                         body={body?.key === key ? body.body : null}
                         editable={body?.key === key ? body.editable : ''}
                         parts={body?.key === key ? body.parts : []}
-                        onDraft={(open: boolean) => vscode.postMessage({ type: 'nodeDraft', open })}
+                        onDraft={onDraft}
                         onClose={() => { setSide(null); setBody(null); }}
                         onOpenFile={() => act(selected, 'open-file')}
                         onSave={(text: string) => vscode.postMessage({

@@ -455,3 +455,19 @@ describe('an instruction says where it will run', () => {
             .toBe('Runs before Draft the spec, after test-driven-development.');
     });
 });
+
+it('says when typed text waits to be saved, and when it is gone', async () => {
+    const onDraft = jest.fn();
+    const host = mount(
+        <HookModal step={step()} anchor="review" choices={choices()} onDraft={onDraft} onCancel={noop} onAttach={noop} />,
+    );
+    await flush();
+    expect(onDraft).not.toHaveBeenCalled();
+    const input = host.querySelector<HTMLInputElement>('.pb-modal-input')!;
+    for (const [value, waits] of [['rev', true], ['', false]] as const) {
+        input.value = value;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        expect(onDraft).toHaveBeenLastCalledWith(waits);
+    }
+});

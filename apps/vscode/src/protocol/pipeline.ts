@@ -820,8 +820,10 @@ export type BuilderToExtensionMessage =
     | { type: 'selectStockWorkflow'; id: string }
     /** Show another open project's board. */
     | { type: 'selectProject'; root: string }
-    /** A node's instructions are being edited, or no longer are. */
-    | { type: 'nodeDraft'; open: boolean }
+    /** Typed text is waiting to be saved, or no longer is. */
+    | { type: 'draft'; open: boolean }
+    /** The project menu opened, so each project's build state is read again. */
+    | { type: 'readProjects' }
     /** Run a stock Spec Kit command that owns what a row is about. */
     | { type: 'runStockCommand'; command: 'constitution' }
     /** Add the Companion Spec Kit extension, the way every other install surface does. */

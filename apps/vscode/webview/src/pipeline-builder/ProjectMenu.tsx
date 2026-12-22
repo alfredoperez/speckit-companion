@@ -7,6 +7,7 @@ export interface ProjectMenuProps {
     projects: BuilderProject[];
     project: string;
     onSelect: (root: string) => void;
+    onOpen?: () => void;
     defaultOpen?: boolean;
 }
 
@@ -22,7 +23,7 @@ function row({ root, name, buildState }: BuilderProject, project: string): MenuO
     };
 }
 
-export function ProjectMenu({ projects, project, onSelect, defaultOpen }: ProjectMenuProps) {
+export function ProjectMenu({ projects, project, onSelect, onOpen, defaultOpen }: ProjectMenuProps) {
     const root = useRef<HTMLDivElement>(null);
     // Choosing here replaced the page, so the keyboard comes back to where it was.
     useLayoutEffect(() => {
@@ -41,6 +42,7 @@ export function ProjectMenu({ projects, project, onSelect, defaultOpen }: Projec
                 title="The project this board shows and builds"
                 options={projects.map(each => row(each, project))}
                 defaultOpen={defaultOpen}
+                onOpen={onOpen}
                 onPick={root => root !== project && onSelect(root)} />
         </div>
     );

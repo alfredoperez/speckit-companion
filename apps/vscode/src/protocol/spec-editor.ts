@@ -63,7 +63,7 @@ export type SpecEditorToExtensionMessage =
     | { type: 'cancel' }
     | { type: 'confirmPrefill' }
     | { type: 'chooseProject'; root: string }
-    | { type: 'installSpecKitExtension'; prompt?: InstallPrompt }
+    | { type: 'installSpecKitExtension'; prompt?: InstallPrompt; project?: string }
     | { type: 'openReadme' }
     | { type: 'dismissInstallBanner'; prompt: InstallPrompt };
 

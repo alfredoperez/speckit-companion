@@ -1,4 +1,6 @@
 /** @jest-environment jsdom */
+import * as fs from 'fs';
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { tempProjects, TempProjects } from '../../../../src/core/__tests__/helpers/projects';
 import { watchProjectRoot } from '../../../../src/core/projectRoot';
@@ -28,6 +30,7 @@ let saved: string[];
 let attached: string[];
 let watch: vscode.Disposable;
 let context: vscode.ExtensionContext;
+let state: unknown;
 
 beforeAll(async () => {
     await import('../index');
@@ -53,6 +56,7 @@ beforeEach(() => {
         workspaceState: { get: () => undefined },
     } as unknown as vscode.ExtensionContext;
     saved = [];
+    state = undefined;
     attached = [];
     const files = {
         createTempFileSet: async (_session: string, content: string, images: { originalName: string }[]) => {
@@ -89,8 +93,8 @@ function loadPage(panel: Panel): void {
     document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(panel.webview.html)![1];
     (globalThis as { vscode?: unknown }).vscode = {
         postMessage: (message: SpecEditorToExtensionMessage) => panel.__receive(message),
-        getState: () => undefined,
-        setState: () => undefined,
+        getState: () => state,
+        setState: (next: unknown) => { state = next; },
     };
     panel.webview.postMessage.mockImplementation((data: ExtensionToSpecEditorMessage) => window.dispatchEvent(new MessageEvent('message', { data })));
     document.dispatchEvent(new Event('DOMContentLoaded'));
@@ -208,6 +212,37 @@ it('keeps a workflow the person picked, and attached images, through a project c
     type('A checkout form');
     await create();
     expect(attached).toEqual(['form.png']);
+});
+
+it('keeps the picked workflow when the hidden panel loads again', async () => {
+    jest.useFakeTimers();
+    const panel = await openForm([api, web], web);
+    choose('workflowChoices', 'speckit');
+    jest.runAllTimers();
+    jest.useRealTimers();
+    choose('workflowChoices', 'companion');
+    loadPage(panel);
+    expect(field<HTMLSelectElement>('workflowChoices').value).toBe('speckit');
+});
+
+it('installs nothing when the page still shows a project that is gone', async () => {
+    const panel = await openForm([web, api], api);
+    projects.open(web);
+    (vscode.commands.executeCommand as jest.Mock).mockClear();
+    await panel.__receive({ type: 'installSpecKitExtension', project: api });
+    expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+});
+
+it('keeps the chosen project while only its Spec Kit files are gone, and creates nothing there', async () => {
+    await openForm([api, web], web);
+    type('A checkout form');
+    fs.rmSync(path.join(web, '.specify'), { recursive: true });
+    __fireWorkspaceFoldersChange();
+    expect(field<HTMLSelectElement>('projectChoices').value).toBe(web);
+    expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
+    await create();
+    expect(mockRun).not.toHaveBeenCalled();
+    expect(field('error-container').textContent).toContain('web has no Spec Kit files right now');
 });
 
 it('goes back to the window\'s project and says so when the chosen folder leaves', async () => {

@@ -122,7 +122,7 @@ export class PipelineBuilderPanel {
     private drawn: PipelineGraphResult | null = null;
     /** Names this board's page: the last one stays clickable until the new one loads. */
     private readonly page = nonce();
-    private editingNode = false;
+    private hasDraft = false;
     /** Replaced by another project's board, or closed: a write still running must not draw here. */
     private retired = false;
 
@@ -212,11 +212,11 @@ export class PipelineBuilderPanel {
 
     /** The person asked for another project, so an unsaved edit is theirs to keep. */
     private async choose(root: string): Promise<void> {
-        if (this.editingNode) {
+        if (this.hasDraft) {
             const action = 'Discard and switch';
             const choice = await vscode.window.showWarningMessage(
                 `Show ${projectName(root)} in the Workflow Builder?`,
-                { modal: true, detail: 'The instructions you are editing are not saved.' }, action);
+                { modal: true, detail: 'What you are editing is not saved.' }, action);
             if (choice !== action || this.retired) { return; }
         }
         this.switchTo(root, true);
@@ -224,7 +224,8 @@ export class PipelineBuilderPanel {
 
     private followOpenProjects(): void {
         const next = getProjectRoot();
-        if (!next || isInWindow(this.workspaceRoot)) { this.sendProjects(); return; }
+        // An unsaved edit keeps the board of a folder that left, until it is saved or dropped.
+        if (!next || this.hasDraft || isInWindow(this.workspaceRoot)) { this.sendProjects(); return; }
         this.switchTo(next);
         void vscode.window.showInformationMessage(
             `${path.basename(this.workspaceRoot)} is no longer open in this window. The Workflow Builder shows ${projectName(next)}.`);
@@ -245,7 +246,11 @@ export class PipelineBuilderPanel {
                 await this.choose(message.root);
             }
         },
-        nodeDraft: message => { this.editingNode = message.open; },
+        draft: message => {
+            this.hasDraft = message.open;
+            if (!message.open && !isInWindow(this.workspaceRoot)) { this.followOpenProjects(); }
+        },
+        readProjects: () => this.sendProjects(),
         readHookRuns: async () => {
             await this.post({ type: 'hookRuns', answer: await readHookRuns(this.workspaceRoot) });
         },
