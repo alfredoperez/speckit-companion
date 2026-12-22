@@ -3,6 +3,7 @@
 // usage: node tooling/scripts/desktop-check.mjs [--extension <checkout>] [--out <dir>] [--theme light|dark|bearded|anthracite] [--scale 2|3] [--only <step,step>] [--sandbox <project folder>] [--home <dir>] [--shots <dir>] [--sheet] [--record <dir>]
 // With --sandbox on a talk sandbox, --shots and --record run each talk step in its own process, retried once (--step-timeout <seconds> bounds a try).
 // --shots also saves named crops for the docs and the changelog, and runs the capture-only steps.
+// --vsix <file> installs that package into the window instead of running the build in this checkout.
 // --home starts the sandbox window with that folder as HOME, so pictures show none of the user's own skills.
 // --sheet also writes every picture of the run onto one reduced sheet (_sheet.png), the file to look at first.
 // --record also runs the recording steps, each saving its frames and one JSON of facts under <dir>/<name>/.
@@ -35,6 +36,8 @@ const THEME_LABEL = THEMES[THEME]?.label ?? THEME;
 const ONLY = arg('only', '').split(',').filter(Boolean);
 const SANDBOX = arg('sandbox') ? resolve(arg('sandbox')) : undefined;
 const SHOTS = arg('shots') ? resolve(arg('shots')) : undefined;
+// The packaged extension, installed as a user would get it, in place of the development build.
+const VSIX = arg('vsix') ? resolve(arg('vsix')) : undefined;
 const HOME = arg('home') ? resolve(arg('home')) : undefined;
 const RECORD = recordDir();
 const SHEET = process.argv.includes('--sheet');
@@ -106,6 +109,8 @@ if (TALK_PARENT) {
 const require = createRequire(join(EXTENSION, 'package.json'));
 const { _electron } = require('playwright-core');
 
+const gitIn = (folder, ...args) => execFileSync('git', ['-c', 'user.name=Desktop Check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=main', ...args], { cwd: folder, encoding: 'utf8' });
+
 /** A finished Teamboard run under Completed, with the tests its coverage names on disk and one commit of history. */
 function addCompletedRun(project) {
     const teamboard = join(EXTENSION, 'apps', 'vscode', 'webview', 'src', 'spec-viewer', '__fixtures__', 'teamboard');
@@ -120,10 +125,9 @@ function addCompletedRun(project) {
         writeFileSync(join(project, file), '');
     }
 
-    const git = (...args) => execFileSync('git', ['-c', 'user.name=Desktop Check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', '-c', 'init.defaultBranch=main', ...args], { cwd: project, stdio: 'ignore' });
-    git('init');
-    git('add', '-A');
-    git('commit', '-m', 'Teamboard with a finished run');
+    gitIn(project, 'init');
+    gitIn(project, 'add', '-A');
+    gitIn(project, 'commit', '-m', 'Teamboard with a finished run');
 }
 
 /** The demo specs the navigation checks walk: the four pinned ones, then the four the release-qa sandbox derives from them. Added only when those checks start, so every earlier step and picture sees the project it always did. */
@@ -167,7 +171,7 @@ function addDemoSpecs(project) {
     writeFileSync(join(project, 'src', 'App.tsx'), 'export function App() { return null; }\n');
 }
 
-function buildProject({ provider = 'claude' } = {}) {
+function buildProject({ provider = 'claude', trust = false } = {}) {
     const root = mkdtempSync(join(tmpdir(), 'speckit-desktop-'));
     const project = SANDBOX ?? join(root, 'project');
     if (!SANDBOX) {
@@ -197,7 +201,7 @@ function buildProject({ provider = 'claude' } = {}) {
     // Whatever a step sends goes to this stand-in, so nothing real runs and the terminal shows what was sent.
     const bin = join(root, 'bin');
     mkdirSync(bin);
-    writeFileSync(join(bin, 'claude'), '#!/bin/sh\nprintf "[sent to assistant] %s\\n" "$*"\n');
+    writeFileSync(join(bin, 'claude'), `#!/bin/sh\nprintf "[sent to assistant] %s\\n" "$*"\nprintf "%s\\t%s\\0" "$PWD" "$*" >> "${join(root, 'sent.log')}"\n`);
     chmodSync(join(bin, 'claude'), 0o755);
     const zdotdir = join(root, 'zsh');
     mkdirSync(zdotdir);
@@ -209,7 +213,9 @@ function buildProject({ provider = 'claude' } = {}) {
         'workbench.startupEditor': 'none',
         'workbench.secondarySideBar.defaultVisibility': 'hidden',
         'chat.commandCenter.enabled': false,
-        'security.workspace.trust.enabled': false,
+        // Under trust the folder opens restricted, with nothing asked, so the notice itself is what a step reads.
+        'security.workspace.trust.enabled': trust,
+        'security.workspace.trust.startupPrompt': 'never',
         'telemetry.telemetryLevel': 'off',
         'update.mode': 'none',
         'extensions.autoUpdate': false,
@@ -242,15 +248,16 @@ const results = [];
 let app;
 let page;
 
-async function launch({ root, project, user, bin }) {
+async function launch({ root, project, user, bin }, { trust = false } = {}) {
+    if (VSIX) execFileSync(join(dirname(CODE), '..', 'Resources', 'app', 'bin', 'code'), [`--user-data-dir=${user}`, `--extensions-dir=${join(root, 'extensions')}`, '--install-extension', VSIX], { stdio: 'ignore' });
     app = await _electron.launch({
         executablePath: CODE,
         args: [
             project,
-            `--extensionDevelopmentPath=${EXTENSION}`,
+            ...(VSIX ? [] : [`--extensionDevelopmentPath=${EXTENSION}`]),
             `--user-data-dir=${user}`,
             `--extensions-dir=${join(root, 'extensions')}`,
-            '--disable-workspace-trust',
+            ...(trust ? [] : ['--disable-workspace-trust']),
             // A borrowed HOME has no login keychain; without this macOS asks to reset one on every launch.
             ...(HOME ? ['--use-mock-keychain', '--password-store=basic'] : []),
             '--skip-welcome',
@@ -528,6 +535,303 @@ if (SHOTS && !SANDBOX && (!ONLY.length || ONLY.includes('provider-picker'))) {
         rmSync(first.root, { recursive: true, force: true });
     }
 }
+
+/** What the stand-in assistant was sent, oldest first, each with the folder its terminal ran in. */
+const sentLog = ({ root }) => {
+    try {
+        return readFileSync(join(root, 'sent.log'), 'utf8').split('\0').filter(Boolean).map(entry => {
+            const at = entry.indexOf('\t');
+            return { folder: basename(entry.slice(0, at)), prompt: entry.slice(at + 1) };
+        });
+    } catch {
+        return [];
+    }
+};
+
+/** Waits for one more message to the assistant than there were, and returns it. */
+async function nextSent(project, before) {
+    for (let tries = 0; tries < 60; tries++) {
+        const sent = sentLog(project);
+        if (sent.length > before) return sent[sent.length - 1];
+        await page.waitForTimeout(500);
+    }
+    throw new Error('nothing reached the assistant');
+}
+
+/** Runs release QA steps that need a window of their own, and opens it only when one of them was asked for. */
+async function ownWindow(names, options, arrange, run) {
+    if (SANDBOX || FILM_WINDOW || (ONLY.length && !names.some(name => ONLY.includes(name)))) return;
+    const project = buildProject(options);
+    try {
+        const facts = arrange(project);
+        await launch({ ...project, project: facts?.open ?? project.project }, options);
+        await page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first().click({ force: true, timeout: 120000 });
+        await run(project, facts);
+    } catch (error) {
+        // A window that never opened fails its own steps, and the rest of the run goes on.
+        const note = `the window did not open: ${String(error?.message ?? error).split('\n')[0]}`;
+        for (const name of names.filter(name => (!ONLY.length || ONLY.includes(name)) && !results.some(result => result.name === name))) {
+            results.push({ name, what: name, ok: false, note });
+            console.log(`FAIL ${name}: ${note}`);
+        }
+    } finally {
+        await app?.close().catch(() => undefined);
+        rmSync(project.root, { recursive: true, force: true });
+    }
+}
+
+/** Clicks a button of the warning that names this text. */
+async function answerWarning(text, button) {
+    const toast = page.locator('.notifications-toasts .notification-list-item', { hasText: text }).first();
+    await toast.waitFor({ timeout: 15000 });
+    const said = (await toast.locator('.notification-list-item-message').innerText()).trim();
+    if (button) await toast.locator('.monaco-button', { hasText: button }).first().click();
+    return said;
+}
+
+await ownWindow(['restricted-notice', 'restricted-trust'], { trust: true }, () => undefined, async () => {
+    await step('restricted-notice', 'An untrusted folder keeps the SpecKit icon, says what is off, and offers no SpecKit command', async () => {
+        const text = await expectText(page.locator('.part.sidebar .welcome-view-content'), /This folder is in Restricted Mode, so SpecKit is off/);
+        await page.locator('.part.sidebar .welcome-view-content .monaco-button', { hasText: 'Manage Workspace Trust' }).waitFor({ timeout: 5000 });
+        for (const title of ['Bugs', 'Ideas', 'Steering']) {
+            if (await pane(title).count()) throw new Error(`the ${title} pane shows in an untrusted folder`);
+        }
+        await page.locator('.part.titlebar').click({ position: { x: 200, y: 8 } });
+        await page.keyboard.press('F1');
+        await page.locator('.quick-input-widget input').fill('>SpecKit');
+        await page.waitForTimeout(1200);
+        // VS Code itself adds "Focus on Specs View" for every view that shows.
+        const offered = (await page.locator('.quick-input-list .monaco-list-row').allInnerTexts()).filter(label => /^SpecKit( Companion)?:/.test(label.trim()) && !/^SpecKit: Focus on /.test(label.trim()));
+        await page.keyboard.press('Escape');
+        if (offered.length) throw new Error(`the palette offers ${offered.map(label => label.split('\n')[0]).join(', ')}`);
+        return text.replace(/\s+/g, ' ').slice(0, 160);
+    }, { needs: 'fixtures', check: true });
+
+    await step('restricted-trust', 'Manage Workspace Trust opens the trust page, and Trust fills the Specs list in the same window', async () => {
+        await page.locator('.part.sidebar .welcome-view-content .monaco-button', { hasText: 'Manage Workspace Trust' }).click();
+        const trust = page.locator('.workspace-trust-editor .monaco-button', { hasText: /^Trust$/ }).first();
+        await trust.waitFor({ timeout: 15000 });
+        await shot('restricted-trust-page');
+        await trust.click();
+        await row('Specs', 'Demo');
+        await page.locator('.part.sidebar .welcome-view-content', { hasText: 'Restricted Mode' }).waitFor({ state: 'hidden', timeout: 15000 });
+        await row('Bugs', 'cartTotal skips the first cart item');
+        return `${await pane('Specs').locator('.monaco-list-row').count()} rows after Trust, no reload`;
+    }, { needs: 'fixtures', check: true });
+});
+
+const SEVERAL = ['projects-rows', 'projects-plan-runs-there', 'projects-delete-keeps-twin', 'projects-new-spec', 'projects-builder', 'projects-folder-removed'];
+const COMPANION_PROJECT = 'payments-api';
+const STOCK_PROJECT = 'web-shop';
+
+/** Two git repositories in one window, a Companion project and a stock Spec Kit one, each with its own specs/001-login. */
+function addTwoProjects({ root }) {
+    const folders = [COMPANION_PROJECT, STOCK_PROJECT].map(name => join(root, name));
+    folders.forEach((folder, i) => {
+        for (const part of ['templates', 'scripts', 'workflows', 'memory']) cpSync(join(EXTENSION, '.specify', part), join(folder, '.specify', part), { recursive: true });
+        for (const skill of ['specify', 'plan', 'tasks', 'implement']) cpSync(join(EXTENSION, '.claude', 'skills', `speckit-${skill}`), join(folder, '.claude', 'skills', `speckit-${skill}`), { recursive: true });
+        const login = join(folder, 'specs', '001-login');
+        cpSync(join(EXTENSION, 'specs', '_00_demo-specified'), login, { recursive: true });
+        const record = JSON.parse(readFileSync(join(login, '.spec-context.json'), 'utf8'));
+        writeFileSync(join(login, '.spec-context.json'), JSON.stringify({ ...record, specName: 'Login', workflow: i === 0 ? 'companion' : 'speckit' }, null, 2));
+        const extra = join(folder, 'specs', i === 0 ? '002-refunds' : '002-wish-list');
+        cpSync(login, extra, { recursive: true });
+        writeFileSync(join(extra, '.spec-context.json'), JSON.stringify({ ...record, specName: i === 0 ? 'Refunds' : 'Wish list', workflow: i === 0 ? 'companion' : 'speckit' }, null, 2));
+    });
+    cpSync(join(EXTENSION, 'apps', 'speckit-extension'), join(folders[0], '.specify', 'extensions', 'companion'), { recursive: true, filter: from => !/\/(tests|docs|assets|__pycache__)$/.test(from) });
+    for (const folder of folders) {
+        gitIn(folder, 'init');
+        gitIn(folder, 'add', '-A');
+        gitIn(folder, 'commit', '-m', 'Project');
+    }
+    const open = join(root, 'both.code-workspace');
+    const openFolders = (names) => writeFileSync(open, JSON.stringify({ folders: names.map(path => ({ path })) }, null, 2));
+    openFolders([COMPANION_PROJECT, STOCK_PROJECT]);
+    return { open, openFolders, folders };
+}
+
+await ownWindow(['stock-add-companion'], {}, (project) => ({ open: addTwoProjects(project).folders[1] }), async () => {
+    await step('stock-add-companion', 'A stock project asks once to add Companion, and Add to project sends the install command', async () => {
+        await command('Notifications: Show Notifications');
+        const ask = page.locator('.notifications-center .notification-list-item', { hasText: 'without SpecKit Companion' });
+        await ask.first().waitFor({ timeout: 30000 });
+        if ((await ask.count()) !== 1) throw new Error(`${await ask.count()} questions`);
+        const buttons = (await ask.locator('.monaco-button').allInnerTexts()).map(text => text.trim()).filter(Boolean);
+        await shot('stock-asks');
+        await ask.locator('.monaco-button', { hasText: 'Add to project' }).click();
+        // This window has no `specify`, so nothing installs: the command it would run is what the step reads.
+        await terminalText(/specify extension add companion --from \S+companion\.zip/);
+        await row('Bugs', "Install Spec Kit's bug extension");
+        await row('Ideas', "Install Spec Kit's assess extension");
+        return `asked once, with ${buttons.join(', ')}; sent the install command; Bugs and Ideas offer their install rows`;
+    }, { needs: 'fixtures', check: true });
+});
+
+await ownWindow(SEVERAL, {}, addTwoProjects, async (project, { openFolders, folders: [companion, stock] }) => {
+    const specs = () => pane('Specs').locator('.monaco-list-row');
+    const projectRow = (name) => pane('Specs').locator('.monaco-list-row[aria-level="1"]', { hasText: name }).first();
+    const openRow = async (locator, open = true) => {
+        await locator.waitFor({ timeout: 15000 });
+        if ((await locator.getAttribute('aria-expanded')) !== String(open)) await locator.locator('.monaco-tl-twistie').click();
+        await page.waitForTimeout(500);
+    };
+    /** Opens one project down to its specs and closes the other, so a spec name is found under its own project. */
+    const only = async (name) => {
+        await openRow(projectRow(name === STOCK_PROJECT ? COMPANION_PROJECT : STOCK_PROJECT), false);
+        await openRow(projectRow(name));
+        await openRow(pane('Specs').locator('.monaco-list-row[aria-level="2"]', { hasText: 'Active' }).first());
+    };
+    const inline = async (name, action) => {
+        await projectRow(name).hover();
+        await projectRow(name).locator(`a.action-label[aria-label^="${action}"]`).click();
+    };
+    const changes = (folder) => gitIn(folder, 'status', '--porcelain').split('\n').map(line => line.slice(3)).filter(Boolean);
+    const quiet = () => command('Notifications: Clear All Notifications').catch(() => undefined);
+
+    await step('projects-rows', 'With two projects open the Specs list has one row each with its count, and a filter on a name leaves that project open', async () => {
+        await projectRow(COMPANION_PROJECT).waitFor({ timeout: 30000 });
+        const names = (await pane('Specs').locator('.monaco-list-row[aria-level="1"] .label-name').allInnerTexts()).map(text => text.trim());
+        if (names.join('|') !== `${COMPANION_PROJECT} (2)|${STOCK_PROJECT} (2)`) throw new Error(`rows: ${names.join(', ')}`);
+        await openRow(projectRow(STOCK_PROJECT));
+        await pane('Specs').locator('.monaco-list-row', { hasText: 'Get Companion' }).first().waitFor({ timeout: 10000 });
+        await shot('projects-rows-open');
+        await pane('Specs').locator('.pane-header').hover();
+        await pane('Specs').locator('.pane-header a.action-label[aria-label^="Filter"]').click();
+        await page.locator('.quick-input-widget input').fill('web');
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(1500);
+        const left = (await pane('Specs').locator('.monaco-list-row[aria-level="1"] .label-name').allInnerTexts()).map(text => text.trim());
+        const opened = await projectRow(STOCK_PROJECT).getAttribute('aria-expanded');
+        await command('Clear Filter');
+        await page.waitForTimeout(1000);
+        if (left.length !== 1 || !left[0].startsWith(STOCK_PROJECT) || opened !== 'true') throw new Error(`filtered to ${left.join(', ')}, expanded ${opened}`);
+        return names.join(', ');
+    }, { needs: 'fixtures', check: true });
+
+    await step('projects-plan-runs-there', 'Plan on a spec of the second project runs in the second project\'s folder', async () => {
+        await only(STOCK_PROJECT);
+        await (await row('Specs', 'Login')).click();
+        await webview().locator('.step-tab').first().waitFor({ timeout: 15000 });
+        const before = sentLog(project).length;
+        await webview().locator('footer.actions button', { hasText: /^Plan$/ }).click();
+        const { folder, prompt } = await nextSent(project, before);
+        if (folder !== STOCK_PROJECT) throw new Error(`the command ran in ${folder}`);
+        if (!/plan\b/.test(prompt)) throw new Error(`sent "${prompt.slice(0, 80)}"`);
+        await page.waitForTimeout(1000);
+        const elsewhere = changes(companion);
+        if (elsewhere.length) throw new Error(`${COMPANION_PROJECT} changed too: ${elsewhere.join(', ')}`);
+        return `${prompt.split('\n')[0].slice(0, 80)} in ${folder}`;
+    }, { needs: 'fixtures', check: true });
+
+    await step('projects-delete-keeps-twin', 'Delete names the project it deletes from, and the other project keeps its spec of the same name', async () => {
+        await clear();
+        await only(STOCK_PROJECT);
+        const login = await row('Specs', 'Login');
+        await login.hover();
+        await login.locator('a.action-label[aria-label^="More Actions"]').click();
+        await page.locator('.context-view .monaco-menu .action-label', { hasText: /^Delete/ }).first().click();
+        const asked = page.locator('.notifications-toasts .notification-list-item', { hasText: 'Delete spec' }).first();
+        await asked.waitFor({ timeout: 10000 });
+        await shot('projects-delete-asks');
+        const said = await answerWarning('Delete spec', 'Delete');
+        for (let tries = 0; tries < 20 && existsSync(join(stock, 'specs', '001-login')); tries++) await page.waitForTimeout(500);
+        if (existsSync(join(stock, 'specs', '001-login'))) throw new Error('the spec is still on disk');
+        if (!existsSync(join(companion, 'specs', '001-login', 'spec.md'))) throw new Error(`${COMPANION_PROJECT} lost its own 001-login`);
+        if (!said.includes(STOCK_PROJECT)) throw new Error(`asked "${said}"`);
+        return said;
+    }, { needs: 'fixtures', check: true });
+
+    await step('projects-new-spec', 'New Spec opens on the project of its row, keeps text and image when the project changes, and runs in the project chosen', async () => {
+        await clear();
+        await quiet();
+        await inline(STOCK_PROJECT, 'New Spec');
+        const choice = webview().locator('#projectChoices');
+        await choice.waitFor({ timeout: 15000 });
+        const shown = () => choice.evaluate(select => select.selectedOptions[0]?.textContent);
+        for (let tries = 0; tries < 20 && !(await shown()); tries++) await page.waitForTimeout(250);
+        if ((await shown()) !== STOCK_PROJECT) throw new Error(`New Spec opened on ${await shown()}`);
+        const text = 'Let a customer refund part of an order.';
+        await webview().locator('#specContent').fill(text);
+        await webview().locator('#specContent').evaluate(async (area) => {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 40;
+            canvas.getContext('2d').fillRect(0, 0, 40, 40);
+            const blob = await new Promise(done => canvas.toBlob(done, 'image/png'));
+            const data = new DataTransfer();
+            data.items.add(new File([blob], 'refund.png', { type: 'image/png' }));
+            area.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true }));
+        });
+        await webview().locator('.image-thumbnail').first().waitFor({ timeout: 10000 });
+        const flows = () => webview().locator('#workflowChoices option').allTextContents();
+        const before = (await flows()).join(', ');
+        await shot('projects-new-spec-stock');
+        await choice.selectOption({ label: COMPANION_PROJECT });
+        await page.waitForTimeout(1500);
+        const after = (await flows()).join(', ');
+        await shot('projects-new-spec-companion');
+        if ((await webview().locator('#specContent').inputValue()) !== text) throw new Error('the text was lost');
+        if ((await webview().locator('.image-thumbnail').count()) !== 1) throw new Error('the image was lost');
+        const sent = sentLog(project).length;
+        await webview().locator('#submitBtn').click();
+        const { folder, prompt } = await nextSent(project, sent);
+        if (folder !== COMPANION_PROJECT) throw new Error(`Create Spec ran in ${folder}`);
+        return `workflows "${before}" then "${after}"; ${prompt.split('\n')[0].slice(0, 60)} in ${folder}`;
+    }, { needs: 'fixtures', check: true });
+
+    await step('projects-builder', 'The Workflow Builder opens on its row\'s project, a stock project has no Build, and Build changes only the project chosen', async () => {
+        await clear();
+        await quiet();
+        for (const folder of [companion, stock]) {
+            gitIn(folder, 'add', '-A');
+            gitIn(folder, 'commit', '--allow-empty', '-m', 'Before the build');
+        }
+        await inline(STOCK_PROJECT, 'Open Workflow Builder');
+        const name = webview().locator('.builder-project-name');
+        await name.waitFor({ timeout: 20000 });
+        if ((await name.innerText()).trim() !== STOCK_PROJECT) throw new Error(`the builder opened on ${await name.innerText()}`);
+        await page.waitForTimeout(800);
+        if (await webview().locator('button', { hasText: /^Build( again)?$/ }).count()) throw new Error('a stock project offers Build');
+        writeFileSync(join(companion, '.specify', 'companion.yml'), 'commands:\n  plan:\n    hooks:\n      after:\n        handoff:\n          - { type: prompt, text: "Say hello from the payments project." }\n');
+        await webview().locator('.builder-project .pb-menu-trigger, .builder-project button').first().click();
+        const option = webview().locator('.pb-menu-list [role^="menuitem"]', { hasText: COMPANION_PROJECT }).first();
+        await option.waitFor({ timeout: 5000 });
+        await shot('projects-builder-menu');
+        await option.click();
+        await webview().locator('.builder-project-name', { hasText: COMPANION_PROJECT }).waitFor({ timeout: 15000 });
+        const build = webview().locator('button.builder-build, .builder-bar button', { hasText: /^Build$/ }).first();
+        await build.waitFor({ timeout: 20000 });
+        await build.click();
+        await build.waitFor({ state: 'detached', timeout: 60000 });
+        await page.waitForTimeout(1500);
+        const own = changes(companion);
+        const other = changes(stock);
+        if (!own.some(file => /speckit\.companion\.plan\.md$/.test(file))) throw new Error(`the build left ${own.join(', ') || 'nothing'} in ${COMPANION_PROJECT}`);
+        if (other.length) throw new Error(`the build touched ${STOCK_PROJECT}: ${other.join(', ')}`);
+        return `${own.length} files changed in ${COMPANION_PROJECT}, none in ${STOCK_PROJECT}`;
+    }, { needs: 'fixtures', check: true });
+
+    await step('projects-folder-removed', 'When the chosen project leaves the window, New Spec and the Workflow Builder move to the one still open and say so, and the project rows go', async () => {
+        await clear();
+        await quiet();
+        await inline(STOCK_PROJECT, 'Open Workflow Builder');
+        await webview().locator('.builder-project-name', { hasText: STOCK_PROJECT }).waitFor({ timeout: 20000 });
+        await inline(STOCK_PROJECT, 'New Spec');
+        await webview().locator('#projectChoices').waitFor({ timeout: 15000 });
+        await page.waitForTimeout(1000);
+        openFolders([COMPANION_PROJECT]);
+        const spec = await answerWarning('The new spec will go to');
+        const builder = await answerWarning('The Workflow Builder shows');
+        await shot('projects-folder-removed-says');
+        for (const said of [spec, builder]) {
+            if (!said.includes(`${STOCK_PROJECT} is no longer open`) || !said.includes(COMPANION_PROJECT)) throw new Error(`said "${said}"`);
+        }
+        await page.waitForTimeout(1500);
+        if (await webview().locator('#projectSelector').isVisible()) throw new Error('New Spec still shows Project with one project open');
+        const first = (await specs().first().locator('.label-name').innerText()).trim();
+        if (/payments-api/.test(first)) throw new Error('the list still groups by project');
+        return `${spec} ${builder} First row: ${first}`;
+    }, { needs: 'fixtures', check: true });
+});
 
 const built = buildProject();
 const { root } = built;
@@ -3446,6 +3750,304 @@ try {
             await command('Clear Filter').catch(() => undefined);
             await sortBy('Number').catch(() => undefined);
         }
+    }, { needs: 'fixtures', check: true });
+
+    // What release 0.44 changed in one window: the review parts, the spec chain, the spec tab, find, and one project alone.
+    const recordOf = (folder) => JSON.parse(readFileSync(join(built.project, 'specs', folder, '.spec-context.json'), 'utf8'));
+    const editRecord = (folder, change) => writeFileSync(join(built.project, 'specs', folder, '.spec-context.json'), JSON.stringify({ ...recordOf(folder), ...change }, null, 2));
+    /** Reads the record until it says what was asked, since a click is written a moment later. */
+    const recorded = async (folder, what, holds) => {
+        for (let tries = 0; tries < 30; tries++) {
+            const record = recordOf(folder);
+            if (holds(record)) return record;
+            await page.waitForTimeout(400);
+        }
+        throw new Error(`the record never held ${what}`);
+    };
+    const answerInput = async (text) => {
+        const input = page.locator('.quick-input-widget input').first();
+        await input.waitFor({ timeout: 10000 });
+        await input.fill(text);
+        await input.press('Enter');
+    };
+    const REVIEWED = '004-saved-filters';
+    const addReviewed = async () => {
+        if (existsSync(join(built.project, 'specs', REVIEWED))) return;
+        cpSync(join(EXTENSION, 'apps', 'vscode', 'tests', 'fixtures', 'plan-blocks', REVIEWED), join(built.project, 'specs', REVIEWED), { recursive: true });
+        await page.waitForTimeout(2500);
+    };
+
+    await step('review-spec-choices', 'Keep, Overrule and Answer on Decisions needed are saved, and stay pressed after a tab switch', async () => {
+        await addReviewed();
+        await freshSpecs();
+        await openSpec('Saved filters', 'Specification');
+        const choice = (name) => webview().locator(`.sk-rf-row [data-rf-choice="${name}"]`).first();
+        const pressed = async (name) => {
+            for (let tries = 0; tries < 20; tries++) {
+                if ((await choice(name).getAttribute('aria-pressed')) === 'true') return;
+                await page.waitForTimeout(300);
+            }
+            throw new Error(`${name} is not pressed`);
+        };
+        const away = async () => {
+            await webview().locator('.step-tab', { hasText: 'Plan' }).first().click();
+            await webview().locator('.sk-dc').first().waitFor({ timeout: 15000 });
+            await webview().locator('.step-tab', { hasText: 'Specification' }).first().click();
+            await choice('keep').waitFor({ timeout: 15000 });
+        };
+        await choice('keep').waitFor({ timeout: 15000 });
+        await choice('keep').click();
+        await recorded(REVIEWED, 'the Keep', ({ decisions = [] }) => decisions.some(({ decision }) => /^Kept:/.test(decision)));
+        await away();
+        await pressed('keep');
+        await choice('overrule').click();
+        await answerInput('Two teams already share filters by link.');
+        await choice('answer').click();
+        await answerInput('It belongs to the person.');
+        const { reviewComments } = await recorded(REVIEWED, 'the two answers', ({ reviewComments = [] }) => reviewComments.length === 2);
+        await away();
+        await pressed('overrule');
+        await pressed('answer');
+        await scrollTo(webview().locator('.sk-rf').first(), 'start', 24);
+        return reviewComments.map(({ comment }) => comment).join(' | ');
+    }, { needs: 'fixtures', check: true });
+
+    await step('review-plan-pick', 'Each plan option draws its picture, one opens full width, and the option picked is saved', async () => {
+        await addReviewed();
+        await freshSpecs();
+        await openSpec('Saved filters', 'Plan');
+        const card = webview().locator('.sk-dc').first();
+        for (const option of ['A', 'B', 'C']) await card.locator(`[data-dc-thumb="${option}"] .mermaid svg .node`).first().waitFor({ timeout: 15000 });
+        await card.locator('[data-option="B"] .sk-dc-pick').click();
+        const { decisions } = await recorded(REVIEWED, 'the pick', ({ decisions = [] }) => decisions.some(({ id }) => id === 'plan-option'));
+        await webview().locator('.step-tab', { hasText: 'Specification' }).first().click();
+        await webview().locator('.sk-rf').first().waitFor({ timeout: 15000 });
+        await webview().locator('.step-tab', { hasText: 'Plan' }).first().click();
+        await expectText(webview().locator('.sk-dc [data-option="B"][data-picked] .sk-dc-pick-text'), /^Picked$/);
+        await scrollTo(webview().locator('.sk-dc').first(), 'start', 24);
+        await page.waitForTimeout(1500);
+        await shot('review-plan-picked');
+        await webview().locator('.sk-dc [data-dc-thumb="A"]').click();
+        await webview().locator('.sk-dc [data-dc-body] .mermaid svg').waitFor({ timeout: 5000 });
+        return decisions.find(({ id }) => id === 'plan-option').decision;
+    }, { needs: 'fixtures', check: true });
+
+    await step('review-verify-results', 'Pass, Fail and Skip on the by-hand list land in verify.md, with the words given for Fail and Skip', async () => {
+        await addReviewed();
+        await freshSpecs();
+        await openSpec('Saved filters', 'Plan');
+        await webview().locator('.doc-rail button, .step-child', { hasText: 'Verify' }).first().click();
+        const mark = (n, result) => webview().locator(`.sk-vc [data-step="${n}"] [data-vc-result="${result}"]`).first();
+        const file = () => readFileSync(join(built.project, 'specs', REVIEWED, 'verify.md'), 'utf8');
+        const wrote = async (pattern) => {
+            for (let tries = 0; tries < 30; tries++) {
+                if (pattern.test(file())) return;
+                await page.waitForTimeout(400);
+            }
+            throw new Error(`verify.md never held ${pattern}`);
+        };
+        await mark(1, 'pass').waitFor({ timeout: 15000 });
+        await mark(1, 'pass').click();
+        await wrote(/- \[x\] \*\*Do:\*\* Open the board/);
+        await mark(2, 'fail').click();
+        await answerInput('The filter came back empty.');
+        await wrote(/## What did not work[\s\S]*The filter came back empty/);
+        await mark(3, 'skip').click();
+        await answerInput('No team filter exists yet.');
+        await wrote(/## Skipped[\s\S]*No team filter exists yet/);
+        return (await expectText(webview().locator('.sk-vc [data-vc-counts]'), /1 pass.*1 fail.*1 skipped/s)).replace(/\s+/g, ' ');
+    }, { needs: 'fixtures', check: true });
+
+    await step('rule-question-holds-tasks', 'With a rule question open on the plan, Tasks in the footer leaves the plan open and tasks not started', async () => {
+        const folder = '005-rule-question';
+        cpSync(join(EXTENSION, 'apps', 'vscode', 'tests', 'fixtures', 'plan-blocks', REVIEWED), join(built.project, 'specs', folder), { recursive: true });
+        const { history } = recordOf(folder);
+        editRecord(folder, { specName: 'Rule question', status: 'planning', history: history.filter(({ step: name, kind, substep }) => !(name === 'plan' && kind === 'complete' && !substep)) });
+        const plan = join(built.project, 'specs', folder, 'plan.md');
+        writeFileSync(plan, readFileSync(plan, 'utf8').replace(/- \*\*Decide:\*\*.*/, 'Decide: [NEEDS CLARIFICATION: "Status transitions MUST be explicit user actions." The request marks a spec completed when its branch merges. Follow the rule or make an exception?] No tasks or code before the answer.'));
+        await page.waitForTimeout(2500);
+        await freshSpecs();
+        await openSpec('Rule question', 'Plan');
+        const tasksButton = webview().locator('footer.actions button', { hasText: /^Tasks$/ });
+        if (await tasksButton.count()) throw new Error('the footer offers Tasks while the plan waits');
+        await shot('rule-question');
+        // Closing the assistant's terminal closes the plan step, and then the footer does offer Tasks.
+        editRecord(folder, { status: 'planned', history: [...recordOf(folder).history, { step: 'plan', substep: null, kind: 'complete', by: 'extension', at: new Date().toISOString() }] });
+        await tasksButton.waitFor({ timeout: 15000 });
+        const before = sentLog(built).length;
+        await tasksButton.click();
+        await nextSent(built, before);
+        await page.waitForTimeout(2000);
+        const now = recordOf(folder);
+        if (now.history.some(({ step: name }) => name === 'tasks')) throw new Error(`the record says tasks started, status ${now.status}`);
+        return `no Tasks button while the plan is open; once it is closed the command goes out and the status stays ${now.status}`;
+    }, { needs: 'fixtures', check: true });
+
+    await step('approve-saves-review', 'The footer\'s next step saves the document as reviewed, on the spec and on the plan', async () => {
+        const said = [];
+        for (const [folder, name, button, doc] of [['006-approve-spec', 'Approve spec', 'Plan', 'spec'], ['007-approve-plan', 'Approve plan', 'Tasks', 'plan']]) {
+            cpSync(join(EXTENSION, 'apps', 'vscode', 'tests', 'fixtures', 'plan-blocks', REVIEWED), join(built.project, 'specs', folder), { recursive: true });
+            editRecord(folder, { specName: name, ...(doc === 'spec' ? { currentStep: 'specify', status: 'specified', history: recordOf(folder).history.filter(({ step: at }) => at === 'specify') } : {}) });
+            if (doc === 'spec') for (const file of ['plan.md', 'verify.md']) rmSync(join(built.project, 'specs', folder, file));
+            await page.waitForTimeout(2500);
+            await freshSpecs();
+            await openSpec(name, doc === 'spec' ? 'Specification' : 'Plan');
+            await webview().locator('footer.actions button', { hasText: new RegExp(`^${button}$`) }).click();
+            const { reviews } = await recorded(folder, `a review of ${doc}`, ({ reviews = {} }) => Boolean(reviews[doc]?.fingerprint));
+            said.push(`${button} saved ${Object.keys(reviews).join(', ')}`);
+        }
+        return said.join('; ');
+    }, { needs: 'fixtures', check: true });
+
+    const addChain = async () => {
+        if (existsSync(join(built.project, 'specs', '011-photo-first'))) return;
+        const chain = [['011-photo-first', 'Photo first', {}], ['012-photo-second', 'Photo second', { extends: 'specs/011-photo-first' }], ['013-photo-third', 'Photo third', { supersedes: 'specs/012-photo-second' }]];
+        for (const [folder, specName, links] of chain) {
+            writeTeamboardRun(EXTENSION, join(built.project, 'specs', folder), 'implementing');
+            editRecord(folder, { specName, ...links, ...(folder.startsWith('011') ? { decisions: [{ id: 'd1', decision: 'Photos are stored beside the profile, never in the feed.', by: 'you', at: new Date().toISOString() }] } : {}) });
+        }
+        await page.waitForTimeout(2500);
+    };
+
+    await step('spec-chain', 'The Overview draws the specs before and after, lists the earlier decisions, and a click opens the other spec', async () => {
+        await addChain();
+        await freshSpecs();
+        await openSpec('Photo second');
+        await webview().locator('.rail-overview').first().click();
+        const card = webview().locator('.dossier-section[aria-label="Spec chain"]');
+        await card.waitFor({ timeout: 15000 });
+        const rows = (await card.locator('.spec-chain__row').allInnerTexts()).map(text => text.replace(/\s+/g, ' ').trim());
+        if (rows.length !== 3) throw new Error(`${rows.length} rows: ${rows.join(' | ')}`);
+        await webview().locator('.dossier', { hasText: 'Photos are stored beside the profile' }).first().waitFor({ timeout: 10000 });
+        await scrollTo(card, 'start', 24);
+        await shot('spec-chain-card');
+        await card.locator('button', { hasText: 'Photo first' }).click();
+        for (let tries = 0; tries < 30 && !says(await headerName(), 'Photo first'); tries++) await page.waitForTimeout(300);
+        if (!says(await headerName(), 'Photo first')) throw new Error(`the click opened "${await headerName()}"`);
+        return rows.join(' | ');
+    }, { needs: 'fixtures', check: true });
+
+    await step('spec-tab', 'A comment on the Overview opens the spec it is on, each story shows its tasks, and Other actions offers Clarify', async () => {
+        writeTeamboardRun(EXTENSION, join(built.project, 'specs', '014-photo-comments'), 'tasked', { comments: [
+            { id: 'ref-tab-1', doc: 'spec', anchor: { heading: 'Why this exists', blockText: 'Members want to put their own photo there, without filing a ticket.', line: 11 }, comment: 'Name who approves a photo.', status: 'pending', createdAt: new Date().toISOString() },
+        ] });
+        editRecord('014-photo-comments', { specName: 'Photo comments' });
+        const tasks = join(built.project, 'specs', '014-photo-comments', 'tasks.md');
+        writeFileSync(tasks, readFileSync(tasks, 'utf8').replace(/- \[ \] \*\*(T00\d)\*\*/g, '- [ ] $1 [US1]').replace('- [ ] T001', '- [x] T001'));
+        await page.waitForTimeout(2500);
+        await freshSpecs();
+        await openSpec('Photo comments');
+        await webview().locator('.rail-overview').first().click();
+        await webview().locator('.dossier-log > summary').click();
+        const link = webview().locator('.comment-jump').first();
+        await link.waitFor({ timeout: 15000 });
+        await link.click();
+        await webview().locator('.step-tab[aria-current="page"]', { hasText: 'Specification' }).waitFor({ timeout: 15000 });
+        await webview().locator('.inline-comment', { hasText: 'Name who approves' }).first().waitFor({ timeout: 10000 });
+        const counts = (await webview().locator('#markdown-content .lg-sp-count').allInnerTexts()).filter(text => /\d+\/\d+/.test(text));
+        if (!counts.length) throw new Error('no task count on the spec page');
+        await webview().locator('footer.actions button', { hasText: 'Other actions' }).click();
+        await expectText(webview().locator('.action-menu'), /Clarify/);
+        return `counts ${counts.join(', ')}; Clarify offered`;
+    }, { needs: 'fixtures', check: true });
+
+    // VS Code draws the find box over the panel, outside the page, which greys its arrows when nothing matches.
+    const findBox = () => page.locator('.simple-find-part.visible').first();
+    const openFind = async (inside) => {
+        await inside.click();
+        await page.keyboard.press(process.platform === 'darwin' ? 'Meta+f' : 'Control+f');
+        await findBox().waitFor({ timeout: 8000 });
+        return findBox().locator('input, textarea').first();
+    };
+    const closeFind = async () => {
+        await page.keyboard.press('Escape');
+        await page.locator('.simple-find-part.visible').first().waitFor({ state: 'hidden', timeout: 5000 });
+    };
+    /** Types in the find box and says whether VS Code found it. */
+    const found = async (input, text) => {
+        await input.fill('');
+        await input.pressSequentially(text);
+        await page.waitForTimeout(1500);
+        return !(await findBox().locator('.codicon-find-next-match').first().evaluate(arrow => arrow.classList.contains('disabled')));
+    };
+    /** Finds a word that is in the panel and refuses one that is not, so a box that always says yes fails. */
+    const finds = async (inside, text) => {
+        const input = await openFind(inside);
+        if (!(await found(input, text))) throw new Error(`"${text}" was not found`);
+        if (await found(input, 'zqxjkv')) throw new Error('the box says it found a word that is not there');
+        await found(input, text);
+    };
+
+    await step('find-viewer', 'Cmd+F finds text in the spec viewer', async () => {
+        await freshSpecs();
+        await openSpec('Demo — Planned', 'Specification');
+        await finds(webview().locator('#markdown-content p, #markdown-content li').first(), 'CSV');
+    }, { needs: 'fixtures', check: true });
+
+    await step('find-folded', 'Cmd+F finds a word that sits only in a folded section, and opens the fold', async () => {
+        await addChain();
+        await freshSpecs();
+        await openSpec('Photo first');
+        await webview().locator('.rail-overview').first().click();
+        const fold = webview().locator('.dossier-log:not([open])');
+        await fold.waitFor({ timeout: 15000 });
+        const word = await webview().locator('body').evaluate(body => {
+            const shown = body.innerText.toLowerCase();
+            const walker = document.createTreeWalker(body.querySelector('.dossier-log__body'), NodeFilter.SHOW_TEXT);
+            const folded = [];
+            while (walker.nextNode()) folded.push(walker.currentNode.data);
+            return folded.join(' ').match(/[a-z]{6,}/gi)?.find(candidate => !shown.includes(candidate.toLowerCase()));
+        });
+        if (!word) throw new Error('every word in the folds also shows on the page');
+        const input = await openFind(webview().getByText('Let a Teamboard member').first());
+        if (!(await found(input, word))) throw new Error(`"${word}" was not found`);
+        if (!(await webview().locator('.dossier-log[open]').count())) throw new Error(`"${word}" was found, but the fold stayed shut`);
+        return `"${word}" found, the fold opened`;
+    }, { needs: 'fixtures', check: true });
+
+    await step('find-builder', 'Cmd+F finds text in the Workflow Builder', async () => {
+        await clear();
+        await command('Open Workflow Builder');
+        await webview().locator('.pb-step').first().waitFor({ timeout: 20000 });
+        if (await webview().locator('.builder-project').count()) throw new Error('one project alone shows a Project menu');
+        await finds(webview().locator('.builder-title').first(), 'specify');
+    }, { needs: 'fixtures', check: true });
+
+    await step('find-create-panel', 'Cmd+F finds text in a create panel', async () => {
+        await clear();
+        await setPanes(['Bugs'], true);
+        await pane('Bugs').locator('.pane-header').hover();
+        await pane('Bugs').locator('.pane-header a.action-label[aria-label^="New Bug"]').click();
+        await webview().locator('textarea').first().waitFor({ timeout: 15000 });
+        await finds(webview().locator('h1, h2, label').first(), 'bug');
+    }, { needs: 'fixtures', check: true });
+
+    await step('find-escape-keeps-spec', 'Escape in the find box closes the box and leaves New Spec open with its text', async () => {
+        await clear();
+        await pane('Specs').locator('.pane-header').hover();
+        await pane('Specs').locator('.pane-header a.action-label[aria-label^="New Spec"]').click();
+        const area = webview().locator('#specContent');
+        await area.waitFor({ timeout: 15000 });
+        if (await webview().locator('#projectSelector').isVisible()) throw new Error('one project alone shows a Project menu');
+        await finds(webview().locator('h1, h2, label').first(), 'workflow');
+        await closeFind();
+        await page.waitForTimeout(800);
+        if (!(await area.count())) throw new Error('Escape in the find box closed an empty New Spec');
+        const text = 'Let a member mute a thread.';
+        await area.fill(text);
+        await finds(area, 'mute');
+        await shot('find-new-spec');
+        await closeFind();
+        await page.waitForTimeout(800);
+        if ((await area.inputValue()) !== text) throw new Error('the text is gone');
+        return 'open and intact, empty and with text';
+    }, { needs: 'fixtures', check: true });
+
+    await step('one-project-alone', 'One project alone has no project rows', async () => {
+        await clear();
+        const rows = (await pane('Specs').locator('.monaco-list-row[aria-level="1"] .label-name').allInnerTexts()).map(text => text.trim());
+        if (!rows.length || rows.some(text => !/^(Active|Completed|Archived)/.test(text))) throw new Error(`top rows: ${rows.join(', ')}`);
+        return rows.join(', ');
     }, { needs: 'fixtures', check: true });
 
     await step('provider-dispatch', 'The footer\'s forward button sends its command to the assistant', async () => {

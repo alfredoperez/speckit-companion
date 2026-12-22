@@ -71,7 +71,7 @@ Run every `kind: auto` check first, independent ones in parallel, each logging t
 Claude Code, on the Mac:
 
 1. **`terminal-run`** first, in its own copy of a sandbox (the Terminal run recipe), so its timing never competes with the desktop run.
-2. **Every `kind: scripted` check**, before anything is staged. One run decides them all: the real-window check drives VS Code on a throwaway project with a stand-in assistant, so it types, drags, reads the terminal and needs nobody. It opens one window for about four minutes and takes the keyboard focus while it runs, so say so before starting it.
+2. **Every `kind: scripted` check**, before anything is staged. One run decides them all: the real-window check drives VS Code on a throwaway project with a stand-in assistant, so it types, drags, reads the terminal and needs nobody. It opens four windows, one after the other, for about eight minutes and takes the keyboard focus while it runs, so say so before starting it.
    ```bash
    rm -f "$REPO"/.desktop-check/results.*.json
    cd "$REPO" && npm run check:desktop > "$RESULTS/auto/check-desktop.log" 2>&1
@@ -85,7 +85,7 @@ Claude Code, on the Mac:
    It writes `<results>/canvas-checks.json` (`checks[]` with `id`, `result`, `evidence`, plus `model`) and every sent message, reply and tool call (with the file or command it named) under `<results>/canvas-transcripts/`.
 4. **`qa-stage.sh <run-name>`**. It builds the sandbox and fixtures from the `vscode-qa` recipe and the stock workspace from `vscode-qa-stock`, answers Claude Code's folder-trust prompt once for the sandbox and the stock workspace, creates the timed-run spec headlessly (so nothing needs typing), installs this build into the user's normal VS Code, opens the three QA windows in the Default profile, starts `record-windows.sh`, and writes `desktop-handoff.md` from the template. It prints `READY` only when every gate passed, or `NOT READY` and the gate that failed. Never hand anything to Claude Desktop before `READY`.
 
-Then the user pastes the handoff path into Claude Desktop, which clicks through the four parts that still need eyes (first open, the stock workspace and two roots, the timed run, the GitHub Copilot app) and replies with one line per step. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. Trim the template to the surfaces the release changed, naming the PRs that changed them, and tell the user to close idle Claude Code sessions first: computer use refuses clicks while other sessions hold it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
+Then the user pastes the handoff path into Claude Desktop, which clicks through the two parts that still need eyes (the timed run, the GitHub Copilot app) and replies with one line per step. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. Trim the template to the surfaces the release changed, naming the PRs that changed them, and tell the user to close idle Claude Code sessions first: computer use refuses clicks while other sessions hold it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
 
 Run release QA from its own worktree (`tooling/scripts/new-worktree.sh`) and replace the linked `node_modules` there with a real `npm ci`, so a second session switching the main checkout cannot break the run. The Copilot canvas dev loader in `~/.copilot/extensions/speckit-companion/` still imports the board from the main checkout by absolute path, so keep the main checkout's branch steady during a canvas run.
 
@@ -250,32 +250,22 @@ Scripted: the `process-panes` check. The install row of a workspace with neither
 
 ### First open
 
-The packaged `.vsix` in a fresh profile with workspace trust on:
+The packaged `.vsix`, installed as a user would get it, in a throwaway profile with workspace trust on:
 
 ```bash
-E2E_VSCODE_STATE=$SANDBOXES_DIR/.e2e-vscode-fresh E2E_TRUST=1 "$SKILL/launch-vscode.sh" "$SANDBOX" "$RESULTS"
+npm run package -- -o "$RESULTS/companion.vsix"
+node tooling/scripts/desktop-check.mjs --vsix "$RESULTS/companion.vsix" --out "$RESULTS/first-open" --only restricted-notice,restricted-trust,specs-pane,first-spec
 ```
 
-Delete that state folder first so the profile is really clean. Assert Restricted Mode opens with no error popup and no empty view, and that the extension says what is limited, if anything is. Click **Trust**, then assert the sidebar fills and a spec opens. `shot.sh` both states. Quit the window afterwards: later checks use the default profile.
+It passes when all four steps pass. Look at `restricted-notice.light.png`: one notice, no error popup, no empty view.
 
 ### Stock workspace
 
-A workspace with spec-kit and no Companion:
-
-```bash
-"$SANDBOXES_REPO/new-sandbox.sh" vscode-qa-stock "e2e-$RUN-stock"     # lands at $STOCK
-"$SKILL/launch-vscode.sh" "$STOCK" "$RESULTS"
-```
-
-Read every popup that appears, in full, and use its main button once. Assert each popup reads plainly and the button does what it says (for example, an install nudge installs and a dismissed one stays dismissed). `shot.sh` each popup.
+Scripted: the `stock-workspace` check. Its window has no `specify`, so it stops at the command Add to project sends; `/publish-speckit-ext` proves that command installs.
 
 ### Multi-root
 
-```bash
-E2E_EXTRA_FOLDER="$STOCK" "$SKILL/launch-vscode.sh" "$SANDBOX" "$RESULTS"
-```
-
-Assert the sidebar lists specs per root without mixing them, a spec opens the right folder's document, and **New Spec** asks or targets the right root. `shot.sh` the sidebar.
+Scripted: the `multi-root` check.
 
 ## Recipe: Terminal run
 
