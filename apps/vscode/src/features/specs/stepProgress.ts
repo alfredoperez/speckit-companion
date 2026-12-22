@@ -17,7 +17,7 @@ import {
     STEP_NAMES,
 } from '../../core/types/specContext';
 import { SpecStatuses } from '../../core/constants';
-import { deriveSpecName } from '../../core/utils/specDisplayName';
+import { deriveSpecName } from 'speckit-viewer/core/specDisplayName';
 import {
     setStepStarted as canonicalSetStepStarted,
     setStepCompleted as canonicalSetStepCompleted,

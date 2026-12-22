@@ -5,6 +5,7 @@ import {
     ExpectationsSection,
     VerifiedSection,
     DecisionsSection,
+    EarlierDecisionsSection,
     CoverageSection,
 } from '../../packages/viewer/src/view/components/OverviewDossier';
 import { SpecChainSection } from '../../packages/viewer/src/view/components/SpecChainSection';
@@ -18,6 +19,7 @@ export function renderDossier(state: ViewerState): string {
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
             <DecisionsSection state={state} />
+            <EarlierDecisionsSection state={state} />
             <CoverageSection state={state} />
         </>,
     );

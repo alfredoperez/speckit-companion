@@ -56,7 +56,7 @@ import { coerceLegacyBoolean } from "../../core/settingsMigration";
 import { hasOverview } from "../../core/utils/overviewAvailability";
 import type { CustomCommandConfig } from "../../core/types/config";
 import { deriveChangeRoot } from "../../core/specDirectoryResolver";
-import { resolveSpecDisplayName } from "../../core/utils/specDisplayName";
+import { resolveSpecDisplayName } from "speckit-viewer/core/specDisplayName";
 import { specTitleOf } from "speckit-viewer/core/specTitle";
 import { readSpecContext, SPEC_CONTEXT_FILENAME, SpecContextParseError } from "../specs/specContextReader";
 import { writeSpecContext } from "../specs/specContextWriter";

@@ -53,6 +53,22 @@ describe('overview dossier', () => {
         assert.ok(!/style\s*=/i.test(html));
     });
 
+    it('links the specs before and after this one, and lists the decisions of the one it extends', () => {
+        const root = mkdtempSync(join(tmpdir(), 'canvas-links-'));
+        const write = (name, record) => {
+            mkdirSync(join(root, 'specs', name), { recursive: true });
+            writeFileSync(join(root, 'specs', name, 'spec.md'), '# Spec\n');
+            writeFileSync(join(root, 'specs', name, '.spec-context.json'), JSON.stringify({ history: [], ...record }));
+        };
+        write('001-queue', { specName: 'offline queue', status: 'completed', decisions: ['Keep it in the browser'] });
+        write('002-sync', { specName: 'sync', status: 'planned', extends: 'specs/001-queue' });
+        write('003-retry', { specName: 'retry', status: 'draft', supersedes: '002-sync' });
+        const html = readSpecDetail(root, 'specs/002-sync').overviewHtml;
+        assert.match(html, /data-folder="specs\/001-queue"[^>]*>Offline Queue/);
+        assert.match(html, /data-folder="specs\/003-retry"[^>]*>Retry/);
+        assert.match(html, /Earlier decisions from Offline Queue[\s\S]*Keep it in the browser/);
+    });
+
     it('says how the board timed the run under the timing card', () => {
         const html = renderOverview(ctx, TEAMBOARD, { boardTimed: true });
         assert.match(html, /dossier-timing__note/);

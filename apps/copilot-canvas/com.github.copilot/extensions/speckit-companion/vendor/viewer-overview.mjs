@@ -1083,6 +1083,19 @@ function DecisionsSection({ state }) {
     /* @__PURE__ */ u3(DecisionList, { items })
   ] });
 }
+function EarlierDecisionsSection({ state }) {
+  return /* @__PURE__ */ u3(S, { children: state.earlierDecisions?.map((spec) => /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": `Earlier decisions from ${spec.name}`, children: [
+    /* @__PURE__ */ u3(
+      SectionHead,
+      {
+        kicker: `Earlier decisions, from the spec this one ${spec.relation === "extends" ? "extends" : "replaces"}`,
+        title: /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", "data-folder": spec.folder, onClick: () => onAction({ type: "openSpecFolder", folder: spec.folder }), children: spec.name }),
+        count: String(spec.decisions.length)
+      }
+    ),
+    /* @__PURE__ */ u3(DecisionList, { items: spec.decisions })
+  ] }, spec.folder)) });
+}
 var COVERAGE_SHOWN = 6;
 function CoverageRow({ row }) {
   return /* @__PURE__ */ u3("article", { class: "dossier-coverage__row", children: [
@@ -1267,7 +1280,7 @@ function Row({ row, open, status }) {
   return /* @__PURE__ */ u3("li", { class: `spec-chain__row ${marks}`, "aria-current": open ? "true" : void 0, children: [
     /* @__PURE__ */ u3("span", { class: "spec-chain__dot", "aria-hidden": "true" }),
     row.number && /* @__PURE__ */ u3("span", { class: "spec-chain__number", children: row.number }),
-    /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isSpec && !open ? /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", onClick: () => onAction({ type: "openSpecFolder", folder }), children: name }) : name }),
+    /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isSpec && !open ? /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", "data-folder": folder, onClick: () => onAction({ type: "openSpecFolder", folder }), children: name }) : name }),
     /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: [
       row.links && /* @__PURE__ */ u3("span", { class: "spec-chain__links", children: row.links }),
       typeof status === "string" && status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: formatStatusLabel(status) }),
@@ -1299,6 +1312,7 @@ function renderDossier(state) {
       /* @__PURE__ */ u3(ExpectationsSection, { state }),
       /* @__PURE__ */ u3(VerifiedSection, { state }),
       /* @__PURE__ */ u3(DecisionsSection, { state }),
+      /* @__PURE__ */ u3(EarlierDecisionsSection, { state }),
       /* @__PURE__ */ u3(CoverageSection, { state })
     ] })
   );

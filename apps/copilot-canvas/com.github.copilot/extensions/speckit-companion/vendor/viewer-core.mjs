@@ -708,6 +708,152 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
   };
 }
 
+// packages/viewer/src/core/specDisplayName.ts
+var ACRONYMS = {
+  cli: "CLI",
+  api: "API",
+  ui: "UI",
+  ux: "UX",
+  id: "ID",
+  url: "URL",
+  uri: "URI",
+  css: "CSS",
+  html: "HTML",
+  json: "JSON",
+  yaml: "YAML",
+  md: "MD",
+  ai: "AI",
+  sdk: "SDK",
+  pr: "PR",
+  db: "DB",
+  ide: "IDE",
+  npm: "npm",
+  ci: "CI",
+  cd: "CD",
+  io: "IO",
+  os: "OS",
+  sql: "SQL",
+  http: "HTTP",
+  https: "HTTPS",
+  vscode: "VS Code"
+};
+function caseWord(word) {
+  const lower = word.toLowerCase();
+  const acronym = ACRONYMS[lower];
+  if (acronym) {
+    return acronym;
+  }
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+function toDisplayCase(name) {
+  const words = name.replace(/[-_]+/g, " ").split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return name.trim();
+  }
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const lower = words[i].toLowerCase();
+    if (lower === "vs" && words[i + 1]?.toLowerCase() === "code") {
+      out.push("VS", "Code");
+      i++;
+      continue;
+    }
+    out.push(caseWord(words[i]));
+  }
+  return out.join(" ");
+}
+function deriveSpecName(specDir) {
+  const slug = specDir.split(/[\\/]/).filter(Boolean).pop() ?? "";
+  const withoutPrefix = slug.replace(/^\d+[-_]/, "");
+  return withoutPrefix.split(/[-_]/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+function resolveSpecDisplayName(specName, specDir, heading) {
+  const recorded = typeof specName === "string" && specName.trim();
+  if (recorded) {
+    return toDisplayCase(recorded);
+  }
+  const docHeading = heading?.trim();
+  if (docHeading) {
+    return docHeading;
+  }
+  return toDisplayCase(deriveSpecName(specDir));
+}
+
+// packages/viewer/src/core/specLineage.ts
+function indexSpecs(specs, locate) {
+  const index = { locate, byPlace: /* @__PURE__ */ new Map(), byName: /* @__PURE__ */ new Map() };
+  for (const spec of specs) {
+    const place = locate(spec.path);
+    if (place) index.byPlace.set(place, spec);
+    index.byName.set(spec.name, [...index.byName.get(spec.name) ?? [], spec]);
+  }
+  return index;
+}
+function resolveSpecLink(index, value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || /^[a-z][a-z0-9+.-]+:/i.test(raw)) return void 0;
+  const place = index.locate(raw);
+  const byPath = place ? index.byPlace.get(place) : void 0;
+  if (byPath) return byPath;
+  const named = index.byName.get(raw.replace(/[\\/]+$/, ""));
+  return named?.length === 1 ? named[0] : void 0;
+}
+function buildChainNodes(index, entries) {
+  const nodes = /* @__PURE__ */ new Map();
+  const outside = [];
+  for (const { spec, name, ctx } of entries) {
+    const link = (value) => {
+      const raw = recordedFolder(value);
+      const found = resolveSpecLink(index, raw)?.path;
+      if (raw && !found) outside.push(raw);
+      return found === spec.path ? void 0 : found ?? raw;
+    };
+    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: ctx?.status, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+  }
+  for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
+  return nodes;
+}
+function chainOf(nodes, open) {
+  const joined = /* @__PURE__ */ new Map();
+  const join = (a, b) => joined.set(a, (joined.get(a) ?? /* @__PURE__ */ new Set()).add(b));
+  for (const node of nodes.values()) {
+    for (const other of [node.extends, node.supersedes]) {
+      if (other === void 0) continue;
+      join(node.folder, other);
+      join(other, node.folder);
+    }
+  }
+  const found = /* @__PURE__ */ new Set([open]);
+  for (const folder of found) joined.get(folder)?.forEach((f) => found.add(f));
+  const specs = [...found].flatMap((f) => nodes.get(f) ?? []);
+  return specs.length > 1 ? { open, specs } : void 0;
+}
+function earlierDecisions(index, self, ctx, read) {
+  const out = [];
+  for (const relation of ["extends", "supersedes"]) {
+    const target = resolveSpecLink(index, ctx[relation]);
+    if (!target || target.path === self || out.some((e) => e.folder === target.path)) continue;
+    try {
+      const earlier = read(target);
+      const decisions = earlier && pickDecisions(earlier);
+      if (decisions) out.push({ folder: target.path, name: resolveSpecDisplayName(earlier.specName, target.name), relation, decisions });
+    } catch {
+    }
+  }
+  return out;
+}
+function linksOf(open, specs, locate) {
+  const index = indexSpecs(specs, locate);
+  const nodes = buildChainNodes(index, specs.map((spec) => ({
+    spec,
+    name: resolveSpecDisplayName(spec.record?.specName, spec.name),
+    ctx: spec.record && { ...spec.record, status: typeof spec.record.status === "string" ? spec.record.status : void 0 }
+  })));
+  const record = specs.find((spec) => spec.path === open)?.record ?? {};
+  const earlier = earlierDecisions(index, open, record, (spec) => spec.record);
+  return { specChain: chainOf(nodes, open), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
+}
+
 // packages/viewer/src/core/staleness.ts
 function isStalenessRelevant(status) {
   return status !== SpecStatuses.COMPLETED && status !== SpecStatuses.ARCHIVED;
@@ -761,6 +907,7 @@ export {
   deriveViewerState,
   formatElapsed,
   isStalenessRelevant,
+  linksOf,
   markMissingTests,
   stalenessFrom
 };

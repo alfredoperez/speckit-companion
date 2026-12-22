@@ -1,7 +1,7 @@
 import { h, render } from 'preact';
 import type { SpecContext } from '../contract/specContext';
 import type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
-import type { ViewerState } from '../contract/viewerState';
+import type { SpecLinks, ViewerState } from '../contract/viewerState';
 import { buildNavState } from '../core/navState';
 import { deriveViewerState } from '../core/stateDerivation';
 import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from '../core/markdown/index';
@@ -16,6 +16,7 @@ import { setupDocReview } from '../view/docReview';
 
 export type { SpecContext } from '../contract/specContext';
 export type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
+export type { SpecLinks } from '../contract/viewerState';
 export { specTitleOf } from '../core/specTitle';
 
 /** The event every action of the viewer comes out as. */
@@ -43,6 +44,7 @@ export class SpeckitViewerElement extends HTMLElement {
     #live = false;
     #taskCounts: TaskCounts | null = null;
     #specTitle: string | null = null;
+    #links: SpecLinks | null = null;
     #shell: HTMLDivElement | null = null;
     #root: HTMLDivElement | null = null;
     #queued = false;
@@ -81,6 +83,10 @@ export class SpeckitViewerElement extends HTMLElement {
     /** The spec's own title; read from spec.md when the host does not give one. */
     get specTitle(): string | null { return this.#specTitle; }
     set specTitle(value: string | null) { this.#specTitle = value ?? null; this.#update(); }
+
+    /** The specs linked to this one, from the core's `linksOf`; null shows only what the record names itself. */
+    get links(): SpecLinks | null { return this.#links; }
+    set links(value: SpecLinks | null) { this.#links = value ?? null; this.#update(); }
 
     connectedCallback(): void {
         if (!document.getElementById(STYLE_ID)) {
@@ -147,6 +153,10 @@ export class SpeckitViewerElement extends HTMLElement {
             specTitle: this.#specTitle,
         });
         const vs = this.#record ? (deriveViewerState(this.#record) as ViewerState) : null;
+        if (vs && this.#links) {
+            vs.specChain = this.#links.specChain;
+            vs.earlierDecisions = this.#links.earlierDecisions;
+        }
         navState.value = nav;
         viewerState.value = vs;
         historyEntries.value = vs?.history ?? [];

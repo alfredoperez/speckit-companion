@@ -19,7 +19,7 @@ function Row({ row, open, status }: { row: ChainRow; open: boolean; status: unkn
             {row.number && <span class="spec-chain__number">{row.number}</span>}
             <span class="spec-chain__name">
                 {isSpec && !open
-                    ? <button type="button" class="dossier-intent__source-link" onClick={() => onAction({ type: 'openSpecFolder', folder })}>{name}</button>
+                    ? <button type="button" class="dossier-intent__source-link" data-folder={folder} onClick={() => onAction({ type: 'openSpecFolder', folder })}>{name}</button>
                     : name}
             </span>
             <span class="spec-chain__meta">

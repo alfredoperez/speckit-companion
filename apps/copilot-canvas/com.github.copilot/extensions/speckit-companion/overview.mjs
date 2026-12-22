@@ -64,7 +64,7 @@ export function renderOverview(ctx, root, options = {}) {
             step,
             entry && entry.completedAt === null && options.steps?.[step] === 'completed' ? { ...entry, completedAt: entry.startedAt, durationTrusted: false } : entry,
         ]));
-        sections = renderDossier({ ...vs, stepHistory, coverage });
+        sections = renderDossier({ ...vs, ...options.links, stepHistory, coverage });
         if (options.boardTimed) sections = withBoardNote(sections, ctx);
     } else if (text(ctx.intent)) {
         sections = `<section class="dossier-intent" aria-label="Intent"><p class="dossier-kicker">Intent</p><p class="dossier-intent__statement">${e(text(ctx.intent))}</p></section>`;

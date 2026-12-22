@@ -28,7 +28,7 @@ import { fuzzyMatch, normalize } from './fuzzyMatch';
 import { SpecsSortState } from './specsSortState';
 import { comparators, DEFAULT_SORT_MODE } from './specsSortMode';
 import { fileNameToDisplayName } from '../../core/utils/fileNaming';
-import { resolveSpecDisplayName } from '../../core/utils/specDisplayName';
+import { resolveSpecDisplayName } from 'speckit-viewer/core/specDisplayName';
 import { CONTEXT_KEYS, setContextKey } from '../../core/utils/contextKeys';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { reportInstallPromptShown } from '../../core/telemetry';
