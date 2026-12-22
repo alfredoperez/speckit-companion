@@ -711,6 +711,11 @@
       ],
       "view/item/context": [
         {
+          "command": "speckit.create",
+          "when": "view == speckit.views.explorer && viewItem == spec-project",
+          "group": "inline@2"
+        },
+        {
           "command": "speckit.specs.resume",
           "when": "view == speckit.views.explorer && viewItem =~ /^spec-(active|tasks-done)(\\+terminal)?$/ && speckit.companion.installed",
           "group": "inline"

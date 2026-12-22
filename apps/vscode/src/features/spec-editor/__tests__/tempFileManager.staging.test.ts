@@ -102,6 +102,12 @@ describe('TempFileManager.stageImagesInWorkspace (#208)', () => {
         );
     });
 
+    it('copies into the project the spec goes to when it is not the window\'s', async () => {
+        const img = makeImage('img1');
+        const map = await new TempFileManager(makeContext()).stageImagesInWorkspace('stage1', [img], { img1: img.filePath }, vscode.Uri.file('/web'));
+        expect(map[img.filePath]).toBe('/web/.speckit-companion/spec-editor/stage1/images/img1.png');
+    });
+
     it('writes a `.gitignore` containing `*` at the cache root on first use', async () => {
         const mgr = new TempFileManager(makeContext());
         const img = makeImage('img1');

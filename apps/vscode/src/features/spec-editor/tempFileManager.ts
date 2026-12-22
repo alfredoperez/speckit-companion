@@ -203,9 +203,9 @@ export class TempFileManager {
     async stageImagesInWorkspace(
         stageId: string,
         images: AttachedImage[],
-        sourcePaths: Record<string, string>
+        sourcePaths: Record<string, string>,
+        workspaceRoot = getProjectRootUri()
     ): Promise<Record<string, string>> {
-        const workspaceRoot = getProjectRootUri();
         if (!workspaceRoot || images.length === 0) {
             return {};
         }

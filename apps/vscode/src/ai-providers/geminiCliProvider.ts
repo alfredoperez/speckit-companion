@@ -3,12 +3,12 @@ import { exec } from 'child_process';
 import { promisify } from 'util';
 import { ConfigManager } from '../core/utils/configManager';
 import { AIProviders } from '../core/constants';
-import { getProjectRoot, getProjectRootForPath } from '../core/projectRoot';
+import { getProjectRoot } from '../core/projectRoot';
 import { runInTerminal, executeCommandInHiddenTerminal } from '../core/utils/terminalUtils';
 import { createTempFile } from '../core/utils/tempFileUtils';
 import { ensureCliInstalled } from '../core/utils/installUtils';
 import { IAIProvider, AIExecutionResult, toSlashCommand } from './aiProvider';
-import { DispatchOptions, specPinEnv } from './cliTerminalProvider';
+import { DispatchOptions, dispatchProject, specPinEnv } from './cliTerminalProvider';
 import { getPermissionFlagForProvider } from './permissionValidation';
 
 const execAsync = promisify(exec);
@@ -74,7 +74,7 @@ export class GeminiCliProvider implements IAIProvider {
 
             const terminal = vscode.window.createTerminal({
                 name: title,
-                cwd: getProjectRootForPath(options?.specDir),
+                cwd: dispatchProject(options),
                 ...specPinEnv(options?.specDir),
                 location: {
                     viewColumn: vscode.ViewColumn.Two
@@ -141,7 +141,7 @@ export class GeminiCliProvider implements IAIProvider {
     async executeSlashCommand(command: string, title: string = 'SpecKit - Gemini', _autoExecute?: boolean, options?: DispatchOptions): Promise<vscode.Terminal> {
         await this.ensureInstalled();
         // Ensure command starts with /
-        const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
+        const slashCommand = toSlashCommand(command, undefined, dispatchProject(options));
         return this.executeInTerminal(slashCommand, title, options);
     }
 }

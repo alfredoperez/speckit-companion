@@ -22,6 +22,7 @@ const meta: Meta = {
                     'with stock SpecKit only Create Spec appears. ' +
                     'The title and subtitle explain the task, the workflow picker is a native select on its own row above the field, ' +
                     'a banner under it carries whatever the dropdown row cannot (the Companion pitch while Companion is missing, or a custom workflow’s description), ' +
+                    'with several projects open a Project select comes before it, ' +
                     'and the empty field carries all the guidance in its placeholder — including that a Jira or GitHub link on its own is enough.',
             },
         },
@@ -140,4 +141,16 @@ export const WithAttachments: Story = {
 export const Narrow: Story = {
     name: 'Narrow',
     render: () => <CreateSpecMock initialContent="Make the viewer usable in a narrow split pane." narrow />,
+};
+
+export const SeveralProjects: Story = {
+    name: 'Several Projects (Project before Workflow)',
+    render: () => (
+        <CreateSpecMock
+            initialContent="Add a checkout form with saved cards."
+            projects={['architecture', 'platform-web', 'skills']}
+            selectedProject="platform-web"
+            selectedWorkflow="companion"
+        />
+    ),
 };

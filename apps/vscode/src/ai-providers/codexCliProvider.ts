@@ -1,8 +1,7 @@
 import * as vscode from 'vscode';
 import { AIProviders } from '../core/constants';
-import { getProjectRootForPath } from '../core/projectRoot';
 import { createTempFile } from '../core/utils/tempFileUtils';
-import { CliTerminalProvider, DispatchContext, DispatchPlan } from './cliTerminalProvider';
+import { CliTerminalProvider, DispatchContext, DispatchPlan, dispatchProject } from './cliTerminalProvider';
 import { readInitOptions } from './initOptions';
 import { buildCodexExecCommand } from './codexCommandBuilder';
 import { resolveCodexPrompt } from './codexPromptResolver';
@@ -42,7 +41,7 @@ export class CodexCliProvider extends CliTerminalProvider {
         const fallback = ctx.slashCommand
             ? `Run the following SpecKit command: ${ctx.slashCommand}`
             : ctx.prompt;
-        const root = getProjectRootForPath(ctx.dispatchOptions?.specDir);
+        const root = dispatchProject(ctx.dispatchOptions);
         const resolution = resolveCodexPrompt(
             root,
             rawPrompt,

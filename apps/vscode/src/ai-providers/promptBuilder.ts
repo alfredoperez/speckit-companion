@@ -47,10 +47,9 @@ function companionRecordsSteps(command: string): boolean {
     return /companion/i.test(verb);
 }
 
-/** Companion extension present in the current workspace (for the create flow, which has no command verb yet). */
-function companionInstalledHere(): boolean {
+/** Companion extension present in the project (for the create flow, which has no command verb yet). */
+function companionInstalledIn(root: string | undefined): boolean {
     try {
-        const root = getProjectRoot();
         return !!root && isCompanionInstalled(root);
     } catch {
         return false;
@@ -111,12 +110,13 @@ export function buildLifecyclePrompt(command: string, specDir?: string | null): 
 export function buildSpecifyCreationPreamble(
     workflowName: string,
     specDir?: string | null,
-    telemetryInstanceId?: string | null
+    telemetryInstanceId?: string | null,
+    projectRoot = getProjectRoot()
 ): string {
     if (!isContextInstructionsEnabled()) return '';
     // specify is self-recorded only when the companion workflow runs AND its
     // extension is installed; otherwise the AI must close specify itself (#332).
-    const companionRecords = workflowName === 'companion' && companionInstalledHere();
+    const companionRecords = workflowName === 'companion' && companionInstalledIn(projectRoot);
     return renderSpecifyCreationLifecyclePreamble(workflowName, specDir ?? null, nowUtc(), companionRecords, bundledWriterPath(), telemetryInstanceId ?? null);
 }
 

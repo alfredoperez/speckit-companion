@@ -120,11 +120,11 @@ export function registerSpecKitCommands(
     }
     // SpecKit Create - Open the spec editor webview
     context.subscriptions.push(
-        vscode.commands.registerCommand('speckit.create', async () => {
+        vscode.commands.registerCommand('speckit.create', async (row?: SpecTreeItem) => {
             outputChannel.appendLine('\n=== COMMAND speckit.create TRIGGERED ===');
 
             // Open the spec editor webview
-            await vscode.commands.executeCommand('speckit.openSpecEditor');
+            await vscode.commands.executeCommand('speckit.openSpecEditor', undefined, row?.projectRoot);
         })
     );
 

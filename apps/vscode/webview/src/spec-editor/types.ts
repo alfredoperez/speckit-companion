@@ -3,6 +3,7 @@
  */
 
 export type {
+    ProjectChoice,
     WorkflowChosenAs,
     WorkflowDefinition,
     SpecEditorToExtensionMessage,

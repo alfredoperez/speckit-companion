@@ -9,6 +9,7 @@ import type {
     ExtensionToSpecEditorMessage,
     SpecEditorWebviewState,
     AttachedImageUI,
+    ProjectChoice,
     WorkflowChosenAs,
     WorkflowDefinition
 } from './types';
@@ -33,6 +34,8 @@ let preselectedWorkflow = 'speckit';
 // Set by the "Try Companion for this spec" affordance; cleared by any ordinary
 // selection change so a later manual pick reports honestly.
 let trialActive = false;
+// A workflow the person picked, kept when another project offers it too.
+let pickedWorkflow: string | undefined;
 
 // ============================================
 // DOM Elements
@@ -54,6 +57,9 @@ function getElements() {
         workflowSelector: document.getElementById('workflowSelector') as HTMLElement,
         workflowChoices: document.getElementById('workflowChoices') as HTMLSelectElement,
         workflowPitch: document.getElementById('workflowPitch') as HTMLElement,
+        projectSelector: document.getElementById('projectSelector') as HTMLElement,
+        projectChoices: document.getElementById('projectChoices') as HTMLSelectElement,
+        installBannerSlot: document.getElementById('installBannerSlot') as HTMLElement,
         commandButtonsContainer: document.getElementById('commandButtons') as HTMLElement,
         keyboardHints: document.getElementById('keyboardHints') as HTMLElement,
         srStatus: document.getElementById('sr-status') as HTMLElement
@@ -78,6 +84,18 @@ function getChosenAs(): WorkflowChosenAs {
     const selected = getSelectedWorkflow();
     if (trialActive && selected === 'companion') return 'trial';
     return selected === preselectedWorkflow ? 'default' : 'picked';
+}
+
+/** What every way of submitting sends, with the project the form shows. */
+function submission() {
+    const { textarea, projectChoices } = getElements();
+    return {
+        content: textarea.value,
+        images: attachedImages.map(img => img.id),
+        workflow: getSelectedWorkflow(),
+        chosenAs: getChosenAs(),
+        project: projectChoices.value || undefined,
+    };
 }
 
 // ============================================
@@ -338,10 +356,7 @@ function setupEventListeners(): void {
         clearError();
         vscode.postMessage({
             type: 'submit',
-            content: elements.textarea.value,
-            images: attachedImages.map(img => img.id),
-            workflow: getSelectedWorkflow(),
-            chosenAs: getChosenAs()
+            ...submission()
         });
     });
 
@@ -351,10 +366,7 @@ function setupEventListeners(): void {
         clearError();
         vscode.postMessage({
             type: 'submitAuto',
-            content: elements.textarea.value,
-            images: attachedImages.map(img => img.id),
-            workflow: getSelectedWorkflow(),
-            chosenAs: getChosenAs()
+            ...submission()
         });
     });
 
@@ -365,23 +377,32 @@ function setupEventListeners(): void {
 
     // Install banner actions (server-rendered, present only when the spec-kit
     // extension is missing). data-action → the matching webview→extension message.
-    const installBanner = document.getElementById('install-banner');
-    if (installBanner) {
-        installBanner.addEventListener('click', (e) => {
-            if (!(e.target instanceof Element)) { return; }
-            const el = e.target.closest('[data-action]');
-            const action = el?.getAttribute('data-action');
-            const prompt = promptFromDataset(installBanner);
-            if (action === 'installSpecKitExtension') {
-                vscode.postMessage({ type: 'installSpecKitExtension', prompt });
-            } else if (action === 'openReadme') {
-                vscode.postMessage({ type: 'openReadme' });
-            } else if (action === 'dismissInstallBanner') {
-                installBanner.remove();
-                vscode.postMessage({ type: 'dismissInstallBanner', prompt });
-            }
-        });
-    }
+    elements.installBannerSlot.addEventListener('click', (e) => {
+        const installBanner = document.getElementById('install-banner');
+        if (!installBanner || !(e.target instanceof Element)) { return; }
+        const el = e.target.closest('[data-action]');
+        const action = el?.getAttribute('data-action');
+        const prompt = promptFromDataset(installBanner);
+        if (action === 'installSpecKitExtension') {
+            vscode.postMessage({ type: 'installSpecKitExtension', prompt });
+        } else if (action === 'openReadme') {
+            vscode.postMessage({ type: 'openReadme' });
+        } else if (action === 'dismissInstallBanner') {
+            installBanner.remove();
+            vscode.postMessage({ type: 'dismissInstallBanner', prompt });
+        }
+    });
+
+    elements.projectChoices.addEventListener('change', () => {
+        vscode.postMessage({ type: 'chooseProject', root: elements.projectChoices.value });
+        announce(`Project ${elements.projectChoices.selectedOptions[0]?.textContent}. Workflow shows its choices.`);
+    });
+    elements.workflowChoices.addEventListener('change', () => {
+        trialActive = false;
+        pickedWorkflow = elements.workflowChoices.value;
+        renderWorkflowPitch(workflowList);
+        updateCommandButtons(getSelectedWorkflow());
+    });
 
     // Attach image button
     elements.attachImageBtn.addEventListener('click', () => {
@@ -407,10 +428,7 @@ function setupEventListeners(): void {
                 clearError();
                 vscode.postMessage({
                     type: 'submit',
-                    content: elements.textarea.value,
-                    images: attachedImages.map(img => img.id),
-                    workflow: getSelectedWorkflow(),
-                    chosenAs: getChosenAs()
+                    ...submission()
                 });
             }
         }
@@ -446,6 +464,12 @@ function setupEventListeners(): void {
 // ============================================
 
 
+function showProjects(projects: ProjectChoice[], project?: string): void {
+    const { projectSelector, projectChoices } = getElements();
+    projectChoices.replaceChildren(...projects.map(({ root, name }) => new Option(name, root, false, root === project)));
+    projectSelector.style.display = projects.length > 1 ? 'flex' : 'none';
+}
+
 function initWorkflows(workflows: WorkflowDefinition[], defaultWorkflow?: string): void {
     const { workflowSelector, workflowChoices } = getElements();
 
@@ -464,6 +488,7 @@ function initWorkflows(workflows: WorkflowDefinition[], defaultWorkflow?: string
         (defaultWorkflow && workflows.some(wf => wf.name === defaultWorkflow))
             ? defaultWorkflow
             : workflows[0].name;
+    const selected = workflows.some(wf => wf.name === pickedWorkflow && wf.installed) ? pickedWorkflow : preselectedWorkflow;
 
     // A dropdown, not a stack of cards. Two workflows took ~230px of height to
     // express one either/or and pushed the Feature Brief below the fold. Built
@@ -478,14 +503,9 @@ function initWorkflows(workflows: WorkflowDefinition[], defaultWorkflow?: string
         option.textContent = wf.installed === false
             ? `${wf.displayName} — install to enable`
             : wf.displayName;
-        option.selected = wf.name === preselectedWorkflow;
+        option.selected = wf.name === selected;
         workflowChoices.appendChild(option);
     }
-    workflowChoices.addEventListener('change', () => {
-        trialActive = false;
-        renderWorkflowPitch(workflows);
-        updateCommandButtons(getSelectedWorkflow());
-    });
     renderWorkflowPitch(workflows);
 
     workflowSelector.style.display = 'flex';
@@ -568,10 +588,7 @@ function sendCommand(command: string): void {
     clearError();
     vscode.postMessage({
         type: 'submitCommand',
-        content: elements.textarea.value,
-        images: attachedImages.map(img => img.id),
-        workflow: getSelectedWorkflow(),
-        chosenAs: getChosenAs(),
+        ...submission(),
         command
     });
 }
@@ -593,6 +610,7 @@ function updateCommandButtons(workflowName: string): void {
         submitBtn.textContent = needsInstall ? `Install ${workflow?.displayName ?? 'workflow'}` : 'Create Spec';
         submitBtn.dataset.installs = needsInstall ? 'true' : '';
         if (needsInstall) submitBtn.disabled = false;
+        else updateSubmitState();
     }
 
     if (!commandButtonsContainer) return;
@@ -636,9 +654,14 @@ function handleMessage(event: MessageEvent): void {
     switch (message.type) {
         case 'init':
             initWorkflows(message.workflows, message.defaultWorkflow);
+            getElements().installBannerSlot.innerHTML = message.installBanner;
             if (message.prefill) {
                 applyPrefill(message.prefill);
             }
+            break;
+
+        case 'projects':
+            showProjects(message.projects, message.project);
             break;
 
         case 'prefill':

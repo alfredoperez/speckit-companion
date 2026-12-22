@@ -91,6 +91,10 @@
     gap: 16px;
 }
 
+#installBannerSlot {
+    display: contents;
+}
+
 /* ============================================
    Text Editor
    ============================================ */
@@ -300,10 +304,7 @@
 
 .workflow-row {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
+    gap: 12px;
     margin-bottom: 4px;
 }
 
@@ -312,7 +313,7 @@
     flex-direction: column;
     gap: 6px;
     min-width: 0;
-    width: 100%;
+    flex: 1 1 0;
 }
 
 .workflow-selector > .workflow-selector-label {
@@ -639,7 +640,10 @@
     /* Stack the workflow row so it doesn't overflow horizontally at narrow widths. */
     .workflow-row {
         flex-direction: column;
-        align-items: stretch;
+    }
+
+    .workflow-selector {
+        flex: none;
     }
 }
 
