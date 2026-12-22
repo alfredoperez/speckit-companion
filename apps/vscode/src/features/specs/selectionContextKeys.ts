@@ -12,10 +12,11 @@ import { CONTEXT_KEYS, setContextKey } from '../../core/utils/contextKeys';
 export interface SelectableSpecItem {
     contextValue?: string;
     specPath?: string;
+    projectRoot?: string;
 }
 
 function resolveStatus(item: SelectableSpecItem): string {
-    const ws = getProjectRoot();
+    const ws = item.projectRoot ?? getProjectRoot();
     if (!ws || !item.specPath) return SpecStatuses.ACTIVE;
     const ctx = readSpecContextSyncSafe(path.join(ws, item.specPath));
     return ctx?.status || SpecStatuses.ACTIVE;

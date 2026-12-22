@@ -95,6 +95,13 @@ describe('companionVersionGap', () => {
     });
 
     describe('an install in flight', () => {
+        it('masks only the project it goes into', () => {
+            markInstallInFlight('/web');
+            expect(refreshCompanionGap('/web', '/ext').masked).toBe(true);
+            expect(refreshCompanionGap('/api', '/ext')).toEqual({ gap: { state: 'missing' }, masked: false });
+            clearInstallInFlight();
+        });
+
         it('masks the delete-then-create of a --force reinstall, so nothing downstream sees uninstalled', () => {
             const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'companion-gap-flight-'));
             const ext = path.join(dir, '.specify/extensions/companion');

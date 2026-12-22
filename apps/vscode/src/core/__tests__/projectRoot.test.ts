@@ -8,6 +8,7 @@ import {
     getProjectRootForPath,
     getProjectRootUri,
     hasSpecKitMarker,
+    onDidChangeOpenProjects,
     onDidChangeProjectRoot,
     watchProjectRoot,
 } from '../projectRoot';
@@ -231,6 +232,28 @@ describe('watching the project folder', () => {
 
         expect(heard).toEqual([second.uri.fsPath]);
         jest.restoreAllMocks();
+    });
+
+    it('says when a second project opens or gets its Spec Kit files, without moving the window\'s project', () => {
+        const a = folder('a', '.specify');
+        const b = folder('b');
+        const heardProjects: string[][] = [];
+        const listeningProjects = onDidChangeOpenProjects(() => heardProjects.push(getOpenProjects()));
+        open(a);
+        watch = watchProjectRoot(channel);
+        const markers = (vscode.workspace.createFileSystemWatcher as jest.Mock).mock.results.at(-1)?.value;
+
+        open(a, b);
+        __fireWorkspaceFoldersChange();
+        expect(heardProjects).toEqual([]);
+        fs.mkdirSync(path.join(b.uri.fsPath, '.specify'));
+        markers.fireCreate(vscode.Uri.file(path.join(b.uri.fsPath, '.specify')));
+        open(a);
+        __fireWorkspaceFoldersChange();
+
+        expect(heardProjects).toEqual([[a.uri.fsPath, b.uri.fsPath], [a.uri.fsPath]]);
+        expect(heard).toEqual([]);
+        listeningProjects.dispose();
     });
 
     it('does not fire for an unrelated setting or an unchanged project', () => {

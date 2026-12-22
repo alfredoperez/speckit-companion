@@ -27,7 +27,7 @@ import {
     SPEC_COMPLETED_EVENT,
 } from '../core/telemetry';
 import { getConfiguredProviderType } from '../ai-providers/aiProvider';
-import { getProjectRoot } from '../core/projectRoot';
+import { getOpenProjects, onDidChangeOpenProjects } from '../core/projectRoot';
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../core/worktrees';
 import { makeDefaultGitRunner, type GitRunner } from '../core/utils/git';
 
@@ -70,7 +70,7 @@ export function setupFileWatchers(
     void setupWorktreeWatchers(context, specExplorer, specViewer, outputChannel);
 }
 
-/** Refresh specs from other worktrees when their files change or a worktree comes or goes. */
+/** Refresh specs from every open project's other worktrees when their files change or a worktree comes or goes. */
 export async function setupWorktreeWatchers(
     context: vscode.ExtensionContext,
     specExplorer: SpecExplorerProvider,
@@ -78,20 +78,48 @@ export async function setupWorktreeWatchers(
     outputChannel: vscode.OutputChannel,
     git: GitRunner = makeDefaultGitRunner(WORKTREES_TIMEOUT_MS),
 ): Promise<void> {
-    const root = getProjectRoot();
-    if (!root) return;
+    let watches: vscode.Disposable[] = [];
+    const watchAll = async (): Promise<void> => {
+        watches.forEach(w => w.dispose());
+        const own: vscode.Disposable[] = (watches = []);
+        await Promise.all(getOpenProjects().map(root => watchWorktreesOf(root, own, specExplorer, specViewer, outputChannel, git)));
+    };
+    context.subscriptions.push(
+        onDidChangeOpenProjects(() => void watchAll()),
+        { dispose: () => watches.forEach(w => w.dispose()) },
+    );
+    await watchAll();
+}
+
+async function watchWorktreesOf(
+    root: string,
+    watches: vscode.Disposable[],
+    specExplorer: SpecExplorerProvider,
+    specViewer: SpecViewerProvider,
+    outputChannel: vscode.OutputChannel,
+    git: GitRunner,
+): Promise<void> {
+    let specWatchers: vscode.FileSystemWatcher[] = [];
+    let generation = 0;
+    let disposed = false;
+    let rebuildTimer: NodeJS.Timeout | undefined;
+    let treeTimer: NodeJS.Timeout | undefined;
+    watches.push({
+        dispose: () => {
+            disposed = true;
+            clearTimeout(rebuildTimer);
+            clearTimeout(treeTimer);
+            specWatchers.forEach(w => w.dispose());
+        },
+    });
     let commonDir: string;
     try {
         commonDir = path.resolve(root, (await git(['rev-parse', '--git-common-dir'], root)).trim());
     } catch {
         return;
     }
+    if (disposed) return;
 
-    let specWatchers: vscode.FileSystemWatcher[] = [];
-    let generation = 0;
-    let disposed = false;
-    let rebuildTimer: NodeJS.Timeout | undefined;
-    let treeTimer: NodeJS.Timeout | undefined;
     const refreshTree = () => {
         clearTimeout(treeTimer);
         treeTimer = setTimeout(() => specExplorer.refresh(), 300);
@@ -130,14 +158,7 @@ export async function setupWorktreeWatchers(
     listWatcher.onDidCreate(rebuildSoon);
     listWatcher.onDidChange(rebuildSoon);
     listWatcher.onDidDelete(rebuildSoon);
-    context.subscriptions.push(listWatcher, {
-        dispose: () => {
-            disposed = true;
-            clearTimeout(rebuildTimer);
-            clearTimeout(treeTimer);
-            specWatchers.forEach(w => w.dispose());
-        },
-    });
+    watches.push(listWatcher);
     await rebuild();
 }
 

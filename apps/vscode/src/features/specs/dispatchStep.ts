@@ -18,6 +18,7 @@ import * as vscode from 'vscode';
 import { noteSpecDispatch } from './specAssistant';
 import { dispatchRoot, formatCommandForProvider, getConfiguredProviderType } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
+import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
 import { resolveDispatchWithFallback } from './profileDispatch';
 
@@ -79,7 +80,7 @@ export function resetCompanionFallbackWarnings(): void {
     lastWarnedAt = 0;
 }
 
-export function warnCompanionFallback(): void {
+export function warnCompanionFallback(projectRoot = getProjectRoot()): void {
     const now = Date.now();
     if (lastWarnedAt !== 0 && now - lastWarnedAt < WARN_COOLDOWN_MS) return;
     lastWarnedAt = now;
@@ -87,7 +88,7 @@ export function warnCompanionFallback(): void {
         .showWarningMessage(COMPANION_FALLBACK_WARNING, INSTALL_ACTION)
         .then(choice => {
             if (choice === INSTALL_ACTION) {
-                void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+                void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', projectRoot);
             }
         });
 }
@@ -111,7 +112,7 @@ export function resolveDispatchCommand(
         outputChannel.appendLine(
             `[${logPrefix}] Companion command unavailable — spec-kit extension not installed; ${suffix}.`,
         );
-        warnCompanionFallback();
+        warnCompanionFallback(getProjectRootForPath(specDirectory));
     }
     return resolution.command;
 }

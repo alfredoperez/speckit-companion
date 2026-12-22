@@ -6,6 +6,7 @@ import { execFileSync } from 'child_process';
 import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout, otherWorktreeTag } from '../worktrees';
 import { resolveWorktreeSpecs } from '../specDirectoryResolver';
 import { makeDefaultGitRunner, type GitRunner } from '../utils/git';
+import { tempProjects } from './helpers/projects';
 
 const mockWorkspace = vscode.workspace as jest.Mocked<typeof vscode.workspace>;
 
@@ -37,6 +38,18 @@ describe('listOtherWorktrees', () => {
             ? `${root}\n`
             : `worktree ${root}\0branch refs/heads/main\0\0worktree ${other}\0branch refs/heads/feat\0\0worktree /no/such/dir\0branch refs/heads/x\0\0`;
         expect(await listOtherWorktrees(root, git)).toEqual([{ path: other, tag: 'feat' }]);
+    });
+
+    it('leaves out a worktree that is open as its own project', async () => {
+        const projects = tempProjects();
+        const [main, open, closed] = ['main', 'open', 'closed'].map(name => projects.make(name, '.specify'));
+        projects.open(main, open);
+        const git: GitRunner = async (args) => args[0] === 'rev-parse'
+            ? `${main}\n`
+            : [main, open, closed].map(dir => `worktree ${dir}\0branch refs/heads/${path.basename(dir)}\0\0`).join('');
+
+        expect(await listOtherWorktrees(main, git)).toEqual([{ path: closed, tag: 'closed' }]);
+        projects.dispose();
     });
 
     it('returns no worktrees when git fails or the folder is not a repository', async () => {

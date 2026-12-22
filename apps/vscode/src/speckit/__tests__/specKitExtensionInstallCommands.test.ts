@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { registerSpecKitExtensionInstallCommands } from '../specKitExtensionInstallCommands';
+import { runInstallSpecKitExtension } from '../specKitExtensionInstall';
 import { INSTALL_PROMPT_EVENT, initTelemetry, TelemetryService } from '../../core/telemetry';
 const { createMockExtensionContext } = vscode as unknown as {
     createMockExtensionContext: (seed?: Record<string, unknown>) => { context: vscode.ExtensionContext; store: Map<string, unknown> };
@@ -8,6 +9,7 @@ const { createMockExtensionContext } = vscode as unknown as {
 jest.mock('../specKitExtensionInstall', () => ({
     runInstallSpecKitExtension: jest.fn(),
     openReadmeFallback: jest.fn(),
+    noteUpdateDispatched: jest.fn(),
 }));
 
 const captured: Array<{ name: string; properties?: Record<string, unknown> }> = [];
@@ -48,6 +50,14 @@ describe('companion install-nudge commands', () => {
             properties: { action: 'clicked', surface: 'pinnedRow' },
         });
         expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+    });
+
+    it('installs into the project it was asked for', async () => {
+        const { handlers } = registerAndCapture();
+        await handlers.get('speckit.companion.installNudge')!('pinnedRow', '/web');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension', '/web');
+        await handlers.get('speckit.companion.installSpecKitExtension')!('/web');
+        expect(runInstallSpecKitExtension).toHaveBeenCalledWith('/web');
     });
 
     it('installNudge ignores an unknown surface but still installs', async () => {

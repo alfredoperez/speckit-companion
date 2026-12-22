@@ -78,7 +78,7 @@ export function computeCompanionGap(
     return { state: 'current' };
 }
 
-let lastGap: { key: string; gap: CompanionGap } | undefined;
+const lastGaps = new Map<string, CompanionGap>();
 let publishedVersion: string | undefined;
 
 /**
@@ -96,7 +96,7 @@ export function notePublishedCompanionVersion(version: string | undefined): void
         return;
     }
     publishedVersion = next;
-    lastGap = undefined;
+    lastGaps.clear();
 }
 
 /** The published version currently in hand. A test observable; production has no caller. */
@@ -126,9 +126,11 @@ export function resolveCompanionGap(workspaceRoot: string, extensionPath: string
 }
 
 let installDeadline = 0;
+let installingInto: string | undefined;
 
 /** Called when an install is dispatched: for the next minute an empty extension dir is a `--force` reinstall mid-copy, not an uninstall. */
-export function markInstallInFlight(): void {
+export function markInstallInFlight(workspaceRoot?: string): void {
+    installingInto = workspaceRoot;
     installDeadline = Date.now() + 60_000;
 }
 
@@ -157,19 +159,18 @@ export function refreshCompanionGap(
 ): { gap: CompanionGap; masked: boolean } {
     const key = gapKey(workspaceRoot, extensionPath);
     const gap = resolveCompanionGap(workspaceRoot, extensionPath);
-    if (gap.state === 'missing' && isInstallInFlight()) {
-        return { gap: lastGap?.key === key ? lastGap.gap : gap, masked: true };
+    const installingHere = installingInto === undefined || installingInto === workspaceRoot;
+    if (gap.state === 'missing' && installingHere && isInstallInFlight()) {
+        return { gap: lastGaps.get(key) ?? gap, masked: true };
     }
-    if (gap.state !== 'missing') {
+    if (gap.state !== 'missing' && installingHere) {
         clearInstallInFlight();
     }
-    lastGap = { key, gap };
+    lastGaps.set(key, gap);
     return { gap, masked: false };
 }
 
-/** The gap the last refresh saw for this workspace, resolving from disk when it was for another one (or none yet). */
+/** The gap the last refresh saw for this workspace, resolving from disk when there was none yet. */
 export function cachedCompanionGap(workspaceRoot: string, extensionPath: string): CompanionGap {
-    return lastGap?.key === gapKey(workspaceRoot, extensionPath)
-        ? lastGap.gap
-        : refreshCompanionGap(workspaceRoot, extensionPath).gap;
+    return lastGaps.get(gapKey(workspaceRoot, extensionPath)) ?? refreshCompanionGap(workspaceRoot, extensionPath).gap;
 }

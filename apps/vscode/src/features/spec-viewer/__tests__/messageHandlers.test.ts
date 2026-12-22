@@ -351,7 +351,7 @@ describe('messageHandlers - a spec from another worktree', () => {
         await handler({ type: 'openReadme' });
 
         expect(instance.state.landing).toBe('overview');
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension');
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.installSpecKitExtension', undefined);
         expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.openReadme');
     });
 

@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Several projects in one window.** The Specs list ==groups specs by project==, and each step, commit and row action stays in the project holding the spec. ([#1128](https://github.com/alfredoperez/speckit-companion/pull/1128), [#1129](https://github.com/alfredoperez/speckit-companion/pull/1129)) <!-- area: sidebar -->
 - **Know when a review is out of date.** A spec or plan edited after you approved it says ==Changed since review== in the viewer and the sidebar. ([#1127](https://github.com/alfredoperez/speckit-companion/pull/1127)) <!-- area: spec-viewer -->
 - **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== to search the spec viewer, spec editor, Workflow Builder and create panels with VS Code's find box. ([#1126](https://github.com/alfredoperez/speckit-companion/pull/1126)) <!-- area: spec-viewer -->
 - **Answer the review parts in the viewer.** Pick a plan option, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip== on the page. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
@@ -12,7 +13,6 @@ All notable changes to this project will be documented in this file.
 - **See a spec's whole chain.** The Overview links ==every spec before and after==, and lists the decisions of the one it extends or replaces. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118), [#1122](https://github.com/alfredoperez/speckit-companion/pull/1122)) <!-- area: overview -->
 
 ### Fixed
-- **Steps run in the spec's own project.** With several projects open, each step, commit and pull request ==runs in the folder holding the spec==. ([#1128](https://github.com/alfredoperez/speckit-companion/pull/1128)) <!-- area: assistants -->
 - **Read-only specs say why.** A spec from another worktree ==names the worktree to open==, and hides Refine and every button that could not work there. ([#1125](https://github.com/alfredoperez/speckit-companion/pull/1125)) <!-- area: spec-viewer -->
 - **Refine sends one comment.** **Refine** on a comment sends ==only that comment==, and a narrow panel keeps Archive and Regenerate under Other actions. ([#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
 - **SpecKit stays visible in Restricted Mode.** The Specs view says what is off ==until you trust the folder==, with a button to trust it. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: sidebar -->

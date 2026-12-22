@@ -1040,7 +1040,7 @@ describe('speckit.taskstoissues command handler', () => {
         const setActiveSpec = jest.fn();
         (lastMockExplorer as any).setActiveSpec = setActiveSpec;
         await Promise.resolve(handler('/ws/specs/041-foo')).catch(() => undefined);
-        expect(setActiveSpec).toHaveBeenCalledWith('041-foo');
+        expect(setActiveSpec.mock.calls[0][0]).toBe('041-foo');
     });
 });
 

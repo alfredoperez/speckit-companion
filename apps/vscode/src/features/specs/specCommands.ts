@@ -9,7 +9,7 @@ import { Commands, ConfigKeys, SpecStatuses, WorkflowSteps } from '../../core/co
 import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
 import { isInsideSpecDirectory, getFileWatcherPatterns } from '../../core/specDirectoryResolver';
-import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot, getProjectRootForPath, projectName } from '../../core/projectRoot';
 import {
     getOrSelectWorkflow,
     resolveStepCommand,
@@ -71,9 +71,18 @@ export function tasksToIssuesCommand(root: string | undefined): string {
 
 function resolveSpecDirArg(target: SpecTreeItem | string | undefined): string | undefined {
     if (!target) return undefined;
-    if (typeof target === 'string') return target;
-    const ws = getProjectRoot();
-    return ws ? path.join(ws, target.specPath || `specs/${target.label}`) : undefined;
+    return typeof target === 'string' ? target : rowPath(target);
+}
+
+/** A row's place on disk: its spec's folder, or the given path in the same project. */
+function rowPath(item: SpecTreeItem, relativePath = item.specPath || `specs/${item.label}`): string | undefined {
+    const root = item.projectRoot ?? getProjectRoot();
+    return root ? path.resolve(root, relativePath) : undefined;
+}
+
+/** ` from web`, for a question about a row while several projects are open. */
+function fromProject(item: SpecTreeItem): string {
+    return item.projectRoot && getOpenProjects().length > 1 ? ` from ${projectName(item.projectRoot)}` : '';
 }
 
 // Statuses the force-status picker offers; the transient `tasking` and the out-of-band `draft`/`archived` are excluded.
@@ -212,17 +221,14 @@ export function registerSpecKitCommands(
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.delete', async (item: SpecTreeItem) => {
             const confirm = await vscode.window.showWarningMessage(
-                `Delete spec "${item.label}"? This cannot be undone.`,
+                `Delete spec "${item.label}"${fromProject(item)}? This cannot be undone.`,
                 'Delete',
                 'Cancel'
             );
             if (confirm === 'Delete') {
-                const projectRoot = getProjectRoot();
-                if (projectRoot) {
-                    // Use specPath from tree item if available, fall back to specs/<label>
-                    const relativePath = (item as SpecTreeItem).specPath || `specs/${item.label}`;
-                    const specPath = vscode.Uri.file(path.join(projectRoot, relativePath));
-                    await vscode.workspace.fs.delete(specPath, { recursive: true });
+                const specDir = rowPath(item);
+                if (specDir) {
+                    await vscode.workspace.fs.delete(vscode.Uri.file(specDir), { recursive: true });
                     specExplorer.refresh();
                     NotificationUtils.showAutoDismissNotification(`Spec "${item.label}" deleted`);
                 }
@@ -234,10 +240,9 @@ export function registerSpecKitCommands(
     // selects the entry in the workspace tree without opening it.
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.specs.revealInExplorer', async (item: SpecTreeItem) => {
-            const projectRoot = getProjectRoot();
-            if (!projectRoot) return;
-            const relativePath = item.filePath || item.specPath || `specs/${item.label}`;
-            const uri = vscode.Uri.file(path.join(projectRoot, relativePath));
+            const target = rowPath(item, item.filePath);
+            if (!target) return;
+            const uri = vscode.Uri.file(target);
             try {
                 await vscode.workspace.fs.stat(uri);
             } catch {
@@ -257,10 +262,9 @@ export function registerSpecKitCommands(
     // silent no-op `revealFileInOS` produces on some Linux desktops.
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.specs.reveal', async (item: SpecTreeItem) => {
-            const projectRoot = getProjectRoot();
-            if (!projectRoot) return;
-            const relativePath = item.filePath || item.specPath || `specs/${item.label}`;
-            const uri = vscode.Uri.file(path.join(projectRoot, relativePath));
+            const target = rowPath(item, item.filePath);
+            if (!target) return;
+            const uri = vscode.Uri.file(target);
             try {
                 await vscode.workspace.fs.stat(uri);
             } catch {
@@ -282,7 +286,7 @@ export function registerSpecKitCommands(
     // gives on some Linux desktops. (Issue #422)
     const resolveTreeItemUri = (item: any): vscode.Uri | undefined => {
         if (!item) return undefined;
-        const root = getProjectRoot();
+        const root = item.projectRoot ?? getProjectRoot();
         if (item.resourceUri instanceof vscode.Uri) return item.resourceUri;
         if (typeof item.resourcePath === 'string' && path.isAbsolute(item.resourcePath)) {
             return vscode.Uri.file(item.resourcePath);
@@ -359,8 +363,8 @@ export function registerSpecKitCommands(
             if (!item) return;
             const relativePath = item.specPath || `specs/${item.label}`;
             // Resume has no stock twin — without the extension, suppress rather than dispatch unresolvably.
-            const windowRoot = getProjectRoot();
-            const specDir = windowRoot ? path.resolve(windowRoot, relativePath) : relativePath;
+            const ownDir = rowPath(item);
+            const specDir = ownDir ?? relativePath;
             const resolution = resolveDispatchForRoot('speckit.companion.resume', dispatchRoot(specDir));
             if (resolution.fellBack) {
                 outputChannel.appendLine(
@@ -371,7 +375,7 @@ export function registerSpecKitCommands(
                     'Install spec-kit Extension'
                 ).then(choice => {
                     if (choice === 'Install spec-kit Extension') {
-                        void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+                        void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', dispatchRoot(specDir));
                     }
                 });
                 return;
@@ -384,7 +388,7 @@ export function registerSpecKitCommands(
                 true,
                 { specDir },
             );
-            if (windowRoot) {
+            if (ownDir) {
                 noteSpecDispatch(specDir, terminal, assistant);
             }
         })
@@ -404,11 +408,6 @@ export function registerSpecKitCommands(
     // Register phase commands
     registerPhaseCommands(context, specExplorer, outputChannel);
     registerCustomCommand(context, outputChannel);
-
-    function specDirFor(item: SpecTreeItem, wsPath: string): string {
-        const relativePath = (item as SpecTreeItem).specPath || `specs/${item.label}`;
-        return path.join(wsPath, relativePath);
-    }
 
     function telemetryIdProps(specDir: string): Record<string, string> {
         const id = getSpecTelemetryContext(specDir).specInstanceId;
@@ -435,13 +434,10 @@ export function registerSpecKitCommands(
         plural: string,
         skipIf?: (status: string | undefined) => boolean
     ): Promise<void> {
-        const projectRoot = getProjectRoot();
-        if (!projectRoot) return;
         const targets = resolveTargets(item, items);
         updateSelectionContextKeys(targets as any);
         if (targets.length === 0) return;
-        const wsPath = projectRoot;
-        const specDirs = targets.map(t => specDirFor(t, wsPath));
+        const specDirs = targets.map(t => rowPath(t)).filter((dir): dir is string => dir !== undefined);
         await applyBulkToSpecDirs(specDirs, apply, singular, plural, skipIf);
     }
 
@@ -471,16 +467,14 @@ export function registerSpecKitCommands(
         plural: string,
         skipIf: (status: string | undefined) => boolean
     ): Promise<void> {
-        const projectRoot = getProjectRoot();
-        if (!projectRoot || !item) return;
+        if (!item) return;
         const groupSpecs = (item as { groupSpecs?: SpecInfo[] }).groupSpecs ?? [];
         if (groupSpecs.length === 0) return;
-        const wsPath = projectRoot;
-        const specDirs = groupSpecs.map(s => path.join(wsPath, s.path));
+        const specDirs = groupSpecs.map(s => rowPath(item, s.path)).filter((dir): dir is string => dir !== undefined);
         const eligible = specDirs.filter(d => !skipIf(readSpecContextSyncSafe(d)?.status));
         if (eligible.length === 0) return;
         const confirm = await vscode.window.showWarningMessage(
-            `${actionLabel} all ${eligible.length} ${groupLabel} specs?`,
+            `${actionLabel} all ${eligible.length} ${groupLabel} specs${fromProject(item)}?`,
             { modal: true },
             actionLabel
         );
@@ -533,8 +527,8 @@ export function registerSpecKitCommands(
     // Force-override a spec's lifecycle status via the sanctioned forceStatus() writer, authored by:user.
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.specs.setStatus', async (item: SpecTreeItem) => {
-            const projectRoot = getProjectRoot();
-            if (!projectRoot || !item) return;
+            const specDir = item && rowPath(item);
+            if (!specDir) return;
             const choice = await vscode.window.showQuickPick(FORCE_STATUS_CHOICES, {
                 title: 'Set status',
                 placeHolder: 'Force this spec to a lifecycle status',
@@ -547,7 +541,6 @@ export function registerSpecKitCommands(
                 'Force status'
             );
             if (confirm !== 'Force status') return;
-            const specDir = specDirFor(item, projectRoot);
             const ok = await forceStatus(specDir, picked, 'user');
             if (!ok) {
                 vscode.window.showErrorMessage(`Could not set status to ${picked} — see the SpecKit Companion output for details.`);
@@ -679,7 +672,7 @@ function registerPhaseCommands(
 
                 // Mark this spec as active (spinning indicator)
                 const specName = path.basename(targetDir);
-                specExplorer.setActiveSpec(specName);
+                specExplorer.setActiveSpec(specName, getProjectRootForPath(targetDir));
 
                 // Handle workflow-enabled steps (default steps + any step name from workflow)
                 if (cmd.isWorkflowStep) {
