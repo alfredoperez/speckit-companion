@@ -14,13 +14,18 @@ const SETTING = ConfigKeys.projectFolder.slice(ConfigKeys.namespace.length + 1);
 
 type Picked = 'setting' | 'marker' | 'specs' | 'first';
 
-interface Resolution {
+interface Choice {
     root: string | undefined;
     uri?: vscode.Uri;
     picked?: Picked;
     alsoQualify: string[];
     settingMiss?: string;
     unreadable: string[];
+}
+
+interface Resolution extends Choice {
+    /** Every open project, in the window's order. */
+    projects: string[];
 }
 
 /** true = there, false = absent, undefined = could not tell. */
@@ -63,9 +68,9 @@ export function samePath(a: string, b: string): boolean {
     return process.platform === 'win32' ? left.toLowerCase() === right.toLowerCase() : left === right;
 }
 
-function resolve(): Resolution {
+function choose(): Choice {
     const folders = vscode.workspace.workspaceFolders ?? [];
-    const none: Resolution = { root: undefined, alsoQualify: [], unreadable: [] };
+    const none: Choice = { root: undefined, alsoQualify: [], unreadable: [] };
     if (folders.length === 0) return none;
 
     const wanted = configuredFolder();
@@ -89,7 +94,7 @@ function resolve(): Resolution {
             if (probes.includes(undefined) && !unreadable.includes(root)) unreadable.push(root);
             return false;
         });
-    const pick = (found: vscode.WorkspaceFolder[], picked: Picked): Resolution => ({
+    const pick = (found: vscode.WorkspaceFolder[], picked: Picked): Choice => ({
         root: found[0].uri.fsPath,
         uri: found[0].uri,
         picked,
@@ -103,6 +108,14 @@ function resolve(): Resolution {
     const withSpecs = holding(specDirectoryBases());
     if (withSpecs.length > 0) return pick(withSpecs, 'specs');
     return pick([folders[0]], 'first');
+}
+
+function resolve(): Resolution {
+    const choice = choose();
+    const projects = (vscode.workspace.workspaceFolders ?? [])
+        .map(f => f.uri.fsPath)
+        .filter(root => root === choice.root || hasSpecKitMarker(root));
+    return { ...choice, projects };
 }
 
 let cached: { key: string; at: number; resolution: Resolution } | undefined;
@@ -138,10 +151,14 @@ function holds(root: string, target: string): boolean {
 
 /** Every open folder with Spec Kit files, plus the window's project, in the window's order. */
 export function getOpenProjects(): string[] {
-    const own = getProjectRoot();
-    return (vscode.workspace.workspaceFolders ?? [])
-        .map(f => f.uri.fsPath)
-        .filter(root => root === own || hasSpecKitMarker(root));
+    return current().projects;
+}
+
+/** A project's folder name, with its parent when another open project has the same name. */
+export function projectName(root: string): string {
+    const name = path.basename(root);
+    const shared = getOpenProjects().filter(other => path.basename(other) === name).length > 1;
+    return shared ? `${path.basename(path.dirname(root))}/${name}` : name;
 }
 
 /** The project a path belongs to: the innermost open project that holds it, else the window's project. */
@@ -153,9 +170,13 @@ export function getProjectRootForPath(target: string | undefined): string | unde
 }
 
 const changed = new vscode.EventEmitter<string | undefined>();
+const projectsChanged = new vscode.EventEmitter<void>();
 
 /** Fires with the new project folder when a setting or workspace-folder change moves it. */
 export const onDidChangeProjectRoot = changed.event;
+
+/** Fires when an open project comes or goes. */
+export const onDidChangeOpenProjects = projectsChanged.event;
 
 const PICKED_BY: Record<Picked, string> = {
     setting: `the ${ConfigKeys.projectFolder} setting`,
@@ -188,23 +209,32 @@ export function watchProjectRoot(outputChannel: vscode.OutputChannel): vscode.Di
     let last = resolve();
     report(last, outputChannel);
     const settle = (next: Resolution): void => {
-        if (next.root === last.root) return;
+        const moved = next.root !== last.root;
+        const regrouped = next.projects.join('\n') !== last.projects.join('\n');
         last = next;
-        report(next, outputChannel);
-        changed.fire(next.root);
+        if (moved) {
+            report(next, outputChannel);
+            changed.fire(next.root);
+        }
+        if (regrouped) projectsChanged.fire();
     };
     const recheck = (): void => {
         cached = undefined;
         const next = resolve();
-        if (next.root === last.root) {
-            report(next, outputChannel);
-            last = next;
-        }
+        if (next.root === last.root) report(next, outputChannel);
         settle(next);
     };
-    // A marker created on disk (specify init, a checkout) raises no event: the next resolve notices the move.
+    // The agent files that also mark a project raise no event here: the next resolve notices them.
     noticeDrift = next => queueMicrotask(() => settle(next));
+    const markers = vscode.workspace.createFileSystemWatcher('**/.specify', false, true);
+    const onMarker = (): void => {
+        cached = undefined;
+        settle(resolve());
+    };
+    markers.onDidCreate(onMarker);
+    markers.onDidDelete(onMarker);
     const subscriptions = [
+        markers,
         vscode.workspace.onDidChangeWorkspaceFolders(recheck),
         vscode.workspace.onDidChangeConfiguration(e => {
             if (e.affectsConfiguration(ConfigKeys.projectFolder) || e.affectsConfiguration(ConfigKeys.specDirectories)) recheck();

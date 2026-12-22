@@ -14,7 +14,7 @@ import { resolveSpecDirectories, resolveWorktreeSpecs, hasDuplicateNames, derive
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../../core/worktrees';
 import { makeDefaultGitRunner } from '../../core/utils/git';
 import { SpecStatuses, WorkflowSteps, ConfigKeys } from '../../core/constants';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot } from '../../core/projectRoot';
 import { readSpecContextSyncSafe } from './specContextReader';
 import { invalidateLineage, lineageFor } from './specLineage';
 import type { SpecContext } from '../../core/types/specContext';
@@ -24,7 +24,7 @@ import { deriveDocumentState } from './stepHistoryDerivation';
 import { deriveLastTransition } from './lastTransition';
 import { specStatusLabel, documentStateLabel, DocumentStatus } from './specStatusLabel';
 import { SpecsFilterState } from './specsFilterState';
-import { fuzzyMatch } from './fuzzyMatch';
+import { fuzzyMatch, normalize } from './fuzzyMatch';
 import { SpecsSortState } from './specsSortState';
 import { comparators, DEFAULT_SORT_MODE } from './specsSortMode';
 import { fileNameToDisplayName } from '../../core/utils/fileNaming';
@@ -104,10 +104,22 @@ export function isSpecLifecycleItem(contextValue: string | undefined): boolean {
     return lifecycle !== undefined && SPEC_LIFECYCLE_CONTEXT_VALUES.has(lifecycle);
 }
 
+/** A project's specs as the list shows them: filtered, sorted and split by status. */
+interface SpecGroups {
+    active: SpecInfo[];
+    completed: SpecInfo[];
+    archived: SpecInfo[];
+}
+
+function countSpecs(groups: SpecGroups): number {
+    return groups.active.length + groups.completed.length + groups.archived.length;
+}
+
 export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
     public activeSpecName: string | null = null;
-    /** The list the root last built, so expanding a group does not ask git again. */
-    private lastSpecs?: SpecInfo[];
+    private activeSpecRoot?: string;
+    /** The list each project last built, so expanding a group does not ask git again. */
+    private readonly lastSpecs = new Map<string, SpecInfo[]>();
     public expandAllSpecs: boolean = false;
 
     constructor(
@@ -119,8 +131,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
         super(context, { name: 'SpecExplorerProvider', outputChannel });
     }
 
-    setActiveSpec(specName: string): void {
+    setActiveSpec(specName: string, projectRoot = getProjectRoot()): void {
         this.activeSpecName = specName;
+        this.activeSpecRoot = projectRoot;
         this._onDidChangeTreeData.fire();
     }
 
@@ -130,14 +143,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
     }
 
     /**
-     * Get list of specs from configured spec directories
+     * Get list of specs from a project's configured spec directories
      */
-    private async getSpecs(): Promise<SpecInfo[]> {
-        const projectRoot = getProjectRoot();
-        if (!projectRoot) {
-            return [];
-        }
-
+    private async getSpecs(projectRoot: string): Promise<SpecInfo[]> {
         try {
             const [own, others] = await Promise.all([
                 resolveSpecDirectories(projectRoot),
@@ -145,12 +153,18 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                     .then(worktrees => resolveWorktreeSpecs(projectRoot, worktrees))
                     .catch(() => []),
             ]);
-            this.lastSpecs = [...own, ...others];
-            return this.lastSpecs;
+            const specs = [...own, ...others];
+            this.lastSpecs.set(projectRoot, specs);
+            return specs;
         } catch {
             this.log('Error resolving spec directories');
             return [];
         }
+    }
+
+    /** Keeps a row's id apart from another project's; empty with one project, so its ids stay as they were. */
+    private idPrefix(projectRoot: string): string {
+        return getOpenProjects().length > 1 ? `${projectRoot}:` : '';
     }
 
     /**
@@ -161,6 +175,7 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
             return undefined;
         }
         reportInstallPromptShown('pinnedRow');
+        const prefix = this.idPrefix(basePath);
         const item = new SpecItem(
             'Get Companion — lifecycle capture, fast-path',
             vscode.TreeItemCollapsibleState.None,
@@ -171,15 +186,120 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
             {
                 command: 'speckit.companion.installNudge',
                 title: 'Install SpecKit Companion',
-                arguments: ['pinnedRow'],
+                arguments: prefix ? ['pinnedRow', basePath] : ['pinnedRow'],
             }
         );
-        item.id = 'spec:companion-install-cta';
+        item.id = `spec:${prefix}companion-install-cta`;
         return item;
     }
 
+    private groupSpecs(basePath: string, specs: SpecInfo[], query: string): SpecGroups {
+        const groups: SpecGroups = { active: [], completed: [], archived: [] };
+        const specNameByPath = new Map<string, string | undefined>();
+        const statusByPath = new Map<string, string | undefined>();
+
+        for (const spec of specs) {
+            const context = readSpecContextSyncSafe(path.join(basePath, spec.path)) ?? undefined;
+            const source = typeof context?.source === 'string' ? context.source : undefined;
+            specNameByPath.set(spec.path, context?.specName);
+            statusByPath.set(spec.path, context?.currentStep);
+            if (query.length > 0 && !fuzzyMatch(query, spec.name, context?.specName) && !fuzzyMatch(query, source)) {
+                continue;
+            }
+            if (context?.status === SpecStatuses.COMPLETED) {
+                groups.completed.push(spec);
+            } else if (context?.status === SpecStatuses.ARCHIVED) {
+                groups.archived.push(spec);
+            } else {
+                groups.active.push(spec);
+            }
+        }
+
+        // Dispatch on the active sort mode. Default ('number') preserves
+        // the historical numeric-prefix-desc ordering so nothing changes
+        // for users who never open the picker. Every comparator falls
+        // back to numeric-prefix then name on ties so output is
+        // deterministic across reloads.
+        const mode = this.sortState?.getMode() ?? DEFAULT_SORT_MODE;
+        const cmp = comparators[mode]({ basePath, specNameByPath, statusByPath });
+        groups.active.sort(cmp);
+        groups.completed.sort(cmp);
+        groups.archived.sort(cmp);
+        return groups;
+    }
+
+    /** What a project shows: Get Companion while the extension is missing, then its non-empty groups. */
+    private groupRows(basePath: string, groups: SpecGroups): SpecItem[] {
+        const cta = this.buildInstallCtaItem(basePath);
+        const rows: SpecItem[] = cta ? [cta] : [];
+        const add = (name: 'Active' | 'Completed' | 'Archived', specs: SpecInfo[], state: vscode.TreeItemCollapsibleState) => {
+            if (specs.length === 0) return;
+            const key = name.toLowerCase();
+            const row = new SpecItem(`${name} (${specs.length})`, state, `spec-group-${key}`, this.context);
+            // Group items get stable ids so VS Code preserves the user's
+            // manual expand/collapse state across refreshes — the toggle
+            // button only affects spec items, never groups.
+            row.id = `spec-group:${this.idPrefix(basePath)}${key}`;
+            row.projectRoot = basePath;
+            row.groupSpecs = specs;
+            rows.push(row);
+        };
+        add('Active', groups.active, vscode.TreeItemCollapsibleState.Expanded);
+        add('Completed', groups.completed, vscode.TreeItemCollapsibleState.Collapsed);
+        add('Archived', groups.archived, vscode.TreeItemCollapsibleState.Collapsed);
+        return rows;
+    }
+
+    /** One row per open project. A filter that fits a project's name keeps all of its specs. */
+    private async projectRows(projects: string[], query: string): Promise<SpecItem[]> {
+        const lists = await Promise.all(projects.map(root => this.getSpecs(root)));
+        const names = projects.map(root => path.basename(root));
+        const worktreeSpecs = new Set<string>();
+        const rows: SpecItem[] = [];
+
+        projects.forEach((root, i) => {
+            // Not the fuzzy match of the specs: a short query's letters are spread through many folder names.
+            const nameMatches = normalize(names[i]).includes(normalize(query));
+            // Two open checkouts of one repository both list its closed worktrees; the first one keeps them.
+            const specs = lists[i].filter(spec => {
+                const dir = path.join(root, spec.path);
+                if (!spec.worktree) return true;
+                if (worktreeSpecs.has(dir)) return false;
+                worktreeSpecs.add(dir);
+                return true;
+            });
+            const groups = this.groupSpecs(root, specs, nameMatches ? '' : query);
+            const count = countSpecs(groups);
+            if (count === 0 && !nameMatches) return;
+
+            const open = query.length > 0 || root === getProjectRoot();
+            const hasChildren = count > 0 || !isCompanionInstalled(root);
+            const row = new SpecItem(
+                count > 0 ? `${names[i]} (${count})` : names[i],
+                !hasChildren
+                    ? vscode.TreeItemCollapsibleState.None
+                    : open ? vscode.TreeItemCollapsibleState.Expanded : vscode.TreeItemCollapsibleState.Collapsed,
+                'spec-project',
+                this.context
+            );
+            // A filtered row is a different item to VS Code, so it opens even when the person had closed the project.
+            row.id = `spec-project:${root}${query.length > 0 ? `:${query}` : ''}`;
+            row.projectRoot = root;
+            row.projectGroups = groups;
+            row.tooltip = root;
+            const sameName = names.filter(name => name === names[i]).length > 1;
+            row.description = [sameName ? path.basename(path.dirname(root)) : '', count > 0 ? '' : 'no specs yet']
+                .filter(Boolean)
+                .join(' · ') || undefined;
+            rows.push(row);
+        });
+
+        void setContextKey(CONTEXT_KEYS.specsNoFilterMatch, rows.length === 0);
+        return rows;
+    }
+
     async getChildren(element?: SpecItem): Promise<SpecItem[]> {
-        const basePath = getProjectRoot();
+        const basePath = element?.projectRoot ?? getProjectRoot();
         if (!basePath) {
             return [];
         }
@@ -195,7 +315,13 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 )];
             }
 
-            const specs = await this.getSpecs();
+            const query = this.filterState?.getQuery() ?? '';
+            const projects = getOpenProjects();
+            if (projects.length > 1) {
+                return this.projectRows(projects, query);
+            }
+
+            const specs = await this.getSpecs(basePath);
             if (specs.length === 0) {
                 // No `welcome` prompt is reported here any more: the viewsWelcome
                 // install block this counted was removed, so reporting it would
@@ -205,117 +331,17 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 return [];
             }
 
-            // Partition specs by status from .spec-context.json. Cache each spec's
-            // context read so the fuzzy filter below can reuse specName without a
-            // second disk read per spec.
-            const activeSpecs: SpecInfo[] = [];
-            const completedSpecs: SpecInfo[] = [];
-            const archivedSpecs: SpecInfo[] = [];
-            const specNameByPath = new Map<string, string | undefined>();
-            const sourceByPath = new Map<string, string | undefined>();
-            const statusByPath = new Map<string, string | undefined>();
-
-            for (const spec of specs) {
-                const specFullPath = path.join(basePath, spec.path);
-                const context = readSpecContextSyncSafe(specFullPath) ?? undefined;
-                const status = context?.status || SpecStatuses.ACTIVE;
-                specNameByPath.set(spec.path, context?.specName);
-                sourceByPath.set(spec.path, typeof context?.source === 'string' ? context.source : undefined);
-                statusByPath.set(spec.path, context?.currentStep);
-                if (status === SpecStatuses.COMPLETED) {
-                    completedSpecs.push(spec);
-                } else if (status === SpecStatuses.ARCHIVED) {
-                    archivedSpecs.push(spec);
-                } else {
-                    activeSpecs.push(spec);
-                }
-            }
-
-            // Apply fuzzy filter across slug, specName and the source ticket when a query is active.
-            const query = this.filterState?.getQuery() ?? '';
-            let filteredActive = activeSpecs;
-            let filteredCompleted = completedSpecs;
-            let filteredArchived = archivedSpecs;
-            if (query.length > 0) {
-                const matches = (spec: SpecInfo) =>
-                    fuzzyMatch(query, spec.name, specNameByPath.get(spec.path))
-                    || fuzzyMatch(query, sourceByPath.get(spec.path));
-                filteredActive = activeSpecs.filter(matches);
-                filteredCompleted = completedSpecs.filter(matches);
-                filteredArchived = archivedSpecs.filter(matches);
-            }
-
-            const noFilterMatch = query.length > 0
-                && filteredActive.length === 0
-                && filteredCompleted.length === 0
-                && filteredArchived.length === 0;
+            const groups = this.groupSpecs(basePath, specs, query);
+            const noFilterMatch = countSpecs(groups) === 0;
             void setContextKey(CONTEXT_KEYS.specsNoFilterMatch, noFilterMatch);
-
-            // Dispatch on the active sort mode. Default ('number') preserves
-            // the historical numeric-prefix-desc ordering so nothing changes
-            // for users who never open the picker. Every comparator falls
-            // back to numeric-prefix then name on ties so output is
-            // deterministic across reloads.
-            const mode = this.sortState?.getMode() ?? DEFAULT_SORT_MODE;
-            const cmp = comparators[mode]({ basePath, specNameByPath, statusByPath });
-            filteredActive.sort(cmp);
-            filteredCompleted.sort(cmp);
-            filteredArchived.sort(cmp);
-
-            const items: SpecItem[] = [];
-
-            // Pinned one-click install nudge atop the tree while the spec-kit extension is missing (ambient, no dismiss; empty view uses viewsWelcome). Suppressed during a no-match filter so the clear-filter welcome shows.
-            if (!noFilterMatch && specs.length > 0) {
-                const cta = this.buildInstallCtaItem(basePath);
-                if (cta) {
-                    items.push(cta);
-                }
-            }
-
-            // Group items get stable ids so VS Code preserves the user's
-            // manual expand/collapse state across refreshes — the toggle
-            // button only affects spec items, never groups.
-            if (filteredActive.length > 0) {
-                const activeGroup = new SpecItem(
-                    `Active (${filteredActive.length})`,
-                    vscode.TreeItemCollapsibleState.Expanded,
-                    'spec-group-active',
-                    this.context
-                );
-                activeGroup.id = 'spec-group:active';
-                activeGroup.groupSpecs = filteredActive;
-                items.push(activeGroup);
-            }
-
-            if (filteredCompleted.length > 0) {
-                const completedGroup = new SpecItem(
-                    `Completed (${filteredCompleted.length})`,
-                    vscode.TreeItemCollapsibleState.Collapsed,
-                    'spec-group-completed',
-                    this.context
-                );
-                completedGroup.id = 'spec-group:completed';
-                completedGroup.groupSpecs = filteredCompleted;
-                items.push(completedGroup);
-            }
-
-            if (filteredArchived.length > 0) {
-                const archivedGroup = new SpecItem(
-                    `Archived (${filteredArchived.length})`,
-                    vscode.TreeItemCollapsibleState.Collapsed,
-                    'spec-group-archived',
-                    this.context
-                );
-                archivedGroup.id = 'spec-group:archived';
-                archivedGroup.groupSpecs = filteredArchived;
-                items.push(archivedGroup);
-            }
-
-            return items;
+            // The install row stays out of a no-match filter so the clear-filter welcome shows.
+            return noFilterMatch ? [] : this.groupRows(basePath, groups);
+        } else if (element.projectGroups) {
+            return this.groupRows(basePath, element.projectGroups);
         } else if (isSpecGroupItem(element.contextValue)) {
             // Show specs within a group
             const specs = element.groupSpecs || [];
-            const allSpecs = this.lastSpecs ?? await this.getSpecs();
+            const allSpecs = this.lastSpecs.get(basePath) ?? await this.getSpecs(basePath);
             const duplicateNames = hasDuplicateNames(allSpecs.filter(s => !s.worktree));
             const replacedBy = new Map<string, string[]>();
             try {
@@ -325,7 +351,7 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
             } catch { /* rows show without replaced-by */ }
 
             return specs.map(spec => {
-                const isActive = !spec.worktree && this.activeSpecName === spec.name;
+                const isActive = !spec.worktree && this.activeSpecName === spec.name && this.activeSpecRoot === basePath;
                 const specFullPath = path.join(basePath, spec.path);
                 const specContext = readSpecContextSyncSafe(specFullPath) ?? undefined;
                 const displayName = resolveSpecDisplayName(specContext?.specName, spec.name);
@@ -368,16 +394,17 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 // the item as fresh on each toggle and honors the emitted
                 // collapsibleState (otherwise VS Code preserves the user's
                 // last-known expansion state and ignores re-emits).
-                item.id = `spec:${spec.path}:${this.expandAllSpecs ? 'e' : 'c'}`;
+                item.projectRoot = basePath;
+                item.id = `spec:${this.idPrefix(basePath)}${spec.path}:${this.expandAllSpecs ? 'e' : 'c'}`;
                 return item;
             });
         } else if (isSpecLifecycleItem(element.contextValue)) {
             // Show spec documents based on active workflow steps
             const specPath = element.specPath || `specs/${element.specName}`;
-            return await this.getSpecDocuments(element.specName!, specPath);
+            return await this.getSpecDocuments(basePath, element.specName!, specPath);
         } else if (element.contextValue?.startsWith('spec-document-') && element.relatedDocs && element.relatedDocs.length > 0) {
             // Show related documents as children
-            return this.getRelatedDocItems(element);
+            return this.getRelatedDocItems(basePath, element);
         }
 
         return [];
@@ -471,9 +498,8 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
      * Returned from getChildren(stepItem) so VS Code renders them as tree
      * children of the step — indentation is handled natively by the tree view.
      */
-    private getRelatedDocItems(parentElement: SpecItem): SpecItem[] {
-        const basePath = getProjectRoot();
-        if (!basePath || !parentElement.relatedDocs) {
+    private getRelatedDocItems(basePath: string, parentElement: SpecItem): SpecItem[] {
+        if (!parentElement.relatedDocs) {
             return [];
         }
 
@@ -487,7 +513,7 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 ? this.nestedFileToDisplayName(relativePath)
                 : fileNameToDisplayName(relativePath);
 
-            return new SpecItem(
+            const item = new SpecItem(
                 displayName,
                 vscode.TreeItemCollapsibleState.None,
                 'spec-related-doc',
@@ -503,6 +529,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 specPath,
                 status
             );
+            item.projectRoot = basePath;
+            item.fileUri = vscode.Uri.file(fullPath);
+            return item;
         });
     }
 
@@ -567,12 +596,7 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
     /**
      * Get SpecKit documents based on the active workflow's steps, with related docs
      */
-    private async getSpecDocuments(specName: string, specPath: string): Promise<SpecItem[]> {
-        const basePath = getProjectRoot();
-        if (!basePath) {
-            return [];
-        }
-
+    private async getSpecDocuments(basePath: string, specName: string, specPath: string): Promise<SpecItem[]> {
         const specFullPath = path.join(basePath, specPath);
         const specContext = readSpecContextSyncSafe(specFullPath) ?? undefined;
 
@@ -679,6 +703,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                 undefined,
                 specContext
             );
+            item.projectRoot = basePath;
+            // Not resourceUri, which would dim git-ignored files in the tree.
+            item.fileUri = vscode.Uri.file(resolvedFilePath);
             if (hasMainFile && changedSinceReview(specContext, step.name, resolvedFilePath)) {
                 item.description = 'Changed since review';
             }
@@ -692,6 +719,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
 class SpecItem extends vscode.TreeItem {
     public fileUri?: vscode.Uri;
     public groupSpecs?: SpecInfo[];
+    /** The open project the row belongs to; its paths are relative to it. */
+    public projectRoot?: string;
+    public projectGroups?: SpecGroups;
 
     constructor(
         public readonly label: string,
@@ -717,6 +747,8 @@ class SpecItem extends vscode.TreeItem {
         } else if (contextValue === 'companion-install-cta') {
             this.iconPath = new vscode.ThemeIcon('rocket', new vscode.ThemeColor('charts.yellow'));
             this.tooltip = 'Install SpecKit Companion — lifecycle capture, fast-path, and Auto';
+        } else if (contextValue === 'spec-project') {
+            this.iconPath = new vscode.ThemeIcon('folder');
         } else if (isSpecGroupItem(contextValue)) {
             const groupIcons: Record<string, vscode.ThemeIcon> = {
                 'Active': new vscode.ThemeIcon('pulse'),
@@ -809,26 +841,11 @@ class SpecItem extends vscode.TreeItem {
                     this.iconPath = new vscode.ThemeIcon('circle-outline');
                 }
             }
-
-            // Store file URI for inline actions (avoid resourceUri to prevent
-            // VS Code from dimming git-ignored files in the tree view)
-            if (filePath) {
-                const projectRoot = getProjectRoot();
-                if (projectRoot) {
-                    this.fileUri = vscode.Uri.file(path.join(projectRoot, filePath));
-                }
-            }
         } else if (contextValue === 'spec-related-doc') {
             // No icon — makes the tree-depth indentation visually obvious.
             // The chevron column on siblings + the missing icon here shifts
             // the label inward so sub-files clearly nest under their parent.
             this.tooltip = filePath ?? label;
-            if (filePath) {
-                const projectRoot = getProjectRoot();
-                if (projectRoot) {
-                    this.fileUri = vscode.Uri.file(path.join(projectRoot, filePath));
-                }
-            }
         }
     }
 }

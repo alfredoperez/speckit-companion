@@ -3,7 +3,9 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { setupFileWatchers, setupSpecViewerWatcher, setupWorktreeWatchers } from '../../../src/features/fileWatchers';
 import { getFileWatcherPatterns } from '../../../src/core/specDirectoryResolver';
+import { watchProjectRoot } from '../../../src/core/projectRoot';
 import { listOtherWorktrees } from '../../../src/core/worktrees';
+import { tempProjects } from '../../../src/core/__tests__/helpers/projects';
 
 jest.mock('../../../src/core/worktrees', () => ({
     ...jest.requireActual('../../../src/core/worktrees'),
@@ -158,6 +160,7 @@ describe('setupWorktreeWatchers', () => {
     });
 
     afterEach(() => {
+        context.subscriptions.forEach((d: vscode.Disposable) => d.dispose());
         (vscode.workspace as any).workspaceFolders = undefined;
     });
 
@@ -196,6 +199,31 @@ describe('setupWorktreeWatchers', () => {
         await flushPromises();
 
         expect(specWatcher.dispose).toHaveBeenCalled();
+    });
+
+    it('watches the worktrees of every open project, and stops when one closes', async () => {
+        const projects = tempProjects();
+        const [api, web] = ['api', 'web'].map(name => projects.make(name, '.specify'));
+        const output = { appendLine: jest.fn() } as any;
+        const folders = (vscode as any).__fireWorkspaceFoldersChange as () => void;
+        projects.open(api);
+        const watch = watchProjectRoot(output);
+        await setupWorktreeWatchers(context, specExplorer, specViewer, output, git);
+        expect(watchersUnder(`${web}/.git`)).toHaveLength(0);
+
+        projects.open(api, web);
+        folders();
+        await flushPromises();
+        expect(watchersUnder(`${web}/.git`)).toHaveLength(1);
+
+        projects.open(api);
+        folders();
+        await flushPromises();
+        expect(watchersUnder(`${web}/.git`)[0].dispose).toHaveBeenCalled();
+        expect(watchersUnder(`${api}/.git`).at(-1).dispose).not.toHaveBeenCalled();
+
+        watch.dispose();
+        projects.dispose();
     });
 
     it('watches nothing outside a git repository', async () => {

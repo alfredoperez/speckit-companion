@@ -32,7 +32,7 @@ import { isCompanionInstalled } from './features/settings/companionPresetReconci
 import { Views } from './core';
 import { setupFileWatchers, setupTasksWatcher, setupSpecViewerWatcher } from './features/fileWatchers';
 import { ConfigKeys } from './core/constants';
-import { getProjectRoot, onDidChangeProjectRoot, watchProjectRoot } from './core/projectRoot';
+import { getOpenProjects, getProjectRoot, onDidChangeOpenProjects, onDidChangeProjectRoot, watchProjectRoot } from './core/projectRoot';
 import { ConfigManager } from './core/utils/configManager';
 import { migrateBetaTriStateSettings, mergeNotificationSettings, removeRetiredSettings } from './core/settingsMigration';
 import { TelemetryService, initTelemetry, sendTelemetryEvent, buildActivatedProperties, reportInstallPromptShown, reportInstalledOnce, trackPanelOpened } from './core/telemetry';
@@ -341,6 +341,15 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
         // workspace gains or loses one, so a folder added to an empty window is not stuck on activation's answer.
         const updateStatusBar = createCompanionUpdateStatusBar(context);
         let wiring: vscode.Disposable[] = [];
+        // Any open project counts: Resume works in its row's own project, and Get Companion sits in each one that lacks it.
+        const syncInstalledKey = (): void =>
+            void setContextKey(CONTEXT_KEYS.companionInstalled, getOpenProjects().some(isCompanionInstalled));
+        const restoreAfterInstall = (root: string, gap: CompanionGap): void => {
+            if (gap.state === 'missing') return;
+            const log = (msg: string): void => outputChannel.appendLine(msg);
+            void removeLeftoverPresets(root, { log });
+            void rebuildIfLost(root, context.extensionPath, log);
+        };
         const wireCompanionSurfaces = (): void => {
             wiring.forEach(d => d.dispose());
             wiring = [];
@@ -367,7 +376,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
                 }
                 clearTimeout(retry);
                 const installed = gap.state !== 'missing';
-                void setContextKey(CONTEXT_KEYS.companionInstalled, installed);
+                syncInstalledKey();
                 specsTreeView.badge = installed
                     ? undefined
                     : { value: 1, tooltip: 'Install SpecKit Companion' };
@@ -383,12 +392,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
             // The extension landing on disk changes the surfaces and removes any preset an earlier version left installed.
             const onCompanionFilesChanged = (): CompanionGap | undefined => {
                 const gap = syncCompanionSurfaces();
-                if (gap && gap.state !== 'missing') {
-                    void removeLeftoverPresets(root, {
-                        log: msg => outputChannel.appendLine(msg),
-                    });
-                    void rebuildIfLost(root, context.extensionPath, msg => outputChannel.appendLine(msg));
-                }
+                if (gap) restoreAfterInstall(root, gap);
                 return gap;
             };
             const activationGap = onCompanionFilesChanged();
@@ -402,7 +406,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
                 // that a dispatched update ran and what it left behind.
                 const gap = onCompanionFilesChanged();
                 if (gap) {
-                    void noteInstallLanded(context, gap);
+                    void noteInstallLanded(context, gap, root);
                 }
             }, 150);
             const extDirWatcher = vscode.workspace.createFileSystemWatcher(
@@ -515,9 +519,42 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
             wiring.push(workflowRunsWatcher, refreshBugs);
         };
         wireCompanionSurfaces();
+
+        let otherProjects: vscode.Disposable[] = [];
+        const watchOtherProjects = (): void => {
+            otherProjects.forEach(d => d.dispose());
+            otherProjects = getOpenProjects().filter(root => root !== getProjectRoot()).flatMap(root => {
+                refreshCompanionGap(root, context.extensionPath);
+                const watcher = vscode.workspace.createFileSystemWatcher(
+                    new vscode.RelativePattern(root, '.specify/extensions/{.registry,companion/extension.yml}')
+                );
+                const refresh = trailing(() => {
+                    const { gap, masked } = refreshCompanionGap(root, context.extensionPath);
+                    if (!masked) {
+                        restoreAfterInstall(root, gap);
+                        void noteInstallLanded(context, gap, root);
+                    }
+                    syncInstalledKey();
+                    specExplorer.refresh();
+                    void specViewer.refreshOpenPanels();
+                }, 150);
+                watcher.onDidCreate(refresh.call);
+                watcher.onDidChange(refresh.call);
+                watcher.onDidDelete(refresh.call);
+                return [watcher, refresh];
+            });
+        };
+        watchOtherProjects();
         context.subscriptions.push(
+            onDidChangeOpenProjects(() => {
+                watchOtherProjects();
+                syncInstalledKey();
+                specExplorer.refresh();
+            }),
+            { dispose: () => otherProjects.forEach(d => d.dispose()) },
             onDidChangeProjectRoot(() => {
                 wireCompanionSurfaces();
+                watchOtherProjects();
                 void configManager.loadSettings();
                 steeringExplorer.rebuildProjectWatchers();
                 specExplorer.refresh();

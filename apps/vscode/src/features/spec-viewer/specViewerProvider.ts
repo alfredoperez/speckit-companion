@@ -197,12 +197,12 @@ export class SpecViewerProvider {
   }
 
   /** The banner the Activity panel shows: install, update, or none. Installed, current projects get none. */
-  private computeInstallPrompt(): InstallPrompt | null {
+  private computeInstallPrompt(specDirectory: string): InstallPrompt | null {
     // The banner renders inside the Activity panel — with it off there is no surface, so don't report a "shown".
     if (!this.readActivityPanelEnabled()) {
       return null;
     }
-    const prompt = resolveInstallPrompt(this.context);
+    const prompt = resolveInstallPrompt(this.context, getProjectRootForPath(specDirectory));
     if (prompt) {
       reportInstallPromptShown(prompt.kind === 'update' ? 'activityUpdate' : 'activity');
     }
@@ -914,7 +914,7 @@ export class SpecViewerProvider {
         featureCtx?.currentStep ?? doc?.type ?? null,
         derived.stepHistoryByTab,
         this.readActivityPanelEnabled(),
-        this.computeInstallPrompt(),
+        this.computeInstallPrompt(specDirectory),
         undefined,     // titleFromHeading — default
         instance.state.landing,
         instance.state.removedDocument,
@@ -1302,7 +1302,7 @@ export class SpecViewerProvider {
       // Must be re-sent on every update: the webview replaces the whole navState
       // object, so omitting this would make the relocated Activity-panel banner
       // (#255) vanish on the first content/spec-context refresh after load.
-      installPrompt: this.computeInstallPrompt(),
+      installPrompt: this.computeInstallPrompt(specDirectory),
     };
 
     const viewerState = await this.readViewerState(specDirectory);

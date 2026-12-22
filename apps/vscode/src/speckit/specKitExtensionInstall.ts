@@ -198,7 +198,7 @@ export async function runInstallSpecKitExtension(workspaceRoot?: string): Promis
     // `extension add` refuses when the spec-kit registry lists the extension, which can outlive the directory
     // (a deleted dir, a dropped `--dev` symlink, a half-finished install), so either signal means force.
     const alreadyThere = !!workspaceRoot && (isCompanionInstalled(workspaceRoot) || readInstalledCompanionVersion(workspaceRoot) !== undefined);
-    markInstallInFlight();
+    markInstallInFlight(workspaceRoot);
     await runInTerminal(terminal, buildInstallCommand({ force: alreadyThere && (await specifySupportsForce()) }));
 }
 
@@ -215,9 +215,11 @@ function attemptId(gap: CompanionGap & { state: 'outdated' }): string {
 
 /** The pair the running session dispatched an update for, still waiting for the files to move. Session-scoped: a dispatch with no outcome is forgotten on reload. */
 let dispatchedFor: string | undefined;
+let dispatchedInto: string | undefined;
 
 /** Called when the user triggers an install, before the CLI runs. Nothing is remembered across sessions from here. */
-export function noteUpdateDispatched(gap: CompanionGap): void {
+export function noteUpdateDispatched(gap: CompanionGap, workspaceRoot?: string): void {
+    dispatchedInto = workspaceRoot;
     dispatchedFor = gap.state === 'outdated' ? attemptId(gap) : undefined;
 }
 
@@ -227,7 +229,9 @@ export function noteUpdateDispatched(gap: CompanionGap): void {
  * installed, so no surface should keep asking for that pair. A failed install writes nothing, never reaches
  * here, and never silences anything. Remembered per workspace: another project with the same gap still asks.
  */
-export async function noteInstallLanded(context: vscode.ExtensionContext, gap: CompanionGap): Promise<void> {
+export async function noteInstallLanded(context: vscode.ExtensionContext, gap: CompanionGap, workspaceRoot?: string): Promise<void> {
+    // Files that moved in one open project say nothing about an update sent to another.
+    if (dispatchedInto !== workspaceRoot) return;
     if (gap.state !== 'outdated' || dispatchedFor !== attemptId(gap)) {
         dispatchedFor = undefined;
         return;

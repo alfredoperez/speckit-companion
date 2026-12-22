@@ -76,6 +76,8 @@ export interface SpecTreeItem {
     specPath?: string;
     /** Workspace-relative file path (set on document/related-doc tree items) */
     filePath?: string;
+    /** The open project the row belongs to; `specPath` and `filePath` are relative to it. */
+    projectRoot?: string;
 }
 
 // Custom slash command configuration (settings)

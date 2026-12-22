@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GitRunner } from './utils/git';
-import { samePath } from './projectRoot';
+import { getOpenProjects, samePath } from './projectRoot';
 
 export const WORKTREES_TIMEOUT_MS = 1500;
 
@@ -32,7 +32,7 @@ function realPath(p: string): string {
     }
 }
 
-/** The project's other worktrees, at the project's subfolder inside each; none when git fails. */
+/** The project's other worktrees that are not open projects themselves, at the project's subfolder inside each; none when git fails. */
 export async function listOtherWorktrees(projectRoot: string, git: GitRunner): Promise<Worktree[]> {
     try {
         const [list, top] = await Promise.all([
@@ -40,10 +40,10 @@ export async function listOtherWorktrees(projectRoot: string, git: GitRunner): P
             git(['rev-parse', '--show-toplevel'], projectRoot),
         ]);
         const sub = path.relative(realPath(top.trim()), realPath(projectRoot));
-        const self = realPath(projectRoot);
+        const listed = [projectRoot, ...getOpenProjects()].map(realPath);
         return parseWorktreeList(list)
             .map(w => ({ ...w, path: path.join(w.path, sub) }))
-            .filter(w => fs.existsSync(w.path) && !samePath(realPath(w.path), self));
+            .filter(w => fs.existsSync(w.path) && !listed.some(root => samePath(realPath(w.path), root)));
     } catch {
         return [];
     }

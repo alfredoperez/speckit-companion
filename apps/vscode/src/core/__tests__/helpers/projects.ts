@@ -32,3 +32,12 @@ export function tempProjects(): TempProjects {
         },
     };
 }
+
+/** Points the mocked `workspace.fs` at the disk, for code that finds or deletes specs through it. */
+export function useRealDisk(): void {
+    const disk = vscode.workspace.fs as unknown as Record<'stat' | 'readDirectory' | 'delete', jest.Mock>;
+    disk.stat.mockImplementation(async (uri: vscode.Uri) => fs.statSync(uri.fsPath));
+    disk.readDirectory.mockImplementation(async (uri: vscode.Uri) => fs.readdirSync(uri.fsPath, { withFileTypes: true })
+        .map(entry => [entry.name, entry.isDirectory() ? vscode.FileType.Directory : vscode.FileType.File]));
+    disk.delete.mockImplementation(async (uri: vscode.Uri) => fs.rmSync(uri.fsPath, { recursive: true }));
+}

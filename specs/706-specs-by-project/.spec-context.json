@@ -1,0 +1,461 @@
+{
+  "workflow": "companion",
+  "specName": "Group the Specs list by project",
+  "branch": "feat/1070-group-specs",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:23:46.990Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:23:47.956Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:23:48.137Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:24:25.037Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:24:25.921Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-22T00:24:28.538Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:24:28.758Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:48.983Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.113Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.232Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.362Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.498Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.622Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:49.873Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:50.024Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:33:50.154Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:38:30.013Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:38:30.040Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-22T00:38:40.483Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-22T00:38:40.770Z"
+    }
+  ],
+  "request": "Issue #1070: Native multi-root workspace support. Slice 2 of 4: Group the Specs list by project. Ship grouping with Delete, Archive, Complete, Reactivate, Set Status, Reveal, Resume and Converge. Use each row's project for those actions, viewer links, file watching, other worktrees and filtering.\nApproved design: one row per project with its total count, like platform-web (28), with today's Active, Completed and Archived groups inside. A project with no specs shows \"no specs yet\". Get Companion appears inside the project that lacks it. If two folders share a name, show their parent folders. The filter also matches project names and hides projects with no match. Each row carries its project because two projects can share a relative spec path; never join a row's path to the window's project. A window with one project must look and behave exactly as today. The New Spec and Workflow Builder buttons on the row come with slices 3 and 4. The PR body says Part of #1070.",
+  "unattended": true,
+  "expectations": [
+    "New Spec and Open Workflow Builder on the project row, which ship with their own slices",
+    "Bugs, Ideas, Steering and living specs, which stay on the window project"
+  ],
+  "context": [
+    "area: apps/vscode/src/features/specs",
+    "area: apps/vscode/src/core/projectRoot.ts",
+    "area: apps/vscode/src/features/fileWatchers.ts",
+    "constraint: workspace folders are read only in core/projectRoot.ts"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A row per project with its count and own groups",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specsByProject.test.ts::has a row per project, in window order, with its own groups and the window's project open"
+      ]
+    },
+    "FR-002": {
+      "title": "Empty projects say so, same names show their parent",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specsByProject.test.ts::says when a project has no specs, and tells projects with one folder name apart"
+      ]
+    },
+    "FR-003": {
+      "title": "Get Companion inside each project that lacks it",
+      "tasks": [
+        "T004",
+        "T005",
+        "T009"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specsByProject.test.ts::offers Get Companion inside the project that lacks it, an empty one too",
+        "apps/vscode/src/speckit/__tests__/specKitExtensionInstallCommands.test.ts::installs into the project it was asked for"
+      ]
+    },
+    "FR-004": {
+      "title": "Every row action stays in the row's project",
+      "tasks": [
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/rowOwningProject.test.ts::Delete names the project and removes only its spec",
+        "apps/vscode/src/features/specs/__tests__/rowOwningProject.test.ts::Archive on a selection across both projects changes each one in its place"
+      ]
+    },
+    "FR-005": {
+      "title": "The questions name the project",
+      "tasks": [
+        "T006",
+        "T007"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/rowOwningProject.test.ts::Delete tells two projects with one folder name apart",
+        "apps/vscode/src/features/specs/__tests__/rowOwningProject.test.ts::a group's bulk action names the project and stays in it"
+      ]
+    },
+    "FR-006": {
+      "title": "The filter matches project names",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specsByProject.test.ts::filters by spec and by project name, opening what it finds"
+      ]
+    },
+    "FR-007": {
+      "title": "The list follows every open project",
+      "tasks": [
+        "T001",
+        "T008",
+        "T009"
+      ],
+      "tests": [
+        "apps/vscode/tests/unit/features/fileWatchers.spec.ts::watches the worktrees of every open project, and stops when one closes",
+        "apps/vscode/src/core/__tests__/projectRoot.test.ts::says when a second project opens or gets its Spec Kit files, without moving the window's project"
+      ]
+    },
+    "FR-008": {
+      "title": "A worktree open as a project shows once",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "apps/vscode/src/core/__tests__/worktrees.test.ts::leaves out a worktree that is open as its own project"
+      ]
+    },
+    "FR-009": {
+      "title": "One project looks as today",
+      "tasks": [
+        "T003",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specsByProject.test.ts::has no project row and keeps its ids, even beside a folder without Spec Kit files",
+        "apps/vscode/src/features/specs/__tests__/rowOwningProject.test.ts::Delete asks the question it always asked"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 9,
+    "projectedTasks": 14,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Show one row per open project, and make every action use the row own project",
+  "size": "normal",
+  "source": "#1070",
+  "planBlocks": [
+    "calls",
+    "screens"
+  ],
+  "planBlocksPicked": [
+    "screens"
+  ],
+  "verified": [
+    {
+      "what": "plan blocks check out",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/706-specs-by-project --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "  WARNING plan.md:36  `apps/vscode/src/features/specs/specExplorerProvider.ts` has no `:line`, so it is unverified (no-line) ·   WARNING plan.md:37  `apps/vscode/src/core/projectRoot.ts` has no `:line`, so it is unverified (no-line) ·   0 error(s), 5 warning(s) · the plan has a calls block that was not picked"
+    },
+    {
+      "what": "Related suites",
+      "command": "git diff --name-only | grep '\\.ts$' | xargs npx jest --findRelatedTests",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 78.6,
+      "result": "Snapshots:   0 total · Time:        77.692 s · Ran all test suites related to files matching /apps\\/vscode\\/src\\/core\\/__tests__\\/helpers\\/projects.ts|apps\\/vscode\\/src\\/core\\/__tests__\\/projectRoot.test.ts|apps\\/vscode\\/src\\/core\\/__tests__\\/worktrees.test.ts|apps\\/vscode\\/src\\/core\\/projectRoot.ts|apps\\/vscode\\/src\\/core\\/types\\/config.ts|apps\\/vscode\\/src\\/core\\/worktrees.ts|apps\\/vscode\\/src\\/extension.ts|apps\\/vscode\\/src\\/features\\/fileWatchers.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/messageHandlers.test.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/messageHandlers.ts|apps\\/vscode\\/src\\/features\\/spec-viewer\\/specViewerProvider.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/rowOwningProject.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/specCommands.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/__tests__\\/specsByProject.test.ts|apps\\/vscode\\/src\\/features\\/specs\\/dispatchStep.ts|apps\\/vscode\\/src\\/features\\/specs\\/selectionContextKeys.ts|apps\\/vscode\\/src\\/features\\/specs\\/specCommands.ts|apps\\/vscode\\/src\\/features\\/specs\\/specExplorerProvider.ts|apps\\/vscode\\/src\\/speckit\\/__tests__\\/companionVersionGap.test.ts|apps\\/vscode\\/src\\/speckit\\/__tests__\\/specKitExtensionInstallCommands.test.ts|apps\\/vscode\\/src\\/speckit\\/companionVersionGap.ts|apps\\/vscode\\/src\\/speckit\\/specKitExtensionInstall.ts|apps\\/vscode\\/src\\/speckit\\/specKitExtensionInstallCommands.ts|apps\\/vscode\\/tests\\/unit\\/features\\/fileWatchers.spec.ts/i.",
+      "commit": "042706f9",
+      "tree": "311211f379646d57917b0247e1789f97fe4dfab9"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p .",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p .",
+      "commit": "042706f9",
+      "tree": "b80c75d1401247d15e0e0dafffa554f0dfcd0b71"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "042706f9",
+      "tree": "8b99f39c74a3f24646d7b607ccb70abbc841c702"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Every tree row carries its project folder and one function turns a row into a folder",
+      "why": "two projects can share a spec path, so the path alone cannot say which to delete",
+      "rejected": "absolute paths on the rows",
+      "by": "agent",
+      "at": "2026-12-22T00:24:24.057Z"
+    },
+    {
+      "decision": "Only the window project starts open; a filter opens every match",
+      "why": "five open projects push the first active spec out of a small sidebar",
+      "rejected": "all open or all closed",
+      "by": "agent",
+      "at": "2026-12-22T00:24:24.057Z"
+    },
+    {
+      "decision": "Row ids name the project only when several are open",
+      "why": "one project keeps what the person opened",
+      "rejected": "always naming it",
+      "by": "agent",
+      "at": "2026-12-22T00:24:24.057Z"
+    },
+    {
+      "decision": "Each row carries its project, and one function turns a row into a folder",
+      "why": "two projects can hold the same relative path, and Delete cannot be undone",
+      "rejected": "absolute paths on the rows, which the viewer and Copy path read as relative",
+      "by": "agent",
+      "at": "2026-12-22T00:38:40.028Z"
+    },
+    {
+      "decision": "The filter matches a project name by its text, not by spread letters",
+      "why": "a short query's letters are spread through many folder names",
+      "rejected": "the specs' fuzzy match",
+      "by": "agent",
+      "at": "2026-12-22T00:38:40.028Z"
+    },
+    {
+      "decision": "Two open checkouts of one repository list a closed worktree once, in the first",
+      "why": "the same spec twice in one list invites acting on it twice",
+      "rejected": "showing it under both",
+      "by": "agent",
+      "at": "2026-12-22T00:38:40.028Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "One more level in the tree provider, and one owner for a row folder",
+      "key_finding": "The file watcher patterns already cover every open folder; only the worktree watchers and the Companion check look at one"
+    },
+    "tasks": {
+      "summary": "11 tasks: foundations, one phase per story, polish"
+    },
+    "specify": {
+      "step": "implement",
+      "summary": "One row per open project in the Specs list, and every row action stays in its project"
+    },
+    "implement": {
+      "summary": "The Specs list groups specs by open project and every row action stays in its project"
+    }
+  },
+  "approach": "The root of the Specs tree returns one row per open project and builds the groups of today inside it. Every row carries its project, and one function in the commands turns a row into a folder. The list of open projects announces its changes.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE"
+    },
+    "T002": {
+      "status": "DONE"
+    },
+    "T003": {
+      "status": "DONE"
+    },
+    "T004": {
+      "status": "DONE"
+    },
+    "T005": {
+      "status": "DONE"
+    },
+    "T006": {
+      "status": "DONE"
+    },
+    "T007": {
+      "status": "DONE"
+    },
+    "T008": {
+      "status": "DONE"
+    },
+    "T009": {
+      "status": "DONE"
+    },
+    "T010": {
+      "status": "DONE"
+    },
+    "T011": {
+      "status": "DONE"
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "26 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "No real VS Code window was opened; the rows come from the provider with real folders on disk",
+      "step": "implement"
+    },
+    {
+      "note": "The palette's Install Companion Extension entry hides once any open project has Companion; Get Companion stays in each one that lacks it",
+      "step": "implement"
+    }
+  ],
+  "least_sure": "Whether VS Code opens a found project again when the same query is run twice after the person closed it.",
+  "convergeStartedAt": "2026-12-22T00:38:40.529Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-22T00:38:40.581Z",
+      "by": "extension",
+      "finishedAt": "2026-12-22T00:38:40.889Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "requirements_check": {
+    "ran": "session"
+  }
+}

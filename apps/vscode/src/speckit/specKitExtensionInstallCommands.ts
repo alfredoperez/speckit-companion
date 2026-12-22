@@ -15,22 +15,22 @@ export function registerSpecKitExtensionInstallCommands(
     context: vscode.ExtensionContext
 ): void {
     context.subscriptions.push(
-        vscode.commands.registerCommand('speckit.companion.installSpecKitExtension', async () => {
-            const root = getProjectRoot();
+        vscode.commands.registerCommand('speckit.companion.installSpecKitExtension', async (project?: unknown) => {
+            const root = typeof project === 'string' ? project : getProjectRoot();
             // Noted so that, once the files actually move, a version that did not change can stop the
             // surfaces asking. A dispatch that never lands records nothing.
             if (root) {
-                noteUpdateDispatched(cachedCompanionGap(root, context.extensionPath));
+                noteUpdateDispatched(cachedCompanionGap(root, context.extensionPath), root);
             }
             await runInstallSpecKitExtension(root);
         }),
         // Surface-tagged install trigger for the CTA row and welcome button; records which surface converted.
-        vscode.commands.registerCommand('speckit.companion.installNudge', (surface?: unknown) => {
+        vscode.commands.registerCommand('speckit.companion.installNudge', (surface?: unknown, project?: unknown) => {
             const known = coerceInstallPromptSurface(surface);
             if (known) {
                 reportInstallPromptClicked(known);
             }
-            void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension');
+            void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', ...(typeof project === 'string' ? [project] : []));
         }),
         vscode.commands.registerCommand('speckit.companion.openReadme', () => {
             openReadmeFallback();
