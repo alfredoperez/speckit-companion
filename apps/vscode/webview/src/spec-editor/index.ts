@@ -328,6 +328,8 @@ function applyPrefill(content: string, replace = false): void {
 }
 
 function cancel(): void {
+    // The spec is already on its way, so there is nothing left to discard.
+    if (isSubmitting) return;
     vscode.postMessage({ type: 'cancel', typed: getElements().textarea.value.trim().length > 0 });
 }
 

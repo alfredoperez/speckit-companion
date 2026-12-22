@@ -15,6 +15,14 @@ export function isKnownStep(step: string | null | undefined): step is PromptStep
     return !!step && Object.prototype.hasOwnProperty.call(CANONICAL_SUBSTEPS, step);
 }
 
+/** Whether a plan's `Decide:` line still asks something: the same rule as `open_plan_question` in the spec-kit extension's write-context.py. */
+export function planAsks(plan: string): boolean {
+    return /\bDecide\W.*?\[NEEDS CLARIFICATION/i.test(plan);
+}
+
+/** Sent in place of the preamble while the plan asks: a preamble would tell the held step to record its own start and finish. */
+export const PLAN_WAITS = ' The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.';
+
 /** `"a","b"` for embedding a vocabulary in the schema block below. */
 function jsonEnum(values: readonly string[]): string {
     return values.map(v => `"${v}"`).join(',');

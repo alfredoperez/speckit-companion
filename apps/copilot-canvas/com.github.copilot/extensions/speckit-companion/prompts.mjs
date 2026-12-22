@@ -2,7 +2,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTEXT_WRITER, DEFAULT_SPEC_DIRS } from './spec-rules.mjs';
-import { isKnownStep, renderPreamble, renderSpecifyCreationLifecyclePreamble } from './vendor/preamble.mjs';
+import { PLAN_WAITS, isKnownStep, planAsks, renderPreamble, renderSpecifyCreationLifecyclePreamble } from './vendor/preamble.mjs';
 
 export const STEP_COMMANDS = ['plan', 'tasks', 'implement'];
 export const SPEC_COMMANDS = [...STEP_COMMANDS, 'status', 'resume', 'doctor', 'mark-complete', 'clarify'];
@@ -156,6 +156,16 @@ export function buildStepPreamble(command, specId, root, commandSet, now = new D
     const companion = commandSet === 'companion';
     if (!companion && !writer) return null;
     return renderPreamble(command, specId, now.toISOString(), companion, writer ?? WORKSPACE_WRITER);
+}
+
+/** The sentence that stops tasks and implement while the plan waits for an answer, or null. */
+export function planHold(command, specId, root) {
+    if (command !== 'tasks' && command !== 'implement') return null;
+    try {
+        return planAsks(readFileSync(join(root, specId, 'plan.md'), 'utf8')) ? PLAN_WAITS : null;
+    } catch {
+        return null;
+    }
 }
 
 /** What the New spec form offers, mirroring VS Code's create-spec dialog: Companion, Spec Kit, and Auto (Companion only). */

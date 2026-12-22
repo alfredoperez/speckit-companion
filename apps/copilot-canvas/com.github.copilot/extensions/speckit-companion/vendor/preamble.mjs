@@ -50,6 +50,10 @@ var MARKER_CLOSE = "<!-- /speckit-companion:context-update -->";
 function isKnownStep(step) {
   return !!step && Object.prototype.hasOwnProperty.call(CANONICAL_SUBSTEPS, step);
 }
+function planAsks(plan) {
+  return /\bDecide\W.*?\[NEEDS CLARIFICATION/i.test(plan);
+}
+var PLAN_WAITS = " The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.";
 function jsonEnum(values) {
   return values.map((v) => `"${v}"`).join(",");
 }
@@ -411,9 +415,11 @@ function renderSpecifyCreationLifecyclePreamble(workflowName, specDir, dispatchU
 export {
   MARKER_CLOSE,
   MARKER_OPEN,
+  PLAN_WAITS,
   UNKNOWN_DIR_FLAG_VALUE,
   WORKSPACE_WRITER_PATH,
   isKnownStep,
+  planAsks,
   renderLifecycleBody,
   renderLifecyclePreamble,
   renderPreamble,

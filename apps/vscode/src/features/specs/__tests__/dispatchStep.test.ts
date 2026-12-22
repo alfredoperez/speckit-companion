@@ -64,7 +64,7 @@ describe('dispatchStep', () => {
         ['tasks', '[NEEDS CLARIFICATION: Follow the rule or make an exception?]', true],
         ['tasks', 'Follow the rule.', false],
         ['plan', '[NEEDS CLARIFICATION: Follow the rule or make an exception?]', false],
-    ])('sends %s with "Decide: %s", telling any command to stop: %s', async (step, decide, stops) => {
+    ])('sends %s with "Decide: %s", telling any command to stop, with no lifecycle preamble: %s', async (step, decide, stops) => {
         const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dispatch-'));
         fs.writeFileSync(path.join(dir, 'plan.md'), `Decide: ${decide}`);
         resolved.mockReturnValue({ command: 'team.tasks', fellBack: false });
@@ -73,7 +73,7 @@ describe('dispatchStep', () => {
         await dispatchStep({ ...request, step, specDirectory: dir }, d);
 
         const sent = d.run.mock.calls[0][0] as string;
-        expect(sent.startsWith('WRAPPED:/team:tasks /ws/specs/001-x')).toBe(true);
+        expect(sent.startsWith(`${stops ? '' : 'WRAPPED:'}/team:tasks /ws/specs/001-x`)).toBe(true);
         expect(sent.includes('Write no tasks and no code')).toBe(stops);
         fs.rmSync(dir, { recursive: true });
     });

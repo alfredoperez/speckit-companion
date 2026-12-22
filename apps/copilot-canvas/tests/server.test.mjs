@@ -395,6 +395,22 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         }
     });
 
+    it('tells a step to stop, and runs nothing, while the plan waits for an answer', async () => {
+        const { board, sent, row, write } = await open({ record: SPECIFIED });
+        try {
+            write('plan.md', '# Plan\n\n- **Decide:** [NEEDS CLARIFICATION: Follow the rule or make an exception?]\n');
+            const result = await board.run(SPEC, 'tasks');
+            assert.match(sent.at(-1), /^\/speckit-tasks [\s\S]*Write no tasks and no code\./);
+            assert.equal(result.instructionsFile, null);
+            assert.notEqual(row().steps.tasks, 'in-progress');
+            write('plan.md', '# Plan\n\n- **Decide:** Follow the rule.\n');
+            await board.run(SPEC, 'tasks');
+            assert.doesNotMatch(sent.at(-1), /Write no tasks/);
+        } finally {
+            await board.close();
+        }
+    });
+
     it('never mentions write-context.py to the agent, for a step or for a new spec', async () => {
         const { root, board, sent } = await open();
         try {

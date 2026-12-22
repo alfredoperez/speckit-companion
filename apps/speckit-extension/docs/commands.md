@@ -93,7 +93,7 @@ Registered in the extension's `extension.yml` (and, once installed, in the proje
 
 ## `speckit.companion.before-step`
 
-Runs before `/speckit.specify`, `/speckit.plan`, `/speckit.tasks` and `/speckit.implement`. One command serves all four hooks, and which step is starting decides what it does. For plan, tasks and implement it records the step's start. The start is idempotent: when the GUI already recorded it at dispatch, the call appends nothing and the earlier time stands. A `completed` or `archived` spec is not written.
+Runs before `/speckit.specify`, `/speckit.plan`, `/speckit.tasks` and `/speckit.implement`. One command serves all four hooks, and which step is starting decides what it does. For plan, tasks and implement it records the step's start. The start is idempotent: when the GUI already recorded it at dispatch, the call appends nothing and the earlier time stands. A `completed` or `archived` spec is not written. While the `Decide:` line of `plan.md` still asks a question, tasks and implement record nothing and the step does not run: the agent repeats the question and stops.
 
 **What the agent runs**, with the step that is about to run:
 

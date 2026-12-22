@@ -18,6 +18,7 @@ import * as vscode from 'vscode';
 import { noteSpecDispatch } from './specAssistant';
 import { dispatchRoot, formatCommandForProvider, getConfiguredProviderType } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
+import { PLAN_WAITS } from '../../ai-providers/promptPreamble';
 import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
 import { waitsOnPlan } from './planQuestion';
@@ -118,9 +119,6 @@ export function resolveDispatchCommand(
     return resolution.command;
 }
 
-/** Companion's own commands stop on an open plan question by themselves; a stock or custom one has to be told. */
-const PLAN_WAITS = ' The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.';
-
 /**
  * Dispatch one pipeline step. Returns what `run` returned, or null when the
  * step was suppressed because there was no command to run.
@@ -154,7 +152,7 @@ export async function dispatchStep<T>(
 
     deps.outputChannel.appendLine(`[${deps.logPrefix}] Executing step "${request.step}": ${rawPrompt}`);
 
-    const prompt = buildPrompt({
+    const prompt = held ? commandLine : buildPrompt({
         command: commandLine,
         step: request.step,
         specDir: request.promptSpecDir,

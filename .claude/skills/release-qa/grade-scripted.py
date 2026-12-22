@@ -53,7 +53,8 @@ def grade(steps, themes, folder):
                 return "BLOCKED", f"{name} ({theme}) was skipped"
             if entry.get("ok") is not True:
                 return "FAIL", f"{name} ({theme}): {str(entry.get('note') or 'no note').splitlines()[0]}"
-    return "PASS", f"{len(steps)} steps ok ({', '.join(themes)})"
+    retried = [f"{name} ({theme}) opened on the second click" for theme in themes for name in steps if "second click" in str(results[theme][name].get("note"))]
+    return "PASS", "; ".join([f"{len(steps)} steps ok ({', '.join(themes)})", *retried])
 
 
 def main(argv=None):
