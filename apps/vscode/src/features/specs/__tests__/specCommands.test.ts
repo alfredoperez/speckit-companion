@@ -1085,3 +1085,41 @@ describe('speckit.converge command handler', () => {
         expect(startStep).toHaveBeenCalledWith(expect.stringContaining('041-foo'), 'converge', 'extension', false);
     });
 });
+
+describe('speckit.tasks while the plan waits for an answer', () => {
+    const fs = require('fs');
+    const os = require('os');
+    const path = require('path');
+    const { getAIProvider } = jest.requireMock('../../../extension');
+    const workflows = jest.requireMock('../../workflows');
+
+    it.each([
+        ['[NEEDS CLARIFICATION: Follow the rule?]', 'planning'],
+        ['Follow the rule.', 'tasking'],
+    ])('with "Decide: %s" sends the command and leaves the status %s', async (decide, status) => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-question-'));
+        const dir = path.join(root, 'specs', '041-foo');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, 'plan.md'), `Decide: ${decide}`);
+        const record = path.join(dir, '.spec-context.json');
+        fs.writeFileSync(record, JSON.stringify({
+            workflow: 'speckit', specName: 'Foo', branch: 'main', currentStep: 'plan', status: 'planning',
+            history: [{ step: 'plan', substep: null, kind: 'start', by: 'extension', at: '2026-12-21T00:00:00Z' }],
+        }));
+        (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: root } }];
+        workflows.getOrSelectWorkflow.mockResolvedValue({ name: 'speckit' });
+        workflows.resolveStepCommand.mockReturnValue('speckit.tasks');
+        workflows.resolveSpecPipeline = jest.fn().mockResolvedValue([{ name: 'plan' }, { name: 'tasks' }]);
+        workflows.shouldRecordStepStart = () => true;
+
+        const handler = captureCommandHandlers(createMockContext()).get('speckit.tasks')!;
+        (lastMockExplorer as any).setActiveSpec = jest.fn();
+        await handler(dir);
+
+        const after = JSON.parse(fs.readFileSync(record, 'utf8'));
+        (vscode.workspace as any).workspaceFolders = undefined;
+        fs.rmSync(root, { recursive: true });
+        expect(getAIProvider().executeInTerminal).toHaveBeenCalledTimes(1);
+        expect(after.status).toBe(status);
+    });
+});

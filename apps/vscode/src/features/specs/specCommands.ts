@@ -20,6 +20,7 @@ import {
     WorkflowConfig,
 } from '../workflows';
 import { updateStepProgress } from './stepProgress';
+import { waitsOnPlan } from './planQuestion';
 import { readSpecContextSyncSafe } from './specContextReader';
 import { resolveDispatchForRoot } from './profileDispatch';
 import { dispatchStep } from './dispatchStep';
@@ -785,9 +786,10 @@ async function executeWorkflowStep(
     // `updateSpecContext` also serializes per file, but awaiting here keeps the
     // single start-write ordered ahead of dispatch. A write failure must not
     // block dispatch (R002), so the error is logged, not thrown.
-    const watch = watchStepDispatch({ specDir: targetDir, step, label: title, completesFromStep: true, outputChannel });
+    const held = waitsOnPlan(targetDir, step);
+    const watch = watchStepDispatch({ specDir: targetDir, step, label: title, completesFromStep: !held, outputChannel });
     try {
-        await updateStepProgress(targetDir, step, pipelineSteps.map(s => s.name));
+        if (!held) await updateStepProgress(targetDir, step, pipelineSteps.map(s => s.name));
     } catch (err) {
         outputChannel.appendLine(`[SpecKit] Failed to update step progress: ${err}`);
     }
@@ -833,7 +835,7 @@ async function executeWorkflowStep(
     if (!terminal) {
         return;
     }
-    if (shouldRecordStepStart(pipelineSteps, step)) {
+    if (!held && shouldRecordStepStart(pipelineSteps, step)) {
         trackTerminal(terminal, targetDir, step as StepName);
     }
 

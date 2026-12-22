@@ -36,6 +36,7 @@ import {
   readSpecContextSyncSafe,
 } from "../specs/specContextReader";
 import { updateSpecContext } from "../specs/specContextWriter";
+import { waitsOnPlan } from "../specs/planQuestion";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { dispatchStep } from "../specs/dispatchStep";
 import { watchStepDispatch, type StepDispatchWatch } from "../specs/dispatchFailure";
@@ -479,8 +480,12 @@ async function handleApprove(
     currentName = stepOf(docType) ?? stepOf(relatedDoc?.parentStep);
   }
 
+  const nextStep = nextWorkflowStep(steps, currentName);
+  // While the plan asks something the command goes out, and the run stays where it is.
+  const held = !!nextStep && waitsOnPlan(specDirectory, nextStep.name);
+
   const targetStep = ctx?.currentStep;
-  if (targetStep && shouldRecordStepStart(steps, targetStep)) {
+  if (!held && targetStep && shouldRecordStepStart(steps, targetStep)) {
     const alreadyComplete = lastEntryIsCompletionFor(
       ctx?.history ?? [],
       targetStep,
@@ -490,9 +495,8 @@ async function handleApprove(
     }
   }
 
-  const nextStep = nextWorkflowStep(steps, currentName);
   if (nextStep) {
-    await saveReview(specDirectory, currentName, "whole", deps);
+    if (!held) await saveReview(specDirectory, currentName, "whole", deps);
     const watch = watchStepDispatch({
       specDir: specDirectory,
       step: nextStep.name,

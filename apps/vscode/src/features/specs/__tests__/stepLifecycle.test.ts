@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import {
     startStep,
     completeStep,
@@ -62,6 +65,35 @@ describe('stepLifecycle', () => {
             mockUpdateSpecContext.mockRejectedValueOnce(new Error('disk full'));
             await expect(startStep(SPEC_DIR, 'plan', 'extension')).resolves.toBeUndefined();
             expect(consoleErrorSpy).toHaveBeenCalled();
+        });
+    });
+
+    describe('while the plan waits for an answer', () => {
+        const ASKED = '- **Decide:** [NEEDS CLARIFICATION: Follow the rule or make an exception?]';
+        let dir: string;
+        const write = (plan: string) => fs.writeFileSync(path.join(dir, 'plan.md'), plan);
+
+        beforeEach(() => {
+            dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-question-'));
+        });
+        afterEach(() => fs.rmSync(dir, { recursive: true }));
+
+        it.each(['tasks', 'implement'] as const)('does not start %s', async step => {
+            write(ASKED);
+            await startStep(dir, step, 'extension');
+            expect(mockUpdateSpecContext).not.toHaveBeenCalled();
+        });
+
+        it('still starts the plan again', async () => {
+            write(ASKED);
+            await startStep(dir, 'plan', 'extension');
+            expect(mockUpdateSpecContext).toHaveBeenCalledTimes(1);
+        });
+
+        it('starts tasks once the question is answered', async () => {
+            write('- **Decide:** Follow the rule.\n\nOpen elsewhere: [NEEDS CLARIFICATION: size?]');
+            await startStep(dir, 'tasks', 'extension');
+            expect(mockUpdateSpecContext).toHaveBeenCalledTimes(1);
         });
     });
 
