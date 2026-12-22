@@ -94,6 +94,7 @@ describe('Decisions needed', () => {
     it.each([
         '[NEEDS CLARIFICATION: "Status changes MUST be explicit." The request does it on merge. Follow the rule or make an exception?] No tasks or code before the answer.',
         'Follow the rule.',
+        'Make an exception, for this change only: a merge marks it completed.',
     ])('drops Compare when the line is about a project rule: %s', (decide) => {
         const html = renderMarkdown(PLAN.replace('URL or local storage.', decide).replace('**One way:**', '**Option A:**').replace('**Not the URL:**', '**Option B:** URL.'));
         expect(html).toContain('id="plan-options"');

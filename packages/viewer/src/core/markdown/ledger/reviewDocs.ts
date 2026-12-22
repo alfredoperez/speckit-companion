@@ -95,7 +95,7 @@ function button(choice: string, label: string): string {
 }
 
 /** Plan can put a question about a project rule on the Decide line; the options do not answer it. */
-const RULE_QUESTION = /\[NEEDS CLARIFICATION:[^\]]*follow the rule or make an exception|^(?:follow the rule|make an exception)\.?$/i;
+const RULE_QUESTION = /\[NEEDS CLARIFICATION:.*follow the rule or make an exception|^(?:follow the rule|make an exception)\b[^?]*$/i;
 
 function rowActions(row: FieldRow, hasOptions: boolean): string {
     if (row.id === 'unknown') return button('answer', 'Answer');
