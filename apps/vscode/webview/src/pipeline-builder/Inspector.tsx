@@ -11,8 +11,9 @@
 import { Menu, MenuOption } from './Menu';
 import { SidePanel } from './SidePanel';
 import { MoveTarget } from './moves';
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { PipelineNode } from '../../../src/protocol/pipeline';
+import { useDraft } from './useDraft';
 
 interface Props {
     node: PipelineNode;
@@ -158,11 +159,7 @@ export function Inspector(props: Props) {
     // thing you had to do first are the same action.
     const [draft, setDraft] = useState<string | null>(null);
     const editing = draft !== null;
-    useEffect(() => {
-        if (!editing) { return undefined; }
-        props.onDraft?.(true);
-        return () => props.onDraft?.(false);
-    }, [editing]);
+    useDraft(editing, props.onDraft);
 
     const frame = node.id === FRAME;
     const canRestore = Boolean(node.replaced && node.shipped);

@@ -234,10 +234,14 @@ it('installs nothing when the page still shows a project that is gone', async ()
 });
 
 it('keeps the chosen project while only its Spec Kit files are gone, and creates nothing there', async () => {
-    await openForm([api, web], web);
+    const panel = await openForm([api, web], web);
     type('A checkout form');
     fs.rmSync(path.join(web, '.specify'), { recursive: true });
     __fireWorkspaceFoldersChange();
+    loadPage(panel);
+    type('A checkout form');
+    expect(options('projectChoices')).toEqual(['api', 'web']);
+    expect(shown('projectSelector')).toBe(true);
     expect(field<HTMLSelectElement>('projectChoices').value).toBe(web);
     expect(vscode.window.showInformationMessage).not.toHaveBeenCalled();
     await create();

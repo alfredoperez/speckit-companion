@@ -282,6 +282,7 @@ function App() {
             <StockBoard
                 view={stock}
                 projectMenu={projectMenu}
+                onDraft={onDraft}
                 status={status ?? (notice ? { tone: 'warning', text: notice } : null)}
                 answer={{ refusal: notice, written: wrote }}
                 narrow={narrow}

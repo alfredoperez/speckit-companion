@@ -40,6 +40,8 @@ interface Props {
     /** How the last write answered, for a modal kept open to add another. */
     answer?: WriteAnswer;
     narrow?: boolean;
+    /** Typed text in a hook form is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     /** Switch one registry hook on or off. */
     onSetHook: (flip: Flip) => void;
     /** Attach a hook of the person's own. */
@@ -378,6 +380,7 @@ export function StockBoard(props: Props) {
                 <StockHookModal step={open.step} when={open.when}
                     label={adding?.label ?? open.step}
                     answer={props.answer}
+                    onDraft={props.onDraft}
                     onCancel={() => setOpen(null)}
                     onSave={(hook, keep) => {
                         props.onAddHook({ step: open.step, when: open.when, hook });
@@ -388,6 +391,7 @@ export function StockBoard(props: Props) {
             {editing && (
                 <StockHookModal step={editing.hook.step} when={editing.hook.when}
                     label={editing.step.label} editing={editing.hook}
+                    onDraft={props.onDraft}
                     onCancel={() => setOpen(null)}
                     onSave={hook => {
                         const { step, when, index } = editing.hook;

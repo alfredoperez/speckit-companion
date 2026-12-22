@@ -151,7 +151,7 @@ describe('an editor panel, which cannot change folder', () => {
 
     it('is given the whole brief of a new spec, whichever command it goes to', async () => {
         (vscode.workspace.fs.readFile as jest.Mock).mockResolvedValueOnce(Buffer.from(`A checkout form\n\nCreate this spec in the project at ${web}.\n\n## Post-Specification\nbookkeeping`));
-        await new ClaudePanelProvider(context, output).executeInTerminal('/speckit.companion.auto /storage/spec-editor/t1/spec.md');
+        await new ClaudePanelProvider(context, output).executeInTerminal('/speckit.companion.auto /Users/x/Library/Application Support/Code/spec-editor/t1/spec.md');
         expect(opened()).toContain(`/speckit.companion.auto A checkout form\n\nCreate this spec in the project at ${web}.`);
         expect(opened()).not.toContain('bookkeeping');
     });

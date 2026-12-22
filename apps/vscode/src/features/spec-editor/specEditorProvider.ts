@@ -369,7 +369,7 @@ export class SpecEditorProvider {
     private async handleReady(): Promise<void> {
         const prefill = this.initPrefill;
         this.initPrefill = undefined;
-        if (getOpenProjects().length > 1) this.sendProjects();
+        if (getOpenProjects().length > 1 || this.project() !== getProjectRoot()) this.sendProjects();
         this.sendWorkflows(prefill);
         if (this.attachedImages.size > 0) {
             this.postMessage({

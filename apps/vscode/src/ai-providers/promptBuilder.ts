@@ -191,10 +191,12 @@ export async function cleanCommandArg(command: string): Promise<string> {
     const arg = trimmed.slice(sp + 1).trim();
     if (!arg) return cmd;
 
+    const brief = NEW_SPEC_BRIEF.test(arg) ? await readSpecDescription(arg) : null;
+    if (brief) return `${cmd} ${brief}`;
     if (/\s/.test(arg)) return `${cmd} ${arg}`;     // free-text / multi-token argument
     if (!/[/\\]/.test(arg)) return `${cmd} ${arg}`; // not a path
 
-    if ((/[.-]specify$/.test(cmd) && /\.md$/i.test(arg)) || NEW_SPEC_BRIEF.test(arg)) {
+    if (/[.-]specify$/.test(cmd) && /\.md$/i.test(arg)) {
         const description = await readSpecDescription(arg);
         if (description) return `${cmd} ${description}`;
     }
