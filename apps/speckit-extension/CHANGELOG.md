@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ## [Unreleased]
 
 ### Added
-- **Tasks that point at the data model.** The optional Cite constrained fields node names each required or limited field, so ==Analyze stops flagging covered fields==. ([#1129](https://github.com/alfredoperez/speckit-companion/pull/1129)) <!-- area: pipeline -->
+- **Tasks that point at the data model.** The optional Cite constrained fields node names each required or limited field, so ==Analyze stops flagging covered fields==. ([#1133](https://github.com/alfredoperez/speckit-companion/pull/1133)) <!-- area: pipeline -->
 - **Ask about open choices and mark unchecked claims.** Two optional nodes ==ask you before building on a guess== and flag plan claims nobody checked. ([#1119](https://github.com/alfredoperez/speckit-companion/pull/1119)) <!-- area: pipeline -->
 - **Start from the spec that came before.** The Forward specs template ==finds the finished spec your change follows== and asks before linking it. ([#1121](https://github.com/alfredoperez/speckit-companion/pull/1121)) <!-- area: pipeline -->
 - **Two more workflow templates.** Start from ==More checks for a careful review or Turbo for a small change==, and edit every step afterwards. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline -->
