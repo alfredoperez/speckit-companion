@@ -13,6 +13,7 @@
  * away work somebody spent an afternoon on. The manual escape stays, smaller.
  */
 import type { PipelineRepair } from '../../../src/protocol/pipeline';
+import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 
 interface BrokenPipelineProps {
     error: string;
@@ -20,15 +21,18 @@ interface BrokenPipelineProps {
     /** A repair that was refused, shown where it was triggered. */
     notice?: string | null;
     busy?: boolean;
+    /** The open projects, when there are several. */
+    projectMenu?: ProjectMenuProps;
     onRepair: (repairId: string) => void;
     onOpenConfig: () => void;
 }
 
 export function BrokenPipeline({
-    error, repairs, notice, busy, onRepair, onOpenConfig,
+    error, repairs, notice, busy, projectMenu, onRepair, onOpenConfig,
 }: BrokenPipelineProps) {
     return (
         <div class="builder-error">
+            {projectMenu && <ProjectMenu {...projectMenu} />}
             <h2>The pipeline could not be read</h2>
             <p class="builder-error-detail">{error}</p>
             <p>Nothing has been changed, and nothing runs from a pipeline in this state.</p>

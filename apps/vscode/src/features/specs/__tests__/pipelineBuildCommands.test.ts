@@ -26,7 +26,7 @@ function buildSays(output: string, ok = true): void {
 }
 
 /** The handler the palette would run. */
-function command(name: string): (options?: { quiet?: boolean }) => Promise<unknown> {
+function command(name: string): (options?: { quiet?: boolean; project?: string }) => Promise<unknown> {
     const registered = (vscode.commands.registerCommand as jest.Mock).mock.calls
         .find(([id]) => id === name);
     return registered[1];
@@ -105,6 +105,14 @@ describe('what it hands back', () => {
             ok: boolean; commands: number; dryRun: boolean;
         };
         expect(report).toMatchObject({ ok: true, commands: 5, dryRun: false });
+    });
+
+    it('builds the project it is given rather than the window\'s', async () => {
+        const other = fs.mkdtempSync(path.join(os.tmpdir(), 'build-other-'));
+        fs.cpSync(path.join(workspace, '.specify'), path.join(other, '.specify'), { recursive: true });
+        await command('speckit.companion.buildPipeline')({ quiet: true, project: other });
+        fs.rmSync(other, { recursive: true });
+        expect(execFile.mock.calls[0][2]).toMatchObject({ cwd: other });
     });
 
     it('answers with nothing when there is no workspace to build', async () => {

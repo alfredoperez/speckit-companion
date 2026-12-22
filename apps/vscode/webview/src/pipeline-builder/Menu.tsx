@@ -37,6 +37,8 @@ export interface MenuOption {
     checked?: boolean;
     /** A quiet word at the row's end, such as "built". */
     trail?: string;
+    /** The quiet word says something is still to do. */
+    waiting?: boolean;
     /** A name that is a file stem, set in the mono face. */
     mono?: boolean;
     /** The row opens something further, drawn with a chevron. */
@@ -281,7 +283,11 @@ export function Menu({
                                             <span class="pb-menu-note">{option.note}</span>
                                         )}
                                     </span>
-                                    {option.trail && <span class="pb-menu-trail">{option.trail}</span>}
+                                    {option.trail && (
+                                        <span class={`pb-menu-trail${option.waiting ? ' pb-menu-trail--waiting' : ''}`}>
+                                            {option.trail}
+                                        </span>
+                                    )}
                                     {option.checked && (
                                         <svg class="pb-menu-check" width="14" height="14" viewBox="0 0 14 14"
                                             fill="none" stroke="currentColor" stroke-width="1.5"

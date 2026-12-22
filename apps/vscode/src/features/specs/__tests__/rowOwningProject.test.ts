@@ -7,7 +7,8 @@ import { registerSpecKitCommands } from '../specCommands';
 import { SpecExplorerProvider } from '../specExplorerProvider';
 
 const mockSlash = jest.fn();
-jest.mock('../../../extension', () => ({ getAIProvider: () => ({ executeSlashCommand: mockSlash }) }));
+const mockRun = jest.fn();
+jest.mock('../../../extension', () => ({ getAIProvider: () => ({ executeSlashCommand: mockSlash, executeInTerminal: mockRun }) }));
 
 const warn = vscode.window.showWarningMessage as jest.Mock;
 type Row = Awaited<ReturnType<SpecExplorerProvider['getChildren']>>[number];
@@ -116,4 +117,15 @@ describe('with one open project', () => {
         await handlers.get('speckit.delete')!((await list.getChildren(group))[0]);
         expect(warn.mock.calls[0][0]).toBe('Delete spec "Login"? This cannot be undone.');
     });
+});
+
+it('writes the constitution of the project it is given', async () => {
+    await handlers.get('speckit.constitution')!(web);
+    expect(mockRun).toHaveBeenCalledWith(expect.stringMatching(/^\/speckit.constitution$/), 'SpecKit - Constitution', { projectRoot: web });
+});
+
+it('tells an editor panel whose constitution it is', async () => {
+    (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({ get: (key: string, fallback?: unknown) => (key === 'aiProvider' ? 'ide-chat' : fallback), inspect: () => undefined });
+    await handlers.get('speckit.constitution')!(web);
+    expect(mockRun.mock.calls.slice(-1)[0][0]).toContain(`Work on the project at ${web}`);
 });

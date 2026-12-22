@@ -233,6 +233,12 @@ export const ViewColumn = {
  * `__lastPosted(type)` picks out the newest of one kind.
  */
 export function createMockWebviewPanel() {
+    const listen = (listeners: any[]) => (cb: any, _this?: unknown, disposables?: any[]) => {
+        listeners.push(cb);
+        const listener = { dispose: () => { listeners.splice(listeners.indexOf(cb), 1); } };
+        disposables?.push(listener);
+        return listener;
+    };
     const received: any[] = [];
     const posted: any[] = [];
     const disposeListeners: any[] = [];
@@ -244,28 +250,22 @@ export function createMockWebviewPanel() {
                 posted.push(message);
                 return Promise.resolve(true);
             }),
-            onDidReceiveMessage: jest.fn((cb: any) => {
-                received.push(cb);
-                return { dispose: jest.fn() };
-            }),
+            onDidReceiveMessage: jest.fn(listen(received)),
             asWebviewUri: jest.fn((uri: any) => uri),
             cspSource: 'vscode-webview:',
         },
         reveal: jest.fn(),
         dispose: jest.fn(),
-        onDidDispose: jest.fn((cb: any) => {
-            disposeListeners.push(cb);
-            return { dispose: jest.fn() };
-        }),
+        onDidDispose: jest.fn(listen(disposeListeners)),
         onDidChangeViewState: jest.fn().mockReturnValue({ dispose: jest.fn() }),
         __posted: posted,
         /** Send the panel a message, as the webview would. Awaits the handler. */
         async __receive(message: any): Promise<void> {
-            for (const cb of received) { await cb(message); }
+            for (const cb of [...received]) { await cb(message); }
         },
         /** Close the panel, as the editor would. */
         __fireDispose(): void {
-            for (const cb of disposeListeners) { cb(); }
+            for (const cb of [...disposeListeners]) { cb(); }
         },
         /** The newest message of one kind, or undefined. */
         __lastPosted(type: string): any {

@@ -12,6 +12,7 @@ import {
     StockWorkflowView,
 } from '../../../src/protocol/pipeline';
 import { StatusIcon } from './Header';
+import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { GateIcon, HookIcon } from './HookIcon';
 import { StockDocuments, inForceWord } from './StockDocuments';
 import { StockHookModal } from './StockHookModal';
@@ -34,6 +35,8 @@ export type StockOpen =
 interface Props {
     view: StockWorkflowView;
     status: PipelineStatus | null;
+    /** The open projects, when there are several. */
+    projectMenu?: ProjectMenuProps;
     /** How the last write answered, for a modal kept open to add another. */
     answer?: WriteAnswer;
     narrow?: boolean;
@@ -261,6 +264,7 @@ export function StockBoard(props: Props) {
             <header class="builder-header">
                 <div class="builder-identity">
                     <span class="builder-title">Workflow</span>
+                    {props.projectMenu && <ProjectMenu {...props.projectMenu} />}
                     <span class="pb-sb-applies" title={`Drawing ${drawing}`}>Changes apply at once</span>
                 </div>
                 <div class="builder-facts">

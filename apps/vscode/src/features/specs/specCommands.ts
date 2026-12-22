@@ -744,11 +744,15 @@ function registerPhaseCommands(
 
     // Constitution command (no spec directory required)
     context.subscriptions.push(
-        vscode.commands.registerCommand('speckit.constitution', async () => {
+        vscode.commands.registerCommand('speckit.constitution', async (project?: unknown) => {
             outputChannel.appendLine(`[SpecKit] Constitution command triggered`);
 
-            const prompt = `/${formatCommandForProvider('speckit.constitution')}`;
-            await getAIProvider().executeInTerminal(prompt, 'SpecKit - Constitution');
+            const root = typeof project === 'string' ? project : getProjectRoot();
+            const at = dispatchRoot(root);
+            const command = `/${formatCommandForProvider('speckit.constitution', undefined, at)}`;
+            // An editor panel stays in the window's folder, so its prompt says whose constitution it is.
+            const prompt = root === at ? command : `${command} Work on the project at ${root}, not on the folder this chat is open in.`;
+            await getAIProvider().executeInTerminal(prompt, 'SpecKit - Constitution', { projectRoot: root });
         })
     );
 }

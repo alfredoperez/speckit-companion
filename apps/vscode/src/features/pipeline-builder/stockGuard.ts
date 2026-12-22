@@ -15,7 +15,7 @@ import { ProjectKind } from './projectKind';
 type MessageType = BuilderToExtensionMessage['type'];
 
 const ALLOWED_ON_STOCK: ReadonlySet<MessageType> = new Set<MessageType>([
-    'ready', 'dismissFirstRun',
+    'ready', 'dismissFirstRun', 'selectProject', 'nodeDraft',
     // The registry switch, which is stock Spec Kit's own, and the person's own
     // entries in that registry. Whose entry it is gets checked by the writer.
     'setStockHook', 'addStockHook', 'updateStockHook', 'removeStockHook',

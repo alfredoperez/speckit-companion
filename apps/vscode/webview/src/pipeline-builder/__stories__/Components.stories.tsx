@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from '@storybook/preact';
 import { Canvas } from '../Canvas';
 import { BuildBar } from '../BuildBar';
 import { Header } from '../Header';
+import { ProjectMenuProps } from '../ProjectMenu';
 import { Menu } from '../Menu';
 import { StatusLine } from '../StatusLine';
 import { Inspector } from '../Inspector';
@@ -719,6 +720,17 @@ export const NoPhases: Story = {
     ),
 };
 
+const SEVERAL_PROJECTS: ProjectMenuProps = {
+    project: '/platform-web', defaultOpen: true, onSelect: () => undefined,
+    projects: [
+        { root: '/architecture', name: 'architecture' },
+        { root: '/platform-web', name: 'platform-web', buildState: 'current' },
+        { root: '/platform-mobile', name: 'platform-mobile', buildState: 'stale' },
+        { root: '/shared-libs', name: 'shared-libs', buildState: 'current' },
+        { root: '/skills', name: 'skills' },
+    ],
+};
+
 // ── Header ──────────────────────────────────────────────
 
 export const HeaderShipped: Story = {
@@ -756,6 +768,14 @@ export const HeaderWorkflowList: Story = {
                 workflows: { available: ['shipped', '', 'skill-only', 'docs-lean'], active: 'skill-only' },
             })}
             buildState="stale" busy={false} selectedNotBuilt workflowsOpen {...HEAD} /></One></div>
+    ),
+};
+
+export const HeaderSeveralProjects: Story = {
+    name: 'Header · the project list, with several projects open',
+    render: () => (
+        <div style="height: 360px"><One><Header graph={graph([SPECIFY], { configured: true })}
+            buildState="current" busy={false} projectMenu={SEVERAL_PROJECTS} {...HEAD} /></One></div>
     ),
 };
 
