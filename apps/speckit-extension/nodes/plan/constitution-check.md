@@ -9,12 +9,12 @@ reads: [plan-doc]
 3. **Constitution Check**: add a `## Constitution Check` section to `plan.md` as a table: one row per constitution principle with a PASS / justified-violation assessment. This is a gate before Phase 0 research, re-checked after Phase 1 design. **Only the person grants an exception to a binding rule** (a MUST, a "never", a "non-negotiable"). That the request asks for the behavior is not the exception, and never the justification.
 
    - **Your design breaks the rule**, and another design delivers the request within it: use that design and ask nothing.
-   - **The request itself breaks the rule**, because no design delivers it and follows the rule: ask, as below. When a `by: you` decision in `.spec-context.json`, or the person's own words in the request or this input, already names the rule and says to keep it or set it aside, follow that and do not ask again.
+   - **The request itself breaks the rule**, because no design delivers it and follows the rule: ask, as below. When a `by: you` decision in `.spec-context.json`, or the person's own words in the request or this input, already names the rule and says to keep it or set it aside, do not ask again: record it and follow it, as below. When this input answers the question left on the `Decide:` line or in an `Asked choice:` concern, that is the answer even if it does not repeat the rule.
    - **Neither**: ask nothing and say nothing about this check outside the table.
 
    Justify each granted exception in a short **Complexity Tracking** table (violation | why needed | simpler alternative rejected). Omit Complexity Tracking when there are none; ERROR on an unjustified gate failure.
 
-   **To ask, stop here, before research, tasks or code.** Put the question on the `Decide:` line of `plan.md`, in place of any other choice there. When the plan has no such line, open it with a `## Decisions needed` section above the Summary that holds only this line. The marker holds this step open:
+   **To ask, stop here, before research, tasks or code.** Put the question on the `Decide:` line of `plan.md`, before any other choice there. When the plan has no such line, open it with a `## Decisions needed` section above the Summary that holds only this line. The marker holds this step open:
 
    ```
    Decide: [NEEDS CLARIFICATION: <the rule, quoted> <the behavior the request asks for that breaks it> Follow the rule or make an exception?] No tasks or code before the answer.
@@ -32,7 +32,7 @@ reads: [plan-doc]
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --decision '{"decision": "<the answer, in their terms, naming the rule>", "id": "rule-<principle>", "by": "you"}'
    ```
-   Put the answer on the `Decide:` line in place of the marker, followed by any other choice still open there, and in the principle's row: PASS when the rule stands, or a justified violation the person granted. Correct `plan.md` and `spec.md` wherever they assume the other option. Then go on with the plan.
+   Put the answer on the `Decide:` line in place of the marker, and in the principle's row: PASS when the rule stands, or a justified violation the person granted. Correct `plan.md` and `spec.md` wherever they assume the other option. Then go on with the plan.
 
    **Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`, or the input says `workflow engine step`): never pick for them. Leave the marker on the `Decide:` line and record the question as a concern:
    ```bash

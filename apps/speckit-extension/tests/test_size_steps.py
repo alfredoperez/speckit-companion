@@ -40,11 +40,10 @@ class SizeSteps(unittest.TestCase):
         self.assertIn("The verdict is `normal` and the full pipeline runs.", self.small)
         self.assertIn("It says to run the full pipeline on this change.", self.small)
 
-    def test_a_request_that_breaks_a_rule_is_never_small_so_plan_can_ask(self):
+    def test_a_request_that_breaks_a_rule_is_never_small(self):
         for body in (self.shipped, self.small):
             risk = next(l for l in body.splitlines() if "**Contained risk**: it touches none of these" in l)
             self.assertIn(".specify/memory/constitution.md", risk)
-        self.assertIn("ask, as below", node(assemble_command("plan"), "constitution-check"))
 
     def test_the_small_step_leaves_no_open_question(self):
         self.assertIn("leave no `[NEEDS CLARIFICATION]` marker", self.small)

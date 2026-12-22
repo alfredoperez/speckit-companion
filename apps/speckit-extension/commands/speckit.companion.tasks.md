@@ -8,6 +8,8 @@ description: "Companion tasks — user-story phased task list"
 $ARGUMENTS
 ```
 
+**First, before recording anything:** when the `Decide:` line of the feature's `plan.md` still holds a `[NEEDS CLARIFICATION` marker, record no start and write no tasks. Repeat that question, say the plan command takes the answer, and stop.
+
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
 
@@ -62,7 +64,7 @@ This budget governs the step that follows. Where it would produce something the 
 <!-- /speckit-companion:phase gather -->
 <!-- speckit-companion:phase author -->
 <!-- speckit-companion:node tasks-doc -->
-1. Read `.specify/feature.json` for the feature directory. The step's start is already stamped, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present. When the `Decide:` line of `plan.md` still holds a `[NEEDS CLARIFICATION` marker, write no tasks: repeat that question, say the plan command takes the answer, and stop.
+1. Read `.specify/feature.json` for the feature directory. The step's start is already stamped, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present.
 
 2. Create `<feature_directory>/tasks.md` organized **by user story**, so each story can be implemented, tested, and delivered as an independent increment. Use the line format `- [ ] **T###** [P?] [US#] Description · exact/file/path`:
    - `[P]` marks a task that is **independent** of the others in its wave: a different file with no incomplete dependency, so it can be built in any order or in parallel.

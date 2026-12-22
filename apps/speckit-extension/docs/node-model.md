@@ -93,7 +93,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `mark-claims` | author | optional, off by default: each claim about today's code cites `path:line` or ends `(unverified)` |
 | plan | `ask-choice` | gate | optional, off by default, placed last before `handoff`: asks the open `Decide:` choice as the plan's review stop, and corrects the plan before the step closes; approving a gate never answers it, and the workflow file's `plan-answered` step stops the engine until it is answered |
 | plan | `pick-blocks` | author | new file, decides which plan blocks to write and records the pick as `planBlocksPicked`; `planBlocks` is what the plan holds, set again whenever the plan check runs and when the step closes |
-| plan | `constitution-check` | gate | one row per principle; when the request itself breaks a binding rule, asks on the `Decide:` line before research and waits, and unattended or under the workflow engine records it as an `Asked choice:` concern and stops |
+| plan | `constitution-check` | gate | one row per principle; when the request itself breaks a binding rule, asks on the `Decide:` line before research and waits |
 | plan | `side-files` | author | new file |
 | plan | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | tasks | `_frame` | — | new file |

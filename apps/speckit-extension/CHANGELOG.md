@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ## [Unreleased]
 
 ### Added
+- **Your project rules hold until you say so.** When a request breaks a constitution rule, plan ==stops and asks you first==, before any tasks or code. ([#1135](https://github.com/alfredoperez/speckit-companion/pull/1135)) <!-- area: pipeline -->
 - **Tasks that point at the data model.** The optional Cite constrained fields node names each required or limited field, so ==Analyze stops flagging covered fields==. ([#1132](https://github.com/alfredoperez/speckit-companion/pull/1132)) <!-- area: pipeline -->
 - **Ask about open choices and mark unchecked claims.** Two optional nodes ==ask you before building on a guess== and flag plan claims nobody checked. ([#1119](https://github.com/alfredoperez/speckit-companion/pull/1119)) <!-- area: pipeline -->
 - **Start from the spec that came before.** The Forward specs template ==finds the finished spec your change follows== and asks before linking it. ([#1121](https://github.com/alfredoperez/speckit-companion/pull/1121)) <!-- area: pipeline -->
