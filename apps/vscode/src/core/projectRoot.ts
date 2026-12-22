@@ -131,6 +131,27 @@ export function getProjectRootUri(): vscode.Uri | undefined {
     return current().uri;
 }
 
+function holds(root: string, target: string): boolean {
+    const rel = path.relative(root, target);
+    return rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
+}
+
+/** Every open folder with Spec Kit files, plus the window's project, in the window's order. */
+export function getOpenProjects(): string[] {
+    const own = getProjectRoot();
+    return (vscode.workspace.workspaceFolders ?? [])
+        .map(f => f.uri.fsPath)
+        .filter(root => root === own || hasSpecKitMarker(root));
+}
+
+/** The project a path belongs to: the innermost open project that holds it, else the window's project. */
+export function getProjectRootForPath(target: string | undefined): string | undefined {
+    const own = getProjectRoot();
+    if (!target || !path.isAbsolute(target) || (vscode.workspace.workspaceFolders?.length ?? 0) < 2) return own;
+    const holders = getOpenProjects().filter(root => holds(root, target));
+    return holders.sort((a, b) => b.length - a.length)[0] ?? own;
+}
+
 const changed = new vscode.EventEmitter<string | undefined>();
 
 /** Fires with the new project folder when a setting or workspace-folder change moves it. */

@@ -9,7 +9,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { runInTerminal } from '../../core/utils/terminalUtils';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getProjectRootForPath } from '../../core/projectRoot';
 import {
     WorkflowConfig,
     CheckpointConfig,
@@ -77,8 +77,7 @@ export async function executeCommit(
     context: CheckpointContext
 ): Promise<CheckpointResult> {
     try {
-        // Get the workspace folder
-        const projectRoot = getProjectRoot();
+        const projectRoot = getProjectRootForPath(featureDir);
         if (!projectRoot) {
             return {
                 status: 'skipped',
@@ -132,8 +131,7 @@ export async function executePR(
     context: CheckpointContext
 ): Promise<CheckpointResult> {
     try {
-        // Get the workspace folder
-        const projectRoot = getProjectRoot();
+        const projectRoot = getProjectRootForPath(featureDir);
         if (!projectRoot) {
             return {
                 status: 'skipped',

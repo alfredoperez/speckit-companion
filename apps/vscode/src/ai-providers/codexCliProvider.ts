@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { AIProviders } from '../core/constants';
-import { getProjectRoot } from '../core/projectRoot';
+import { getProjectRootForPath } from '../core/projectRoot';
 import { createTempFile } from '../core/utils/tempFileUtils';
 import { CliTerminalProvider, DispatchContext, DispatchPlan } from './cliTerminalProvider';
 import { readInitOptions } from './initOptions';
@@ -42,8 +42,9 @@ export class CodexCliProvider extends CliTerminalProvider {
         const fallback = ctx.slashCommand
             ? `Run the following SpecKit command: ${ctx.slashCommand}`
             : ctx.prompt;
+        const root = getProjectRootForPath(ctx.dispatchOptions?.specDir);
         const resolution = resolveCodexPrompt(
-            getProjectRoot(),
+            root,
             rawPrompt,
             fallback,
         );
@@ -62,7 +63,7 @@ export class CodexCliProvider extends CliTerminalProvider {
         const normalized = resolvedPrompt.replace(/\r\n/g, '\n');
         const tempFilePath = await createTempFile(this.context, normalized, filePrefix, true);
 
-        const { script } = readInitOptions(this.outputChannel);
+        const { script } = readInitOptions(this.outputChannel, root);
         const commandLine = buildCodexExecCommand({
             script,
             promptFilePath: tempFilePath,

@@ -19,7 +19,7 @@ import {
   FooterActionIds,
   SpecStatuses,
 } from "../../core/constants";
-import { getProjectRoot } from "../../core/projectRoot";
+import { getProjectRoot, getProjectRootForPath } from "../../core/projectRoot";
 import { otherCheckoutOf } from "../../core/worktrees";
 import type { CustomCommandConfig } from "../../core/types/config";
 import {
@@ -204,7 +204,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     reportAnswer: (msg, dir, deps) => handleReportAnswer(dir, msg, deps),
     openFile: (msg, dir, deps) => handleOpenFile(dir, msg.filename, deps, validLine(msg.line)),
     openIdea: msg => handleOpenIdea(msg.folder),
-    openSpecFolder: msg => handleOpenSpecFolder(msg.folder),
+    openSpecFolder: (msg, dir) => handleOpenSpecFolder(dir, msg.folder),
     webviewError: async (msg, _dir, deps) => {
       deps.outputChannel.appendLine(
         `[SpecViewer] Webview error (${msg.source}): ${msg.message}` +
@@ -955,8 +955,8 @@ async function handleOpenIdea(folder: unknown): Promise<void> {
 }
 
 /** A spec's Extends or Replaces row names another spec: open it, but only when the host resolves it inside the project. */
-async function handleOpenSpecFolder(folder: unknown): Promise<void> {
-  const root = getProjectRoot();
+async function handleOpenSpecFolder(specDirectory: string, folder: unknown): Promise<void> {
+  const root = getProjectRootForPath(specDirectory);
   if (typeof folder !== "string" || !root) return;
   const spec = resolveSpecLink((await lineageFor(root)).index, folder);
   if (!spec) return;
@@ -992,7 +992,7 @@ async function handleOpenFile(
     return;
   }
   if (/[\\/]/.test(filename)) {
-    const project = getProjectRoot();
+    const project = getProjectRootForPath(specDirectory);
     // A spec from another worktree names that worktree's files, not this window's copies.
     const roots = [project && otherCheckoutOf(project, specDirectory), project, specDirectory].filter((r): r is string => !!r && path.dirname(r) !== r);
     for (const root of roots) {

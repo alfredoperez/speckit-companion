@@ -17,6 +17,7 @@ jest.mock('../../../ai-providers/promptBuilder', () => ({
     buildPrompt: jest.fn(({ command }: { command: string }) => `WRAPPED:${command}`),
 }));
 jest.mock('../../../ai-providers/aiProvider', () => ({
+    dispatchRoot: jest.fn(() => '/project'),
     formatCommandForProvider: jest.fn((c: string) => c.replace(/\./g, ':')),
     getConfiguredProviderType: jest.fn(() => 'claude'),
 }));
@@ -51,7 +52,7 @@ describe('dispatchStep', () => {
 
         const result = await dispatchStep(request, d);
 
-        expect(formatCommandForProvider).toHaveBeenCalledWith('speckit.companion.plan');
+        expect(formatCommandForProvider).toHaveBeenCalledWith('speckit.companion.plan', undefined, '/project');
         expect(d.run).toHaveBeenCalledWith('WRAPPED:/speckit:companion:plan /ws/specs/001-x');
         expect(result).toBe('terminal');
     });

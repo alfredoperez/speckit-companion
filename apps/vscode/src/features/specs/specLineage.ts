@@ -89,14 +89,13 @@ interface ProjectLineage {
     nodes: Map<string, SpecChainNode>;
 }
 
-let cached: Promise<ProjectLineage> | undefined;
-let cachedRoot: string | undefined;
+const cache = new Map<string, Promise<ProjectLineage>>();
 
 /** The project's spec index and links, built once and kept until a spec record changes. */
 export function lineageFor(root: string): Promise<ProjectLineage> {
-    if (!cached || cachedRoot !== root) {
-        cachedRoot = root;
-        cached = resolveSpecDirectories(root).then(specs => {
+    let build = cache.get(root);
+    if (!build) {
+        build = resolveSpecDirectories(root).then(specs => {
             const index = indexSpecs(root, specs);
             const entries = specs.map(spec => {
                 let ctx: SpecContext | null = null;
@@ -107,10 +106,11 @@ export function lineageFor(root: string): Promise<ProjectLineage> {
             });
             return { index, nodes: buildChainNodes(index, entries) };
         });
-        const build = cached;
-        build.catch(() => { if (cached === build) invalidateLineage(); });
+        const built = build;
+        cache.set(root, built);
+        built.catch(() => { if (cache.get(root) === built) cache.delete(root); });
     }
-    return cached;
+    return build;
 }
 
 /** The decisions of each spec this one extends or replaces, read from that spec's own record. */
@@ -134,6 +134,5 @@ export function earlierDecisions(
 }
 
 export function invalidateLineage(): void {
-    cached = undefined;
-    cachedRoot = undefined;
+    cache.clear();
 }

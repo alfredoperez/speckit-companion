@@ -6,7 +6,7 @@ import { promisify } from 'util';
 import { ConfigManager } from '../core/utils/configManager';
 import { AIProviderType, AIExecutionResult, IAIProvider, buildPromptDispatchCommand, toSlashCommand } from './aiProvider';
 import { Timing } from '../core/constants';
-import { getProjectRoot } from '../core/projectRoot';
+import { getProjectRootForPath } from '../core/projectRoot';
 import { runInTerminal, executeCommandInHiddenTerminal } from '../core/utils/terminalUtils';
 import { createTempFile } from '../core/utils/tempFileUtils';
 import { ensureCliInstalled } from '../core/utils/installUtils';
@@ -50,7 +50,7 @@ export interface DispatchOptions {
 /** Terminal env that pins the spec, as a workspace-relative forward-slash path every resolver accepts. */
 export function specPinEnv(specDir: string | undefined): { env?: Record<string, string> } {
     if (!specDir) return {};
-    const root = getProjectRoot();
+    const root = getProjectRootForPath(specDir);
     const rel = root && path.isAbsolute(specDir) ? path.relative(root, specDir) : specDir;
     const inside = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
     const pin = inside ? rel : specDir;
@@ -135,7 +135,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
     }
 
     async executeSlashCommand(command: string, title?: string, autoExecute: boolean = true, options?: DispatchOptions): Promise<vscode.Terminal> {
-        const slashCommand = toSlashCommand(command);
+        const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
         return this.runVisible(
             { mode: 'slash', prompt: slashCommand, slashCommand, dispatchOptions: options },
             title ?? this.defaultTerminalTitle,
@@ -229,7 +229,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
 
             const terminal = vscode.window.createTerminal({
                 name: title,
-                cwd: getProjectRoot(),
+                cwd: getProjectRootForPath(ctx.dispatchOptions?.specDir),
                 location: { viewColumn: vscode.ViewColumn.Two },
                 ...specPinEnv(ctx.dispatchOptions?.specDir),
             });
@@ -281,7 +281,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
 
         return executeCommandInHiddenTerminal({
             commandLine: plan.commandLine,
-            cwd: getProjectRoot(),
+            cwd: getProjectRootForPath(ctx.dispatchOptions?.specDir),
             terminalName: this.headlessTerminalName,
             outputChannel: this.outputChannel,
             logPrefix: this.logPrefix,

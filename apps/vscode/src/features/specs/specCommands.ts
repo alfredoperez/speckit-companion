@@ -6,10 +6,10 @@ import { SpecExplorerProvider, SpecInfo, isSpecLifecycleItem } from './specExplo
 import { NotificationUtils } from '../../core/utils/notificationUtils';
 import type { SpecTreeItem } from '../../core/types/config';
 import { Commands, ConfigKeys, SpecStatuses, WorkflowSteps } from '../../core/constants';
-import { formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
 import { isInsideSpecDirectory, getFileWatcherPatterns } from '../../core/specDirectoryResolver';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import {
     getOrSelectWorkflow,
     resolveStepCommand,
@@ -40,15 +40,15 @@ import { CONTEXT_KEYS, setContextKey } from '../../core/utils/contextKeys';
 import { sendTelemetryEvent, getSpecTelemetryContext, phaseTelemetryId } from '../../core/telemetry';
 import { getConfiguredProviderType } from '../../ai-providers/aiProvider';
 
-function toWorkspaceRelative(absOrRel: string): string {
-    const ws = getProjectRoot();
-    if (!ws) return absOrRel;
-    const rel = path.relative(ws, absOrRel);
-    return rel && !rel.startsWith('..') ? rel : absOrRel;
+/** How a prompt names a spec: relative to the project it runs in, or the full path from outside it. */
+function promptSpecPath(specDir: string): string {
+    const root = dispatchRoot(specDir);
+    const rel = root && getProjectRootForPath(specDir) === root ? path.relative(root, specDir) : '';
+    return (rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : specDir).split(path.sep).join('/');
 }
 
 export function convergeCommandLine(formattedCommand: string, targetDir: string): string {
-    const specDir = toWorkspaceRelative(targetDir).split(path.sep).join('/');
+    const specDir = promptSpecPath(targetDir);
     return `/${formattedCommand} Converge the feature in ${specDir}. If that is not the feature you resolve for this run, stop and say so instead of changing its tasks.`;
 }
 
@@ -58,7 +58,7 @@ export function convergeCommandLine(formattedCommand: string, targetDir: string)
  */
 export function optionalCommandLine(name: string, formattedCommand: string, targetDir: string): string {
     if (name !== 'taskstoissues') return `/${formattedCommand} ${targetDir}`;
-    const tasksFile = `${toWorkspaceRelative(targetDir).split(path.sep).join('/')}/tasks.md`;
+    const tasksFile = `${promptSpecPath(targetDir)}/tasks.md`;
     return `/${formattedCommand} Create the issues from ${tasksFile}. If that is not the tasks file of the feature you resolve for this run, stop and say so instead of creating issues.`;
 }
 
@@ -359,8 +359,9 @@ export function registerSpecKitCommands(
             if (!item) return;
             const relativePath = item.specPath || `specs/${item.label}`;
             // Resume has no stock twin — without the extension, suppress rather than dispatch unresolvably.
-            const workspaceRoot = getProjectRoot();
-            const resolution = resolveDispatchForRoot('speckit.companion.resume', workspaceRoot);
+            const windowRoot = getProjectRoot();
+            const specDir = windowRoot ? path.resolve(windowRoot, relativePath) : relativePath;
+            const resolution = resolveDispatchForRoot('speckit.companion.resume', dispatchRoot(specDir));
             if (resolution.fellBack) {
                 outputChannel.appendLine(
                     '[SpecKit] Resume unavailable — spec-kit extension not installed; no stock equivalent, skipping.'
@@ -378,13 +379,13 @@ export function registerSpecKitCommands(
             outputChannel.appendLine(`[SpecKit] Resume triggered for: ${relativePath}`);
             const assistant = getConfiguredProviderType();
             const terminal = await getAIProvider().executeSlashCommand(
-                `/speckit.companion.resume ${relativePath}`,
+                `/speckit.companion.resume ${promptSpecPath(specDir)}`,
                 'SpecKit - Resume',
                 true,
-                { specDir: relativePath },
+                { specDir },
             );
-            if (workspaceRoot) {
-                noteSpecDispatch(path.join(workspaceRoot, relativePath), terminal, assistant);
+            if (windowRoot) {
+                noteSpecDispatch(specDir, terminal, assistant);
             }
         })
     );
@@ -694,7 +695,9 @@ function registerPhaseCommands(
 
                 // Non-workflow steps use default command
                 const formattedCmd = formatCommandForProvider(
-                    cmd.name === 'taskstoissues' ? tasksToIssuesCommand(getProjectRoot()) : `speckit.${cmd.name}`
+                    cmd.name === 'taskstoissues' ? tasksToIssuesCommand(dispatchRoot(targetDir)) : `speckit.${cmd.name}`,
+                    undefined,
+                    dispatchRoot(targetDir),
                 );
                 let prompt = optionalCommandLine(cmd.name, formattedCmd, targetDir);
                 if (refinementContext) {
@@ -709,7 +712,7 @@ function registerPhaseCommands(
                 const wrapped = buildPrompt({
                     command: prompt,
                     step: cmd.name,
-                    specDir: toWorkspaceRelative(targetDir),
+                    specDir: promptSpecPath(targetDir),
                 });
                 const assistant = getConfiguredProviderType();
                 const terminal = await watch.run(() => getAIProvider().executeInTerminal(wrapped, `SpecKit - ${cmd.title}`, { specDir: targetDir }));
@@ -730,10 +733,10 @@ function registerPhaseCommands(
                 return;
             }
             outputChannel.appendLine(`[SpecKit] Converge command triggered for: ${targetDir}`);
-            const root = getProjectRoot();
+            const root = getProjectRootForPath(targetDir);
             const assistant = getConfiguredProviderType();
             const terminal = await getAIProvider().executeInTerminal(
-                convergeCommandLine(formatCommandForProvider('speckit.converge'), targetDir),
+                convergeCommandLine(formatCommandForProvider('speckit.converge', undefined, dispatchRoot(targetDir)), targetDir),
                 'SpecKit - Converge',
                 { specDir: targetDir },
             );
@@ -821,7 +824,7 @@ async function executeWorkflowStep(
             step,
             targetPath: targetDir,
             specDirectory: targetDir,
-            promptSpecDir: toWorkspaceRelative(targetDir),
+            promptSpecDir: promptSpecPath(targetDir),
             refinementContext,
         },
         {
@@ -965,7 +968,7 @@ async function getActiveSpecDir(): Promise<string | undefined> {
     }
 
     const filePath = activeEditor.document.fileName;
-    const projectRoot = getProjectRoot();
+    const projectRoot = getProjectRootForPath(filePath);
     if (!projectRoot) {
         return undefined;
     }

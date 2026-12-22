@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { SpecViewerProvider } from '../specViewerProvider';
 import type { SpecDocument } from '../types';
+import { tempProjects } from '../../../core/__tests__/helpers/projects';
 
 jest.mock('../../../extension', () => ({
     getAIProvider: jest.fn(),
@@ -279,6 +280,22 @@ describe('SpecViewerProvider.showSpec', () => {
             const payload = await (provider as any).buildViewerPayload('/wt/feat/specs/700-x', 'spec');
 
             expect(payload.navState.otherWorktree).toBe(lastRender()[OTHER_WORKTREE_ARG]);
+        });
+
+        it('leaves a spec of another open project editable, since it is no worktree copy', async () => {
+            const projects = tempProjects();
+            const web = projects.make('web', '.specify', 'specs/001-login');
+            projects.open(projects.make('api', '.specify'), web);
+            (scanDocuments as jest.Mock).mockResolvedValue([coreDoc('spec', true)]);
+            try {
+                await provider.showSpec(path.join(web, 'specs/001-login'));
+
+                expect(lastRender()[READ_ONLY_ARG]).toBe(false);
+                expect(lastRender()[OTHER_WORKTREE_ARG]).toBeUndefined();
+                expect(lastRender()[10].length).toBeGreaterThan(0);
+            } finally {
+                projects.dispose();
+            }
         });
 
         it('leaves a spec in the open folder editable', async () => {

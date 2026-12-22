@@ -2,13 +2,21 @@ import * as vscode from 'vscode';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { AIProviders } from '../core/constants';
-import { getProjectRoot } from '../core/projectRoot';
+import { getOpenProjects, getProjectRootForPath } from '../core/projectRoot';
 import { IAIProvider, AIExecutionResult, toSlashCommand } from './aiProvider';
+import type { DispatchOptions } from './cliTerminalProvider';
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { ensureCliInstalled } from '../core/utils/installUtils';
 import { splitContextPreamble } from './promptBuilder';
 
 const execAsync = promisify(exec);
+
+/** With several projects open, a terminal that cannot say its folder (one restored after a reload) is never reused. */
+function runsIn(terminal: vscode.Terminal, root: string | undefined): boolean {
+    if (getOpenProjects().length < 2) return true;
+    const cwd = (terminal.creationOptions as vscode.TerminalOptions | undefined)?.cwd ?? terminal.shellIntegration?.cwd;
+    return (typeof cwd === 'string' ? cwd : cwd?.fsPath) === root;
+}
 
 /**
  * Wibey CLI provider — dispatches SpecKit commands to the Wibey TUI.
@@ -20,7 +28,7 @@ const execAsync = promisify(exec);
  * experience feel disjointed. Instead, this provider follows the same
  * pattern as `GeminiCliProvider`:
  *
- *   1. **Reuse** an existing "SpecKit - Wibey" terminal if one is open
+ *   1. **Reuse** the project's "SpecKit - Wibey" terminal if one is open
  *      and Wibey is still running. Send the command directly to the TUI.
  *   2. **Create** a new terminal when none exists: start `wibey`
  *      interactively, wait for the TUI to initialise, then send the prompt.
@@ -30,8 +38,8 @@ const execAsync = promisify(exec);
  *
  * ## Terminal reuse
  * VS Code exposes `vscode.window.terminals` — we scan for a terminal
- * whose name matches `TERMINAL_TITLE` and whose `exitStatus` is undefined
- * (i.e., the process is still alive). If found, we send text directly;
+ * whose name matches `TERMINAL_TITLE`, whose folder is the spec's project and
+ * whose `exitStatus` is undefined (i.e., the process is still alive). If found, we send text directly;
  * otherwise we boot a fresh session.
  *
  * Note: the `wibey-vscode` panel key is handled by `WibeyPanelProvider`.
@@ -80,12 +88,12 @@ export class WibeyCliProvider implements IAIProvider {
     }
 
     /**
-     * Find an existing live "SpecKit - Wibey" terminal, or create a new one.
+     * Find the project's live "SpecKit - Wibey" terminal, or create a new one.
      * Returns the terminal and whether it was just created (needs boot delay).
      */
-    private findOrCreateTerminal(): { terminal: vscode.Terminal; isNew: boolean } {
+    private findOrCreateTerminal(root: string | undefined): { terminal: vscode.Terminal; isNew: boolean } {
         const existing = vscode.window.terminals.find(
-            t => t.name === WibeyCliProvider.TERMINAL_TITLE && t.exitStatus === undefined,
+            t => t.name === WibeyCliProvider.TERMINAL_TITLE && t.exitStatus === undefined && runsIn(t, root),
         );
         if (existing) {
             this.outputChannel.appendLine('[WibeyCliProvider] Reusing existing Wibey terminal');
@@ -94,7 +102,7 @@ export class WibeyCliProvider implements IAIProvider {
         this.outputChannel.appendLine('[WibeyCliProvider] Creating new Wibey terminal');
         const terminal = vscode.window.createTerminal({
             name: WibeyCliProvider.TERMINAL_TITLE,
-            cwd: getProjectRoot(),
+            cwd: root,
             location: { viewColumn: vscode.ViewColumn.Two },
         });
         return { terminal, isNew: true };
@@ -110,10 +118,10 @@ export class WibeyCliProvider implements IAIProvider {
      * The preamble (`.spec-context.json` bookkeeping injected by SpecKit) is
      * stripped from the visible command so the TUI input reads cleanly.
      */
-    private async dispatch(prompt: string): Promise<vscode.Terminal> {
+    private async dispatch(prompt: string, options?: DispatchOptions): Promise<vscode.Terminal> {
         await this.ensureInstalled();
 
-        const { terminal, isNew } = this.findOrCreateTerminal();
+        const { terminal, isNew } = this.findOrCreateTerminal(getProjectRootForPath(options?.specDir));
         terminal.show();
 
         // Strip the context-preamble injected by SpecKit so only the
@@ -144,17 +152,18 @@ export class WibeyCliProvider implements IAIProvider {
         return terminal;
     }
 
-    async executeInTerminal(prompt: string, _title?: string): Promise<vscode.Terminal> {
-        return this.dispatch(prompt);
+    async executeInTerminal(prompt: string, _title?: string, options?: DispatchOptions): Promise<vscode.Terminal> {
+        return this.dispatch(prompt, options);
     }
 
     async executeSlashCommand(
         command: string,
         _title?: string,
         _autoExecute?: boolean,
+        options?: DispatchOptions,
     ): Promise<vscode.Terminal> {
-        const slashCommand = toSlashCommand(command);
-        return this.dispatch(slashCommand);
+        const slashCommand = toSlashCommand(command, undefined, getProjectRootForPath(options?.specDir));
+        return this.dispatch(slashCommand, options);
     }
 
     /**

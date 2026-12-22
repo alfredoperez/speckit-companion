@@ -20,7 +20,7 @@ function sourceFiles(dir: string): string[] {
 describe('the project folder has one source', () => {
     it('no source file reads the workspace folders directly', () => {
         const offenders = sourceFiles(SRC)
-            .filter(file => /\bworkspaceFolders\b/.test(fs.readFileSync(file, 'utf8')))
+            .filter(file => /\b(workspaceFolders|getWorkspaceFolder)\b/.test(fs.readFileSync(file, 'utf8')))
             .map(file => path.relative(SRC, file).split(path.sep).join('/'))
             .filter(file => !MAY_READ_WORKSPACE_FOLDERS.has(file));
 

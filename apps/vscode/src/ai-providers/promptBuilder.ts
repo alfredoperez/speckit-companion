@@ -10,7 +10,7 @@ import {
     WORKSPACE_WRITER_PATH,
 } from './promptPreamble';
 import { isCompanionInstalled } from '../features/settings/companionPresetReconciler';
-import { getProjectRoot } from '../core/projectRoot';
+import { getProjectRoot, getProjectRootForPath } from '../core/projectRoot';
 
 export type { PromptStep } from './promptPreamble';
 
@@ -175,6 +175,7 @@ export function specNameFromPath(p: string): string {
  * - free-text / multi-token / non-path args are kept as-is;
  * - `specify <temp.md>` (create-new-spec writes the description into a temp md the
  *   surface can't open) is inlined to `specify <description>`;
+ * - a spec outside the window's project keeps its full path, since the surface cannot change folder;
  * - any other spec-dir path arg is shortened to just the spec name.
  *
  * The command verb is left untouched — callers apply dot/dash formatting first.
@@ -194,6 +195,7 @@ export async function cleanCommandArg(command: string): Promise<string> {
         const description = await readSpecDescription(arg);
         if (description) return `${cmd} ${description}`;
     }
+    if (getProjectRootForPath(arg.replace(/^"|"$/g, '')) !== getProjectRoot()) return `${cmd} ${arg}`;
     return `${cmd} ${specNameFromPath(arg)}`;
 }
 

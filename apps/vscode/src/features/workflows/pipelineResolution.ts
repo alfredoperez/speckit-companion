@@ -11,10 +11,9 @@
  * user-defined pipeline is returned untouched.
  */
 
-import * as vscode from 'vscode';
 import type { WorkflowConfig, WorkflowStepConfig } from './types';
 import { STEP_NAMES, type StepName } from '../../core/types/specContext';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getProjectRootForPath } from '../../core/projectRoot';
 import {
     COMPANION_WORKFLOW,
     DEFAULT_WORKFLOW,
@@ -24,15 +23,6 @@ import {
 } from './workflowManager';
 import { resolveWorkflow } from './workflowSelector';
 import { PLACEABLE_AFTER, readProjectSteps } from './projectSteps';
-
-/** The spec's own folder decides the root, so a multi-root workspace reads the right project's steps. */
-function projectRoot(specDir?: string): string | undefined {
-    if (specDir) {
-        const owner = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(specDir))?.uri.fsPath;
-        if (owner) return owner;
-    }
-    return getProjectRoot();
-}
 
 /**
  * `COMPANION_WORKFLOW.steps` with the project's placed steps inserted after the
@@ -65,7 +55,7 @@ function stepsOf(workflow: WorkflowConfig | undefined, specDir?: string): Workfl
     const normalized = normalizeWorkflowConfig(workflow);
     if (!normalized.steps || normalized.steps.length === 0) return undefined;
     return normalized.name === COMPANION_WORKFLOW.name
-        ? resolveCompanionSteps(projectRoot(specDir))
+        ? resolveCompanionSteps(getProjectRootForPath(specDir))
         : normalized.steps;
 }
 
