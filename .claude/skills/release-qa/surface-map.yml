@@ -25,13 +25,18 @@ checks:
   builder: { kind: scripted, run: "npm run check:desktop", steps: [builder-phase-menu, builder-add-step, builder-narrow, builder-move-to-phase], what: "a phase menu opens, Add step opens its form, the builder holds one column at a narrow width, Move to phase moves a node" }
   process-panes: { kind: scripted, run: "npm run check:desktop", steps: [sidebar-panes, bug-story, bug-report-tab, idea-decision, idea-assessing, new-bug], what: "the Bugs and Ideas panes list their groups, a bug opens on its Story and its raw report, ideas open decided or assessing, New Bug opens the create screen; the install row in a project without the extensions rides on the stock-workspace check" }
 
+  multi-root: { kind: scripted, run: "npm run check:desktop", steps: [projects-rows, projects-plan-runs-there, projects-delete-keeps-twin, projects-new-spec, projects-builder, projects-folder-removed, one-project-alone], what: "two projects in one window: each step works in the project it was asked in and leaves the other alone; one project alone shows no project rows or menus" }
+  stock-workspace: { kind: scripted, run: "npm run check:desktop", steps: [stock-add-companion], what: "a project with spec-kit and no Companion asks once to add it, and Add to project sends the install command" }
+  restricted-mode: { kind: scripted, run: "npm run check:desktop", steps: [restricted-notice, restricted-trust], what: "an untrusted folder says what is off, and Trust fills the Specs list without a reload" }
+  review-parts: { kind: scripted, run: "npm run check:desktop", steps: [review-spec-choices, review-plan-pick, review-verify-results, rule-question-holds-tasks, approve-saves-review], what: "each answer given on the page is saved, Approve saves the review, and an open rule question holds tasks" }
+  spec-links: { kind: scripted, run: "npm run check:desktop", steps: [spec-chain, spec-tab], what: "the chain card and earlier decisions, and the Spec tab's comment link, task counts and Clarify" }
+  find-in-panels: { kind: scripted, run: "npm run check:desktop", steps: [find-viewer, find-folded, find-builder, find-create-panel, find-escape-keeps-spec], what: "the find box works in every panel and Escape closes only the box" }
+
   # desktop: needs eyes, so it is on the Claude Desktop handoff or looked at by Claude Code. `recipe` names the section of SKILL.md that says how (`## Recipe: ...`, then `### ...`).
-  first-open: { kind: desktop, recipe: "Clean profile and workspace variants › First open", what: "the packaged .vsix in a fresh profile with workspace trust on: Restricted Mode first, then Trust" }
+  first-open: { kind: run, recipe: "Clean profile and workspace variants › First open", what: "the packaged .vsix in a fresh profile with workspace trust on: Restricted Mode first, then Trust, then a spec opens" }
   vscode-run: { kind: desktop, recipe: "VS Code pass › Full run, timed", what: "one small spec through VS Code's own buttons (specify, plan, tasks, implement), timed" }
-  stock-workspace: { kind: desktop, recipe: "Clean profile and workspace variants › Stock workspace", what: "a workspace with spec-kit and no Companion: read every popup and use its main button once" }
-  multi-root: { kind: desktop, recipe: "Clean profile and workspace variants › Multi-root", what: "the sandbox plus the stock workspace in one window: sidebar, viewer and New Spec target the right root" }
   canvas-open: { kind: desktop, recipe: "Copilot canvas pass › Bare open", what: "open the canvas three times without editing anything: the board checks pass on the first open, the board renders on the next two, and the sandbox `git status --short` never changes" }
-  mod-terminal: { kind: desktop, recipe: "Claude Code mod pass", what: "start `claude --plugin-dir ./apps/claude-mod` in a project with specs in a terminal at least 144 columns wide: the band names the latest spec, the pane opens beside the transcript, `/spec` lists specs and switching one updates both, and checking a task in its tasks.md ticks the band within a few seconds" }
+  mod-terminal: { kind: run, run: "npm run check:terminal -- --recipe claude-mod-stock, then --recipe claude-mod, outside tmux", what: "a real Claude Code session with the mod: the band names the latest spec, the pane opens beside the transcript, its tabs and keys work, and a ticked task shows within seconds" }
   canvas-new-spec: { kind: desktop, recipe: "Copilot canvas pass › Full run", what: "New spec once per workflow (stock Spec Kit and Companion); the chat receives the matching command each time, in the spelling the project registers, plus one sentence naming the run-instructions file" }
   site-pages: { kind: desktop, recipe: "Website pages", what: "serve with `npm run preview` in apps/website and look at each changed page in a browser" }
 
@@ -41,11 +46,11 @@ baseline: [vscode-run, terminal-run, first-open, stock-workspace, multi-root, th
 surfaces:
   - name: webview and feature UI
     paths: ["apps/vscode/webview/**", "apps/vscode/src/features/**"]
-    checks: [jest, clips-check, nav-matrix, themes, narrow-panel, popups]
+    checks: [jest, clips-check, nav-matrix, themes, narrow-panel, popups, restricted-mode, review-parts, spec-links, find-in-panels]
 
   - name: viewer library
     paths: ["packages/viewer/**"]
-    checks: [jest, canvas-tests, clips-check, nav-matrix, themes, narrow-panel]
+    checks: [jest, canvas-tests, clips-check, nav-matrix, themes, narrow-panel, review-parts, spec-links]
 
   - name: AI providers
     paths: ["apps/vscode/src/ai-providers/**"]
@@ -98,7 +103,7 @@ surfaces:
 
   - name: QA harness
     paths: ["tooling/scripts/desktop-check.mjs", "tooling/scripts/lib/**"]
-    checks: [nav-matrix, themes, narrow-panel, popups, provider-dispatch, builder, process-panes]
+    checks: [nav-matrix, themes, narrow-panel, popups, provider-dispatch, builder, process-panes, multi-root, stock-workspace, restricted-mode, review-parts, spec-links, find-in-panels]
 
 # Changed paths that need no QA (not shipped, or covered by the baseline).
 ignore: [".claude/**", ".serena/**", "specs/**", "package-lock.json", "tooling/oxlint/**", ".oxlintrc.json"]

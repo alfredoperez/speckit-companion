@@ -682,6 +682,8 @@ try {
         for (;;) {
             if (!(await session.alive())) throw new Error('Claude Code exited before it reached its prompt');
             const grid = await look();
+            // A start that was cut off makes the next one fall back, and the classic renderer stacks the pane above the prompt.
+            if (/using the classic renderer/.test(gridText(grid))) throw new Error('Claude Code fell back to its classic renderer, where the pane cannot dock; run this check again');
             if (promptBox(grid)?.text === '' && /Claude Code v/.test(gridText(grid))) return gridText(grid).match(/Claude Code v[\d.]+/)[0];
             if (Date.now() > until) throw new Error(`no prompt after 90 seconds. The screen read "${gridText(grid).split('\n').filter(l => l.trim()).slice(0, 12).join(' / ').slice(0, 600)}"`);
             await sleep(500);
