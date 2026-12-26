@@ -1,0 +1,176 @@
+{
+  "workflow": "companion",
+  "specName": "Show how a project keeps its specs",
+  "branch": "1146-keeping-specs",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:21:08.248Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.670Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.836Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.837Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.838Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.839Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:26:03.956Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:27:28.962Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:27:28.963Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:27:28.963Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:27:28.984Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:27:29.627Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:27:29.809Z"
+    }
+  ],
+  "request": "#1146 Show how a project keeps its specs, and offer the change\n\n## Context\n\nSpec Kit names four ways to keep specs after delivery: flow-forward, flow-back, living spec and constitution-only. Its docs call the choice \"a team convention, not a CLI setting\", so there is no switch. Companion works flow-forward and says nothing about the other three.\n\n## Goal\n\nA \"Keeping specs\" tab in Project setup: four cards, the current one marked, each with the one action that fits. Nothing new is saved; the tab reads the project.\n\n## Acceptance criteria\n\n- The marked card matches the project: constitution-only when git ignores the specs folder, flow-back when the reconcile extension is installed, flow-forward otherwise.\n- The flow-forward card links to the Forward specs template.\n- The flow-back card leads to the reconcile extension. How it gets installed is open, see below.\n- The constitution-only card asks first, then changes only the project's git ignore file, and shows the command that untracks specs already committed.\n- Companion never deletes or archives a spec from this tab.\n- The living spec card reads \"not supported\", with one line on why.\n\n**Open, for design round D2:** Spec Kit lists the reconcile extension but will not install it by name, because it is a community entry. The card cannot add it in one click. Either the card opens the repository and offers \"Add from a URL\", or Companion keeps a known address for it.\n\nWaits on #1143 and design round D2 (the four cards). The shell and the tabs are settled: [Proposal · Project setup](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa17).\n\n<details><summary>Technical details</summary>\n\n- Decided: no stored \"persistence model\" setting, and no Retire button.\n- Detection: `git check-ignore` on the spec directories; the extension registry for `reconcile` (https://github.com/stn1slv/spec-kit-reconcile, \"Reconcile Extension\" 1.3.1 in the community catalog).\n- A listed-only extension installs with `specify extension add <id> --from <archive-url>`.\n- The only write is an append to `.gitignore`, after a confirm. Show `git rm -r --cached <specs folder>`; do not run it.\n- Docs: a section on the Project setup page; link it from \"How Companion keeps specs\" in `steps/index.mdx`.\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "The mark MUST be read from the project on every look, and nothing MUST be saved for it."
+    },
+    "FR-002": {
+      "title": "The only write MUST be lines added to the project's `.gitignore`, after a yes."
+    },
+    "FR-003": {
+      "title": "The tab MUST NOT delete, move or archive a spec."
+    },
+    "FR-004": {
+      "title": "The reconcile extension MUST be reached through its repository or an address the person gives."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Show which of the four ways a project keeps its specs",
+  "size": "simple",
+  "approach": "Four cards read from git and the extension registry; the only write is .gitignore",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Keeping specs tab",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Keeping specs tab",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Keeping specs tab",
+      "wave": "T001-T003"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Keeping specs tab"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:27:29.663Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:27:29.703Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:27:29.877Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

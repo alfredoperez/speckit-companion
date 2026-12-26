@@ -5168,6 +5168,14 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 .pb-su-details dt { flex: 0 0 72px; color: var(--text-label); }
 .pb-su-details dd { min-width: 0; margin: 0; color: var(--text-body); }
 
+.pb-kp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.pb-kp-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
+.pb-kp-card--on { border-color: var(--text-primary); background: var(--bg-hover); }
+.pb-kp-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); width: 100%; }
+.pb-kp-head .pb-su-title { margin: 0; }
+.pb-kp-mark { flex: none; font-size: var(--text-xs); color: var(--text-primary); }
+.pb-kp-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
 .pb-su-empty { max-width: 560px; margin: 0; font-size: var(--text-sm); color: var(--text-body); }
 .pb-ss-body.pb-su-missing { align-items: flex-start; gap: var(--space-3); padding-block: var(--space-6, 32px); }
 .pb-su-missing-title { margin: 0; font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }

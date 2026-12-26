@@ -20,14 +20,14 @@ const EVERY: Record<MessageType, true> = {
     viewStockFile: true, overrideStockTemplate: true, removeStockOverride: true,
     selectProject: true, draft: true, readProjects: true,
     readSetup: true, openSetupFile: true, installSpecKit: true, upgradeSpecKit: true, readSetupCatalogs: true, openSetupLink: true,
-    changeSetup: true, showSetupTerminal: true, clearSetupChange: true,
+    ignoreSpecs: true, changeSetup: true, showSetupTerminal: true, clearSetupChange: true,
 };
 const EVERY_MESSAGE = Object.keys(EVERY) as MessageType[];
 
 const ALLOWED: MessageType[] = [
     'ready', 'dismissFirstRun', 'setStockHook', 'openStockFile',
     'readSetup', 'openSetupFile', 'installSpecKit', 'upgradeSpecKit', 'readSetupCatalogs', 'openSetupLink',
-    'changeSetup', 'showSetupTerminal', 'clearSetupChange',
+    'ignoreSpecs', 'changeSetup', 'showSetupTerminal', 'clearSetupChange',
     'selectStockWorkflow', 'runStockCommand', 'addStockHook', 'updateStockHook',
     'removeStockHook', 'installCompanion', 'readHookRuns', 'viewStockFile',
     'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'draft', 'readProjects',
