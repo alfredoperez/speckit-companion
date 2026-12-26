@@ -20,6 +20,7 @@ import shlex
 import shutil
 import sys
 import time
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
@@ -33,8 +34,14 @@ SEQUENTIAL = re.compile(r"^(\d{3,})-")
 TIMESTAMP = re.compile(r"^\d{8}-\d{6}-")
 
 
+_ASCII_LOWER = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+
+
 def _slug(text: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    """Letters and digits of any script, the rule spec-kit's create-new-feature script uses; only A to Z is lowercased."""
+    # A decomposed accent is its own character, not a letter, and would become a dash.
+    name = unicodedata.normalize("NFC", text).translate(_ASCII_LOWER)
+    slug = re.sub("-+", "-", "".join(c if c.isalpha() or c.isdecimal() else "-" for c in name)).strip("-")
     return slug or "feature"
 
 
@@ -50,7 +57,7 @@ def _branch_names(root: Path) -> list:
     """Local and remote branch names, so a teammate's `014-` branch claims its number before its folder lands here."""
     try:
         out = subprocess.run(["git", "branch", "-a", "--format=%(refname:short)"], cwd=root,
-                             capture_output=True, text=True, check=True).stdout
+                             capture_output=True, encoding="utf-8", errors="replace", check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return []
     return [line.strip().rsplit("/", 1)[-1] for line in out.splitlines() if line.strip()]
@@ -105,7 +112,7 @@ def _claim(specs: Path, number: int, name: str) -> Path:
 
 def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+        return subprocess.run(["git", *args], cwd=root, capture_output=True, encoding="utf-8", errors="replace")
     except OSError as exc:
         return subprocess.CompletedProcess(args, 1, "", str(exc))
 
@@ -220,6 +227,9 @@ def main() -> int:
     parser.add_argument("--worktree", action="store_true",
                         help="make the folder in a new git worktree beside the project, on a branch of the same name")
     args = parser.parse_args()
+    # A Windows console's own code page cannot print every folder name.
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     root = _repo_root()
     folder = mint(root, args.short_name, branches=args.branches, number=args.number, worktree=args.worktree)
     print(folder.relative_to(root).as_posix() if folder.is_relative_to(root) else folder.as_posix())

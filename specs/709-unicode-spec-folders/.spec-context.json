@@ -1,0 +1,202 @@
+{
+  "workflow": "companion",
+  "specName": "Spec folder names keep accents and non-Latin letters",
+  "branch": "1154-unicode-spec-folders",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:15:28.933Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.439Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.695Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.696Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.697Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.698Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:18.866Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:16:19.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:16:19.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:16:19.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:16:19.159Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:26.644Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:26.940Z"
+    }
+  ],
+  "request": "#1154 Spec folder names keep accents and non-Latin letters\n\n## Context\n\nCompanion's own folder naming keeps only `a` to `z` and digits. \"Añadir sesión\" becomes `a-adir-sesi-n`, and a title written in Chinese becomes `feature`. Spec Kit has kept these letters since 1.1.0.\n\n## Goal\n\nA spec's folder name is readable in the language it was written in.\n\n## Acceptance criteria\n\n- \"Añadir sesión\" makes a folder that keeps its letters, the way Spec Kit names it.\n- A Chinese or Arabic title gives a folder with those letters, not `feature`.\n- Names that are safe today don't change.\n- The sidebar, the viewer and the branch step accept such a folder.\n\n<details><summary>Technical details</summary>\n\n- `_slug` in `apps/speckit-extension/scripts/mint-spec-dir.py`. Match Spec Kit's own rule in `scripts/bash/create-new-feature.sh`.\n- Check every pattern that reads a spec folder name in the extension, `packages/viewer` and the Copilot board.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "context": [
+    "area: apps/speckit-extension/scripts/mint-spec-dir.py"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Keep letters and digits of any script",
+      "tests": [
+        "apps/speckit-extension/tests/test_mint_spec_dir.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Safe names do not change",
+      "tests": [
+        "apps/speckit-extension/tests/test_mint_spec_dir.py"
+      ]
+    },
+    "FR-003": {
+      "title": "Read and print UTF-8 everywhere",
+      "assumes": "Python's reconfigure on a Windows console"
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Spec folder names keep the letters they were written in",
+  "size": "simple",
+  "source": "#1154",
+  "approach": "Use Spec Kit's own naming rule in the mint script",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Folder names keep letters of any script",
+      "files": [
+        "apps/speckit-extension/scripts/mint-spec-dir.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Folder names keep letters of any script",
+      "files": [
+        "apps/speckit-extension/scripts/mint-spec-dir.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Folder names keep letters of any script",
+      "files": [
+        "apps/speckit-extension/scripts/mint-spec-dir.py"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "Mint tests",
+      "command": "cd apps/speckit-extension && python3 -m unittest discover -s tests -p 'test_mint*.py'",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.5,
+      "result": "---------------------------------------------------------------------- · Ran 20 tests in 5.384s · OK",
+      "commit": "15b5823c",
+      "tree": "3ab379743c65d67268a6032d06158fa23e90dbdc"
+    },
+    {
+      "what": "Command bodies match",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "15b5823c",
+      "tree": "3ab379743c65d67268a6032d06158fa23e90dbdc"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:16:26.698Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:16:26.787Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:16:27.047Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

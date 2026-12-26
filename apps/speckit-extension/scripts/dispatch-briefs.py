@@ -113,7 +113,7 @@ def project_root(feature_dir: Path) -> Path:
     here = Path(feature_dir).resolve()
     try:
         top = subprocess.run(["git", "-C", str(here), "rev-parse", "--show-toplevel"],
-                             capture_output=True, text=True, check=True, timeout=10).stdout.strip()
+                             capture_output=True, encoding="utf-8", errors="replace", check=True, timeout=10).stdout.strip()
         if top:
             return Path(top).resolve()
     except Exception:  # noqa: BLE001

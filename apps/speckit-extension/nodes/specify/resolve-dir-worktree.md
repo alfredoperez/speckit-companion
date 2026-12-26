@@ -8,7 +8,7 @@ reads: []
 ---
 1. **Resolve the feature directory in a git worktree of its own.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work.
    - If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), the folder already exists: use it, make no worktree, and say `[companion] No worktree: the folder was already made.`
-   - Otherwise derive a 2–4 word short-name from the description and run:
+   - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run:
      ```bash
      git fetch --all --prune
      python3 .specify/extensions/companion/scripts/mint-spec-dir.py --worktree --short-name "<short-name>"
