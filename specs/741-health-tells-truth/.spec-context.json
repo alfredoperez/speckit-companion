@@ -1,0 +1,202 @@
+{
+  "workflow": "companion",
+  "specName": "Project health tells the truth",
+  "branch": "1172-health-tells-truth",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:20:14.837Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:20:15.983Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:20:16.204Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:20:16.205Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:20:16.206Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:20:16.207Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:20:16.341Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.105Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.105Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.105Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.106Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.106Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:20:54.136Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:20:54.936Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:20:55.278Z"
+    }
+  ],
+  "request": "#1172 Project health tells the truth\n\n## Context\n\nProject health shows a tick when command files are missing, when the project is set up for no assistant, and when Spec Kit is too old for Companion. When a project uses an assistant Companion can't send to, nothing says so.\n\n## Goal\n\nA tick means it works.\n\n## Acceptance criteria\n\n- Missing or edited command files show, with a way to refresh them.\n- A project whose files come from an older Spec Kit than the one installed says so.\n- A Spec Kit older than Companion needs shows a warning and Upgrade.\n- A project with no assistant isn't shown as healthy.\n- When the project uses an assistant Companion can't send to, one message names it.\n- The doctor says when the program that runs Companion's events is missing.\n\n<details><summary>Technical details</summary>\n\n- `apps/vscode/src/features/settings/projectHealth.ts`; `specify integration status --json`; `metadata.version` in generated skills.\n- `resolveIntegrationProvider` returns nothing for an unknown assistant. Doctor: `apps/speckit-extension/scripts/doctor_checks.py`.\n- Add `category` and `effect` to `extension.yml`. Record what we skip and watch upstream in `upstreams.yml`.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "The assistant row MUST warn on missing, edited or older command files."
+    },
+    "FR-002": {
+      "title": "The Spec Kit row MUST warn below the version Companion's own manifest asks for."
+    },
+    "FR-003": {
+      "title": "The message about an assistant Companion can't send to MUST show once per project."
+    },
+    "FR-004": {
+      "title": "The doctor MUST warn when an event hook of Companion names a program that is not there."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A tick in Project health means it works",
+  "size": "simple",
+  "approach": "Health reads assistants the way the Assistants tab does; the doctor looks for the program its events name",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Project health warns on old, missing, edited and unsupported",
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Project health warns on old, missing, edited and unsupported",
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Project health warns on old, missing, edited and unsupported",
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Project health warns on old, missing, edited and unsupported",
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Project health warns on old, missing, edited and unsupported",
+      "wave": "T001-T005"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Project health warns on old, missing, edited and unsupported"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:20:54.984Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:20:55.036Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:20:55.368Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

@@ -843,6 +843,47 @@ def check_numbering(feature_dir: Path) -> tuple:
     ]
 
 
+#: The program at the start of a hook command, then Spec Kit's dispatcher and one of Companion's events.
+_EVENT_HOOK = re.compile(r"""^\s*(&\s*)?('[^']*'|"[^"]*"|\S+)\s+\S*\.specify/events\.py\S*\s+['"]?speckit\.companion\.""")
+#: Where Spec Kit writes each agent's hooks.
+_HOOK_FILES = (".claude/settings.json", ".gemini/settings.json", ".qwen/settings.json", ".codex/hooks.json",
+               ".cursor/hooks.json", ".github/hooks/*.json")
+
+
+def _strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, (dict, list)):
+        for child in node.values() if isinstance(node, dict) else node:
+            yield from _strings(child)
+
+
+def _event_findings(root: Path) -> list:
+    """Is the program each of Companion's event hooks starts there, and the dispatcher it runs?"""
+    import os
+    import shutil
+    programs: dict = {}
+    for pattern in _HOOK_FILES:
+        for path in sorted(root.glob(pattern)):
+            for text in _strings(_read_json(path)):
+                hook = _EVENT_HOOK.match(text)
+                # `&` starts the PowerShell spelling, which only Windows runs.
+                if hook and bool(hook.group(1)) <= (os.name == "nt"):
+                    programs.setdefault(hook.group(2).strip("'\""), str(path.relative_to(root)))
+    findings = [
+        Finding("agents", "warning", f"Companion's events can't run: {program} is missing",
+                f"{where} starts them with `{program}`, which is not on this machine. Install it, "
+                f"or run `specify integration upgrade` so Spec Kit names one that is.", {"program": program, "file": where})
+        for program, where in programs.items()
+        if shutil.which(program) is None and not (root / program).is_file()
+    ]
+    if programs and not (root / ".specify" / "events.py").is_file():
+        findings.append(Finding(
+            "agents", "warning", "Companion's events can't run: .specify/events.py is missing",
+            "Spec Kit writes that file. Run `specify integration upgrade` to get it back."))
+    return findings
+
+
 def check_agents(root: Path) -> tuple:
     """Is Companion installed for every agent the project set up, and can a headless dispatch find the CLI?"""
     import shutil
@@ -883,6 +924,7 @@ def check_agents(root: Path) -> tuple:
                     f"then add Companion again.", {"agent": agent, "folder": folder}))
     if layouts:
         findings.append(Finding("agents", "note", "Agent layout", "; ".join(layouts), {"layouts": layouts}))
+    findings += _event_findings(root)
     if shutil.which("specify") is None:
         findings.append(Finding(
             "agents", "note", "The specify CLI is not on this shell's PATH",

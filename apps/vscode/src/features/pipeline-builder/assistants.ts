@@ -35,7 +35,8 @@ export function assistantFiles(root: string, id: string, installed: string[] = [
     const shared = new Set<string>();
     const [all, missing, edited]: string[][] = [[], [], []];
     for (const [rel, hash] of Object.entries(manifest.files)) {
-        if (path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) { continue; }
+        // Its settings file is shared with the person, so a change there is no fault.
+        if (!rel.includes('speckit') || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) { continue; }
         all.push(rel);
         const file = path.join(root, rel);
         try {

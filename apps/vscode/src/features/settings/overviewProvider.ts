@@ -11,7 +11,7 @@ export const HEALTH_FIX_COMMAND = 'speckit.projectHealth.fix';
 export function healthItem(check: HealthCheck): OverviewItem {
     const item = new OverviewItem(check.label, vscode.TreeItemCollapsibleState.None, `health-${check.id}`,
         check.ok ? 'pass' : 'warning',
-        check.ok ? undefined : { command: HEALTH_FIX_COMMAND, title: check.fixTitle, arguments: [check.fixCommand] });
+        check.ok ? undefined : { command: HEALTH_FIX_COMMAND, title: check.fixTitle, arguments: [check.fixCommand, ...(check.fixArgument ? [check.fixArgument] : [])] });
     item.description = check.detail;
     item.tooltip = check.ok ? `${check.label}: ${check.detail}` : `${check.label}: ${check.detail}. Click to run "${check.fixTitle}" (${check.fixCommand}).`;
     return item;
@@ -36,9 +36,9 @@ export class OverviewProvider extends BaseTreeDataProvider<OverviewItem> {
     constructor(context: vscode.ExtensionContext) {
         super(context, { name: 'OverviewProvider' });
         context.subscriptions.push(
-            vscode.commands.registerCommand(HEALTH_FIX_COMMAND, async (fixCommand: string) => {
+            vscode.commands.registerCommand(HEALTH_FIX_COMMAND, async (fixCommand: string, ...given: unknown[]) => {
                 try {
-                    await vscode.commands.executeCommand(fixCommand);
+                    await vscode.commands.executeCommand(fixCommand, ...given);
                 } finally {
                     this.refreshHealth();
                 }
