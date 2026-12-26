@@ -123,20 +123,20 @@ def stock_hooks(project_root: str, command: str) -> list:
         # nobody could have hand-checked.
         if not isinstance(entries, (list, tuple)):
             continue
-        for entry in entries:
+        for index, entry in enumerate(entries):
             if not isinstance(entry, dict):
-                continue
-            # Absent `enabled` means enabled, matching the command bodies.
-            if entry.get("enabled") is False:
                 continue
             out.append({
                 "when": when,
+                # Its place under the key, which is how the board addresses the switch.
+                "index": index,
+                # Absent `enabled` means enabled, matching the command bodies.
+                "enabled": entry.get("enabled") is not False,
                 "extension": str(entry.get("extension") or "an extension"),
                 "command": str(entry.get("command") or ""),
                 "description": str(entry.get("description") or "").strip(),
                 "optional": bool(entry.get("optional")),
-                # A condition is the HookExecutor's to evaluate, not ours — so
-                # the panel says "sometimes" rather than promising it will run.
+                # Spec Kit's commands skip any hook with a condition.
                 "conditional": bool(str(entry.get("condition") or "").strip()),
             })
     return out

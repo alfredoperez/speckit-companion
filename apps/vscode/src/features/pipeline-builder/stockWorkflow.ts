@@ -32,7 +32,7 @@ const WHENS: HookWhen[] = ['before', 'after'];
 /** Stock Spec Kit's own steps, in the order a run takes them. */
 const STOCK_ORDER = [
     'constitution', 'specify', 'clarify', 'plan', 'tasks',
-    'analyze', 'checklist', 'implement', 'taskstoissues',
+    'analyze', 'checklist', 'implement', 'converge', 'taskstoissues',
 ];
 
 /** How each stock step reads, and the documents its template produces. */
@@ -45,8 +45,15 @@ const STOCK_STEPS: Record<string, { label: string; writes: string[] }> = {
     analyze: { label: 'Analyse the documents', writes: [] },
     checklist: { label: 'Write a checklist', writes: ['checklists/'] },
     implement: { label: 'Implement the tasks', writes: [] },
+    converge: { label: 'Check the code against the spec', writes: [] },
     taskstoissues: { label: 'Turn tasks into issues', writes: [] },
+    bug_assess: { label: 'Assess the bug', writes: ['assessment.md'] },
+    bug_fix: { label: 'Fix the bug', writes: ['fix.md'] },
+    bug_test: { label: 'Test the fix', writes: ['test.md'] },
 };
+
+/** Steps shown beside the run even with no hook, since a person runs them on their own. */
+const EXTRA_STEPS = ['clarify', 'converge'];
 
 /**
  * What each template shapes, in the order a run reaches them.
@@ -197,9 +204,9 @@ function installedCommands(workspaceRoot: string): string[] {
         let entries: string[] = [];
         try { entries = fs.readdirSync(path.join(workspaceRoot, rel)); } catch { continue; }
         for (const entry of entries) {
-            const named = /^speckit[.-]([a-z][a-z-]*)/.exec(entry);
+            const command = entry.replace(/(\.(prompt|agent))?\.(md|toml)$/, '');
             // Nothing under the `companion` namespace is a stock step.
-            if (named && !/^companion/.test(named[1])) { found.add(named[1]); }
+            if (/^speckit[.-](?!companion)[a-z][a-z.-]*$/.test(command)) { found.add(stepName(command, command)); }
         }
     }
     return [
@@ -208,10 +215,34 @@ function installedCommands(workspaceRoot: string): string[] {
     ];
 }
 
-/** The step a lifecycle hook key would name, from the command it dispatches. */
+/** The step a lifecycle hook key names, from the command it dispatches: `speckit.bug.fix` fires `before_bug_fix`. */
 function stepName(command: string, id: string): string {
-    const named = /^speckit[.-]([a-z][a-z-]*)/.exec(command);
-    return named ? named[1] : id;
+    const named = /^speckit[.-](?:companion[.-])?([a-z][a-z.-]*)$/.exec(command);
+    return named ? named[1].replace(/^bug-/, 'bug.').replace(/\./g, '_') : id;
+}
+
+/** One command step with what is registered on it. A step that fires no hooks takes none. */
+function commandStep(
+    id: string, command: string, registry: Record<string, unknown> | null, installed: ReadonlySet<string>,
+): StockStepRow {
+    const step = stepName(command, id);
+    const known = STOCK_STEPS[step];
+    const hooks = registryHooks(registry, step, installed);
+    return {
+        id, command, kind: 'command', label: known?.label ?? command, writes: known?.writes ?? [], hooks,
+        ...(known || hooks.length ? { hookStep: step } : {}),
+    };
+}
+
+/** The installed Spec Kit steps the board does not draw in its run: clarify, converge, and any with a hook. */
+export function extraSteps(
+    workspaceRoot: string, drawn: string[], registry = loadYaml(path.join(workspaceRoot, EXTENSIONS_REL)),
+): StockStepRow[] {
+    const installed = installedExtensions(workspaceRoot, registry);
+    return installedCommands(workspaceRoot)
+        .filter(step => STOCK_ORDER.includes(step) && !drawn.includes(step))
+        .map(step => commandStep(step, `speckit.${step}`, registry, installed))
+        .filter(row => EXTRA_STEPS.includes(row.id) || row.hooks.length > 0);
 }
 
 /**
@@ -229,6 +260,7 @@ export function formatStockCommands(
     return {
         ...view,
         steps: view.steps.map(step => ({ ...step, command: spelled(step.command) })),
+        extra: view.extra?.map(step => ({ ...step, command: spelled(step.command) })),
         templates: view.templates.map(
             template => ({ ...template, command: spelled(template.command) })),
         constitution: view.constitution
@@ -283,9 +315,8 @@ export function installedExtensions(
 
 /** The steps the board drew that a hook can attach to, by their lifecycle name. */
 export function hookableSteps(workspaceRoot: string, drawing?: string): string[] {
-    return readStockWorkflow(workspaceRoot, drawing).steps
-        .filter(step => step.kind === 'command')
-        .map(step => stepName(step.command, step.id));
+    const view = readStockWorkflow(workspaceRoot, drawing);
+    return [...view.steps, ...view.extra ?? []].flatMap(step => step.hookStep ?? []);
 }
 
 /** Spec Kit's priority rule: a whole number from 1 up, else 10. */
@@ -457,30 +488,15 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
         ? workflow.steps.map(raw => {
             const id = String(raw.id ?? '');
             const command = String(raw.command ?? '');
-            const gate = raw.type === 'gate' || !command;
-            const step = stepName(command, id);
-            const known = STOCK_STEPS[step];
+            if (raw.type !== 'gate' && command) { return commandStep(id, command, registry, installed); }
             return {
-                id,
-                command,
-                kind: gate ? 'gate' as const : 'command' as const,
-                label: gate
-                    ? String(raw.message ?? 'Wait for a person').trim()
-                    : known?.label ?? command,
-                writes: gate ? [] : known?.writes ?? [],
-                hooks: gate ? [] : registryHooks(registry, step, installed),
-                ...(gate ? {} : { hookStep: step }),
+                id, command, kind: 'gate' as const, writes: [], hooks: [],
+                label: String(raw.message ?? 'Wait for a person').trim(),
             };
         })
-        : installedCommands(workspaceRoot).map(step => ({
-            id: step,
-            command: `speckit.${step}`,
-            kind: 'command' as const,
-            label: STOCK_STEPS[step]?.label ?? step,
-            writes: STOCK_STEPS[step]?.writes ?? [],
-            hooks: registryHooks(registry, step, installed),
-            hookStep: step,
-        }));
+        : installedCommands(workspaceRoot).map(step =>
+            commandStep(step, `speckit.${step.replace(/_/g, '.')}`, registry, installed));
+    const drawn = steps.flatMap(step => step.hookStep ?? []);
 
     const choices: StockWorkflowChoice[] = all.map(found => ({
         id: found.id,
@@ -497,6 +513,9 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
             : null,
         workflows: choices,
         steps,
+        // A workflow for bugs or ideas has nothing to do with the spec's own steps.
+        extra: !workflow || drawn.some(step => STOCK_ORDER.includes(step))
+            ? extraSteps(workspaceRoot, drawn, registry) : [],
         templates: templates(workspaceRoot),
         constitution: fs.existsSync(path.join(workspaceRoot, CONSTITUTION_REL))
             ? { command: 'speckit.constitution', written: true, path: CONSTITUTION_REL.split(path.sep).join('/') }

@@ -1,5 +1,14 @@
 // Small pieces the stock board, its hook popover and its modals share.
-import { StockHookRow } from '../../../src/protocol/pipeline';
+import { StockHookRow, StockStepRow } from '../../../src/protocol/pipeline';
+
+/** Said wherever a hook with a condition is drawn. */
+export const CONDITION_SKIPS = 'It has a condition, and Spec Kit\'s commands skip those.';
+
+/** A step as its lane names it: `bug_fix` belongs to the bug workflow and reads Fix. */
+export function laneName(step: StockStepRow): string {
+    const bug = /^bug_(.)(.*)$/.exec(step.hookStep ?? '');
+    return bug ? bug[1].toUpperCase() + bug[2] : step.hookStep ?? step.id;
+}
 
 /** A hook's address in the registry, as a string a row and its popover agree on. */
 export function hookKey(hook: StockHookRow): string {
@@ -11,11 +20,12 @@ export function hookTitle(hook: StockHookRow): string {
     return hook.command.trim() || hook.description.trim() || `A hook from ${hook.extension}`;
 }
 
-/** The quiet line under a hook's name: whose it is, and whether it is off. How it asks is the popover's. */
+/** The quiet line under a hook's name: whose it is, and why it will not run. How it asks is the popover's. */
 export function hookMeta(hook: StockHookRow): string {
     return [
         hook.own ? 'yours' : `from ${hook.extension}`,
         !hook.enabled && 'off',
+        hook.enabled && hook.conditional && 'skipped',
     ].filter(Boolean).join(' · ');
 }
 

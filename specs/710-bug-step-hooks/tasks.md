@@ -1,0 +1,5 @@
+- [x] **T001** Key bug steps on their events and list the steps outside the run in `stockWorkflow.ts`
+- [x] **T002** Send hooks that are off from `apps/speckit-extension/scripts/build-pipeline.py`
+- [x] **T003** Share the lanes between both boards in `StockLanes.tsx`
+- [x] **T004** Add the switch and the condition line to the Companion board
+- [x] **T005** [P] Tests and stories for the bug lanes, the extra steps and the switch

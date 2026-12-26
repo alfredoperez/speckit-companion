@@ -18,6 +18,7 @@ import { Header } from '../Header';
 import { PresetsPanel } from '../PresetsPanel';
 import { SidePanel } from '../SidePanel';
 import { StockBoard } from '../StockBoard';
+import { ExtraSteps } from '../StockLanes';
 import { SPEC_PRESETS } from './fixtures';
 import type {
     PipelineGraph,
@@ -724,6 +725,25 @@ const STOCK_STEPS: StockStepRow[] = [
     },
 ];
 
+const EXTRA_STEPS: StockStepRow[] = [
+    {
+        id: 'clarify', command: 'speckit-clarify', kind: 'command', hookStep: 'clarify',
+        label: 'Clarify the spec', writes: ['spec.md'], hooks: [],
+    },
+    {
+        id: 'converge', command: 'speckit-converge', kind: 'command', hookStep: 'converge',
+        label: 'Check the code against the spec', writes: [],
+        hooks: [stockHook('converge', 'after', 0, 'Commit what converge changed', { enabled: false })],
+    },
+];
+
+const BUG_STEPS: StockStepRow[] = (['assess', 'fix', 'test'] as const).map((id, at) => ({
+    id, command: `speckit-bug-${id}`, kind: 'command', hookStep: `bug_${id}`,
+    label: ['Assess the bug', 'Fix the bug', 'Test the fix'][at],
+    writes: [['assessment.md', 'fix.md', 'test.md'][at]],
+    hooks: id === 'fix' ? [stockHook('bug_fix', 'before', 0, 'Commit before the fix')] : [],
+}));
+
 /** The six templates a `specify init` leaves in a project. */
 const STOCK_TEMPLATES: StockTemplate[] = [
     {
@@ -771,6 +791,7 @@ function stock(over: Partial<StockWorkflowView> = {}): StockWorkflowView {
             path: '.specify/workflows/speckit/workflow.yml', drawn: true,
         }],
         steps: STOCK_STEPS,
+        extra: EXTRA_STEPS,
         templates: STOCK_TEMPLATES,
         constitution: { command: 'speckit-constitution', written: true, path: '.specify/memory/constitution.md' },
         registry: { path: '.specify/extensions.yml' },
@@ -792,6 +813,25 @@ function stockHook(
 export const StockProject: Story = {
     name: '30 · A stock Spec Kit project (Claude Code spelling)',
     render: () => <StockBoard view={stock()} status={null} {...STOCK_ACTIONS} />,
+};
+
+export const StockBugWorkflow: Story = {
+    name: '30b · The bug workflow, a lane for each step',
+    render: () => <StockBoard view={stock({ steps: BUG_STEPS, extra: [] })} status={null} {...STOCK_ACTIONS} />,
+};
+
+export const CompanionExtraSteps: Story = {
+    name: '30c · A Companion project, with the steps Spec Kit runs on its own',
+    render: () => (
+        <div class="builder"><Canvas graph={graph([step('specify', [phase('gather', [node('resolve-dir', 'Resolve the spec folder')])], {
+            stockHooks: [{
+                when: 'before', extension: 'git', command: 'speckit.git.commit', description: 'Commit first',
+                optional: false, conditional: false, index: 0, enabled: false,
+            }],
+        })])} {...CANVAS_ACTIONS}>
+            <ExtraSteps steps={EXTRA_STEPS} {...STOCK_ACTIONS} />
+        </Canvas></div>
+    ),
 };
 
 export const StockWithHooks: Story = {

@@ -36,7 +36,7 @@ import { addUserHook, removeUserHook, setHookEnabled, updateUserHook } from './s
 import { readHookRuns } from './hookRuns';
 import { latestRun, reportHolds } from './latestRun';
 import {
-    formatStockCommands, hookableSteps, installedExtensions, readStockWorkflow, stockFileToOpen,
+    extraSteps, formatStockCommands, hookableSteps, installedExtensions, readStockWorkflow, stockFileToOpen,
 } from './stockWorkflow';
 import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { readPipelineBuildState, COMPANION_CONFIG_REL } from '../specs/pipelineBuild';
@@ -1209,15 +1209,14 @@ export class PipelineBuilderPanel {
     }
 
     private async sendBoard(): Promise<void> {
+        const spelled = (command: string) => formatCommandForProvider(command, undefined, dispatchRoot(this.workspaceRoot));
         // A stock project is drawn from its own files. The graph script would
         // otherwise fall back to the copy bundled here and draw Companion's
         // pipeline over a project that cannot run a single node of it.
         if (projectKind(this.workspaceRoot) === 'stock') {
             // The spelling a host registers is the editor's to know, so every
             // command the board draws is named the way a run of it is typed.
-            const view = formatStockCommands(
-                readStockWorkflow(this.workspaceRoot, this.drawing),
-                command => formatCommandForProvider(command, undefined, dispatchRoot(this.workspaceRoot)));
+            const view = formatStockCommands(readStockWorkflow(this.workspaceRoot, this.drawing), spelled);
             await this.post({ type: 'stock', view });
             return;
         }
@@ -1234,6 +1233,10 @@ export class PipelineBuilderPanel {
         this.drawn = graph;
         const buildState = readPipelineBuildState(this.workspaceRoot).kind;
         await this.post({ type: 'graph', graph, buildState });
+        if (!isGraphError(graph)) {
+            const steps = extraSteps(this.workspaceRoot, graph.steps.map(step => step.name));
+            await this.post({ type: 'extraSteps', steps: steps.map(step => ({ ...step, command: spelled(step.command) })) });
+        }
         // A redraw means the pipeline moved — a panel write, an edit to
         // companion.yml, a node saved. "Built 14:02 · 5 commands written" is
         // then a claim about a pipeline that no longer exists, and it would sit

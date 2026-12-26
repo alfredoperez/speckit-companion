@@ -17,6 +17,8 @@
  *   through connector arms nobody could read.
  */
 
+import { CONDITION_SKIPS } from './stockParts';
+import { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Menu } from './Menu';
 import { changeSummary, changed } from './changes';
@@ -44,6 +46,8 @@ type NodeAction = (command: string, nodeId: string) => void;
 
 interface Props {
     graph: PipelineGraph;
+    /** Drawn under the run. */
+    children?: ComponentChildren;
     onOpenNode: NodeAction;
     /** Save a step's whole node order after a drag. */
     onReorder: (command: string, order: string[]) => void;
@@ -587,19 +591,21 @@ function StockHookRow({ hook, source, drop }: {
     drop?: HookDrop;
 }) {
     return (
-        <span class="pb-hook pb-hook--stock"
+        <span class={`pb-hook pb-hook--stock${hook.enabled === false ? ' pb-hook--off' : ''}`}
             {...readOnlyRow(drop, source.title.replace('is not edited', 'is not moved or edited'))}
             title={(hook.description.trim() ? `${hook.description.trim()}\n\n` : '')
                 + (hook.command.trim() || 'This entry names no command to run.')
                 + (hook.optional ? '\nIt asks before it runs.' : '')
-                + (hook.conditional ? '\nIt does not run every time.' : '')}>
+                + (hook.conditional ? `\n${CONDITION_SKIPS}` : '')}>
             <span class="pb-hook-source" title={source.title}>
                 {sourceMark(source.mark)}
                 <span class="pb-hook-source-name sr-only">{`${source.name}: `}</span>
             </span>
             <span class="pb-hook-name pb-hook-name--ref">{clip(stockName(hook))}</span>
             {/* The one fact here with a consequence. */}
-            {hook.optional && <span class="pb-hook-asks">asks first</span>}
+            {hook.enabled === false ? <span class="pb-hook-parked">off</span>
+                : hook.conditional ? <span class="pb-hook-parked">skipped</span>
+                    : hook.optional && <span class="pb-hook-asks">asks first</span>}
         </span>
     );
 }
@@ -1389,7 +1395,7 @@ export function Canvas(
     { graph, onOpenNode, onReorder, onAddHook,
         onEditHook, onSetPhases, onAddNode, onOpenFrame,
         onNewStep, selected, onMoveHook, onRefuse,
-        onOpenDecision, runs, onAddTo, adding, removed, onUndo }: Props,
+        onOpenDecision, runs, onAddTo, adding, removed, onUndo, children }: Props,
 ) {
     const actions = { onOpenNode, selected, runs, yours: hookHome(graph.workflows.active) };
     const sequence = graph.steps.filter(step => step.inSequence);
@@ -1453,6 +1459,7 @@ export function Canvas(
                     ))}
                 </div>
             </div>
+            {children}
         </main>
     );
 }

@@ -1486,6 +1486,8 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
    opened. */
 .pb-hook--stock { cursor: default; }
 
+.pb-hook.pb-hook--off .pb-hook-name { color: var(--text-label); }
+
 
 /* ============================================
    Menu — the panel's own picker
@@ -4763,6 +4765,14 @@ span.pb-sb-workflow {
     gap: var(--space-2) 28px;
     padding: var(--space-2) var(--space-1) 0;
 }
+
+.pb-sb-extra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.pb-sb-run--extra { gap: var(--space-4); }
 
 .pb-sb-docs-label {
     margin: 0;

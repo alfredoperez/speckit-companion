@@ -9,6 +9,8 @@ import { HookIcon } from './HookIcon';
 import { KIND_LABELS } from './hookKinds';
 import { hookStatus, runSource } from './hookStatus';
 import { StatusMark, hookName, stockName } from './Canvas';
+import { HookFlip } from './StockLanes';
+import { CONDITION_SKIPS, HookSwitch } from './stockParts';
 import { MovePlaces } from './moves';
 import { HookRunsAnswer, PipelineHook, PipelineNode, StockHook } from '../../../src/protocol/pipeline';
 
@@ -26,6 +28,8 @@ interface Props {
     hooksIn: string;
     /** Hooks an installed extension runs at this node's edge: listed, never edited here. */
     stock?: StockHook[];
+    /** Switch one of those on or off in the registry. */
+    onSwitchStock?: (flip: HookFlip) => void;
     /** The `data-node` of the card this hangs beside; absent in a story, where it sits in the flow. */
     anchorKey?: string;
     narrow?: boolean;
@@ -177,9 +181,9 @@ function HookCard({ hook, step, runs, hooksIn, onEdit, onRemove, onMove }: {
 }
 
 /** A hook an installed extension runs here: named by its command, marked shipped, not edited. */
-function StockHookCard({ hook }: { hook: StockHook }) {
-    const asks = [hook.optional && 'asks first', hook.conditional && 'only if its condition holds']
-        .filter(Boolean).join(' · ');
+function StockHookCard({ hook, step, onSwitch }: { hook: StockHook; step: string; onSwitch?: Props['onSwitchStock'] }) {
+    const row = { ...hook, step, enabled: hook.enabled !== false };
+    const asks = [hook.optional && 'asks first', !row.enabled && 'off'].filter(Boolean).join(' · ');
     return (
         <li class="pb-pop-hook pb-pop-hook--stock">
             <div class="pb-pop-hook-head">
@@ -188,10 +192,15 @@ function StockHookCard({ hook }: { hook: StockHook }) {
             </div>
             <p class="pb-pop-hook-name pb-pop-hook-name--ref">{stockName(hook)}</p>
             {hook.description.trim() && <p class="pb-pop-hook-reason">{hook.description.trim()}</p>}
+            {hook.conditional && <p class="pb-pop-hook-reason">{CONDITION_SKIPS}</p>}
             <div class="pb-pop-hook-foot">
                 <span class="pb-pop-hook-where">
                     {`Shipped, from ${hook.extension || 'an extension'}${asks ? ` · ${asks}` : ''}`}
                 </span>
+                {onSwitch && hook.index !== undefined && (
+                    <HookSwitch hook={{ ...row, index: hook.index }}
+                        onToggle={() => onSwitch({ step, when: hook.when, index: hook.index!, enabled: !row.enabled })} />
+                )}
             </div>
         </li>
     );
@@ -399,7 +408,7 @@ export function NodePopover(props: Props) {
                 )}
                 {ownHooks.length + stock.length > 0 ? (
                     <ul class="pb-pop-hooks">
-                        {stockBefore.map((hook, i) => <StockHookCard key={`stock-b-${i}`} hook={hook} />)}
+                        {stockBefore.map((hook, i) => <StockHookCard key={`stock-b-${i}`} hook={hook} step={step} onSwitch={props.onSwitchStock} />)}
                         {ownHooks.map(hook => (
                             <HookCard key={`${hook.when}-${hook.index}`} hook={hook} step={step}
                                 runs={runs} hooksIn={props.hooksIn}
@@ -407,7 +416,7 @@ export function NodePopover(props: Props) {
                                 onMove={() => (props.onMoveHook ?? props.onEditHook)(hook)}
                                 onRemove={() => props.onRemoveHook(hook)} />
                         ))}
-                        {stockAfter.map((hook, i) => <StockHookCard key={`stock-a-${i}`} hook={hook} />)}
+                        {stockAfter.map((hook, i) => <StockHookCard key={`stock-a-${i}`} hook={hook} step={step} onSwitch={props.onSwitchStock} />)}
                     </ul>
                 ) : (
                     <p class="pb-pop-empty">Nothing runs before or after this node.</p>
