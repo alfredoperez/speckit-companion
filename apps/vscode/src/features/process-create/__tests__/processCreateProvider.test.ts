@@ -13,6 +13,8 @@ jest.mock('../../../extension', () => ({
 }));
 
 jest.mock('../../../ai-providers/aiProvider', () => ({
+    dispatchRoot: (root: string) => root,
+    elsewhereNote: () => '',
     formatCommandForProvider: (command: string) => command.replace(/\./g, '-'),
     getConfiguredProviderType: () => 'claude',
     getProviderDisplayName: () => 'Claude Code',
@@ -31,7 +33,7 @@ let root: string;
 let provider: ProcessCreateProvider;
 
 function open(kind: 'bug' | 'idea'): Panel {
-    provider.show(kind);
+    provider.show(kind, root);
     const results = (vscode.window.createWebviewPanel as jest.Mock).mock.results;
     return results[results.length - 1].value;
 }
@@ -80,7 +82,7 @@ describe('opening the create screen', () => {
         expect(idea).not.toBe(bug);
         expect(bug.reveal).not.toHaveBeenCalled();
 
-        provider.show('bug');
+        provider.show('bug', root);
         expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(2);
         expect(bug.reveal).toHaveBeenCalledTimes(1);
         expect(idea.reveal).not.toHaveBeenCalled();
@@ -88,7 +90,7 @@ describe('opening the create screen', () => {
 
     it('opens a fresh screen after the last one was closed', () => {
         open('bug').__fireDispose();
-        provider.show('bug');
+        provider.show('bug', root);
         expect(vscode.window.createWebviewPanel).toHaveBeenCalledTimes(2);
     });
 

@@ -121,6 +121,7 @@ const tempRoots: string[] = [];
 function makeIdea(slug: string, stages: Record<string, string>): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'idea-actions-'));
     tempRoots.push(root);
+    (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: root }, name: 'temp' }];
     const dir = path.join(root, '.specify', 'assessments', slug);
     fs.mkdirSync(dir, { recursive: true });
     for (const [stage, text] of Object.entries(stages)) fs.writeFileSync(path.join(dir, `${stage}.md`), text);
@@ -607,7 +608,7 @@ describe('Idea report panel', () => {
             await lastPanel().__receive({ type: 'reportAction', id: 'idea.define' });
 
             expect(executeInTerminal).toHaveBeenCalledTimes(1);
-            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-assess-define slug=offline-mode');
+            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-assess-define slug=offline-mode', undefined, { projectRoot: expect.any(String) });
         });
 
         it('points Reopen from intake at the reports already in the folder', async () => {
@@ -617,6 +618,8 @@ describe('Idea report panel', () => {
 
             expect(executeInTerminal).toHaveBeenCalledWith(
                 '/speckit-assess-intake slug=shared-lists Start again from the existing reports in .specify/assessments/shared-lists/.',
+                undefined,
+                { projectRoot: expect.any(String) },
             );
         });
 
@@ -632,6 +635,7 @@ describe('Idea report panel', () => {
                 'Member status badges\n\n' +
                     'Three requesters, a small change, and no constitution conflict.\n\n' +
                     'Source: .specify/assessments/member-badges/',
+                expect.any(String),
             );
             expect(executeInTerminal).not.toHaveBeenCalled();
         });
@@ -646,6 +650,7 @@ describe('Idea report panel', () => {
             expect(vscode.commands.executeCommand).toHaveBeenCalledWith(
                 'speckit.openSpecEditor',
                 'Dark mode\n\nSource: .specify/assessments/dark-mode/',
+                expect.any(String),
             );
         });
 

@@ -22,7 +22,7 @@ import {
 } from "./panelStateComputer";
 import { PanelInstance, PanelRegistry } from "./panelRegistry";
 import { getAIProvider } from "../../extension";
-import { getConfiguredProviderType } from "../../ai-providers/aiProvider";
+import { getConfiguredProviderType, elsewhereNote } from "../../ai-providers/aiProvider";
 import {
   calculatePhases,
   calculateTaskCompletion,
@@ -75,7 +75,7 @@ import { deriveViewerState, openQuestionsOf, isStepCompleted, findRunningStep, m
 import { FRESHNESS_TIMEOUT_MS, staleCounts } from "./checkFreshness";
 import { deriveConvergeResult } from "./convergeResult";
 import { bugDirectoryOf } from "../bugs/bugReports";
-import { ideaDirectoryOf, ideaPageFile } from "../ideas/ideaReports";
+import { ideaDirectoryOf, ideaPageFile, ideaSetOf } from "../ideas/ideaReports";
 import { chainOf, earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
@@ -95,7 +95,7 @@ import type { FeatureWorkflowContext, WorkflowStepConfig } from "../workflows/ty
 import { resolveSpecBranch } from "../specs/specBranch";
 
 function reportSetOfPath(filePath: string): ReportSet<string> | undefined {
-  return Object.values(REPORT_SETS).find(set => isReportPath(set, filePath));
+  return [REPORT_SETS.bugs, ideaSetOf(getProjectRootForPath(filePath))].find(set => isReportPath(set, filePath));
 }
 
 // Re-export utility functions for external use
@@ -373,7 +373,7 @@ export class SpecViewerProvider {
       }
       return;
     }
-    const root = getProjectRoot();
+    const root = getProjectRootForPath(filePath);
     if (root && path.basename(filePath) === ".spec-context.json") {
       const source = readSpecContextSyncSafe(path.dirname(filePath))?.source;
       const idea = typeof source === "string" ? path.resolve(root, source.trim()) : undefined;
@@ -662,9 +662,10 @@ export class SpecViewerProvider {
       resolveWorkflowSteps: () => this.resolveWorkflowSteps(specDirectory),
       executeInTerminal: async (prompt: string) => {
         const assistant = getConfiguredProviderType();
+        const projectRoot = getProjectRootForPath(specDirectory);
         // A bug or idea report folder is not a spec, so only a spec pins the terminal.
         const terminal = reportSetOfPath(specDirectory)
-          ? await getAIProvider().executeInTerminal(prompt)
+          ? await getAIProvider().executeInTerminal(prompt + elsewhereNote(projectRoot), undefined, { projectRoot })
           : await getAIProvider().executeInTerminal(prompt, undefined, { specDir: specDirectory });
         noteSpecDispatch(specDirectory, terminal, assistant);
         return terminal;
@@ -695,7 +696,7 @@ export class SpecViewerProvider {
     const reportSet = instance.state.reportSet ?? "bugs";
     const set = REPORT_SETS[reportSet];
     const report = readReportPanel(reportSet, bugDirectory);
-    const projectRoot = getProjectRoot();
+    const projectRoot = getProjectRootForPath(bugDirectory);
     const specs = report?.kind === "idea" && projectRoot ? await specsFromIdea(report.folder, projectRoot) : [];
     const documents = reportDocuments(set, bugDirectory);
     // The overview has no file: it exists only when its page could be built.
@@ -1374,10 +1375,8 @@ export class SpecViewerProvider {
           }
         }
         if (derivedVs.source) {
-          const wsRoot = getProjectRoot();
-          const source = derivedVs.source.trim();
-          // Idea pages work in the window's project only, so another project's source stays plain text.
-          derivedVs.sourceIsIdea = Boolean(wsRoot && wsRoot === getProjectRootForPath(specDirectory) && ideaPageFile(wsRoot, source));
+          const wsRoot = getProjectRootForPath(specDirectory);
+          derivedVs.sourceIsIdea = Boolean(wsRoot && ideaPageFile(wsRoot, derivedVs.source.trim()));
         }
         if (!worktree) {
           try {

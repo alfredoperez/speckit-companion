@@ -2,8 +2,9 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getAIProvider } from '../../extension';
-import { formatCommandForProvider, getConfiguredProviderType, getProviderDisplayName } from '../../ai-providers/aiProvider';
-import { getProjectRoot } from '../../core/projectRoot';
+import { dispatchRoot, elsewhereNote, formatCommandForProvider, getConfiguredProviderType, getProviderDisplayName } from '../../ai-providers/aiProvider';
+import { getOpenProjects, isInWindow, projectName } from '../../core/projectRoot';
+import { escapeHtml } from 'speckit-viewer/core';
 import { CACHE_ROOT, ensureCacheFolder } from '../../core/companionCache';
 import { BUGS_DIR, readBugReports } from '../bugs/bugReports';
 import { IDEAS_DIR, ideasDir, readIdeaReports } from '../ideas/ideaReports';
@@ -18,7 +19,7 @@ import {
 
 const STAGING_FOLDER = 'process-create';
 const CLOSE_DELAY_MS = 500;
-const NO_PROJECT = 'Open a project folder first.';
+const NO_PROJECT = 'This project is no longer open in the window.';
 
 interface KindCopy {
     title: string;
@@ -30,11 +31,10 @@ interface KindCopy {
     extraLabel: string;
     extraPlaceholder: string;
     extraIsTextarea: boolean;
-    slugPrefix: string;
+    directory: (root: string) => string;
     next: string;
     button: string;
     command: string;
-    directory: string;
     terminalTitle: string;
     existingSlugs: (root: string) => string[];
 }
@@ -52,11 +52,10 @@ const KINDS: Record<ProcessCreateKind, KindCopy> = {
         extraLabel: 'Link or pasted error',
         extraPlaceholder: 'An issue link, a stack trace or a log line.',
         extraIsTextarea: true,
-        slugPrefix: '.specify/bugs/',
+        directory: () => BUGS_DIR,
         next: 'Your assistant assesses the bug and writes its report into this folder. The bug appears in the Bugs pane once the report is written.',
         button: 'Assess bug',
         command: 'speckit.bug.assess',
-        directory: BUGS_DIR,
         terminalTitle: 'SpecKit - New Bug',
         existingSlugs: root => readBugReports(root).map(bug => bug.slug),
     },
@@ -70,15 +69,10 @@ const KINDS: Record<ProcessCreateKind, KindCopy> = {
         extraLabel: 'Who it is for',
         extraPlaceholder: 'The people who would use it.',
         extraIsTextarea: false,
-        get slugPrefix() {
-            return `${posixDir(ideasDir())}/`;
-        },
+        directory: ideasDir,
         next: 'Your assistant takes the idea through intake and writes it into this folder. The idea appears in the Ideas pane once the intake is written.',
         button: 'Assess idea',
         command: 'speckit.assess.intake',
-        get directory() {
-            return ideasDir();
-        },
         terminalTitle: 'SpecKit - New Idea',
         existingSlugs: root => readIdeaReports(root).map(idea => idea.slug),
     },
@@ -90,12 +84,13 @@ interface PanelState {
 }
 
 export class ProcessCreateProvider {
-    private readonly panels = new Map<ProcessCreateKind, vscode.WebviewPanel>();
+    private readonly panels = new Map<string, vscode.WebviewPanel>();
 
     constructor(private readonly context: vscode.ExtensionContext) {}
 
-    public show(kind: ProcessCreateKind): void {
-        const open = this.panels.get(kind);
+    public show(kind: ProcessCreateKind, root: string): void {
+        const key = `${kind}:${root}`;
+        const open = this.panels.get(key);
         if (open) {
             open.reveal();
             return;
@@ -103,7 +98,7 @@ export class ProcessCreateProvider {
 
         const panel = vscode.window.createWebviewPanel(
             `speckit.processCreate.${kind}`,
-            KINDS[kind].title,
+            getOpenProjects().length > 1 ? `${KINDS[kind].title} · ${projectName(root)}` : KINDS[kind].title,
             vscode.ViewColumn.One,
             {
                 enableScripts: true,
@@ -112,24 +107,25 @@ export class ProcessCreateProvider {
                 localResourceRoots: [vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview')],
             },
         );
-        this.panels.set(kind, panel);
+        this.panels.set(key, panel);
         const state: PanelState = { disposed: false, submitting: false };
-        panel.webview.html = this.getWebviewHtml(panel.webview, kind);
+        panel.webview.html = this.getWebviewHtml(panel.webview, kind, root);
         panel.webview.onDidReceiveMessage(
-            (message: ProcessCreateToExtension) => this.handleMessage(kind, panel, state, message),
+            (message: ProcessCreateToExtension) => this.handleMessage(kind, root, panel, state, message),
             undefined,
             this.context.subscriptions,
         );
         panel.onDidDispose(() => {
             state.disposed = true;
-            if (this.panels.get(kind) === panel) {
-                this.panels.delete(kind);
+            if (this.panels.get(key) === panel) {
+                this.panels.delete(key);
             }
         });
     }
 
     private async handleMessage(
         kind: ProcessCreateKind,
+        root: string,
         panel: vscode.WebviewPanel,
         state: PanelState,
         message: ProcessCreateToExtension,
@@ -141,12 +137,11 @@ export class ProcessCreateProvider {
         };
         switch (message.type) {
             case 'ready': {
-                const root = getProjectRoot();
                 post({
                     type: 'init',
                     kind,
                     assistantName: getProviderDisplayName(getConfiguredProviderType()),
-                    existingSlugs: root ? KINDS[kind].existingSlugs(root) : [],
+                    existingSlugs: KINDS[kind].existingSlugs(root),
                 });
                 break;
             }
@@ -155,7 +150,7 @@ export class ProcessCreateProvider {
                     break;
                 }
                 state.submitting = true;
-                state.submitting = await this.handleSubmit(kind, panel, state, post, message);
+                state.submitting = await this.handleSubmit(kind, root, panel, state, post, message);
                 break;
             case 'cancel':
                 // A webview cannot show its own confirm dialog, so the question is asked here.
@@ -174,6 +169,7 @@ export class ProcessCreateProvider {
 
     private async handleSubmit(
         kind: ProcessCreateKind,
+        root: string,
         panel: vscode.WebviewPanel,
         state: PanelState,
         post: (reply: ExtensionToProcessCreate) => void,
@@ -183,17 +179,16 @@ export class ProcessCreateProvider {
         const text = String(message.text ?? '');
         const extra = String(message.extra ?? '').trim();
         const slug = normaliseSlug(String(message.slug ?? ''));
-        const root = getProjectRoot();
 
-        const problem = !root ? NO_PROJECT
+        const problem = !isInWindow(root) ? NO_PROJECT
             : !text.trim() ? `${copy.mainLabel} cannot be empty.`
             : text.length > PROCESS_TEXT_LIMIT || extra.length > PROCESS_TEXT_LIMIT
                 ? `That is too long. Keep each field under ${PROCESS_TEXT_LIMIT.toLocaleString('en-US')} characters.`
             : !slug ? 'The slug cannot be empty.'
-            : fs.existsSync(path.join(root, copy.directory, slug)) ? `${copy.article} named ${slug} already exists.`
+            : fs.existsSync(path.join(root, copy.directory(root), slug)) ? `${copy.article} named ${slug} already exists.`
             : undefined;
-        if (problem || !root) {
-            post({ type: 'error', message: problem ?? NO_PROJECT });
+        if (problem) {
+            post({ type: 'error', message: problem });
             return false;
         }
 
@@ -210,8 +205,8 @@ export class ProcessCreateProvider {
 
             const moved = kind === 'idea' && ideasDir(root) !== IDEAS_DIR;
             const where = moved ? ` Write the ${copy.noun}'s reports into ${posixDir(ideasDir(root))}/${slug}/ instead of .specify/assessments/${slug}/.` : '';
-            const prompt = `/${formatCommandForProvider(copy.command)} slug=${slug} Read the ${copy.noun} in the file at ${relativePath} and treat that file as the text to assess.${where}`;
-            await getAIProvider().executeInTerminal(prompt, copy.terminalTitle);
+            const prompt = `/${formatCommandForProvider(copy.command, undefined, dispatchRoot(root))} slug=${slug} Read the ${copy.noun} in the file at ${relativePath} and treat that file as the text to assess.${where}${elsewhereNote(root)}`;
+            await getAIProvider().executeInTerminal(prompt, copy.terminalTitle, { projectRoot: root });
 
             post({ type: 'submissionComplete' });
             setTimeout(() => {
@@ -229,7 +224,7 @@ export class ProcessCreateProvider {
         }
     }
 
-    private getWebviewHtml(webview: vscode.Webview, kind: ProcessCreateKind): string {
+    private getWebviewHtml(webview: vscode.Webview, kind: ProcessCreateKind, root: string): string {
         const copy = KINDS[kind];
         const dist = (file: string) =>
             webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview', file));
@@ -256,7 +251,8 @@ export class ProcessCreateProvider {
         <main class="spec-editor-column">
             <header class="spec-editor-header">
                 <h1>${copy.title}</h1>
-                <p>${copy.intro}</p>
+                <p>${copy.intro}</p>${getOpenProjects().length > 1 ? `
+                <p>Project: ${escapeHtml(projectName(root))}</p>` : ''}
             </header>
 
             <div class="spec-editor-content">
@@ -279,7 +275,7 @@ export class ProcessCreateProvider {
                 <div class="process-field">
                     <label class="editor-label" for="slug">Slug</label>
                     <div class="process-slug-row">
-                        <span class="process-slug-prefix">${copy.slugPrefix}</span>
+                        <span class="process-slug-prefix">${escapeHtml(posixDir(copy.directory(root)))}/</span>
                         <input class="process-input" id="slug" type="text" spellcheck="false" autocomplete="off" aria-describedby="slugMessage">
                     </div>
                     <p class="process-field-message" id="slugMessage" role="status" hidden></p>

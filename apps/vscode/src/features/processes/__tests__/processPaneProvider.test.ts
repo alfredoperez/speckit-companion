@@ -113,7 +113,7 @@ describe('a process pane with nothing to list', () => {
         expect(row.label).toBe("Install Spec Kit's bug extension");
         expect(row.contextValue).toBe('process-install');
         expect(row.command?.command).toBe('speckit.processes.installExtension');
-        expect(row.command?.arguments).toEqual(['bug']);
+        expect(row.command?.arguments).toEqual(['bug', expect.any(String)]);
     });
 
     it('says there is nothing yet when the extension is installed', () => {
@@ -164,7 +164,7 @@ describe('a process pane whose extension is turned off or a look-alike', () => {
         expect(note.contextValue).toBe('process-extension-off');
         expect(note.label).toBe('The bug extension is turned off');
         expect(note.command?.command).toBe('speckit.processes.enableExtension');
-        expect(note.command?.arguments).toEqual(['bug']);
+        expect(note.command?.arguments).toEqual(['bug', expect.any(String)]);
         expect(group.label).toBe('To fix (1) · read only');
     });
 
@@ -197,5 +197,23 @@ describe('refreshing a process pane', () => {
         provider.onDidChangeTreeData(heard);
         provider.refresh();
         expect(heard).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('a process pane with several projects open', () => {
+    it('groups by project, keeps every row id apart, and installs into the project the row is in', () => {
+        const other = emptyProject('.specify');
+        (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = [FIXTURE_ROOT, other].map(root => ({ uri: { fsPath: root }, name: path.basename(root) }));
+        const rows = pane().getChildren();
+        expect(rows.map(r => r.contextValue)).toEqual(['process-project', 'process-project']);
+        const labels = rows.map(r => r.label as string);
+        expect(labels.find(l => l.startsWith('bug-reports'))).toBe('bug-reports (2)');
+        const empty = rows.find(r => r.tooltip === other)!;
+        expect(empty.children.map(r => r.contextValue)).toEqual(['process-install']);
+        expect(empty.children[0].command?.arguments).toEqual(['bug', other]);
+        const ids: Array<string | undefined> = [];
+        const walk = (list: ProcessRow[]) => list.forEach(r => { ids.push(r.id); walk(r.children); });
+        walk(rows);
+        expect(new Set(ids).size).toBe(ids.length);
     });
 });

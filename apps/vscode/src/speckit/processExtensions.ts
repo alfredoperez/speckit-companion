@@ -96,7 +96,7 @@ export async function runSpecifyExtensionEnable(id: ProcessExtensionId, root: st
     return terminal;
 }
 
-const installing = new Map<ProcessExtensionId, vscode.Terminal>();
+const installing = new Map<string, vscode.Terminal>();
 
 export function _resetForTests(): void {
     installing.clear();
@@ -108,11 +108,11 @@ export async function runSpecifyExtensionAdd(
 ): Promise<vscode.Terminal | undefined> {
     if (!root) return undefined;
     // A terminal still open from an earlier try is reused, so a retry runs there instead of piling up terminals.
-    const open = installing.get(id);
+    const open = installing.get(`${root}:${id}`);
     const terminal = open && open.exitStatus === undefined
         ? open
         : vscode.window.createTerminal({ name: `Install Spec Kit ${id} extension`, cwd: root });
-    installing.set(id, terminal);
+    installing.set(`${root}:${id}`, terminal);
     terminal.show();
     if (terminal !== open) {
         await runInTerminal(terminal, `echo "Prerequisite (Spec Kit CLI): ${CLI_INSTALL_COMMAND}"`);

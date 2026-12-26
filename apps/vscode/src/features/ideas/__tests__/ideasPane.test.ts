@@ -147,7 +147,7 @@ describe('Ideas pane', () => {
         });
 
         it('says how to start an idea when there are none', () => {
-            expect(ideasPaneConfig.emptyLabel()).toBe('No ideas yet. Start one with /speckit-assess-intake.');
+            expect(ideasPaneConfig.emptyLabel('/ws')).toBe('No ideas yet. Start one with /speckit-assess-intake.');
         });
 
         it('writes the command the way the chosen format writes it', () => {
@@ -155,7 +155,7 @@ describe('Ideas pane', () => {
                 get: jest.fn((key: string, fallback?: unknown) => (key === 'commandFormat' ? 'dot' : fallback)),
             });
 
-            expect(ideasPaneConfig.emptyLabel()).toBe('No ideas yet. Start one with /speckit.assess.intake.');
+            expect(ideasPaneConfig.emptyLabel('/ws')).toBe('No ideas yet. Start one with /speckit.assess.intake.');
         });
     });
 });

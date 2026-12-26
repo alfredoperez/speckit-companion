@@ -674,14 +674,14 @@ describe('messageHandlers - answering an open question on a report', () => {
         expect(deps.executeInTerminal).toHaveBeenCalledTimes(1);
     });
 
-    it('drops an answer when no project folder is open', async () => {
+    it('drops an answer when its project is not open in this window', async () => {
         const dir = makeItem('bugs', 'total-wrong', { assessment: BUG_ASSESSMENT });
         const deps = panelDeps(dir, 'bugs');
         (vscode.workspace as any).workspaceFolders = undefined;
 
         await createMessageHandlers(dir, deps)({ type: 'reportAnswer', question: QUESTION, answer: 'No.', document: 'assessment' });
 
-        expectDropped(deps, 'no project folder is open');
+        expectDropped(deps, 'its project is not open in this window');
     });
 });
 

@@ -8,14 +8,15 @@ import { SpecKitFilesResult, SPECKIT_PATHS } from './types';
 import { BaseTreeDataProvider } from '../../core/providers';
 import { AgentManager, AgentInfo } from '../agents/agentManager';
 import { SkillManager, SkillInfo, SkillType } from '../skills/skillManager';
-import { AIProviders, TreeItemContext } from '../../core/constants';
+import { AIProviders, Commands, TreeItemContext } from '../../core/constants';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { readCompanionConfigGroups, readCompanionCommands, isWithinRoot, companionCommandFilePath, COMPANION_STEERING_PATHS } from './companionSteering';
 import { resolveProviderIconKey } from './providerIcon';
 import { detectHostIde } from '../../core/utils/hostIde';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRoot, projectName } from '../../core/projectRoot';
 
 export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem> {
+    private picked: string | undefined;
     private steeringManager!: SteeringManager;
     private agentManager: AgentManager | undefined;
     private skillManager: SkillManager | undefined;
@@ -46,10 +47,32 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         this.setupSkillFileWatchers();
     }
 
+    /** The project this pane shows: the picked one while it is open, else the window's. */
+    project(): string | undefined {
+        return this.picked && getOpenProjects().includes(this.picked) ? this.picked : getProjectRoot();
+    }
+
+    async pickProject(): Promise<void> {
+        const current = this.project();
+        const choice = await vscode.window.showQuickPick(
+            getOpenProjects().map(root => ({ label: projectName(root), description: root === current ? 'shown now' : root, root })),
+            { placeHolder: 'Which project should Steering show?' },
+        );
+        if (!choice) return;
+        this.picked = choice.root;
+        this.projectsChanged();
+    }
+
+    /** A project was picked, opened or closed. */
+    projectsChanged(): void {
+        this.rebuildProjectWatchers();
+        this.refresh();
+    }
+
     /** Points the project-folder watchers at the current project root. */
     rebuildProjectWatchers(): void {
         this.disposeProjectWatchers();
-        const root = getProjectRoot();
+        const root = this.project();
         if (!root) {
             return;
         }
@@ -145,6 +168,18 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
     private async getRootChildren(): Promise<SteeringItem[]> {
         const items: SteeringItem[] = [];
 
+        const root = this.project();
+        if (root && getOpenProjects().length > 1) {
+            const row = new SteeringItem(`Project: ${projectName(root)}`, vscode.TreeItemCollapsibleState.None, TreeItemContext.steeringProject, root, this.context, {
+                command: Commands.steering.pickProject,
+                title: 'Show another project',
+            });
+            row.description = 'Change';
+            row.tooltip = `${root}\nPress to show another project`;
+            row.iconPath = new vscode.ThemeIcon('root-folder');
+            items.push(row);
+        }
+
         const companionNode = this.buildCompanionHeaderNode();
         if (companionNode) {
             items.push(companionNode);
@@ -160,7 +195,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
         const providerType = getConfiguredProviderType();
         const providerPaths = getProviderPaths(providerType);
-        if (getProjectRoot() !== undefined && providerPaths.steeringDir) {
+        if (this.project() !== undefined && providerPaths.steeringDir) {
             const steeringDocs = await this.getProviderSteeringDocuments(providerType, providerPaths);
             if (steeringDocs.length > 0) {
                 items.push(new SteeringItem(
@@ -174,7 +209,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         }
 
         const specKitFiles = await this.getSpecKitFiles();
-        const hasSpecKitContent = specKitFiles.constitution ||
+        const hasSpecKitContent = specKitFiles.constitution || specKitFiles.project ||
             specKitFiles.scripts.length > 0 ||
             specKitFiles.templates.length > 0;
 
@@ -210,9 +245,9 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
             // Return steering documents as children of the header
             const items: SteeringItem[] = [];
 
-            const workspacePath = getProjectRoot();
+            const workspacePath = this.project();
             if (workspacePath !== undefined && this.steeringManager) {
-                const steeringDocs = await this.steeringManager.getSteeringDocuments();
+                const steeringDocs = await this.steeringManager.getSteeringDocuments(this.project());
 
                 for (const doc of steeringDocs) {
                     // Calculate relative path from workspace root
@@ -281,7 +316,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         projectExists: boolean;
     } {
         const home = os.homedir();
-        const workspaceRoot = getProjectRoot() || '';
+        const workspaceRoot = this.project() || '';
 
         const globalPath = providerPaths.globalSteeringFile
             ? path.join(home, providerPaths.globalSteeringFile)
@@ -305,7 +340,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         providerType: AIProviderType,
         providerPaths: ReturnType<typeof getProviderPaths>
     ): Promise<Array<{ name: string; path: string }>> {
-        const projectRoot = getProjectRoot();
+        const projectRoot = this.project();
         if (!projectRoot || !providerPaths.steeringDir) {
             return [];
         }
@@ -340,7 +375,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      * the References section without an await.
      */
     private getWorkflowReferenceSources(): Array<{ label: string; absPath: string }> {
-        const root = getProjectRoot();
+        const root = this.project();
         if (!root) return [];
         const workflows = vscode.workspace.getConfiguration('speckit')
             .get<Array<{ steering?: Array<{ label?: string; path?: string }> }>>('customWorkflows', []) ?? [];
@@ -361,7 +396,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
     /** Files under a reference source (the .md files in a folder, or the file itself). */
     private getReferenceSourceFiles(absPath: string): SteeringItem[] {
-        const root = getProjectRoot() ?? '';
+        const root = this.project() ?? '';
         const openItem = (filePath: string): SteeringItem => new SteeringItem(
             path.basename(filePath),
             vscode.TreeItemCollapsibleState.None,
@@ -386,13 +421,14 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      * Scans .specify/ directory for SpecKit files
      */
     private async getSpecKitFiles(): Promise<SpecKitFilesResult> {
-        const projectRoot = getProjectRoot();
+        const projectRoot = this.project();
         if (!projectRoot) {
-            return { constitution: null, scripts: [], templates: [] };
+            return { constitution: null, project: null, scripts: [], templates: [] };
         }
 
         const result: SpecKitFilesResult = {
             constitution: null,
+            project: null,
             scripts: [],
             templates: [],
         };
@@ -405,6 +441,11 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
                 path: constitutionPath,
                 type: 'constitution'
             };
+        }
+
+        const projectFile = path.join(projectRoot, SPECKIT_PATHS.PROJECT);
+        if (fs.existsSync(projectFile)) {
+            result.project = { name: 'project.md', path: projectFile, type: 'constitution' };
         }
 
         // Check scripts directory (including subdirectories)
@@ -453,7 +494,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
     private async getSpecKitHeaderChildren(): Promise<SteeringItem[]> {
         const items: SteeringItem[] = [];
         const specKitFiles = await this.getSpecKitFiles();
-        const workspacePath = getProjectRoot() || '';
+        const workspacePath = this.project() || '';
 
         // Constitution
         if (specKitFiles.constitution) {
@@ -470,6 +511,19 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
                 },
                 path.relative(workspacePath, specKitFiles.constitution.path)
             ));
+        }
+
+        if (specKitFiles.project) {
+            const row = new SteeringItem(
+                'Project',
+                vscode.TreeItemCollapsibleState.None,
+                'speckit-constitution',
+                specKitFiles.project.path,
+                this.context,
+                { command: 'vscode.open', title: 'Open the project file', arguments: [vscode.Uri.file(specKitFiles.project.path)] },
+            );
+            row.iconPath = new vscode.ThemeIcon('book');
+            items.push(row);
         }
 
         // Scripts category
@@ -502,7 +556,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      */
     private async getSpecKitScripts(): Promise<SteeringItem[]> {
         const specKitFiles = await this.getSpecKitFiles();
-        const workspacePath = getProjectRoot() || '';
+        const workspacePath = this.project() || '';
 
         return specKitFiles.scripts.map(script => new SteeringItem(
             script.name,
@@ -524,7 +578,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      */
     private async getSpecKitTemplates(): Promise<SteeringItem[]> {
         const specKitFiles = await this.getSpecKitFiles();
-        const workspacePath = getProjectRoot() || '';
+        const workspacePath = this.project() || '';
 
         return specKitFiles.templates.map(template => new SteeringItem(
             template.name,
@@ -589,7 +643,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
                     arguments: [vscode.Uri.file(projectPath)]
                 }
             ));
-        } else if (getProjectRoot() !== undefined && providerPaths.steeringFile) {
+        } else if (this.project() !== undefined && providerPaths.steeringFile) {
             const create = new SteeringItem(
                 'Create Project Rule',
                 vscode.TreeItemCollapsibleState.None,
@@ -607,7 +661,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
         // Agents sub-header
         if (this.agentManager && providerPaths.agentsDir) {
-            const agents = await this.agentManager.getAgentList('project');
+            const agents = await this.agentManager.getAgentList('project', this.project());
             if (agents.length > 0) {
                 items.push(new SteeringItem(
                     'Agents',
@@ -624,7 +678,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
         // Skills sub-header
         if (this.skillManager && providerPaths.skillsDir) {
-            const skills = await this.skillManager.getSkillList('project');
+            const skills = await this.skillManager.getSkillList('project', this.project());
             if (skills.length > 0) {
                 items.push(new SteeringItem(
                     'Skills',
@@ -640,7 +694,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         }
 
         // Settings file
-        const workspaceRoot = getProjectRoot();
+        const workspaceRoot = this.project();
         if (workspaceRoot) {
             const settingsPath = path.join(workspaceRoot, providerPaths.mcpConfigPath);
             if (fs.existsSync(settingsPath)) {
@@ -801,7 +855,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      */
     private async getAgentChildren(type: 'project' | 'user' | 'plugin'): Promise<SteeringItem[]> {
         if (!this.agentManager) return [];
-        const agents = await this.agentManager.getAgentList(type);
+        const agents = await this.agentManager.getAgentList(type, this.project());
         return agents.map(agent => {
             const item = new SteeringItem(
                 agent.name,
@@ -828,7 +882,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
      */
     private async getSkillChildren(type: SkillType): Promise<SteeringItem[]> {
         if (!this.skillManager) return [];
-        const skills = await this.skillManager.getSkillList(type);
+        const skills = await this.skillManager.getSkillList(type, this.project());
         return skills.map(skill => {
             const item = new SteeringItem(
                 skill.name,
@@ -852,13 +906,9 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
         });
     }
 
-    private companionWorkspaceRoot(): string | undefined {
-        return getProjectRoot();
-    }
-
     /** Root Companion node — present only when installed (Configuration + Commands); the not-installed nudge lives in the activity-bar badge, the pinned Specs CTA, and Create Spec. */
     private buildCompanionHeaderNode(): SteeringItem | undefined {
-        const root = this.companionWorkspaceRoot();
+        const root = this.project();
         if (!root || !isCompanionInstalled(root)) {
             return undefined;
         }
@@ -878,7 +928,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
     /** Configuration group (when the config has setting groups) and Commands group (when the manifest lists commands). */
     private getCompanionHeaderChildren(): SteeringItem[] {
-        const root = this.companionWorkspaceRoot();
+        const root = this.project();
         if (!root || !isCompanionInstalled(root)) {
             return [];
         }
@@ -919,7 +969,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
     /** Setting-group entries from `.specify/companion.yml`; each opens the config file. */
     private getCompanionConfigChildren(): SteeringItem[] {
-        const root = this.companionWorkspaceRoot();
+        const root = this.project();
         if (!root) {
             return [];
         }
@@ -947,7 +997,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
     /** Command entries from the installed manifest's `provides.commands`; each opens its command body file. */
     private getCompanionCommandChildren(): SteeringItem[] {
-        const root = this.companionWorkspaceRoot();
+        const root = this.project();
         if (!root) {
             return [];
         }

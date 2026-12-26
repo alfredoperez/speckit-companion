@@ -671,3 +671,8 @@ export function providerDispatchesToTerminal(type: AIProviderType): boolean {
 export function dispatchRoot(target: string | undefined): string | undefined {
     return providerDispatchesToTerminal(getConfiguredProviderType()) ? getProjectRootForPath(target) : getProjectRoot();
 }
+
+/** What a prompt adds when its chat is open in another folder than the project it is about: an editor panel stays in the window's folder. */
+export function elsewhereNote(root: string | undefined): string {
+    return !root || root === dispatchRoot(root) ? '' : ` Work on the project at ${root}, not on the folder this chat is open in. Paths are relative to that project.`;
+}

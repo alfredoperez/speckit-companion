@@ -30,6 +30,8 @@ Specs from the project's other git worktrees join the same list, each tagged wit
 
 With several Spec Kit projects open in one window, the list has a row for each project, like `platform-web (28)`, with that project's own groups inside. A project without specs reads `no specs yet`, and one without Companion's extension has its Get Companion row inside. Every action on a spec, a selection or a group changes only the project the row is in. On a project's row, the `+` opens New Spec and the circuit icon opens the Workflow Builder, both on that project. A worktree you open as a folder gets its own row.
 
+Bugs and Ideas group by project the same way, and every step of a bug or idea runs in the project it belongs to. New Bug and New Idea ask which project first. Steering shows one project at a time: press the **Project** row at its top to pick another.
+
 Each document under a spec has a mark: a green check when it's done, a blue dot while in progress, a hollow circle when the file exists and the workflow hasn't reached it, and `not created` when it isn't on disk. A spec or plan edited after you reviewed it reads `Changed since review`.
 
 The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow Builder and New Spec. Filter matches the folder slug or the readable name, and an empty value clears it. With several projects open it also matches a project's name, and opens the projects it finds. Sort offers Number (the default, highest first), Name, Date Created, Date Modified and Workflow Step.
@@ -68,7 +70,7 @@ Settings & Feedback holds shortcuts to the Workflow Builder, the settings, the b
 
 ### Steering
 
-A spec says what to build this time, and a steering document says how this project builds anything. The view adds no format of its own. It gathers the files your assistant already reads, such as `CLAUDE.md` or `AGENTS.md` ([Settings](/docs/reference/configuration#providers) lists each assistant's paths), next to Spec Kit's [constitution](/docs/steps#constitution), scripts and templates.
+A spec says what to build this time, and a steering document says how this project builds anything. The view adds no format of its own. It gathers the files your assistant already reads, such as `CLAUDE.md` or `AGENTS.md` ([Settings](/docs/reference/configuration#providers) lists each assistant's paths), next to Spec Kit's [constitution](/docs/steps#constitution), `project.md`, scripts and templates.
 
 <DocFigure src="live-steering-view.png" recapture caption="The Steering view: the Companion node, your assistant, and the SpecKit project files." />
 

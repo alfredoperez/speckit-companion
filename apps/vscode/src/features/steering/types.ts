@@ -37,6 +37,9 @@ export interface SpecKitFilesResult {
   /** Constitution file or null if not found */
   constitution: SpecKitFile | null;
 
+  /** `.specify/memory/project.md`, or null if not found */
+  project: SpecKitFile | null;
+
   /** Array of script files from .specify/scripts/ */
   scripts: SpecKitFile[];
 
@@ -92,6 +95,9 @@ export const SPECKIT_PATHS = {
 
   /** Constitution file path (relative to workspace) */
   CONSTITUTION: '.specify/memory/constitution.md',
+
+  /** What the project is, for every spec to read */
+  PROJECT: '.specify/memory/project.md',
 
   /** Scripts directory */
   SCRIPTS_DIR: '.specify/scripts',

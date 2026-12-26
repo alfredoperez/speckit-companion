@@ -2,6 +2,7 @@ import { withHeaderLine } from '../../reports/reportMeta';
 import * as os from 'os';
 import * as fs from 'fs';
 import * as path from 'path';
+import { readReportPanel } from '../reportPanels';
 import * as vscode from 'vscode';
 import { SpecViewerProvider } from '../specViewerProvider';
 import type { SpecDocument } from '../types';
@@ -118,6 +119,7 @@ const tempRoots: string[] = [];
 function makeBug(slug: string, reports: Record<string, string>): string {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bug-actions-'));
     tempRoots.push(root);
+    (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: root }, name: 'temp' }];
     const dir = path.join(root, '.specify', 'bugs', slug);
     fs.mkdirSync(dir, { recursive: true });
     for (const [kind, text] of Object.entries(reports)) fs.writeFileSync(path.join(dir, `${kind}.md`), text);
@@ -527,7 +529,7 @@ describe('Bug report panel', () => {
             await lastPanel().__receive({ type: 'reportAction', id: 'bug.fix' });
 
             expect(executeInTerminal).toHaveBeenCalledTimes(1);
-            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=slug-keeps-spaces');
+            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=slug-keeps-spaces', undefined, { projectRoot: expect.any(String) });
         });
 
         it('drops writes and run actions sent while the story is shown', async () => {
@@ -689,7 +691,7 @@ describe('Bug report panel', () => {
             await lastPanel().__receive({ type: 'reportAction', id: 'bug.fix' });
 
             expect(executeInTerminal).toHaveBeenCalledTimes(1);
-            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=slug-keeps-spaces');
+            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=slug-keeps-spaces', undefined, { projectRoot: expect.any(String) });
         });
 
         it('takes the slug from the folder, not from the report text', async () => {
@@ -698,7 +700,30 @@ describe('Bug report panel', () => {
 
             await lastPanel().__receive({ type: 'reportAction', id: 'bug.fix' });
 
-            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=folder-name');
+            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-fix slug=folder-name', undefined, { projectRoot: expect.any(String) });
+        });
+
+        it('sends nothing once the project of the bug was closed', async () => {
+            const dir = makeBug('left-open', { assessment: ASSESSMENT });
+            await provider.show(path.join(dir, 'assessment.md'), { bug: true });
+            (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: '/another' }, name: 'another' }];
+            await lastPanel().__receive({ type: 'reportAction', id: 'bug.fix' });
+            expect(executeInTerminal).not.toHaveBeenCalled();
+            expect(vscode.window.showWarningMessage).toHaveBeenCalled();
+        });
+
+        it('sends the command of a bug in another open project to that project', async () => {
+            const [windows, other] = [BUGS_ROOT, PAGES_ROOT].map(dir => path.resolve(dir, '../..'));
+            const folders = vscode.workspace.workspaceFolders;
+            (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = [windows, other].map(root => ({ uri: { fsPath: root }, name: path.basename(root) }));
+            try {
+                await provider.show(path.join(DISCOUNT, 'assessment.md'), { bug: true });
+                const action = readReportPanel('bugs', DISCOUNT)!.actions[0].id;
+                await lastPanel().__receive({ type: 'reportAction', id: action });
+                expect(executeInTerminal).toHaveBeenCalledWith(expect.stringContaining('discount-applied-twice'), undefined, { projectRoot: other });
+            } finally {
+                (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = folders;
+            }
         });
 
         it('points Assess again at the reports already in the folder', async () => {
@@ -709,6 +734,8 @@ describe('Bug report panel', () => {
 
             expect(executeInTerminal).toHaveBeenCalledWith(
                 '/speckit-bug-assess slug=not-a-bug Start again from the existing reports in .specify/bugs/not-a-bug/.',
+                undefined,
+                { projectRoot: expect.any(String) },
             );
         });
 
@@ -723,7 +750,7 @@ describe('Bug report panel', () => {
             fs.writeFileSync(path.join(dir, 'fix.md'), fixReport('applied'));
             await panel.__receive({ type: 'reportAction', id: 'bug.test' });
 
-            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-test slug=total-wrong');
+            expect(executeInTerminal).toHaveBeenCalledWith('/speckit-bug-test slug=total-wrong', undefined, { projectRoot: expect.any(String) });
         });
 
         it('sends nothing for a step the bug does not offer in its state', async () => {

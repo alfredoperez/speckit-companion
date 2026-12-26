@@ -7,7 +7,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
 import { dismissInstallPrompt } from "../../speckit/specKitExtensionInstall";
-import { formatCommandForProvider, getConfiguredProviderType } from "../../ai-providers/aiProvider";
+import { formatCommandForProvider, getConfiguredProviderType, dispatchRoot } from "../../ai-providers/aiProvider";
 import { sendTelemetryEvent, getSpecTelemetryContext, phaseTelemetryId, reportInstallPromptClicked } from "../../core/telemetry";
 import {
   buildLifecyclePrompt,
@@ -205,7 +205,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     reportAction: (msg, dir, deps) => handleReportAction(dir, msg.id, deps),
     reportAnswer: (msg, dir, deps) => handleReportAnswer(dir, msg, deps),
     openFile: (msg, dir, deps) => handleOpenFile(dir, msg.filename, deps, validLine(msg.line)),
-    openIdea: msg => handleOpenIdea(msg.folder),
+    openIdea: (msg, dir) => handleOpenIdea(dir, msg.folder),
     openSpecFolder: (msg, dir) => handleOpenSpecFolder(dir, msg.folder),
     webviewError: async (msg, _dir, deps) => {
       deps.outputChannel.appendLine(
@@ -969,8 +969,8 @@ function validLine(line: unknown): number | undefined {
 }
 
 /** A spec's Source row names an idea folder: open that idea's page, latest report first. */
-async function handleOpenIdea(folder: unknown): Promise<void> {
-  const root = getProjectRoot();
+async function handleOpenIdea(specDirectory: string, folder: unknown): Promise<void> {
+  const root = getProjectRootForPath(specDirectory);
   if (typeof folder !== "string" || !root) return;
   const doc = ideaPageFile(root, folder);
   if (!doc) {
@@ -1117,10 +1117,14 @@ async function handleReportAction(
   if (!state?.bug) return drop("not a bug or idea page");
   const item = readReportPanel(state.reportSet ?? "bugs", state.specDirectory);
   if (!item) return drop("the item has no reports on disk");
+  if (!workspaceFolderOf(state.specDirectory)) {
+    void vscode.window.showWarningMessage("Nothing was sent: this page's project is no longer open in this window.");
+    return drop("its project is closed");
+  }
   const verdict = typeof id === "string" && id.startsWith("bug.") ? coerceGateVerdict(id.slice(4)) : undefined;
   if (verdict) {
     const paused = item.kind === "bug" ? (item.page as BugStory | undefined)?.engine?.paused : undefined;
-    const root = getProjectRoot();
+    const root = getProjectRootForPath(state.specDirectory);
     if (!paused?.answerable || !root) {
       drop("the bug is not waiting at spec-kit's review gate");
       await deps.updateContent(specDirectory, state.currentDocument);
@@ -1144,7 +1148,7 @@ async function handleReportAction(
       rationale: [decision?.lead, decision?.rationale].filter(Boolean).join(" ") || firstRationaleParagraph(item.decisionPath),
       decision,
     });
-    await vscode.commands.executeCommand("speckit.openSpecEditor", description);
+    await vscode.commands.executeCommand("speckit.openSpecEditor", description, getProjectRootForPath(state.specDirectory));
     return;
   }
 
@@ -1157,7 +1161,7 @@ async function handleReportAction(
     );
     return;
   }
-  const step = `/${formatCommandForProvider(command)} slug=${item.slug}`;
+  const step = `/${formatCommandForProvider(command, undefined, dispatchRoot(state.specDirectory))} slug=${item.slug}`;
   await deps.executeInTerminal(
     repeatsFromFolder(action.id) ? `${step} Start again from the existing reports in ${item.folder}.` : step,
   );
@@ -1203,8 +1207,8 @@ async function handleReportAnswer(
   }
   if (!clarificationsIn(text).includes(question)) return drop(`${report.fileName} does not ask that question`);
 
-  const root = getProjectRoot();
-  if (!root) return drop("no project folder is open");
+  const root = workspaceFolderOf(state.specDirectory) && getProjectRootForPath(state.specDirectory);
+  if (!root) return drop("its project is not open in this window");
 
   let staged: string;
   try {

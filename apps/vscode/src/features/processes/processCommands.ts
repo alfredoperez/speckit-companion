@@ -7,6 +7,9 @@ interface Refreshable {
     refresh(): void;
 }
 
+/** The project a row names, else the window's. */
+const projectOf = (project: unknown): string | undefined => (typeof project === 'string' ? project : getProjectRoot());
+
 export function registerProcessCommands(
     context: vscode.ExtensionContext,
     panes: { bugs: Refreshable; ideas: Refreshable },
@@ -14,13 +17,13 @@ export function registerProcessCommands(
     context.subscriptions.push(
         vscode.commands.registerCommand(Commands.bugsRefresh, () => panes.bugs.refresh()),
         vscode.commands.registerCommand(Commands.ideasRefresh, () => panes.ideas.refresh()),
-        vscode.commands.registerCommand(Commands.processesInstallExtension, (requested?: unknown) => {
+        vscode.commands.registerCommand(Commands.processesInstallExtension, (requested?: unknown, project?: unknown) => {
             const id = coerceProcessExtensionId(requested);
-            return id ? runSpecifyExtensionAdd(id, getProjectRoot()) : undefined;
+            return id ? runSpecifyExtensionAdd(id, projectOf(project)) : undefined;
         }),
-        vscode.commands.registerCommand(Commands.processesEnableExtension, (requested?: unknown) => {
+        vscode.commands.registerCommand(Commands.processesEnableExtension, (requested?: unknown, project?: unknown) => {
             const id = coerceProcessExtensionId(requested);
-            return id ? runSpecifyExtensionEnable(id, getProjectRoot()) : undefined;
+            return id ? runSpecifyExtensionEnable(id, projectOf(project)) : undefined;
         }),
     );
 }

@@ -135,15 +135,15 @@ export class AgentManager {
     /**
      * Get list of agents
      */
-    async getAgentList(type: 'project' | 'user' | 'plugin' | 'all' = 'all'): Promise<AgentInfo[]> {
+    async getAgentList(type: 'project' | 'user' | 'plugin' | 'all' = 'all', projectRoot = getProjectRoot()): Promise<AgentInfo[]> {
         const agents: AgentInfo[] = [];
         const providerType = getConfiguredProviderType();
         const { agentsDir, userAgentsDir = agentsDir } = getProviderPaths();
         const excludeKfc = readsClaudeAgents(providerType);
 
-        if (agentsDir && (type === 'project' || type === 'all') && this.workspaceRoot) {
+        if (agentsDir && (type === 'project' || type === 'all') && projectRoot) {
             const projectAgents = await this.getAgentsFromDirectory(
-                path.join(this.workspaceRoot, agentsDir),
+                path.join(projectRoot, agentsDir),
                 'project',
                 excludeKfc,
             );

@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { BUG_SET, readBugReport, staleReports, type BugReport } from '../bugs/bugReports';
-import { IDEA_SET, readIdeaReport } from '../ideas/ideaReports';
+import { IDEA_SET, ideasDir, readIdeaReport } from '../ideas/ideaReports';
 import type { ReportFile, ReportSet } from '../reports/reportSet';
 import { buildBugStory } from '../reports/bugStory';
 import { buildIdeaDecision } from '../reports/ideaDecision';
@@ -10,7 +10,7 @@ import { resolveSpecDirectories } from '../../core/specDirectoryResolver';
 import { readSpecContextSyncSafe } from '../specs/specContextReader';
 import { featureSpecPath } from '../specs/featureSpecPath';
 import { bugActions, ideaActions, type ReportAction } from '../processes/processActions';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getProjectRootForPath } from '../../core/projectRoot';
 import { processExtensionInfo, type ProcessExtensionId } from '../../speckit/processExtensions';
 
 export type ReportSetId = ReportSet<string>['id'];
@@ -73,8 +73,8 @@ export function bugBadge(bug: Pick<BugReport, 'state' | 'outcome' | 'freshness'>
 }
 
 /** A turned-off extension's commands don't run, so its pages offer none. */
-function extensionOff(id: ProcessExtensionId): boolean {
-    const root = getProjectRoot();
+function extensionOff(id: ProcessExtensionId, directory: string): boolean {
+    const root = getProjectRootForPath(directory);
     return !!root && processExtensionInfo(root, id).disabled;
 }
 
@@ -82,7 +82,7 @@ const READERS: Record<ReportSetId, (directory: string) => ReportPanelItem | unde
     bugs: directory => {
         const bug = readBugReport(directory);
         if (!bug) return undefined;
-        const off = extensionOff('bug');
+        const off = extensionOff('bug', directory);
         const actions = off ? [] : bugActions(bug);
         const page = buildBugStory(
             { assessment: textOf(bug.reports.assessment), fix: textOf(bug.reports.fix), test: textOf(bug.reports.test) },
@@ -114,8 +114,8 @@ const READERS: Record<ReportSetId, (directory: string) => ReportPanelItem | unde
             slug: idea.slug,
             title: idea.title,
             badge: idea.verdict,
-            folder: folderOf(IDEA_SET.dir, idea.slug),
-            actions: extensionOff('assess') ? [] : ideaActions(idea),
+            folder: folderOf(ideasDir(getProjectRootForPath(directory)), idea.slug),
+            actions: extensionOff('assess', directory) ? [] : ideaActions(idea),
             decisionPath: idea.reports.decision.exists ? idea.reports.decision.path : undefined,
         };
     },

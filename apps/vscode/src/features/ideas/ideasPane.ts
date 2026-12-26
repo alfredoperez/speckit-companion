@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import type { ProcessPaneConfig } from '../processes/processPaneProvider';
 import { ConfigKeys } from '../../core/constants';
 import { IDEAS_DIR, IDEA_SET, IdeaReport, IdeaStage, IdeaVerdict, ideasDir, readIdeaReports } from './ideaReports';
@@ -37,7 +37,7 @@ export const ideasPaneConfig: ProcessPaneConfig<IdeaStage, IdeaReport> = {
             setting: ConfigKeys.assessmentsDirectory,
         };
     },
-    emptyLabel: () => `No ideas yet. Start one with /${formatCommandForProvider('speckit.assess.intake')}.`,
+    emptyLabel: root => `No ideas yet. Start one with /${formatCommandForProvider('speckit.assess.intake', undefined, dispatchRoot(root))}.`,
 };
 
 /** The folder the Ideas pane reads, shown beside the view title. */

@@ -173,7 +173,7 @@ describe('the Bugs pane', () => {
             const [row, ...rest] = groups(project({}, '.specify'));
             expect(rest).toEqual([]);
             expect(row.label).toBe("Install Spec Kit's bug extension");
-            expect(row.command?.arguments).toEqual(['bug']);
+            expect(row.command?.arguments).toEqual(['bug', expect.any(String)]);
         });
 
         it('names the command that starts one, spelled for the assistant, when the extension is installed', () => {

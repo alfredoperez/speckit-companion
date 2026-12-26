@@ -43,7 +43,7 @@ import { startWhenTrusted } from './core/workspaceTrust';
 import { BUG_SET } from './features/bugs/bugReports';
 import { bugsPaneConfig } from './features/bugs/bugsPane';
 import { WORKFLOW_RUNS_DIR } from './features/bugs/engineRuns';
-import { IDEA_SET } from './features/ideas/ideaReports';
+import { ideaSetOf } from './features/ideas/ideaReports';
 import { ideasPaneConfig, ideasViewDescription } from './features/ideas/ideasPane';
 import { ProcessPaneProvider } from './features/processes/processPaneProvider';
 import { registerProcessCommands } from './features/processes/processCommands';
@@ -332,6 +332,84 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     // Validate provider/permission combination after activation completes (non-blocking)
     setTimeout(() => { void validatePermissionMode(context); }, 0);
 
+    /** Refreshes the Bugs and Ideas panes, and their open pages, as one project's reports change. */
+    const watchProcesses = (root: string): vscode.Disposable[] => {
+        const watching: vscode.Disposable[] = [];
+        // Bug and idea reports sit outside the spec directories the tree and viewer watchers cover.
+        const watchReports = (set: ReportSet<string>, pane: { refresh(): void }, movable = false): void => {
+            const refreshPane = trailing(() => pane.refresh(), 150);
+            const changed = new Set<string>();
+            const refreshOpen = trailing(() => {
+                changed.forEach(item => void specViewer.refreshIfDisplaying(item));
+                changed.clear();
+            }, 300);
+            const onChange = (uri: vscode.Uri) => {
+                refreshPane.call();
+                // A report, an item folder, or the set folder itself; stray files like .DS_Store redraw nothing.
+                const setFolder = path.basename(set.dir);
+                const name = path.basename(uri.fsPath);
+                const isFolderEvent = name === setFolder || name === '.specify' || path.basename(path.dirname(uri.fsPath)) === setFolder;
+                // Any other report a bug folder gains, such as evidence.md, redraws its folder.
+                const extra = set.id === 'bugs' && (name.endsWith('.md') || name === '.spec-context.json') && path.basename(path.dirname(path.dirname(uri.fsPath))) === setFolder
+                    ? path.dirname(uri.fsPath)
+                    : undefined;
+                const item = reportDirectoryOf(set, uri.fsPath) ?? extra ?? (isFolderEvent ? uri.fsPath : undefined);
+                if (item) {
+                    changed.add(item);
+                    refreshOpen.call();
+                }
+            };
+            const watch = (): vscode.FileSystemWatcher => {
+                const folder = set.dir.split(path.sep).join('/');
+                const created = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, `{${folder},${folder}/**}`));
+                created.onDidCreate(onChange);
+                created.onDidChange(onChange);
+                created.onDidDelete(onChange);
+                return created;
+            };
+            let watcher = watch();
+            watching.push({ dispose: () => watcher.dispose() }, refreshPane, refreshOpen);
+            if (movable) {
+                watching.push(vscode.workspace.onDidChangeConfiguration(e => {
+                    if (!e.affectsConfiguration(ConfigKeys.assessmentsDirectory)) return;
+                    watcher.dispose();
+                    watcher = watch();
+                    void specViewer.refreshOpenPanels();
+                }));
+            }
+        };
+        watchReports(BUG_SET, bugsPane);
+        watchReports(ideaSetOf(root), ideasPane, true);
+
+        // An install row clears once its extension's folder appears; turning one off or on rewrites the registry.
+        const processExtensionsWatcher = vscode.workspace.createFileSystemWatcher(
+            new vscode.RelativePattern(root, `.specify/extensions/{.registry,${PROCESS_EXTENSION_IDS.flatMap(id => [id, `${id}/**`]).join(',')}}`)
+        );
+        const refreshPanes = trailing(() => {
+            bugsPane.refresh();
+            ideasPane.refresh();
+            void specViewer.refreshReportPanels();
+        }, 300);
+        processExtensionsWatcher.onDidCreate(refreshPanes.call);
+        processExtensionsWatcher.onDidChange(refreshPanes.call);
+        processExtensionsWatcher.onDidDelete(refreshPanes.call);
+        watching.push(processExtensionsWatcher, refreshPanes);
+
+        // A bug run moving past its review gate rewrites its state.json.
+        const workflowRunsWatcher = vscode.workspace.createFileSystemWatcher(
+            new vscode.RelativePattern(root, `${WORKFLOW_RUNS_DIR}/*/state.json`)
+        );
+        const refreshBugs = trailing(() => {
+            bugsPane.refresh();
+            void specViewer.refreshReportPanels('bugs');
+        }, 300);
+        workflowRunsWatcher.onDidCreate(refreshBugs.call);
+        workflowRunsWatcher.onDidChange(refreshBugs.call);
+        workflowRunsWatcher.onDidDelete(refreshBugs.call);
+        watching.push(workflowRunsWatcher, refreshBugs);
+        return watching;
+    };
+
     // On activation, idempotently ensure the standard /speckit.* command family is
     // present. The ensure is add-only — it re-materializes the standard family on a
     // fresh checkout and recovers a project a prior swap left stranded, and it
@@ -438,51 +516,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
                 { dispose: () => clearTimeout(retry) },
             );
 
-            // Bug and idea reports sit outside the spec directories the tree and viewer watchers cover.
-            const watchReports = (set: ReportSet<string>, pane: { refresh(): void }, movable = false): void => {
-                const refreshPane = trailing(() => pane.refresh(), 150);
-                const changed = new Set<string>();
-                const refreshOpen = trailing(() => {
-                    changed.forEach(item => void specViewer.refreshIfDisplaying(item));
-                    changed.clear();
-                }, 300);
-                const onChange = (uri: vscode.Uri) => {
-                    refreshPane.call();
-                    // A report, an item folder, or the set folder itself; stray files like .DS_Store redraw nothing.
-                    const setFolder = path.basename(set.dir);
-                    const name = path.basename(uri.fsPath);
-                    const isFolderEvent = name === setFolder || name === '.specify' || path.basename(path.dirname(uri.fsPath)) === setFolder;
-                    // Any other report a bug folder gains, such as evidence.md, redraws its folder.
-                    const extra = set.id === 'bugs' && (name.endsWith('.md') || name === '.spec-context.json') && path.basename(path.dirname(path.dirname(uri.fsPath))) === setFolder
-                        ? path.dirname(uri.fsPath)
-                        : undefined;
-                    const item = reportDirectoryOf(set, uri.fsPath) ?? extra ?? (isFolderEvent ? uri.fsPath : undefined);
-                    if (item) {
-                        changed.add(item);
-                        refreshOpen.call();
-                    }
-                };
-                const watch = (): vscode.FileSystemWatcher => {
-                    const folder = set.dir.split(path.sep).join('/');
-                    const created = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, `{${folder},${folder}/**}`));
-                    created.onDidCreate(onChange);
-                    created.onDidChange(onChange);
-                    created.onDidDelete(onChange);
-                    return created;
-                };
-                let watcher = watch();
-                wiring.push({ dispose: () => watcher.dispose() }, refreshPane, refreshOpen);
-                if (movable) {
-                    wiring.push(vscode.workspace.onDidChangeConfiguration(e => {
-                        if (!e.affectsConfiguration(ConfigKeys.assessmentsDirectory)) return;
-                        watcher.dispose();
-                        watcher = watch();
-                        void specViewer.refreshOpenPanels();
-                    }));
-                }
-            };
-            watchReports(BUG_SET, bugsPane);
-            watchReports(IDEA_SET, ideasPane, true);
+            wiring.push(...watchProcesses(root));
 
             // Initialising or removing Spec Kit mid-session shows or hides the views gated on the detected key.
             const markerWatcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(root, '.specify'));
@@ -490,33 +524,6 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
             markerWatcher.onDidCreate(redetect.call);
             markerWatcher.onDidDelete(redetect.call);
             wiring.push(markerWatcher, redetect);
-
-            // An install row clears once its extension's folder appears; turning one off or on rewrites the registry.
-            const processExtensionsWatcher = vscode.workspace.createFileSystemWatcher(
-                new vscode.RelativePattern(root, `.specify/extensions/{.registry,${PROCESS_EXTENSION_IDS.flatMap(id => [id, `${id}/**`]).join(',')}}`)
-            );
-            const refreshPanes = trailing(() => {
-                bugsPane.refresh();
-                ideasPane.refresh();
-                void specViewer.refreshReportPanels();
-            }, 300);
-            processExtensionsWatcher.onDidCreate(refreshPanes.call);
-            processExtensionsWatcher.onDidChange(refreshPanes.call);
-            processExtensionsWatcher.onDidDelete(refreshPanes.call);
-            wiring.push(processExtensionsWatcher, refreshPanes);
-
-            // A bug run moving past its review gate rewrites its state.json.
-            const workflowRunsWatcher = vscode.workspace.createFileSystemWatcher(
-                new vscode.RelativePattern(root, `${WORKFLOW_RUNS_DIR}/*/state.json`)
-            );
-            const refreshBugs = trailing(() => {
-                bugsPane.refresh();
-                void specViewer.refreshReportPanels('bugs');
-            }, 300);
-            workflowRunsWatcher.onDidCreate(refreshBugs.call);
-            workflowRunsWatcher.onDidChange(refreshBugs.call);
-            workflowRunsWatcher.onDidDelete(refreshBugs.call);
-            wiring.push(workflowRunsWatcher, refreshBugs);
         };
         wireCompanionSurfaces();
 
@@ -541,7 +548,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
                 watcher.onDidCreate(refresh.call);
                 watcher.onDidChange(refresh.call);
                 watcher.onDidDelete(refresh.call);
-                return [watcher, refresh];
+                return [watcher, refresh, ...watchProcesses(root)];
             });
         };
         watchOtherProjects();
@@ -550,6 +557,9 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
                 watchOtherProjects();
                 syncInstalledKey();
                 specExplorer.refresh();
+                bugsPane.refresh();
+                ideasPane.refresh();
+                steeringExplorer.projectsChanged();
             }),
             { dispose: () => otherProjects.forEach(d => d.dispose()) },
             onDidChangeProjectRoot(() => {

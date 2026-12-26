@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ConfigKeys } from '../../core/constants';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import {
     ReportFile,
     ReportFolder,
@@ -59,6 +59,14 @@ export const IDEA_SET: ReportSet<IdeaStage> = {
     fallbackBadge: 'IDEA',
 };
 
+/** The idea reports of one project, whose folder can differ when the setting holds a full path. */
+export const ideaSetOf = (root: string | undefined): ReportSet<IdeaStage> => ({
+    ...IDEA_SET,
+    get dir() {
+        return ideasDir(root);
+    },
+});
+
 export type IdeaState = 'assessing' | 'decided';
 
 export type IdeaReportFile = ReportFile<IdeaStage>;
@@ -110,11 +118,11 @@ export function readIdeaReport(directory: string): IdeaReport | undefined {
 
 /** Every idea under the configured assessments folder of `workspaceRoot`, ordered by slug. Empty when the folder is absent. */
 export function readIdeaReports(workspaceRoot: string): IdeaReport[] {
-    return readReportFolders({ ...IDEA_SET, dir: ideasDir(workspaceRoot) }, workspaceRoot).map(toIdeaReport);
+    return readReportFolders(ideaSetOf(workspaceRoot), workspaceRoot).map(toIdeaReport);
 }
 
 export function ideaDirectoryOf(filePath: string): string | undefined {
-    return reportDirectoryOf(IDEA_SET, filePath);
+    return reportDirectoryOf(ideaSetOf(getProjectRootForPath(filePath)), filePath);
 }
 
 /**
