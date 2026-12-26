@@ -8,7 +8,7 @@ description: "Companion plan — implementation plan with research & design arti
 $ARGUMENTS
 ```
 
-**Words after the spec folder in the input steer this step.** Follow them, except where they break a rule of the project's constitution. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
+**Words after the spec folder in the input steer this step.** Follow them. Where they break a rule of the project's constitution without naming it, ask instead of dropping either one. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
 
 <!-- speckit-companion:part step-start -->
 

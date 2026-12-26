@@ -8,7 +8,7 @@ description: "Companion tasks — user-story phased task list"
 $ARGUMENTS
 ```
 
-**Words after the spec folder in the input steer this step.** Follow them, except where they break a rule of the project's constitution. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
+**Words after the spec folder in the input steer this step.** Follow them. Where they break a rule of the project's constitution without naming it, ask instead of dropping either one. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
 
 **First, before recording anything:** when the `Decide:` line of the feature's `plan.md` still holds a `[NEEDS CLARIFICATION` marker, record no start and write no tasks. Repeat that question, say the plan command takes the answer, and stop.
 
@@ -66,7 +66,7 @@ This budget governs the step that follows. Where it would produce something the 
 <!-- /speckit-companion:phase gather -->
 <!-- speckit-companion:phase author -->
 <!-- speckit-companion:node tasks-doc -->
-1. Work in the `<feature_directory>` you stamped the start in, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present. Read `.specify/memory/constitution.md` when it exists: a rule about how work is done (tests first, a review, docs) shows in the tasks and their order.
+1. Work in the `<feature_directory>` you stamped the start in, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present. Read `.specify/memory/constitution.md` when it exists: a rule about how work is done (tests first, a review, docs) shows in the tasks and their order. An exception the person granted, a `by: you` decision that names the rule, is part of the rules.
 
 2. Create `<feature_directory>/tasks.md` organized **by user story**, so each story can be implemented, tested, and delivered as an independent increment. Use the line format `- [ ] **T###** [P?] [US#] Description · exact/file/path`:
    - `[P]` marks a task that is **independent** of the others in its wave: a different file with no incomplete dependency, so it can be built in any order or in parallel.

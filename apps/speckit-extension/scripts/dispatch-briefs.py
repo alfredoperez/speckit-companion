@@ -54,12 +54,12 @@ _API = re.compile(r"\b(?:API|REST|GraphQL|gRPC|RPC|CLI)\b|(?i:\bapis?\b|\bendpoi
                   r"|`--[\w-]+`|\b(?:GET|POST|PUT|PATCH|DELETE)\s+/"
                   # Events, a library's exports, file formats and plugins. A bare "event", "library" or "file" is
                   # everyday wording, so each needs the word that makes it an interface.
-                  r"|(?i:\bevent (?:names?|payloads?|schemas?|types?|bus|stream)\b"
-                  r"|\b(?:emit|publish|broadcast|dispatch|fire)(?:s|es|ed|ted|ting|ing)?\b[^\n]{0,40}\bevents?\b"
+                  r"|(?i:\bevent (?:names?|payloads?|schemas?|bus|stream)\b"
+                  r"|\b(?:emit|broadcast|dispatch|fire)(?:s|es|ed|ted|ting|ing)?\b[^\n]{0,40}\bevents?\b|`[\w.:/-]+` events?\b"
                   r"|\b(?:message|event) (?:queue|topic)s?\b"
-                  r"|\b(?:export|expos)\w*\b[^\n]{0,40}\b(?:function|module|class|type|hook|librar|package)\w*"
-                  r"|\blibrar(?:y|ies)\b[^\n]{0,40}\b(?:export|expos|caller|consumer)\w*"
-                  r"|\bpublic (?:function|module|class|type|interface)s?\b|\bSDK\b"
+                  r"|\b(?:exports?|exported|exposes?|exposed)\b[^\n]{0,40}\b(?:functions?|modules?|hooks?|librar(?:y|ies)|packages?)\b"
+                  r"|\blibrar(?:y|ies)\b[^\n]{0,40}\b(?:exports?|exposes?|callers?|consumers?)\b"
+                  r"|\bpublic (?:function|method|module|interface)s?\b|\bSDK\b"
                   r"|\bfile formats?\b|\b(?:JSON|YAML|TOML|XML|CSV) (?:files?|schemas?|formats?|exports?)\b"
                   r"|\bplug-?ins?\b|\bextension points?\b)")
 

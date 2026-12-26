@@ -8,7 +8,7 @@ description: "Companion implement — execute tasks.md in dependency order, then
 $ARGUMENTS
 ```
 
-**Words after the spec folder in the input steer this step.** Follow them, except where they break a rule of the project's constitution. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
+**Words after the spec folder in the input steer this step.** Follow them. Where they break a rule of the project's constitution without naming it, ask instead of dropping either one. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
 
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
@@ -49,11 +49,11 @@ Only if `.specify/extensions.yml` lists entries under `hooks.before_<step>` or `
 Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; implement then ends at `implemented` and `converge` completes the spec.
 <!-- speckit-companion:phase execute -->
 <!-- speckit-companion:node implement-exec -->
-1. Work in the `<feature_directory>` you stamped the start in, above. Load `<feature_directory>/tasks.md`, `plan.md`, and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), plus `data-model.md`, `contracts/` and `research.md` if present: an option `research.md` rejected stays rejected. Read `.specify/memory/constitution.md` when it exists and follow it in the code and the tests. A task that breaks one of its rules is a problem to report, not to build.
+1. Work in the `<feature_directory>` you stamped the start in, above. Load `<feature_directory>/tasks.md`, `plan.md`, and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), plus `data-model.md`, `contracts/` and `research.md` if present: an option `research.md` rejected stays rejected. Read `.specify/memory/constitution.md` when it exists and follow it in the code and the tests. An exception the person granted, a `by: you` decision that names the rule, is part of the rules. A task that breaks any other rule is a problem to report, not to build.
 
 2. Work `tasks.md` **phase by phase, in dependency order**: **Setup**, then **Foundational** (which blocks every story), then each **user-story** phase in priority order (P1 first), then **Polish**. `tasks.md` lays each phase out as ordered **waves** separated by `**⟶ Wait …**` join lines. The waves are a **dependency map**: tasks inside one wave are independent of each other, so any order is safe, and a `⟶ Wait` line marks where the next tasks depend on everything above it. **Execute wave by wave, in order, and stop at each `⟶ Wait` line until the wave above is done.** Halt on a failed task and report the cause.
 
-   **Setup leaves the project's ignore files right.** In a git repository, `.gitignore` covers what this stack makes: dependencies, build output, logs, coverage and `.env*` secrets. Do the same for a tool the project uses that has its own ignore list (Docker, ESLint, Prettier, npm publishing, Terraform, Helm). Create a missing file, add only the missing lines to one that exists, and never remove a line.
+   **On a new project, or when the change adds a tool that makes files, leave the ignore files right.** In a git repository, `.gitignore` covers what this stack makes: dependencies, build output, logs, coverage and `.env*` secrets. Do the same for a tool the change sets up that has its own ignore list (Docker, Prettier, Terraform, Helm, an ESLint config's `ignores`). Add only missing lines, never remove one, and never create an `.npmignore`: npm would stop reading `.gitignore`.
 
 3. **Build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
 

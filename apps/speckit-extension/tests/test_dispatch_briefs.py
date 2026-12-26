@@ -164,7 +164,8 @@ class DispatchBriefs(unittest.TestCase):
                      "The settings MUST be saved as a JSON file."):
             self.assertEqual(docs(rule), ["contracts/"], rule)
         for rule in ("A person MUST see the events of the day.", "The change MUST add no new library.",
-                     "The page MUST show each file by name.", "The heading MUST name the package that ships today."):
+                     "The page MUST show each file by name.", "A person MUST be able to publish an event and choose its event type.",
+                     "A teacher MUST be able to export the class list.", "The heading MUST name the package that ships today."):
             self.assertEqual(docs(rule), [], rule)
 
     def test_an_unreadable_spec_keeps_both_design_docs(self):

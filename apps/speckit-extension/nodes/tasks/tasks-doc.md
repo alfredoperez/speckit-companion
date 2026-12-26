@@ -6,7 +6,7 @@ command: tasks
 writes: tasks.md
 reads: []
 ---
-1. Work in the `<feature_directory>` you stamped the start in, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present. Read `.specify/memory/constitution.md` when it exists: a rule about how work is done (tests first, a review, docs) shows in the tasks and their order.
+1. Work in the `<feature_directory>` you stamped the start in, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present. Read `.specify/memory/constitution.md` when it exists: a rule about how work is done (tests first, a review, docs) shows in the tasks and their order. An exception the person granted, a `by: you` decision that names the rule, is part of the rules.
 
 2. Create `<feature_directory>/tasks.md` organized **by user story**, so each story can be implemented, tested, and delivered as an independent increment. Use the line format `- [ ] **T###** [P?] [US#] Description · exact/file/path`:
    - `[P]` marks a task that is **independent** of the others in its wave: a different file with no incomplete dependency, so it can be built in any order or in parallel.
