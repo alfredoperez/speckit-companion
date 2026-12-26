@@ -71,7 +71,7 @@ describe('a new workflow (FR-010)', () => {
         host.querySelector<HTMLInputElement>('input[value="preset:turbo"]')!.click();
         await flush();
         expect(Array.from(host.querySelectorAll('.pb-nw-facts dd')).map(el => el.textContent)).toEqual([
-            'Specify, Implement', 'spec.md, with the plan and tasks inside it', 'A smaller run than Normal']);
+            'Specify, Implement, Converge', 'spec.md with the plan in it, tasks.md', 'A smaller run than Normal']);
     });
 
     it('claims no facts for a preset an older installed extension sent without them', async () => {

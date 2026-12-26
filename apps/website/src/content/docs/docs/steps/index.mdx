@@ -60,7 +60,7 @@ The Companion command sizes the change before it writes the spec, and prints the
 | --- | --- | --- |
 | Simple | Understood, touches nothing risky (stored data, security, a contract others use, ordering, delivery, untested behavior), and someone could finish it from the request and the diff | Writes the spec with a short Approach and the task list in the same pass. The next step is implement. |
 | Normal | Anything else | Writes only the spec. You continue with plan, then tasks. |
-| Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal. The verdict is recorded. |
+| Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal, with a notice. The [Roadmap template](/docs/steps#splitting-a-big-change) offers to split it. |
 
 A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Sized simple: 6 files, 8 tasks projected`.
 
@@ -191,7 +191,6 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Plan | **Ask about an open choice** | Asks the plan's one open choice at the review stop, waits for your answer, and corrects the plan if you pick another option. | More checks |
 | Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | Brownfield |
 | Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | More checks |
-| Tasks | **Cite constrained fields** | Points the task that builds a field with a rule to that field in the data model. | None |
 | Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Brownfield, More checks |
 
 ## Auto
@@ -211,7 +210,7 @@ Auto runs specify, plan, tasks, implement and converge in order without stopping
 
 It needs the Companion Spec Kit extension, the SpecKit Companion workflow, and an assistant that keeps working after a step finishes. In a terminal that runs one command and stops, auto runs the first step and stops there.
 
-Four things differ from running the steps yourself:
+Five things differ from running the steps yourself:
 
 - A change sized simple goes from specify straight to implement.
 - The run is marked unattended, so a [hook](/docs/customize/workflow-builder) that would stop and ask a person records the checkpoint and carries on.
@@ -279,12 +278,14 @@ A replaced spec reads "replaced by" and the newer spec's name in the Specs list.
 
 ## Stock or Companion, measured
 
-One benchmark run (2026-06-10) built the same features through each workflow at three sizes, scored by an independent judge. Timing is one sample per cell, so read it as a direction.
+The same feature was built once with each workflow (2026-12-25). It's one run each, so read it as a direction.
 
-| Easy / medium / hard | Spec Kit | SpecKit Companion |
-| --- | --- | --- |
-| `spec.md` lines | 61 / 91 / 94 | 24 / 29 / 36 |
-| Throwaway side files | 3 / 4 / 4 | 0 / 0 / 0 |
-| Wall-clock | 2m05s / 4m31s / 7m38s | 3m03s / 5m03s / 5m59s |
+| | Spec Kit | Companion, Normal | Companion, Turbo |
+| --- | --- | --- | --- |
+| Words written before the code | 5,392 | 3,891 | 1,305 |
+| Files written before the code | 8 | 5 | 4 |
+| Time to working code | 17 min | 23 min | 12 min |
+| Time with converge and its fixes | 19 min | 36 min | 22 min |
+| Cost to working code | $2.52 | $4.02 | $1.65 |
 
-Companion specs run about 60 to 68% leaner. Correctness tied: every cell shipped a passing build and scored 5.0 out of 5 from the judge.
+Every build passed the same hidden checks. Normal takes longer because it draws the plan and has a fresh worker check each requirement. On a second feature, built four times with each, Turbo averaged 17 minutes and Normal 37, with the same score.

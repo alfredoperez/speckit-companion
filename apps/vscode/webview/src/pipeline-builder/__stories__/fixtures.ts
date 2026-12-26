@@ -95,7 +95,7 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'brownfield',
             label: 'Brownfield',
-            summary: 'For changing a system that already exists. The task list is challenged before it runs, and a person opens the result before it is called done.',
+            summary: 'For changing a system that already exists. It works on its own branch, a full run\'s task list is challenged before it runs, and a person opens the result before it is called done.',
             size: 'larger',
             folds: [],
             alsoWrites: ['verify.md'],
@@ -104,7 +104,7 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'classic',
             label: 'Classic spec-kit',
-            summary: 'Stock spec-kit\'s document shapes: prioritized P1/P2/P3 user stories, and the full Technical Context block in the plan.',
+            summary: 'Stock spec-kit\'s document shapes: prioritized P1/P2/P3 user stories, and, on a full run, the Technical Context block in the plan.',
             size: '',
             folds: [],
             alsoWrites: [],
@@ -131,7 +131,7 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'turbo',
             label: 'Turbo',
-            summary: 'For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step, no stops.',
+            summary: 'For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step and no approvals, unless the change is risky.',
             size: 'smaller',
             folds: ['plan', 'tasks'],
             alsoWrites: [],

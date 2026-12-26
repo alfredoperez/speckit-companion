@@ -50,8 +50,9 @@ function Details({ start }: { start: Start }) {
     // An older installed extension sends a preset with no facts, so none are claimed for it.
     const known = preset === SHIPPED || preset?.folds;
     const folds = preset?.folds ?? [];
-    const runs = STEPS.filter(step => !folds.includes(step)).map(titled).join(', ');
-    const writes = ['spec.md', ...['plan', 'tasks'].filter(step => !folds.includes(step)).map(step => `${step}.md`),
+    const runs = STEPS.filter(step => !folds.includes(step)).map(titled).join(', ')
+        + (folds.length ? ', Converge' : ', then Converge unless the requirements check is clean');
+    const writes = [...(folds.includes('plan') ? ['spec.md with the plan in it'] : ['spec.md', 'plan.md']), 'tasks.md',
         ...(preset?.alsoWrites ?? [])].join(', ');
     const base = document.body.dataset.pictures;
     const shows = preset && PICTURES[preset.name];
@@ -66,7 +67,7 @@ function Details({ start }: { start: Start }) {
                 <dl class="pb-nw-facts">
                     <dt>Runs</dt><dd>{runs}</dd>
                     {Boolean(preset.adds?.length) && <><dt>Adds</dt><dd>{preset.adds!.join(', ')}</dd></>}
-                    <dt>Writes</dt><dd>{writes}{folds.length > 0 && `, with the ${folds.join(' and ')} inside it`}</dd>
+                    <dt>Writes</dt><dd>{writes}</dd>
                     {preset.size && <><dt>Size</dt><dd>A {preset.size} run than Normal</dd></>}
                 </dl>
             )}
