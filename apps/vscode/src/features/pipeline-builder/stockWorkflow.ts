@@ -188,9 +188,9 @@ function installedWorkflows(workspaceRoot: string): InstalledWorkflow[] {
         found.push({
             dir: name,
             rel,
-            id: String(meta.id ?? name),
-            name: String(meta.name ?? name),
-            description: String(meta.description ?? '').trim(),
+            id: text(meta.id) || name,
+            name: text(meta.name) || name,
+            description: text(meta.description),
             steps: rawSteps(steps),
         });
     }
@@ -238,12 +238,27 @@ type RawStep = Record<string, unknown>;
 
 const isStep = (value: unknown): value is RawStep => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const rawSteps = (value: unknown): RawStep[] => (Array.isArray(value) ? value.filter(isStep) : []);
-/** One line of a field, without the braces of a lone expression. */
-const line = (value: unknown): string => String(value ?? '').trim().split('\n')[0].replace(/^\{\{\s*([^{}]*?)\s*\}\}$/, '$1');
+/** A field as text. A file can put a mapping where text belongs, and that reads as nothing. */
+const text = (value: unknown): string => (['string', 'number', 'boolean'].includes(typeof value) ? String(value).trim() : '');
 
-const REJECTED: Record<string, string> = {
-    abort: 'Reject ends the run', retry: 'Reject asks you again', skip: 'Reject carries on to the next step',
-};
+/** The first line of a field, marked when there is more, without the braces of a lone expression. */
+function line(value: unknown): string {
+    const [first, ...rest] = text(value).split('\n');
+    const bare = first.startsWith('{{') && first.endsWith('}}') ? first.slice(2, -2) : '';
+    return (bare && !/[{}]/.test(bare) ? bare.trim() : first) + (rest.length ? ' …' : '');
+}
+
+const REJECTED: Record<string, string> = { abort: 'ends the run', retry: 'asks you again', skip: 'carries on to the next step' };
+
+function gateOf(raw: RawStep): StockStepRow['gate'] {
+    const answers = (Array.isArray(raw.options) ? raw.options : ['approve', 'reject']).map(text).filter(Boolean);
+    const no = answers.find(answer => ['reject', 'abort'].includes(answer.toLowerCase()));
+    const then = REJECTED[text(raw.on_reject ?? 'abort')];
+    const file = text(raw.show_file);
+    return {
+        answers, onReject: no && then ? `${no[0].toUpperCase()}${no.slice(1)} ${then}` : '', ...(file ? { file } : {}),
+    };
+}
 
 /** The steps directly inside a branch or a loop. */
 function inside(raw: RawStep): RawStep[] {
@@ -255,9 +270,9 @@ function inside(raw: RawStep): RawStep[] {
 function stepRow(
     raw: RawStep, registry: Record<string, unknown> | null, installed: ReadonlySet<string>,
 ): StockStepRow {
-    const id = String(raw.id ?? '');
-    const type = String(raw.type ?? 'command');
-    const command = String(raw.command ?? '');
+    const id = text(raw.id);
+    const type = text(raw.type ?? 'command');
+    const command = text(raw.command);
     const row = (kind: StockStepRow['kind'], label: string, more: Partial<StockStepRow> = {}): StockStepRow =>
         ({ id, command: '', kind, label, writes: [], hooks: [], ...more });
     switch (type) {
@@ -265,24 +280,19 @@ function stepRow(
             : row('other', 'A step that names no command', { runs: 'Spec Kit refuses this workflow' });
         case 'prompt': return row('prompt', 'Ask your assistant', { runs: line(raw.prompt) });
         case 'shell': return row('shell', 'Run in the shell', { runs: line(raw.run) });
-        case 'gate': return row('gate', String(raw.message ?? 'Review required.').trim(), {
-            gate: {
-                answers: (Array.isArray(raw.options) ? raw.options : ['approve', 'reject']).map(String),
-                onReject: REJECTED[String(raw.on_reject ?? 'abort')] ?? '',
-                ...(raw.show_file ? { file: String(raw.show_file) } : {}),
-            },
-        });
+        case 'gate': return row('gate', text(raw.message) || 'Review required.', { gate: gateOf(raw) });
         case 'if':
         case 'switch':
             return row('branch', 'Pick one way', { runs: line(raw.condition ?? raw.expression), holds: inside(raw).length });
         case 'while':
         case 'do-while': {
-            const most = Number(raw.max_iterations);
-            return row('loop', most > 0 ? `Repeat, up to ${most} times` : 'Repeat', {
+            // Spec Kit stops at 10 when the file sets no limit.
+            const most = Number.isInteger(raw.max_iterations) ? raw.max_iterations : 10;
+            return row('loop', `Repeat, up to ${most} times`, {
                 runs: `while ${line(raw.condition)}`, holds: inside(raw).length,
             });
         }
-        default: return row('other', 'Another kind of step', { runs: type });
+        default: return row('other', 'Another kind of step', { runs: type || 'no type' });
     }
 }
 
