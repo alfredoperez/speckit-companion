@@ -107,7 +107,7 @@ export const CompanionOnASavedWorkflow: Story = {
             initialContent="Add a quiet-footer mode to the spec viewer."
             workflows={[
                 { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
-                { name: 'companion', displayName: 'SpecKit Companion · turbo', description: 'specs 60–68% leaner, same correctness', installed: true, projectWorkflow: 'turbo' },
+                { name: 'companion', displayName: 'SpecKit Companion · turbo', description: 'specs 60–68% leaner, same correctness', installed: true, projectWorkflow: { name: 'turbo', built: true } },
             ]}
             selectedWorkflow="companion"
         />

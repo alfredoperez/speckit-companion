@@ -781,6 +781,32 @@ await ownWindow(SEVERAL, {}, addTwoProjects, async (project, { openFolders, fold
         return `workflows "${before}" then "${after}"; ${prompt.split('\n')[0].slice(0, 60)} in ${folder}`;
     }, { needs: 'fixtures', check: true });
 
+    await step('new-spec-workflow', 'New Spec names the workflow the project is on, and Change workflow opens the builder there', async () => {
+        await clear();
+        await quiet();
+        const config = join(companion, '.specify', 'companion.yml');
+        const saved = join(companion, '.specify', 'companion', 'workflows', 'turbo.yml');
+        mkdirSync(dirname(saved), { recursive: true });
+        cpSync(join(EXTENSION, 'apps/speckit-extension/workflows/presets/turbo.yml'), saved);
+        writeFileSync(config, 'workflow: "turbo"\n');
+        try {
+            await inline(COMPANION_PROJECT, 'New Spec');
+            const line = webview().locator('#workflowPitch', { hasText: 'This project is set to the turbo workflow, which is not built yet.' });
+            await line.waitFor({ timeout: 15000 });
+            const picked = await webview().locator('#workflowChoices').evaluate(select => select.selectedOptions[0]?.textContent);
+            await shot('new-spec-workflow');
+            if (picked !== 'SpecKit Companion · turbo') throw new Error(`the menu says "${picked}"`);
+            await line.getByRole('button', { name: 'Change workflow' }).click();
+            await webview().locator('.builder-project-name', { hasText: COMPANION_PROJECT }).waitFor({ timeout: 20000 });
+            const active = (await webview().getByRole('button', { name: /^Workflow: / }).first().innerText()).trim();
+            if (active !== 'turbo') throw new Error(`the builder shows "${active}"`);
+            return `${picked}; the builder opens on ${active}`;
+        } finally {
+            rmSync(config);
+            rmSync(saved);
+        }
+    }, { needs: 'fixtures', check: true });
+
     await step('projects-builder', 'The Workflow Builder opens on its row\'s project, a stock project has no Build, and Build changes only the project chosen', async () => {
         await clear();
         await quiet();

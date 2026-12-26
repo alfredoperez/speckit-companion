@@ -23,6 +23,9 @@ import { getProjectRoot } from '../../core/projectRoot';
 import { getConfiguredProviderType, AIProviderType } from '../../ai-providers/aiProvider';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { declaredStepFile } from '../specs/featureSpecPath';
+import { readPipelineBuildState } from '../specs/pipelineBuild';
+import { needsBuild } from '../../protocol/pipeline';
+import type { ProjectWorkflow } from '../../protocol/spec-editor';
 
 /**
  * Legacy alias — existing .spec-context.json files may use "default".
@@ -254,8 +257,8 @@ export interface WorkflowChoice {
     description: string;
     installed: boolean;
     supportsAuto?: boolean;
-    /** Companion's own entry: the saved workflow the project is on, `shipped`, or '' for its own configuration. */
-    projectWorkflow?: string;
+    /** Companion's own entry: the saved workflow the project is on, `shipped`, or '' for its own configuration, and whether its commands are built. */
+    projectWorkflow?: ProjectWorkflow;
     entryCommand: string;
     specifyCommands?: Array<{ name: string; title: string; command: string; tooltip?: string }>;
 }
@@ -269,16 +272,18 @@ export interface WorkflowChoice {
  * hiding the option.
  */
 /**
- * The workflow `.specify/companion.yml` puts this project on: a saved one's name, `shipped`, or '' for the file's own configuration.
+ * The workflow `.specify/companion.yml` puts this project on, and whether a build has written its commands.
  * The build writes the same `/speckit.companion.*` bodies either way, so it is named on the Companion entry rather than offered beside it.
  */
-function projectWorkflow(root: string | undefined): string {
-    if (!root) return 'shipped';
+function projectWorkflow(root: string | undefined): ProjectWorkflow {
+    if (!root) return { name: 'shipped', built: true };
+    const { kind } = readPipelineBuildState(root);
+    const built = !needsBuild(kind);
     try {
         const text = fs.readFileSync(path.join(root, '.specify', 'companion.yml'), 'utf-8');
-        return text.match(/^\s*workflow:\s*["']?([^"'#\s]+)/m)?.[1] ?? '';
+        return { name: text.match(/^workflow:[ \t]*["']?([^"'#\s]+)/m)?.[1] ?? '', built };
     } catch {
-        return 'shipped';
+        return { name: kind === 'unconfigured' ? 'shipped' : '', built };
     }
 }
 
@@ -302,7 +307,7 @@ export function buildWorkflowChoices(
         {
             name: COMPANION_WORKFLOW.name,
             displayName: (COMPANION_WORKFLOW.displayName ?? COMPANION_WORKFLOW.name)
-                + (ownWorkflow === 'shipped' ? '' : ` · ${ownWorkflow || 'customised by this project'}`),
+                + (ownWorkflow.name === 'shipped' ? '' : ` · ${ownWorkflow.name || 'customised by this project'}`),
             description: COMPANION_WORKFLOW.description ?? '',
             installed: isCompanionSelectable(root),
             supportsAuto: true,

@@ -271,10 +271,11 @@ describe('buildWorkflowChoices — the one pick-surface builder (FR-007)', () =>
     });
 
     it.each([
-        ['workflow: "turbo"\n', 'SpecKit Companion · turbo', 'turbo'],
-        ["workflow: shipped # parked\n", 'SpecKit Companion', 'shipped'],
-        ['commands:\n  plan: {}\n', 'SpecKit Companion · customised by this project', ''],
-        [undefined, 'SpecKit Companion', 'shipped'],
+        ['workflow: "turbo"\n', 'SpecKit Companion · turbo', { name: 'turbo', built: false }],
+        ["workflow: shipped # parked\n", 'SpecKit Companion', { name: 'shipped', built: false }],
+        ['workflow:\ncommands:\n  plan: {}\n', 'SpecKit Companion · customised by this project', { name: '', built: false }],
+        ['commands:\n  plan: {}\n', 'SpecKit Companion · customised by this project', { name: '', built: false }],
+        [undefined, 'SpecKit Companion', { name: 'shipped', built: true }],
     ])('names the workflow the project is on: %j', (yml, displayName, projectWorkflow) => {
         (isCompanionInstalled as jest.Mock).mockReturnValue(true);
         mockConfig('claude', []);
