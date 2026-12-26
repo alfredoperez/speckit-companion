@@ -79,12 +79,20 @@ function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[]
 }
 
 function bundlePoints(verb: SetupVerb, item: SetupItem): string[] {
-    const parts = detail(item, 'Adds');
-    if (verb === 'add') { return [parts ? `Adds: ${parts}.` : `Adds ${item.facts || 'what its repository lists'}.`]; }
+    const brings = detail(item, 'Brings');
+    const added = detail(item, 'Added');
+    if (verb === 'add') { return [brings ? `Adds: ${brings}.` : `Adds ${item.facts || 'what its repository lists'}.`]; }
     if (verb === 'update') {
-        return [...(parts ? [`Brings up to date: ${parts}.`] : []), 'Changes made to those files here are lost.'];
+        return [
+            item.next ? `The new version brings: ${item.next}.` : 'What the new version brings could not be read.',
+            'A part it no longer has is removed, unless another bundle needs it.',
+            'Changes made to those files here are lost.',
+        ];
     }
-    return [...(parts ? [`Removes: ${parts}.`] : []), 'What another bundle still needs stays.'];
+    return [
+        added ? `Removes what it added: ${added}.` : 'It added nothing of its own, so only its record goes.',
+        'What another bundle still needs stays.',
+    ];
 }
 
 const NOUN: Record<SetupKind, string> = { extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset' };

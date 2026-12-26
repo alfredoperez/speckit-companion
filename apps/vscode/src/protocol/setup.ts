@@ -22,6 +22,8 @@ export interface SetupItem {
     warning?: string;
     /** A newer version Spec Kit can put in its place by name. */
     latest?: string;
+    /** What the newer version of a bundle brings. */
+    next?: string;
     /** Lower wins. */
     priority?: number;
     /** Where its source is, for something in a catalog. */

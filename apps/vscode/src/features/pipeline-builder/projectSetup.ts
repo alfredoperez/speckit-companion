@@ -108,13 +108,15 @@ function workflows(root: string): SetupItem[] {
 function bundles(root: string): SetupItem[] {
     const records = load(path.join(root, SPECIFY, 'bundle-records.json'), JSON.parse)?.bundles;
     return docs(records).filter(record => text(record.bundle_id)).map(record => {
-        const parts = docs(record.required_components ?? record.contributed_components)
-            .map(part => `${text(part.kind).replace(/s$/, '')} ${text(part.id)} ${text(part.version)}`.trim());
+        const named = (parts: unknown) => docs(parts)
+            .map(part => `${text(part.kind).replace(/s$/, '')} ${text(part.id)} ${text(part.version)}`.trim()).join(', ');
+        // It only takes back what it added: a part that was here before it stays.
+        const [parts, own] = [named(record.required_components ?? record.contributed_components), named(record.contributed_components)];
         return {
             id: text(record.bundle_id), name: text(record.bundle_id), version: text(record.version),
             description: '', author: '', enabled: true,
-            facts: parts.length ? `Added ${parts.join(', ')}` : '',
-            details: parts.length ? [{ label: 'Adds', value: parts.join(', ') }] : [],
+            facts: parts ? `Brings ${parts}` : '',
+            details: [...(parts ? [{ label: 'Brings', value: parts }] : []), ...(own ? [{ label: 'Added', value: own }] : [])],
         };
     });
 }
@@ -164,7 +166,10 @@ export function unreadCatalogs(): SetupCatalogs {
 export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
     return {
         extension: extensions(root).map(item => withLatest(item, catalogs?.extension)),
-        bundle: bundles(root).map(item => withLatest(item, catalogs?.bundle)), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
+        bundle: bundles(root).map(item => {
+            const next = catalogs?.bundle.available.find(entry => entry.id === item.id)?.details ?? [];
+            return { ...withLatest(item, catalogs?.bundle), next: next.find(detail => detail.label === 'Brings')?.value };
+        }), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
     };
 }
 

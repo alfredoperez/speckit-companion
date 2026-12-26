@@ -33,12 +33,15 @@ describe('what a project has installed', () => {
         expect(ghost.problem).toContain('files are gone');
     });
 
-    it('names what a bundle added', () => {
+    it('tells what a bundle brings from what it added itself, which is all a removal takes back', () => {
         write('bundle-records.json', { bundles: [{
             bundle_id: 'bugfix', version: '1.0.3',
-            contributed_components: [{ kind: 'extensions', id: 'bug', version: '1.0.2' }, { kind: 'workflows', id: 'bugfix', version: '1.0.1' }],
+            contributed_components: [{ kind: 'workflows', id: 'bugfix', version: '1.0.1' }],
+            required_components: [{ kind: 'extensions', id: 'bug', version: '1.0.2' }, { kind: 'workflows', id: 'bugfix', version: '1.0.1' }],
         }] });
-        expect(readInstalled(root).bundle[0].facts).toBe('Added extension bug 1.0.2, workflow bugfix 1.0.1');
+        expect(readInstalled(root).bundle[0].details).toEqual([
+            { label: 'Brings', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }, { label: 'Added', value: 'workflow bugfix 1.0.1' },
+        ]);
     });
 
     it('opens only the manifest of something installed', () => {

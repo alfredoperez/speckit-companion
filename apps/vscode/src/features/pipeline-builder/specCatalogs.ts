@@ -107,6 +107,7 @@ type Entries = Record<string, Record<string, unknown>>;
 
 /** Fetches and parses one file, or takes the copy kept outside the project while it is fresh. */
 async function fetchKept<T>(url: string, cacheDir: string, again: boolean, parse: (body: string) => T): Promise<T> {
+    // shortcut: a catalog in a local file counts as unread, so what follows it is listed only; read it if a team asks.
     if (!HTTPS.test(url)) { throw new Error('only https addresses are read'); }
     const file = path.join(cacheDir, `${createHash('sha256').update(url).digest('hex').slice(0, 24)}.json`);
     if (!again) {
@@ -152,7 +153,7 @@ function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>
     // Companion publishes its newest build at one address; the catalog can be releases behind.
     const archive = kind === 'extension' && id === 'companion' ? RELEASE_URL : cleanUrl(entry.download_url);
     const brings = (entry.provides ?? {}) as Record<string, unknown>;
-    const counts = ['extension', 'workflow', 'preset', 'command', 'hook'].flatMap(noun => {
+    const counts = ['extension', 'workflow', 'preset', 'step', 'bundle', 'command', 'hook'].flatMap(noun => {
         const count = Number(brings[`${noun}s`]);
         return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
     });
@@ -186,7 +187,7 @@ export async function readCatalog(root: string, kind: SetupKind, cacheDir: strin
     if (kind === 'bundle') {
         await Promise.all(result.available.map(async item => {
             const parts = await bundleParts(item.archive ?? '', cacheDir, again).catch(() => '');
-            if (parts) { item.details = [{ label: 'Adds', value: parts }]; }
+            if (parts) { item.details = [{ label: 'Brings', value: parts }]; }
         }));
     }
     return result;
