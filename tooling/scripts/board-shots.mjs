@@ -26,6 +26,13 @@ for (const name of ['spec.md', 'plan.md', 'tasks.md', 'research.md', 'data-model
 cpSync(join(TEAMBOARD, 'spec-context.completed.json'), join(rich, '.spec-context.json'));
 for (const id of ['T001', 'T002', 'T003', 'T004', 'T005', 'T006']) tickTask(join(rich, 'tasks.md'), id);
 mkdirSync(join(root, '.specify/extensions/companion'), { recursive: true });
+/** A constitution and an assistant, so the project's health box has nothing to say. */
+const setUp = (project) => {
+    mkdirSync(join(project, '.specify/memory'), { recursive: true });
+    writeFileSync(join(project, '.specify/memory/constitution.md'), '# Teamboard Constitution\n\n## Core Principles\n\n### I. Tests come first\nEvery change ships with a test that fails without it.\n');
+    writeFileSync(join(project, '.specify/integration.json'), JSON.stringify({ installed_integrations: ['copilot'] }));
+};
+setUp(root);
 const board = await createSpecServer({ root, send: async () => true });
 const browser = await chromium.launch({ headless: true, channel: 'chrome' });
 const opts = { viewport: { width: 1180, height: 760 }, deviceScaleFactor: 2, colorScheme: 'light' };
@@ -43,6 +50,10 @@ await page.click('.spec-card[data-id="specs/041-profile-photo-upload"]');
 await page.waitForSelector('.next-title:has-text("finished")');
 await page.waitForSelector('.dossier-timing__duration');
 await shot(page, 'board-completed-overview');
+// The Copilot app page opens with this one: the list beside a finished spec and its Overview.
+await page.setViewportSize({ width: 1208, height: 1034 });
+await shot(page, 'board-overview-tall');
+await page.setViewportSize(opts.viewport);
 // The board in a panel dragged narrow: one pane at a time, the list and then the spec.
 const narrow = await browser.newPage({ ...opts, viewport: { width: 420, height: 760 } });
 await narrow.goto(board.url);
@@ -76,6 +87,7 @@ const walkRoot = join(mkdtempSync(join(tmpdir(), 'canvas-page-walk-')), 'teamboa
 mkdirSync(join(walkRoot, '.specify/extensions/companion'), { recursive: true });
 for (const demo of ['_02_demo-tasked', '_03_demo-living']) cpSync(join(REPO, 'specs', demo), join(walkRoot, 'specs', demo), { recursive: true });
 writeTeamboardRun(REPO, join(walkRoot, 'specs', RUN_FOLDER), RUN_STATES[0]);
+setUp(walkRoot);
 const walk = await createSpecServer({ root: walkRoot, send: async () => true });
 const wp = await browser.newPage(opts);
 for (const state of RUN_STATES) {
@@ -96,6 +108,7 @@ await walk.close();
 const stockRoot = join(mkdtempSync(join(tmpdir(), 'canvas-page-stock-')), 'todo-app');
 mkdirSync(join(stockRoot, 'specs'), { recursive: true });
 cpSync(join(REPO, 'specs', '_01_demo-planned'), join(stockRoot, 'specs', '_01_demo-planned'), { recursive: true });
+setUp(stockRoot);
 const stock = await createSpecServer({ root: stockRoot, send: async () => true });
 const sp = await browser.newPage(opts);
 await sp.goto(stock.url);
@@ -104,7 +117,11 @@ await sp.waitForFunction(() => document.body.classList.contains('vscode-light'))
 await shot(sp, 'board-stock');
 await sp.locator('.next .install-hint .btn-link').click();
 await sp.waitForTimeout(300);
-await shot(sp, 'board-install-hint', {x:360,y:57,width:820,height:470});
+// Companion is missing here on purpose, so the health box stays: fold it and start the crop under it.
+await sp.click('#project-health summary');
+await sp.waitForTimeout(300);
+const under = await sp.locator('.next').evaluate(next => next.closest('main').getBoundingClientRect().top);
+await shot(sp, 'board-install-hint', {x:360,y:under,width:820,height:470});
 await sp.click('#new-spec-toggle');
 await sp.waitForTimeout(300);
 await shot(sp, 'board-stock-new-spec');

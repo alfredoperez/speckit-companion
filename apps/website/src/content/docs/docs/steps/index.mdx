@@ -106,8 +106,8 @@ When tasks settles, **Tasks** is checked, the badge reads **Tasks Created**, and
 
 <DocFigure
   src="live-step-tasks.png"
-  alt="The Tasks tab of Profile Photo Upload after tasks. The badge reads Tasks Created, Specification, Plan and Tasks are checked, and Phase 1, Service, lists tasks T001 to T004 with empty checkboxes."
-  caption="After tasks: the badge reads Tasks Created, every document is checked, and each phase lists its tasks with empty boxes."
+  alt="The Tasks tab of Profile Photo Upload after tasks. The badge reads Tasks Created, Specification, Plan and Tasks are checked, and Phase 1, Service, lists tasks T001 to T004, each marked To do."
+  caption="After tasks: the badge reads Tasks Created, every document is checked, and each phase lists its tasks as To do."
 />
 
 Under **Other actions**: **Analyze** cross-checks the spec, the plan and the tasks for consistency. **Create GitHub issues** sends `/speckit.taskstoissues`, which creates one GitHub issue per task. On Spec Kit 1.4 and later it sends `/speckit.github.taskstoissues`, which needs Spec Kit's `github` extension (`specify extension add github`).
@@ -127,8 +127,8 @@ Implement works through `tasks.md` and writes the code. In the Companion workflo
 
 <DocFigure
   src="live-step-implement.png"
-  alt="The Tasks tab of Profile Photo Upload during implement. The badge reads Implementing, the Tasks tab shows 50%, and under Phase 1 tasks T001 and T002 are ticked, each with a line saying what was done and the files it touched."
-  caption="Implement, halfway: the badge reads Implementing, the Tasks tab carries the percentage, and each finished task is ticked."
+  alt="The Tasks tab of Profile Photo Upload during implement. The badge reads Implementing, the Tasks tab shows 50%, and under Phase 1 tasks T001 to T003 read Done, each with a line saying what was done and the files it touched, while T004 reads Running."
+  caption="Implement, halfway: the badge reads Implementing, the Tasks tab carries the percentage, and each finished task reads Done."
 />
 
 The Companion command builds every phase in one session and records a phase's tasks the moment its last one finishes, with one line on what was done and the files it touched, so a run that stops halfway picks up at the next unchecked task.
@@ -156,7 +156,7 @@ Converge is Spec Kit's own command. It checks the code against the spec, the pla
 
 <DocFigure
   src="live-converge-footer.png"
-  alt="The Overview of a completed spec with the footer reading Run complete, then Converge, Archive and Reactivate."
+  alt="The Overview of a completed spec with the footer reading Run complete, then Converge, Other actions, Archive and Reactivate."
   caption="A finished spec's footer offers Converge beside Archive and Reactivate."
 />
 

@@ -272,6 +272,11 @@
       "to": "docs/screenshots/live-mod-specs.png"
     }
   ],
+  "board-overview-tall": [
+    {
+      "to": "apps/website/public/canvas/board.png"
+    }
+  ],
   "board-completed-overview": [
     {
       "to": "docs/screenshots/live-copilot-finished.png"
