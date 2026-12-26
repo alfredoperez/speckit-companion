@@ -12,6 +12,7 @@
  * do is read and write real files. Only the two seams that shell out — the
  * graph reader and the configuration writer — are stood in for.
  */
+import { SetupVerb, setupCommand } from '../../../src/protocol/setup';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
@@ -1463,8 +1464,8 @@ describe('updating a Spec Kit preset', () => {
         install('mine', { source: 'local' });
         catalogs('listed');
         await panel.__receive({ type: 'readSetup' });
-        for (const [verb, id] of [['add', 'listed'], ['update', 'mine'], ['add', 'x; touch y'], ['remove', 'gone']]) {
-            await panel.__receive({ type: 'changeSetup', kind: 'preset', verb, id });
+        for (const [verb, id] of [['add', 'listed'], ['update', 'mine'], ['add', 'x; touch y'], ['remove', 'gone']] as Array<[SetupVerb, string]>) {
+            await panel.__receive({ type: 'changeSetup', kind: 'preset', verb, id, shown: setupCommand({ kind: 'preset', id, verb }) });
         }
         expect(commands()).toEqual([]);
         expect(panel.__lastPosted('projectSetup').setup.catalogs.preset.listed[0].id).toBe('listed');
@@ -1474,15 +1475,18 @@ describe('updating a Spec Kit preset', () => {
         install(id, { source: { catalog: 'default' } });
         catalogs('listed');
         await panel.__receive({ type: 'readSetup' });
-        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id });
+        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id, shown: `specify preset update ${id} --priority 10` });
         expect(commands()).toEqual([]);
     });
 
-    it('updates one it can add again, and keeps its priority', async () => {
+    it('updates one it can add again, keeps its priority, and runs only the command the person saw', async () => {
         install('house', { source: { catalog: 'default' }, priority: 3 });
         catalogs('listed');
         await panel.__receive({ type: 'readSetup' });
-        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id: 'house' });
+        const update = { type: 'changeSetup', kind: 'preset', verb: 'update', id: 'house' };
+        await panel.__receive({ ...update, shown: 'specify preset update house --priority 10' });
+        expect(commands()).toEqual([]);
+        await panel.__receive({ ...update, shown: 'specify preset update house --priority 3' });
         await new Promise(resolve => setImmediate(resolve));
         expect(commands()).toEqual(['specify preset update house --priority 3']);
     });

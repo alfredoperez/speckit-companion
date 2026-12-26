@@ -4,7 +4,7 @@ import * as path from 'path';
 import { getConfiguredProviderType, getProviderDisplayName } from '../ai-providers/aiProvider';
 import type { AIProviderType } from '../ai-providers/aiProvider';
 import { detectHostIde } from '../ai-providers/ideChatProvider';
-import { resolveIntegrationProvider } from './specKitAgent';
+import { providerForAgent, resolveIntegrationProvider, resolveSpecKitAgent } from './specKitAgent';
 import { parseIntegrationAgent } from './specKitUpgrade';
 import { getProjectRoot } from '../core/projectRoot';
 
@@ -17,6 +17,13 @@ async function setProvider(target: AIProviderType): Promise<void> {
         ? vscode.ConfigurationTarget.Workspace
         : vscode.ConfigurationTarget.Global;
     await config.update('aiProvider', target, scope);
+}
+
+/** The provider Companion would send to with this agent as the project's default: the one it uses now, one it can switch to, or none. */
+export function followedProvider(agent: string): AIProviderType | undefined {
+    const configured = getConfiguredProviderType();
+    return resolveIntegrationProvider(configured, detectHostIde(), agent)
+        ?? (resolveSpecKitAgent(configured, detectHostIde()) === agent && providerForAgent(agent) ? configured : undefined);
 }
 
 /** Sends to the project's new default agent from now on, when Companion can. */

@@ -47,6 +47,15 @@ describe('the assistants of a project', () => {
         expect(done()).toBe(false);
         write('.specify/integrations/claude.manifest.json', { version: '1.6.0', files: { [PLAN]: hash('plan') } });
         expect(done()).toBe(true);
+        write('.specify/integration.json', { installed_integrations: ['claude', 'kimi'], default_integration: 'kimi' });
+        expect(done()).toBe(false);
+    });
+
+    it('takes a file another assistant wrote after it as shared, not as an edit', () => {
+        write('.specify/integrations/kimi.manifest.json', { version: '1.5.1', files: { [PLAN]: hash('theirs') } });
+        write(PLAN, 'theirs');
+        expect(readAssistants(root)[0]).toMatchObject({ facts: 'Skills in .claude/skills · shared with kimi' });
+        expect(readAssistants(root)[0].stale).toBeUndefined();
     });
 
     it("sees an extension's commands only the active one was given", () => {

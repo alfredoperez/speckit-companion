@@ -57,9 +57,9 @@ Spec Kit writes its commands into the project once for each assistant. This tab 
 - **Default** marks the one Spec Kit writes for first. **Make default** moves the mark. Companion then sends to that assistant too, when it can.
 - **Add** sets the project up for one more. The first one stays.
 - **Refresh** shows when command files are missing, edited, or from an older Spec Kit, and when an extension's commands are not there for that assistant. If you edited a file, the dialog names it first, since a refresh writes over it.
-- **Remove** deletes the command files of that assistant and keeps the ones you edited.
+- **Remove** deletes the command files of that assistant. It keeps the Spec Kit ones you edited.
 
-Spec Kit gives an extension's commands only to the default assistant. So **Add** and **Refresh** make the new one the default for a moment, then give the default its place back. **Upgrade Project Files** does the same for every assistant, so Companion's commands are there for each of them.
+Spec Kit gives an extension's commands only to the default assistant. So **Add** and **Refresh** make the new one the default for a moment, then give the default its place back. **Upgrade Project Files** does the same for every assistant, so Companion's commands are there for each of them. Each of these writes the extensions' commands again, so a change you made to one in an assistant's folder is lost. Change it in the extension instead.
 
 ## Make a change
 
