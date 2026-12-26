@@ -43,6 +43,8 @@ export interface SetupItem {
     /** An assistant whose files need writing again, and whether that writes over changes made to them. */
     stale?: boolean;
     edited?: boolean;
+    /** Something it needs is missing or old. An edit alone is the person's choice. */
+    broken?: boolean;
     /** The assistant Spec Kit writes for first. */
     isDefault?: boolean;
     /** What Companion sends to once this assistant is the default; left out when its setting would stay as it is. */

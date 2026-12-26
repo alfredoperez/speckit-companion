@@ -844,32 +844,51 @@ def check_numbering(feature_dir: Path) -> tuple:
 
 
 #: The program at the start of a hook command, then Spec Kit's dispatcher and one of Companion's events.
-_EVENT_HOOK = re.compile(r"""^\s*(&\s*)?('[^']*'|"[^"]*"|\S+)\s+\S*\.specify/events\.py\S*\s+['"]?speckit\.companion\.""")
+_EVENT_HOOK = re.compile(r"""^\s*(?:&\s*)?('[^']*'|"[^"]*"|\S+)\s+\S*\.specify/events\.py\S*\s+['"]?speckit\.companion\.""")
 #: Where Spec Kit writes each agent's hooks.
-_HOOK_FILES = (".claude/settings.json", ".gemini/settings.json", ".qwen/settings.json", ".codex/hooks.json",
-               ".cursor/hooks.json", ".github/hooks/*.json")
+_HOOK_FILES = (".claude/settings.json", ".gemini/settings.json", ".qwen/settings.json", ".cursor/hooks.json",
+               ".github/hooks/*.json", ".devin/hooks.v1.json", ".tabnine/agent/settings.json",
+               ".codex/config.toml", ".vibe/hooks.toml")
+_TOML_COMMAND = re.compile(r'^\s*command\s*=\s*("(?:[^"\\]|\\.)*")\s*$', re.MULTILINE)
 
 
-def _strings(node):
-    if isinstance(node, str):
-        yield node
-    elif isinstance(node, (dict, list)):
-        for child in node.values() if isinstance(node, dict) else node:
-            yield from _strings(child)
+def _hook_commands(path: Path) -> list:
+    """Every text in an agent's hook file, or every command of a TOML one."""
+    import os
+    #: Copilot's file spells a hook for both shells; only this machine's is run here.
+    other = "bash" if os.name == "nt" else "powershell"
+
+    def strings(node):
+        if isinstance(node, str):
+            yield node
+        elif isinstance(node, dict):
+            both = "bash" in node and "powershell" in node
+            for key, child in node.items():
+                if not (both and key == other):
+                    yield from strings(child)
+        elif isinstance(node, list):
+            for child in node:
+                yield from strings(child)
+
+    if path.suffix != ".toml":
+        return list(strings(_read_json(path)))
+    try:
+        # Python 3.10 has no TOML reader, and Spec Kit writes each command on its own line.
+        return [json.loads(found) for found in _TOML_COMMAND.findall(path.read_text(encoding="utf-8"))]
+    except (OSError, ValueError):
+        return []
 
 
 def _event_findings(root: Path) -> list:
     """Is the program each of Companion's event hooks starts there, and the dispatcher it runs?"""
-    import os
     import shutil
     programs: dict = {}
     for pattern in _HOOK_FILES:
         for path in sorted(root.glob(pattern)):
-            for text in _strings(_read_json(path)):
+            for text in _hook_commands(path):
                 hook = _EVENT_HOOK.match(text)
-                # `&` starts the PowerShell spelling, which only Windows runs.
-                if hook and bool(hook.group(1)) <= (os.name == "nt"):
-                    programs.setdefault(hook.group(2).strip("'\""), str(path.relative_to(root)))
+                if hook:
+                    programs.setdefault(hook.group(1).strip("'\""), str(path.relative_to(root)))
     findings = [
         Finding("agents", "warning", f"Companion's events can't run: {program} is missing",
                 f"{where} starts them with `{program}`, which is not on this machine. Install it, "

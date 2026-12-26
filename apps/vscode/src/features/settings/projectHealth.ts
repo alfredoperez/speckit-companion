@@ -52,7 +52,8 @@ export async function gatherProjectHealth(root: string): Promise<HealthCheck[]> 
     const constitution = constitutionState(root);
     // `none` is Spec Kit's shared files with no assistant to use them.
     const assistants = readAssistants(root, undefined, version?.cli).filter(item => item.id !== 'none');
-    const faulty = assistants.filter(item => item.warning || item.problem);
+    const faulty = assistants.filter(item => item.broken);
+    const told = assistants.filter(item => item.warning || item.problem);
     const floor = companionFloor(root);
     const old = Boolean(floor && version?.cli && !cliAtLeast(version.cli, floor));
     const companion = isCompanionInstalled(root);
@@ -77,7 +78,7 @@ export async function gatherProjectHealth(root: string): Promise<HealthCheck[]> 
         {
             id: 'agent', ok: assistants.length > 0 && !faulty.length, label: 'AI assistant',
             detail: !assistants.length ? 'None set up'
-                : faulty.length ? faulty.map(item => `${item.name}: ${(item.warning ?? item.problem)?.replace(/\.$/, '')}`).join('; ')
+                : told.length ? told.map(item => `${item.name}: ${(item.warning ?? item.problem)?.replace(/\.$/, '')}`).join('; ')
                     : assistants.map(item => item.name).join(', '),
             ...(fs.existsSync(path.join(root, '.specify'))
                 ? { fixCommand: PROJECT_SETUP_COMMAND, fixArgument: 'assistant', fixTitle: 'Open the Assistants tab' }
