@@ -1214,8 +1214,8 @@ export class PipelineBuilderPanel {
         }
     }
 
-    private changeSetup({ kind, id, verb, url, keep }: SetupRequest): void {
-        const request = { kind, id, verb, ...(url !== undefined && { url }), ...(keep === true && { keep }) };
+    private changeSetup({ kind, id, verb, url, keep, shown }: SetupRequest): void {
+        const request = { kind, id, verb, ...(url !== undefined && { url }), ...(keep === true && { keep }), shown };
         const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         const item = installed[kind]?.find(entry => entry.id === id);
         const left = notInstalled(this.catalogs, installed)[kind];
@@ -1230,10 +1230,15 @@ export class PipelineBuilderPanel {
             this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }
+        if (shown !== command) {
+            this.say(`${target.name} changed since you were asked. Look at it again.`);
+            void this.sendSetup();
+            return;
+        }
         if (this.runner.busy) { this.say(`Wait for ${this.runner.change?.name} to finish.`); return; }
         void this.runner.run(
             request, target.name, inSequence(command.split('\n'), detectShell()), changeCheck(this.workspaceRoot, request, this.cliVersion), priority,
-            verb === 'default' ? () => void followIntegration(id) : undefined);
+            verb === 'default' ? () => void followIntegration(id).catch(() => this.say("Companion's AI provider setting could not be changed.")) : undefined);
     }
 
     private async readCatalogs(again = false): Promise<void> {

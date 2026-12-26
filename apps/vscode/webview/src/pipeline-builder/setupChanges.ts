@@ -22,7 +22,7 @@ export function changeLine(change: SetupChange): string {
             : `${doing} · running in the Spec Kit terminal`;
         case 'slow': return `Still ${doing.toLowerCase()} after 2 minutes · the terminal may be waiting for you`;
         case 'failed': return `${does} failed · the command ended with an error`;
-        case 'unchanged': return `${does} ended · nothing changed in the project`;
+        case 'unchanged': return change.kind === 'assistant' ? `${does} did not finish · check which one is the default` : `${does} ended · nothing changed in the project`;
     }
 }
 
@@ -120,24 +120,29 @@ function assistantPoints(verb: SetupVerb, item: SetupItem, active?: SetupItem): 
     const beside = active && active.id !== item.id ? active : undefined;
     const turn = beside ? [`It is the default for a moment, so it gets the extensions' commands. ${beside.name} is the default again after.`] : [];
     const edited = detail(item, 'Edited');
+    const extensions = `Changes you made to an extension's commands are lost, for it${beside ? ` and for ${beside.name}` : ''}.`;
     switch (verb) {
         case 'add': return [
             'Spec Kit writes its commands for it in this project.',
             ...(beside ? [`${beside.name} stays. If both keep commands in the same folder, one can write over the other's.`] : []), ...turn,
+            ...(beside ? [extensions] : []),
+            ...(item.external ? ['It is a package from outside Spec Kit and can run code on your machine. Spec Kit asks in the terminal whether you trust it.'] : []),
         ];
         case 'update': return [
             'Spec Kit writes its command files again.', ...turn,
             ...(edited ? [`Your changes are lost in: ${edited}.`, "Changes to Spec Kit's own scripts and templates in .specify can be lost too."] : []),
+            extensions,
         ];
         case 'remove': return [
-            'Its command files are deleted. The ones you edited stay.',
+            "Its command files are deleted. Spec Kit's own that you edited stay, an extension's do not.",
             beside ? `${beside.name} stays the default.`
                 : 'It is the default, so Spec Kit takes the next assistant here. With none left, no assistant has its commands.',
         ];
         case 'default': return [
             'Spec Kit writes its commands and templates for it first.', 'The others stay installed.',
-            item.sends ? `Companion sends to ${item.sends} from now on. This changes its AI provider setting.`
-                : "Companion can't send to it, so its AI provider setting stays as it is.",
+            extensions,
+            item.sends ? `Companion sends to ${item.sends} too, through its AI provider setting.`
+                : 'Companion keeps the AI provider it has, since it has no way to follow this one.',
         ];
         default: return [];
     }

@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
+import { defaultAgent } from '../../speckit/specKitUpgrade';
 import { readAssistants } from './assistants';
 import { isNewer, worksWith } from './specCatalogs';
 import { readSpecPresets } from './specPresets';
@@ -197,6 +198,7 @@ export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest,
     const now = () => readInstalled(root, undefined, cli)[kind].find(item => item.id === id);
     const before = now()?.version;
     const count = readInstalled(root)[kind].length;
+    const active = defaultAgent(root);
     return () => {
         const item = now();
         // An archive can carry another id than the row it was added from.
@@ -204,7 +206,9 @@ export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest,
         if (verb === 'remove') { return !item; }
         if (!item) { return false; }
         if (verb === 'default') { return Boolean(item.isDefault); }
-        if (verb === 'update') { return kind === 'assistant' ? !item.stale : item.version !== before; }
+        // An add and a refresh lend the default's place to this one, so they are done once it is given back.
+        if (kind === 'assistant') { return !item.stale && (!active || defaultAgent(root) === active); }
+        if (verb === 'update') { return item.version !== before; }
         return verb === 'add' || item.enabled === (verb === 'enable');
     };
 }

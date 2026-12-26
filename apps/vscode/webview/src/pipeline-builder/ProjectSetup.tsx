@@ -99,7 +99,7 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
             label: 'Retry', says: `Retry ${item.name}`, run: () => (gone
                 ? ask({ kind, id: item.id, verb: 'add' }, { ...item, priority: mine.priority })
                 : props.onChange({
-                    kind, id: item.id, verb: mine.verb, ...(mine.url !== undefined && { url: mine.url }), ...(mine.keep && { keep: true }),
+                    kind, id: item.id, verb: mine.verb, ...(mine.url !== undefined && { url: mine.url }), ...(mine.keep && { keep: true }), shown: mine.shown,
                 })),
         };
         menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];

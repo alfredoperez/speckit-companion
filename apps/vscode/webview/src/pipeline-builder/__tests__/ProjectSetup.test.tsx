@@ -156,7 +156,10 @@ describe('an extension from a URL', () => {
         await flush();
         expect(host.querySelector('code')!.textContent).toBe('specify extension add ado --from "https://a.test/x.zip"');
         run.click();
-        expect(seen).toEqual([{ kind: 'extension', id: 'ado', verb: 'add', url: 'https://a.test/x.zip' }]);
+        expect(seen).toEqual([{
+            kind: 'extension', id: 'ado', verb: 'add', url: 'https://a.test/x.zip',
+            shown: 'specify extension add ado --from "https://a.test/x.zip"',
+        }]);
     });
 });
 
