@@ -5150,6 +5150,7 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
     .pb-modal.pb-sd,
     .pb-modal.pb-ss,
     .pb-modal.pb-su-ask { width: 100%; }
+    .pb-modal.pb-su-ask { align-self: flex-end; }
 
     .pb-sd-body { flex-direction: column; overflow-y: auto; }
     .pb-sd-list { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }

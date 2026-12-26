@@ -1446,8 +1446,9 @@ describe('updating a Spec Kit preset', () => {
     const catalogs = (listed: string) => {
         jest.spyOn(globalThis, 'fetch').mockImplementation(async url => {
             const kind = /main\/(\w+)\//.exec(String(url))![1];
-            const row = (id: string) => ({ [id]: { id, name: id, version: '9.0.0' } });
-            const rows = kind !== 'presets' ? {} : String(url).includes('community') ? row(listed) : row('lean');
+            const row = (id: string, more = {}) => ({ [id]: { id, name: id, version: '9.0.0', ...more } });
+            const rows = kind !== 'presets' ? {} : String(url).includes('community') ? row(listed)
+                : { ...row('lean', { bundled: true }), ...row('house'), ...row('future', { requires: { speckit_version: '>=99' } }) };
             return { ok: true, url: String(url), text: async () => JSON.stringify({ [kind]: rows }) } as Response;
         });
         fs.mkdirSync(path.join(workspace, '.storage'), { recursive: true });
@@ -1468,13 +1469,21 @@ describe('updating a Spec Kit preset', () => {
         expect(panel.__lastPosted('projectSetup').setup.catalogs.preset.listed[0].id).toBe('listed');
     });
 
-    it('updates one it can add again, and keeps its priority', async () => {
-        install('lean', { source: 'local', priority: 3 });
+    it.each(['lean', 'future'])('offers no update of %s, which Spec Kit would remove and not bring up to date', async id => {
+        install(id, { source: { catalog: 'default' } });
         catalogs('listed');
         await panel.__receive({ type: 'readSetup' });
-        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id: 'lean' });
+        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id });
+        expect(commands()).toEqual([]);
+    });
+
+    it('updates one it can add again, and keeps its priority', async () => {
+        install('house', { source: { catalog: 'default' }, priority: 3 });
+        catalogs('listed');
+        await panel.__receive({ type: 'readSetup' });
+        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id: 'house' });
         await new Promise(resolve => setImmediate(resolve));
-        expect(commands()).toEqual(['specify preset update lean --priority 3']);
+        expect(commands()).toEqual(['specify preset update house --priority 3']);
     });
 });
 

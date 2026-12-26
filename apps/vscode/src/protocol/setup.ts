@@ -26,6 +26,10 @@ export interface SetupItem {
     priority?: number;
     /** Where its source is, for something in a catalog. */
     repository?: string;
+    /** The Spec Kit versions it works with, as its catalog says. */
+    requires?: string;
+    /** Spec Kit adds its own copy, whatever version the catalog names. */
+    bundled?: boolean;
 }
 
 /** What the project's catalogs hold and it does not have yet. */
@@ -52,6 +56,10 @@ export interface SetupChange extends SetupRequest {
     name: string;
     /** `slow` when the terminal has said nothing for two minutes; `unchanged` when it ended and nothing is different. */
     state: 'running' | 'slow' | 'failed' | 'unchanged';
+    /** The terminal can't say when it ends, so a person may stop waiting for it. */
+    blind?: boolean;
+    /** What the item had before, kept so a second try gives it back. */
+    priority?: number;
 }
 
 export function changeRuns(change: SetupChange | null): change is SetupChange & { state: 'running' | 'slow' } {
@@ -72,7 +80,7 @@ export function setupCommand({ kind, id, verb }: SetupRequest, priority?: number
     const word = COMMANDS[kind]?.[verb];
     if (!word || typeof id !== 'string' || !SETUP_ID_PATTERN.test(id)) { return null; }
     const flags = kind === 'extension' && verb === 'remove' ? ' --force'
-        : kind === 'preset' && verb === 'update' ? ` --priority ${priority ?? 10}` : '';
+        : kind === 'preset' && (verb === 'update' || (verb === 'add' && priority)) ? ` --priority ${priority ?? 10}` : '';
     return `specify ${kind} ${word} ${id}${flags}`;
 }
 

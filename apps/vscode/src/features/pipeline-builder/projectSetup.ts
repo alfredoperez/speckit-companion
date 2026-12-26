@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
-import { isNewer } from './specCatalogs';
+import { isNewer, worksWith } from './specCatalogs';
 import { readSpecPresets } from './specPresets';
 
 type Doc = Record<string, unknown>;
@@ -118,7 +118,7 @@ function bundles(root: string): SetupItem[] {
     });
 }
 
-function presets(root: string, catalog?: SetupCatalog): SetupItem[] {
+function presets(root: string, catalog: SetupCatalog | undefined, cli: string): SetupItem[] {
     return readSpecPresets(root).map(preset => {
         const replaces = preset.items
             .map(item => (item.strategy === 'replace' ? item.replaces : `${item.replaces} (${item.strategy})`)).join(', ');
@@ -131,7 +131,7 @@ function presets(root: string, catalog?: SetupCatalog): SetupItem[] {
             ],
             priority: preset.priority,
             // An update removes it first, so one that can't be added again by name never gets the offer.
-            latest: preset.byName ? newer(catalog, preset) : undefined,
+            latest: preset.byName ? newer(catalog, preset, cli) : undefined,
             warning: preset.clashes.length
                 ? `Overlaps ${preset.clashes.join(', ')}: Companion's hooks or templates may be bypassed.` : undefined,
             file: preset.problem ? undefined : path.join(SPECIFY, 'presets', preset.id, 'preset.yml'), problem: preset.problem,
@@ -139,9 +139,11 @@ function presets(root: string, catalog?: SetupCatalog): SetupItem[] {
     });
 }
 
-function newer(catalog: SetupCatalog | undefined, item: { id: string; version: string }): string | undefined {
-    const version = catalog?.available.find(entry => entry.id === item.id)?.version;
-    return version && isNewer(version, item.version) ? version : undefined;
+/** The version an update would put in place of a preset; none when Spec Kit would remove it and then refuse, or add back the copy it ships. */
+function newer(catalog: SetupCatalog | undefined, item: { id: string; version: string }, cli: string): string | undefined {
+    const entry = catalog?.available.find(offered => offered.id === item.id);
+    return entry && !entry.bundled && isNewer(entry.version, item.version) && worksWith(entry.requires, cli)
+        ? entry.version : undefined;
 }
 
 export type SetupCatalogs = Record<SetupKind, SetupCatalog>;
@@ -151,9 +153,9 @@ export function unreadCatalogs(): SetupCatalogs {
     return { extension: unread, bundle: unread, workflow: unread, preset: unread };
 }
 
-export function readInstalled(root: string, catalogs?: SetupCatalogs): Record<SetupKind, SetupItem[]> {
+export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
     return {
-        extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset),
+        extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
     };
 }
 

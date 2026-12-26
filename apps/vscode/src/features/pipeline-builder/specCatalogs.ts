@@ -101,9 +101,11 @@ const word = (value: unknown): string => (typeof value === 'string' ? value.trim
 
 function catalogItem(id: string, entry: Record<string, unknown>): SetupItem {
     const repository = word(entry.repository);
+    const requires = word((entry.requires as Record<string, unknown> | undefined)?.speckit_version);
     return {
         id, name: word(entry.name) || id, version: word(entry.version), description: word(entry.description),
         author: word(entry.author), enabled: true, facts: '', details: [],
+        ...(requires ? { requires } : {}), ...(entry.bundled ? { bundled: true } : {}),
         ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
     };
 }
@@ -120,22 +122,47 @@ export async function readCatalog(root: string, kind: SetupKind, cacheDir: strin
         // An unread catalog may list an id first, so nothing after it is sure to be addable.
         const sure = catalogs[index].installAllowed && read.slice(0, index).every(earlier => earlier.status === 'fulfilled');
         for (const [id, entry] of answer.status === 'fulfilled' ? Object.entries(answer.value) : []) {
-            if (seen.has(id) || !SETUP_ID_PATTERN.test(id) || !entry || typeof entry !== 'object') { continue; }
+            if (seen.has(id) || !SETUP_ID_PATTERN.test(id)) { continue; }
             seen.add(id);
+            if (!entry || typeof entry !== 'object') { continue; }
             (sure ? result.available : result.listed).push(catalogItem(id, entry));
         }
     });
     return result;
 }
 
-/** Whether `next` is a later release than `now`. Anything but dotted numbers is not compared. */
-export function isNewer(next: string, now: string): boolean {
-    const parts = (version: string) => (/^v?\d+(\.\d+)*$/.test(version) ? version.replace(/^v/, '').split('.').map(Number) : null);
-    const [a, b] = [parts(next), parts(now)];
-    if (!a || !b) { return false; }
-    for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        const by = (a[i] ?? 0) - (b[i] ?? 0);
-        if (by) { return by > 0; }
+const RELEASE = /^v?(\d+(?:\.\d+)*)(.*)$/;
+
+/** Orders two versions by their numbers; a dev or pre-release comes before its release. Null when either is no version. */
+function order(one: string, two: string): number | null {
+    const [a, b] = [RELEASE.exec(one.trim()), RELEASE.exec(two.trim())];
+    if (!a || !b) { return null; }
+    const [x, y] = [a[1].split('.').map(Number), b[1].split('.').map(Number)];
+    for (let i = 0; i < Math.max(x.length, y.length); i++) {
+        const by = (x[i] ?? 0) - (y[i] ?? 0);
+        if (by) { return by; }
     }
-    return false;
+    return Number(Boolean(b[2])) - Number(Boolean(a[2]));
+}
+
+/** Whether `next` is a later release than `now`. */
+export function isNewer(next: string, now: string): boolean {
+    return (order(next, now) ?? 0) > 0;
+}
+
+/** Whether this Spec Kit is one the entry works with. Unsure is no: an update removes the old copy before it finds out. */
+export function worksWith(requires: string | undefined, cli: string): boolean {
+    return !requires || requires.split(',').every(part => {
+        const [, sign, version] = /^\s*(>=|<=|==|!=|>|<)\s*(\S+)\s*$/.exec(part) ?? [];
+        const by = version ? order(cli, version) : null;
+        if (by === null) { return false; }
+        switch (sign) {
+            case '>=': return by >= 0;
+            case '<=': return by <= 0;
+            case '==': return by === 0;
+            case '!=': return by !== 0;
+            case '>': return by > 0;
+            default: return by < 0;
+        }
+    });
 }

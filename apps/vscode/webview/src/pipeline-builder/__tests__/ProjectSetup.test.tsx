@@ -108,19 +108,19 @@ describe('a change in Project setup', () => {
         expect(button(host, 'Show terminal')).toBeDefined();
     });
 
-    it('adds again when a failed update left nothing installed', () => {
-        const seen: string[] = [];
+    it('asks to add again, with its old priority, when a failed update left nothing installed', async () => {
         const { installed, catalogs } = SETUP;
         const host = show({
-            tab: 'preset', onChange: ({ verb }) => seen.push(verb),
+            tab: 'preset',
             setup: {
                 ...SETUP, installed: { ...installed, preset: [] },
                 catalogs: { ...catalogs, preset: { ...catalogs.preset, available: [installed.preset[0]] } },
-                change: { ...lean, state: 'failed' },
+                change: { ...lean, state: 'failed', priority: 3 },
             },
         });
         button(host, 'Retry Lean Workflow')!.click();
-        expect(seen).toEqual(['add']);
+        await flush();
+        expect(host.querySelector('code')!.textContent).toBe('specify preset add lean --priority 3');
     });
 
     it('offers only the repository for something a catalog lists but does not install', () => {

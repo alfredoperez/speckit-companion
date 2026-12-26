@@ -30,9 +30,10 @@ import { PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
-import { SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
+import { SETUP_KINDS, SetupRequest, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
 import { setupRunner } from './setupRunner';
+import { specifyVersion } from '../../speckit/specKitUpgrade';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
@@ -125,6 +126,7 @@ export class PipelineBuilderPanel {
     private setupRead = false;
     /** Whether `specify` is on this machine, asked each time the window opens. */
     private hasCli = true;
+    private cliVersion = '';
 
     private catalogs = unreadCatalogs();
     private get runner() { return setupRunner(this.workspaceRoot); }
@@ -278,6 +280,7 @@ export class PipelineBuilderPanel {
             this.setupRead = true;
             this.runner.onChange = () => void this.sendSetup();
             this.hasCli = await SpecKitDetector.getInstance().checkCliInstalled();
+            this.cliVersion = (await specifyVersion())?.cli ?? '';
             await this.sendSetup();
             await this.readCatalogs();
         },
@@ -1205,26 +1208,30 @@ export class PipelineBuilderPanel {
     }
 
     private changeSetup({ kind, id, verb }: SetupRequest): void {
-        const installed = readInstalled(this.workspaceRoot, this.catalogs);
+        const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         const item = installed[kind]?.find(entry => entry.id === id);
         const offered = notInstalled(this.catalogs, installed)[kind]?.available.find(entry => entry.id === id);
-        const command = setupCommand({ kind, id, verb }, item?.priority);
+        const last = this.runner.change;
+        // Adding again after a failed update gives back the priority it had.
+        const priority = item?.priority ?? (last?.kind === kind && last.id === id ? last.priority : undefined);
+        const command = setupCommand({ kind, id, verb }, priority);
         const target = verb === 'add' ? offered : item;
         if (!command || !target || (verb === 'update' && !item?.latest)) {
             this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }
         if (this.runner.busy) { this.say(`Wait for ${this.runner.change?.name} to finish.`); return; }
-        void this.runner.run({ kind, id, verb }, target.name, command, changeCheck(this.workspaceRoot, { kind, id, verb }));
+        void this.runner.run({ kind, id, verb }, target.name, command, changeCheck(this.workspaceRoot, { kind, id, verb }), priority);
     }
 
     private async readCatalogs(again = false): Promise<void> {
         const cache = path.join(this.context.globalStorageUri.fsPath, 'spec-kit-catalogs');
-        const read = (kind: SetupKind) => readCatalog(this.workspaceRoot, kind, cache, again);
-        const [extension, bundle, workflow, preset] = await Promise.all(
-            [read('extension'), read('bundle'), read('workflow'), read('preset')]);
-        this.catalogs = { extension, bundle, workflow, preset };
-        await this.sendSetup();
+        // Each kind shows as it arrives, so one slow catalog holds up only its own tab.
+        await Promise.all(SETUP_KINDS.map(async kind => {
+            const read = await readCatalog(this.workspaceRoot, kind, cache, again);
+            this.catalogs = { ...this.catalogs, [kind]: read };
+            await this.sendSetup();
+        }));
     }
 
     private async send(): Promise<void> {
@@ -1242,7 +1249,7 @@ export class PipelineBuilderPanel {
     }
 
     private async sendSetup(): Promise<void> {
-        const installed = readInstalled(this.workspaceRoot, this.catalogs);
+        const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         await this.post({
             type: 'projectSetup',
             setup: {
