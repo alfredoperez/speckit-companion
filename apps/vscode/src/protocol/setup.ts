@@ -9,6 +9,17 @@ export const CLI_WORD: Record<SetupKind, string> = {
     extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset', assistant: 'integration',
 };
 
+/** One thing a workflow asks for before it runs. */
+export interface RunInput {
+    name: string;
+    type: 'string' | 'number' | 'boolean';
+    prompt: string;
+    /** What it is when nobody changes it. */
+    initial: string;
+    required?: boolean;
+    choices?: string[];
+}
+
 /** One thing installed in the project. */
 export interface SetupItem {
     id: string;
@@ -43,6 +54,8 @@ export interface SetupItem {
     bundled?: boolean;
     /** The archive a catalog names for it. */
     archive?: string;
+    /** What a workflow asks for before a run; left out for one that can't run here. */
+    inputs?: RunInput[];
     /** An assistant whose files need writing again, and whether that writes over changes made to them. */
     stale?: boolean;
     edited?: boolean;

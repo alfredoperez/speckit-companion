@@ -1,6 +1,7 @@
 import { navState, viewerState } from '../signals';
 import { inFlightStepFor, isStepInFlight } from 'speckit-viewer/core/stepInFlight';
 import { CatalogFooter } from './footer/CatalogFooter';
+import { RunFooter } from './footer/RunFooter';
 import { ReportFooter } from './footer/ReportFooter';
 
 export interface FooterActionsProps {
@@ -21,6 +22,8 @@ export function FooterActions(_props: FooterActionsProps) {
     if (ns?.reportActions?.length) return <ReportFooter />;
     // Refine is added into the footer, so a spec from another worktree gets neither.
     if (!vs || ns?.otherWorktree) return null;
+
+    if (ns?.workflowRun) return <RunFooter run={ns.workflowRun} />;
 
     const status = vs.status;
     // The spec is still active (so refinement/enhancement buttons may show) until

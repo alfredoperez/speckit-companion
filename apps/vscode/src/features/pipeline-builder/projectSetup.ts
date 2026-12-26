@@ -2,7 +2,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
+import { SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
+import { inputsOf } from '../workflow-runs/runDefinition';
 import { defaultAgent } from '../../speckit/specKitUpgrade';
 import { readAssistants } from './assistants';
 import { isNewer, worksWith } from './specCatalogs';
@@ -104,6 +105,7 @@ function workflows(root: string, catalog?: SetupCatalog): SetupItem[] {
         return {
             id, latest, version, name: text(meta.name) || folder,
             description: text(meta.description), author: text(meta.author),
+            ...(id === folder && SETUP_ID_PATTERN.test(id) && steps.length && { inputs: inputsOf(doc) }),
             facts: tally(steps.length, 'step'),
             details: steps.length ? [{ label: 'Steps', value: steps.map(step => text(step.id)).filter(Boolean).join(', ') }] : [],
         };

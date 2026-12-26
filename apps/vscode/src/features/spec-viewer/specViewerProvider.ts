@@ -4,6 +4,8 @@
  * Supports multiple panels - one per spec directory.
  */
 
+import { askingTerminal, leftRuns } from "../workflow-runs/runCommands";
+import { readSpecRun } from "../workflow-runs/specRuns";
 import * as fs from "fs";
 import * as path from "path";
 import * as vscode from "vscode";
@@ -943,6 +945,7 @@ export class SpecViewerProvider {
         viewerState,
         instance.otherWorktree,
         this.reviewChanges(specDirectory, documents),
+        this.workflowRun(specDirectory, featureCtx?.status),
       );
 
       this.outputChannel.appendLine(
@@ -1313,6 +1316,7 @@ export class SpecViewerProvider {
       removedDocument: instance.state.removedDocument ?? null,
       otherWorktree: instance.otherWorktree,
       reviewChanges: this.reviewChanges(specDirectory, instance.state.availableDocuments),
+      workflowRun: this.workflowRun(specDirectory, featureCtx?.status),
       // Must be re-sent on every update: the webview replaces the whole navState
       // object, so omitting this would make the relocated Activity-panel banner
       // (#255) vanish on the first content/spec-context refresh after load.
@@ -1325,6 +1329,16 @@ export class SpecViewerProvider {
     instance.overviewAvailable = hasOverview(viewerState, navState.activityPanelEnabled ?? true);
 
     return { doc, content, navState, viewerState, featureCtx, derived };
+  }
+
+  /** The review or failure this spec's workflow run waits at, unless the person went on by hand. */
+  private workflowRun(specDirectory: string, status: string | undefined): NavState["workflowRun"] {
+    const root = getProjectRootForPath(specDirectory);
+    if (!root || this.isWorktreeSpec(specDirectory) || status === SpecStatuses.COMPLETED || status === SpecStatuses.ARCHIVED) return undefined;
+    const run = readSpecRun(root, specDirectory);
+    if (!run || leftRuns(this.context).includes(run.runId)) return undefined;
+    const { asking, stamp: _stamp, verdictInput: _verdictInput, ...view } = run;
+    return { ...view, ...(asking && !askingTerminal(root) && { elsewhere: true }) };
   }
 
   /** The spec and plan whose text is not the one a person last reviewed. */

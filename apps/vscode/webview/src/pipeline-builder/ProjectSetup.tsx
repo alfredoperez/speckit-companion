@@ -4,6 +4,7 @@ import { changeRuns, setupCommand } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupTab, SetupVerb } from '../../../src/protocol/setup';
 import { KeepingSpecs } from './KeepingSpecs';
 import { MenuOption } from './Menu';
+import { RunDialog } from './RunDialog';
 import { SetupDialog } from './SetupDialog';
 import { RowAction, SetupGroup, SetupList, SetupRow } from './SetupList';
 import { changeLine, wordsOf } from './setupChanges';
@@ -34,6 +35,8 @@ export interface ProjectSetupProps {
     /** Stop waiting for a change, or put away one that failed. */
     onClearChange: () => void;
     onReadCatalogs: () => void;
+    /** Start a workflow with what its form holds. */
+    onRunWorkflow: (id: string, values: Record<string, string>) => void;
     /** Add the spec folders to `.gitignore`, after its dialog said yes. */
     onIgnoreSpecs: (shown: string[]) => void;
     onOpenLink: (kind: SetupKind, id: string) => void;
@@ -73,10 +76,11 @@ function Tabs({ setup, tab, onTab }: Pick<ProjectSetupProps, 'setup' | 'tab' | '
 }
 
 type Ask = (request: SetupRequest, item: SetupItem) => void;
+type Start = (item: SetupItem) => void;
 
 /** One row of a kind that can be changed here: what it offers follows its group and the change in flight. */
-function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
-    setup: Setup; item: SetupItem; group: SetupGroup; kind: SetupKind; ask: Ask;
+function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProps & {
+    setup: Setup; item: SetupItem; group: SetupGroup; kind: SetupKind; ask: Ask; start: Start;
 }) {
     const change = props.setup.change;
     const mine = change?.kind === kind && change.id === item.id ? change : null;
@@ -135,9 +139,10 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         const draw = kind === 'workflow' && !drawn && props.board?.drawable.includes(item.id) ? [{
             id: 'draw', label: 'Draw', says: `Draw ${item.name} on the board`, run: () => props.board?.onDraw(item.id),
         }] : [];
+        const run = item.inputs && item.enabled ? [{ id: 'run', label: 'Run…', says: `Run ${item.name}`, run: () => start(item) }] : [];
         note = drawn ? 'On the board' : item.isDefault ? 'Default' : undefined;
-        action = main ? does(main) : draw[0];
-        menu = [...open, ...(main ? draw : []), ...verbs.filter(verb => verb !== main).map(verb => ({
+        action = main ? does(main) : run[0] ?? draw[0];
+        menu = [...(main ? run : []), ...open, ...(main || run.length ? draw : []), ...verbs.filter(verb => verb !== main).map(verb => ({
             ...does(verb), disabled: Boolean(waits), note: waits,
         }))];
     }
@@ -157,7 +162,7 @@ const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
     assistant: { noun: 'assistants', empty: "No assistant set up. Add one, and Spec Kit writes its commands for it." },
 };
 
-function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask; tab: SetupKind }) {
+function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask; start: Start; tab: SetupKind }) {
     const { setup, tab, board } = props;
     const { noun, empty } = LISTS[tab];
     if (setup.unsupported.includes(tab)) {
@@ -196,6 +201,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
     const box = useRef<HTMLDivElement>(null);
     useModal(box, onClose);
     const [asking, setAsking] = useState<{ request: SetupRequest; item: SetupItem } | null>(null);
+    const [starting, setStarting] = useState<SetupItem | null>(null);
     const ask: Ask = (request, item) => setAsking({ request, item });
     const missing = setup !== null && !setup.cli;
 
@@ -230,7 +236,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
                         <div class="pb-ss-body" role="tabpanel" id="pb-su-panel" aria-labelledby={`pb-su-tab-${tab}`}>
                             {!setup ? <p class="pb-su-empty" role="status">Reading the project…</p>
                                 : tab === 'keeping' ? <KeepingSpecs {...props} setup={setup} ask={ask} />
-                                    : <Panel {...props} tab={tab} setup={setup} ask={ask} />}
+                                    : <Panel {...props} tab={tab} setup={setup} ask={ask} start={setStarting} />}
                         </div>
                     </>
                 )}
@@ -243,6 +249,10 @@ export function ProjectSetup(props: ProjectSetupProps) {
         {asking && (
             <SetupDialog {...asking} active={setup?.installed.assistant.find(item => item.isDefault)} onCancel={() => setAsking(null)}
                 onRun={request => { setAsking(null); props.onChange(request); }} />
+        )}
+        {starting && (
+            <RunDialog item={starting} onCancel={() => setStarting(null)}
+                onRun={values => { setStarting(null); props.onRunWorkflow(starting.id, values); }} />
         )}</div>
     );
 }

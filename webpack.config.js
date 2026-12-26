@@ -162,6 +162,7 @@ const specViewerConfig = {
         { from: 'packages/viewer/dist/styles', to: 'viewer' },
         // The install banner the viewer and the spec editor share
         { from: 'apps/vscode/webview/styles/_install-banner.css', to: '_install-banner.css' },
+        { from: 'apps/vscode/webview/styles/_run-footer.css', to: '_run-footer.css' },
         // Shared design tokens — imported by every webview stylesheet
         { from: 'apps/vscode/webview/styles/tokens.css', to: 'tokens.css' },
         // Bundled @vscode/codicons (offline loading)

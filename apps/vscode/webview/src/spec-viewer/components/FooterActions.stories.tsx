@@ -14,6 +14,7 @@
 
 import { useLayoutEffect } from 'preact/hooks';
 import type { Meta, StoryObj } from '@storybook/preact';
+import type { WorkflowRunView } from 'speckit-viewer/contract';
 import { updateRefineButton } from '../editor';
 import { navState, pendingRefinements, viewerState } from '../signals';
 import type { Refinement, ViewerState } from '../types';
@@ -356,3 +357,20 @@ export const AfterOnePart: Story = {
         ]} />
     ),
 };
+
+const runStory = (run: Partial<WorkflowRunView>): Story => ({
+    render: () => {
+        viewerState.value = baseViewerState('specified', 'specify', []);
+        navState.value = {
+            ...mockNavState(), workflowRun: {
+                runId: '18f0bf55', workflow: 'SpecKit Companion', step: 'review-spec', state: 'review',
+                message: 'Review the spec before planning.', choices: ['approve', 'reject'], ...run,
+            },
+        };
+        return <FooterActions initialSpecStatus="specified" />;
+    },
+});
+export const RunWaitsForReview = runStory({});
+export const RunReviewTurnedDown = runStory({ rejected: true });
+export const RunFailed = runStory({ state: 'failed', step: 'plan', message: 'Command exited with code 1.', choices: [] });
+export const RunWaitsInAnotherTerminal = runStory({ elsewhere: true });

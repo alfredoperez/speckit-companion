@@ -392,6 +392,10 @@ export const SETUP: ProjectSetup = {
                 id: 'speckit', name: 'Full SDD Cycle', version: '1.0.2', facts: '6 steps',
                 description: 'Runs specify → plan → tasks → implement with review gates',
                 file: '.specify/workflows/speckit/workflow.yml',
+                inputs: [
+                    { name: 'spec', type: 'string', prompt: 'Describe what you want to build', initial: '', required: true },
+                    { name: 'scope', type: 'string', prompt: 'Scope of the work', initial: 'full', choices: ['full', 'backend-only', 'frontend-only'] },
+                ],
             }),
             setupItem({
                 id: 'bugfix', name: 'Guided Bug Fix', version: '1.0.1', enabled: false, facts: '4 steps',

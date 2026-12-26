@@ -214,6 +214,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'overviewChosen',
     'reportAction',
     'reportAnswer',
+    'workflowRunAction',
     'openIdea',
     'openSpecFolder',
     'openFile',

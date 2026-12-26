@@ -10,7 +10,7 @@ const noop = () => undefined;
 function show(over: Partial<ProjectSetupProps> = {}) {
     return mount(
         <ProjectSetup setup={SETUP} tab="extension" onTab={noop}
-            onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onOpenLink={noop}
+            onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onRunWorkflow={noop} onOpenLink={noop}
             onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />);
 }
 const tabs = (host: HTMLElement) => Array.from(host.querySelectorAll('[role="tab"]')).map(tab => tab.textContent);

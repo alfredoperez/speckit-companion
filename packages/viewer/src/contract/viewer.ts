@@ -228,6 +228,24 @@ export interface ReportSummary {
     page?: unknown;
 }
 
+/** What the workflow run of a spec waits for. */
+export interface WorkflowRunView {
+    runId: string;
+    /** The workflow's name. */
+    workflow: string;
+    /** The step it stopped at. */
+    step: string;
+    state: 'review' | 'failed';
+    /** The review's own message, or why it failed. */
+    message: string;
+    /** The review's own answers. */
+    choices: string[];
+    /** The last answer turned it down, and it waits again. */
+    rejected?: boolean;
+    /** It asks in a terminal the extension can't type in. */
+    elsewhere?: boolean;
+}
+
 /**
  * Navigation state for message-based updates.
  *
@@ -239,6 +257,8 @@ export interface ReportSummary {
 export interface NavState<Report = unknown> {
     /** The next steps a bug or idea page offers, computed from its files; report panels only. */
     reportActions?: { id: string; label: string; primary: boolean }[];
+    /** The spec's workflow run, while it waits for a person. */
+    workflowRun?: WorkflowRunView;
     /** Which report set the panel shows and, on the Story or Decision document, its page model; report panels only. */
     report?: Report;
     /** Header title came from the document's own H1, so skip slug casing. */
@@ -493,6 +513,15 @@ export type ViewerToExtensionMessage =
     | {
           type: 'reportAction';
           id: string;
+      }
+    // The footer of a spec whose workflow run waits: an answer to its review, a resume when `choice` is left out,
+    // or `leave` to go on by hand. The extension checks it against the run's files.
+    | {
+          type: 'workflowRunAction';
+          runId: string;
+          step: string;
+          choice?: string;
+          leave?: boolean;
       }
     // An answer to one open question on a bug or idea report; the extension checks the question against the file
     | {
