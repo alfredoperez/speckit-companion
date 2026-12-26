@@ -16,7 +16,7 @@ export function statedValue<T extends string>(values: readonly T[], raw: string 
             .split(/[\s-]+/)
             .map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
             .join('[\\s_-]+');
-        const match = new RegExp(`^${spelled}(?![\\w-])(?!\\s*[a-z0-9|/])`, 'i').exec(stated);
+        const match = new RegExp(`^${spelled}(?![\\w–-])(?!\\s*[a-z0-9|/])`, 'i').exec(stated);
         if (!match) continue;
         const after = stated.slice(match[0].length).replace(/^[\s*_`.,;:]+/, '').trim();
         const bracketed = /^\(([^()]*)\)$/.exec(after);

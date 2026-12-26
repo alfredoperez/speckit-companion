@@ -115,6 +115,80 @@ describe('the steps of an assessment', () => {
     });
 });
 
+describe('the options of a concept', () => {
+    const concept = (header: string, ...body: string[]) => page('concept', `# Concept: x\n\n- **Slug**: x\n${header}\n\n## Options\n\n${body.join('\n')}\n\n## Recommendation\n\nWait.\n`);
+    const pills = (root: ParentNode) => texts(root, '.rp-option:has(.rp-pill) h3');
+
+    it('opens with one strip to compare them, then a card for each', () => {
+        const root = page('concept', read('idea-reports', '.specify', 'assessments', 'shared-lists', 'concept.md'));
+        expect(texts(root, '.rp-compare > li')).toEqual(['Option ARecommendedDo nothingSmall', 'Option BShare by file or link (no network)Medium', 'Option CLive shared list on a backendLarge']);
+        const [nothing, file] = Array.from(root.querySelectorAll('.rp-option'));
+        expect(texts(nothing, 'h3')).toEqual(['A · Do nothingRecommended']);
+        expect(texts(nothing, '.rp-option__sides > *')[1]).toBe('SacrificesThe two-person goal stays unmet. Cost is real only if a requester exists, and none is on record.');
+        expect(texts(file, 'h3')).toEqual(['B · Share by file or link (no network)']);
+        expect(file.querySelectorAll('li')).toHaveLength(3);
+    });
+
+    const two = ['### Option A — Wait', '- **Appetite**: small', '### Option B — Go', '- **Appetite**: huge', '- **Trade-offs**: cheap but slow'];
+
+    it.each([
+        ['- **Recommended option**: B — Go', ['B · GoRecommended']],
+        ['- **Recommended option**: Option B with a smaller scope', ['B · GoRecommended']],
+        ['- **Recommended option**: Go', ['B · GoRecommended']],
+        ['- **Recommended option**: A new idea', []],
+        ['- **Recommended option**: Option A or B', []],
+        ['- **Recommended option**: Option A + Option B', []],
+        ['- **Recommended option**: none', []],
+        ['', []],
+    ])('marks only the option the header names: %s', (header, marked) => {
+        expect(pills(concept(header, ...two))).toEqual(marked);
+    });
+
+    it('shows a size it does not know in the card, and trade-offs it cannot split as one part', () => {
+        const root = concept('', ...two);
+        expect(texts(root, '.rp-compare > li')[1]).toBe('Option BGo');
+        expect(texts(root, '.rp-option')[1]).toBe('B · GohugeTrade-offsCheap but slow');
+    });
+
+    it('reads fields written without bullets, and splits only where a sentence starts', () => {
+        const root = concept('', '### Option A — Wait', '**Sketch**: Stay.', '**Appetite**: small–medium', '**Trade-offs**: Wins: cheap (sacrifices: speed)', '### Option B — Go', 'Now.');
+        expect(texts(root, '.rp-option')).toEqual(['A · WaitStay.small–mediumTrade-offsWins: cheap (sacrifices: speed)', 'B · GoNow.']);
+        expect(texts(root, '.rp-compare > li')[0]).toBe('Option AWait');
+    });
+
+    it('does not count a heading that is no option', () => {
+        expect(concept('', ...two, '### Comparison', 'B is faster.').querySelector('.rp-option')).toBeNull();
+    });
+
+    it.each([['a table', ['| a | b |', '|---|---|', '| 1 | 2 |']], ['code', ['```', 'x', '```']], ['a list two levels down', ['- a', '  - b', '    - c']]])('leaves the section as written when an option holds %s', (_name, lines) => {
+        const root = concept('', '### Option A — Wait', ...lines);
+        expect(root.querySelector('.rp-option')).toBeNull();
+        expect(root.querySelector('h3')?.textContent).toContain('Option A');
+    });
+});
+
+describe('the proposed fix of an assessment', () => {
+    it('puts the preferred change and its alternative on cards, and keeps the rest as written', () => {
+        const root = page('assessment', read('bug-reports', '.specify', 'bugs', 'cart-total-skips-first', 'assessment.md'));
+        expect(texts(root, '.rp-option h3')).toEqual(['Preferred', 'Alternative']);
+        expect(texts(root, '.rp-option__part')).toEqual(['Trade-offA slightly larger diff for the same behavior.']);
+        expect(root.textContent).toContain('Files likely to change');
+        expect(root.querySelector('.rp-pill')).toBeNull();
+    });
+
+    it('keeps the name of each alternative and a line wrapped to the margin', () => {
+        const fixOf = (...lines: string[]) => page('assessment', `# B: x\n\n- **Verdict**: valid\n\n## Proposed Remediation\n\n**Preferred**: Change it.\n\n**Alternatives**:\n${lines.join('\n')}\n\nDone.\n`);
+        expect(texts(fixOf('- **Shim**: Trade-off: slower', '- Wrap it so', 'it is safe (trade-off: size).'), '.rp-option')).toEqual(['PreferredChange it.', 'AlternativeShim: Trade-offSlower', 'AlternativeWrap it so it is safe (trade-off: size).']);
+        expect(fixOf('- Wrap it.', '', '  Trade-off: slower.').querySelector('.rp-option')).toBeNull();
+    });
+
+    it('stays as written when it names no alternative', () => {
+        const root = page('assessment', '# B: x\n\n- **Verdict**: valid\n\n## Proposed Remediation\n\n**Preferred**: Change it.\n\n**Files likely to change**:\n- `a.js`\n');
+        expect(root.querySelector('.rp-option')).toBeNull();
+        expect(root.textContent).toContain('Preferred: Change it.');
+    });
+});
+
 describe('a fix', () => {
     const root = page('fix', read('bug-reports', '.specify', 'bugs', 'cart-total-skips-first', 'fix.md'));
 

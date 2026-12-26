@@ -1,7 +1,8 @@
-import { escapeHtml, parseInline } from 'speckit-viewer/core/markdown/inline';
+import { escapeHtml } from 'speckit-viewer/core/markdown/inline';
 import { levelBars, statusDot, type Status } from 'speckit-viewer/core/markdown/ledger/primitives';
 import { BUG_CHECK_RESULTS, BUG_FIX_STATUSES, BUG_SEVERITIES, BUG_TEST_RESULTS, BUG_VERDICTS } from '../bugs/bugValues';
 import { IDEA_RATINGS, IDEA_VERDICTS } from '../ideas/ideaValues';
+import { inline } from './reportInline';
 import { statedValue } from './reportValues';
 
 const LEVELS = ['low', 'medium', 'high'] as const;
@@ -39,8 +40,8 @@ const capitalised = (value: string): string => value.charAt(0).toUpperCase() + v
 export function scaleWord(name: ScaleName, raw: string, noun = ''): { html: string; rest: string } {
     const scale = SCALES[name] as Scale<string>;
     const stated = statedValue(scale.values, raw);
-    const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, ' ') + noun) : parseInline(raw, false);
+    const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, ' ') + noun) : inline(raw);
     return { html: `<span class="rp-scale">${stated ? scale.mark(stated.value) : ''}<span>${word}</span></span>`, rest: stated?.rest ?? '' };
 }
 
-export const plainWord = (raw: string): string => `<span class="rp-scale"><span>${parseInline(capitalised(raw), false)}</span></span>`;
+export const plainWord = (raw: string): string => `<span class="rp-scale"><span>${inline(capitalised(raw))}</span></span>`;
