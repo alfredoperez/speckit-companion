@@ -11392,6 +11392,9 @@
 :where(.sk-viewer) #markdown-content .rp-defs dd > :first-child {
   margin-top: 0;
 }
+:where(.sk-viewer) #markdown-content .rp-defs dd > p {
+  margin-bottom: var(--sk-space-2);
+}
 :where(.sk-viewer) #markdown-content .rp-defs dd > :last-child {
   margin-bottom: 0;
 }

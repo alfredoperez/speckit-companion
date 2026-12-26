@@ -1,13 +1,14 @@
 import { IDEA_RATINGS, IDEA_STAGES, IDEA_VERDICTS } from '../ideas/ideaValues';
 import type { IdeaStage, IdeaVerdict } from '../ideas/ideaValues';
+import type { AskedElsewhere } from './asking';
 import { boldOpening, splitCall } from './closingCall';
+import { questionListHtml } from './questionRows';
 import { findSection, parseFields, parseItems, parseReportDoc, parseTable, sectionProse } from './reportDoc';
 import type { ReportDoc, ReportField } from './reportDoc';
 import { headerStrip } from './reportMeta';
 import type { HandoffField, IdeaClosing, IdeaDecision, ScoreRow } from './reportPageModel';
 import { knownValue, parseReportHeader } from './reportValues';
 
-const MARKER = /\[NEEDS CLARIFICATION:\s*([^\]]*)\]/gi;
 const PLACEHOLDER = /^\[[^\]]*\]$/;
 const STAGE_NAMES = [...IDEA_STAGES, 'define', 'shape'] as const;
 const STAGE_ALIASES: Record<string, IdeaStage> = { define: 'problem', shape: 'concept' };
@@ -54,11 +55,15 @@ function field(fields: ReportField[], term: string): string {
     return fields.find((entry) => entry.term.toLowerCase().startsWith(term))?.text ?? '';
 }
 
-function blockingQuestions(text: string): string[] {
-    const marked = [...text.matchAll(MARKER)].map((match) => match[1]);
-    const listed = marked.length ? marked : parseItems(text);
-    const questions = (listed.length ? listed : [filled(text)]).map((question) => question.trim()).filter(Boolean);
-    return [...new Set(questions)];
+/** The questions that block a decision as rows. One the file marks as open can be answered. */
+function blockingQuestions(text: string, elsewhere: AskedElsewhere): { questionsHtml?: string; questionCount: number } {
+    const lines = text.split('\n');
+    const list = lines.findIndex(line => /^\s*(?:[-*+]|\d+[.)])\s/.test(line));
+    const before = filled((list < 0 ? lines : lines.slice(0, list)).join('\n'));
+    const items = [...new Set([before, ...parseItems(text)].map(item => item.replace(/\s+/g, ' ').trim()).filter(item => item && !/^\[NEEDS CLARIFICATION:?\s*\]$/i.test(item)))];
+    if (!items.length) return { questionCount: 0 };
+    const { html, rows, asked } = questionListHtml(items, elsewhere);
+    return { questionsHtml: html, questionCount: asked || rows };
 }
 
 function revisitStage(text: string): IdeaStage | undefined {
@@ -66,7 +71,7 @@ function revisitStage(text: string): IdeaStage | undefined {
     return stage ? STAGE_ALIASES[stage] ?? (stage as IdeaStage) : undefined;
 }
 
-function closingFor(doc: ReportDoc, verdict: IdeaVerdict, rationale?: string): IdeaClosing | undefined {
+function closingFor(doc: ReportDoc, verdict: IdeaVerdict, elsewhere: AskedElsewhere, rationale?: string): IdeaClosing | undefined {
     if (verdict === 'go') {
         const section = findSection(doc, 'If go');
         const fields: HandoffField[] = (section ? parseFields(section.body) : [])
@@ -77,12 +82,12 @@ function closingFor(doc: ReportDoc, verdict: IdeaVerdict, rationale?: string): I
     if (verdict === 'needs-clarification') {
         const section = findSection(doc, 'If needs-clarification') ?? findSection(doc, 'If needs clarification');
         const fields = section ? parseFields(section.body) : [];
-        const questions = blockingQuestions(field(fields, 'blocking question'));
+        const questions = blockingQuestions(field(fields, 'blocking question'), elsewhere);
         const revisit = revisitStage(field(fields, 'revisit stage'));
-        if (!questions.length && !revisit) {
+        if (!questions.questionCount && !revisit) {
             return undefined;
         }
-        return revisit ? { verdict, questions, revisit } : { verdict, questions };
+        return { verdict, ...questions, ...(revisit && { revisit }) };
     }
     const section = findSection(doc, 'Revisit trigger');
     const trigger = section ? filled(sectionProse(section.body)) : '';
@@ -90,7 +95,7 @@ function closingFor(doc: ReportDoc, verdict: IdeaVerdict, rationale?: string): I
     return rationale ? { verdict: 'kill', trigger: rationale, fromRationale: true } : undefined;
 }
 
-export function buildIdeaDecision(text: string): IdeaDecision | undefined {
+export function buildIdeaDecision(text: string, elsewhere: AskedElsewhere = []): IdeaDecision | undefined {
     try {
         const source = String(text ?? '');
         const verdict = knownValue(IDEA_VERDICTS, parseReportHeader(source).fields.get('verdict'));
@@ -111,7 +116,7 @@ export function buildIdeaDecision(text: string): IdeaDecision | undefined {
         if (rationale) {
             decision.rationale = rationale;
         }
-        const closing = closingFor(doc, verdict, rationale);
+        const closing = closingFor(doc, verdict, elsewhere, rationale);
         if (closing) {
             decision.closing = closing;
             if (closing.verdict === 'kill' && closing.fromRationale) {

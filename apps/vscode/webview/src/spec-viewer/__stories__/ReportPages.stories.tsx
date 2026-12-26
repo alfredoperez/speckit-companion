@@ -176,7 +176,7 @@ function readPanel(fixture: ReportFixture): Panel {
         kind: 'idea',
         defaultDocument: latestStage,
         pageDocument: 'decision',
-        page: decision ? buildIdeaDecision(decision) : undefined,
+        page: decision ? buildIdeaDecision(decision, askedElsewhere('decision', stages.map(kind => ({ kind, label: SETS.ideas.labels[kind], text: fixture.texts[kind] ?? '' })))) : undefined,
     };
 }
 
@@ -275,9 +275,9 @@ export function ReportViewer({ fixture, initialDocument, specs }: { fixture: Rep
     markdownHtml.value = renderMarkdown(content);
 
     useEffect(() => {
-        if (nav.report?.page) return;
         const id = requestAnimationFrame(() => {
             showSentAnswers();
+            if (nav.report?.page) return;
             applyHighlighting();
             buildToc(
                 document.getElementById('content-area'),

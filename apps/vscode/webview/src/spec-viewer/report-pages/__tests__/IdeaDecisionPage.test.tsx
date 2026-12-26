@@ -95,22 +95,28 @@ describe('IdeaDecisionPage', () => {
             expect(rows.map(row => row.querySelector('dt')?.textContent)).toEqual([
                 'Problem',
                 'Chosen approach',
-                'In scope / out of scope',
+                'In scope',
+                'Out of scope',
                 'Success metrics',
                 'Carried-forward open questions',
             ]);
             expect(rows[0].querySelector('dd > p')?.textContent).toContain('People who work the orders list');
+            expect(rows[3].querySelector('dd')?.textContent).toBe('team sharing, a default filter on page load, saved filters on other lists.');
+            expect(Array.from(rows[5].querySelectorAll('dd > p'), p => p.textContent)).toEqual([
+                'Which relative date forms are needed beyond "older than N days"?',
+                'Is a limit of twenty saved filters per person acceptable?',
+            ]);
+            expect(rows[5].querySelector('button')).toBeNull();
         });
 
         it('renders the blocking questions and the stage to revisit for a needs-clarification', () => {
             const container = renderPage(fixture('report-pages', 'bulk-archive'));
             expect(headingIds(container)).toEqual(['scorecard', 'what-is-blocking']);
             const heading = container.querySelector('h2#what-is-blocking');
-            expect(heading?.textContent).toBe('What is blocking');
+            expect(heading?.textContent).toBe('What is blocking 3');
             const list = heading?.nextElementSibling;
-            expect(list?.tagName).toBe('UL');
-            expect(list?.className).toBe('');
-            expect(Array.from(list?.children ?? []).map(li => li.textContent)).toEqual([
+            expect(list?.querySelectorAll('.rp-question__answer')).toHaveLength(3);
+            expect(Array.from(list?.querySelectorAll('.rp-question__text') ?? []).map(el => el.textContent)).toEqual([
                 'Is the orders list slow because of the number of rows rendered or because of the query, measured on the real data?',
                 'Does the requester want old orders out of view, or only a faster page?',
                 'Must archived orders stay in the monthly export?',
@@ -123,7 +129,7 @@ describe('IdeaDecisionPage', () => {
             const container = renderPage({
                 verdict: 'needs-clarification',
                 scorecard: [],
-                closing: { verdict: 'needs-clarification', questions: ['Who asked?'] },
+                closing: { verdict: 'needs-clarification', questionsHtml: '<ul><li>Who asked?</li></ul>', questionCount: 1 },
             });
             expect(container.textContent).not.toContain('Revisit the');
             expect(container.querySelectorAll('ul > li')).toHaveLength(1);
@@ -161,7 +167,7 @@ describe('IdeaDecisionPage', () => {
         it('renders no empty section for an empty closing', () => {
             const closings: IdeaDecision['closing'][] = [
                 { verdict: 'go', fields: [] },
-                { verdict: 'needs-clarification', questions: [] },
+                { verdict: 'needs-clarification', questionCount: 0 },
                 { verdict: 'kill', trigger: '  ' },
             ];
             for (const closing of closings) {
@@ -174,7 +180,7 @@ describe('IdeaDecisionPage', () => {
             const container = renderPage({
                 verdict: 'needs-clarification',
                 scorecard: [],
-                closing: { verdict: 'needs-clarification', questions: [], revisit: 'problem' },
+                closing: { verdict: 'needs-clarification', questionCount: 0, revisit: 'problem' },
             });
             expect(container.querySelector('ul')).toBeNull();
             expect(container.querySelector('h2#what-is-blocking + p')?.textContent).toBe('Revisit the Problem stage.');

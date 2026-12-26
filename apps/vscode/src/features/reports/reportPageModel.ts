@@ -95,7 +95,13 @@ export interface HandoffField {
 
 export type IdeaClosing =
     | { verdict: 'go'; fields: HandoffField[] }
-    | { verdict: 'needs-clarification'; questions: string[]; revisit?: IdeaStage }
+    | {
+          verdict: 'needs-clarification';
+          /** The blocking questions, already drawn as question rows. */
+          questionsHtml?: string;
+          questionCount: number;
+          revisit?: IdeaStage;
+      }
     | { verdict: 'kill'; trigger: string; fromRationale?: boolean };
 
 export interface IdeaDecision {

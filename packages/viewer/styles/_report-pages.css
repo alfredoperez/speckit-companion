@@ -527,6 +527,7 @@
 }
 
 #markdown-content .rp-defs dd > :first-child { margin-top: 0; }
+#markdown-content .rp-defs dd > p { margin-bottom: var(--sk-space-2); }
 #markdown-content .rp-defs dd > :last-child { margin-bottom: 0; }
 #markdown-content .rp-defs dd ul { margin: var(--sk-space-1) 0 0; padding-left: var(--sk-space-5); }
 

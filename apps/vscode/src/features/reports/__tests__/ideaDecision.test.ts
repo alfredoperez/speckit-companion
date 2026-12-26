@@ -1,5 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { askedElsewhere } from '../asking';
+import type { IdeaDecision } from '../reportPageModel';
 import { buildIdeaDecision } from '../ideaDecision';
 
 const FIXTURES = path.resolve(__dirname, '../../../../tests/fixtures');
@@ -75,16 +77,21 @@ describe('buildIdeaDecision', () => {
             expect(built?.rationale).not.toContain('Needs clarification.');
         });
 
-        it('splits the blocking questions and unwraps each marker', () => {
-            expect(built?.closing).toEqual({
-                verdict: 'needs-clarification',
-                questions: [
-                    'Is the orders list slow because of the number of rows rendered or because of the query, measured on the real data?',
-                    'Does the requester want old orders out of view, or only a faster page?',
-                    'Must archived orders stay in the monthly export?',
-                ],
-                revisit: 'research',
-            });
+        /** The blocking questions as the page shows them, and which can be answered. */
+        const rows = (closing: IdeaDecision['closing']) => {
+            const html = closing?.verdict === 'needs-clarification' ? closing.questionsHtml ?? '' : '';
+            return html.split('<li ').slice(1).map(row => row.replace(/^[^>]*>/, '').replace(/&nbsp;/g, ' ').replace(/<[^>]*>/g, ''));
+        };
+
+        it('gives each blocking question a row with Answer, and names who else asks it', () => {
+            const research = { kind: 'research', label: 'Research', text: '- [NEEDS CLARIFICATION: Must archived orders stay in the monthly export?]' };
+            const { closing } = buildIdeaDecision(fixture('report-pages', 'bulk-archive'), askedElsewhere('decision', [research])) ?? {};
+            expect(closing).toMatchObject({ verdict: 'needs-clarification', questionCount: 3, revisit: 'research' });
+            expect(rows(closing)).toEqual([
+                'Is the orders list slow because of the number of rows rendered or because of the query, measured on the real data? Answer',
+                'Does the requester want old orders out of view, or only a faster page? Answer',
+                'Must archived orders stay in the monthly export? AnswerAlso asked in Research',
+            ]);
         });
 
         it('recognises a verdict written with capitals', () => {
@@ -105,14 +112,25 @@ describe('buildIdeaDecision', () => {
                     '## Verdict & Rationale\n\nNot yet.\n\n## If needs-clarification\n\n- **Blocking questions**:\n  - Who asked?\n  - How often?\n- **Revisit stage**: shape'
                 )
             );
-            expect(built?.closing).toEqual({ verdict: 'needs-clarification', questions: ['Who asked?', 'How often?'], revisit: 'concept' });
+            expect(rows(built?.closing)).toEqual(['Who asked?', 'How often?']);
+            expect(built?.closing).toMatchObject({ questionCount: 2, revisit: 'concept' });
+        });
+
+        it.each([
+            ['a question with its reasons under it', '[NEEDS CLARIFICATION: Who?]\n  - it matters', ['Who? Answer', 'it matters'], 1],
+            ['questions between semicolons', '[NEEDS CLARIFICATION: Who?]; [NEEDS CLARIFICATION: Why?]', ['Who? Answer', 'Why? Answer'], 2],
+            ['an empty marker', '\n  - [NEEDS CLARIFICATION: ]\n  - Who?', ['Who?'], 1],
+        ])('reads %s', (_name, text, expected, count) => {
+            const built = buildIdeaDecision(decision('needs-clarification', `## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: ${text}\n- **Revisit stage**: define`));
+            expect(rows(built?.closing)).toEqual(expected);
+            expect(built?.closing).toMatchObject({ questionCount: count });
         });
 
         it('maps the define stage to problem', () => {
             const built = buildIdeaDecision(
                 decision('needs-clarification', '## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: Who asked?\n- **Revisit stage**: define')
             );
-            expect(built?.closing).toEqual({ verdict: 'needs-clarification', questions: ['Who asked?'], revisit: 'problem' });
+            expect(built?.closing).toMatchObject({ questionCount: 1, revisit: 'problem' });
         });
 
         it('drops an unfilled stage option list', () => {
@@ -122,7 +140,8 @@ describe('buildIdeaDecision', () => {
                     '## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: Who asked?\n- **Revisit stage**: intake | research | define | shape'
                 )
             );
-            expect(built?.closing).toEqual({ verdict: 'needs-clarification', questions: ['Who asked?'] });
+            expect(rows(built?.closing)).toEqual(['Who asked?']);
+            expect(built?.closing).not.toHaveProperty('revisit');
         });
 
         it('has no closing when the section holds nothing', () => {

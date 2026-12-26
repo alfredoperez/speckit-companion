@@ -32,7 +32,7 @@ Click an item and it opens in the viewer with one tab per report. A report that 
 
 The footer holds the next step. A button sends that command to your assistant with the item's name, and when the report it writes appears, the buttons move on by themselves.
 
-Each open question has an **Answer** button, on a bug's Assessment, Fix and Test tabs and on an idea's Intake, Research, Problem and Concept tabs. A list of them is one row per question, the heading says how many are open, and a question that other reports ask too says which. Press **Answer**, type and press **Send**. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and your assistant writes it into every report that asks the question. Until then the question shows your answer and that it was sent, on each of those tabs. If the assistant never wrote it in, close the page and open it again to answer once more.
+Each open question has an **Answer** button, on a bug's Assessment, Fix and Test tabs and on every idea tab. A list of them is one row per question, the heading says how many are open, and a question that other reports ask too says which. Press **Answer**, type and press **Send**. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and your assistant writes it into every report that asks the question. Until then the question shows your answer and that it was sent, on each of those tabs. If the assistant never wrote it in, close the page and open it again to answer once more.
 
 <DocFigure
   src="live-report-answer.png"
@@ -81,7 +81,7 @@ None of these commands changes source code. The order isn't rigid: define can ru
 
 In the viewer the rail lists **Intake**, **Research**, **Problem**, **Concept** and **Decision**, and an idea still being assessed opens on the latest stage it reached. The footer offers the next one: **Research**, **Define the problem**, **Shape a concept**, then **Decide**.
 
-A decided idea's **Decision** tab opens with the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why.
+A decided idea's **Decision** tab opens with the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why. A go ends on its handoff, with what is in and out of scope on rows of their own. A decision that needs clarification ends on the questions that block it, each with **Answer**.
 
 <DocFigure
   src="live-idea-decision.png"
