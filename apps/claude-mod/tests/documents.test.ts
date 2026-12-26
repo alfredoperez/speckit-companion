@@ -128,7 +128,7 @@ test('a step folded into Specify reads "with Specify" and the run keeps a total'
   await startSession($)
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   expect((await ui.find({ type: 'Text', text: 'with Specify' })).props.dimColor).toBe(true)
-  expect(await ui.find({ type: 'Text', text: /Timing coverage/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /Time recorded/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: '19m active' })).toBeDefined()
 })
 
@@ -146,11 +146,11 @@ test('a step that ran but was not measured is not called folded, and the coverag
   const model = paneModel(row(ctx), ctx, '')
   expect(model.steps.find(s => s.step === 'plan')).toMatchObject({ time: null, folded: false })
   expect(model.steps.find(s => s.step === 'tasks')).toMatchObject({ time: null, folded: true })
-  expect(model.total).toBe('Timing coverage: 2 of 4 phases')
+  expect(model.total).toBe('Time recorded for 2 of 4 steps')
 
   // A run still in flight has untimed steps that are not folded either.
   const running = { status: 'implementing', currentStep: 'implement', history: [entry('specify', 'start', 0), entry('specify', 'complete', 4), entry('implement', 'start', 5)] }
-  expect(paneModel(row(running), running, '').total).toBe('Timing coverage: 1 of 4 phases')
+  expect(paneModel(row(running), running, '').total).toBe('Time recorded for 1 of 4 steps')
 })
 
 test('each step opens its own file, and a step with no file opens nothing', async () => {

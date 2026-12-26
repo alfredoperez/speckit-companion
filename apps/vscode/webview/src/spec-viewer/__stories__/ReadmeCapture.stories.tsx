@@ -27,8 +27,8 @@
  *   rows from the completed run; Customization shows the
  *   `.specify/companion.yml` hooks shape (same shape as
  *   examples/ship-ticket/companion.inline.yml); Fast path shows the Intent
- *   section with the run's size verdict ("Sized simple: 6 files, 6 tasks
- *   projected"). Laid out
+ *   section with the run's size verdict ("Simple, about 6 files and 6 tasks
+ *   expected"). Laid out
  *   as a grid, not one row of three: the product type inside each panel
  *   has to stay legible at the README's ~830px column width.
  *
@@ -257,7 +257,7 @@ const vsTraceability: ViewerState = {
 
 /** Fast path: the Intent section reduced to the sizing moment. Approach,
  *  living specs, and the timing strip are elsewhere in the strip already;
- *  what this panel is about is "Sized simple: 6 files, 6 tasks projected". */
+ *  what this panel is about is "Simple, about 6 files and 6 tasks expected". */
 const vsSizing: ViewerState = {
     ...vsCompletedStrip,
     approach: undefined,

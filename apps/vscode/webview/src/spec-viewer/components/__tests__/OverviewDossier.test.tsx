@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { h, render } from 'preact';
+import { h, render, type ComponentChild } from 'preact';
 import { IntentSection, OverviewTiming, CoverageSection, DecisionsSection, VerifiedSection } from '../OverviewDossier';
 import type { HistoryEntry, ViewerState } from '../../types';
 import { deriveStepHistory, deriveTimingSummary } from '../../../../../src/features/specs/stepHistoryDerivation';
@@ -18,6 +18,33 @@ const base = (overrides: Partial<ViewerState>): ViewerState => ({
     history: [],
     stepHistory: {},
     ...overrides,
+});
+
+describe('what a long list shows', () => {
+    const draw = (vnode: ComponentChild) => {
+        const host = document.createElement('div');
+        render(vnode, host);
+        return host;
+    };
+    const rows = (n: number, tasks: string[] = []) => Array.from({ length: n }, (_, i) => ({ req: `FR-${i}`, tasks, tests: ['a.test.ts'] }));
+
+    it('names the first working area and says how many more there are', () => {
+        const host = draw(h(IntentSection, { state: base({ context: ['area: src/a', 'constraint: x', 'area: src/b', 'area: src/c'] }) }));
+        expect(host.querySelector('.dossier-intent__context summary')?.textContent).toBe('and 2 more');
+        expect(host.querySelector('.dossier-intent__context')?.textContent).toContain('src/c');
+    });
+
+    it('hides rows only when more than three would hide', () => {
+        expect(draw(h(CoverageSection, { state: base({ coverage: rows(9) }) })).querySelector('summary')).toBeNull();
+        expect(draw(h(CoverageSection, { state: base({ coverage: rows(10) }) })).querySelector('summary')?.textContent).toBe('Show 4 more requirements');
+    });
+
+    it('cuts a long list of tasks to three and a count that still names them', () => {
+        const cell = (ids: string[]) => draw(h(CoverageSection, { state: base({ coverage: rows(1, ids) }) })).querySelector('.dossier-coverage__tasks')!;
+        expect(cell(['T1', 'T2', 'T3', 'T4']).querySelectorAll('code')).toHaveLength(4);
+        expect(cell(['T1', 'T2', 'T3', 'T4', 'T5']).querySelectorAll('code')).toHaveLength(3);
+        expect(cell(['T1', 'T2', 'T3', 'T4', 'T5']).querySelector('[title]')?.getAttribute('title')).toBe('T4, T5');
+    });
 });
 
 describe('IntentSection', () => {
@@ -109,7 +136,7 @@ describe('OverviewTiming', () => {
         expect(host.textContent).toContain('24m active');
         expect(host.textContent).toContain('Specify');
         expect(host.textContent).toContain('Implement');
-        expect(host.textContent).not.toContain('Timing coverage');
+        expect(host.textContent).not.toContain('Time recorded');
     });
 
     it('shows partial coverage and only trusted individual phase durations', () => {
@@ -126,7 +153,7 @@ describe('OverviewTiming', () => {
             }),
         }), host);
 
-        expect(host.textContent).toContain('Timing coverage: 1 of 4 phases');
+        expect(host.textContent).toContain('Time recorded for 1 of 4 steps');
         expect(host.textContent).toContain('6m 29s');
         expect(host.textContent).not.toContain('active');
     });
@@ -141,7 +168,7 @@ describe('OverviewTiming', () => {
                 timing: { measuredPhases: 0, expectedPhases: 4, complete: false },
             }),
         }), host);
-        expect(host.textContent).toContain('Timing coverage: 0 of 4 phases');
+        expect(host.textContent).toContain('Time recorded for 0 of 4 steps');
         expect(host.textContent).not.toContain('active');
     });
 
@@ -173,7 +200,7 @@ describe('OverviewTiming', () => {
                 .find(node => node.querySelector('.dossier-timing__name')?.textContent === 'Converge');
             expect(converge?.querySelector('.dossier-timing__duration')?.textContent).toBe('2m');
             expect(host.textContent).toContain('19m active');
-            expect(host.textContent).not.toContain('Timing coverage');
+            expect(host.textContent).not.toContain('Time recorded');
         });
 
         it('renders a run without converge exactly as before', () => {
@@ -235,11 +262,11 @@ describe('OverviewTiming', () => {
             timing: { measuredPhases: 4, expectedPhases: 4, complete: true, elapsedMs: 12 * 60_000 },
         });
 
-        it('labels folded phases "folded into Specify" and never renders "<1s"', () => {
+        it('labels folded phases "done with Specify" and never renders "<1s"', () => {
             const host = document.createElement('div');
             render(h(OverviewTiming, { state: foldedState() }), host);
             const foldedNotes = Array.from(host.querySelectorAll('.dossier-timing__duration--folded'));
-            expect(foldedNotes.map(node => node.textContent)).toEqual(['folded into Specify', 'folded into Specify']);
+            expect(foldedNotes.map(node => node.textContent)).toEqual(['done with Specify', 'done with Specify']);
             expect(host.textContent).not.toContain('<1s');
         });
 
@@ -251,7 +278,7 @@ describe('OverviewTiming', () => {
             expect(host.textContent).toContain('5m 29s');
         });
 
-        it('renders a plain "folded" note when no earlier non-folded phase exists', () => {
+        it('renders a plain note when no earlier non-folded phase exists', () => {
             const host = document.createElement('div');
             render(h(OverviewTiming, {
                 state: base({
@@ -261,7 +288,7 @@ describe('OverviewTiming', () => {
                     timing: { measuredPhases: 1, expectedPhases: 4, complete: false },
                 }),
             }), host);
-            expect(host.querySelector('.dossier-timing__duration--folded')?.textContent).toBe('folded');
+            expect(host.querySelector('.dossier-timing__duration--folded')?.textContent).toBe('done with another step');
         });
 
         it('never renders the folded note for a measured phase', () => {
@@ -312,7 +339,7 @@ describe('CoverageSection', () => {
             { req: 'FR-3', tasks: [], tests: ['b'], assumes: 'x' },
             { req: 'FR-4', tasks: [], tests: [], assumes: 'y' },
         ]);
-        expect(host.textContent).toContain('3/4 traced');
+        expect(host.textContent).toContain('3/4 covered');
     });
 
     it('stays a warning when every row is traced but some only by an assumption', () => {
@@ -320,7 +347,7 @@ describe('CoverageSection', () => {
             { req: 'FR-1', tasks: [], tests: ['a'] },
             { req: 'FR-2', tasks: [], tests: [], assumes: 'y' },
         ]);
-        expect(host.textContent).toContain('2/2 traced');
+        expect(host.textContent).toContain('2/2 covered');
         expect(host.querySelector('.dossier-count--warn')).not.toBeNull();
     });
 
@@ -337,13 +364,13 @@ describe('CoverageSection', () => {
     it('labels a weak row and says a planted bug passed', () => {
         const host = renderRows([{ req: 'FR-5', tasks: ['T5'], tests: ['a.test.ts'], weak: true }]);
         expect(host.querySelector('.dossier-coverage__state.is-weak')?.textContent).toContain('Weak');
-        expect(host.querySelector('.dossier-coverage__assumes')?.textContent).toBe('tested, but a planted bug passed');
+        expect(host.querySelector('.dossier-coverage__assumes')?.textContent).toBe('its test missed a bug put there on purpose');
     });
 
     it('keeps the assumption line on a weak row', () => {
         const host = renderRows([{ req: 'FR-5', tasks: [], tests: ['a'], weak: true, assumes: 'relies on the clock' }]);
         const lines = Array.from(host.querySelectorAll('.dossier-coverage__assumes')).map(l => l.textContent);
-        expect(lines).toEqual(['tested, but a planted bug passed', 'relies on the clock']);
+        expect(lines).toEqual(['its test missed a bug put there on purpose', 'relies on the clock']);
     });
 
     it('lets a missing test beat weak', () => {
@@ -385,7 +412,7 @@ describe('CoverageSection', () => {
             }),
         }), host);
         expect(host.querySelector('.dossier-section')).not.toBeNull();
-        expect(host.textContent).toContain('1/2 traced');
+        expect(host.textContent).toContain('1/2 covered');
     });
 
     it('states the zero instead of hiding it', () => {
@@ -404,7 +431,7 @@ describe('CoverageSection', () => {
             }),
         }), host);
         expect(host.querySelector('.dossier-section')).not.toBeNull();
-        expect(host.textContent).toContain('0/2 traced');
+        expect(host.textContent).toContain('0/2 covered');
         expect(host.textContent).toContain('No test linked');
     });
 
@@ -505,32 +532,32 @@ describe('converge in the overview', () => {
         const done = TASKS.replace(/- \[ \]/g, '- [x]');
         const host = renderWith([gapsPass, cleanPass], done, 'completed');
         expect(pill(host)?.classList.contains('is-clean')).toBe(true);
-        expect(pill(host)?.textContent).toBe('Converge2 passes · clean');
+        expect(pill(host)?.textContent).toBe('Converge2 passes · nothing missing');
         expect(host.querySelector('.dossier-timing__phase.is-waiting')).toBeNull();
-        const card = host.querySelector('.dossier-converge--clean')!;
-        expect(card.querySelector('.dossier-kicker')?.textContent).toBe('DONE, BY A CLEAN CONVERGE');
-        expect(card.textContent).toContain('The second converge pass found nothing missing, so the spec is completed.');
+        const card = host.querySelector('[aria-label="Converge result"]')!;
+        expect(card.querySelector('.dossier-kicker')?.textContent).toBe('CONVERGE FOUND NOTHING MISSING');
+        expect(card.textContent).toContain('The second converge pass checked the code against the spec, plan and tasks. The spec is completed.');
         const rows = Array.from(card.querySelectorAll('dt')).map(dt => `${dt.textContent}: ${dt.nextElementSibling?.textContent}`);
         expect(rows[0]).toBe('PASS 1: 3 gaps, added as T013 to T015');
         expect(rows[1]).toBe('PASS 2: nothing added');
-        expect(rows[2]).toMatch(/^COMPLETED: Nov 3, 2026 at \d\d:\d\d, written by the extension$/);
+        expect(rows[2]).toMatch(/^COMPLETED: Nov 3, 2026 at \d\d:\d\d, recorded by SpecKit Companion$/);
     });
 
     it('reads one clean pass as clean with no pass count', () => {
         const host = renderWith([cleanPass], TASKS.replace(/- \[ \]/g, '- [x]'), 'completed');
-        expect(pill(host)?.textContent).toBe('Convergeclean');
+        expect(pill(host)?.textContent).toBe('Convergenothing missing');
     });
 
     it('shows no DONE card for a clean pass on a spec that is not completed', () => {
         const host = renderWith([cleanPass]);
-        expect(pill(host)?.textContent).toBe('Convergeclean');
-        expect(host.querySelector('.dossier-converge--clean')).toBeNull();
+        expect(pill(host)?.textContent).toBe('Convergenothing missing');
+        expect(host.querySelector('[aria-label="Converge result"]')).toBeNull();
     });
 
     it('stays amber on a completed spec whose last pass added tasks', () => {
         const host = renderWith([cleanPass, { ...gapsPass, startedAt: at(50), finishedAt: at(51), added: ['T015'] }], TASKS, 'completed');
         expect(pill(host)?.classList.contains('is-gaps')).toBe(true);
-        expect(host.querySelector('.dossier-converge--clean')).toBeNull();
+        expect(host.querySelector('.dossier-converge')?.textContent).not.toContain('NOTHING MISSING');
     });
 
     it('draws nothing about converge when it never ran', () => {
@@ -643,8 +670,8 @@ describe('request and decision provenance', () => {
         }), DecisionsSection);
         const metas = host.querySelectorAll('.dossier-decision__meta');
         expect(metas).toHaveLength(2);
-        expect(metas[0].textContent).toMatch(/^answered by you · /);
-        expect(metas[1].textContent).toBe('answered by you');
+        expect(metas[0].textContent).toMatch(/^decided by you · /);
+        expect(metas[1].textContent).toBe('decided by you');
     });
 
     it('lists earlier answers in order with reopened meta', () => {
@@ -660,8 +687,8 @@ describe('request and decision provenance', () => {
         }), DecisionsSection);
         const items = Array.from(host.querySelectorAll('.dossier-decision__earlier li'));
         expect(items.map(li => li.querySelector('s')?.textContent)).toEqual(['First', 'Second']);
-        expect(items[0].textContent).toContain('earlier answer · agent · reopened');
-        expect(items[1].textContent).toMatch(/earlier answer · you · .+ · reopened/);
+        expect(items[0].textContent).toContain('before · decided by the assistant');
+        expect(items[1].textContent).toMatch(/before · decided by you · .+/);
         expect(host.textContent).not.toContain('undefined');
     });
 
@@ -694,7 +721,7 @@ describe('VerifiedSection', () => {
             risk: { tier: 'high', computed: 'normal', reasons: [], raised: { tier: 'high', reason: 'touches the orders query', by: 'ai', at: '2026-11-07T10:00:00Z' } },
         });
         const pill = host.querySelector('.dossier-depth');
-        expect(pill?.textContent).toBe('Review depth: high · raised by the agent: "touches the orders query"');
+        expect(pill?.textContent).toBe('Review depth: high · raised by the assistant: "touches the orders query"');
         expect(pill?.classList.contains('dossier-depth--high')).toBe(true);
     });
 
@@ -712,9 +739,9 @@ describe('VerifiedSection', () => {
         };
 
         it.each([
-            [{ ran: 'worker' }, 'Requirements check The run says a fresh worker did it.'],
-            [{ ran: 'session', worker_left: 'nothing' }, 'Requirements check The run says the session that wrote the code did it. A worker failed first and left: nothing'],
-            [{ ran: 'skipped' }, 'Requirements check The run says it was skipped.'],
+            [{ ran: 'worker' }, 'Requirements check Reported as done by a second assistant that did not write the code.'],
+            [{ ran: 'session', worker_left: 'nothing' }, 'Requirements check Reported as done by the assistant that wrote the code. A second assistant tried first, failed and left: nothing'],
+            [{ ran: 'skipped' }, 'Requirements check Reported as skipped.'],
         ])('reads %j from the record', (requirements_check, text) => {
             expect(drawn({ requirements_check }).querySelector('.dossier-closeout')?.textContent).toBe(text);
         });

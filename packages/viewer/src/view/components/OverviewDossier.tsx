@@ -50,13 +50,13 @@ export function OverviewTiming({ state }: { state: ViewerState }) {
     const summary = complete
         ? `${formatElapsed(timing.elapsedMs!)} active`
         : timing
-            ? `Timing coverage: ${timing.measuredPhases} of ${timing.expectedPhases} phases`
-            : 'Timing not recorded';
+            ? `Time recorded for ${timing.measuredPhases} of ${timing.expectedPhases} steps`
+            : 'No time recorded';
 
     return (
-        <section class="dossier-timing" aria-label="Run timing overview">
+        <section class="dossier-timing" aria-label="Steps">
             <div class="dossier-timing__head">
-                <span class="dossier-kicker">Run overview</span>
+                <span class="dossier-kicker">Steps</span>
                 {summary && <strong>{summary}</strong>}
             </div>
             <div class="dossier-timing__phases" role="list">
@@ -96,7 +96,7 @@ export function OverviewTiming({ state }: { state: ViewerState }) {
                             <span class="dossier-timing__name">{capitalize(phase)}</span>
                             {folded && (
                                 <span class="dossier-timing__duration dossier-timing__duration--folded">
-                                    {anchor ? `folded into ${capitalize(anchor)}` : 'folded'}
+                                    {anchor ? `done with ${capitalize(anchor)}` : 'done with another step'}
                                 </span>
                             )}
                             {duration && <span class="dossier-timing__duration">{duration}</span>}
@@ -139,7 +139,7 @@ function convergePill(c: ViewerState['converge']): { tone: 'gaps' | 'clean'; lab
         return { tone: 'gaps', label: latest.durationMs !== undefined ? `${formatElapsed(latest.durationMs)} · ${gaps}` : gaps };
     }
     if (c.outcome === 'clean') {
-        return { tone: 'clean', label: c.passCount > 1 ? `${c.passCount} passes · clean` : 'clean' };
+        return { tone: 'clean', label: c.passCount > 1 ? `${c.passCount} passes · nothing missing` : 'nothing missing' };
     }
     return null;
 }
@@ -167,12 +167,18 @@ function passLine(p: Converge['passes'][number]): string {
     return 'not recorded';
 }
 
+/** Who a record names, in the words a reader uses. */
+function who(by: string): string {
+    if (by === 'ai' || by === 'agent') return 'the assistant';
+    return by === 'extension' ? 'SpecKit Companion' : by;
+}
+
 function completedLine(at: string, by: string): string {
     const d = new Date(at);
-    if (Number.isNaN(d.getTime())) return `written by the ${by}`;
+    if (Number.isNaN(d.getTime())) return `recorded by ${who(by)}`;
     const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     const time = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    return `${date} at ${time}, written by the ${by}`;
+    return `${date} at ${time}, recorded by ${who(by)}`;
 }
 
 /** What the latest converge pass found: the tasks it added, or a clean finish. */
@@ -203,10 +209,10 @@ export function ConvergeCard({ state }: { state: ViewerState }) {
     if (c.outcome === 'clean' && state.status === 'completed') {
         const which = c.passCount > 1 ? `The ${ORDINALS[c.passCount - 1] ?? 'last'} converge pass` : 'Converge';
         return (
-            <section class="dossier-converge dossier-converge--clean" aria-label="Converge result">
-                <p class="dossier-kicker">DONE, BY A CLEAN CONVERGE</p>
+            <section class="dossier-converge" aria-label="Converge result">
+                <p class="dossier-kicker">CONVERGE FOUND NOTHING MISSING</p>
                 <p class="dossier-converge__lead">
-                    {`${which} found nothing missing, so the spec is completed.`}
+                    {`${which} checked the code against the spec, plan and tasks. The spec is completed.`}
                 </p>
                 <dl class="dossier-converge__passes">
                     {c.passes.map(p => (
@@ -231,10 +237,10 @@ export function ConvergeCard({ state }: { state: ViewerState }) {
 
 function sizingLine(c: NonNullable<ViewerState['classification']>): string {
     const parts: string[] = [];
-    if (typeof c.projectedFiles === 'number') parts.push(`${c.projectedFiles} files`);
-    if (typeof c.projectedTasks === 'number') parts.push(`${c.projectedTasks} tasks`);
-    const inputs = parts.join(', ');
-    return inputs ? `Sized ${c.verdict}: ${inputs} projected` : `Sized ${c.verdict}`;
+    if (typeof c.projectedFiles === 'number') parts.push(plural(c.projectedFiles, 'file'));
+    if (typeof c.projectedTasks === 'number') parts.push(plural(c.projectedTasks, 'task'));
+    const expected = parts.length > 0 ? `, about ${parts.join(' and ')} expected` : '';
+    return capitalize(c.verdict) + expected;
 }
 
 /** A ticket URL becomes a link, a folder path opens that idea's page, and an id such as TODO-42 stays text. */
@@ -253,18 +259,14 @@ function SourceValue({ source, isIdea }: { source: string; isIdea?: boolean }) {
     return <>{source}</>;
 }
 
-export function SectionHead({ kicker, title, count, tone }: {
-    kicker: string;
+export function SectionHead({ title, count, tone }: {
     title: ComponentChildren;
     count?: string;
     tone?: 'good' | 'warn';
 }) {
     return (
         <header class="dossier-section__head">
-            <div>
-                <p class="dossier-kicker">{kicker}</p>
-                <h2 class="dossier-section__title">{title}</h2>
-            </div>
+            <h2 class="dossier-section__title">{title}</h2>
             {count && (
                 <span class={`dossier-count${tone ? ` dossier-count--${tone}` : ''}`}>{count}</span>
             )}
@@ -274,16 +276,18 @@ export function SectionHead({ kicker, title, count, tone }: {
 
 export function IntentSection({ state }: { state: ViewerState }) {
     const { intent, request, approach, context, classification, source, amendments } = state;
-    const area = context?.find(item => item.startsWith(AREA_PREFIX))?.slice(AREA_PREFIX.length);
+    const areas = (context ?? []).filter(item => item.startsWith(AREA_PREFIX)).map(item => item.slice(AREA_PREFIX.length));
+    // An area can run to several lines, so a longer list opens on a click; a second one is not worth it.
+    const shownAreas = areas.length === 2 ? 2 : 1;
     const livingSpecs = state.livingSpecs;
     const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
     const hasTiming = phaseNames(state).length > 0;
     const origin = Boolean(source || amendments?.length);
-    const hasIntentContent = Boolean(intent || request || approach || area || classification || origin || livingSpecsCount > 0);
+    const hasIntentContent = Boolean(intent || request || approach || areas.length > 0 || classification || origin || livingSpecsCount > 0);
     if (!hasIntentContent && !hasTiming) return null;
 
     return (
-        <section class="dossier-intent" aria-label={hasIntentContent ? 'Intent' : 'Run overview'}>
+        <section class="dossier-intent" aria-label={hasIntentContent ? 'Intent' : 'Steps'}>
             {hasIntentContent && <p class="dossier-kicker">Intent</p>}
             {intent && <p class="dossier-intent__statement">{intent}</p>}
             {request && (
@@ -294,7 +298,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
             )}
             <OverviewTiming state={state} />
             <ConvergeCard state={state} />
-            {(approach || area || classification || origin || livingSpecsCount > 0) && (
+            {(approach || areas.length > 0 || classification || origin || livingSpecsCount > 0) && (
                 <div class="dossier-intent__meta">
                     {(approach || (livingSpecs && livingSpecsCount > 0)) && (
                         <div class="dossier-intent__approach">
@@ -312,7 +316,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             )}
                         </div>
                     )}
-                    {(area || classification || origin) && (
+                    {(areas.length > 0 || classification || origin) && (
                         <div class="dossier-intent__context">
                             {source && (
                                 <>
@@ -326,10 +330,16 @@ export function IntentSection({ state }: { state: ViewerState }) {
                                     <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: ${amendments[amendments.length - 1]?.what ?? ''}`}</p>
                                 </>
                             )}
-                            {area && (
+                            {areas.length > 0 && (
                                 <>
-                                    <span class="dossier-meta-label">Working area</span>
-                                    <p>{area}</p>
+                                    <span class="dossier-meta-label">{areas.length === 1 ? 'Working area' : 'Working areas'}</span>
+                                    {areas.slice(0, shownAreas).map(area => <p key={area}>{breakAtSlashes(area)}</p>)}
+                                    {areas.length > shownAreas && (
+                                        <details class="dossier-more">
+                                            <summary>and {areas.length - shownAreas} more</summary>
+                                            {areas.slice(shownAreas).map(area => <p key={area}>{breakAtSlashes(area)}</p>)}
+                                        </details>
+                                    )}
                                 </>
                             )}
                             {classification && (
@@ -354,10 +364,9 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
     if (constraints.length === 0 && outOfScope.length === 0) return null;
 
     return (
-        <section class="dossier-section" aria-label="Expectations">
+        <section class="dossier-section" aria-label="Scope">
             <SectionHead
-                kicker="Expectations"
-                title="The fence around the work"
+                title="Scope"
                 count={String(constraints.length + outOfScope.length)}
             />
             <div class="dossier-fence-grid">
@@ -371,7 +380,7 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
                 )}
                 {outOfScope.length > 0 && (
                     <div class="dossier-fence dossier-fence--out">
-                        <h3>Deliberately out of scope</h3>
+                        <h3>Left out on purpose</h3>
                         <ul>
                             {outOfScope.map(item => <li key={item}>{item}</li>)}
                         </ul>
@@ -411,9 +420,9 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
     const failed = checked.filter(v => v.exitCode !== undefined && v.exitCode !== 0).length;
     const stale = checked.some(v => (v.changedSince ?? 0) > 0);
     const count = reported.length === 0
-        ? `${checked.length} checked`
-        : `${checked.length} checked · ${reported.length} reported`;
-    const raisedBy = risk?.raised && (risk.raised.by === 'ai' || risk.raised.by === 'agent' ? 'the agent' : risk.raised.by);
+        ? `${checked.length} run`
+        : `${checked.length} run · ${reported.length} reported`;
+    const raisedBy = risk?.raised && who(risk.raised.by);
     const depth = risk && (risk.raised
         ? `Review depth: ${risk.tier} · raised by ${raisedBy}: "${risk.raised.reason}"`
         : `Review depth: ${risk.tier}`);
@@ -425,10 +434,9 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
     );
 
     return (
-        <section class="dossier-section" aria-label="Verified">
+        <section class="dossier-section" aria-label="Checks">
             <SectionHead
-                kicker="Verified"
-                title="What was checked, and what happened"
+                title="Checks"
                 count={items.length > 0 ? count : undefined}
                 tone={failed > 0 || stale ? 'warn' : checked.length > 0 ? 'good' : undefined}
             />
@@ -438,13 +446,18 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
             {reported.length > 0 && (
                 <>
                     {checked.length > 0 && (
-                        <p class="dossier-evidence__label">Reported — the run's own account</p>
+                        <p class="dossier-evidence__label">Reported by the assistant</p>
                     )}
                     <EvidenceRows items={reported} />
                 </>
             )}
         </section>
     );
+}
+
+/** Lets a long path wrap after a slash, so a narrow column does not cut a file name in two. */
+function breakAtSlashes(text: string): ComponentChildren {
+    return text.split(/(?<=\/)/).map((part, i) => i === 0 ? part : [<wbr />, part]);
 }
 
 function EvidenceRows({ items }: { items: ViewerVerification[] }) {
@@ -485,7 +498,7 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
                             )}
                             {atLine && <p class="dossier-evidence__at">{atLine}</p>}
                         </div>
-                        {v.command && <code>{v.command}</code>}
+                        {v.command && <code>{breakAtSlashes(v.command)}</code>}
                     </article>
                 );
             })}
@@ -495,9 +508,14 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
 
 const DECISIONS_SHOWN = 3;
 
+/** The first `shown` items and the rest, or every item when the rest is too short to be worth a click. */
+function fold<T>(items: T[], shown: number): [T[], T[]] {
+    return items.length - shown <= 3 ? [items, []] : [items.slice(0, shown), items.slice(shown)];
+}
+
 function whoWhen(by?: string, at?: string): string[] {
     const when = at ? formatAbsolute(at) : '';
-    return [by, when && when !== 'unknown' ? when : undefined].filter((x): x is string => Boolean(x));
+    return [by && `decided by ${who(by)}`, when && when !== 'unknown' ? when : undefined].filter((x): x is string => Boolean(x));
 }
 
 function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]; num: number }) {
@@ -512,18 +530,18 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
                 {answered.length > 0 ? (
                     <div class="dossier-decision__head">
                         {heading}
-                        <span class="dossier-decision__meta">answered by {answered.join(' · ')}</span>
+                        <span class="dossier-decision__meta">{answered.join(' · ')}</span>
                     </div>
                 ) : heading}
                 {d.why && <p><b>Why</b> {d.why}</p>}
-                {d.rejected && <p class="dossier-decision__rejected"><b>Rejected</b> {d.rejected}</p>}
+                {d.rejected && <p class="dossier-decision__rejected"><b>Turned down</b> {d.rejected}</p>}
                 {d.earlier && d.earlier.length > 0 && (
                     <ul class="dossier-decision__earlier">
                         {d.earlier.map((e, i) => (
                             <li key={i}>
                                 <s>{e.decision}</s>
                                 <span class="dossier-decision__meta">
-                                    {['earlier answer', ...whoWhen(e.by, e.at), 'reopened'].join(' · ')}
+                                    {['before', ...whoWhen(e.by, e.at)].join(' · ')}
                                 </span>
                             </li>
                         ))}
@@ -535,17 +553,17 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
 }
 
 function DecisionList({ items }: { items: NonNullable<ViewerState['decisions']> }) {
-    const rest = items.slice(DECISIONS_SHOWN);
+    const [first, rest] = fold(items, DECISIONS_SHOWN);
     return (
         <>
             <div class="dossier-decisions">
-                {items.slice(0, DECISIONS_SHOWN).map((d, i) => (
+                {first.map((d, i) => (
                     <Decision key={i} d={d} num={i + 1} />
                 ))}
             </div>
             {rest.length > 0 && (
                 <details class="dossier-more">
-                    <summary>Show {rest.length} more decision{rest.length === 1 ? '' : 's'}</summary>
+                    <summary>Show {rest.length} more decisions</summary>
                     <div class="dossier-more__body">
                         {rest.map((d, i) => (
                             <Decision key={i} d={d} num={DECISIONS_SHOWN + i + 1} />
@@ -563,8 +581,7 @@ export function DecisionsSection({ state }: { state: ViewerState }) {
     return (
         <section class="dossier-section" aria-label="Decisions">
             <SectionHead
-                kicker="Decisions"
-                title="Choices future work should not have to rediscover"
+                title="Decisions"
                 count={String(items.length)}
             />
             <DecisionList items={items} />
@@ -579,11 +596,14 @@ export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
             {state.earlierDecisions?.map(spec => (
                 <section class="dossier-section" aria-label={`Earlier decisions from ${spec.name}`} key={spec.folder}>
                     <SectionHead
-                        kicker={`Earlier decisions, from the spec this one ${spec.relation === 'extends' ? 'extends' : 'replaces'}`}
                         title={
-                            <button type="button" class="dossier-intent__source-link" data-folder={spec.folder} onClick={() => onAction({ type: 'openSpecFolder', folder: spec.folder })}>
-                                {spec.name}
-                            </button>
+                            <>
+                                Decisions from{' '}
+                                <button type="button" class="dossier-intent__source-link" data-folder={spec.folder} onClick={() => onAction({ type: 'openSpecFolder', folder: spec.folder })}>
+                                    {spec.name}
+                                </button>
+                                , which this spec {spec.relation === 'extends' ? 'extends' : 'replaces'}
+                            </>
                         }
                         count={String(spec.decisions.length)}
                     />
@@ -595,18 +615,28 @@ export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
 }
 
 const COVERAGE_SHOWN = 6;
+const TASK_CHIPS_SHOWN = 3;
 
 function CoverageRow({ row }: { row: NonNullable<ViewerState['coverage']>[number] }) {
+    // One hidden task would take the room of its own chip.
+    const tasks = row.tasks.length === TASK_CHIPS_SHOWN + 1 ? row.tasks : row.tasks.slice(0, TASK_CHIPS_SHOWN);
+    const hidden = row.tasks.slice(tasks.length);
     return (
         <article class="dossier-coverage__row">
             <div class="dossier-coverage__req">
                 <b>{row.req}</b>
                 {row.title && <span>{row.title}</span>}
-                {row.weak && <span class="dossier-coverage__assumes">tested, but a planted bug passed</span>}
+                {row.weak && <span class="dossier-coverage__assumes">its test missed a bug put there on purpose</span>}
                 {row.assumes && <span class="dossier-coverage__assumes">{row.assumes}</span>}
             </div>
             <div class="dossier-coverage__tasks">
-                {row.tasks.map(task => <code key={task}>{task}</code>)}
+                {tasks.map(task => <code key={task}>{task}</code>)}
+                {hidden.length > 0 && (
+                    <span title={hidden.join(', ')}>
+                        <span aria-hidden="true">+{hidden.length}</span>
+                        <span class="sr-only">{hidden.join(', ')}</span>
+                    </span>
+                )}
             </div>
             <div class={coverageStateClass(row)}>
                 <i aria-hidden="true" /> {coverageStateLabel(row)}
@@ -656,25 +686,24 @@ export function CoverageSection({ state }: { state: ViewerState }) {
         ...rows.filter(r => coverageState(r) === 'assumed'),
         ...rows.filter(r => { const k = coverageState(r); return k === 'tested' || k === 'missing'; }),
     ];
-    const rest = ordered.slice(COVERAGE_SHOWN);
+    const [first, rest] = fold(ordered, COVERAGE_SHOWN);
 
     return (
-        <section class="dossier-section" aria-label="Coverage">
+        <section class="dossier-section" aria-label="Requirements">
             <SectionHead
-                kicker="Coverage"
-                title="Requirement → task → test"
-                count={`${traced}/${rows.length} traced`}
+                title="Requirements"
+                count={`${traced}/${rows.length} covered`}
                 tone={rows.every(r => coverageState(r) === 'tested') ? 'good' : 'warn'}
             />
             <div class="dossier-coverage__head" aria-hidden="true">
-                <span>Requirement</span><span>Delivery</span><span>Evidence</span>
+                <span>Requirement</span><span>Tasks</span><span>Tests</span>
             </div>
             <div class="dossier-coverage">
-                {ordered.slice(0, COVERAGE_SHOWN).map(row => <CoverageRow key={row.req} row={row} />)}
+                {first.map(row => <CoverageRow key={row.req} row={row} />)}
             </div>
             {rest.length > 0 && (
                 <details class="dossier-more">
-                    <summary>Show all {rows.length} requirements</summary>
+                    <summary>Show {rest.length} more requirements</summary>
                     <div class="dossier-coverage">
                         {rest.map(row => <CoverageRow key={row.req} row={row} />)}
                     </div>

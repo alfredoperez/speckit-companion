@@ -1,4 +1,4 @@
-import { navState, viewerState } from '../signals';
+import { navState, showingOverview, viewerState } from '../signals';
 import { heroStats, formatActiveTime } from '../../core/activityHeroModel';
 
 /**
@@ -28,12 +28,12 @@ export function RunStrip() {
     if (converge && converge.openAdded > 0) {
         facts.push({ key: 'converge', value: `${converge.openAdded} added by converge`, warning: true });
     } else if (converge?.outcome === 'clean') {
-        facts.push({ key: 'converge', value: 'converge clean' });
+        facts.push({ key: 'converge', value: 'converge found nothing missing' });
     }
     if (stats.coverageTotal !== undefined) {
         facts.push({
             key: 'traced',
-            value: `${stats.covered}/${stats.coverageTotal} traced`,
+            value: `${stats.covered}/${stats.coverageTotal} requirements covered`,
             warning: stats.covered !== stats.coverageTotal || (stats.assumed ?? 0) > 0,
         });
     }
@@ -44,14 +44,10 @@ export function RunStrip() {
             warning: true,
         });
     }
-    if (stats.checks !== undefined) facts.push({ key: 'checks', value: `${stats.checks} checks` });
-    if (vs.timing?.complete && vs.timing.elapsedMs !== undefined) {
+    if (stats.checks !== undefined) facts.push({ key: 'checks', value: `${stats.checks} check${stats.checks === 1 ? '' : 's'}` });
+    // The Overview says the time itself, beside the steps it adds up.
+    if (vs.timing?.complete && vs.timing.elapsedMs !== undefined && !showingOverview.value) {
         facts.push({ key: 'timing', value: `${formatActiveTime(vs.timing.elapsedMs)} active` });
-    } else if (vs.timing && vs.timing.measuredPhases > 0) {
-        facts.push({
-            key: 'timing',
-            value: `Timing ${vs.timing.measuredPhases}/${vs.timing.expectedPhases} phases`,
-        });
     }
 
     if (facts.length === 0 && !vs.prUrl) return null;

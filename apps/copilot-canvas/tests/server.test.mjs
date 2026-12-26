@@ -771,7 +771,7 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             assert.equal(row().statusLabel, 'Ready to Implement');
             assert.deepEqual(context(), STALE);
             const detail = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
-            assert.match(detail.overviewHtml, /Timing coverage: 0 of 4 phases/);
+            assert.match(detail.overviewHtml, /Time recorded for 0 of 4 steps/);
             assert.match(detail.overviewHtml, /No step has a time\. The board times a step it sends, from the send to the end of that chat turn\./);
             assert.doesNotMatch(detail.overviewHtml, /dossier-timing__duration|is-in-flight/);
         } finally {
@@ -787,7 +787,7 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             board.settle(new Date(Date.now() + 90000));
             const detail = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
             assert.match(detail.overviewHtml, /Timed by the board: from the moment it sent a step to the end of that chat turn\. A step run any other way has no time\./);
-            assert.match(detail.overviewHtml, /Timing coverage: 2 of 4 phases/);
+            assert.match(detail.overviewHtml, /Time recorded for 2 of 4 steps/);
             assert.match(detail.overviewHtml, /Specify<\/span><span class="dossier-timing__duration">1m 41s/);
         } finally {
             await board.close();

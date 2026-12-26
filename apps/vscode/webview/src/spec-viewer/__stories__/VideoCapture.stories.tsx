@@ -509,7 +509,7 @@ export const A6bOverviewCoverage: Story = {
     name: 'A6b · Completed, Overview at Coverage',
     render: () => (
         <CaptureFrame>
-            <ScrollTo selector='section[aria-label="Coverage"]' offset={183}>
+            <ScrollTo selector='section[aria-label="Requirements"]' offset={183}>
                 <InteractiveViewer
                     ctx={ctxCompleted}
                     docs={teamboardDocs(allTasksChecked, 'tasks')}

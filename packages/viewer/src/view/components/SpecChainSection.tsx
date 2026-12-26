@@ -51,7 +51,7 @@ export function SpecChainSection({ state }: { state: ViewerState }) {
 
     return (
         <section class="dossier-section" aria-label="Spec chain">
-            <SectionHead kicker="Spec chain" title="What came before and after" count={`${chain.specs.length} specs`} />
+            <SectionHead title="Spec chain" count={`${chain.specs.length} specs`} />
             <ol class="spec-chain" key={chain.open}>
                 {layoutSpecChain(chain).map(item => item.kind === 'fold'
                     ? <Fold key={`fold ${item.rows[0]?.spec.folder}`} fold={item} />

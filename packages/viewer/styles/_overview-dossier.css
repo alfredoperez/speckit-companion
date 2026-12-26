@@ -10,6 +10,12 @@
     margin: 0 auto;
 }
 
+/* In the viewer the Overview starts on the documents' left edge. */
+.overview-pane > .dossier {
+    margin: 0;
+    padding-inline: 0;
+}
+
 .dossier-kicker {
     margin: 0;
     color: var(--sk-text-label);
@@ -160,10 +166,6 @@
 
 .dossier-converge--gaps .dossier-kicker {
     color: var(--sk-warning);
-}
-
-.dossier-converge--clean .dossier-kicker {
-    color: var(--sk-success);
 }
 
 .dossier-converge__lead {
@@ -336,7 +338,8 @@
     max-width: 72ch;
 }
 
-.dossier-intent__meta p + .dossier-meta-label {
+.dossier-intent__meta p + .dossier-meta-label,
+.dossier-intent__meta .dossier-more + .dossier-meta-label {
     margin-top: var(--sk-space-3);
 }
 
@@ -364,10 +367,6 @@
     border-bottom: 1px solid var(--sk-border);
 }
 
-.dossier-section .dossier-kicker {
-    color: var(--sk-accent);
-}
-
 .dossier-section__head {
     margin-bottom: var(--sk-space-5);
     display: flex;
@@ -377,7 +376,7 @@
 }
 
 .dossier-section__title {
-    margin: 5px 0 0;
+    margin: 0;
     font-size: 19px;
     letter-spacing: -0.015em;
     color: var(--sk-text-primary);
@@ -452,11 +451,6 @@
     border-radius: var(--sk-radius-md);
     background: var(--sk-bg-secondary);
     border: 1px solid var(--sk-border);
-    border-top: 3px solid var(--sk-accent);
-}
-
-.dossier-fence--out {
-    border-top-color: var(--sk-warning);
 }
 
 .dossier-fence h3 {
@@ -486,12 +480,8 @@
     left: 1px;
     width: 6px;
     height: 6px;
-    border: 1px solid var(--sk-accent);
+    border: 1px solid var(--sk-text-label);
     border-radius: 50%;
-}
-
-.dossier-fence--out li::before {
-    border-color: var(--sk-warning);
 }
 
 /* ── Verified: a ledger — check, what, result, evidence command ── */
@@ -749,6 +739,11 @@
     border-radius: var(--sk-radius-sm);
     font-family: var(--sk-font-mono);
     font-size: 11px;
+}
+
+.dossier-coverage__tasks > span {
+    color: var(--sk-text-body);
+    font-size: 12px;
 }
 
 .dossier-coverage__state {

@@ -1143,7 +1143,7 @@ try {
         await scrollTo(webview().locator('.dossier-intent'), 'start', 60);
         await page.waitForTimeout(300);
         await capture('rich-overview', { target: 'editor', ratio: 16 / 9 });
-        const verified = webview().locator('.dossier-section[aria-label="Verified"]').first();
+        const verified = webview().locator('.dossier-section[aria-label="Checks"]').first();
         if (await verified.isVisible().catch(() => false)) {
             await scrollTo(verified, 'start', 24);
             await page.waitForTimeout(300);
@@ -1208,10 +1208,10 @@ try {
         const regions = {
             'overview-intent': '.dossier-intent',
             'overview-timing': '.dossier-timing',
-            'overview-expectations': '.dossier-section[aria-label="Expectations"]',
-            'overview-verified': '.dossier-section[aria-label="Verified"]',
+            'overview-expectations': '.dossier-section[aria-label="Scope"]',
+            'overview-verified': '.dossier-section[aria-label="Checks"]',
             'overview-decisions': '.dossier-section[aria-label="Decisions"]',
-            'overview-coverage': '.dossier-section[aria-label="Coverage"]',
+            'overview-coverage': '.dossier-section[aria-label="Requirements"]',
             'overview-run-log': '.dossier-log',
         };
         // The floating action bar sits over the foot of the page, so it is out of these pictures.
@@ -1458,10 +1458,10 @@ try {
             await bare(true);
             const regions = {
                 'tall-overview-intent': ['.dossier-intent', '.dossier-timing'],
-                'tall-overview-expectations': ['.dossier-section[aria-label="Expectations"]'],
-                'tall-overview-verified': ['.dossier-section[aria-label="Verified"]'],
+                'tall-overview-expectations': ['.dossier-section[aria-label="Scope"]'],
+                'tall-overview-verified': ['.dossier-section[aria-label="Checks"]'],
                 'tall-overview-decisions': ['.dossier-section[aria-label="Decisions"]'],
-                'tall-overview-coverage': ['.dossier-section[aria-label="Coverage"]'],
+                'tall-overview-coverage': ['.dossier-section[aria-label="Requirements"]'],
             };
             for (const [name, selectors] of Object.entries(regions)) {
                 const parts = selectors.map(selector => webview().locator(selector).first());
@@ -2343,10 +2343,10 @@ try {
         const regions = {
             'talk-overview-intent': '.dossier-intent',
             'talk-overview-timing': '.dossier-timing',
-            'talk-overview-expectations': '.dossier-section[aria-label="Expectations"]',
-            'talk-overview-verified': '.dossier-section[aria-label="Verified"]',
+            'talk-overview-expectations': '.dossier-section[aria-label="Scope"]',
+            'talk-overview-verified': '.dossier-section[aria-label="Checks"]',
             'talk-overview-decisions': '.dossier-section[aria-label="Decisions"]',
-            'talk-overview-coverage': '.dossier-section[aria-label="Coverage"]',
+            'talk-overview-coverage': '.dossier-section[aria-label="Requirements"]',
             'talk-overview-run-log': '.dossier-log',
         };
         const footer = webview().locator('footer.actions').first();
@@ -2656,10 +2656,10 @@ try {
         const regions = {
             intent: '.dossier-intent',
             timing: '.dossier-timing',
-            expectations: '.dossier-section[aria-label="Expectations"]',
-            verified: '.dossier-section[aria-label="Verified"]',
+            expectations: '.dossier-section[aria-label="Scope"]',
+            verified: '.dossier-section[aria-label="Checks"]',
             decisions: '.dossier-section[aria-label="Decisions"]',
-            coverage: '.dossier-section[aria-label="Coverage"]',
+            coverage: '.dossier-section[aria-label="Requirements"]',
         };
         const footer = webview().locator('footer.actions').first();
         await footer.evaluate(element => { element.style.visibility = 'hidden'; });
@@ -2715,7 +2715,7 @@ try {
         await talkWindow();
         await openOverview(AUTOSAVE);
         return withoutFooter(async () => {
-            const coverage = section('Coverage');
+            const coverage = section('Requirements');
             await scrollTo(coverage, 'start', 24);
             await page.waitForTimeout(400);
             const row = coverage.locator('.dossier-coverage__row').nth(1);
@@ -2926,7 +2926,7 @@ try {
             await scrollTo(fence, 'start', 120);
             await page.waitForTimeout(400);
             await clipShot('clip-readme-fence', { scope: webview().locator('.dossier-fence--scope').first(), out: webview().locator('.dossier-fence--out').first() });
-            const verified = section('Verified');
+            const verified = section('Checks');
             await scrollTo(verified, 'start', 24);
             await page.waitForTimeout(400);
             return clipShot('clip-readme-verified', { checks: [verified.locator('.dossier-section__head'), verified.locator('.dossier-evidence__row').nth(1)] });

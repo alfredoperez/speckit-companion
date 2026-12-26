@@ -47,8 +47,7 @@ describe('spec chain card', () => {
     it('sits directly below Intent and counts every spec, folded ones included', () => {
         const host = mount(chain);
         expect(card(host).previousElementSibling?.getAttribute('aria-label')).toBe('Intent');
-        expect(card(host).querySelector('.dossier-kicker')?.textContent).toBe('Spec chain');
-        expect(card(host).querySelector('h2')?.textContent).toBe('What came before and after');
+        expect(card(host).querySelector('h2')?.textContent).toBe('Spec chain');
         expect(card(host).querySelector('.dossier-count')?.textContent).toBe('4 specs');
     });
 

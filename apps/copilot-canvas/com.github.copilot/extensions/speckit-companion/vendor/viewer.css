@@ -9756,6 +9756,10 @@
   width: min(100%, 1020px);
   margin: 0 auto;
 }
+:where(.sk-viewer) .overview-pane > .dossier {
+  margin: 0;
+  padding-inline: 0;
+}
 :where(.sk-viewer) .dossier-kicker {
   margin: 0;
   color: var(--sk-text-label);
@@ -9879,9 +9883,6 @@
 }
 :where(.sk-viewer) .dossier-converge--gaps .dossier-kicker {
   color: var(--sk-warning);
-}
-:where(.sk-viewer) .dossier-converge--clean .dossier-kicker {
-  color: var(--sk-success);
 }
 :where(.sk-viewer) .dossier-converge__lead {
   margin: var(--sk-space-2) 0 var(--sk-space-3);
@@ -10024,7 +10025,8 @@
   color: var(--sk-text-body);
   max-width: 72ch;
 }
-:where(.sk-viewer) .dossier-intent__meta p + .dossier-meta-label {
+:where(.sk-viewer) .dossier-intent__meta p + .dossier-meta-label,
+:where(.sk-viewer) .dossier-intent__meta .dossier-more + .dossier-meta-label {
   margin-top: var(--sk-space-3);
 }
 :where(.sk-viewer) .dossier-intent__living-specs {
@@ -10044,9 +10046,6 @@
   padding: var(--sk-space-6) 0;
   border-bottom: 1px solid var(--sk-border);
 }
-:where(.sk-viewer) .dossier-section .dossier-kicker {
-  color: var(--sk-accent);
-}
 :where(.sk-viewer) .dossier-section__head {
   margin-bottom: var(--sk-space-5);
   display: flex;
@@ -10055,7 +10054,7 @@
   gap: var(--sk-space-5);
 }
 :where(.sk-viewer) .dossier-section__title {
-  margin: 5px 0 0;
+  margin: 0;
   font-size: 19px;
   letter-spacing: -0.015em;
   color: var(--sk-text-primary);
@@ -10118,10 +10117,6 @@
   border-radius: var(--sk-radius-md);
   background: var(--sk-bg-secondary);
   border: 1px solid var(--sk-border);
-  border-top: 3px solid var(--sk-accent);
-}
-:where(.sk-viewer) .dossier-fence--out {
-  border-top-color: var(--sk-warning);
 }
 :where(.sk-viewer) .dossier-fence h3 {
   margin: 0 0 var(--sk-space-2);
@@ -10147,11 +10142,8 @@
   left: 1px;
   width: 6px;
   height: 6px;
-  border: 1px solid var(--sk-accent);
+  border: 1px solid var(--sk-text-label);
   border-radius: 50%;
-}
-:where(.sk-viewer) .dossier-fence--out li::before {
-  border-color: var(--sk-warning);
 }
 :where(.sk-viewer) .dossier-evidence {
   border-top: 1px solid var(--sk-border);
@@ -10365,6 +10357,10 @@
   border-radius: var(--sk-radius-sm);
   font-family: var(--sk-font-mono);
   font-size: 11px;
+}
+:where(.sk-viewer) .dossier-coverage__tasks > span {
+  color: var(--sk-text-body);
+  font-size: 12px;
 }
 :where(.sk-viewer) .dossier-coverage__state {
   font-size: 12px;

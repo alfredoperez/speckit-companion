@@ -122,12 +122,12 @@ const heroEntries: Array<{ id: string; label: string; caption: string; loop: str
   {
     id: 'overview',
     label: 'The Overview',
-    caption: 'The whole run on one page: what it was for, what it decided, and what traced to a test.',
+    caption: 'The whole run on one page: what it was for, what it decided, and which requirements have a test.',
     loop: 'hero-overview',
     motes: [
       { text: '51m 28s active', x: 72, y: -5, dx: -9, dy: 10, dur: 10400, delay: 900 },
-      { text: '4/4 traced', x: -6, y: 60, dx: 12, dy: -10, dur: 9200, delay: 0 },
-      { text: 'REJECTED', x: 92, y: 44, dx: -11, dy: -9, dur: 9800, delay: 1800 },
+      { text: '4/4 covered', x: -6, y: 60, dx: 12, dy: -10, dur: 9200, delay: 0 },
+      { text: 'TURNED DOWN', x: 92, y: 44, dx: -11, dy: -9, dur: 9800, delay: 1800 },
       { text: 'WHY', x: 14, y: 96, dx: 12, dy: -9, dur: 10100, delay: 1400 },
     ],
   },
@@ -204,14 +204,14 @@ const tabs = [
     label: 'Understand',
     window: 'Overview · the run’s story',
     heading: 'You stop reading four markdown files',
-    body: 'A finished run becomes one page: what it was for, how it was approached, where in the codebase it landed, and what it decided against. Its coverage table puts untraced requirements first.',
+    body: 'A finished run becomes one page: what it was for, how it was approached, where in the codebase it landed, and what it decided against. Its coverage table puts requirements with no test first.',
     clip: overview,
     link: { label: 'Read the Overview guide', href: '/docs/results/the-overview/' },
   },
   {
     id: 'proof',
     label: 'Proof',
-    window: 'Overview · what was checked, and what happened',
+    window: 'Overview · Checks',
     heading: 'What was proven, and what was only claimed',
     body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code.',
     still: {

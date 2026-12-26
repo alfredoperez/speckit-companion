@@ -1,0 +1,189 @@
+{
+  "workflow": "companion",
+  "specName": "The Overview says it in plain words, once",
+  "branch": "1235-overview-plain-words",
+  "coverage": {
+    "FR-001": {
+      "title": "One heading a section, one name a thing",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ]
+    },
+    "FR-002": {
+      "title": "One active time",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/RunStrip.test.tsx"
+      ]
+    },
+    "FR-003": {
+      "title": "Lists are cut only when it saves a click",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx"
+      ]
+    },
+    "FR-004": {
+      "title": "Colour means what it says",
+      "tasks": [
+        "T004"
+      ]
+    },
+    "FR-005": {
+      "title": "One left edge, whole file names",
+      "tasks": [
+        "T004"
+      ]
+    }
+  },
+  "intent": "The Overview reads in plain words",
+  "size": "simple",
+  "source": "#1235",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:08:05.402Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:08:05.611Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:08:05.612Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:08:05.613Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:08:05.614Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.749Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:08:05.963Z"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/src/view/components/RunStrip.tsx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/src/view/components/RunStrip.tsx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/src/view/components/RunStrip.tsx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/src/view/components/RunStrip.tsx"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Overview, header and spec chain tests",
+      "command": "npx jest apps/vscode/webview/src/spec-viewer/components --silent",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 12.4,
+      "result": "Tests:       227 passed, 227 total · Snapshots:   0 total · Time:        11.582 s, estimated 20 s",
+      "commit": "20e784be",
+      "tree": "af40d6612e2dd2724647c01a9d972562a5b62dbd"
+    }
+  ],
+  "requirements_check": {
+    "ran": "worker",
+    "found": 2
+  }
+}

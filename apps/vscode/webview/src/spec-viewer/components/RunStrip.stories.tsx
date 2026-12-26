@@ -74,17 +74,6 @@ export const CompletedWithPr: Story = {
     },
 };
 
-export const PartialTiming: Story = {
-    name: 'Partial timing (coverage, never total)',
-    render: () => {
-        navState.value = mockNavState({});
-        viewerState.value = baseState({
-            status: 'completed',
-            timing: { measuredPhases: 1, expectedPhases: 4, complete: false },
-        });
-        return <RunStrip />;
-    },
-};
 
 // No facts yet (a freshly specified spec): the strip renders nothing at all
 // rather than an empty bar. Neither the status nor the phase is repeated here

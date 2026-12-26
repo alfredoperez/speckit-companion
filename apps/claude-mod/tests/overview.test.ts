@@ -128,7 +128,7 @@ test('shows the specs linked to this one, the amendments, who checked and what i
   expect(await ui.find({ type: 'Text', text: '- 009 Export Again' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /\(this spec\)/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Amended 2 times, last: Quote every field/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: 'Requirements check: The run says a fresh worker did it.' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Requirements check: Reported as done by a second assistant that did not write the code.' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: 'Least sure about: Very long lists' })).toBeDefined()
 })
 

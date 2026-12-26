@@ -183,7 +183,7 @@ test('a spec and a plan show the gap between them, and the pane waits for tasks'
   expect((await ui.find({ type: 'Text', text: NO_RECORD_NOTE })).props.dimColor).toBe(true)
   expect((await ui.find({ type: 'Text', text: 'Plan written · Tasks next' })).props.dimColor).toBe(true)
   expect((await ui.find({ type: 'Text', text: '  2 open questions' })).props.color).toBe('warning')
-  expect(await ui.find({ type: 'Text', text: /No record|Timing coverage/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /No record|Time recorded/ })).toBeUndefined()
 })
 
 test('mid-implement the pane counts the ticked tasks and names the one that is next', async ($, on) => {
@@ -456,7 +456,7 @@ test('a recorded step nobody measured takes its file time, and a measured one ne
   ])
   expect(model.footnote).toBe(null)
   expect(model.activity).toBe(null)
-  expect(model.total).toBe('Timing coverage: 2 of 4 phases')
+  expect(model.total).toBe('Time recorded for 2 of 4 steps')
   expect(bandLine(row, ctx, folder, NOW)).toBe('Plan done · Tasks 3/10 · Implement running')
 })
 
