@@ -14,7 +14,7 @@ import type {
     WorkflowDefinition
 } from './types';
 import { promptFromDataset } from '../../../src/protocol/installBannerBody';
-import { canSubmit, isOverLimit, shouldShowCharCount, isMacPlatform, MAX_CHARS } from './submitGate';
+import { canSubmit, isOverLimit, shouldShowCharCount, isMacPlatform, MAX_CHARS, projectWorkflowLine } from './submitGate';
 
 // Get VS Code API
 declare const vscode: VSCodeApi;
@@ -522,8 +522,8 @@ function initWorkflows(workflows: WorkflowDefinition[], defaultWorkflow?: string
  * Two things can live here. When Companion is NOT installed, its pitch — the
  * description, the install badge and the one-spec trial — shows whatever is
  * selected: it is an install nudge, and the moment someone is writing a spec is
- * the moment it is worth reading. Once Companion is installed there is nothing to
- * pitch, and the space goes back to the form. Otherwise, a project-defined
+ * the moment it is worth reading. Once Companion is installed, picking it says which
+ * workflow the project is on and opens the builder to change it. A project-defined
  * workflow shows its own description, because two custom rows with nothing
  * under them are two indistinguishable rows.
  */
@@ -570,6 +570,16 @@ function renderWorkflowPitch(workflows: WorkflowDefinition[]): void {
             });
             body.appendChild(trial);
         }
+    } else if (selected?.projectWorkflow !== undefined) {
+        const text = document.createElement('span');
+        text.className = 'workflow-pitch__text';
+        text.textContent = projectWorkflowLine(selected.projectWorkflow);
+        const change = document.createElement('button');
+        change.type = 'button';
+        change.className = 'workflow-card-trial';
+        change.textContent = 'Change workflow';
+        change.addEventListener('click', () => vscode.postMessage({ type: 'openWorkflowBuilder' }));
+        body.append(text, change);
     } else if (selected && isCustom(selected) && selected.description) {
         const description = document.createElement('span');
         description.className = 'workflow-pitch__text';

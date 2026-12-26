@@ -260,7 +260,8 @@
 }
 #markdown-content .calls-title,
 #markdown-content .screen-title,
-#markdown-content .states-title {
+#markdown-content .states-title,
+#markdown-content .code-file {
   text-transform: none;
   letter-spacing: normal;
   font-size: var(--sk-text-sm);

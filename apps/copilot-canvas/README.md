@@ -64,4 +64,4 @@ The board never writes a spec document. It writes two things:
 
 ## Docs
 
-[Guide](https://speckit-companion.dev/docs/copilot-app) · [Changelog](https://speckit-companion.dev/changelog/) · [Develop](https://github.com/alfredoperez/speckit-companion/blob/main/apps/copilot-canvas/docs/develop.md) · MIT licensed.
+[Guide](https://speckit-companion.dev/docs/copilot-app) · [Changelog](https://speckit-companion.dev/changelog/) · [Develop](https://github.com/alfredoperez/speckit-companion/blob/main/apps/copilot-canvas/docs/develop.md) · MIT licensed. Icons are Microsoft's [Codicons](https://github.com/microsoft/vscode-codicons), CC BY 4.0.

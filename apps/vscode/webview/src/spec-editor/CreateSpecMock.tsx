@@ -1,10 +1,14 @@
 /** Production-class Storybook fixture for the vanilla-DOM Create Spec webview. */
 
+import { projectWorkflowLine } from './submitGate';
+import type { ProjectWorkflow } from '../../../src/protocol/spec-editor';
+
 export interface MockWorkflowChoice {
     name: string;
     displayName: string;
     description: string;
     installed: boolean;
+    projectWorkflow?: ProjectWorkflow;
 }
 
 export interface CreateSpecMockProps {
@@ -25,7 +29,7 @@ const PLACEHOLDER = 'Describe the problem, audience, and desired outcome — or 
 
 export const MOCK_WORKFLOWS: MockWorkflowChoice[] = [
     { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
-    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 60–68% leaner, same correctness', installed: true },
+    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 60–68% leaner, same correctness', installed: true, projectWorkflow: { name: 'shipped', built: true } },
 ];
 
 const isCustomWorkflow = (name: string) => name !== 'speckit' && name !== 'companion';
@@ -51,11 +55,11 @@ export function CreateSpecMock({
     const needsInstall = selected?.installed === false;
 
     // The banner pitches Companion whenever it is missing, and otherwise carries a
-    // project-defined workflow's own description. Both installed and nothing custom
-    // selected means there is nothing to say, and the space goes back to the form.
+    // project-defined workflow's own description, or which workflow the project's Companion is on.
     const pitchCompanion = companion?.installed === false;
     const pitchCustom =
         !pitchCompanion && !!selected && isCustomWorkflow(selected.name) && !!selected.description;
+    const ownWorkflow = pitchCompanion ? undefined : selected?.projectWorkflow;
 
     return (
         <div class="spec-editor" id="app" aria-busy={submitting ? 'true' : 'false'}>
@@ -88,7 +92,7 @@ export function CreateSpecMock({
                             </div>
                         )}
                     </div>
-                    {(pitchCompanion || pitchCustom) && (
+                    {(pitchCompanion || pitchCustom || ownWorkflow !== undefined) && (
                         <div class="workflow-pitch">
                             {pitchCompanion && (
                                 <span class="codicon codicon-rocket workflow-pitch__glyph" aria-hidden="true" />
@@ -103,6 +107,11 @@ export function CreateSpecMock({
                                         {selectedWorkflow !== 'companion' && (
                                             <button type="button" class="workflow-card-trial">Try Companion for this spec</button>
                                         )}
+                                    </>
+                                ) : ownWorkflow !== undefined ? (
+                                    <>
+                                        <span class="workflow-pitch__text">{projectWorkflowLine(ownWorkflow)}</span>
+                                        <button type="button" class="workflow-card-trial">Change workflow</button>
                                     </>
                                 ) : (
                                     <span class="workflow-pitch__text">{selected?.description}</span>

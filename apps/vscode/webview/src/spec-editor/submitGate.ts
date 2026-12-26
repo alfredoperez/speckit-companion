@@ -3,6 +3,8 @@
  * unit-tested without a webview harness.
  */
 
+import type { ProjectWorkflow } from '../../../src/protocol/spec-editor';
+
 export const MAX_CHARS = 50_000;
 
 /** Fraction of the limit at which the character counter becomes visible. */
@@ -24,6 +26,12 @@ export function isOverLimit(content: string, max: number = MAX_CHARS): boolean {
 /** True once the content reaches the reveal threshold (~90% of the limit). */
 export function shouldShowCharCount(count: number, max: number = MAX_CHARS): boolean {
     return count >= Math.floor(max * CHAR_COUNT_REVEAL_RATIO);
+}
+
+/** Which workflow the project runs, or the one picked in the builder whose commands no build has written yet. */
+export function projectWorkflowLine({ name, built }: ProjectWorkflow): string {
+    const workflow = name === '' ? 'its own workflow' : `the ${name} workflow`;
+    return built ? `This project runs ${workflow}.` : `This project is set to ${workflow}, which is not built yet.`;
 }
 
 /** Mac detection from the webview's navigator fields (platform preferred, userAgent fallback). */

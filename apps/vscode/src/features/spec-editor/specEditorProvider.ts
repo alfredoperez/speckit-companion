@@ -150,6 +150,7 @@ export class SpecEditorProvider {
             installed: choice.installed,
             stepSpecify: `/${formatCommandForProvider(choice.entryCommand, undefined, dispatchRoot(root))}`,
             ...(choice.supportsAuto ? { supportsAuto: true } : {}),
+            ...(choice.projectWorkflow !== undefined ? { projectWorkflow: choice.projectWorkflow } : {}),
             ...(choice.specifyCommands?.length ? { specifyCommands: choice.specifyCommands } : {}),
         }));
 
@@ -289,8 +290,18 @@ export class SpecEditorProvider {
             this.context.subscriptions
         );
 
+        // The builder can pick or build another workflow beside this form.
+        const watchers = ['.specify/companion.yml', '.specify/extensions/companion/commands/*.md']
+            .map(file => vscode.workspace.createFileSystemWatcher(`**/${file}`));
+        for (const watcher of watchers) {
+            watcher.onDidCreate(() => this.sendWorkflows());
+            watcher.onDidChange(() => this.sendWorkflows());
+            watcher.onDidDelete(() => this.sendWorkflows());
+        }
+
         // Handle panel disposal
         this.panel.onDidDispose(() => {
+            watchers.forEach(watcher => watcher.dispose());
             this.outputChannel.appendLine(`[SpecEditor] Panel disposed for session: ${this.sessionId}`);
             this.panel = undefined;
             this.sessionId = undefined;
@@ -355,6 +366,10 @@ export class SpecEditorProvider {
 
             case 'openReadme':
                 void vscode.commands.executeCommand('speckit.companion.openReadme');
+                break;
+
+            case 'openWorkflowBuilder':
+                void vscode.commands.executeCommand('speckit.companion.openPipelineBuilder', { projectRoot: this.project() });
                 break;
 
             case 'dismissInstallBanner':

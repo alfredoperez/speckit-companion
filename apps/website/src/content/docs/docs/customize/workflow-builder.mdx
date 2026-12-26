@@ -217,7 +217,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
 | --- | --- | --- |
 | **Normal** | Most changes | Nothing. It's the shipped workflow. |
 | **More checks** | A change that needs a careful review | Turns on the [review sections](/docs/steps#optional-nodes), asks you about an open choice, marks claims nobody checked, and adds a list to check by hand before the change counts as done. |
-| **Turbo** | A small change you already understand | Goes from a short spec straight to the code, with no plan step, tasks step, approval stops, self-check or requirements check. A risky change still gets the full pipeline, without the spec's self-check. |
+| **Turbo** | Teams whose own agents and skills already check the work | Goes from a short spec straight to the code, with no plan step, tasks step, approval stops, self-check or requirements check. A risky change still gets the full pipeline, without the spec's self-check. |
 | **Forward specs** | A change that follows a finished spec | Finds that spec, asks before linking it, and reads its decisions first. [How it works](/docs/steps#starting-from-an-earlier-spec). |
 | **Roadmap** | A change too big for one spec | Proposes smaller specs, waits for your yes, and links each one to a roadmap. [How it works](/docs/steps#splitting-a-big-change). |
 | **Brownfield** | Changing an existing system | The task list is challenged before it runs, and a person opens the result before it counts as done. |

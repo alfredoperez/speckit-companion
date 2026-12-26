@@ -96,6 +96,11 @@ describe('board page', { concurrency: false }, async () => {
         await shot('03-tasks');
     });
 
+    it('loads the icon font under the page\'s own content policy', async (t) => {
+        if (!browser) return t.skip('no Chrome');
+        assert.equal(await page.evaluate(async () => (await document.fonts.load('16px codicon'))[0]?.status), 'loaded');
+    });
+
     it('shows the next step and sends its command to the chat', async (t) => {
         if (skipWithoutChrome(t)) return;
         await page.click('.spec-card[data-id="specs/_01_demo-planned"]');

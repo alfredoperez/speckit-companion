@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import * as vscode from 'vscode';
 
 // Mock the VS Code config to control getWorkflows() behavior
@@ -265,6 +268,24 @@ describe('buildWorkflowChoices — the one pick-surface builder (FR-007)', () =>
 
         expect(companion!.description).toBe('specs 60–68% leaner, same correctness');
         expect(companion!.supportsAuto).toBe(true);
+    });
+
+    it.each([
+        ['workflow: "turbo"\n', 'SpecKit Companion · turbo', { name: 'turbo', built: false }],
+        ["workflow: shipped # parked\n", 'SpecKit Companion', { name: 'shipped', built: false }],
+        ['workflow:\ncommands:\n  plan: {}\n', 'SpecKit Companion · customised by this project', { name: '', built: false }],
+        ['commands:\n  plan: {}\n', 'SpecKit Companion · customised by this project', { name: '', built: false }],
+        [undefined, 'SpecKit Companion', { name: 'shipped', built: true }],
+    ])('names the workflow the project is on: %j', (yml, displayName, projectWorkflow) => {
+        (isCompanionInstalled as jest.Mock).mockReturnValue(true);
+        mockConfig('claude', []);
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-'));
+        if (yml) {
+            fs.mkdirSync(path.join(root, '.specify'));
+            fs.writeFileSync(path.join(root, '.specify', 'companion.yml'), yml);
+        }
+        expect(buildWorkflowChoices(root, 'claude').find(c => c.name === 'companion')).toMatchObject({ displayName, projectWorkflow });
+        fs.rmSync(root, { recursive: true });
     });
 
     it('gives every choice a description and an installed flag', () => {

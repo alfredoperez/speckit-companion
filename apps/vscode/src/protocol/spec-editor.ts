@@ -21,6 +21,12 @@ export type WorkflowChosenAs = 'default' | 'picked' | 'trial';
 /**
  * A workflow definition for spec-driven development
  */
+/** The Companion workflow a project is on. */
+export interface ProjectWorkflow {
+    name: string;
+    built: boolean;
+}
+
 export interface WorkflowDefinition {
     /** Unique workflow identifier */
     name: string;
@@ -40,6 +46,8 @@ export interface WorkflowDefinition {
     specifyCommands?: Array<{ name: string; title: string; command: string; tooltip?: string }>;
     /** Workflow has a hands-off auto orchestrator — surfaces the Auto button when selected */
     supportsAuto?: boolean;
+    /** Companion's own entry: the saved workflow the project is on, `shipped`, or '' for its own configuration, and whether its commands are built. */
+    projectWorkflow?: ProjectWorkflow;
 }
 
 /** An open project a new spec can go to. */
@@ -65,6 +73,7 @@ export type SpecEditorToExtensionMessage =
     | { type: 'chooseProject'; root: string }
     | { type: 'installSpecKitExtension'; prompt?: InstallPrompt; project?: string }
     | { type: 'openReadme' }
+    | { type: 'openWorkflowBuilder' }
     | { type: 'dismissInstallBanner'; prompt: InstallPrompt };
 
 // ============================================

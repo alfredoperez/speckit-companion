@@ -21,7 +21,7 @@ const meta: Meta = {
                     'Auto shows only when a workflow with a hands-off orchestrator (SpecKit Companion) is selected; ' +
                     'with stock SpecKit only Create Spec appears. ' +
                     'The title and subtitle explain the task, the workflow picker is a native select on its own row above the field, ' +
-                    'a banner under it carries whatever the dropdown row cannot (the Companion pitch while Companion is missing, or a custom workflow’s description), ' +
+                    'a banner under it carries whatever the dropdown row cannot (the Companion pitch while Companion is missing, which workflow the project is on, or a custom workflow’s description), ' +
                     'with several projects open a Project select comes before it, ' +
                     'and the empty field carries all the guidance in its placeholder — including that a Jira or GitHub link on its own is enough.',
             },
@@ -96,6 +96,20 @@ export const MultiWorkflowChoice: Story = {
                 { name: 'discuss-first', displayName: 'Discuss First', description: 'Talk the shape through before any document is written.', installed: true },
             ]}
             selectedWorkflow="discuss-first"
+        />
+    ),
+};
+
+export const CompanionOnASavedWorkflow: Story = {
+    name: 'Companion on a Saved Workflow (names it, and where to change it)',
+    render: () => (
+        <CreateSpecMock
+            initialContent="Add a quiet-footer mode to the spec viewer."
+            workflows={[
+                { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+                { name: 'companion', displayName: 'SpecKit Companion · turbo', description: 'specs 60–68% leaner, same correctness', installed: true, projectWorkflow: { name: 'turbo', built: true } },
+            ]}
+            selectedWorkflow="companion"
         />
     ),
 };

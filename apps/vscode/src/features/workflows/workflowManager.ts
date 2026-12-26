@@ -23,6 +23,9 @@ import { getProjectRoot } from '../../core/projectRoot';
 import { getConfiguredProviderType, AIProviderType } from '../../ai-providers/aiProvider';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 import { declaredStepFile } from '../specs/featureSpecPath';
+import { readPipelineBuildState } from '../specs/pipelineBuild';
+import { needsBuild } from '../../protocol/pipeline';
+import type { ProjectWorkflow } from '../../protocol/spec-editor';
 
 /**
  * Legacy alias — existing .spec-context.json files may use "default".
@@ -254,6 +257,8 @@ export interface WorkflowChoice {
     description: string;
     installed: boolean;
     supportsAuto?: boolean;
+    /** Companion's own entry: the saved workflow the project is on, `shipped`, or '' for its own configuration, and whether its commands are built. */
+    projectWorkflow?: ProjectWorkflow;
     entryCommand: string;
     specifyCommands?: Array<{ name: string; title: string; command: string; tooltip?: string }>;
 }
@@ -267,21 +272,18 @@ export interface WorkflowChoice {
  * hiding the option.
  */
 /**
- * Whether `.specify/companion.yml` shapes this project's Companion pipeline. A
- * project workflow is not a third command family — the build writes the same
- * `/speckit.companion.*` bodies either way — so it is named on the Companion
- * entry rather than offered beside it. `workflow: shipped` selects no
- * configuration and counts as not customised.
+ * The workflow `.specify/companion.yml` puts this project on, and whether a build has written its commands.
+ * The build writes the same `/speckit.companion.*` bodies either way, so it is named on the Companion entry rather than offered beside it.
  */
-function projectCustomisesPipeline(root: string | undefined): boolean {
-    if (!root) return false;
+function projectWorkflow(root: string | undefined): ProjectWorkflow {
+    if (!root) return { name: 'shipped', built: true };
+    const { kind } = readPipelineBuildState(root);
+    const built = !needsBuild(kind);
     try {
-        const file = path.join(root, '.specify', 'companion.yml');
-        if (!fs.existsSync(file)) return false;
-        const text = fs.readFileSync(file, 'utf-8');
-        return !/^\s*workflow:\s*["']?shipped["']?\s*$/m.test(text);
+        const text = fs.readFileSync(path.join(root, '.specify', 'companion.yml'), 'utf-8');
+        return { name: text.match(/^workflow:[ \t]*["']?([^"'#\s]+)/m)?.[1] ?? '', built };
     } catch {
-        return false;
+        return { name: kind === 'unconfigured' ? 'shipped' : '', built };
     }
 }
 
@@ -293,6 +295,7 @@ export function buildWorkflowChoices(
     const config = vscode.workspace.getConfiguration(ConfigKeys.namespace);
     const customWorkflows = config.get<WorkflowConfig[]>('customWorkflows', []);
 
+    const ownWorkflow = projectWorkflow(root);
     const choices: WorkflowChoice[] = [
         {
             name: DEFAULT_WORKFLOW.name,
@@ -304,10 +307,11 @@ export function buildWorkflowChoices(
         {
             name: COMPANION_WORKFLOW.name,
             displayName: (COMPANION_WORKFLOW.displayName ?? COMPANION_WORKFLOW.name)
-                + (projectCustomisesPipeline(root) ? ' · customised by this project' : ''),
+                + (ownWorkflow.name === 'shipped' ? '' : ` · ${ownWorkflow.name || 'customised by this project'}`),
             description: COMPANION_WORKFLOW.description ?? '',
             installed: isCompanionSelectable(root),
             supportsAuto: true,
+            projectWorkflow: ownWorkflow,
             entryCommand: resolveStepCommand(COMPANION_WORKFLOW, WorkflowSteps.SPECIFY),
         },
     ];
