@@ -157,8 +157,9 @@ export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''):
     return {
         // Spec Kit puts an extension back when its update fails, so any newer version can be offered.
         extension: extensions(root).map(item => {
-            const version = catalogs?.extension.available.find(entry => entry.id === item.id)?.version;
-            return version && isNewer(version, item.version) ? { ...item, latest: version } : item;
+            const entry = catalogs?.extension.available.find(offered => offered.id === item.id);
+            return entry && isNewer(entry.version, item.version)
+                ? { ...item, latest: entry.version, bundled: entry.bundled } : item;
         }),
         bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
     };

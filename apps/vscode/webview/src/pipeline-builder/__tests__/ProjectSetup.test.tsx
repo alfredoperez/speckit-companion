@@ -11,7 +11,7 @@ function show(over: Partial<ProjectSetupProps> = {}) {
     return mount(
         <ProjectSetup setup={SETUP} tab="extension" onTab={noop}
             onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
-            onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onInstallCompanion={noop} onClose={noop} {...over} />);
+            onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />);
 }
 const tabs = (host: HTMLElement) => Array.from(host.querySelectorAll('[role="tab"]')).map(tab => tab.textContent);
 const button = (host: ParentNode, label: string) => Array.from(host.querySelectorAll('button'))

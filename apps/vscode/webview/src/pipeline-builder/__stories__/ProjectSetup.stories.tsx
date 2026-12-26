@@ -29,7 +29,7 @@ function show(tab: SetupKind, over: Partial<ProjectSetupProps> = {}, width?: str
         <div class="builder" style={{ minHeight: '640px', width }}>
             <ProjectSetup setup={SETUP} tab={tab} onTab={noop}
                 onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
-                onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onInstallCompanion={noop} onClose={noop} {...over} />
+                onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />
         </div>
     );
 }

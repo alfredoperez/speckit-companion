@@ -36,8 +36,6 @@ export interface ProjectSetupProps {
     onOpenRegistry: () => void;
     onInstallSpecKit: () => void;
     onUpgradeSpecKit: () => void;
-    /** Companion's own Spec Kit extension, through the install every other screen uses. */
-    onInstallCompanion: () => void;
     onClose: () => void;
 }
 
@@ -102,8 +100,11 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         };
         menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];
     } else if (group === 'listed' && kind === 'extension' && item.id === 'companion') {
-        // Companion adds itself the way its other screens do, whatever the catalog says.
-        action = { label: 'Add', says: `Add ${item.name}`, waits, run: props.onInstallCompanion };
+        // Companion's own, from its own release address.
+        action = {
+            label: 'Add', says: `Add ${item.name}`, waits,
+            run: () => ask({ kind, id: item.id, verb: 'add', url: item.archive }, item),
+        };
     } else if (group === 'listed') {
         action = item.repository ? {
             label: 'Open repository', says: `Open the repository of ${item.name}`, run: () => props.onOpenLink(kind, item.id),
@@ -127,7 +128,9 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         }))];
     }
     return (
-        <SetupRow item={item} narrow={props.narrow} action={action} menu={menu}
+        <SetupRow narrow={props.narrow} item={group === 'installed' ? item : {
+            ...item, facts: [item.author && `by ${item.author}`, item.facts].filter(Boolean).join(' · '),
+        }} action={action} menu={menu}
             status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
     );
 }

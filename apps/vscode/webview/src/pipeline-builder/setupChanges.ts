@@ -58,7 +58,8 @@ function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[]
     const commands = detail(item, 'Commands');
     const stops = [
         ...(LOSES[item.id] ? [LOSES[item.id]] : []),
-        commands ? `Stops working: ${commands}.` : 'It brings no commands.',
+        item.problem ? 'Its files could not be read, so what it brings is not known.'
+            : commands ? `Stops working: ${commands}.` : 'It brings no commands.',
     ];
     switch (verb) {
         case 'add': return url === undefined ? [item.facts ? `Brings: ${item.facts}.` : 'Its commands and hooks show here once it is installed.'] : [
@@ -66,13 +67,14 @@ function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[]
             'Spec Kit asks once more in the terminal.',
         ];
         case 'update': return [
+            ...(item.bundled ? ['It comes with Spec Kit. If nothing changes, upgrade Spec Kit first.'] : []),
             'Hooks of it you turned off come back on.',
             'Changes made to its commands here are lost. Its settings files stay.',
             'Spec Kit asks once more in the terminal.',
         ];
         case 'remove': return stops;
-        case 'disable': return [...stops, 'It stays installed.'];
-        case 'enable': return ['Its commands and hooks work again.'];
+        case 'disable': return ['Its hooks stop. Its commands may still show in your agent, and its files stay.'];
+        case 'enable': return ['Its hooks run again.'];
     }
 }
 
