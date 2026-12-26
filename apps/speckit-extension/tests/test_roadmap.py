@@ -58,6 +58,8 @@ class Roadmap(unittest.TestCase):
         # The turn that split the change ends: the hook must not record this specify on a slice.
         self.run_script("write-context.py", "--event", "stop", stdin="{}")
         self.assertEqual({self.ctx(name)["status"] for name in slices}, {"draft"})
+        self.assertEqual(self.run_script("write-context.py", "--hook", "finish", "--step", "specify").returncode, 0)
+        self.assertEqual(self.ctx("001-team-workspaces")["status"], "draft")
 
     def test_nothing_is_made_without_a_person_or_from_slices_that_do_not_fit(self):
         later = {**PLAN, "slices": [{**PLAN["slices"][0], "needs": [2]}, PLAN["slices"][1]]}
@@ -67,6 +69,24 @@ class Roadmap(unittest.TestCase):
         self.assertIn("never splits", self.split().stderr)
         self.assertEqual(self.folders(), ["001-team-workspaces"])
         self.assertFalse((self.parent / "roadmap.md").exists())
+
+    def test_a_split_that_fails_midway_leaves_nothing_behind(self):
+        before = (self.parent / ".spec-context.json").read_text(encoding="utf-8")
+        failed = self.split({**PLAN, "slices": [PLAN["slices"][0], {**PLAN["slices"][1], "name": "x" * 300}]})
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(self.folders(), ["001-team-workspaces"])
+        self.assertEqual([p.name for p in self.parent.glob("*.md")], [])
+        self.assertEqual((self.parent / ".spec-context.json").read_text(encoding="utf-8"), before)
+        self.assertEqual(self.split().returncode, 0)
+
+    def test_the_slices_land_beside_a_parent_in_another_checkout(self):
+        elsewhere = self.root / "elsewhere"
+        (elsewhere / ".specify").mkdir(parents=True)
+        done = subprocess.run([sys.executable, str(SCRIPTS / "roadmap.py"), "--feature-dir", str(self.parent), "--answer", "A"],
+                              cwd=elsewhere, input=json.dumps(PLAN), capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(len(self.folders()), 4)
+        self.assertFalse((elsewhere / "specs").exists())
 
     def test_a_slice_is_never_split_and_a_roadmap_is_made_once(self):
         self.split()

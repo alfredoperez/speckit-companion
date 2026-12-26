@@ -46,4 +46,4 @@ python3 .specify/extensions/companion/scripts/roadmap.py --feature-dir <feature_
              "includes": ["<part of the request>"], "leaves_out": ["<part>"], "needs": [<numbers of earlier slices>]}]}
 COMPANION_ROADMAP
 ```
-Then **end the specify command here**: write no spec, plan or tasks in this folder, and skip the steps below. Give the person the path of the roadmap and the command the script printed for the first slice.
+Then **end the specify command here**: write no spec, plan or tasks in this folder, and skip the steps below. Give the person the path of the roadmap, and what the script printed last: commit the roadmap and its slices, then run the command for the first slice from the folder it names.

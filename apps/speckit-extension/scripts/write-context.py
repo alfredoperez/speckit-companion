@@ -409,6 +409,12 @@ def _apply_hook(args):
             print(f"[companion] Saved the specify start ({stamp}) until its folder exists")
         _record_outcome(True, None)
         return 0
+    if step == "specify" and args.hook == "finish":
+        feature_dir = resolve_feature_dir(_repo_root(), args.feature_dir)
+        if feature_dir is not None and (feature_dir / "roadmap.md").is_file():
+            print("[companion] This specify split the change into slices; its finish is already recorded.")
+            _record_outcome(True, None)
+            return 0
     if args.hook == "start":
         if step in ("tasks", "implement") and open_plan_question(resolve_feature_dir(_repo_root(), args.feature_dir)) is not None:
             msg = f"not starting {step}: the plan still waits for your answer"

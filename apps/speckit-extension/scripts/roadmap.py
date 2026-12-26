@@ -10,13 +10,14 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 mint = importlib.import_module("mint-spec-dir").mint
 wc = importlib.import_module("write-context")
-from capture import append_decisions, set_fields, set_request  # noqa: E402
+from capture import append_decisions, set_fields  # noqa: E402
 from spec_context import (  # noqa: E402
     _now_iso, append_complete, atomic_write, canonical_log, commit_log, feature_spec_path, read_ctx,
 )
@@ -109,17 +110,34 @@ def split(root: Path, parent: Path, plan: dict, answer: str) -> list[Path]:
             raise Refused(f"{made.relative_to(root).as_posix()} already exists")
 
     folders: list[Path] = []
-    for one in plan["slices"]:
-        folder = mint(root, one["name"])
-        (folder / "spec.md").write_text(slice_text(one, parent, [folders[n - 1] for n in one["needs"]]), encoding="utf-8")
-        set_request(folder, f"{one['title']}: {one['goal']}")
-        set_fields(folder, [f"parent={parent.name}", f"intent={one['goal']}", "workflow=companion"])
-        record = read_ctx(folder / ".spec-context.json")
-        record.update(currentStep="specify", status="draft", history=[])
-        atomic_write(folder / ".spec-context.json", record)
-        folders.append(folder)
-    (parent / "roadmap.md").write_text(roadmap_text(plan, folders), encoding="utf-8")
+    before = (parent / ".spec-context.json").read_bytes()
+    try:
+        for one in plan["slices"]:
+            folder = mint(root, one["name"], branches=True)
+            folders.append(folder)
+            needed = [folders[n - 1] for n in one["needs"]]
+            (folder / "spec.md").write_text(slice_text(one, parent, needed), encoding="utf-8")
+            set_fields(folder, [f"parent={parent.name}", f"intent={one['goal']}", "workflow=companion"])
+            record = read_ctx(folder / ".spec-context.json")
+            record.update(currentStep="specify", status="draft", history=[])
+            atomic_write(folder / ".spec-context.json", record)
+        close_parent(parent, plan, folders, answer)
+        (parent / "roadmap.md").write_text(roadmap_text(plan, folders), encoding="utf-8")
+    except BaseException:
+        # Half a split would number the slices twice on the next try.
+        for folder in folders:
+            shutil.rmtree(folder, ignore_errors=True)
+        (parent / "roadmap.md").unlink(missing_ok=True)
+        (parent / ".spec-context.json").write_bytes(before)
+        raise
+    finally:
+        # Minting moves the pointer to the last slice; on a draft, the turn's end would record this specify there.
+        atomic_write(root / ".specify" / "feature.json", {"feature_directory": parent.relative_to(root).as_posix()})
+    return folders
 
+
+def close_parent(parent: Path, plan: dict, folders: list[Path], answer: str) -> None:
+    """Record the person's answer and end specify. The parent is never planned or built, so it keeps no step's status."""
     set_fields(parent, [f"intent={plan['intent']}", "workflow=companion", "size=oversized",
                         f"last_action=Split into {len(folders)} slices"])
     append_decisions(parent, [json.dumps({"decision": answer, "id": "roadmap", "by": "you",
@@ -127,13 +145,9 @@ def split(root: Path, parent: Path, plan: dict, answer: str) -> list[Path]:
     ctx = read_ctx(parent / ".spec-context.json")
     log = canonical_log(ctx)
     append_complete(log, "specify", by="extension", at=_now_iso())
-    # The parent is never planned or built, so it holds no step's status.
     ctx.update(currentStep="specify", status="draft")
     commit_log(ctx, log)
     atomic_write(parent / ".spec-context.json", ctx)
-    # Minting moved the pointer to the last slice; on a draft, the turn's end would record this specify there.
-    atomic_write(root / ".specify" / "feature.json", {"feature_directory": parent.relative_to(root).as_posix()})
-    return folders
 
 
 def main() -> int:
@@ -150,14 +164,20 @@ def main() -> int:
             raise Refused(f"no spec folder at {args.feature_dir}")
         if not args.answer.strip():
             raise Refused("--answer is empty: only a person's yes splits a change")
+        # The slices go beside the parent, also when it sits in a worktree and this runs from the first checkout.
+        parent = parent.resolve()
+        root = next((p for p in parent.parents if (p / ".specify").is_dir()), None)
+        if root is None or not (parent / ".spec-context.json").is_file():
+            raise Refused(f"{args.feature_dir} is not a spec folder specify made")
         plan = parse(sys.stdin.read())
-        folders = split(root, parent.resolve(), plan, args.answer.strip())
+        folders = split(root, parent, plan, args.answer.strip())
     except Refused as why:
         print(f"[companion] Nothing was split: {why}.", file=sys.stderr)
         return 2
-    print(f"[companion] Roadmap: {(parent / 'roadmap.md').resolve().relative_to(root).as_posix()}")
+    print(f"[companion] Roadmap: {(parent / 'roadmap.md').relative_to(root).as_posix()}")
     for folder in folders:
         print(f"[companion] Slice: {folder.relative_to(root).as_posix()}")
+    print(f"[companion] Commit these, then run the next command from {root}")
     print(f"[companion] Start with: /speckit.companion.specify {folders[0].relative_to(root).as_posix()} {plan['slices'][0]['goal']}")
     return 0
 
