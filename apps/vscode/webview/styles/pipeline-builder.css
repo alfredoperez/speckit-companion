@@ -5753,7 +5753,7 @@ body.vscode-high-contrast {
 }
 
 /* The order of a hook among its side's: two small arrows, the place said beside them. */
-.pb-order-move {
+.pb-order .pb-order-move {
     display: inline-flex;
     align-items: center;
     justify-content: center;
