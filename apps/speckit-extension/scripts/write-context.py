@@ -314,6 +314,12 @@ def _end_run(log: list, step: str, by: str) -> None:
         log.append({"step": step, "substep": None, "kind": "complete", "by": by, "at": _now_iso()})
 
 
+def _built_in_parts(log: list) -> bool:
+    """Whether one implement run followed another with no converge between them."""
+    steps = [(e.get("step"), _entry_kind(e)) for e in log if isinstance(e, dict) and _is_step_level(e)]
+    return any(pair == (("implement", "complete"), ("implement", "start")) for pair in zip(steps, steps[1:]))
+
+
 def _open_task_count(feature_dir: Path) -> int:
     all_ids, done_ids = parse_task_markers(feature_dir / "tasks.md")
     return len(all_ids) - len(done_ids)
@@ -748,7 +754,10 @@ def _complete_after_clean_check(feature_dir: Path, by: str) -> Path | None:
 
     Converge asks the same question again, so it only runs when that check found something, was
     skipped, or did not say."""
-    check = read_ctx(feature_dir / ".spec-context.json").get("requirements_check")
+    ctx = read_ctx(feature_dir / ".spec-context.json")
+    check = ctx.get("requirements_check")
+    if _built_in_parts(canonical_log(ctx)):
+        return None  # each check judged one part, so converge looks at the whole
     if not isinstance(check, dict) or check.get("ran") not in ("worker", "session") or check.get("found") != 0:
         return None
     done = _complete_after_clean_converge(feature_dir, by)

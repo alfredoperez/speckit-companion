@@ -61,6 +61,17 @@ class ConvergeCompletes(unittest.TestCase):
         self.write("--step", "implement", "--advance", "--by", "ai")
         self.assertNotEqual(self.status()[0], "completed")
 
+    def test_a_clean_check_of_the_last_part_does_not_complete_a_spec_built_in_parts(self):
+        clean = json.dumps({"requirements_check": {"ran": "worker", "found": 0}})
+        self.implemented("- [x] T001 a", "- [ ] T002 b")
+        self.write("--batch", clean)
+        self.write("--step", "implement", "--advance", "--part", "--by", "ai")
+        self.assertEqual(self.status()[0], "implementing")
+        self.implemented("- [x] T001 a", "- [x] T002 b")
+        self.write("--batch", clean)
+        self.write("--step", "implement", "--advance", "--by", "ai")
+        self.assertEqual(self.status()[0], "implemented")
+
     def test_a_clean_check_from_an_earlier_build_does_not_complete_the_next(self):
         self.implemented("- [x] **T001** done")
         self.write("--batch", json.dumps({"requirements_check": {"ran": "worker", "found": 0}}))
