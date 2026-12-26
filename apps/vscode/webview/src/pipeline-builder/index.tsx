@@ -309,7 +309,8 @@ function App() {
                 ? open.projects.find(project => project.root === open.project)?.name : undefined}
             board={stock ? {
                 drawn: stock.workflow?.id,
-                onDraw: id => vscode.postMessage({ type: 'selectStockWorkflow', id }),
+                drawable: stock.workflows.map(workflow => workflow.id),
+                onDraw: id => { setNotice(null); vscode.postMessage({ type: 'selectStockWorkflow', id }); },
             } : undefined}
             presets={specPresets} presetActions={presetActions}
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}

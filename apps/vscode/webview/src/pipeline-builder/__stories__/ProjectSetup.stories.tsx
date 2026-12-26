@@ -29,7 +29,7 @@ export const SetupExtensions: Story = { name: '1 · Extensions', render: () => s
 export const SetupBundles: Story = { name: '2 · Bundles', render: () => show('bundle') };
 export const SetupWorkflowsStock: Story = {
     name: '3 · Workflows, on a stock board',
-    render: () => show('workflow', { board: { drawn: 'speckit', onDraw: noop } }),
+    render: () => show('workflow', { board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: noop } }),
 };
 export const SetupWorkflowsCompanion: Story = { name: '4 · Workflows, on a Companion board', render: () => show('workflow') };
 export const SetupPresets: Story = { name: '5 · Presets', render: () => show('preset') };

@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { StockHookRow } from '../../../src/protocol/pipeline';
 import { CONDITION_SKIPS, HookSwitch, PlugIcon, hookKey, hookTitle } from './stockParts';
 import { HookIcon } from './HookIcon';
-import { useModal } from './useModal';
+import { inFront, useModal } from './useModal';
 
 interface Props {
     hook: StockHookRow;
@@ -93,7 +93,7 @@ function useBeside(box: { current: HTMLDivElement | null }, hook: StockHookRow, 
             setPlace({ top, left });
         };
         const onKey = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') { event.preventDefault(); close.current(); }
+            if (event.key === 'Escape' && inFront(box.current)) { event.preventDefault(); close.current(); }
         };
         const away = (event: MouseEvent) => {
             const target = event.target as Element | null;

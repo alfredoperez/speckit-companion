@@ -125,16 +125,12 @@ function presets(root: string): SetupItem[] {
     }));
 }
 
-const READERS: Record<SetupKind, (root: string) => SetupItem[]> = {
-    extension: extensions, bundle: bundles, workflow: workflows, preset: presets,
-};
-
 export function readInstalled(root: string): Record<SetupKind, SetupItem[]> {
     return { extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root) };
 }
 
 /** The manifest of something this project really has, so no other path can be opened. */
 export function setupFile(root: string, kind: SetupKind, id: string): string | null {
-    const file = READERS[kind]?.(root).find(item => item.id === id)?.file;
+    const file = readInstalled(root)[kind]?.find(item => item.id === id)?.file;
     return file ? path.join(root, file) : null;
 }

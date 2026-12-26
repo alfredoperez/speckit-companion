@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import { NewWorkflowModal } from '../NewWorkflowModal';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
 import { SETUP } from '../__stories__/fixtures';
 import { flush, mount } from './support';
@@ -27,10 +28,12 @@ describe('Project setup', () => {
 
     it('draws a workflow from a stock board only', () => {
         const drawn: string[] = [];
-        const stock = show({ tab: 'workflow', board: { drawn: 'speckit', onDraw: id => drawn.push(id) } });
+        const stock = show({ tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: id => drawn.push(id) } });
         button(stock, 'Draw Guided Bug Fix on the board')!.click();
         expect(drawn).toEqual(['bugfix']);
         expect(stock.textContent).toContain('On the board');
+        const unreadable = show({ tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit'], onDraw: noop } });
+        expect(button(unreadable, 'Draw Guided Bug Fix on the board')).toBeUndefined();
         expect(button(show({ tab: 'workflow' }), 'Draw Guided Bug Fix on the board')).toBeUndefined();
     });
 
@@ -57,6 +60,15 @@ describe('Project setup', () => {
         button(host, 'Clear search')!.click();
         await flush();
         expect(host.querySelectorAll('.pb-su-row')).toHaveLength(3);
+    });
+
+    it('takes Escape for itself, so a form under it keeps what was typed', () => {
+        const closed: string[] = [];
+        mount(<NewWorkflowModal taken={[]} hasProject active="shipped" presets={[]}
+            onCancel={() => closed.push('form')} onCreate={noop} />);
+        show({ onClose: () => closed.push('setup') });
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        expect(closed).toEqual(['setup']);
     });
 
     it('names the project when several are open', () => {

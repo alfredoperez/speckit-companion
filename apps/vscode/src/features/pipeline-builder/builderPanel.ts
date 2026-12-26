@@ -134,6 +134,8 @@ export class PipelineBuilderPanel {
     private hasDraft = false;
     /** Replaced by another project's board, or closed: a write still running must not draw here. */
     private retired = false;
+    /** The page has asked for its first data, so it hears what is posted. */
+    private listening = false;
 
     private constructor(
         private readonly panel: vscode.WebviewPanel,
@@ -141,7 +143,7 @@ export class PipelineBuilderPanel {
         private readonly outputChannel: vscode.OutputChannel,
         private readonly workspaceRoot: string,
         private readonly fromMenu = false,
-        private readonly openSetupFirst = false,
+        private setupWanted = false,
     ) {
         this.panel.webview.html = this.html();
         this.panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -201,8 +203,9 @@ export class PipelineBuilderPanel {
         const shown = PipelineBuilderPanel.current;
         if (shown) {
             shown.panel.reveal();
-            if (project && project !== shown.workspaceRoot) { void shown.choose(project); } else { void shown.send(); }
-            if (setup) { void shown.post({ type: 'openSetup' }); }
+            if (project && project !== shown.workspaceRoot) { void shown.choose(project, setup); return; }
+            if (setup) { shown.openSetup(); }
+            void shown.send();
             return;
         }
         const panel = vscode.window.createWebviewPanel(
@@ -220,15 +223,20 @@ export class PipelineBuilderPanel {
             panel, context, outputChannel, workspaceRoot, false, setup);
     }
 
+    private openSetup(): void {
+        this.setupWanted = !this.listening;
+        if (this.listening) { void this.post({ type: 'openSetup' }); }
+    }
+
     /** A new board on the same tab, so a write already queued still finishes in the project it was made for. */
-    private switchTo(root: string, fromMenu = false): void {
+    private switchTo(root: string, fromMenu = false, setup = false): void {
         this.retire();
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
-            this.panel, this.context, this.outputChannel, root, fromMenu);
+            this.panel, this.context, this.outputChannel, root, fromMenu, setup);
     }
 
     /** The person asked for another project, so an unsaved edit is theirs to keep. */
-    private async choose(root: string): Promise<void> {
+    private async choose(root: string, setup = false): Promise<void> {
         if (this.hasDraft) {
             const action = 'Discard and switch';
             const choice = await vscode.window.showWarningMessage(
@@ -236,7 +244,7 @@ export class PipelineBuilderPanel {
                 { modal: true, detail: 'What you are editing is not saved.' }, action);
             if (choice !== action || this.retired) { return; }
         }
-        this.switchTo(root, true);
+        this.switchTo(root, true, setup);
     }
 
     private followOpenProjects(): void {
@@ -258,8 +266,9 @@ export class PipelineBuilderPanel {
 
     private readonly handlers: DispatcherMap<BuilderToExtensionMessage, []> = {
         ready: async () => {
+            this.listening = true;
+            if (this.setupWanted) { this.openSetup(); }
             await this.send();
-            if (this.openSetupFirst) { await this.post({ type: 'openSetup' }); }
         },
         readSetup: async () => {
             this.setupRead = true;

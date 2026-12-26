@@ -11,6 +11,7 @@ import { hookName } from './Canvas';
 import { Menu } from './Menu';
 import { AddedLine, WriteAnswer } from './AddedLine';
 import { useDraft } from './useDraft';
+import { inFront } from './useModal';
 import { Attachment, boundaryOf } from './AttachForm';
 import {
     HookType, HookWhen, OfferedEntry, PipelineChoices, PipelineHook, PipelineStep, SkillChoice,
@@ -319,6 +320,7 @@ export function HookModal(props: Props) {
 
     useLayoutEffect(() => {
         const onKey = (event: KeyboardEvent) => {
+            if (!inFront(box.current)) { return; }
             if (event.key === 'Escape') {
                 // An open menu inside takes Escape for itself.
                 if (box.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) { return; }

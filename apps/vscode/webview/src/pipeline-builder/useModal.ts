@@ -4,6 +4,12 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 
+/** Whether this box is the dialog in front, so one key never answers two. */
+export function inFront(box: HTMLElement | null): boolean {
+    const top = Array.from(document.querySelectorAll('[aria-modal="true"]')).at(-1);
+    return !top || top === box;
+}
+
 export function useModal(box: RefObject<HTMLElement>, onClose: () => void, first?: string): void {
     const opener = useRef<HTMLElement | null>(null);
     const close = useRef(onClose);
@@ -24,7 +30,7 @@ export function useModal(box: RefObject<HTMLElement>, onClose: () => void, first
 
     useLayoutEffect(() => {
         const onKey = (event: KeyboardEvent) => {
-            if (!box.current) { return; }
+            if (!box.current || !inFront(box.current)) { return; }
             if (event.key === 'Escape') {
                 if (box.current.querySelector('[aria-haspopup][aria-expanded="true"]')) { return; }
                 event.preventDefault();
