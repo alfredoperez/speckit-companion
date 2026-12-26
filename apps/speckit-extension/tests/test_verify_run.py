@@ -7,8 +7,11 @@ can talk their way past.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -36,6 +39,17 @@ class RunningAVerification(unittest.TestCase):
         self.assertEqual(v["exitCode"], 3)
         self.assertEqual(v["warnings"], ["exited 3"])
 
+    def test_a_failure_shows_why_so_nobody_runs_the_suite_again_to_find_out(self):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            capture.run_verification("Suite", "for i in $(seq 1 99); do echo line $i; done; exit 1")
+        shown = err.getvalue()
+        self.assertIn("line 99", shown)
+        self.assertNotIn("line 50\n", shown)
+        log = Path(re.search(r"whole output in (\S+\.log)", shown).group(1))
+        self.addCleanup(log.unlink)
+        self.assertIn("line 1\n", log.read_text())
+
     def test_a_command_that_cannot_run_is_still_a_recorded_outcome(self):
         v = capture.run_verification("Missing tool", "this-command-does-not-exist-anywhere")
         self.assertEqual(v["source"], "derived")
@@ -51,9 +65,9 @@ class RunningAVerification(unittest.TestCase):
         self.assertTrue(v["result"].endswith("second-step-failed"))
 
     def test_it_times_out_rather_than_hanging_the_run(self):
-        v = capture.run_verification("Hangs", "sleep 30", timeout=1)
+        v = capture.run_verification("Hangs", "echo got-this-far; sleep 30", timeout=1)
         self.assertEqual(v["exitCode"], 124)
-        self.assertIn("timed out", v["result"])
+        self.assertEqual(v["result"], "got-this-far · timed out after 1s")
 
 
 class AppendingThem(unittest.TestCase):
