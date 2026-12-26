@@ -1,0 +1,21 @@
+import { checkRowsHtml, checksOf, findingRowsHtml } from './evidenceRows';
+import { mapSections, replaceLists, replaceTable } from './reportDoc';
+import { withHeaderLine } from './reportMeta';
+
+type DrawSection = (heading: string, body: string) => string | undefined;
+
+/** How each kind of report draws the sections that have a part of their own. Anything it cannot read stays as written. */
+const SECTIONS: Record<string, DrawSection | undefined> = {
+    test: (heading, body) => /^checks\b/i.test(heading) ? replaceTable(body, rows => {
+        const checks = checksOf(rows);
+        return checks && checkRowsHtml(checks);
+    }) : undefined,
+    research: (_heading, body) => replaceLists(body, findingRowsHtml),
+};
+
+/** A bug or idea report ready for the viewer: its facts as a strip, its sections as the parts made for them. */
+export function drawReport(kind: string, markdown: string): string {
+    const drawn = withHeaderLine(kind, markdown);
+    const section = Object.prototype.hasOwnProperty.call(SECTIONS, kind) ? SECTIONS[kind] : undefined;
+    return section ? mapSections(drawn, section) : drawn;
+}

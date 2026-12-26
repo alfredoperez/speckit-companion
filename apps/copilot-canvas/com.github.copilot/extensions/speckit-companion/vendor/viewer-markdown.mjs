@@ -1748,12 +1748,15 @@ var TAG_OR_MARKER = /<pre\b[\s\S]*?<\/pre>|<code\b[^>]*>[^<]*<\/code>|<[^>]+>|\[
 var BLOCK_TAG = /<\/?(?:p|div|li|ul|ol|h[1-6]|table|tr|td|th|pre|blockquote|button|section)\b/i;
 var asked = [];
 var marked = 0;
+function questionHtml(textHtml, asked2, index2) {
+  const known = asked2 === void 0 ? `data-question="${index2}"` : `data-asked="${escapeHtml(asked2)}"`;
+  return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span> <span class="rp-question__badge">Needs an answer</span> <button type="button" class="rp-question__answer" ${known}>Answer</button></span>`;
+}
 function markClarifications(html) {
   let index2 = 0;
   const out = html.replace(TAG_OR_MARKER, (match, question) => {
     if (question === void 0 || question.trim() === "" || BLOCK_TAG.test(question)) return match;
-    const n = index2++;
-    return `<span class="rp-question" data-question="${n}"><span class="rp-question__text">${question.trim()}</span> <span class="rp-question__badge">Needs an answer</span> <button type="button" class="rp-question__answer" data-question="${n}">Answer</button></span>`;
+    return questionHtml(question.trim(), void 0, index2++);
   });
   marked = index2;
   return out;

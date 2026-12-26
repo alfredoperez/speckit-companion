@@ -79,6 +79,76 @@
     #markdown-content .rp-strip__meta { flex-basis: 100%; }
 }
 
+/* Evidence rows: a check or a finding, how it came out and what backs it. */
+#markdown-content .rp-ev {
+    margin: var(--sk-space-3) 0 var(--sk-space-5);
+    padding: 0;
+    border-top: 1px solid var(--sk-border);
+    list-style: none;
+}
+
+#markdown-content .rp-ev > li {
+    margin: 0;
+    padding: var(--sk-space-3) 0;
+    border-bottom: 1px solid var(--sk-border);
+    color: var(--sk-text-body);
+    line-height: var(--sk-leading-normal);
+    overflow-wrap: anywhere;
+}
+
+#markdown-content .rp-ev__row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    gap: var(--sk-space-1) var(--sk-space-4);
+    align-items: baseline;
+}
+
+#markdown-content .rp-ev__name { color: var(--sk-text-primary); font-weight: 600; }
+
+#markdown-content .rp-ev__note,
+#markdown-content .rp-ev__cmd { grid-column: 2; font-size: var(--sk-text-sm); }
+
+#markdown-content .rp-ev__cmd > summary {
+    width: fit-content;
+    color: var(--sk-text-body);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+#markdown-content .rp-ev__code {
+    margin-top: var(--sk-space-2);
+    padding: var(--sk-space-2) var(--sk-space-3);
+    border-radius: var(--sk-radius-sm);
+    background: var(--sk-bg-inset);
+}
+
+#markdown-content .rp-ev__code > code { padding: 0; background: none; }
+
+#markdown-content .rp-ev code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#markdown-content .rp-ev__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sk-space-1) var(--sk-space-4);
+    margin-top: var(--sk-space-1);
+    font-size: var(--sk-text-sm);
+}
+
+#markdown-content .rp-ev__source { min-width: 0; font-family: var(--sk-font-mono); font-size: 0.75rem; }
+#markdown-content .rp-ev__source code { font-size: inherit; }
+
+/* A command's output wraps on a report, so a long line is never out of view. */
+#markdown-content .rp-strip ~ pre.tree-structure > code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@container viewer (max-width: 560px) {
+    #markdown-content .rp-ev__row { grid-template-columns: auto minmax(0, 1fr); }
+
+    #markdown-content .rp-ev__note,
+    #markdown-content .rp-ev__cmd { grid-column: 1 / -1; }
+}
+
 #markdown-content h2 + .rp-meta {
     margin: calc(-1 * var(--sk-space-2)) 0 var(--sk-space-3);
 }

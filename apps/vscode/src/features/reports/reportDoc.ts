@@ -208,3 +208,75 @@ export function sectionProse(body: string): string {
     }
     return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
+
+/** The document with each second-level section's body passed through `draw`. A section `draw` returns nothing for stays as written. */
+export function mapSections(source: string, draw: (heading: string, body: string) => string | undefined): string {
+    const out: string[] = [];
+    let heading: string | undefined;
+    let body: string[] = [];
+    const flush = () => {
+        const drawn = heading === undefined ? undefined : draw(heading, body.join('\n'));
+        if (drawn === undefined) out.push(...body);
+        else out.push('', ...drawn.trim().split('\n'), '');
+        body = [];
+    };
+    for (const line of scan(source)) {
+        const match = line.kind === 'text' ? HEADING.exec(line.text) : null;
+        if (match && match[1].length === 2) {
+            flush();
+            out.push(line.text);
+            heading = headingText(match[2]);
+        } else {
+            body.push(line.text);
+        }
+    }
+    flush();
+    return out.join('\n');
+}
+
+/** The body with its first table replaced by what `draw` makes of its rows. */
+export function replaceTable(body: string, draw: (rows: TableRow[]) => string | undefined): string | undefined {
+    const lines = scan(body);
+    const start = lines.findIndex((_, i) => isTableStart(lines, i));
+    if (start < 0) return undefined;
+    let end = start + 2;
+    while (isTableRow(lines[end])) end++;
+    const text = lines.map((line) => line.text);
+    // Rows are read by their header, so a blank or repeated one would lose a cell.
+    const headers = splitCells(text[start]).map((header) => header.toLowerCase());
+    if (headers.includes('') || new Set(headers).size < headers.length) return undefined;
+    const drawn = draw(parseTable(text.slice(start, end).join('\n')));
+    return drawn === undefined ? undefined : [...text.slice(0, start), '', drawn, '', ...text.slice(end)].join('\n');
+}
+
+/** A line that goes on with the paragraph above it: not blank, and not the start of a block. */
+const CONTINUES = /^(?!\s*(?:#{1,6}\s|>|\||<|[-*_]{3,}\s*$))\s*\S/;
+
+/** The body with each list replaced by what `draw` makes of its top-level items. A list that holds code or a deeper list is never offered. */
+export function replaceLists(body: string, draw: (items: string[], numbered: boolean) => string | undefined): string | undefined {
+    const lines = scan(body);
+    const isItem = (line: Line | undefined) => !!line && line.kind === 'text' && LIST_ITEM.test(line.text);
+    const out: string[] = [];
+    let changed = false;
+    for (let i = 0; i < lines.length; i++) {
+        if (!isItem(lines[i])) {
+            out.push(lines[i].text);
+            continue;
+        }
+        let end = i + 1;
+        while (end < lines.length && lines[end].kind === 'text' && (isItem(lines[end]) || CONTINUES.test(lines[end].text))) end++;
+        const block = lines.slice(i, end).map((line) => line.text);
+        const plain = lines[end]?.kind !== 'open' && !block.some((text) => /^\s+(?:[-*+]|\d+[.)])\s/.test(text));
+        // A wrapped line may start at the margin; indented, it reads as part of its item.
+        const items = parseItems(block.map((text) => (LIST_ITEM.test(text) ? text : `  ${text.trim()}`)).join('\n'));
+        const drawn = plain ? draw(items.map((item) => item.split('\n').map((part) => part.trim()).join(' ')), /^\d/.test(block[0])) : undefined;
+        if (drawn === undefined) {
+            out.push(...block);
+        } else {
+            out.push('', drawn, '');
+            changed = true;
+        }
+        i = end - 1;
+    }
+    return changed ? out.join('\n') : undefined;
+}
