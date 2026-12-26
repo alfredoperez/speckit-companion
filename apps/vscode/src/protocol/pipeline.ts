@@ -63,13 +63,18 @@ export interface StockStepRow {
     runs?: string;
     /** On a gate: its answers, what a rejection does, and the file it shows. */
     gate?: { answers: string[]; onReject: string; file?: string };
-    /** How many steps a branch or a loop holds. */
-    holds?: number;
+    /** What a branch, a loop or a fan-out holds, each way with the words that lead to it. */
+    arms?: Array<{ label: string; steps: StockStepRow[] }>;
     /** The documents a run of it writes. */
     writes: string[];
     hooks: StockHookRow[];
     /** The lifecycle step its registry hooks key on, where a new one is added. Absent when it fires none. */
     hookStep?: string;
+}
+
+/** Every step, the ones inside branches and loops included, in the order they are drawn. */
+export function everyStep(steps: StockStepRow[]): StockStepRow[] {
+    return steps.flatMap(step => [step, ...(step.arms ?? []).flatMap(arm => everyStep(arm.steps))]);
 }
 
 /** One entry in `.specify/extensions.yml`, with the one switch stock Spec Kit owns. */

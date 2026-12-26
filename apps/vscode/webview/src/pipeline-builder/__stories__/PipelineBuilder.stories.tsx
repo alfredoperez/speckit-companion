@@ -820,8 +820,11 @@ const KIND_STEPS: StockStepRow[] = [
     STOCK_STEPS[0], STOCK_STEPS[1],
     card({ id: 'summarize', kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize the plan in five lines for the team channel.' }),
     card({ id: 'checks', kind: 'shell', label: 'Run in the shell', runs: 'npm test' }),
-    card({ id: 'tests-passed', kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.exit_code == 0', holds: 2 }),
-    card({ id: 'until-done', kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while steps.converge.output.tasks > 0', holds: 1 }),
+    card({ id: 'tests-passed', kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.exit_code == 0', arms: [
+        { label: 'Then', steps: [{ ...STOCK_STEPS[4], hooks: [stockHook('implement', 'after', 0, 'Commit the change')] }] },
+        { label: 'Otherwise', steps: [BUG_STEPS[1], { ...STOCK_STEPS[1], id: 'look', label: 'Look at the fix.' }] },
+    ] }),
+    card({ id: 'until-done', kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while steps.converge.output.tasks > 0', arms: [{ label: 'Each time', steps: [EXTRA_STEPS[1]] }] }),
     card({ id: 'publish', kind: 'other', label: 'Another kind of step', runs: 'fan-out' }),
 ];
 

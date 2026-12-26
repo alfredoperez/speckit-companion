@@ -1,0 +1,170 @@
+{
+  "workflow": "companion",
+  "specName": "Draw every kind of workflow step, slice 2: branches and loops",
+  "branch": "1173-nested-steps",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:04:58.434Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:05:34.355Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:05:34.800Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:05:34.801Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:05:34.802Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:05:34.803Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:05:35.114Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:05:35.561Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:05:35.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:05:35.564Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:05:35.696Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:05:37.595Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:05:38.265Z"
+    }
+  ],
+  "request": "#1173 Draw every kind of workflow step\n\n## Context\n\nIn a stock project the Workflow Builder draws any step that isn't a command as a review that waits for you. Shell commands, branches and loops all look like that, and the steps inside a branch are hidden. Changes made with overlays don't show, and a turned-off workflow looks normal.\n\n## Goal\n\nThe board shows what the workflow really does.\n\n## Acceptance criteria\n\n- Each kind of step has its own card: command, prompt, shell, review gate, branch, loop, and the rest under one plain card.\n- Steps inside a branch or a loop show, with their hooks.\n- A review gate shows its message, its answers and what a rejection does.\n- Steps an overlay adds or removes are drawn that way, and say which layer they come from.\n- A turned-off workflow says so.\n- The board opens on the project's main workflow, not on the first by name.\n- Template layers match what Spec Kit uses.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. step kinds. 2. branches and loops. 3. overlays, turned-off workflows and layers.\n- `readStockWorkflow` in `stockWorkflow.ts` treats a step without a command as a gate and reads the top level only.\n- `specify workflow resolve` and `specify artifact list --json` give the layers.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "The steps of `if`, `switch`, `while`, `do-while` and `fan-out` MUST show inside their step."
+    },
+    "FR-002": {
+      "title": "Hooks MUST show, switch and be added on a held step as on any other."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Show the steps a branch or a loop holds, with their hooks",
+  "size": "simple",
+  "approach": "A row holds its ways through, and the lane's card draws itself again for each",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Branches, loops and fan-outs show the steps they hold, and their hooks work there",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Branches, loops and fan-outs show the steps they hold, and their hooks work there",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Branches, loops and fan-outs show the steps they hold, and their hooks work there",
+      "wave": "T001-T003"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Branches, loops and fan-outs show the steps they hold, and their hooks work there"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:05:37.809Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:05:37.977Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:05:38.556Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

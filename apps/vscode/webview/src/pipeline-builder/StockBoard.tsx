@@ -7,12 +7,11 @@
  */
 
 import { useState } from 'preact/hooks';
-import { PipelineStatus, StockStepRow, StockWorkflowView } from '../../../src/protocol/pipeline';
+import { PipelineStatus, StockStepRow, StockWorkflowView, everyStep } from '../../../src/protocol/pipeline';
 import { StatusIcon } from './Header';
 import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
-import { GateIcon } from './HookIcon';
 import { StockDocuments, inForceWord } from './StockDocuments';
-import { ExtraLanes, HookActions, HookOpen, StockHookDialogs, StockLane } from './StockLanes';
+import { ExtraLanes, GateCard, HookActions, HookOpen, StockHookDialogs, StockLane } from './StockLanes';
 import { FileIcon, laneName } from './stockParts';
 
 /** What is open over the board, so a story can draw it open. */
@@ -92,15 +91,7 @@ function Join({ gates, arrow, next, previous }: {
 }) {
     return (
         <div class="pb-sj" role="group" aria-label={next ? `Then ${next}` : 'At the end'}>
-            {gates.map(gate => (
-                <div key={gate.id} class="pb-sj-gate" data-step={gate.id}>
-                    <span class="pb-sj-gate-name"><GateIcon />{gateName(previous)}</span>
-                    <span class="pb-sj-gate-says">{gate.label}</span>
-                    {gate.gate && <span class="pb-sc-meta">{gate.gate.answers.join(' · ')}</span>}
-                    {gate.gate?.file && <span class="pb-sc-meta">{`shows ${gate.gate.file}`}</span>}
-                    <span class="pb-sj-gate-wait">{['Waits for you', gate.gate?.onReject].filter(Boolean).join(' · ')}</span>
-                </div>
-            ))}
+            {gates.map(gate => <GateCard key={gate.id} gate={gate} name={gateName(previous)} />)}
             {arrow && <Arrow />}
         </div>
     );
@@ -215,7 +206,7 @@ export function StockBoard(props: Props) {
                 )}
             </main>
 
-            <StockHookDialogs {...props} steps={[...view.steps, ...extra]} open={hookOpen} onOpen={setOpen}
+            <StockHookDialogs {...props} steps={everyStep([...view.steps, ...extra])} open={hookOpen} onOpen={setOpen}
                 onOpenRegistry={view.registry ? () => onOpenFile(view.registry!.path) : undefined} />
 
             {open?.kind === 'documents' && (

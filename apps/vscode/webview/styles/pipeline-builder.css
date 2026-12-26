@@ -4675,6 +4675,12 @@ span.pb-sb-workflow {
 .pb-sj-gate-says { font-size: var(--text-sm); font-weight: 500; line-height: 18px; color: var(--text-primary); overflow-wrap: anywhere; }
 .pb-sj-gate-wait { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }
 
+/* What a branch or a loop holds, stacked inside its lane. */
+.pb-sa { display: flex; flex-direction: column; gap: 6px; }
+.pb-sa-label { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }
+.pb-sa-steps { display: flex; flex-direction: column; gap: var(--space-3); padding-left: 10px; border-left: 2px solid var(--border); }
+.pb-sa .pb-sj-gate { width: 100%; margin: 0; }
+
 .pb-sj-arrow { flex-shrink: 0; }
 .pb-sj-arrow--down { display: none; }
 

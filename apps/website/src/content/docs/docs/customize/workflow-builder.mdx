@@ -255,7 +255,7 @@ The header counts the changes that are not built yet, and a bar at the foot of t
 
 Without the Companion extension for Spec Kit, the board draws the project's own workflow: `.specify/workflows/` when one is installed, otherwise the `/speckit.*` commands your assistant has. **Build** is disabled and nothing is written under `.specify/companion/`. A hook's checkbox sets `enabled` for it in `.specify/extensions.yml`, and a document shape row opens the Documents modal. **Override in this project** copies the template in use to `.specify/templates/overrides/` and opens your copy, **View** opens any other layer read-only, and **Remove override** deletes your copy after a confirm.
 
-Each kind of step reads as what it is: a command, a prompt for your assistant, a shell line, a branch, a loop, or a review. A review shows its message, its answers and what a rejection does.
+Each kind of step reads as what it is: a command, a prompt for your assistant, a shell line, a branch, a loop, or a review. A review shows its message, its answers and what a rejection does. A branch or a loop shows the steps it holds, with their hooks.
 
 What the project has installed, its Spec Kit presets included, is in [Project setup](/docs/customize/project-setup).
 
