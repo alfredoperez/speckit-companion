@@ -246,27 +246,21 @@
       "what": "Type check",
       "command": "npx tsc --noEmit -p ./",
       "source": "derived",
-      "exitCode": 2,
-      "durationSeconds": 1.3,
-      "result": "apps/vscode/src/features/workflows/types.ts(131,30): error TS1005: ';' expected. · apps/vscode/src/features/workflows/types.ts(131,32): error TS1131: Property or signature expected. · apps/vscode/src/features/workflows/types.ts(132,1): error TS1128: Declaration or statement expected.",
-      "warnings": [
-        "exited 2"
-      ],
-      "commit": "15b5823c",
-      "tree": "5c4d9264edb9068a4b90c3ab927fb3243ab1e13d"
+      "exitCode": 0,
+      "durationSeconds": 13.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "dae96d24",
+      "tree": "4ecc23e31d4e558b52124b8206ec9b9b731b326a"
     },
     {
       "what": "Lint",
       "command": "npm run lint",
       "source": "derived",
-      "exitCode": 1,
-      "durationSeconds": 1.0,
-      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages · apps/vscode/src/features/workflows/types.ts:131:30: error: Unexpected token",
-      "warnings": [
-        "exited 1"
-      ],
-      "commit": "15b5823c",
-      "tree": "5c4d9264edb9068a4b90c3ab927fb3243ab1e13d"
+      "exitCode": 0,
+      "durationSeconds": 2.3,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "dae96d24",
+      "tree": "4ecc23e31d4e558b52124b8206ec9b9b731b326a"
     }
   ],
   "risk": {

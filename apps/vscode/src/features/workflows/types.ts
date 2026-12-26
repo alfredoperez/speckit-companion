@@ -128,7 +128,8 @@ export interface WorkflowCommandConfig {
  * Previous step/substep state before a transition
  */
 export interface TransitionFrom {
-    step: string |    substep: string | null;
+    step: string | null;
+    substep: string | null;
 }
 
 /**
@@ -184,8 +185,6 @@ export interface FeatureWorkflowContext {
     branch?: string;
     /** Active feature branch where implementation runs (set when branchStage matches) */
     workingBranch?: string | null;
-    /** In-progress indicator (e.g., "exploring", "phase1") */
-    progress?: string | null;
     /** Current task being executed (e.g., "T001") */
     currentTask?: string | null;
     /** ISO string when the spec was first created */
