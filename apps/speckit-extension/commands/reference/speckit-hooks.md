@@ -40,8 +40,10 @@ For `specify`, branch creation is normally one of these `before_specify` hooks (
 
 ## Hooks of a folded step
 
-When specify folds `plan` and `tasks` into itself, no plan or tasks command runs, so specify runs their hooks. Run the mandatory ones of `before_plan` and `before_tasks` before you write the lean `plan.md` and `tasks.md`, and those of `after_plan` and `after_tasks` once the fold is recorded, in that order and by the rules above. For the optional ones, say one line and emit no block: `[companion] Small change: skipped the optional hooks on plan and tasks: <command>, …`. No hooks there: say nothing.
+When specify folds `plan` and `tasks` into itself, no plan or tasks command runs, so specify runs their hooks. Run specify's own mandatory `after_specify` hooks first, as soon as `spec.md` is written, and not again at the end. Then run the mandatory ones of `before_plan` and `before_tasks` before you write the lean `plan.md` and `tasks.md`, and those of `after_plan` and `after_tasks` once the fold is recorded, in that order and by the rules above. For the optional ones, say one line and emit no block: `[companion] Small change: skipped the optional hooks on plan and tasks: <command>, …`. No hooks there: say nothing.
 
 ## Offers held until the build is finished
 
-For `implement`, the `after_` pass runs only the mandatory hooks and says nothing about the optional ones. **Every optional `after_implement` hook (a commit, a pull request) is offered once the spec is completed**, because converge can still append and build tasks. The Companion command that runs after converge makes the offer, in whatever session converge ran.
+For `implement`, the `after_` pass runs only the mandatory hooks and says nothing about the optional ones. **Every optional `after_implement` hook (a commit, a pull request) is offered once the spec is completed**, because converge can still append and build tasks. The command that closes the spec makes the offer, in whatever session it runs: `speckit.companion.after-converge` after a converge, `speckit.companion.mark-complete` when a person closes it by hand.
+
+To make it: only when the spec's `.spec-context.json` says `"workflow": "companion"` and `"status": "completed"`, emit the optional block above for each `hooks.after_implement` entry with `optional: true` that the rules at the top do not skip. Leave out one already shown in this session, and never run one yourself. A run that ends with open tasks makes no offer: name the held commands in its summary instead.
