@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { getProjectRoot, hasSpecKitMarker, isInWindow } from './projectRoot';
+import { addToWindow, getProjectRoot, hasSpecKitMarker, isInWindow } from './projectRoot';
 
 const SKIP = new Set(['node_modules', 'vendor', 'dist', 'build', 'out', 'target']);
 /** `apps/web` and `services/billing/api` are found; anything deeper is not worth the walk. */
@@ -51,6 +51,5 @@ export async function openNestedProjects(): Promise<void> {
             { canPickMany: true, placeHolder: 'Which projects should this window open?' },
         ))?.map(item => item.folder) ?? [];
     if (picked.length === 0) return;
-    const count = vscode.workspace.workspaceFolders?.length ?? 0;
-    vscode.workspace.updateWorkspaceFolders(count, 0, ...picked.map(folder => ({ uri: vscode.Uri.file(folder) })));
+    addToWindow(picked);
 }
