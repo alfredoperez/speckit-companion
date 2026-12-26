@@ -235,7 +235,7 @@ class ItReadsThisRepositorysOwnConfiguration(unittest.TestCase):
 
         body = build.render("implement", plan["implement"])
         self.assertIn("speckit-companion:hook", body)
-        self.assertIn("doctor.py", body, "the configured command hook did not reach the body")
+        self.assertIn("create-pr skill", body, "the configured hook did not reach the body")
 
 
 class TheManifestRecordsWhatTheBuildRead(unittest.TestCase):
