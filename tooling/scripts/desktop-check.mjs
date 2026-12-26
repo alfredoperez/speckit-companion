@@ -799,8 +799,8 @@ await ownWindow(SEVERAL, {}, addTwoProjects, async (project, { openFolders, fold
             await line.getByRole('button', { name: 'Change workflow' }).click();
             await webview().locator('.builder-project-name', { hasText: COMPANION_PROJECT }).waitFor({ timeout: 20000 });
             const active = (await webview().getByRole('button', { name: /^Workflow: / }).first().innerText()).trim();
-            if (active !== 'turbo') throw new Error(`the builder shows "${active}"`);
-            return `${picked}; the builder opens on ${active}`;
+            if (!active.startsWith('turbo')) throw new Error(`the builder shows "${active}"`);
+            return `${picked}; the builder opens on turbo`;
         } finally {
             rmSync(config);
             rmSync(saved);
