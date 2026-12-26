@@ -1,5 +1,5 @@
 ---
-description: "Companion implement — execute tasks.md in dependency order, then converge"
+description: "Companion implement — execute tasks.md in dependency order, then converge when the check found something"
 ---
 
 ## User Input
@@ -46,7 +46,7 @@ Only if `.specify/extensions.yml` lists entries under `hooks.before_<step>` or `
 
 ## Outline
 
-Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; implement then ends at `implemented` and `converge` completes the spec.
+Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; a clean requirements check then completes the spec, and otherwise implement ends at `implemented` and `converge` takes the last look.
 <!-- speckit-companion:phase execute -->
 <!-- speckit-companion:node implement-exec -->
 1. Work in the `<feature_directory>` you stamped the start in, above. Load `<feature_directory>/tasks.md`, `plan.md`, and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), plus `data-model.md`, `contracts/` and `research.md` if present: an option `research.md` rejected stays rejected. Read `.specify/memory/constitution.md` when it exists and follow it in the code and the tests. An exception the person granted, a `by: you` decision that names the rule, is part of the rules. A task that breaks any other rule is a problem to report, not to build.
@@ -120,13 +120,13 @@ Anything you still disagree with after that goes in your summary as an open conc
      "decisions":  [{"decision": "<implementation choice>", "why": "<why>", "rejected": "<alternative>"}],
      "concerns":   [{"note": "<friction, residual risk, or a `// simplified:` ceiling>", "step": "implement"}],
      "coverage":   [{"req": "FR-001", "tests": "<path.test.ts::case>"}, {"req": "FR-004", "assumes": "<what it relies on without a test>"}],
-     "requirements_check": {"ran": "<worker|session|skipped>", "worker_left": "<only when a worker failed: what it returned, or nothing>"},
+     "requirements_check": {"ran": "<worker|session|skipped>", "found": <n>, "worker_left": "<only when a worker failed: what it returned, or nothing>"},
      "least_sure": "<the one thing you are least sure about>",
      "step_summary": {"summary": "<what shipped in one line>"},
      "last_action": "<final breadcrumb>"
    }'; python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --verify-run "<what>::<command>" --verify-run "<what>::<command>"
    ```
-   `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. It says nothing about the risk tier in step 8.
+   `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. `found` is how many `missing`, `at risk` and `conflict` lines the **first** answer had, before you fixed any: `0` completes the spec at the close below, without converge. Leave it out when the check was skipped. It says nothing about the risk tier in step 8.
 
    Every suite, build and lint goes through `--verify-run`, which runs the command and keeps its exit code. `verified` is only for what cannot be run, a manual pass or a judgement. A check you could not run is a `concerns` entry naming what was skipped; do **not** record a `--verified` for it. Finish every edit, changelog included, before the `--verify-run` calls: a later non-spec edit marks the checks out of date in the receipts.
 
@@ -141,13 +141,13 @@ Anything you still disagree with after that goes in your summary as an open conc
 <!-- /speckit-companion:phase execute -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node complete -->
-10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off and the work validates, close the step. Implement ends at `implemented`; the next step, `converge`, is what completes the spec when it finds nothing left to build.
+10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
 
    **"Validates" means the project's own checks ran and passed.** A spec MUST NOT be marked complete over a failing suite the run introduced: fix it, or leave the work open and say why. Where the checks genuinely could not be run, record that as a concern before closing, so the state reads "finished, unverified" instead of implying "finished, verified". Run from the repository root; the feature directory resolves on its own:
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --step implement --advance --by ai --set workflow=companion
    ```
-   The `--set` pins which workflow ran the spec in the same write, so a mid-run join keeps Companion dispatch. This closes the implement step and leaves the spec at `implemented`; it never writes `completed`. Best-effort and idempotent: if `python3` is unavailable, warn and skip without failing the host command.
+   The `--set` pins which workflow ran the spec in the same write, so a mid-run join keeps Companion dispatch. This closes the implement step. The script alone decides between `implemented` and `completed`; never write either yourself. Best-effort and idempotent: if `python3` is unavailable, warn and skip without failing the host command.
 <!-- /speckit-companion:node complete -->
 <!-- speckit-companion:node handoff -->
 <!-- speckit-companion:part timing -->
@@ -155,7 +155,7 @@ Anything you still disagree with after that goes in your summary as an open conc
 
 Record every boundary by **running the writer script**, never by editing `.spec-context.json`. The model is **finish-only**: one finish per task and per substep, timed from the previous one; never a `start`+`complete` pair. **One shell call per moment**: writes that happen together go in one call chained with `&&`, because every separate call is a turn that re-reads the whole session. **In a single-quoted `--batch '{…}'`, write an apostrophe as `'`**, or pass `--batch -` with the JSON on stdin; never debug the quoting by reading the script.
 
-- **Close your own step** as your last action, after any mandatory after-hook block. Specify already closed itself in its wrap-up; clarify and analyze use `--finish` instead. Implement ends at `implemented`; converge completes the spec.
+- **Close your own step** as your last action, after any mandatory after-hook block. Specify already closed itself in its wrap-up; clarify and analyze use `--finish` instead. Implement ends at `implemented`, or at `completed` when its requirements check found nothing; otherwise converge completes the spec.
 
   ```bash
   python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_dir> --step <this step> --advance --by ai
@@ -182,7 +182,7 @@ Record every boundary by **running the writer script**, never by editing `.spec-
 - **Never write the next step's start.** The next command owns it.
 <!-- /speckit-companion:part timing -->
 
-**The next step is `converge`.** Dispatch `speckit.converge <feature_dir>`.
+**When the close printed that the spec is completed, the run is done**: dispatch no converge, and follow "Offers held until the build is finished" in `.specify/extensions/companion/commands/reference/speckit-hooks.md` when `.specify/extensions.yml` has hooks under `after_implement`. When it printed that the spec waits for a person's check, dispatch no converge either: the person marks the spec complete after the steps in `verify.md`. **Otherwise the next step is `converge`.** Read `.specify/extensions/companion/commands/reference/converge-findings.md`, then dispatch `speckit.converge <feature_dir>`.
 
 <!-- speckit-companion:part self-advance -->
 ## After this step

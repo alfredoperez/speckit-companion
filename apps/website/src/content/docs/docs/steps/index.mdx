@@ -11,7 +11,7 @@ import DocFigure from '../../../../components/journey/DocFigure.astro';
 | Workflow | Steps | How it ends |
 | --- | --- | --- |
 | Spec Kit | specify, plan, tasks, implement | At Implemented, until you press **Mark complete** |
-| SpecKit Companion | specify, plan, tasks, implement, converge | A clean converge pass marks the spec complete as part of the run |
+| SpecKit Companion | specify, plan, tasks, implement, converge | A clean requirements check, or a clean converge pass, marks the spec complete as part of the run |
 
 You pick the workflow in Create New Spec, and it's recorded on the spec. Companion is pre-selected when the Companion Spec Kit extension is installed, unless you set `speckit.defaultWorkflow` in [Settings](/docs/reference/configuration). With several projects open in the window, a **Project** menu comes first: it says where the spec will be created, and changing it keeps what you typed. The commands below are Companion's. Each of the four step commands has a stock twin without the `companion.` part, such as `/speckit.plan`, and the stock commands stay installed either way.
 
@@ -123,7 +123,7 @@ It needs a GitHub remote and the GitHub MCP server in your assistant. Companion 
   <p>Or press <strong>Implement</strong> in the viewer footer.</p>
 </Actions>
 
-Implement works through `tasks.md` and writes the code. In the Companion workflow it ends at **Implemented** and hands off to converge, which decides whether the spec is done. It writes no document of its own, so it has no tab in the rail and its progress shows on the Tasks tab: a live percentage counted from the checked boxes. In the sidebar, the spec's row shows the last finished task and how long ago, like `T004 · 2h ago`.
+Implement works through `tasks.md` and writes the code. In the Companion workflow a clean requirements check completes the spec. Otherwise it ends at **Implemented** and hands off to converge, which decides whether the spec is done. It writes no document of its own, so it has no tab in the rail and its progress shows on the Tasks tab: a live percentage counted from the checked boxes. In the sidebar, the spec's row shows the last finished task and how long ago, like `T004 · 2h ago`.
 
 <DocFigure
   src="live-step-implement.png"
@@ -134,6 +134,8 @@ Implement works through `tasks.md` and writes the code. In the Companion workflo
 The Companion command builds every phase in one session and records a phase's tasks the moment its last one finishes, with one line on what was done and the files it touched, so a run that stops halfway picks up at the next unchecked task.
 
 Before it records what it verified, a change sized normal or oversized gets its requirements checked by a worker that never saw the plan. It reads each requirement against the diff and calls it met, missing or at risk. A missing requirement gets built and an at-risk one gets a test. When the spec extends or replaces another, the worker also gets the decisions that spec recorded and names any the diff goes against: the code changes, or the new spec records why the decision did. A simple change skips this check.
+
+When the check finds nothing, the spec is **Completed** there and converge doesn't run. When it found something, or didn't run, converge takes the last look.
 
 For a run that stopped, [Overview and progress](/docs/results/the-overview) has Resume, status and doctor.
 
@@ -198,7 +200,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
   <p>Or click <strong>Auto</strong> beside <strong>Create Spec</strong> in Create New Spec, or run <strong>SpecKit: Run Spec Hands-Off (Auto)</strong> from the command palette.</p>
 </Actions>
 
-Auto runs specify, plan, tasks, implement and converge in order without stopping for approval. It repeats implement and converge until a converge pass adds nothing, up to three passes. If tasks are still being added after the third, it stops and raises a concern instead of looping on. It dispatches the same step commands, so the documents come out the same.
+Auto runs specify, plan, tasks, implement and converge in order without stopping for approval. When [the requirements check](#implement) finds nothing, the spec is completed and converge is skipped. Otherwise converge runs, and when it adds tasks, auto builds them and converges one more time. If tasks are still open after that, it stops and raises a concern instead of looping on. It dispatches the same step commands, so the documents come out the same.
 
 <DocFigure
   src="live-new-spec.png"
@@ -225,9 +227,9 @@ To read the spec before it becomes code, run the steps one at a time and [review
   <p>In the stock workflow, press <strong>Mark complete</strong> in the viewer footer.</p>
 </Actions>
 
-Converge is the Companion workflow's last step, so you rarely need this command. Use it to mark a spec complete by hand. It writes the `completed` status to the spec's `.spec-context.json`, and the spec moves to **Completed** in the sidebar.
+The Companion workflow completes a spec itself, after a clean requirements check or a clean converge, so you rarely need this command. Use it to mark a spec complete by hand. It writes the `completed` status to the spec's `.spec-context.json`, and the spec moves to **Completed** in the sidebar.
 
-A spec with a [check by hand](#checking-by-hand) stays at **Implemented** after converge until a person has passed or skipped each step, or presses **Mark complete**.
+A spec with a [check by hand](#checking-by-hand) stays at **Implemented** until a person has passed or skipped each step, or presses **Mark complete**.
 
 In the stock workflow a spec stays at **Implemented**, with a yellow beaker in the sidebar, until a clean converge pass completes it or you press **Mark complete**. A completed spec's footer reads **Run complete** and offers **Converge**, **Archive** and **Reactivate**.
 

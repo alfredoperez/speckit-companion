@@ -19,13 +19,13 @@ reads: [implement-exec]
      "decisions":  [{"decision": "<implementation choice>", "why": "<why>", "rejected": "<alternative>"}],
      "concerns":   [{"note": "<friction, residual risk, or a `// simplified:` ceiling>", "step": "implement"}],
      "coverage":   [{"req": "FR-001", "tests": "<path.test.ts::case>"}, {"req": "FR-004", "assumes": "<what it relies on without a test>"}],
-     "requirements_check": {"ran": "<worker|session|skipped>", "worker_left": "<only when a worker failed: what it returned, or nothing>"},
+     "requirements_check": {"ran": "<worker|session|skipped>", "found": <n>, "worker_left": "<only when a worker failed: what it returned, or nothing>"},
      "least_sure": "<the one thing you are least sure about>",
      "step_summary": {"summary": "<what shipped in one line>"},
      "last_action": "<final breadcrumb>"
    }'; python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --verify-run "<what>::<command>" --verify-run "<what>::<command>"
    ```
-   `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. It says nothing about the risk tier in step 8.
+   `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. `found` is how many `missing`, `at risk` and `conflict` lines the **first** answer had, before you fixed any: `0` completes the spec at the close below, without converge. Leave it out when the check was skipped. It says nothing about the risk tier in step 8.
 
    Every suite, build and lint goes through `--verify-run`, which runs the command and keeps its exit code. `verified` is only for what cannot be run, a manual pass or a judgement. A check you could not run is a `concerns` entry naming what was skipped; do **not** record a `--verified` for it. Finish every edit, changelog included, before the `--verify-run` calls: a later non-spec edit marks the checks out of date in the receipts.
 

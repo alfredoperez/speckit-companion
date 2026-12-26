@@ -1,5 +1,5 @@
 ---
-description: "Companion implement — execute tasks.md in dependency order, then converge"
+description: "Companion implement — execute tasks.md in dependency order, then converge when the check found something"
 ---
 
 ## User Input
@@ -28,4 +28,4 @@ $ARGUMENTS
 
 ## Outline
 
-Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; implement then ends at `implemented` and `converge` completes the spec.
+Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; a clean requirements check then completes the spec, and otherwise implement ends at `implemented` and `converge` takes the last look.

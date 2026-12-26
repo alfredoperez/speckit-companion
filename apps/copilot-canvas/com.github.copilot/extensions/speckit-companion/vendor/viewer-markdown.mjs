@@ -1115,7 +1115,7 @@ function classify(text) {
   return null;
 }
 function stripVerdictWord(text) {
-  return text.replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s:—–-]*/iu, "").trim();
+  return text.replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s.:—–-]*/iu, "").trim();
 }
 function splitPrinciple(raw) {
   const text = raw.replace(/\*\*/g, "").trim();
@@ -1147,7 +1147,7 @@ function readGateRows(body) {
     return rows;
   }
   for (const line of body) {
-    let m = line.match(/^-[ \t]+\*\*(.+?)\*\*:?[ \t]*(?:[✅❌⚠️]\s*)?(PASS|FAIL|JUSTIFIED|N\/A)\b[ \t]*[—–:-]?[ \t]*(.*)$/iu);
+    let m = line.match(/^-[ \t]+\*\*(.+?)\*\*:?[ \t]*(?:[✅❌⚠️]\s*)?(PASS|FAIL|JUSTIFIED|N\/A)\b[ \t]*[.—–:-]?[ \t]*(.*)$/iu);
     let name, verdict, note2;
     if (m) {
       [, name, verdict, note2] = m;

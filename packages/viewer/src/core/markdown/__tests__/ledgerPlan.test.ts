@@ -48,6 +48,13 @@ describe('ConstitutionCheck', () => {
         expect(out).toContain('Gate passed');
     });
 
+    it.each([
+        ['a table', '| Principle | Assessment |\n|---|---|\n| Simplicity | PASS. No new module. |\n'],
+        ['a bullet', '- **Simplicity**: PASS. No new module.\n'],
+    ])('starts the note after the period that follows the verdict, in %s', (_where, gate) => {
+        expect(preprocessConstitution(`## Constitution Check\n\n${gate}`)).toContain('>No new module.<');
+    });
+
     it('reads a two-column Principle | Assessment table', () => {
         const md = '## Constitution Check\n\n| Principle | Assessment |\n|---|---|\n| Docs are part of the change | PASS: commands doc, changelog |\n';
         const out = preprocessConstitution(md);

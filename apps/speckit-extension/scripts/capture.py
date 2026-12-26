@@ -921,6 +921,8 @@ def set_close_out(feature_dir: Path, check: dict | None, least_sure: str | None)
     fields = {}
     if check:
         fields["requirements_check"] = {"ran": check["ran"]}
+        if "found" in check:
+            fields["requirements_check"]["found"] = check["found"]
         if "worker_left" in check:
             fields["requirements_check"]["worker_left"] = check["worker_left"].strip() or "nothing"
     if least_sure and least_sure.strip():
@@ -1003,6 +1005,9 @@ def _parsed_batch(raw: str) -> dict:
             raise ValueError(f"--batch 'requirements_check.ran' must be one of: {', '.join(CHECK_RUNS)}")
         if not isinstance(check.get("worker_left", ""), str):
             raise ValueError("--batch 'requirements_check.worker_left' must be text")
+        found = check.get("found", 0)
+        if type(found) is not int or found < 0:
+            raise ValueError("--batch 'requirements_check.found' must be a whole number")
     if "least_sure" in doc and not isinstance(doc["least_sure"], str):
         raise ValueError("--batch 'least_sure' must be text")
     return doc

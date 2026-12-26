@@ -174,6 +174,10 @@ def update_context(
 
     ctx = read_ctx(target)
 
+    # The check belongs to one build: an old clean answer must not complete the next one.
+    new_build = kind == "start" and step == "implement" and substep is None and ctx.get("status") not in ("completed", "archived")
+    dropped = ctx.pop("requirements_check", None) if new_build else None
+
     # Never drag a more-advanced (e.g. shipped) spec backward. Leave it fully
     # intact — this is the bug the schema reconciliation exists to prevent.
     converge_on_completed = (
@@ -186,13 +190,14 @@ def update_context(
             f"status={ctx.get('status')}; not regressing to {step}/{status}.",
             file=sys.stderr,
         )
+        if dropped is not None:
+            atomic_write(target, ctx)
         return None
 
     log = canonical_log(ctx)
     fill_required(ctx, feature_dir, branch)
     if kind == "start" and not converge_on_completed:
         _note_working_branch(ctx, feature_dir)
-
     # A start that lands after its step already finished is late, not a re-open.
     late_start = kind == "start" and substep is None and _has_complete(log, step)
     if converge_on_completed:
@@ -680,6 +685,21 @@ def _complete_after_clean_converge(feature_dir: Path, by: str) -> Path | None:
               f"then marks it completed.")
         return None
     return mark_spec_complete(feature_dir, by)
+
+
+def _complete_after_clean_check(feature_dir: Path, by: str) -> Path | None:
+    """Complete a spec at implement's close when its requirements check ran and its first answer found nothing.
+
+    Converge asks the same question again, so it only runs when that check found something, was
+    skipped, or did not say."""
+    check = read_ctx(feature_dir / ".spec-context.json").get("requirements_check")
+    if not isinstance(check, dict) or check.get("ran") not in ("worker", "session") or check.get("found") != 0:
+        return None
+    done = _complete_after_clean_converge(feature_dir, by)
+    if done is not None:
+        print("[companion] The requirements check found nothing, so the spec is completed without converge. "
+              "Run speckit.converge any time for a second look.")
+    return done
 
 
 def _open_converge_pass(ctx: dict) -> dict | None:
@@ -1469,6 +1489,11 @@ def _main() -> int:
     closes_converge = args.step == "converge" and not args.substep and (
         args.hook == "finish" or args.advance or args.finish
         or (args.kind == "complete" and not (args.task or args.close_task or args.tasks_file)))
+    if target is not None and args.advance and args.step == "implement" and not args.substep:
+        try:
+            _complete_after_clean_check(feature_dir, args.by)
+        except Exception as exc:  # noqa: BLE001 - the implement close already landed
+            print(f"[companion] Warning: skipped completing after the requirements check: {exc}", file=sys.stderr)
     if target is not None and closes_converge:
         try:
             _after_converge(feature_dir, args.by)

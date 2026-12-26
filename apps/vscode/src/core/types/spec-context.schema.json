@@ -171,6 +171,7 @@
       "required": ["ran"],
       "properties": {
         "ran": { "type": "string", "enum": ["worker", "session", "skipped"] },
+        "found": { "type": "integer", "minimum": 0 },
         "worker_left": { "type": "string" }
       }
     },

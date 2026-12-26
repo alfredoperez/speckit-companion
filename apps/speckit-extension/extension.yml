@@ -75,7 +75,7 @@ provides:
       description: "Companion tasks — user-story phased task list"
     - name: speckit.companion.implement
       file: commands/speckit.companion.implement.md
-      description: "Companion implement — execute tasks.md in dependency order, then converge"
+      description: "Companion implement — execute tasks.md in dependency order, then converge when the check found something"
     - name: speckit.companion.classify
       file: commands/speckit.companion.classify.md
       description: "Classify the change size (simple | normal | oversized) so the Companion workflow can right-size the pipeline"
