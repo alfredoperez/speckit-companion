@@ -373,70 +373,85 @@ function stepRow(s: VerifyStep, interactive: boolean, folded: boolean): string {
     return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ''}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note}</div>${actions}</li>`;
 }
 
-/** The steps a person runs by hand, with Pass, Fail and Skip when the document is verify.md. */
-export function renderVerifyChecklist(steps: VerifyStep[], interactive: boolean, looseNotes: string[] = []): string {
-    const folded = interactive ? foldedSteps(steps) : new Set<number>();
-    const started = verifyCounts(steps).started;
-    const rows: string[] = [];
-    for (let i = 0; i < steps.length; i++) {
-        const s = steps[i]!;
-        const isFolded = folded.has(s.n);
-        if (isFolded && started && !folded.has(steps[i - 1]?.n ?? -1)) {
-            let last = s;
-            for (let j = i + 1; j < steps.length && folded.has(steps[j]!.n); j++) last = steps[j]!;
-            const span = last === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(last.n)} passed`;
-            rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+/** One list per group of steps, with Pass, Fail and Skip when the document is verify.md. The first holds the total, the last the loose notes and the fix button. */
+export function renderVerifyChecklists(groups: VerifyStep[][], interactive: boolean, looseNotes: string[] = []): string[] {
+    const all = groups.flat();
+    const begun = verifyCounts(all).started;
+    return groups.map((steps, g) => {
+        const first = g === 0;
+        const last = g === groups.length - 1;
+        const folded = interactive ? foldedSteps(steps) : new Set<number>();
+        const started = verifyCounts(steps).started;
+        const rows: string[] = [];
+        for (let i = 0; i < steps.length; i++) {
+            const s = steps[i]!;
+            const isFolded = folded.has(s.n);
+            if (isFolded && started && !folded.has(steps[i - 1]?.n ?? -1)) {
+                let end = s;
+                for (let j = i + 1; j < steps.length && folded.has(steps[j]!.n); j++) end = steps[j]!;
+                const span = end === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(end.n)} passed`;
+                rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+            }
+            rows.push(stepRow(s, interactive, isFolded));
         }
-        rows.push(stepRow(s, interactive, isFolded));
-    }
-    const empty = interactive
-        ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>'
-        : '';
-    const loose = looseNotes.length
-        ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join('')}</div>`
-        : '';
-    const more = folded.size
-        ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>`
-        : '';
-    const fix = interactive && steps.some((s) => s.state === 'fail')
-        ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>'
-        : '';
-    const counts = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
-    return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}${fix}</section>`;
+        const empty = first && interactive
+            ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>'
+            : '';
+        const loose = last && looseNotes.length
+            ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join('')}</div>`
+            : '';
+        const more = folded.size
+            ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>`
+            : '';
+        const fix = last && interactive && all.some((s) => s.state === 'fail')
+            ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>'
+            : '';
+        const counts = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(all)}</span>` : `<span class="sk-vc-counts">${all.length} steps</span>`;
+        const head = first ? `<div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>` : '';
+        const anchor = first ? ' id="check-by-hand" data-toc="Check by hand"' : '';
+        return `<section class="sk-vc"${anchor} data-interactive="${interactive}" data-started="${begun}">${head}${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}${fix}</section>`;
+    });
 }
 
-interface VerifyDoc { steps: VerifyStep[]; looseNotes: string[]; interactive: boolean; out: string[] }
+const CHECKLIST = '\u0000CHECKLIST\u0000';
 
-/** The steps of a do-this, see-that list with what a person marked each one, or null when the document has none. */
+interface VerifyDoc { steps: VerifyStep[]; groups: VerifyStep[][]; looseNotes: string[]; interactive: boolean; out: string[] }
+
+/** Every do-this, see-that step with what a person marked it, grouped by list and numbered through the document; null when there is none. */
 export function readVerifyDoc(markdown: string, source = markdown): VerifyDoc | null {
-    const lines = markdown.split('\n');
     const interactive = VERIFY_DOC.test(markdown);
-    let inFence = false;
-    let start = -1;
-    for (let i = 0; i < lines.length; i++) {
-        if (FENCE.test(lines[i]!)) { inFence = !inFence; continue; }
-        if (!inFence && STEP.test(lines[i]!)) { start = i; break; }
-    }
-    if (start < 0) return null;
-
+    const lines = markdown.split('\n');
     const src = source.split('\n');
     const steps: VerifyStep[] = [];
-    let end = start;
+    const groups: VerifyStep[][] = [];
+    let group: VerifyStep[] | null = null;
+    let out: string[] = [];
+    let inFence = false;
     let cursor = 0;
-    while (end < lines.length) {
-        const m = lines[end]!.match(STEP);
-        if (!m) break;
-        const raw = lines[end]!;
+    for (let i = 0; i < lines.length; i++) {
+        const raw = lines[i]!;
+        if (FENCE.test(raw)) inFence = !inFence;
+        const m = inFence ? null : raw.match(STEP);
+        if (!m) {
+            if (raw.trim()) group = null;
+            out.push(raw);
+            continue;
+        }
+        if (!group) {
+            groups.push(group = []);
+            out.push(CHECKLIST);
+        }
         let see = (m[3] ?? '').trim();
-        end++;
-        const next = lines[end]?.match(SEE);
-        if (next && !see) { see = next[1]!.trim(); end++; }
+        const next = lines[i + 1]?.match(SEE);
+        if (next && !see) { see = next[1]!.trim(); i++; }
         const line = lineOf(src, raw, cursor);
         if (line) cursor = line;
-        steps.push({ n: steps.length + 1, doText: m[2]!.trim(), see, state: m[1] === ' ' ? '' : 'pass', note: '', line });
+        const step: VerifyStep = { n: steps.length + 1, doText: m[2]!.trim(), see, state: m[1] === ' ' ? '' : 'pass', note: '', line };
+        steps.push(step);
+        group.push(step);
     }
+    if (!groups.length) return null;
 
-    let out = [...lines.slice(0, start), '\u0000CHECKLIST\u0000', ...lines.slice(end)];
     const looseNotes: string[] = [];
     if (interactive) {
         for (const [heading, state] of [[SKIPPED_HEADING, 'skip'], [FAILED_HEADING, 'fail']] as const) {
@@ -459,12 +474,12 @@ export function readVerifyDoc(markdown: string, source = markdown): VerifyDoc | 
             out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
         }
     }
-    return { steps, looseNotes, interactive, out };
+    return { steps, groups, looseNotes, interactive, out };
 }
 
 export function preprocessVerifyChecklist(markdown: string, source = markdown): string {
     const doc = readVerifyDoc(markdown, source);
     if (!doc) return markdown;
-    const html = emit(renderVerifyChecklist(doc.steps, doc.interactive, doc.looseNotes));
-    return doc.out.map((l) => (l === '\u0000CHECKLIST\u0000' ? html : l)).join('\n');
+    const lists = renderVerifyChecklists(doc.groups, doc.interactive, doc.looseNotes).map(emit);
+    return doc.out.map((l) => (l === CHECKLIST ? lists.shift()! : l)).join('\n');
 }

@@ -32,7 +32,7 @@ _(leave empty if everything above passed; otherwise one `- **Step N:** what happ
 
 Rules for writing it:
 
-- **Keep the steps in one list**, with nothing between them, and each **See** on one line. The viewer reads the first list only.
+- **Keep each See on one line.** Steps may sit under several headings; **Step N** counts them through the whole file.
 - **One line per acceptance scenario**, plus one per requirement that produced something visible. A scenario with no line means nobody will look at it.
 - **Say what to do and what to see, separately.** "Check the filter works" is not a check; it asks the reader to invent the test and grade their own invention.
 - **Start every path from a state the reader can reach**, not from where the implementation happened to be.

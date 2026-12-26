@@ -108,6 +108,11 @@ describe('Ledger spec document', () => {
             expect(card).toBeGreaterThan(html.indexOf('lg-sp-header'));
             expect(card).toBeLessThan(html.indexOf('lg-sp-index'));
         });
+        it('prints a story priority as written', () => {
+            const out = preprocessSpecLedger(SPEC.replace('(Priority: P2)', '(P4)'));
+            expect(lines(out, 'lg-sp-index')[0]).toContain('<span>P4</span>');
+        });
+
         it('keeps the story list when no User Scenarios heading holds it', () => {
             const html = renderMarkdown(SPEC.replace(/^## User Scenarios.*$/m, '## Decisions needed\n\n- **Problem:** Nobody sees the health.\n'));
             expect(html).toContain('lg-sp-index');
@@ -202,10 +207,11 @@ describe('Ledger spec document', () => {
             expect(first).toContain('A period crosses a daylight-saving change');
             expect(first).toContain('→ times stay in order');
         });
-        it('uses the agreed status words', () => {
-            expect(out).toContain('No scenario');
-            const covered = SPEC.replace('status is text as well as color', 'a period crossing a daylight-saving change keeps times in order');
-            expect(preprocessSpecLedger(covered)).toContain('Covered by a scenario');
+        it('calls an edge case covered only when a scenario names it', () => {
+            const alike = SPEC.replace('status is text as well as color', 'a period crossing a daylight-saving change keeps times in order');
+            expect(preprocessSpecLedger(alike)).not.toMatch(/Covered by a scenario|No scenario|without a scenario/);
+            const named = SPEC.replace('status is text as well as color', 'times stay in order (EC-1)');
+            expect(lines(preprocessSpecLedger(named), 'lg-sp-edge ')[0]).toContain('Covered by a scenario');
         });
         it('marks an assumption as assumed unless it names the answer', () => {
             expect(lines(out, 'lg-sp-assume')[0]).toContain('Assumed');
@@ -225,6 +231,17 @@ describe('Ledger spec document', () => {
             const quote = lines(out, 'lg-sp-verbatim')[0];
             expect(quote).toContain('“uma interface web nova”');
             expect(quote).not.toContain('User description');
+        });
+        it('keeps an input of several lines whole, up to its closing quote', () => {
+            const md = SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: User description: "Keep drafts.\n\n- The editor shows "Discard draft"\n- Uses `localStorage`\n\nThe rest stays."\n\n**Source**: TICKET-1');
+            const got = preprocessSpecLedger(md);
+            expect(lines(got, 'lg-sp-verbatim')[0]).toContain('“Keep drafts.<br><br>- The editor shows &quot;Discard draft&quot;<br>- Uses `localStorage`<br><br>The rest stays.”');
+            expect(got.match(/The rest stays/g)).toHaveLength(1);
+            expect(got).toContain('\n**Source**: TICKET-1\n');
+        });
+        it('leaves the text after an input that never closes its quote on the page', () => {
+            const got = preprocessSpecLedger(SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: "Keep drafts.\n\nA note.'));
+            expect(got).toContain('\nA note.\n');
         });
         it('shows answered and open questions in a session fold', () => {
             const fold = lines(out, 'lg-sp-clars')[0];

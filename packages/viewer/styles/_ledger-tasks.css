@@ -147,9 +147,8 @@
 #markdown-content li.lg-task .lg-task-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
 #markdown-content li.lg-task .lg-task-title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.5; color: var(--sk-text-primary);
+  line-height: 1.5; color: var(--sk-text-primary);
 }
-#markdown-content li.lg-task .lg-task-title.is-expanded { -webkit-line-clamp: unset; overflow: visible; }
 #markdown-content li.lg-task .lg-task-title code:not(pre code) { font-size: 0.88em; }
 
 #markdown-content li.lg-task .lg-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-family: var(--sk-font-mono); font-size: 11px; color: var(--sk-text-muted); }

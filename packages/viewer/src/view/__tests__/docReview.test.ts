@@ -111,6 +111,13 @@ describe('the review parts on the page', () => {
         ]);
     });
 
+    it('counts a step marked under a second heading in the one total', () => {
+        const root = mount(`${VERIFY}\n\n## More\n\n- [ ] **Do:** Close.`);
+        click(root.querySelector('[data-step="3"] [data-vc-result="pass"]'));
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 pass0 fail2 not run');
+        expect(Array.from(root.querySelectorAll<HTMLElement>('.sk-vc'), (l) => l.dataset.started)).toEqual(['true', 'true']);
+    });
+
     it('counts a skipped step as skipped, and Skip again clears it', () => {
         const root = mount(VERIFY);
         click(root.querySelector('[data-step="2"] [data-vc-result="skip"]'));

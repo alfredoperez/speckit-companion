@@ -12,7 +12,7 @@
 import { escapeHtml, parseInline } from '../inline';
 import { codicon, eyebrow, idChip, priorityMark, refAnchor, slugForId, statusDot, type Family, type Status } from './primitives';
 import {
-    emptyModel, idsIn, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange,
+    emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange,
     type SpecEdge, type SpecModel, type SpecStory, type SpecTask,
 } from './specModel';
 
@@ -232,7 +232,7 @@ export function renderEdge(edge: SpecEdge, model: SpecModel): string {
     const hit = scenarioFor(edge, model.stories);
     const trail = hit
         ? `${status('done', 'Covered by a scenario')}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>`
-        : `${status('warn', 'No scenario')}`;
+        : '';
     return root('lg-sp-row lg-sp-edge lg-fam-guard',
         `<span class="lg-sp-id">${escapeHtml(edge.id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge.trigger)}</span>` +
@@ -265,7 +265,7 @@ export function renderVerbatim(input: string): string {
     if (!text) return '';
     return root('lg-sp-verbatim lg-fam-decision',
         `<div class="lg-sp-eyebrow-line">${eyebrow('decision', 'Verbatim')}${note('· user input, as written')}</div>` +
-        `<blockquote class="lg-sp-quote">“${escapeHtml(text)}”</blockquote>`);
+        `<blockquote class="lg-sp-quote">“${escapeHtml(text).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>')}”</blockquote>`);
 }
 
 export function renderClarifications(model: SpecModel): string[] {
@@ -314,8 +314,7 @@ function continuation(lines: string[], from: number): { text: string; next: numb
 
 function parseStory(lines: string[], start: number, head: RegExpMatchArray): { story: SpecStory; next: number } {
     const n = Number(head[1]);
-    const prio = head[3] ? Math.min(3, Math.max(1, Number(head[3]))) : 2;
-    const story: SpecStory = { n, id: `US${n}`, title: head[2]!.trim(), priority: prio as 1 | 2 | 3, desc: '', why: '', test: '', scenarios: [], raw: '' };
+    const story: SpecStory = { n, id: `US${n}`, title: head[2]!.trim(), priority: head[3] ? Number(head[3]) : 2, desc: '', why: '', test: '', scenarios: [], raw: '' };
     let mode: 'desc' | 'why' | 'test' | 'scen' = 'desc';
     let j = start + 1;
     const raw: string[] = [];
@@ -385,6 +384,7 @@ export function preprocessSpecLedger(markdown: string): string {
         if (h1) {
             sawH1 = true;
             model.title = cleanHeading(h1[1]!).replace(/^(?:Feature )?Specification:\s*/i, '');
+            const unknown: string[] = [];
             let j = i + 1;
             for (; j < lines.length; j++) {
                 if (!lines[j]!.trim()) continue;
@@ -395,10 +395,15 @@ export function preprocessSpecLedger(markdown: string): string {
                 if (label.startsWith('feature branch')) model.branch = value;
                 else if (label === 'created' || label === 'date') model.created = value;
                 else if (label === 'status') model.status = value;
-                else if (label === 'input') model.input = value;
+                else if (label === 'input') {
+                    const end = inputEnd(lines, j, meta[2]!);
+                    model.input = [meta[2]!, ...lines.slice(j + 1, end + 1)].join('\n').trim();
+                    j = end;
+                } else unknown.push(lines[j]!, '');
             }
             i = j - 1;
             slot(() => renderSpecHeader(model));
+            if (unknown.length) out.push('', ...unknown);
             continue;
         }
 
@@ -407,7 +412,7 @@ export function preprocessSpecLedger(markdown: string): string {
             const level = head[1]!.length;
             const text = cleanHeading(head[2]!);
             const lower = text.toLowerCase();
-            const story = level === 3 ? line.match(/^###[ \t]+User Story\s*(\d+)\s*[-–—:]\s*(.+?)(?:\s*\(Priority:\s*P(\d)\))?\s*$/i) : null;
+            const story = level === 3 ? line.match(/^###[ \t]+User Story\s*(\d+)\s*[-–—:]\s*(.+?)(?:\s*\((?:Priority:\s*)?P(\d)\))?\s*$/i) : null;
             if (story) {
                 const parsed = parseStory(lines, i, story);
                 model.stories.push(parsed.story);
@@ -456,7 +461,7 @@ export function preprocessSpecLedger(markdown: string): string {
             else if (level <= 2 || (level === 3 && section === 'stories')) section = '';
             if (prev === 'req' && section !== 'req') closeReq();
 
-            if (section === 'edges' && prev !== 'edges') { slot(() => sectionEyebrow('guard', 'Edge cases', model.edges.length, `· ${model.edges.filter((e) => !scenarioFor(e, model.stories)).length} without a scenario`)); continue; }
+            if (section === 'edges' && prev !== 'edges') { slot(() => sectionEyebrow('guard', 'Edge cases', model.edges.length)); continue; }
             if (section === 'sc' && /^success criteria/.test(lower)) { slot(() => sectionEyebrow('req', 'Success criteria', model.criteria.length, `· ${model.criteria.filter((c) => /~~|\(withdrawn/i.test(c.text)).length} withdrawn`)); continue; }
             if (section === 'entities' && prev !== 'entities') { slot(() => sectionEyebrow('data', 'Key entities', model.entities.length)); continue; }
             if (section === 'assume' && prev !== 'assume') { slot(() => sectionEyebrow('guard', 'Assumptions', model.assumptions.length, `· ${model.assumptions.filter((a) => !a.confirmed).length} unconfirmed`)); continue; }

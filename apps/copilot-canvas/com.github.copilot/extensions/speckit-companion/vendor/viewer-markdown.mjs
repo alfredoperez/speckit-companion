@@ -1846,7 +1846,7 @@ function parsePhaseTitle(raw) {
   let priority = null;
   const p = title.match(PRIORITY_TAG);
   if (p) {
-    priority = Math.min(Number(p[1]), 3);
+    priority = Number(p[1]);
     title = title.replace(PRIORITY_TAG, "");
   }
   title = title.replace(/\s{2,}/g, " ").trim();
@@ -1908,6 +1908,18 @@ function parseTasksModel(lines) {
       wave = null;
       continue;
     }
+    const t = line.match(TASK_LINE);
+    if (t && /^\s{0,1}[-*+]/.test(line)) {
+      const task = parseTaskText(t[2], t[1].toLowerCase() === "x");
+      if (!cur && !task.id) continue;
+      task.wave = wave ? wave.num : null;
+      task.phaseStory = cur?.story ?? null;
+      task.story ??= task.phaseStory;
+      cur?.tasks.push(task);
+      tasks2.push(task);
+      wave?.tasks.push(task);
+      continue;
+    }
     if (!cur) continue;
     const w = line.match(WAVE_LINE);
     if (w) {
@@ -1919,6 +1931,7 @@ function parseTasksModel(lines) {
     }
     if (WAIT_LINE.test(line)) {
       waitSeen = true;
+      wave = null;
       continue;
     }
     if (CHECKPOINT_LINE.test(line)) {
@@ -1934,16 +1947,6 @@ function parseTasksModel(lines) {
     if (files) {
       cur.files = splitPaths(files[1]);
       continue;
-    }
-    const t = line.match(TASK_LINE);
-    if (t && /^\s{0,1}[-*+]/.test(line)) {
-      const task = parseTaskText(t[2], t[1].toLowerCase() === "x");
-      task.wave = wave ? wave.num : null;
-      task.phaseStory = cur.story;
-      if (!task.story) task.story = cur.story;
-      cur.tasks.push(task);
-      tasks2.push(task);
-      wave?.tasks.push(task);
     }
   }
   const stories = /* @__PURE__ */ new Map();
@@ -1990,6 +1993,15 @@ function counts(tasks2) {
   }
   return { done, running, blocked, total: tasks2.length };
 }
+function barGroups(model) {
+  const phaseOf = new Map(model.phases.flatMap((p) => p.tasks.map((t) => [t, p])));
+  const groups = [];
+  model.tasks.forEach((t, i) => {
+    if (i && phaseOf.get(t) === phaseOf.get(model.tasks[i - 1])) groups[groups.length - 1].push(t);
+    else groups.push([t]);
+  });
+  return groups;
+}
 function tasksHeader(model) {
   const c = counts(model.tasks);
   const label = `${c.done} of ${c.total} tasks done${c.running ? `, ${c.running} running` : ""}${c.blocked ? `, ${c.blocked} blocked` : ""}`;
@@ -1997,7 +2009,7 @@ function tasksHeader(model) {
     c.running ? `<span class="lg-live lg-live--running">${stateIcon("running")}${c.running} running</span>` : "",
     c.blocked ? `<span class="lg-live lg-live--blocked">${stateIcon("blocked")}${c.blocked} blocked</span>` : ""
   ].join("");
-  const groups = c.total > PROPORTIONAL_ABOVE ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>` : model.phases.filter((p) => p.tasks.length).map((p) => `<span class="lg-bar-group">${segments(p.tasks)}</span>`).join("");
+  const groups = c.total > PROPORTIONAL_ABOVE ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>` : barGroups(model).map((group2) => `<span class="lg-bar-group">${segments(group2)}</span>`).join("");
   const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s) => !!s))];
   const filters = storyIds.length > 1 ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span><button type="button" class="lg-filter" data-lg-story="" aria-pressed="true">All <span>${c.total}</span></button>` + storyIds.map((id) => {
     const title = model.stories.get(id);
@@ -2062,8 +2074,8 @@ function waveOpen(p, num, sourceLine) {
   const c = counts(w.tasks);
   const done = w.tasks.length > 0 && c.done === c.total;
   const note2 = w.note.replace(/\s*\(.*?\)\s*/g, " ").replace(/^independent\s*/i, "").trim();
-  const gate = w.after ? `after Wave ${w.after}` : num === 1 ? "starts first" : "";
-  const meta = [`${w.tasks.length} together`, done ? "all done" : gate, !done && note2 ? note2 : ""].filter(Boolean).join(" \xB7 ");
+  const gate = w.after ? `after Wave ${w.after}` : num === 1 && w.after === null ? "starts first" : "";
+  const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : "", done ? "all done" : gate, !done && note2 ? note2 : ""].filter(Boolean).join(" \xB7 ");
   return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span><span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary><div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
 function checkpoint(p, text) {
@@ -2198,7 +2210,14 @@ function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
       out.push(line);
       continue;
     }
-    if (lineKinds.GOAL_LINE.test(line) || lineKinds.FILES_LINE.test(line) || lineKinds.WAIT_LINE.test(line)) continue;
+    if (lineKinds.GOAL_LINE.test(line) || lineKinds.FILES_LINE.test(line)) continue;
+    if (lineKinds.WAIT_LINE.test(line)) {
+      const next = lines.slice(i + 1).find((l) => l.trim())?.match(lineKinds.WAVE_LINE);
+      if (next && Number(next[1]) > 1) continue;
+      closeWaves();
+      out.push("", line, "");
+      continue;
+    }
     const w = line.match(lineKinds.WAVE_LINE);
     if (w) {
       if (inWave) out.push(PHASE_CLOSE);
@@ -2538,17 +2557,17 @@ var HIGHLIGHT = /^hl=(\d{1,7}(?:-\d{1,7})?(?:,\d{1,7}(?:-\d{1,7})?)*)$/;
 var OUTSIDE_REPO = /^([a-z]:|[\\/])/i;
 var isCodeCardInfo = (rawTitle) => CARD_INFO.test(rawTitle);
 function parseCodeInfo(rawTitle) {
-  const words2 = rawTitle.trim().split(/\s+/);
-  const cited = words2[0].match(CITATION);
-  const sketch = words2[0] === "sketch";
+  const words = rawTitle.trim().split(/\s+/);
+  const cited = words[0].match(CITATION);
+  const sketch = words[0] === "sketch";
   if (!sketch && !cited) return null;
-  const file = sketch ? words2[1] ?? "" : cited[1];
+  const file = sketch ? words[1] ?? "" : cited[1];
   const from = sketch ? 1 : Number(cited[2]);
   const to = sketch ? null : Number(cited[3]);
   if (!file || file.startsWith("hl=")) return null;
   if (OUTSIDE_REPO.test(file) || file.split(/[\\/]/).includes("..")) return null;
   if (to !== null && (from < 1 || to < from)) return null;
-  const rest = words2.slice(sketch ? 2 : 1);
+  const rest = words.slice(sketch ? 2 : 1);
   if (rest.length > 1) return null;
   const hl = [];
   if (rest.length === 1) {
@@ -2952,24 +2971,23 @@ function splitScenario(line) {
     text: text.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : void 0).replace(/[,;\s]+$/, "").replace(/\*\*/g, "").trim()
   }));
 }
-var STOP = /* @__PURE__ */ new Set(["the", "and", "that", "with", "when", "from", "this", "into", "for", "are", "not", "user", "users"]);
-function words(text) {
-  return new Set((text.toLowerCase().match(/[a-zÀ-ɏ]{5,}/g) ?? []).filter((w) => !STOP.has(w)));
-}
 function scenarioFor(edge2, stories) {
-  const wanted = words(edge2.trigger);
-  if (wanted.size === 0) return void 0;
-  const need = Math.min(2, wanted.size);
-  return stories.find((s) => {
-    const hay = s.scenarios.join(" ");
-    if (new RegExp(`\\b${edge2.id}\\b`).test(hay)) return true;
-    const have = words(hay);
-    let shared = 0;
-    wanted.forEach((w) => {
-      if (have.has(w)) shared++;
-    });
-    return shared >= need;
-  });
+  const named = new RegExp(`\\b${edge2.id}\\b`);
+  return stories.find((s) => s.scenarios.some((text) => named.test(text)));
+}
+var SPEC_SECTION = /^##[ \t]+(?:User Scenarios|Clarifications|(?:Functional )?Requirements)\b/i;
+function inputEnd(lines, at, value) {
+  const open = value.replace(/^User description:\s*/i, "")[0];
+  if (open !== '"' && open !== "\u201C") return at;
+  const count = (text, mark) => text.split(mark).length - 1;
+  let depth = 0;
+  for (let i = at; i < lines.length && !SPEC_SECTION.test(lines[i]); i++) {
+    const text = i === at ? value : lines[i];
+    depth += open === '"' ? count(text, '"') : count(text, "\u201C") - count(text, "\u201D");
+    const closed = open === '"' ? depth % 2 === 0 : depth === 0;
+    if (closed && /["”]\s*$/.test(text)) return i;
+  }
+  return at;
 }
 function isSpecDocument(markdown) {
   if (/^#[ \t]+.*checklist/im.test(markdown.slice(0, 400))) return false;
@@ -3147,7 +3165,7 @@ function renderCriterion(id, text, model) {
 }
 function renderEdge(edge2, model) {
   const hit = scenarioFor(edge2, model.stories);
-  const trail = hit ? `${status("done", "Covered by a scenario")}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>` : `${status("warn", "No scenario")}`;
+  const trail = hit ? `${status("done", "Covered by a scenario")}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>` : "";
   return root(
     "lg-sp-row lg-sp-edge lg-fam-guard",
     `<span class="lg-sp-id">${escapeHtml(edge2.id)}</span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span><span class="lg-sp-trail">${trail}</span>`,
@@ -3176,7 +3194,7 @@ function renderVerbatim(input) {
   if (!text) return "";
   return root(
     "lg-sp-verbatim lg-fam-decision",
-    `<div class="lg-sp-eyebrow-line">${eyebrow("decision", "Verbatim")}${note("\xB7 user input, as written")}</div><blockquote class="lg-sp-quote">\u201C${escapeHtml(text)}\u201D</blockquote>`
+    `<div class="lg-sp-eyebrow-line">${eyebrow("decision", "Verbatim")}${note("\xB7 user input, as written")}</div><blockquote class="lg-sp-quote">\u201C${escapeHtml(text).replace(/\n{2,}/g, "<br><br>").replace(/\n/g, "<br>")}\u201D</blockquote>`
   );
 }
 function renderClarifications(model) {
@@ -3212,8 +3230,7 @@ function continuation(lines, from) {
 }
 function parseStory(lines, start, head) {
   const n = Number(head[1]);
-  const prio = head[3] ? Math.min(3, Math.max(1, Number(head[3]))) : 2;
-  const story = { n, id: `US${n}`, title: head[2].trim(), priority: prio, desc: "", why: "", test: "", scenarios: [], raw: "" };
+  const story = { n, id: `US${n}`, title: head[2].trim(), priority: head[3] ? Number(head[3]) : 2, desc: "", why: "", test: "", scenarios: [], raw: "" };
   let mode = "desc";
   let j = start + 1;
   const raw = [];
@@ -3297,6 +3314,7 @@ function preprocessSpecLedger(markdown) {
     if (h1) {
       sawH1 = true;
       model.title = cleanHeading(h1[1]).replace(/^(?:Feature )?Specification:\s*/i, "");
+      const unknown = [];
       let j = i + 1;
       for (; j < lines.length; j++) {
         if (!lines[j].trim()) continue;
@@ -3307,10 +3325,15 @@ function preprocessSpecLedger(markdown) {
         if (label.startsWith("feature branch")) model.branch = value;
         else if (label === "created" || label === "date") model.created = value;
         else if (label === "status") model.status = value;
-        else if (label === "input") model.input = value;
+        else if (label === "input") {
+          const end = inputEnd(lines, j, meta[2]);
+          model.input = [meta[2], ...lines.slice(j + 1, end + 1)].join("\n").trim();
+          j = end;
+        } else unknown.push(lines[j], "");
       }
       i = j - 1;
       slot(() => renderSpecHeader(model));
+      if (unknown.length) out.push("", ...unknown);
       continue;
     }
     const head = line.match(/^(#{1,6})[ \t]+(.*)$/);
@@ -3318,7 +3341,7 @@ function preprocessSpecLedger(markdown) {
       const level = head[1].length;
       const text = cleanHeading(head[2]);
       const lower = text.toLowerCase();
-      const story = level === 3 ? line.match(/^###[ \t]+User Story\s*(\d+)\s*[-–—:]\s*(.+?)(?:\s*\(Priority:\s*P(\d)\))?\s*$/i) : null;
+      const story = level === 3 ? line.match(/^###[ \t]+User Story\s*(\d+)\s*[-–—:]\s*(.+?)(?:\s*\((?:Priority:\s*)?P(\d)\))?\s*$/i) : null;
       if (story) {
         const parsed = parseStory(lines, i, story);
         model.stories.push(parsed.story);
@@ -3373,7 +3396,7 @@ function preprocessSpecLedger(markdown) {
       else if (level <= 2 || level === 3 && section === "stories") section = "";
       if (prev === "req" && section !== "req") closeReq();
       if (section === "edges" && prev !== "edges") {
-        slot(() => sectionEyebrow("guard", "Edge cases", model.edges.length, `\xB7 ${model.edges.filter((e) => !scenarioFor(e, model.stories)).length} without a scenario`));
+        slot(() => sectionEyebrow("guard", "Edge cases", model.edges.length));
         continue;
       }
       if (section === "sc" && /^success criteria/.test(lower)) {
@@ -3750,64 +3773,73 @@ function stepRow(s, interactive, folded) {
   const actions = interactive ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === "pass"}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === "fail"}">${FAIL_ICON}Fail</button><button type="button" class="secondary sk-vc-btn" data-vc-result="skip" aria-pressed="${skipped}">Skip</button></div>` : "";
   return `<li class="sk-vc-row" data-step="${s.n}" data-state="${s.state}" data-saved="${s.state}"${folded ? ' data-folded="true"' : ""}${lineAttr(s.line)}><span class="sk-vc-num">${pad(s.n)}</span><div class="sk-vc-main"><p class="sk-vc-do">${parseInline(s.doText)}${notRun}</p>${see}${note2}</div>${actions}</li>`;
 }
-function renderVerifyChecklist(steps, interactive, looseNotes = []) {
-  const folded = interactive ? foldedSteps(steps) : /* @__PURE__ */ new Set();
-  const started = verifyCounts(steps).started;
-  const rows = [];
-  for (let i = 0; i < steps.length; i++) {
-    const s = steps[i];
-    const isFolded = folded.has(s.n);
-    if (isFolded && started && !folded.has(steps[i - 1]?.n ?? -1)) {
-      let last = s;
-      for (let j = i + 1; j < steps.length && folded.has(steps[j].n); j++) last = steps[j];
-      const span = last === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(last.n)} passed`;
-      rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+function renderVerifyChecklists(groups, interactive, looseNotes = []) {
+  const all = groups.flat();
+  const begun = verifyCounts(all).started;
+  return groups.map((steps, g) => {
+    const first = g === 0;
+    const last = g === groups.length - 1;
+    const folded = interactive ? foldedSteps(steps) : /* @__PURE__ */ new Set();
+    const started = verifyCounts(steps).started;
+    const rows = [];
+    for (let i = 0; i < steps.length; i++) {
+      const s = steps[i];
+      const isFolded = folded.has(s.n);
+      if (isFolded && started && !folded.has(steps[i - 1]?.n ?? -1)) {
+        let end = s;
+        for (let j = i + 1; j < steps.length && folded.has(steps[j].n); j++) end = steps[j];
+        const span = end === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(end.n)} passed`;
+        rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+      }
+      rows.push(stepRow(s, interactive, isFolded));
     }
-    rows.push(stepRow(s, interactive, isFolded));
-  }
-  const empty = interactive ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>' : "";
-  const loose = looseNotes.length ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join("")}</div>` : "";
-  const more = folded.size ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>` : "";
-  const fix = interactive && steps.some((s) => s.state === "fail") ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>' : "";
-  const counts2 = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
-  return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts2}</div>${empty}<ol class="sk-vc-list">${rows.join("")}</ol>${more}${loose}${fix}</section>`;
+    const empty = first && interactive ? '<p class="sk-vc-empty"><strong>Nothing checked yet.</strong> Run the app, try each step, then mark it Pass, Fail or Skip.</p>' : "";
+    const loose = last && looseNotes.length ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join("")}</div>` : "";
+    const more = folded.size ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>` : "";
+    const fix = last && interactive && all.some((s) => s.state === "fail") ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>' : "";
+    const counts2 = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(all)}</span>` : `<span class="sk-vc-counts">${all.length} steps</span>`;
+    const head = first ? `<div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts2}</div>` : "";
+    const anchor = first ? ' id="check-by-hand" data-toc="Check by hand"' : "";
+    return `<section class="sk-vc"${anchor} data-interactive="${interactive}" data-started="${begun}">${head}${empty}<ol class="sk-vc-list">${rows.join("")}</ol>${more}${loose}${fix}</section>`;
+  });
 }
+var CHECKLIST = "\0CHECKLIST\0";
 function readVerifyDoc(markdown, source = markdown) {
-  const lines = markdown.split("\n");
   const interactive = VERIFY_DOC.test(markdown);
-  let inFence = false;
-  let start = -1;
-  for (let i = 0; i < lines.length; i++) {
-    if (FENCE5.test(lines[i])) {
-      inFence = !inFence;
-      continue;
-    }
-    if (!inFence && STEP.test(lines[i])) {
-      start = i;
-      break;
-    }
-  }
-  if (start < 0) return null;
+  const lines = markdown.split("\n");
   const src = source.split("\n");
   const steps = [];
-  let end = start;
+  const groups = [];
+  let group2 = null;
+  let out = [];
+  let inFence = false;
   let cursor = 0;
-  while (end < lines.length) {
-    const m = lines[end].match(STEP);
-    if (!m) break;
-    const raw = lines[end];
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (FENCE5.test(raw)) inFence = !inFence;
+    const m = inFence ? null : raw.match(STEP);
+    if (!m) {
+      if (raw.trim()) group2 = null;
+      out.push(raw);
+      continue;
+    }
+    if (!group2) {
+      groups.push(group2 = []);
+      out.push(CHECKLIST);
+    }
     let see = (m[3] ?? "").trim();
-    end++;
-    const next = lines[end]?.match(SEE);
+    const next = lines[i + 1]?.match(SEE);
     if (next && !see) {
       see = next[1].trim();
-      end++;
+      i++;
     }
     const line = lineOf(src, raw, cursor);
     if (line) cursor = line;
-    steps.push({ n: steps.length + 1, doText: m[2].trim(), see, state: m[1] === " " ? "" : "pass", note: "", line });
+    const step = { n: steps.length + 1, doText: m[2].trim(), see, state: m[1] === " " ? "" : "pass", note: "", line };
+    steps.push(step);
+    group2.push(step);
   }
-  let out = [...lines.slice(0, start), "\0CHECKLIST\0", ...lines.slice(end)];
+  if (!groups.length) return null;
   const looseNotes = [];
   if (interactive) {
     for (const [heading, state] of [[SKIPPED_HEADING, "skip"], [FAILED_HEADING, "fail"]]) {
@@ -3833,13 +3865,13 @@ function readVerifyDoc(markdown, source = markdown) {
       out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
     }
   }
-  return { steps, looseNotes, interactive, out };
+  return { steps, groups, looseNotes, interactive, out };
 }
 function preprocessVerifyChecklist(markdown, source = markdown) {
   const doc = readVerifyDoc(markdown, source);
   if (!doc) return markdown;
-  const html = emit(renderVerifyChecklist(doc.steps, doc.interactive, doc.looseNotes));
-  return doc.out.map((l) => l === "\0CHECKLIST\0" ? html : l).join("\n");
+  const lists = renderVerifyChecklists(doc.groups, doc.interactive, doc.looseNotes).map(emit);
+  return doc.out.map((l) => l === CHECKLIST ? lists.shift() : l).join("\n");
 }
 
 // packages/viewer/src/core/markdown/renderer.ts

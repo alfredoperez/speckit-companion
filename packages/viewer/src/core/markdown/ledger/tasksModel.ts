@@ -32,7 +32,7 @@ export interface LgPhase {
     title: string;
     story: string | null;
     storyTitle: string | null;
-    priority: 1 | 2 | 3 | null;
+    priority: number | null;
     mvp: boolean;
     marked: boolean;
     goal: string | null;
@@ -113,10 +113,10 @@ function parsePhaseTitle(raw: string): Pick<LgPhase, 'title' | 'story' | 'storyT
     title = title.replace(DONE_MARK, ' ');
     const mvp = /🎯|\bMVP\b/.test(title);
     title = title.replace(/🎯/g, '').replace(/\bMVP\b/g, '');
-    let priority: 1 | 2 | 3 | null = null;
+    let priority: number | null = null;
     const p = title.match(PRIORITY_TAG);
     if (p) {
-        priority = Math.min(Number(p[1]), 3) as 1 | 2 | 3;
+        priority = Number(p[1]);
         title = title.replace(PRIORITY_TAG, '');
     }
     title = title.replace(/\s{2,}/g, ' ').trim();
@@ -173,6 +173,19 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
             continue;
         }
         if (/^##\s/.test(line)) { cur = null; wave = null; continue; }
+
+        const t = line.match(TASK_LINE);
+        if (t && /^\s{0,1}[-*+]/.test(line)) {
+            const task = parseTaskText(t[2]!, t[1]!.toLowerCase() === 'x');
+            if (!cur && !task.id) continue;
+            task.wave = wave ? wave.num : null;
+            task.phaseStory = cur?.story ?? null;
+            task.story ??= task.phaseStory;
+            cur?.tasks.push(task);
+            tasks.push(task);
+            wave?.tasks.push(task);
+            continue;
+        }
         if (!cur) continue;
 
         const w = line.match(WAVE_LINE);
@@ -183,23 +196,13 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
             waitSeen = false;
             continue;
         }
-        if (WAIT_LINE.test(line)) { waitSeen = true; continue; }
+        if (WAIT_LINE.test(line)) { waitSeen = true; wave = null; continue; }
         if (CHECKPOINT_LINE.test(line)) { wave = null; continue; }
         const goal = line.match(GOAL_LINE);
         if (goal) { cur.goal = goal[1]!.trim(); continue; }
         const files = line.match(FILES_LINE);
         if (files) { cur.files = splitPaths(files[1]!); continue; }
 
-        const t = line.match(TASK_LINE);
-        if (t && /^\s{0,1}[-*+]/.test(line)) {
-            const task = parseTaskText(t[2]!, t[1]!.toLowerCase() === 'x');
-            task.wave = wave ? wave.num : null;
-            task.phaseStory = cur.story;
-            if (!task.story) task.story = cur.story;
-            cur.tasks.push(task);
-            tasks.push(task);
-            wave?.tasks.push(task);
-        }
     }
 
     const stories = new Map<string, string>();

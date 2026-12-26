@@ -12,7 +12,7 @@ export interface SpecStory {
     n: number;
     id: string;
     title: string;
-    priority: 1 | 2 | 3;
+    priority: number;
     desc: string;
     why: string;
     test: string;
@@ -127,25 +127,27 @@ export function splitScenario(line: string): SpecScenarioStep[] {
     }));
 }
 
-const STOP = new Set(['the', 'and', 'that', 'with', 'when', 'from', 'this', 'into', 'for', 'are', 'not', 'user', 'users']);
-
-function words(text: string): Set<string> {
-    return new Set((text.toLowerCase().match(/[a-zÀ-ɏ]{5,}/g) ?? []).filter((w) => !STOP.has(w)));
+/** The story with a scenario that names the edge case by its id. */
+export function scenarioFor(edge: SpecEdge, stories: SpecStory[]): SpecStory | undefined {
+    const named = new RegExp(`\\b${edge.id}\\b`);
+    return stories.find((s) => s.scenarios.some((text) => named.test(text)));
 }
 
-/** The story whose scenarios speak to an edge case: shared distinctive words, or an explicit id. */
-export function scenarioFor(edge: SpecEdge, stories: SpecStory[]): SpecStory | undefined {
-    const wanted = words(edge.trigger);
-    if (wanted.size === 0) return undefined;
-    const need = Math.min(2, wanted.size);
-    return stories.find((s) => {
-        const hay = s.scenarios.join(' ');
-        if (new RegExp(`\\b${edge.id}\\b`).test(hay)) return true;
-        const have = words(hay);
-        let shared = 0;
-        wanted.forEach((w) => { if (have.has(w)) shared++; });
-        return shared >= need;
-    });
+const SPEC_SECTION = /^##[ \t]+(?:User Scenarios|Clarifications|(?:Functional )?Requirements)\b/i;
+
+/** The last line of a quoted input that opens on line `at`: the first one that closes the quote, or `at` itself when none does. */
+export function inputEnd(lines: string[], at: number, value: string): number {
+    const open = value.replace(/^User description:\s*/i, '')[0];
+    if (open !== '"' && open !== '“') return at;
+    const count = (text: string, mark: string) => text.split(mark).length - 1;
+    let depth = 0;
+    for (let i = at; i < lines.length && !SPEC_SECTION.test(lines[i]!); i++) {
+        const text = i === at ? value : lines[i]!;
+        depth += open === '"' ? count(text, '"') : count(text, '“') - count(text, '”');
+        const closed = open === '"' ? depth % 2 === 0 : depth === 0;
+        if (closed && /["”]\s*$/.test(text)) return i;
+    }
+    return at;
 }
 
 export function isSpecDocument(markdown: string): boolean {

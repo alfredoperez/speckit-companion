@@ -154,6 +154,23 @@ describe('preprocessLedgerTasks', () => {
         expect((out.match(/<details/g) ?? []).length).toBe((out.match(/<\/details>/g) ?? []).length);
     });
 
+    it('ends a wave at its wait line and shows the line when no wave follows it', () => {
+        const md = ['# Tasks: x', '', '## Phase 1: S', '', '**Wave 1:**', '', '- [ ] T001 [P] a', '- [ ] T002 [P] b', '', '**⟶ Wait for Wave 1 to finish, then:**', '', '- [ ] T003 c'].join('\n');
+        const out = preprocessLedgerTasks(md);
+        expect(out).toContain('2 together · starts first');
+        expect(out).toMatch(/<\/details>\n<\/div>\n\n\*\*⟶ Wait for Wave 1 to finish, then:\*\*/);
+    });
+
+    it('counts the tasks above and between the phases too', () => {
+        const out = preprocessLedgerTasks(['# Tasks: x', '', '- [x] **T001** a', '- [ ] No id, not a task', '', '## Phase 1: S', '- [ ] T002 b', '', '## Final Phase: Polish', '- [ ] T003 c'].join('\n'));
+        expect(out).toContain('<strong>1 of 3</strong>');
+        expect(out.match(/class="lg-bar-group"/g)).toHaveLength(3);
+    });
+
+    it('prints a phase priority as written', () => {
+        expect(preprocessLedgerTasks('# Tasks: x\n\n## Phase 6: User Story 4 - Discard (P4)\n- [ ] T001 a')).toContain('<span>P4</span>');
+    });
+
     it('closes every phase, wave and lane block', () => {
         const out = preprocessLedgerTasks(OURS);
         expect((out.match(/<div/g) ?? []).length).toBe((out.match(/<\/div>/g) ?? []).length);
