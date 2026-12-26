@@ -98,11 +98,17 @@ class FoldPlanTasksTests(unittest.TestCase):
         self.assertEqual(self._run("--fold", "plan,tasks"), 0)
         self.assertEqual((self.fd / ".spec-context.json").read_bytes(), before)
 
+    def test_folding_plan_alone_leaves_tasks_to_run(self) -> None:
+        self.assertEqual(self._run("--fold", "plan"), 0)
+        ctx = _ctx(self.fd)
+        self.assertEqual([(h["step"], h["kind"]) for h in _boundaries(ctx)], FOLD[:2])
+        self.assertEqual((ctx["currentStep"], ctx["status"]), ("plan", "planned"))
+
     def test_other_values_are_a_caller_error(self) -> None:
-        self.assertEqual(self._run("--fold", "plan"), 2)
+        self.assertEqual(self._run("--fold", "tasks"), 2)
         self.assertEqual(_boundaries(_ctx(self.fd)), [])
         self.fd = self.fd.parent / "missing"
-        self.assertEqual(self._run("--fold", "plan"), 2)
+        self.assertEqual(self._run("--fold", "tasks"), 2)
 
     def test_finalize_holds_one_fold_line(self) -> None:
         body = (NODES / "specify" / "finalize.md").read_text()
