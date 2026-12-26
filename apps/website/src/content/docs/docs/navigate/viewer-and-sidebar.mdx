@@ -24,7 +24,7 @@ import DocFigure from '../../../../components/journey/DocFigure.astro';
 
 Specs sit under **Active**, **Completed** and **Archived**, and an empty group is hidden. A row is named from its folder, so `515-readable-spec-names` reads "Readable Spec Names". Click the name to open the viewer, or the chevron to expand its documents.
 
-A spec in flight shows its last finished task and how long ago anything happened, like `T004 · 22h ago · Claude Code`. The assistant's name appears only when Companion sent the last step itself, because a step you type straight into the assistant isn't recorded.
+A spec in flight shows its last finished task and how long ago anything happened, like `T004 · 22h ago · Claude Code`. The assistant's name appears only when Companion sent the last step itself, because a step you type straight into the assistant isn't recorded. A plan waiting for your answer says so on its row and in the viewer's footer.
 
 Specs from the project's other git worktrees join the same list, each tagged with its worktree's branch, like `feat/700-x · T004 · 5m ago`. They update as that worktree's run goes on. They open read-only, because the run belongs to the window it runs in. The page says so and names the worktree to open, shows the saved comments and choices, and hides every button that would change the spec or send work.
 
@@ -34,7 +34,7 @@ Bugs and Ideas group by project the same way, and every step of a bug or idea ru
 
 Each document under a spec has a mark: a green check when it's done, a blue dot while in progress, a hollow circle when the file exists and the workflow hasn't reached it, and `not created` when it isn't on disk. A spec or plan edited after you reviewed it reads `Changed since review`.
 
-The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow Builder and New Spec. Filter matches the folder slug or the readable name, and an empty value clears it. With several projects open it also matches a project's name, and opens the projects it finds. Sort offers Number (the default, highest first), Name, Date Created, Date Modified and Workflow Step.
+The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow Builder and New Spec. Filter matches the folder slug, the readable name or the ticket the spec came from, and an empty value clears it. With several projects open it also matches a project's name, and opens the projects it finds. Sort offers Number (the default, highest first), Name, Date Created, Date Modified and Workflow Step.
 
 ### Status badges
 
@@ -66,7 +66,7 @@ Shift-click or cmd-click selects several specs to complete, archive or reactivat
 
 Bugs and Ideas list Spec Kit's bug reports and idea assessments by stage: see [Bugs and ideas](/docs/ide/bugs-and-ideas).
 
-Settings & Feedback holds shortcuts to the Workflow Builder, the settings, the bug and feature forms and the Marketplace rating.
+Settings & Feedback holds shortcuts to the Workflow Builder, Project setup, the settings, the bug and feature forms and the Marketplace rating.
 
 ### Steering
 
@@ -92,7 +92,7 @@ The rail has one tab for each step that writes a document, with [the Overview](/
 
 <DocFigure src="panel-step-rail.png" caption="Specification, Plan and Tasks each carry a check. Tasks is the tab being read." />
 
-A check means the step is done and its document exists, and a spinner with a timer means it's running. A disabled tab belongs to a document that doesn't exist yet while a step ahead of it runs.
+A check means the step is done and its document exists, and a spinner with a timer means it's running. A disabled tab belongs to a document that doesn't exist yet while a step ahead of it runs. When a running step goes quiet, the rail offers **Resume**, or **Mark complete** if the tasks are all done or the run looks abandoned, with **Set status…** beside it.
 
 Clicking a tab changes what you read and never moves the run. Supporting documents such as Research and Data Model sit under the step that wrote them. Implement and Mark Complete write no document, so they have no tab and their actions live in the footer.
 
@@ -117,11 +117,11 @@ The main button is named after the next step, with a line above it such as `Next
 | **Archive** | Shelves the spec | The spec is implemented or completed |
 | **Reactivate** | Opens a closed spec again | The spec is completed or archived |
 
-The arrow beside a step's button opens a small form. Type a line of guidance and it goes to the assistant with the step. With the Companion workflow, **Implement** can also build one phase or one user story: the spec then stays in progress, and the button counts the tasks still open. Pressing the button itself runs the step as it is. **Change this spec** asks what should change, then runs `/speckit.companion.amend`.
+The arrow beside a step's button opens a small form. Type a line of guidance and it goes to the assistant with the step. With the Companion workflow, **Implement** can also build one phase or one user story: the spec then stays in progress, and the button counts the tasks still open. Pressing the button itself runs the step as it is. **Change this spec** asks what should change, then runs `/speckit.companion.amend`. It needs the Companion extension for Spec Kit and a spec past specify.
 
 When the spec still carries open questions, the header shows how many, like **2 open questions**; pressing it runs Clarify.
 
-While a step runs there's no forward button and the footer reads "Step running, actions unlock when it settles". A finished spec reads "Run complete".
+While a step runs there's no forward button and the footer reads "Step running, actions unlock when it settles". A finished spec reads "Run complete". After a converge that added tasks, the footer offers **Open tasks**, and **Implement N new tasks** unless the spec is already completed.
 
 ### How the markdown renders
 
@@ -141,8 +141,8 @@ Each kind of section has its own quiet colour on its label and rule: stories, re
 | Decision, Rationale and Alternatives in `research.md` | A decision card with the turned-down options folded, and a strip of every decision at the top |
 | Entities, contracts and quickstart steps | Entity cards, contract cards and numbered steps |
 | `## Phase N: Title` in `tasks.md` | A phase header with its progress. A finished phase folds to one line. |
-| `- [ ]` and `- [x]` | A task row: to do, running, done or blocked. Long tasks show two lines until you open them. |
-| Wave or "Wait for" lines in `tasks.md` | The tasks that run together, side by side |
+| `- [ ]` and `- [x]` | A task row: to do, running, done or blocked. |
+| Wave or "Wait for" lines in `tasks.md` | One block per wave, with its count and the wave it waits for |
 
 The Tasks tab opens with one progress bar, a filter by user story and **Hide done**. The filter lives in the viewer only and never touches the file. Both work on the Copilot board too, and a phase you open stays open when the file changes.
 

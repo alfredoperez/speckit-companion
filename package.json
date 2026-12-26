@@ -1464,7 +1464,7 @@
             "default": "speckit",
             "scope": "window",
             "order": 8,
-            "markdownDescription": "Workflow pre-selected in Create Spec for new features: **SpecKit** (stock) or **SpecKit Companion** (leaner, right-sizing). Companion needs the [companion spec-kit extension](https://github.com/alfredoperez/speckit-companion#install-the-spec-kit-extension); without it, a Companion spec runs the stock commands."
+            "markdownDescription": "Workflow pre-selected in Create Spec for new features: **SpecKit** (stock) or **SpecKit Companion** (leaner, right-sizing). Companion needs the [companion spec-kit extension](https://github.com/alfredoperez/speckit-companion#the-spec-kit-extension-optional); without it, a Companion spec runs the stock commands."
           }
         }
       },
@@ -1483,7 +1483,7 @@
             "default": true,
             "scope": "window",
             "order": 7,
-            "markdownDescription": "Show a per-spec Activity timeline in the viewer (steps, decisions, files touched). Requires the [companion spec-kit extension](https://github.com/alfredoperez/speckit-companion#install-the-spec-kit-extension)."
+            "markdownDescription": "Show a per-spec Activity timeline in the viewer (steps, decisions, files touched). Requires the [companion spec-kit extension](https://github.com/alfredoperez/speckit-companion#the-spec-kit-extension-optional)."
           },
           "speckit.telemetry": {
             "type": "boolean",

@@ -7,7 +7,7 @@
 
 SpecKit Companion is a VS Code extension for developers who build with an AI assistant and [Spec Kit](https://github.com/github/spec-kit). It lists every spec in your project, opens each one as a page you can read and comment on, follows a run while it happens, and keeps a record of what the AI did and why. Your specs stay plain markdown in your repo, with the run record in a file beside each one, so nothing passes through a server of ours.
 
-![A guided tour of a finished run's Overview, one part at a time: the intent, per-phase timing, the expectations fence, the verified checks, the first decisions, and the first rows of the requirement to task to test coverage table](docs/screenshots/generated/overview.gif)
+![A guided tour of a finished run's Overview, one part at a time: the intent, the time each step took, the scope, the checks, the first decisions, and the first requirements with their tasks and tests](docs/screenshots/generated/overview.gif)
 
 ## Install
 

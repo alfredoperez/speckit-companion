@@ -33,7 +33,7 @@ export const RELEASE_URL =
 
 /** README section a banner's "Learn more" link falls back to when the user can't / won't install inline. */
 export const README_FALLBACK_URL =
-    'https://github.com/alfredoperez/speckit-companion#install-the-spec-kit-extension';
+    'https://github.com/alfredoperez/speckit-companion#the-spec-kit-extension-optional';
 
 /**
  * Build the `specify extension add` command. Always the release URL: Spec Kit lists community

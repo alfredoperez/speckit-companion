@@ -31,17 +31,17 @@ A lane groups its nodes into phases. Anything your project changed carries the s
 | --- | --- |
 | `changed` | The step differs from the shipped workflow |
 | `yours` | You rewrote this node, or this routing |
-| `gate` | The node can stop the run |
-| `held` | The node can't be reordered, because a later node reads what it writes |
+| A diamond | The node can stop the run |
+| **Held**, in a node's details | The node can't be reordered, because a later node reads what it writes |
 | `via <extension>` | A hook an installed extension attached |
 | `+` on a dashed rule | Attach a hook there, or open the phase menu |
 
-The header counts the same marks for the whole workflow. Its changes chip scrolls to the first lane that differs.
+The header's **⋯** menu counts the steps, phases, nodes and hooks of the whole workflow. **Review**, on the bar at the foot, lists each step that differs, with **Show** to go to it.
 
 <DocFigure
   src="builder-changes.png"
-  alt="The header with the workflow switcher, the changes chip, the hooks tally and Add step."
-  caption="The header: the workflow you're on, what differs from shipped, and the hook count."
+  alt="The header with the workflow switcher, Build and the ⋯ menu. Under it, the review open on two steps that differ from what Companion ships, each with Show."
+  caption="The header, and the review of what differs from shipped before a build."
 />
 
 Docked beside the editor, the lanes stack one under the next and every control still works.
@@ -50,7 +50,7 @@ Docked beside the editor, the lanes stack one under the next and every control s
 
 ## Edit a node
 
-Click a node to open its panel. **Edit** and **Save** write your version to `.specify/companion/nodes/<step>/<node>.md` and leave the shipped file alone. **More > Use the shipped node** deletes your copy.
+Click a node for its details, then **Edit node** to open its panel. **Edit** and **Save** write your version to `.specify/companion/nodes/<step>/<node>.md` and leave the shipped file alone. **More > Use the shipped node** moves your copy to the trash.
 
 <DocFigure
   src="builder-read-block.png"
@@ -114,10 +114,10 @@ A hook is your own work, run before or after a node, a phase or a whole step. Th
 | --- | --- | --- |
 | **Skill** | `{ type: skill, ref: <name> }` | Asks the assistant to load a skill you already have. Try this first. |
 | **Instruction** | `{ type: prompt, text: "<instruction>" }` | One instruction, read at that point |
-| **Command** | `{ type: command, run: "<shell line>" }` | A shell line. The assistant needs a terminal. |
-| **Node** | `{ type: node, ref: <id> }` | A file at `.specify/companion/nodes/<id>.md`, reusable in several places |
+| **Shell command** | `{ type: command, run: "<shell line>" }` | A shell line. The assistant needs a terminal. |
+| **Node file** | `{ type: node, ref: <id> }` | A file at `.specify/companion/nodes/<id>.md`, reusable in several places |
 
-**Hook**, in a lane's **+ Add to** modal, adds one anywhere in that step; the `+` above or below a node adds one right there, and a node's popover has **Add hook** under **More**. Pick where it runs, then the kind.
+**Hook**, in a lane's **+ Add to** modal, adds one anywhere in that step; the `+` above or below a node adds one right there, and a node's popover has an **Add hook** button. Pick where it runs, then the kind.
 
 <DocFigure
   src="builder-attach.png"
@@ -195,7 +195,7 @@ Open the node that writes a document, such as **Write the plan**, and choose its
 
 ## Steps and workflows
 
-**Add step**, in the header, at the end of the lanes, between two lanes or under **Step** in a lane's modal, asks for a name, the step it runs behind and the file it writes. After the next build your assistant runs it as `/speckit.companion.<name>`. The hands-off auto command runs only the steps that ship, so you start a step of your own yourself.
+**Add step**, in the header's **⋯** menu, at the end of the lanes, between two lanes or under **Step** in a lane's modal, asks for a name, the step it runs behind and the file it writes. After the next build your assistant runs it as `/speckit.companion.<name>`. The hands-off auto command runs only the steps that ship, so you start a step of your own yourself.
 
 <DocFigure
   src="builder-new-step.png"
@@ -211,7 +211,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
   caption="A new workflow starts from Normal, what you run today, or a preset."
 />
 
-**New workflow…**, at the foot of the dropdown, asks for a name and what to start from. Beside the list you see what the picked start is for, the steps it runs, the documents it writes, whether it is a larger or smaller run than Normal, and a picture from a real run. You can change everything in it afterwards. Not sure which one? See [Pick a workflow](/docs/customize/pick-a-workflow).
+**New workflow…**, at the foot of the dropdown, asks for a name and what to start from. Beside the list you see what the picked start is for, the steps it runs, the documents it writes, whether it is a larger or smaller run than Normal and, for most of them, a picture from a real run. You can change everything in it afterwards. Not sure which one? See [Pick a workflow](/docs/customize/pick-a-workflow).
 
 | Start from | Who it's for | What it changes |
 | --- | --- | --- |
