@@ -11241,9 +11241,6 @@
 :where(.sk-viewer) #markdown-content :where(.rp-rows > li > :nth-child(2)) {
   color: var(--sk-text-body);
 }
-:where(.sk-viewer) #markdown-content .rp-rows > li > [class*=rp-tone--] {
-  font-weight: 600;
-}
 :where(.sk-viewer) #markdown-content .rp-rows code {
   white-space: normal;
 }
@@ -11272,15 +11269,29 @@
 :where(.sk-viewer) #markdown-content .rp-score > li > :not(:first-child):not(.rp-score__rating) {
   grid-column: 1 / -1;
 }
-:where(.sk-viewer) #markdown-content .rp-tone--favourable {
-  color: var(--sk-success);
+:where(.sk-viewer) #markdown-content pre.code-block code.rp-diff {
+  padding-inline: 0;
+  white-space: normal;
 }
-:where(.sk-viewer) #markdown-content .rp-tone--unfavourable {
-  color: var(--sk-error);
+:where(.sk-viewer) #markdown-content .rp-diff__line {
+  display: block;
+  min-height: 1lh;
+  padding: 0 var(--sk-space-4) 0 calc(var(--sk-space-4) + 4ch);
+  text-indent: -4ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-:where(.sk-viewer) #markdown-content .rp-tone--skipped {
-  color: var(--sk-text-body);
-  font-style: italic;
+:where(.sk-viewer) #markdown-content .rp-diff__sign {
+  display: inline-block;
+  width: 1ch;
+  margin-right: 1ch;
+  text-indent: 0;
+}
+:where(.sk-viewer) #markdown-content .rp-diff__line--add {
+  background: color-mix(in srgb, var(--sk-success) 28%, transparent);
+}
+:where(.sk-viewer) #markdown-content .rp-diff__line--del {
+  background: color-mix(in srgb, var(--sk-error) 28%, transparent);
 }
 :where(.sk-viewer) #markdown-content .rp-step--old > :not(.rp-step__when):not(h2) {
   opacity: 0.7;
@@ -11381,6 +11392,9 @@
 :where(.sk-viewer) #markdown-content .rp-defs dd > :first-child {
   margin-top: 0;
 }
+:where(.sk-viewer) #markdown-content .rp-defs dd > p {
+  margin-bottom: var(--sk-space-2);
+}
 :where(.sk-viewer) #markdown-content .rp-defs dd > :last-child {
   margin-bottom: 0;
 }
@@ -11397,22 +11411,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-:where(.sk-viewer) #markdown-content .rp-question {
-  color: var(--sk-text-body);
-}
 :where(.sk-viewer) #markdown-content .rp-question__text {
-  color: inherit;
-  font: inherit;
-}
-:where(.sk-viewer) #markdown-content .rp-question__badge {
-  margin-left: var(--sk-space-1);
-  color: var(--sk-warning);
-  font-size: var(--sk-text-sm);
-  font-weight: 600;
-  white-space: nowrap;
+  color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .rp-question__answer {
-  margin-left: var(--sk-space-2);
+  margin: 0 var(--sk-space-1);
   padding: 0;
   border: 0;
   background: none;
@@ -11434,9 +11437,91 @@
   border-radius: var(--sk-radius-sm);
 }
 :where(.sk-viewer) #markdown-content .rp-question__sent {
-  margin-left: var(--sk-space-1);
-  color: var(--sk-text-muted);
+  color: var(--sk-text-body);
   font-size: var(--sk-text-sm);
+}
+:where(.sk-viewer) #markdown-content .rp-question__reply {
+  display: block;
+  color: var(--sk-text-body);
+  font-size: var(--sk-text-sm);
+  white-space: pre-line;
+}
+:where(.sk-viewer) #markdown-content .rp-asks {
+  margin: var(--sk-space-3) 0 var(--sk-space-5);
+  padding: 0;
+  list-style: none;
+}
+:where(.sk-viewer) #markdown-content .lg-sp-head + .rp-asks,
+:where(.sk-viewer) #markdown-content .lg-sp-head + div > :is(.rp-ev, .rp-compare) {
+  margin-top: 0;
+}
+:where(.sk-viewer) #markdown-content .rp-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sk-space-1) var(--sk-space-4);
+  align-items: baseline;
+  margin: 0;
+  padding: var(--sk-space-3) 0;
+  color: var(--sk-text-body);
+  line-height: var(--sk-leading-normal);
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) #markdown-content .rp-ask:first-child {
+  padding-top: 0;
+}
+:where(.sk-viewer) #markdown-content .rp-ask + .rp-ask {
+  border-top: 1px solid var(--sk-border);
+}
+:where(.sk-viewer) #markdown-content .rp-ask > * {
+  grid-column: 1 / -1;
+  order: 3;
+}
+:where(.sk-viewer) #markdown-content .rp-question__act {
+  white-space: nowrap;
+}
+:where(.sk-viewer) #markdown-content .rp-ask > .rp-question,
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__act {
+  display: contents;
+}
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__text {
+  order: 1;
+}
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__join {
+  display: none;
+}
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__answer {
+  order: 2;
+  margin: 0;
+}
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__sent {
+  order: 2;
+}
+:where(.sk-viewer) #markdown-content .rp-ask .rp-question__reply {
+  grid-column: 1 / -1;
+  order: 4;
+}
+:where(.sk-viewer) #markdown-content .rp-ask__more {
+  font-size: var(--sk-text-sm);
+}
+:where(.sk-viewer) #markdown-content .rp-ask__also {
+  color: var(--sk-text-body);
+  font-size: var(--sk-text-sm);
+}
+:where(.sk-viewer) #markdown-content .rp-ask > .rp-answer-slot {
+  order: 5;
+}
+:where(.sk-viewer) #markdown-content :is(li, p, .line):has(> .rp-answer-slot .inline-editor) .rp-question__answer {
+  visibility: hidden;
+}
+@container viewer (max-width: 560px) {
+  :where(.sk-viewer) #markdown-content .rp-ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.sk-viewer) #markdown-content .rp-ask .rp-question__answer,
+  :where(.sk-viewer) #markdown-content .rp-ask .rp-question__sent {
+    order: 4;
+    justify-self: start;
+  }
 }
 :where(.sk-viewer) #markdown-content .rp-answer-slot {
   margin: var(--sk-space-2) 0;

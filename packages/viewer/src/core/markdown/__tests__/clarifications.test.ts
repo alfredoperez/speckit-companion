@@ -2,9 +2,8 @@ import { markClarifications, writtenQuestion } from '../clarifications';
 import { renderMarkdown, setReportMode } from '../renderer';
 
 const marked = (n: number, question: string) =>
-    `<span class="rp-question" data-question="${n}"><span class="rp-question__text">${question}</span> ` +
-    `<span class="rp-question__badge">Needs an answer</span> ` +
-    `<button type="button" class="rp-question__answer" data-question="${n}">Answer</button></span>`;
+    `<span class="rp-question" data-question="${n}"><span class="rp-question__text">${question}</span>` +
+    `<span class="rp-question__act"><span class="rp-question__join">&nbsp;</span><button type="button" class="rp-question__answer" data-question="${n}">Answer</button></span></span>`;
 
 describe('markClarifications', () => {
     it('marks an open question inside a list item', () => {

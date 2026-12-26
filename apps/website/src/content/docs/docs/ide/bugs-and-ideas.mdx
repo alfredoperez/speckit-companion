@@ -32,12 +32,12 @@ Click an item and it opens in the viewer with one tab per report. A report that 
 
 The footer holds the next step. A button sends that command to your assistant with the item's name, and when the report it writes appears, the buttons move on by themselves.
 
-An open question shows **Needs an answer** with an **Answer** button, on a bug's Assessment, Fix and Test tabs and on an idea's Intake, Research, Problem and Concept tabs. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and the command that wrote the report is sent again with it, so the report is rewritten with the question settled.
+Each open question has an **Answer** button, on a bug's Assessment, Fix and Test tabs and on every idea tab. A list of them is one row per question, the heading says how many are open, and a question that other reports ask too says which. Press **Answer**, type and press **Send**. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and your assistant writes it into every report that asks the question. Until then the question shows your answer and that it was sent, on each of those tabs. If the assistant never wrote it in, close the page and open it again to answer once more.
 
 <DocFigure
   src="live-report-answer.png"
-  alt="A bug's Assessment tab scrolled to Open Questions. The question carries a Needs an answer label and an Answer link, and the answer box under it is open with a reply typed in and a Send answer button."
-  caption="Answer opens a box under the question, and Send answer hands your reply to the assistant."
+  alt="A bug's Assessment tab scrolled to Open Questions. The answer box under the question is open with a reply typed in and a Send button."
+  caption="Answer opens a box under the question, and Send hands your reply to the assistant."
 />
 
 ## Bugs
@@ -50,7 +50,7 @@ An open question shows **Needs an answer** with an **Answer** button, on a bug's
 
 A full pass looks like `/speckit.bug.assess https://github.com/example/repo/issues/1234 slug=callback-token`, then `/speckit.bug.fix slug=callback-token`, then `/speckit.bug.test slug=callback-token`.
 
-A bug opens on **Story**, which puts all three reports on one page. It starts with one sentence saying where the bug stands, such as "Fixed, not tested yet." or "The fix did not hold.", and one line of facts. Then a timeline runs through **What was wrong**, **What changed** and **How it was verified**, and **Risks and open questions** closes the page. A bug closed as invalid shows only the first step. When a report's header gives only a day, each step shows the time its file was written on this machine and how long it took after the one before, labelled as a machine time. A **Source** that is a URL becomes a **Tracker** link, and any other report in the bug folder, such as `evidence.md`, gets its own tab after Test. The badge shows the latest outcome, or **BUG** when there's none.
+A bug opens on **Story**, which puts all three reports on one page. It starts with one sentence saying where the bug stands, such as "Fixed, not tested yet." or "The fix did not hold.", and one line of facts. Then a timeline runs through **What was wrong**, **What changed** and **How it was verified**, which ends on what the test says to do, and **Risks and open questions** closes the page. A bug closed as invalid shows only the first step. When a report's header gives only a day, each step shows the time its file was written on this machine and how long it took after the one before, labelled as a machine time. A **Source** that is a URL becomes a **Tracker** link, and any other report in the bug folder, such as `evidence.md`, gets its own tab after Test. The badge shows the latest outcome, or **BUG** when there's none.
 
 <DocFigure
   src="live-bug-story.png"
@@ -81,7 +81,7 @@ None of these commands changes source code. The order isn't rigid: define can ru
 
 In the viewer the rail lists **Intake**, **Research**, **Problem**, **Concept** and **Decision**, and an idea still being assessed opens on the latest stage it reached. The footer offers the next one: **Research**, **Define the problem**, **Shape a concept**, then **Decide**.
 
-A decided idea's **Decision** tab opens with the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why.
+A decided idea's **Decision** tab opens with the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why. A go ends on its handoff, with what is in and out of scope on rows of their own. A decision that needs clarification ends on the questions that block it, each with **Answer**.
 
 <DocFigure
   src="live-idea-decision.png"

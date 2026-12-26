@@ -157,6 +157,8 @@ export interface SpecViewerState {
 
     /** Which report set a read-only panel shows; bugs when a read-only panel names none. */
     reportSet?: 'bugs' | 'ideas';
+    /** Answers sent from this bug or idea page and not yet written into its reports, by question. */
+    sentAnswers?: Record<string, string>;
 
     /** Absolute path to the spec directory */
     specDirectory: string;

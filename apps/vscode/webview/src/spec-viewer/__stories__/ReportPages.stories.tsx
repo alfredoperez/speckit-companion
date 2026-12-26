@@ -11,7 +11,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { App } from '../App';
 import { navState, viewerState, markdownHtml, historyEntries, viewerMode } from '../signals';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setReportMode, setTaskSummaries } from 'speckit-viewer/core/markdown/index';
-import { setupAnswerActions } from '../editor/answerEditor';
+import { setupAnswerActions, showSentAnswers } from '../editor/answerEditor';
 import { applyHighlighting } from '../highlighting';
 import { buildToc } from '../toc';
 import { mockNavState } from '../components/__stories__/mockData';
@@ -19,6 +19,7 @@ import type { NavState, SpecDocument } from '../types';
 import { buildBugStory } from '../../../../src/features/reports/bugStory';
 import { buildIdeaDecision } from '../../../../src/features/reports/ideaDecision';
 import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from '../../../../src/features/reports/pageResults';
+import { askedElsewhere, questionKey } from '../../../../src/features/reports/asking';
 import { drawReport } from '../../../../src/features/reports/drawReport';
 import { knownValue, parseReportHeader } from '../../../../src/features/reports/reportValues';
 import type { EngineRun } from '../../../../src/features/bugs/engineRuns';
@@ -175,7 +176,7 @@ function readPanel(fixture: ReportFixture): Panel {
         kind: 'idea',
         defaultDocument: latestStage,
         pageDocument: 'decision',
-        page: decision ? buildIdeaDecision(decision) : undefined,
+        page: decision ? buildIdeaDecision(decision, askedElsewhere('decision', stages.map(kind => ({ kind, label: SETS.ideas.labels[kind], text: fixture.texts[kind] ?? '' })))) : undefined,
     };
 }
 
@@ -195,7 +196,7 @@ function documentsOf(fixture: ReportFixture): SpecDocument[] {
     })));
 }
 
-function hostState(fixture: ReportFixture, documentType: string, specs?: LinkedSpec[]): { nav: NavState; content: string } {
+function hostState(fixture: ReportFixture, documentType: string, specs?: LinkedSpec[], sent?: Record<string, string>): { nav: NavState; content: string } {
     const panel = readPanel(fixture);
     const documents = documentsOf(fixture);
     const reports = documents.filter(d => d.filePath);
@@ -224,15 +225,16 @@ function hostState(fixture: ReportFixture, documentType: string, specs?: LinkedS
         activityPanelEnabled: false,
         landing: 'document',
         ...(panel.actions.length > 0 ? { reportActions: panel.actions } : {}),
-        report: { kind: panel.kind, page, results: panel.results, ...(panel.badgeTone && { badgeTone: panel.badgeTone }), ...(specs && { specs }) },
+        report: { kind: panel.kind, page, results: panel.results, sent, ...(panel.badgeTone && { badgeTone: panel.badgeTone }), ...(specs && { specs }) },
     });
     const text = (doc.exists && fixture.texts[doc.type]) || '';
-    return { nav, content: drawReport(doc.type, text) };
+    return { nav, content: drawReport(doc.type, text, askedElsewhere(doc.type, reports.map(d => ({ kind: d.type, label: d.label, text: fixture.texts[d.type] ?? '' })))) };
 }
 
 export function ReportViewer({ fixture, initialDocument, specs }: { fixture: ReportFixture; initialDocument?: string; specs?: LinkedSpec[] }) {
     const [doc, setDoc] = useState(() => initialDocument ?? readPanel(fixture).defaultDocument);
-    const { nav, content } = hostState(fixture, doc, specs);
+    const [sent, setSent] = useState<Record<string, string>>({});
+    const { nav, content } = hostState(fixture, doc, specs, sent);
 
     useEffect(() => {
         document.body.dataset.readOnly = 'true';
@@ -248,7 +250,8 @@ export function ReportViewer({ fixture, initialDocument, specs }: { fixture: Rep
         const host = window as unknown as { vscode: { postMessage: (msg: unknown) => void } };
         const original = host.vscode.postMessage;
         host.vscode.postMessage = (msg: unknown) => {
-            const m = msg as { type?: string; phase?: string; documentType?: string };
+            const m = msg as { type?: string; phase?: string; documentType?: string; question?: string; answer?: string };
+            if (m?.type === 'reportAnswer') setSent(known => ({ ...known, [questionKey(m.question ?? '')]: m.answer ?? '' }));
             const target = m?.type === 'stepperClick' ? m.phase : m?.type === 'switchDocument' ? m.documentType : undefined;
             if (target && nav.coreDocs.some(d => d.type === target && d.exists)) {
                 setDoc(target);
@@ -272,8 +275,9 @@ export function ReportViewer({ fixture, initialDocument, specs }: { fixture: Rep
     markdownHtml.value = renderMarkdown(content);
 
     useEffect(() => {
-        if (nav.report?.page) return;
         const id = requestAnimationFrame(() => {
+            showSentAnswers();
+            if (nav.report?.page) return;
             applyHighlighting();
             buildToc(
                 document.getElementById('content-area'),

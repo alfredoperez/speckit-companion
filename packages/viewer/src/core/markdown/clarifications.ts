@@ -9,15 +9,20 @@ const BLOCK_TAG = /<\/?(?:p|div|li|ul|ol|h[1-6]|table|tr|td|th|pre|blockquote|bu
 let asked: string[] = [];
 let marked = 0;
 
-/** An open question: its text, a label and an Answer button. `asked` is the question as the report file writes it, when the caller knows it. */
+/** What stands in the Answer button's place once an answer is sent, until the document is rewritten. */
+export const sentHtml = (answer: string): string =>
+    `<span class="rp-question__sent" role="status">Sent. Waiting for the document to be updated.</span>` +
+    `<span class="rp-question__reply">${escapeHtml(answer)}</span>`;
+
+/** An open question: its text and an Answer button. `asked` is the question as the report file writes it, when the caller knows it. */
 export function questionHtml(textHtml: string, asked?: string, index?: number): string {
     const known = asked === undefined ? `data-question="${index}"` : `data-asked="${escapeHtml(asked)}"`;
-    return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span> ` +
-        `<span class="rp-question__badge">Needs an answer</span> ` +
-        `<button type="button" class="rp-question__answer" ${known}>Answer</button></span>`;
+    return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span>` +
+        // The no-break space inside an unbroken span keeps the button on the line of the question's last word.
+        `<span class="rp-question__act"><span class="rp-question__join">&nbsp;</span><button type="button" class="rp-question__answer" ${known}>Answer</button></span></span>`;
 }
 
-/** Turn each open question in rendered report HTML into the question, a label and an Answer button. */
+/** Turn each open question in rendered report HTML into the question and an Answer button. */
 export function markClarifications(html: string): string {
     let index = 0;
     const out = html.replace(TAG_OR_MARKER, (match: string, question: string | undefined) => {

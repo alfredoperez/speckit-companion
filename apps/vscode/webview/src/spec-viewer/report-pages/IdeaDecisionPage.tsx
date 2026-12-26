@@ -1,5 +1,6 @@
 import type { IdeaClosing, IdeaDecision, LinkedSpec } from '../../../../src/features/reports/reportPageModel';
 import type { VSCodeApi } from '../types';
+import { handoffRows } from '../../../../src/features/reports/handoffRows';
 import { scaleWord } from '../../../../src/features/reports/scale';
 import { Inline, Prose } from './fragments';
 
@@ -14,7 +15,7 @@ function Closing({ closing }: { closing: IdeaClosing }) {
             <>
                 <h2 id="handoff">Handoff</h2>
                 <dl class="rp-defs">
-                    {closing.fields.map((field, index) => (
+                    {handoffRows(closing.fields).map((field, index) => (
                         <div key={index}>
                             <dt>{field.term}</dt>
                             <dd>
@@ -27,19 +28,14 @@ function Closing({ closing }: { closing: IdeaClosing }) {
         );
     }
     if (closing.verdict === 'needs-clarification') {
-        if (!closing.questions.length && !closing.revisit) return null;
+        if (!closing.questionCount && !closing.revisit) return null;
         return (
             <>
-                <h2 id="what-is-blocking">What is blocking</h2>
-                {closing.questions.length > 0 && (
-                    <ul>
-                        {closing.questions.map((question, index) => (
-                            <li key={index}>
-                                <Inline md={question} />
-                            </li>
-                        ))}
-                    </ul>
-                )}
+                <h2 id="what-is-blocking" data-toc="What is blocking">
+                    What is blocking
+                    {closing.questionCount > 0 && <> <span class="lg-heading-count">{closing.questionCount}</span></>}
+                </h2>
+                {closing.questionsHtml && <div dangerouslySetInnerHTML={{ __html: closing.questionsHtml }} />}
                 {closing.revisit && <p>Revisit the {capitalise(closing.revisit)} stage.</p>}
             </>
         );

@@ -159,7 +159,7 @@ describe('BugStoryPage', () => {
             const blocks = changed.querySelectorAll('pre.code-block');
             expect(blocks).toHaveLength(2);
             expect(blocks[0].getAttribute('data-language')).toBe('diff');
-            expect(blocks[0].querySelector('code.language-diff')?.textContent).toContain('+  for (let i = 0;');
+            expect(blocks[0].querySelector('code.rp-diff')?.textContent).toContain('+  for (let i = 0;');
         });
 
         it('escapes diff code and keeps its language inside the attribute', () => {
@@ -186,26 +186,25 @@ describe('BugStoryPage', () => {
             expect(container.querySelector('.rp-rows > li')?.textContent).toBe('<img src=x onerror=1>');
         });
 
-        it('lists each check with its result word and note', () => {
+        it('shows the checks as in the test, the failed one first, then what the test says to do', () => {
             const container = renderPage(storyOf(DISCOUNT));
-            const rows = Array.from(container.querySelectorAll('.rp-step')[2].querySelectorAll('ul.rp-rows > li'));
-            expect(rows.map(row => row.children[0].textContent)).toEqual([
-                'Reproduction (post-fix)',
-                'Fixed-amount code',
-                'Lint / type-check',
-            ]);
-            expect(rows.map(row => row.children[1].textContent)).toEqual(['pass', 'fail', 'not run']);
-            expect(rows[2].children[2].textContent).toBe('No linter and no TypeScript config in the project');
+            const step = container.querySelectorAll('.rp-step')[2];
+            expect(texts(step as HTMLElement, '.rp-ev__name')).toEqual(['Fixed-amount code', 'Reproduction (post-fix)', 'Lint / type-check']);
+            expect(step.querySelector('.rp-ev__cmd')).toBeNull();
+            const call = step.querySelector('.rp-lead');
+            expect(call?.textContent).toBe('Do not close the bug.');
+            expect(call?.nextElementSibling?.textContent).toContain('Reopen the fix to remove');
         });
 
-        it('keeps a note in the third column when the result is absent', () => {
-            const container = renderPage({
-                ...bare,
-                steps: [bare.steps[0], bare.steps[1], { id: 'verified', state: 'done', checks: [{ name: 'Lint', note: 'skipped' }, { name: 'Types' }] }],
-            });
-            const rows = container.querySelectorAll('ul.rp-rows > li');
-            expect(Array.from(rows[0].children).map(cell => cell.textContent)).toEqual(['Lint', '', 'skipped']);
-            expect(rows[1].children).toHaveLength(1);
+        it('says nothing to do while there is no test', () => {
+            expect(renderPage(storyOf(SLUG)).querySelector('.rp-step .rp-lead')).toBeNull();
+        });
+
+        it('keeps the signs of a diff apart from its lines and loses none', () => {
+            const code = '--- a/x.sql\n+++ b/x.sql\n@@ -1 +1 @@\n-- note\n+  two\n same';
+            const container = renderPage({ ...bare, steps: [bare.steps[0], { id: 'changed', state: 'done', diffs: [{ language: 'diff', code }] }, bare.steps[2]] });
+            const lines = Array.from(container.querySelectorAll('.rp-diff__line'), line => [line.firstElementChild?.textContent, line.lastChild?.textContent]);
+            expect(lines).toEqual([['', '--- a/x.sql'], ['', '+++ b/x.sql'], ['', '@@ -1 +1 @@'], ['-', '- note'], ['+', '  two'], [' ', 'same']]);
         });
     });
 
@@ -302,13 +301,6 @@ describe('BugStoryPage with a spec-kit run and report freshness', () => {
         const lead = renderPage(storyOf(SEARCH)).querySelector('.rp-lead')?.textContent;
         expect(lead).toBe('Some checks could not run, so the fix is not confirmed yet.');
         expect(renderPage(storyOf(DISCOUNT)).querySelector('.rp-lead')?.textContent).toBe('The fix did not hold.');
-    });
-
-    it('shows a skipped check as its own chip', () => {
-        const page = renderPage(storyOf(SEARCH));
-        const skipped = page.querySelector('.rp-tone--skipped');
-        expect(skipped?.textContent).toBe('skipped');
-        expect(page.querySelectorAll('.rp-tone--skipped')).toHaveLength(1);
     });
 
     it('explains a bug paused at review and shows the resume command as text', () => {

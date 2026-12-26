@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { closeInlineEditor, isInlineEditorOpen } from '../editorHost';
-import { setupAnswerActions } from '../answerEditor';
+import { setupAnswerActions, showSentAnswers } from '../answerEditor';
 import { renderMarkdown, setReportMode } from 'speckit-viewer/core/markdown/index';
 import { navState } from '../../signals';
 
@@ -63,7 +63,7 @@ describe('answering an open question on a read-only report', () => {
         const line = question(0).closest('li.line') as HTMLElement;
         expect(line.querySelector('.line-comment-slot .inline-editor')).not.toBeNull();
         expect(document.querySelectorAll('.inline-editor')).toHaveLength(1);
-        expect(document.querySelector('.editor-add')?.textContent).toBe('Send answer');
+        expect(document.querySelector('.editor-add')?.textContent).toBe('Send');
     });
 
     it('opens the answer box under a question in a paragraph', () => {
@@ -124,7 +124,7 @@ describe('answering an open question on a read-only report', () => {
         });
     });
 
-    it('replaces the label and the button with a sent note', async () => {
+    it('replaces the button with the answer and a sent note', async () => {
         showReport();
         answerButton(1).click();
 
@@ -132,13 +132,42 @@ describe('answering an open question on a read-only report', () => {
         (document.querySelector('.editor-add') as HTMLButtonElement).click();
 
         const sent = question(1).querySelector('.rp-question__sent') as HTMLElement;
-        expect(sent.textContent).toBe('Sent to your assistant');
+        expect(sent.textContent).toBe('Sent. Waiting for the document to be updated.');
         expect(sent.getAttribute('role')).toBe('status');
         expect(question(1).querySelector('.rp-question__answer')).toBeNull();
-        expect(question(1).querySelector('.rp-question__badge')).toBeNull();
+        expect(question(1).querySelector('.rp-question__reply')?.textContent).toBe('Since the March release.');
         expect(question(1).querySelector('.rp-question__text')?.textContent).toBe('since when?');
         expect(isInlineEditorOpen()).toBe(false);
         expect(answerButton(0)).not.toBeNull();
+    });
+
+    it('marks every copy of the question on the page as sent', async () => {
+        showReport('- [NEEDS CLARIFICATION: Same device? It decides the rest.]\n- [NEEDS CLARIFICATION: Same device?]\n- [NEEDS CLARIFICATION: Who pays?]\n');
+        answerButton(0).click();
+        await typeAnswer('<b>Different.</b>');
+        (document.querySelector('.editor-add') as HTMLButtonElement).click();
+
+        expect(Array.from(document.querySelectorAll('.rp-question__reply'), el => el.textContent)).toEqual(['<b>Different.</b>', '<b>Different.</b>']);
+        expect(document.querySelectorAll('.rp-question__answer')).toHaveLength(1);
+    });
+
+    it('shows an answer already sent on a page drawn later', () => {
+        navState.value = { currentDoc: 'intake', report: { kind: 'idea', sent: { 'since when': 'March.' } } } as never;
+        showReport();
+        showSentAnswers();
+
+        expect(question(1).querySelector('.rp-question__reply')?.textContent).toBe('March.');
+        expect(answerButton(0)).not.toBeNull();
+    });
+
+    it('answers a question shown on the Story in the test it comes from', async () => {
+        navState.value = { currentDoc: 'story', report: { kind: 'bug' } } as never;
+        showReport();
+        answerButton(0).click();
+        await typeAnswer('Never.');
+        (document.querySelector('.editor-add') as HTMLButtonElement).click();
+
+        expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ document: 'test' }));
     });
 
     it('closes on Escape without sending anything', async () => {

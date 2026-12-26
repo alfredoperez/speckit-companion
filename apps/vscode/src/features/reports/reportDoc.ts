@@ -209,22 +209,50 @@ export function sectionProse(body: string): string {
     return kept.join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** The document with each second-level section's body passed through `draw`. A section `draw` returns nothing for stays as written. */
-export function mapSections(source: string, draw: (heading: string, body: string) => string | undefined): string {
+/** The body with each paragraph `draw` returns something for replaced by it. A paragraph of labelled lines is never offered, since each keeps its own line. */
+export function replaceParagraphs(body: string, draw: (text: string) => string | undefined): string {
+    const lines = scan(body);
+    const out: string[] = [];
+    for (let i = 0; i < lines.length;) {
+        let end = i;
+        while (lines[end]?.kind === 'text' && lines[end].text.trim()) end++;
+        if (end === i) {
+            out.push(lines[i++].text);
+            continue;
+        }
+        const block = lines.slice(i, end).map((line) => line.text);
+        const plain = /^\S/.test(block[0]) && block.every((text, index) => CONTINUES.test(text) && !LIST_ITEM.test(text.trim()) && (index === 0 || !text.startsWith('**')));
+        const drawn = plain ? draw(block.map((text) => text.trim()).join(' ')) : undefined;
+        out.push(...(drawn === undefined ? block : [drawn]));
+        i = end;
+    }
+    return out.join('\n');
+}
+
+/** What a section becomes: its body, and a heading of its own when it has a count to show. */
+export interface DrawnSection {
+    heading?: string;
+    body: string;
+}
+
+/** The document with each second-level section passed through `draw`, and the part before the first one with no heading. A section `draw` returns nothing for stays as written. */
+export function mapSections(source: string, draw: (heading: string | undefined, body: string) => DrawnSection | undefined): string {
     const out: string[] = [];
     let heading: string | undefined;
     let body: string[] = [];
+    let written = '';
     const flush = () => {
-        const drawn = heading === undefined ? undefined : draw(heading, body.join('\n'));
+        const drawn = draw(heading, body.join('\n'));
+        if (heading !== undefined) out.push(drawn?.heading ?? written);
         if (drawn === undefined) out.push(...body);
-        else out.push('', ...drawn.trim().split('\n'), '');
+        else out.push('', ...drawn.body.trim().split('\n'), '');
         body = [];
     };
     for (const line of scan(source)) {
         const match = line.kind === 'text' ? HEADING.exec(line.text) : null;
         if (match && match[1].length === 2) {
             flush();
-            out.push(line.text);
+            written = line.text;
             heading = headingText(match[2]);
         } else {
             body.push(line.text);

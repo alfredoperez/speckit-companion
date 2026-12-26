@@ -1766,7 +1766,7 @@ var asked = [];
 var marked = 0;
 function questionHtml(textHtml, asked2, index2) {
   const known = asked2 === void 0 ? `data-question="${index2}"` : `data-asked="${escapeHtml(asked2)}"`;
-  return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span> <span class="rp-question__badge">Needs an answer</span> <button type="button" class="rp-question__answer" ${known}>Answer</button></span>`;
+  return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span><span class="rp-question__act"><span class="rp-question__join">&nbsp;</span><button type="button" class="rp-question__answer" ${known}>Answer</button></span></span>`;
 }
 function markClarifications(html) {
   let index2 = 0;

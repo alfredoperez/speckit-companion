@@ -1,0 +1,283 @@
+{
+  "workflow": "companion",
+  "specName": "The Idea decision splits scope and lets blocking questions be answered",
+  "branch": "1227-decision-scope",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:59:31.365Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.296Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.685Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.686Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.687Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.688Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:59:34.950Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:59:35.189Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:59:35.189Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:59:35.190Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:59:35.216Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T21:05:49.327Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T21:05:49.660Z"
+    }
+  ],
+  "request": "#1227 The Idea decision splits scope, lists carried questions and lets blocking ones be answered\n\nPart of #1218.\n\nThe Idea decision page sums up an idea and hands it on. Its handoff crams two lists into one paragraph, and the questions that block a decision cannot be answered from the page.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Idea decision, go | One row \"In scope / out of scope\" holds both in one paragraph. | `idea/decision-go-light.png` |\n| Idea decision, go | Two carried-forward questions run together in one cell. | `idea/decision-go-light.png` |\n| Idea decision, needs clarification | \"What is blocking\" is a plain bullet list with no Answer control. | `idea/decision-needs-clarification-light.png` |\n\n## Picked\n\nAs drawn, no options. Scope becomes two rows, \"In scope\" and \"Out of scope\", each keeping its sentence whole. Carried-forward questions sit one a line. Blocking questions become question rows with Answer.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 7 · The rail and the two summary pages\", section \"The Idea decision: three fixes\". Picture: `Bug and idea documents design brief - summary page fixes.jpg`.\n\n## Done when\n\n- The handoff shows \"In scope\" and \"Out of scope\" as two rows, each with the document's own sentence.\n- Each carried-forward question is on its own line, with no Answer control.\n- Each blocking question is a row with Answer on its line, and the heading shows how many there are.\n- \"Revisit the Research stage.\" still follows the blocking questions.\n- A handoff that does not use the words \"In scope\" and \"Out of scope\" shows as it does today.\n- The scorecard is unchanged.\n\n<details><summary>Technical details</summary>\n\n- `apps/vscode/webview/src/spec-viewer/report-pages/IdeaDecisionPage.tsx`, built by `buildIdeaDecision` in `apps/vscode/src/features/reports/ideaDecision.ts`, which already finds the blocking markers.\n- The question rows are the open questions ticket under the same parent.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The scorecard",
+    "The handoff text sent when a spec is created from the idea"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Two scope rows",
+      "tests": [
+        "handoffRows.test.ts::splits scope written as"
+      ]
+    },
+    "FR-002": {
+      "title": "One a line",
+      "tests": [
+        "handoffRows.test.ts::puts carried questions one a line"
+      ]
+    },
+    "FR-003": {
+      "title": "Blocking rows",
+      "tests": [
+        "ideaDecision.test.ts::gives each blocking question a row"
+      ]
+    },
+    "FR-004": {
+      "title": "Heading count",
+      "tests": [
+        "IdeaDecisionPage.test.tsx::renders the blocking questions"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The Idea decision splits scope and lets blocking questions be answered",
+  "size": "simple",
+  "source": "#1227",
+  "approach": "The page splits the handoff when it draws it",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The Idea decision splits scope and lets blocking questions be answered",
+      "files": [
+        "apps/vscode/src/features/reports/handoffRows.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The Idea decision splits scope and lets blocking questions be answered",
+      "files": [
+        "apps/vscode/src/features/reports/handoffRows.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The Idea decision splits scope and lets blocking questions be answered",
+      "files": [
+        "apps/vscode/src/features/reports/handoffRows.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The handoff is split on the page only",
+      "why": "creating a spec from the idea keeps the document's own line",
+      "rejected": "splitting the stored fields",
+      "by": "agent",
+      "at": "2026-12-26T21:05:14.105Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "The go and needs-clarification decisions at 1180px and 420px",
+      "result": "no sideways scroll, matches the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "ba22365d",
+      "tree": "49e1ac8fdfd43bbd7b2790f221a090d6a93d1a76"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.9,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "ba22365d",
+      "tree": "49e1ac8fdfd43bbd7b2790f221a090d6a93d1a76"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports ideaPanel reportPanels processActions report-pages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 24.5,
+      "result": "Snapshots:   0 total · Time:        23.121 s, estimated 47 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|ideaPanel|reportPanels|processActions|report-pages/i.",
+      "commit": "ba22365d",
+      "tree": "49e1ac8fdfd43bbd7b2790f221a090d6a93d1a76"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Idea decision splits scope and lets blocking questions be answered"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Scope written with other labels stays one row",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 25 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T21:05:49.064Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T21:05:49.064Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T21:05:49.064Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T21:05:49.382Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T21:05:49.463Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T21:05:49.782Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

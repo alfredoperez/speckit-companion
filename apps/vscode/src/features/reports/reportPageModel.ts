@@ -1,5 +1,5 @@
 import type { ReportBadgeTone, ReportPageResult } from 'speckit-viewer/contract/viewer';
-import type { BugCheckResult, BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
+import type { BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
 import type { IdeaRating, IdeaStage, IdeaVerdict } from '../ideas/ideaValues';
 
 export type BugLead =
@@ -32,12 +32,6 @@ export interface DiffBlock {
     code: string;
 }
 
-export interface CheckRow {
-    name: string;
-    result?: BugCheckResult;
-    note?: string;
-}
-
 export type BugStepId = 'wrong' | 'changed' | 'verified';
 
 export interface BugStep {
@@ -51,7 +45,11 @@ export interface BugStep {
     body?: string;
     files?: ChangedFile[];
     diffs?: DiffBlock[];
-    checks?: CheckRow[];
+    /** The test's checks, already drawn as evidence rows. */
+    checksHtml?: string;
+    /** What the test says to do, and why. */
+    call?: string;
+    reason?: string;
 }
 
 export interface EngineStepView {
@@ -97,7 +95,13 @@ export interface HandoffField {
 
 export type IdeaClosing =
     | { verdict: 'go'; fields: HandoffField[] }
-    | { verdict: 'needs-clarification'; questions: string[]; revisit?: IdeaStage }
+    | {
+          verdict: 'needs-clarification';
+          /** The blocking questions, already drawn as question rows. */
+          questionsHtml?: string;
+          questionCount: number;
+          revisit?: IdeaStage;
+      }
     | { verdict: 'kill'; trigger: string; fromRationale?: boolean };
 
 export interface IdeaDecision {
@@ -126,5 +130,7 @@ export interface ReportNav {
     badgeTone?: ReportBadgeTone;
     /** How each page came out, by document. A written page with no entry simply came out well. */
     results?: Partial<Record<string, ReportPageResult>>;
+    /** Answers sent from this page and not yet written into its reports, by question. */
+    sent?: Record<string, string>;
     page?: BugStory | IdeaDecision;
 }

@@ -83,6 +83,7 @@ import { sayMoreActions } from "./sayMore";
 import { chainOf, earlierDecisions, lineageFor, resolveSpecLink, roadmapOf } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
+import { askedElsewhere } from "../reports/asking";
 import { drawReport } from "../reports/drawReport";
 import { featureSpecPath } from "../specs/featureSpecPath";
 import { noteSpecDispatch, resolveSpecAssistant } from "../specs/specAssistant";
@@ -728,7 +729,12 @@ export class SpecViewerProvider {
     let emptyMessage = "This report has not been created yet.";
     if (doc.exists && doc.filePath) {
       try {
-        content = drawReport(doc.type, await fs.promises.readFile(doc.filePath, "utf-8"));
+        const texts = await Promise.all(reports.filter(d => d.exists).map(async d => ({
+          kind: d.type,
+          label: d.label,
+          text: await fs.promises.readFile(d.filePath, "utf-8").catch(() => ""),
+        })));
+        content = drawReport(doc.type, await fs.promises.readFile(doc.filePath, "utf-8"), askedElsewhere(doc.type, texts));
       } catch (error) {
         emptyMessage = `Error reading file: ${error}`;
       }
@@ -792,7 +798,7 @@ export class SpecViewerProvider {
       undefined,     // assistantName
       false,         // hasTerminal
       report?.actions ?? [],
-      report ? { kind: report.kind, page, results: report.results, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
+      report ? { kind: report.kind, page, results: report.results, sent: instance.state.sentAnswers, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
     );
 
     this.outputChannel.appendLine(

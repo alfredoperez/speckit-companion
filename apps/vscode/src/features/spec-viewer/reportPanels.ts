@@ -4,6 +4,7 @@ import { BUG_SET, readBugReport, staleReports, type BugReport } from '../bugs/bu
 import { IDEA_SET, ideasDir, readIdeaReport } from '../ideas/ideaReports';
 import type { ReportFile, ReportSet } from '../reports/reportSet';
 import { buildBugStory } from '../reports/bugStory';
+import { askedElsewhere } from '../reports/asking';
 import { buildIdeaDecision } from '../reports/ideaDecision';
 import type { BugStory, IdeaDecision, LinkedSpec } from '../reports/reportPageModel';
 import { resolveSpecDirectories } from '../../core/specDirectoryResolver';
@@ -115,7 +116,7 @@ const READERS: Record<ReportSetId, (directory: string) => ReportPanelItem | unde
             kind: 'idea',
             defaultDocument: idea.latestStage,
             pageDocument: 'decision',
-            page: decision ? buildIdeaDecision(decision) : undefined,
+            page: decision ? buildIdeaDecision(decision, askedElsewhere('decision', idea.stages.map(kind => ({ kind, label: idea.reports[kind].label, text: textOf(idea.reports[kind]) ?? '' })))) : undefined,
             slug: idea.slug,
             title: idea.title,
             badge: idea.verdict,

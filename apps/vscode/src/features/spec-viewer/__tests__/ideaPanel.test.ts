@@ -334,8 +334,7 @@ describe('Idea report panel', () => {
             const { page } = reportNav();
             expect(lastRender()[ARG.docType]).toBe('decision');
             expect(page!.verdict).toBe('needs-clarification');
-            expect(page!.closing).toEqual(expect.objectContaining({ verdict: 'needs-clarification', revisit: 'research' }));
-            expect((page!.closing as { questions: string[] }).questions).toHaveLength(3);
+            expect(page!.closing).toEqual(expect.objectContaining({ verdict: 'needs-clarification', revisit: 'research', questionCount: 3 }));
         });
 
         it('opens a killed idea on its decision, with the revisit trigger', async () => {
