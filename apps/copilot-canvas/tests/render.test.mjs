@@ -80,7 +80,8 @@ describe('overview dossier', () => {
         write('app.js', 'one\n');
         git('add', '-A');
         const tree = git('write-tree');
-        write('app.js', 'two\n');
+        // Another size: git reads a same-size edit in the same second as unchanged.
+        write('app.js', 'one and two\n');
         write('specs/001-export/spec.md', '# Spec\n');
         write('specs/001-export/plan.md', '# Plan, edited\n');
         write('specs/001-export/tasks.md', '- [x] **T001** One\n- [ ] **T002** Names must be unique\n');

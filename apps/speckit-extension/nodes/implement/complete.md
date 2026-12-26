@@ -6,7 +6,7 @@ kind: control
 command: implement
 reads: []
 ---
-10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
+10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. After a build of one part, make the same call with `--part` added: it ends this run, counts what is open and leaves the spec in progress. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
 
    **"Validates" means the project's own checks ran and passed.** A spec MUST NOT be marked complete over a failing suite the run introduced: fix it, or leave the work open and say why. Where the checks genuinely could not be run, record that as a concern before closing, so the state reads "finished, unverified" instead of implying "finished, verified". Run from the repository root; the feature directory resolves on its own:
    ```bash

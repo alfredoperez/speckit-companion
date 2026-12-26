@@ -302,6 +302,7 @@ export const FooterActionIds = {
     CONVERGE: 'converge',
     IMPLEMENT_GAPS: 'implement-gaps',
     OPEN_TASKS: 'open-tasks',
+    AMEND: 'amend',
 } as const;
 
 /**

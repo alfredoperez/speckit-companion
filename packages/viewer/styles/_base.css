@@ -400,7 +400,7 @@ body {
     }
 
     /* A narrow footer keeps its main action; the secondary ones move into "Other actions". */
-    .actions:has(.action-wrap) :is(.actions-left, .actions-right) > .secondary {
+    .actions:has(.action-wrap) :is(.actions-left, .actions-right) > :is(.secondary, .action-split:has(> .secondary)) {
         display: none;
     }
 

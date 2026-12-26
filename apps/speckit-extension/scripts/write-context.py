@@ -54,6 +54,8 @@ from spec_context import (  # noqa: E402,F401
     status_moves_back,
     _is_per_task,
     _is_step_level,
+    _latest_run_ended,
+    _part_built,
     _journaled_tasks,
     _match_by_prefix,
     _now_iso,
@@ -226,7 +228,8 @@ def update_context(
     if kind == "start" and not converge_on_completed:
         _note_working_branch(ctx, feature_dir)
     # A start that lands after its step already finished is late, not a re-open.
-    late_start = kind == "start" and substep is None and _has_complete(log, step)
+    next_part = kind == "start" and step == "implement" and substep is None and _part_built(ctx, log)
+    late_start = kind == "start" and substep is None and _has_complete(log, step) and not next_part
     if converge_on_completed:
         late_start, status = True, None
     if status is not None and not late_start and status_moves_back(ctx, step, status):
@@ -253,7 +256,7 @@ def update_context(
         # A step is started once. Skip a redundant start if this (step, substep)
         # already has a start anywhere in the log — this collapses the GUI startStep +
         # the body start + the late after_specify hook-start into one entry.
-        if not _has_step_start(log, step, substep):
+        if next_part or not _has_step_start(log, step, substep):
             log.append({
                 "step": step,
                 "substep": substep,
@@ -306,7 +309,24 @@ def journal_finish(feature_dir: Path, step: str, by: str, substep: str | None = 
     return target
 
 
-def journal_advance(feature_dir: Path, step: str, by: str) -> Path | None:
+def _end_run(log: list, step: str, by: str) -> None:
+    if not _latest_run_ended(log, step):
+        log.append({"step": step, "substep": None, "kind": "complete", "by": by, "at": _now_iso()})
+
+
+def _built_in_parts(log: list) -> bool:
+    """Whether one implement run followed another with no converge between them."""
+    steps = [(e.get("step"), _entry_kind(e)) for e in log
+             if isinstance(e, dict) and e.get("step") in ("implement", "converge") and _is_step_level(e)]
+    return any(pair == (("implement", "complete"), ("implement", "start")) for pair in zip(steps, steps[1:]))
+
+
+def _open_task_count(feature_dir: Path) -> int:
+    all_ids, done_ids = parse_task_markers(feature_dir / "tasks.md")
+    return len(all_ids) - len(done_ids)
+
+
+def journal_advance(feature_dir: Path, step: str, by: str, part: bool = False) -> Path | None:
     """Finish a step AND flip status to its canonical completed-status in one write.
 
     The single-call alternative to `--finish` followed by a status write: it appends
@@ -332,7 +352,18 @@ def journal_advance(feature_dir: Path, step: str, by: str) -> Path | None:
     if opened is None:
         return None
     ctx, log, _branch = opened
-    append_complete(log, step, by=by, at=_now_iso())
+    still_open = _open_task_count(feature_dir) if part and step == "implement" else 0
+    if still_open and not _is_more_advanced(ctx, step):
+        # This run ended, so its clock stops; the step is done only once every task is.
+        _end_run(log, step, by)
+        ctx["status"] = "implementing"
+        ctx["currentStep"] = step
+        commit_log(ctx, log)
+        atomic_write(target, ctx)
+        print(f"[companion] {still_open} task{'' if still_open == 1 else 's'} still open in tasks.md, "
+              "so implement stays in progress.")
+        return target
+    _end_run(log, step, by)
     completed_status = STEP_COMPLETED_STATUS.get(step)
     if completed_status is not None:
         if _is_more_advanced(ctx, step):
@@ -730,7 +761,10 @@ def _complete_after_clean_check(feature_dir: Path, by: str) -> Path | None:
 
     Converge asks the same question again, so it only runs when that check found something, was
     skipped, or did not say."""
-    check = read_ctx(feature_dir / ".spec-context.json").get("requirements_check")
+    ctx = read_ctx(feature_dir / ".spec-context.json")
+    check = ctx.get("requirements_check")
+    if _built_in_parts(canonical_log(ctx)):
+        return None  # each check judged one part, so converge looks at the whole
     if not isinstance(check, dict) or check.get("ran") not in ("worker", "session") or check.get("found") != 0:
         return None
     done = _complete_after_clean_converge(feature_dir, by)
@@ -980,6 +1014,11 @@ def _main() -> int:
              "(specify->specified, plan->planned, tasks->ready-to-implement, "
              "implement->implemented) in one atomic write. No start entry; idempotent. "
              "clarify/analyze record only the finish (no status change).",
+    )
+    parser.add_argument(
+        "--part", action="store_true",
+        help="With --step implement --advance: the run built one part, so while tasks are open "
+             "its clock stops and the spec stays at implementing.",
     )
     parser.add_argument(
         "--hook", default=None, choices=["start", "finish"],
@@ -1469,7 +1508,7 @@ def _main() -> int:
         elif args.finish:
             target = journal_finish(feature_dir, args.step, args.by, args.substep)
         elif args.advance:
-            target = journal_advance(feature_dir, args.step, args.by)
+            target = journal_advance(feature_dir, args.step, args.by, part=args.part)
         elif args.fold:
             target = fold_plan_tasks(feature_dir, args.by, args.fold)
         elif args.materialize:

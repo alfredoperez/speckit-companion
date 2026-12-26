@@ -962,6 +962,18 @@ def _has_step_start(log: list, step: str, substep: object = None) -> bool:
     )
 
 
+def _latest_run_ended(log: list, step: str) -> bool:
+    """Whether the step's last boundary is a finish. A build in parts has several runs, each with its own."""
+    latest = next((e for e in reversed(log) if isinstance(e, dict)
+                   and e.get("step") == step and _is_step_level(e)), None)
+    return latest is not None and _entry_kind(latest) == "complete"
+
+
+def _part_built(ctx: dict, log: list) -> bool:
+    """A build of one part ended and left the rest: implement's run is closed, its status is not."""
+    return ctx.get("status") == "implementing" and _latest_run_ended(log, "implement")
+
+
 def _has_complete(log: list, step: str, task: object = None) -> bool:
     """True if a `complete` for (step, task) already exists. task=None matches the
     step-level complete (substep None); a task id matches that per-task complete.

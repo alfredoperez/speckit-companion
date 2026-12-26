@@ -10,6 +10,7 @@ export interface StepHistoryLike {
 }
 
 export interface NotifierContext {
+    status?: string;
     stepHistory?: Record<string, StepHistoryLike> | null;
 }
 
@@ -66,6 +67,8 @@ export class StepCompletionNotifier {
             if (!entry?.startedAt || !entry?.completedAt) continue;
             // A side step's run that only ended because something else began was not finished.
             if (isSideStep(step) && !entry.durationTrusted) continue;
+            // A build of one part ended; the step itself is not complete.
+            if (step === 'implement' && nextCtx?.status === 'implementing') continue;
             const prevEntry = prevHist[step];
             const wasIncomplete = !prevEntry?.completedAt;
             if (!wasIncomplete) continue;

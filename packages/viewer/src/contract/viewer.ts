@@ -424,6 +424,10 @@ export type ViewerToExtensionMessage =
     | {
           type: 'footerAction';
           id: string;
+          /** The person's own words for the step. */
+          guidance?: string;
+          /** The one entry of the action's `parts` to build. */
+          part?: string;
       }
     | {
           type: 'stepperClick';

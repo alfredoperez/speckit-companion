@@ -80,10 +80,8 @@ describe('shouldCloseImplement (Issue #244 — close implement when all tasks ch
         },
     );
 
-    it('is idempotent — does NOT append a second close when implement is already closed', () => {
-        // FR-005 / SC-002: implement underway + all done, but a step-level complete
-        // already exists → no second close. Status left at implementing here to
-        // isolate the history-based idempotency guard from the status guard.
+    it('closes a part build whose last tasks were ticked by hand', () => {
+        // A build of one part ends its run and leaves the status at implementing; a full close moves the status.
         const ctx: ImplementCloseContext = {
             currentStep: 'implement',
             status: 'implementing',
@@ -95,7 +93,7 @@ describe('shouldCloseImplement (Issue #244 — close implement when all tasks ch
                 { step: 'implement', substep: null, task: 'T003', kind: 'complete' },
             ],
         };
-        expect(shouldCloseImplement(ctx, progress(3, 3))).toBe(false);
+        expect(shouldCloseImplement(ctx, progress(3, 3))).toBe(true);
     });
 
     it('handles a null/missing context (no recorded state yet)', () => {

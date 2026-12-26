@@ -773,7 +773,8 @@ function deriveStepBadges(ctx, stepHistory = deriveStepHistory(ctx.history ?? []
   const out = {};
   const names = /* @__PURE__ */ new Set([...STEP_NAMES, ...(workflowSteps ?? []).map((s) => s.name)]);
   for (const step of names) {
-    if (isStepCompleted(step, ctx.currentStep, stepHistory)) {
+    const partBuilt = step === "implement" && ctx.currentStep === "implement" && ctx.status === "implementing";
+    if (!partBuilt && isStepCompleted(step, ctx.currentStep, stepHistory)) {
       out[step] = "completed";
     } else {
       const entry = stepHistory[step];

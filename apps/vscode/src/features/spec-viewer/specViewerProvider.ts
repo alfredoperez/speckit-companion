@@ -76,6 +76,8 @@ import { FRESHNESS_TIMEOUT_MS, staleCounts } from "speckit-viewer/node/checkFres
 import { deriveConvergeResult } from "speckit-viewer/core/convergeResult";
 import { bugDirectoryOf } from "../bugs/bugReports";
 import { ideaDirectoryOf, ideaPageFile, ideaSetOf } from "../ideas/ideaReports";
+import { isCompanionInstalled } from "../settings/companionPresetReconciler";
+import { sayMoreActions } from "./sayMore";
 import { chainOf, earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
@@ -1125,7 +1127,7 @@ export class SpecViewerProvider {
       // Fire step-complete notifications based on transitions in
       // derivedStepHistory (content-update path only).
       const notifierCtx: NotifierContext | null = derived.derivedStepHistory
-        ? { stepHistory: derived.derivedStepHistory }
+        ? { status: featureCtx?.status, stepHistory: derived.derivedStepHistory }
         : null;
       const prevDerived = instance.lastFeatureCtx
         ? deriveStepHistory(
@@ -1401,13 +1403,14 @@ export class SpecViewerProvider {
         }
         viewerState = {
           ...derivedVs,
-          footer: (worktree ? [] : derivedVs.footer).map(a => ({
-            id: a.id,
-            label: a.label,
-            scope: a.scope,
-            tooltip: a.tooltip,
+          footer: worktree ? [] : sayMoreActions(
             // visibleWhen stripped at serialization boundary
-          })) as CoreViewerState['footer'],
+            derivedVs.footer.map(({ id, label, scope, tooltip }) => ({ id, label, scope, tooltip })),
+            specCtx,
+            wfSteps,
+            await fs.promises.readFile(path.join(specDirectory, "tasks.md"), "utf-8").catch(() => ""),
+            isCompanionInstalled(getProjectRootForPath(specDirectory) ?? ""),
+          ) as CoreViewerState['footer'],
         };
       }
     } catch (error) {

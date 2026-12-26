@@ -33,6 +33,8 @@ interface FooterEntry {
     label: string;
     scope: 'spec' | 'step';
     tooltip: string;
+    words?: 'optional' | 'required';
+    parts?: Array<{ id: string; label: string }>;
 }
 
 // Single-source viewerState factory. The footer reads everything here; defaults
@@ -291,4 +293,66 @@ export const NarrowMenu: Story = {
             </div>
         );
     },
+};
+
+const sayMoreFooter: FooterEntry[] = [
+    { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Re-run only the current step', words: 'optional' },
+    {
+        id: 'approve', label: 'Implement', scope: 'step', tooltip: 'Approve this step and continue', words: 'optional',
+        parts: [
+            { id: 'Phase 2: Foundational', label: 'Phase 2: Foundational, 2 open' },
+            { id: 'Phase 3: User Story 1 - Pay by card (Priority: P1)', label: 'User Story 1 - Pay by card, 5 open' },
+            { id: 'Phase 4: User Story 2 - Refund a payment (Priority: P2)', label: 'User Story 2 - Refund a payment, 4 open' },
+        ],
+    },
+    { id: 'amend', label: 'Change this spec', scope: 'spec', tooltip: 'Edit the spec in place, and plan again only when a requirement changed', words: 'required' },
+];
+
+function SayMoreFooter({ press, width = '760px', footer = sayMoreFooter, status = 'ready-to-implement', step = 'tasks' }: {
+    press: string[]; width?: string; footer?: FooterEntry[]; status?: string; step?: string;
+}) {
+    navState.value = mockNavState({ specStatus: status });
+    // Every story here shows a step whose last run has ended.
+    viewerState.value = baseViewerState(status, step, footer, {
+        stepHistory: { [step]: { startedAt: '2026-01-01T00:00:00Z', completedAt: '2026-01-01T00:05:00Z' } },
+    });
+    useLayoutEffect(() => {
+        const timers = press.map((selector, i) => setTimeout(() => document.querySelector<HTMLElement>(selector)?.click(), 50 * (i + 1)));
+        return () => timers.forEach(clearTimeout);
+    }, []);
+    return (
+        <div class="viewer-container" style={{ width, height: '360px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+            <FooterActions initialSpecStatus={status} />
+        </div>
+    );
+}
+
+export const SayMoreToImplement: Story = {
+    name: 'Say more · build one part',
+    render: () => <SayMoreFooter press={['.actions-right .action-split__more']} />,
+};
+
+export const SayMoreNarrow: Story = {
+    name: 'Say more · narrow pane',
+    render: () => <SayMoreFooter width="380px" press={['.actions-right .action-split__more']} />,
+};
+
+export const ChangeThisSpecInTheMenu: Story = {
+    name: 'Say more · Change this spec in the menu',
+    render: () => <SayMoreFooter press={['.action-wrap > button']} />,
+};
+
+export const ChangeThisSpec: Story = {
+    name: 'Say more · Change this spec',
+    render: () => <SayMoreFooter press={['.action-wrap > button', '.action-menu button:not(.action-menu__narrow)']} />,
+};
+
+export const AfterOnePart: Story = {
+    name: 'Say more · after a build of one part',
+    render: () => (
+        <SayMoreFooter press={[]} status="implementing" step="implement" footer={[
+            sayMoreFooter[0]!,
+            { ...sayMoreFooter[1]!, id: 'implement-gaps', label: 'Implement 9 open tasks', scope: 'spec', tooltip: 'Build the tasks that are still open in tasks.md' },
+        ]} />
+    ),
 };

@@ -52,6 +52,7 @@ import type { WorkflowStepConfig } from "../workflows/types";
 import { nextWorkflowStep, workflowStepIndex } from "../workflows/stepSequence";
 import { shouldRecordStepStart } from "../workflows";
 import { isOptionalCommand } from "./optionalCommands";
+import { wordsFor } from "./sayMore";
 import {
   addComment as addCommentToCtx,
   buildReviewComment,
@@ -128,18 +129,19 @@ export interface MessageHandlerDependencies {
  */
 const FOOTER_ACTION_HANDLERS: Record<
   string,
-  (specDirectory: string, deps: MessageHandlerDependencies) => Promise<void>
+  (specDirectory: string, deps: MessageHandlerDependencies, words?: string) => Promise<void>
 > = {
   [FooterActionIds.ARCHIVE]: (dir, deps) => handleLifecycleAction(dir, SpecStatuses.ARCHIVED, deps),
   [FooterActionIds.REACTIVATE]: (dir, deps) => handleLifecycleAction(dir, SpecStatuses.ACTIVE, deps),
   [FooterActionIds.COMPLETE]: (dir, deps) => handleLifecycleAction(dir, SpecStatuses.COMPLETED, deps),
-  [FooterActionIds.REGENERATE]: (dir, deps) => handleRegenerate(dir, deps),
-  [FooterActionIds.APPROVE]: (dir, deps) => handleApprove(dir, deps),
-  [FooterActionIds.START]: (dir, deps) => handleApprove(dir, deps),
+  [FooterActionIds.REGENERATE]: (dir, deps, words) => handleRegenerate(dir, deps, words),
+  [FooterActionIds.APPROVE]: (dir, deps, words) => handleApprove(dir, deps, words),
+  [FooterActionIds.START]: (dir, deps, words) => handleApprove(dir, deps, words),
   [FooterActionIds.CONVERGE]: async (dir, deps) => {
     await vscode.commands.executeCommand(Commands.converge, deps.getInstance(dir)?.state.changeRoot || dir);
   },
-  [FooterActionIds.IMPLEMENT_GAPS]: (dir, deps) => handleImplementGaps(dir, deps),
+  [FooterActionIds.IMPLEMENT_GAPS]: (dir, deps, words) => handleImplementGaps(dir, deps, words),
+  [FooterActionIds.AMEND]: (dir, deps, words) => handleAmend(dir, deps, words),
   [FooterActionIds.OPEN_TASKS]: (dir, deps) => handleSwitchDocument(dir, "tasks", deps),
 };
 
@@ -216,7 +218,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     },
     footerAction: async (msg, dir, deps) => {
       const fn = FOOTER_ACTION_HANDLERS[msg.id];
-      if (fn) await fn(dir, deps);
+      if (fn) await fn(dir, deps, wordsFor(msg.guidance, msg.part));
       else deps.outputChannel.appendLine(`[SpecViewer] Unknown footerAction id: ${msg.id}`);
     },
     installSpecKitExtension: async (msg, dir, _deps) => {
@@ -400,6 +402,7 @@ async function handleStepperClick(
 async function handleRegenerate(
   specDirectory: string,
   deps: MessageHandlerDependencies,
+  words?: string,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -422,7 +425,7 @@ async function handleRegenerate(
     }
     watch.started();
     await deps.updateContent(specDirectory, instance.state.currentDocument);
-    await executeStepInTerminal(stepDef, specDirectory, deps, watch);
+    await executeStepInTerminal(stepDef, specDirectory, deps, watch, words);
   }
 }
 
@@ -430,6 +433,7 @@ async function handleRegenerate(
 async function handleImplementGaps(
   specDirectory: string,
   deps: MessageHandlerDependencies,
+  words?: string,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -445,7 +449,18 @@ async function handleImplementGaps(
   }
   watch.started();
   await deps.updateContent(specDirectory, instance.state.currentDocument);
-  await executeStepInTerminal(stepDef, specDirectory, deps, watch);
+  await executeStepInTerminal(stepDef, specDirectory, deps, watch, words);
+}
+
+/** Send the change to the amend command, which records it and plans again when it must. */
+async function handleAmend(
+  specDirectory: string,
+  deps: MessageHandlerDependencies,
+  words?: string,
+): Promise<void> {
+  if (!words) return;
+  const command = formatCommandForProvider("speckit.companion.amend", undefined, dispatchRoot(specDirectory));
+  await deps.executeInTerminal(`/${command} ${deps.getInstance(specDirectory)?.state.changeRoot || specDirectory}${words}`);
 }
 
 /**
@@ -454,6 +469,7 @@ async function handleImplementGaps(
 async function handleApprove(
   specDirectory: string,
   deps: MessageHandlerDependencies,
+  words?: string,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   if (!instance) return;
@@ -513,7 +529,7 @@ async function handleApprove(
     }
     watch.started();
     await deps.updateContent(specDirectory, instance.state.currentDocument);
-    await executeStepInTerminal(nextStep, specDirectory, deps, watch);
+    await executeStepInTerminal(nextStep, specDirectory, deps, watch, words);
   } else {
     deps.outputChannel.appendLine(
       `[approve] No next step after '${currentName ?? "unknown"}' — nothing dispatched`,

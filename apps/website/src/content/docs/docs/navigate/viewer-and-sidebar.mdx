@@ -110,12 +110,14 @@ The main button is named after the next step, with a line above it such as `Next
 | --- | --- | --- |
 | The next step, such as **Plan** | Closes the current step and sends the next command | You're on the current step's tab and the build isn't done |
 | **Regenerate** | Runs the current step again | The step has started and the spec is still open |
-| **Other actions** | Clarify, Checklist, Analyze and Create GitHub issues, plus your [custom commands](/docs/customize/your-own-workflow) | The menu isn't empty. In a narrow panel it also holds **Regenerate** and **Archive** |
+| **Other actions** | Change this spec, Clarify, Checklist, Analyze and Create GitHub issues, plus your [custom commands](/docs/customize/your-own-workflow) | The menu isn't empty. In a narrow panel it also holds **Regenerate** and **Archive** |
 | **Refine (N)** | Sends the pending [review comments](/docs/steps/review-with-comments) | N comments are pending on this document |
 | **Converge** | Checks the code against the spec and adds tasks for anything missing | The spec is implemented or completed |
 | **Mark complete** | Closes the spec | The spec is implemented |
 | **Archive** | Shelves the spec | The spec is implemented or completed |
 | **Reactivate** | Opens a closed spec again | The spec is completed or archived |
+
+The arrow beside a step's button opens a small form. Type a line of guidance and it goes to the assistant with the step. With the Companion workflow, **Implement** can also build one phase or one user story: the spec then stays in progress, and the button counts the tasks still open. Pressing the button itself runs the step as it is. **Change this spec** asks what should change, then runs `/speckit.companion.amend`.
 
 When the spec still carries open questions, the header shows how many, like **2 open questions**; pressing it runs Clarify.
 
