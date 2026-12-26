@@ -156,8 +156,6 @@
 }
 
 /* ── DecisionsStrip and follow-ups ── */
-#markdown-content .lg-strip__head { margin-bottom: var(--sk-space-1); }
-
 #markdown-content .lg-strip__row {
     display: grid;
     grid-template-columns: var(--sk-ledger-lane-id) minmax(0, 1fr) auto;

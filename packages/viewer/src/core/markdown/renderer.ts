@@ -275,8 +275,9 @@ export function renderMarkdown(markdown: string): string {
     markdown = preprocessRequirements(markdown);
     markdown = preprocessEntities(markdown);
     markdown = preprocessChecklist(markdown, source);
-    markdown = preprocessPlan(markdown);
+    // Artifacts read a section up to the next heading, so they run while the plan's headings still stand.
     markdown = preprocessLedgerArtifacts(markdown);
+    markdown = preprocessPlan(markdown);
     markdown = preprocessDecisions(markdown);
     markdown = parseAcceptanceScenarios(markdown);
     markdown = preprocessCallouts(markdown);

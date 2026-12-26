@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { COMMENT_ICON_SVG, codicon, eyebrow, priorityMark, refAnchor, statusDot } from './primitives';
+import { COMMENT_ICON_SVG, codicon, priorityMark, refAnchor, sectionHeading, statusDot } from './primitives';
 import {
     type LgPhase,
     type LgTask,
@@ -91,8 +91,7 @@ function tasksHeader(model: LgTasksModel): string {
         : '';
     const hide = `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>`;
     return `<div class="lg-tasks-header">` +
-        `<div class="lg-tasks-eyebrow">${eyebrow('task', 'Tasks', `${plural(c.total, 'task')} · ${plural(model.phases.length, 'phase')}`)}</div>` +
-        `<div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done</span>${live}</div>` +
+        `<div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` · ${plural(model.phases.length, 'phase')}` : ''}</span>${live}</div>` +
         `<div class="lg-bar" role="img" aria-label="${attr(label)}">${groups}</div>` +
         `<div class="lg-tasks-controls">${filters}${hide}</div></div>`;
 }
@@ -240,7 +239,7 @@ function dependencyChain(body: string[], model: LgTasksModel): string | null {
     if (known === 0) return null;
     const notes = bullets.filter((_, i) => i !== arrow).map((b) => `<li>${parseInline(b)}</li>`).join('');
     const arrowIcon = `<span class="lg-arrow" aria-hidden="true">${codicon('arrow-right')}</span>`;
-    return `<div class="lg-chain"><div class="lg-chain-eyebrow">${eyebrow('task', 'Execution order', `${plural(out.length, 'step')} · ${plural(model.tasks.length, 'task')}`)}</div>` +
+    return `<div class="lg-chain" data-toc="Execution order">${sectionHeading('Execution order', out.length)}` +
         `<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ''}</div>`;
 }
 

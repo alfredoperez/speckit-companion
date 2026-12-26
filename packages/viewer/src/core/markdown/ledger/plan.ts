@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, eyebrow, statusDot } from './primitives';
+import { codicon, sectionHeading, statusDot } from './primitives';
 
 const H2 = /^##[ \t]+(.+?)[ \t]*$/;
 const ANY_HEADING = /^#{1,6}[ \t]/;
@@ -26,9 +26,9 @@ function verdictMark(v: Verdict, label?: string): string {
     return `<span class="pl-verdict pl-verdict--${v}">${dot}${escapeHtml(label ?? VERDICT_WORD[v])}</span>`;
 }
 
-function card(cls: string, id: string | null, head: string, body: string, toc?: string): string {
-    const idAttr = (id ? ` id="${id}"` : '') + (toc ? ` data-toc="${toc}"` : '');
-    return `<div class="pl-card ${cls}"${idAttr}><div class="pl-head">${head}</div>${body}</div>`;
+/** A plan section: its heading, then its card. */
+function section(cls: string, id: string | null, label: string, head: string, body: string): string {
+    return `<div class="pl-section"${id ? ` id="${id}"` : ''} data-toc="${escapeHtml(label)}"><div class="pl-section-head">${head}</div><div class="pl-card ${cls}">${body}</div></div>`;
 }
 
 /** The section body under `## <title>` up to the next heading, as line indexes. */
@@ -86,8 +86,7 @@ export function preprocessTechnicalContext(markdown: string): string {
         const more = rest.length
             ? `<details class="pl-more"><summary>${rest.length} more facts · ${escapeHtml(rest.map((f) => f.key.replace(/[*`]/g, '')).join(', '))}</summary><div class="tech-grid">${rest.map(cell).join('')}</div></details>`
             : '';
-        const count = `${facts.length} facts${open ? ` · ${open} open` : ''}`;
-        out.push(card('lg-fam-data', null, eyebrow('data', 'Technical context', count), `<div class="tech-grid">${shown}</div>${more}`, 'Technical context'));
+        out.push(section('lg-fam-data', null, 'Technical context', sectionHeading('Technical context', facts.length, open ? `${open} open` : ''), `<div class="tech-grid">${shown}</div>${more}`));
         facts = [];
     };
 
@@ -203,8 +202,8 @@ export function preprocessConstitution(markdown: string): string {
         if (!rows.length) { out.push(...lines.slice(i, end)); i = end; continue; }
         const gate = gateOf(rows);
         const justified = rows.filter((r) => r.verdict === 'justified').length;
-        const count = `${rows.length} principles${gate.fails ? ` · ${gate.fails} fails` : ''}${justified ? ` · ${justified} justified` : ''}`;
-        out.push(card('lg-fam-guard', 'plan-gate', eyebrow('guard', 'Constitution check', count) + verdictMark(gate.verdict, gate.word), rows.map(gateRowHtml).join(''), 'Constitution check'));
+        const news = [gate.fails ? `${gate.fails} fails` : '', justified ? `${justified} justified` : ''].filter(Boolean).join(' · ');
+        out.push(section('lg-fam-guard', 'plan-gate', 'Constitution check', sectionHeading('Constitution check', rows.length, news) + verdictMark(gate.verdict, gate.word), rows.map(gateRowHtml).join('')));
         // Prose that is not the gate banner, a table or a verdict bullet stays below the component.
         const keep = body.filter((l) => l.trim() && !isTableLine(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, '')));
         if (keep.length) out.push('', ...keep, '');
@@ -228,7 +227,6 @@ export function preprocessComplexity(markdown: string): string {
         const table = readTable(body);
         const real = table ? table.rows.filter((r) => r[0] && !/^[[<{]/.test(r[0])) : [];
         const empty = body.find((l) => /\bno\b.*\b(violations?|deviations?)\b/i.test(l));
-        const head = (count: string) => eyebrow('guard', 'Complexity tracking', count);
         if (table && real.length) {
             const cx = real.map((r) => {
                 const why = (r[1] ?? '').trim();
@@ -238,11 +236,11 @@ export function preprocessComplexity(markdown: string): string {
                 const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler alternative: missing</span>';
                 return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[0] || 'Violation')}</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0]!)}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[1] || 'Why needed')}</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[2] || 'Simpler alternative')}</span>${altHtml}</div>${verdictMark(v, v === 'pending' ? 'Needs justification' : 'Justified')}</div>`;
             });
-            const justified = real.filter((r) => (r[1] ?? '').trim()).length;
-            out.push(card('lg-fam-guard', 'plan-complexity', head(`${justified} justified`), cx.join('')));
+            const open = real.filter((r) => !(r[1] ?? '').trim()).length;
+            out.push(section('lg-fam-guard', 'plan-complexity', 'Complexity tracking', sectionHeading('Complexity tracking', real.length, open ? `${open} without a reason` : ''), cx.join('')));
         } else if (empty) {
             const clear = `<span class="pl-verdict pl-verdict--pass">${codicon('check')}Clear</span>`;
-            out.push(card('lg-fam-guard', 'plan-complexity', head('0'), `<div class="pl-empty"><span>${parseInline(empty.trim())}</span>${clear}</div>`));
+            out.push(section('lg-fam-guard', 'plan-complexity', 'Complexity tracking', sectionHeading('Complexity tracking'), `<div class="pl-empty"><span>${parseInline(empty.trim())}</span>${clear}</div>`));
         } else { out.push(...lines.slice(i, end)); }
         i = end;
     }
@@ -310,11 +308,12 @@ function treeName(e: TreeEntry): string {
     return `<span class="pl-tree-name lg-file" data-file="${escapeHtml(e.path).replace(/"/g, '&quot;')}">${pre}${base}</span>`;
 }
 
-function treeHtml(entries: TreeEntry[], withId: boolean): string {
+/** `title` is the section heading the tree stands right under; a tree under a subheading keeps that subheading and shows its counts on the card. */
+function treeHtml(entries: TreeEntry[], withId: boolean, title: string): string {
     const files = entries.filter((e) => !e.dir);
     const added = files.filter((e) => e.change === 'new').length;
     const changed = files.filter((e) => e.change === 'modified').length;
-    const count = [`${files.length} files`, added ? `${added} new` : '', changed ? `${changed} modified` : ''].filter(Boolean).join(' · ');
+    const news = [added ? `${added} new` : '', changed ? `${changed} modified` : ''].filter(Boolean).join(' · ');
     const rows = entries.map((e) => {
         const note = e.note ? `<span class="pl-tree-note" title="${escapeHtml(e.note.replace(/`/g, '')).replace(/"/g, '&quot;')}">${parseInline(e.note)}</span>` : '';
         const stat = e.change && !e.dir
@@ -323,7 +322,10 @@ function treeHtml(entries: TreeEntry[], withId: boolean): string {
         const tone = e.change === 'new' ? ' pl-tree-row--new' : '';
         return `<div class="pl-tree-row${e.dir ? ' pl-tree-row--dir' : ''}${tone}" style="--d:${e.depth}">${treeIcon(e)}${treeName(e)}${note}${stat}</div>`;
     }).join('');
-    return card('lg-fam-task pl-tree', withId ? 'plan-structure' : null, eyebrow('task', 'Project structure', count), rows, withId ? 'Project structure' : undefined);
+    const id = withId ? 'plan-structure' : null;
+    if (title) return section('pl-tree', id, title, sectionHeading(title, files.length, news), rows);
+    const count = `${files.length} ${files.length === 1 ? 'file' : 'files'}${news ? ` · ${news}` : ''}`;
+    return `<div class="pl-card pl-tree"${id ? ` id="${id}"` : ''}><div class="pl-tree-count">${count}</div>${rows}</div>`;
 }
 
 const STRUCTURE_SECTION = /^(Project Structure|Source Code|Structure)\b/i;
@@ -343,7 +345,11 @@ export function preprocessProjectTree(markdown: string): string {
         while (end < lines.length && !/^```/.test(lines[end]!)) end++;
         const entries = end < lines.length ? parseTree(lines.slice(i + 1, end)) : null;
         if (!entries) { out.push(line); continue; }
-        out.push(treeHtml(entries, !idUsed));
+        let above = out.length - 1;
+        while (above >= 0 && !out[above]!.trim()) above--;
+        const title = (out[above]?.match(H2)?.[1] ?? '').replace(/[*`]/g, '');
+        if (title) out.length = above;
+        out.push(treeHtml(entries, !idUsed, title));
         idUsed = true;
         i = end;
     }

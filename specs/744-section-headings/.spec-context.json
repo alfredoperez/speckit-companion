@@ -1,0 +1,337 @@
+{
+  "workflow": "companion",
+  "specName": "Section headings with a count",
+  "branch": "1231-section-headings",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:53:26.729Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.022Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.255Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.256Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.257Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.258Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:53:29.459Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.067Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.068Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.068Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.068Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.068Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:02:38.202Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:03:21.835Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:03:33.388Z"
+    }
+  ],
+  "request": "Give the main sections real headings with a count\n\nPart of #1229.\n\nThe main sections of a spec have the smallest headings on the page. \"SUCCESS CRITERIA 4 · 0 withdrawn\" is an 11px label, and \"Non-goals\" right below it is a 22px heading. Someone scrolling for Requirements stops at Non-goals and passes it.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Spec, Plan | \"REQUIREMENTS 9\", \"EDGE CASES 6\", \"SUCCESS CRITERIA 4\" and \"CONSTITUTION CHECK\" are 11px labels, not headings. | `normal/spec-light.png` |\n| Spec, Research | Counts carry tails with no news: \"4 · 0 withdrawn\", \"5 · 5 unconfirmed\". | `normal/spec-light.png` |\n| Plan, Tasks | \"36 tasks · 7 phases\" sits as a label above \"35 of 36 tasks done\". | `normal/plan-light.png`, `normal/tasks-light.png` |\n| Spec | Edge cases and assumptions show ids the viewer makes up, \"EC-1\" and \"A-1\". The document has none. | `normal/spec-light.png` |\n\n## Picked\n\n**2A · Count beside the heading**, drawn as **C1 · Light numeral.** Each section gets a real heading at the left edge. Its count sits right after the heading text: the heading's size, regular weight, body ink. A tail is shown only when it has news.\n\nDesign: [Ideation · Critique: Spec viewer](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa19), boards \"Part 2 · Section heading with count\" and \"Part 2b · How the count looks\". Option pictures: `Spec viewer reading parts design brief - option 2A.jpg`, `… - option C1.jpg`. The Part 1 and Part 2 boards still draw the older small grey count; C1 is the pick.\n\n## Done when\n\n- Requirements, Edge cases, Success criteria, Key entities, Assumptions and the plan's Constitution check have a heading as large as \"Non-goals\".\n- The count follows the heading as a light numeral.\n- A tail shows only when it says something: \"1 withdrawn\" shows, \"0 withdrawn\" does not.\n- A row whose document gives no id shows no id.\n- The outline on the right lists the same headings.\n- It holds at narrow width and in dark.\n- The rows under each heading are unchanged.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/ledger/primitives.ts` (the eyebrow, around line 34), `specDoc.ts` (around lines 467 to 473 for the tails, 421 and 513 for the made-up ids), `tasks.ts` (around lines 94 to 95).\n- Only `**EC-1**` is read as a written id today. A document with its own id format gets \"EC-n\" on top.\n- Critique findings 16, 31, 35 and 37.\n\n</details>",
+  "unattended": true,
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Give the main sections real headings with a count",
+  "approach": "One sectionHeading builder used by the spec, plan and research renderers; ids only when written",
+  "size": "simple",
+  "source": "#1231",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/Foundations.stories.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/ledger/primitives.ts",
+        "packages/viewer/src/core/markdown/ledger/research.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/Foundations.stories.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/ledger/primitives.ts",
+        "packages/viewer/src/core/markdown/ledger/research.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/Foundations.stories.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/ledger/primitives.ts",
+        "packages/viewer/src/core/markdown/ledger/research.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/Foundations.stories.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/ledger/primitives.ts",
+        "packages/viewer/src/core/markdown/ledger/research.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/Foundations.stories.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/ledger/primitives.ts",
+        "packages/viewer/src/core/markdown/ledger/research.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "verified": [
+    {
+      "what": "Real documents drawn in light, dark and narrow",
+      "result": "looked at"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "ae74d4cd",
+      "tree": "d7fe01abe22ae6f30467a9cb4bffc0e94f8dfeed"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest packages/viewer/src/core/markdown",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 28.9,
+      "result": "Snapshots:   0 total · Time:        27.006 s, estimated 51 s · Ran all test suites matching /packages\\/viewer\\/src\\/core\\/markdown/i.",
+      "commit": "ae74d4cd",
+      "tree": "d7fe01abe22ae6f30467a9cb4bffc0e94f8dfeed"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Section headings with a light count on the spec, plan, research and tasks pages; no made-up ids"
+    }
+  },
+  "last_action": "Reviewed once and fixed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether plans in other formats keep every heading",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 19 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:03:21.089Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:03:21.089Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:03:21.089Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:03:21.972Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:03:22.214Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:03:33.786Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -5,7 +5,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, eyebrow, idChip, refAnchor, slugForId, statusDot } from './primitives';
+import { codicon, idChip, partOf, refAnchor, sectionHeading, slugForId, statusDot } from './primitives';
 import type { Status } from './primitives';
 import { docKind, idsIn, mapSections, renderBlocks, splitFields, type SectionCtx } from './blocks';
 
@@ -186,12 +186,12 @@ export function decisionCard(d: Decision): string {
 
 export function decisionsStrip(list: Decision[]): string {
     const turned = list.reduce((n, d) => n + d.alts.length, 0);
-    const count = turned ? `${list.length} · ${turned} turned down` : `${list.length}`;
+    const news = partOf(list.filter((d) => d.alts.length).length, list.length, `${turned} turned down`);
     const rows = list.map((d) => {
         const note = d.alts.length ? `${d.alts.length} turned down` : '';
         return `<a class="lg-strip__row" href="#${slugForId(d.id)}"><span class="lg-chip">${d.id}</span><span class="lg-strip__title">${escapeHtml(d.title.replace(/[*`]/g, ''))}</span><span class="lg-strip__meta">${note}</span></a>`;
     }).join('');
-    return `<div class="lg-strip lg-fam-decision" data-toc="Decisions"><div class="lg-strip__head">${eyebrow('decision', 'Decisions at a glance', count)}</div>${rows}</div>`;
+    return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance">${sectionHeading('Decisions at a glance', list.length, news)}${rows}</div>`;
 }
 
 function followUps(s: SectionCtx): string | null {
@@ -200,8 +200,7 @@ function followUps(s: SectionCtx): string | null {
     if (!items.length) return null;
     const rows = items.map((t, i) =>
         `<div class="lg-follow"><span class="lg-chip">F${i + 1}</span><span class="lg-follow__text">${parseInline(t)}</span><span class="lg-status">${statusDot('todo')}Deferred</span></div>`).join('');
-    const head = `<div class="lg-strip__head lg-fam-decision">${eyebrow('decision', 'Follow-ups', `${items.length} · none started`)}</div>`;
-    return `<div class="lg-followups">${head}${rows}</div>`;
+    return `<div class="lg-followups" data-toc="Follow-ups">${sectionHeading('Follow-ups', items.length)}${rows}</div>`;
 }
 
 /** plan.md "Key decisions": bold-led bullets become decision cards. */

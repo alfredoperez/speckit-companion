@@ -10,10 +10,10 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, eyebrow, idChip, priorityMark, refAnchor, slugForId, statusDot, type Family, type Status } from './primitives';
+import { codicon, eyebrow, idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
 import {
     emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange,
-    type SpecEdge, type SpecModel, type SpecStory, type SpecTask,
+    type SpecAssumption, type SpecEdge, type SpecModel, type SpecStory, type SpecTask,
 } from './specModel';
 
 export const SPEC_LEDGER_LINE = /^<div class="lg-sp[ "]/;
@@ -78,8 +78,22 @@ function mentions(text: string, id: string): boolean {
     return new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(text);
 }
 
-function sectionEyebrow(family: Family, label: string, count: number, tail = ''): string {
-    return root('lg-sp-eyebrow', `<div class="lg-sp-eyebrow-line">${eyebrow(family, label, count)}${note(tail)}</div>`).replace('<div class="lg-sp ', `<div data-toc="${escapeHtml(label)}" class="lg-sp `);
+function sectionHead(label: string, count: number, tail = ''): string {
+    return `<div class="lg-sp lg-sp-head" data-toc="${escapeHtml(label)}">${sectionHeading(label, count || undefined, tail)}</div>`;
+}
+
+/** The id lane of a row: the document's own id, or a mark when it gives none. */
+function idLane(id: string): string {
+    return id ? `<span class="lg-sp-id">${escapeHtml(id)}</span>` : '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>';
+}
+
+const EDGE_OR_ASSUMPTION = '(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}';
+const OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
+
+/** Splits a bullet's own id from its text; empty when it has none, and never a requirement's id it only cites. */
+function ownId(text: string): { id: string; text: string } {
+    const m = text.match(OWN_ID);
+    return m ? { id: m[1] ?? m[2]!, text: text.slice(m[0].length) } : { id: '', text };
 }
 
 /* ---------- header and index ---------- */
@@ -133,7 +147,7 @@ function storyProgress(story: SpecStory): { done: number; total: number } | null
 export function renderStoryIndex(model: SpecModel): string {
     if (model.stories.length === 0) return '';
     const p1 = model.stories.filter((s) => s.priority === 1).length;
-    const tail = p1 ? ` · ${p1 === 1 ? 'one is' : `${p1} are`} P1` : '';
+    const tail = partOf(p1, model.stories.length, `${p1 === 1 ? 'one is' : `${p1} are`} P1`);
     const rows = model.stories.map((s) => {
         const pr = storyProgress(s);
         const trail = `<span class="lg-sp-trail">${s.priority ? priorityMark(s.priority) : ''}${pr ? `<span class="lg-sp-note">${pr.done}/${pr.total} tasks</span>` : ''}</span>`;
@@ -141,7 +155,7 @@ export function renderStoryIndex(model: SpecModel): string {
             `<span class="lg-sp-main"><span class="lg-sp-rowtitle">${inl(s.title)}</span>` +
             `${s.desc ? `<span class="lg-sp-sub">${inl(firstSentence(s.desc))}</span>` : ''}</span>${trail}</a>`;
     }).join('');
-    return root('lg-sp-index', `<div class="lg-sp-eyebrow-line">${eyebrow('story', 'User stories', model.stories.length)}${note(tail.replace(/^ · /, '· '))}</div>${rows}`).replace('<div class="lg-sp ', '<div data-toc="User stories" class="lg-sp ');
+    return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading('User stories', model.stories.length, tail)}<div class="lg-sp-grid">${rows}</div></div>`;
 }
 
 /* ---------- story card ---------- */
@@ -234,16 +248,19 @@ export function renderEdge(edge: SpecEdge, model: SpecModel): string {
         ? `${status('done', 'Covered by a scenario')}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>`
         : '';
     return root('lg-sp-row lg-sp-edge lg-fam-guard',
-        `<span class="lg-sp-id">${escapeHtml(edge.id)}</span>` +
+        idLane(edge.id) +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge.trigger)}</span>` +
         `${edge.outcome ? `<span class="lg-sp-sub">→ ${inl(edge.outcome)}</span>` : ''}</span>` +
         `<span class="lg-sp-trail">${trail}</span>`, edge.id);
 }
 
-export function renderAssumption(id: string, text: string, confirmed: boolean, question?: string): string {
-    const trail = confirmed ? `${status('done', 'Confirmed')}${question ? `<span class="lg-sp-note">${escapeHtml(question)}</span>` : ''}` : status('todo', 'Assumed');
+export function renderAssumption(a: SpecAssumption, model: SpecModel): string {
+    const { id, text, confirmed, question } = a;
+    // "Assumed" on every row only repeats the heading.
+    const allAssumed = model.assumptions.every((x) => !x.confirmed);
+    const trail = confirmed ? `${status('done', 'Confirmed')}${question ? `<span class="lg-sp-note">${escapeHtml(question)}</span>` : ''}` : allAssumed ? '' : status('todo', 'Assumed');
     return root('lg-sp-row lg-sp-assume lg-fam-guard',
-        `<span class="lg-sp-id">${escapeHtml(id)}</span>` +
+        idLane(id) +
         `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span>` +
         `<span class="lg-sp-trail">${trail}</span>`, id);
 }
@@ -281,8 +298,8 @@ export function renderClarifications(model: SpecModel): string[] {
             return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"><span class="lg-sp-id">Q${q.n}</span>` +
                 `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(q.q)}</span>${body}</span><span class="lg-sp-trail">${trail}</span></div></div>`;
         }).join('');
-        const summary = `${eyebrow('decision', 'Clarifications')}${session.date ? ` <span class="lg-sp-note">session ${escapeHtml(session.date)}</span>` : ''}` +
-            `${note(`· ${answered} answered${open ? ` · ${open} open` : ''}`)}`;
+        const news = [session.date ? `session ${session.date}` : '', open ? `${open} open` : ''].filter(Boolean).join(' · ');
+        const summary = sectionHeading('Clarifications', session.items.length, news);
         return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open ? ' open' : ''}><summary>${summary}</summary>${rows}</details></div>`;
     });
 }
@@ -355,14 +372,16 @@ export function preprocessSpecLedger(markdown: string): string {
     let sawH1 = false;
     let reqOpen = false;
     let indexed = false;
-    let edgeN = 0;
-    let assumeN = 0;
     let questionN = 0;
 
     const slot = (render: () => string) => out.push({ render });
     const indexStories = () => {
         if (indexed) return;
         indexed = true;
+        let above = out.length - 1;
+        while (above >= 0 && typeof out[above] === 'string' && !(out[above] as string).trim()) above--;
+        // The story list's heading takes the place of the template's title right above it.
+        if (model.stories.length && /^## User Scenarios\b/i.test(String(out[above]))) out.length = above;
         slot(() => renderStoryIndex(model));
     };
     const closeReq = () => {
@@ -461,19 +480,33 @@ export function preprocessSpecLedger(markdown: string): string {
             else if (level <= 2 || (level === 3 && section === 'stories')) section = '';
             if (prev === 'req' && section !== 'req') closeReq();
 
-            if (section === 'edges' && prev !== 'edges') { slot(() => sectionEyebrow('guard', 'Edge cases', model.edges.length)); continue; }
-            if (section === 'sc' && /^success criteria/.test(lower)) { slot(() => sectionEyebrow('req', 'Success criteria', model.criteria.length, `· ${model.criteria.filter((c) => /~~|\(withdrawn/i.test(c.text)).length} withdrawn`)); continue; }
-            if (section === 'entities' && prev !== 'entities') { slot(() => sectionEyebrow('data', 'Key entities', model.entities.length)); continue; }
-            if (section === 'assume' && prev !== 'assume') { slot(() => sectionEyebrow('guard', 'Assumptions', model.assumptions.length, `· ${model.assumptions.filter((a) => !a.confirmed).length} unconfirmed`)); continue; }
+            if (section === 'edges' && prev !== 'edges') { slot(() => sectionHead('Edge cases', model.edges.length)); continue; }
+            if (section === 'sc' && /^success criteria/.test(lower)) {
+                slot(() => {
+                    const withdrawn = model.criteria.filter((c) => /~~|\(withdrawn/i.test(c.text)).length;
+                    return sectionHead('Success criteria', model.criteria.length, partOf(withdrawn, model.criteria.length, `${withdrawn} withdrawn`));
+                });
+                continue;
+            }
+            if (section === 'entities' && prev !== 'entities') { slot(() => sectionHead('Key entities', model.entities.length)); continue; }
+            if (section === 'assume' && prev !== 'assume') {
+                slot(() => {
+                    const open = model.assumptions.filter((a) => !a.confirmed).length;
+                    return sectionHead('Assumptions', model.assumptions.length, partOf(open, model.assumptions.length, `${open} unconfirmed`));
+                });
+                continue;
+            }
             if (prev === 'sc' && section === 'sc' && /^measurable outcomes/.test(lower)) continue;
             if (prev === 'req' && section === 'req' && /^functional requirements$/.test(lower)) continue;
             if (section === 'req' && /^(?:functional )?requirements\b/.test(lower) && prev !== 'req') {
                 reqOpen = true;
-                slot(() => sectionEyebrow('req', 'Requirements', model.reqs.length, tasks.length ? `· ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ''));
+                slot(() => {
+                    const untested = tasks.length ? model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length : 0;
+                    return sectionHead('Requirements', model.reqs.length, partOf(untested, model.reqs.length, `${untested} untested`));
+                });
                 continue;
             }
             out.push(`${head[1]} ${text}`);
-            if (section === 'stories') indexStories();
             continue;
         }
 
@@ -493,10 +526,7 @@ export function preprocessSpecLedger(markdown: string): string {
             const m = line.match(/^[-*]\s+(.+)$/);
             if (m) {
                 const c = continuation(lines, i + 1);
-                let body = `${m[1]}${c.text}`.trim();
-                const idm = body.match(/^\*\*(EC-\d+)\*\*:?\s*/);
-                const id = idm ? idm[1]! : `EC-${++edgeN}`;
-                if (idm) { body = body.slice(idm[0].length); edgeN++; }
+                const { id, text: body } = ownId(`${m[1]}${c.text}`.trim());
                 const split = body.match(/^(.+?)(?::\s+|\?\s+(?=\S))(.*)$/);
                 const edge: SpecEdge = { id, trigger: split ? (body.includes('?') && !body.includes(': ') ? `${split[1]}?` : split[1]!) : body, outcome: split ? split[2]! : '' };
                 model.edges.push(edge);
@@ -509,12 +539,12 @@ export function preprocessSpecLedger(markdown: string): string {
             const m = line.match(/^[-*]\s+(.+)$/);
             if (m) {
                 const c = continuation(lines, i + 1);
-                const text = `${m[1]}${c.text}`.trim();
-                const id = `A-${++assumeN}`;
+                const { id, text } = ownId(`${m[1]}${c.text}`.trim());
                 const q = text.match(/\bQ(\d+)\b/);
                 const confirmed = /\(confirmed\)|confirmed in Q\d/i.test(text) || !!q;
-                model.assumptions.push({ id, text, confirmed, question: q ? `Q${q[1]}` : undefined });
-                slot(() => renderAssumption(id, text, confirmed, q ? `Q${q[1]}` : undefined));
+                const assumption: SpecAssumption = { id, text, confirmed, question: q ? `Q${q[1]}` : undefined };
+                model.assumptions.push(assumption);
+                slot(() => renderAssumption(assumption, model));
                 i = c.next - 1;
                 continue;
             }

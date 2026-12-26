@@ -21,6 +21,14 @@ function eyebrow(family, label, count) {
   const tail = count === void 0 ? "" : ` <span class="lg-eyebrow-count">${escapeHtml(String(count))}</span>`;
   return `<span class="lg-eyebrow ${familyClass(family)}">${codicon(FAMILY_ICON[family])}${escapeHtml(label)}${tail}</span>`;
 }
+function sectionHeading(label, count, tail = "") {
+  const number = count === void 0 ? "" : ` <span class="lg-heading-count">${count}</span>`;
+  const news = tail ? ` <span class="lg-heading-tail">\xB7 ${escapeHtml(tail)}</span>` : "";
+  return `<h2 class="lg-heading">${escapeHtml(label)}${number}${news}</h2>`;
+}
+function partOf(n, total, words) {
+  return n > 0 && n < total ? words : "";
+}
 function slugForId(id) {
   const slug2 = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^us-?(\d)/, "us-$1");
   return `ref-${slug2}`;
@@ -478,20 +486,19 @@ function decisionCard(d) {
 }
 function decisionsStrip(list) {
   const turned = list.reduce((n, d) => n + d.alts.length, 0);
-  const count = turned ? `${list.length} \xB7 ${turned} turned down` : `${list.length}`;
+  const news = partOf(list.filter((d) => d.alts.length).length, list.length, `${turned} turned down`);
   const rows = list.map((d) => {
     const note2 = d.alts.length ? `${d.alts.length} turned down` : "";
     return `<a class="lg-strip__row" href="#${slugForId(d.id)}"><span class="lg-chip">${d.id}</span><span class="lg-strip__title">${escapeHtml(d.title.replace(/[*`]/g, ""))}</span><span class="lg-strip__meta">${note2}</span></a>`;
   }).join("");
-  return `<div class="lg-strip lg-fam-decision" data-toc="Decisions"><div class="lg-strip__head">${eyebrow("decision", "Decisions at a glance", count)}</div>${rows}</div>`;
+  return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance">${sectionHeading("Decisions at a glance", list.length, news)}${rows}</div>`;
 }
 function followUps(s) {
   if (!/^follow[- ]?ups?\b|^follow-up work/i.test(s.heading.text)) return null;
   const items = s.direct.map((l) => l.match(BULLET)?.[1]).filter((t) => !!t);
   if (!items.length) return null;
   const rows = items.map((t, i) => `<div class="lg-follow"><span class="lg-chip">F${i + 1}</span><span class="lg-follow__text">${parseInline(t)}</span><span class="lg-status">${statusDot("todo")}Deferred</span></div>`).join("");
-  const head = `<div class="lg-strip__head lg-fam-decision">${eyebrow("decision", "Follow-ups", `${items.length} \xB7 none started`)}</div>`;
-  return `<div class="lg-followups">${head}${rows}</div>`;
+  return `<div class="lg-followups" data-toc="Follow-ups">${sectionHeading("Follow-ups", items.length)}${rows}</div>`;
 }
 function keyDecisions(s) {
   if (!/^(?:phase 0\s*[—–-]\s*)?(?:key|design)\s+decisions\b/i.test(s.heading.text)) return null;
@@ -715,12 +722,12 @@ function preprocessDataModel(markdown) {
   const total = names.length;
   let first = true;
   const out = mapSections(markdown, (s) => {
-    const card2 = entityCard(s, names);
-    if (card2) {
-      if (!first) return card2;
+    const card = entityCard(s, names);
+    if (card) {
+      if (!first) return card;
       first = false;
       return `<div class="lg-data-head lg-fam-data">${eyebrow("data", "Data model", `${total} ${total === 1 ? "entity" : "entities"}`)}</div>
-${card2}`;
+${card}`;
     }
     return relations(s, names);
   });
@@ -1014,9 +1021,8 @@ function verdictMark(v, label) {
   const dot = v === "pass" ? statusDot("done") : v === "fail" ? statusDot("fail") : statusDot("todo");
   return `<span class="pl-verdict pl-verdict--${v}">${dot}${escapeHtml(label ?? VERDICT_WORD[v])}</span>`;
 }
-function card(cls, id, head, body, toc) {
-  const idAttr = (id ? ` id="${id}"` : "") + (toc ? ` data-toc="${toc}"` : "");
-  return `<div class="pl-card ${cls}"${idAttr}><div class="pl-head">${head}</div>${body}</div>`;
+function section(cls, id, label, head, body) {
+  return `<div class="pl-section"${id ? ` id="${id}"` : ""} data-toc="${escapeHtml(label)}"><div class="pl-section-head">${head}</div><div class="pl-card ${cls}">${body}</div></div>`;
 }
 function sectionRange(lines, title, from = 0) {
   for (let i = from; i < lines.length; i++) {
@@ -1059,8 +1065,7 @@ function preprocessTechnicalContext(markdown) {
     const shown = facts.slice(0, 6).map(cell).join("");
     const rest = facts.slice(6);
     const more = rest.length ? `<details class="pl-more"><summary>${rest.length} more facts \xB7 ${escapeHtml(rest.map((f) => f.key.replace(/[*`]/g, "")).join(", "))}</summary><div class="tech-grid">${rest.map(cell).join("")}</div></details>` : "";
-    const count = `${facts.length} facts${open ? ` \xB7 ${open} open` : ""}`;
-    out.push(card("lg-fam-data", null, eyebrow("data", "Technical context", count), `<div class="tech-grid">${shown}</div>${more}`, "Technical context"));
+    out.push(section("lg-fam-data", null, "Technical context", sectionHeading("Technical context", facts.length, open ? `${open} open` : ""), `<div class="tech-grid">${shown}</div>${more}`));
     facts = [];
   };
   for (const line of lines) {
@@ -1189,8 +1194,8 @@ function preprocessConstitution(markdown) {
     }
     const gate = gateOf(rows);
     const justified = rows.filter((r) => r.verdict === "justified").length;
-    const count = `${rows.length} principles${gate.fails ? ` \xB7 ${gate.fails} fails` : ""}${justified ? ` \xB7 ${justified} justified` : ""}`;
-    out.push(card("lg-fam-guard", "plan-gate", eyebrow("guard", "Constitution check", count) + verdictMark(gate.verdict, gate.word), rows.map(gateRowHtml).join(""), "Constitution check"));
+    const news = [gate.fails ? `${gate.fails} fails` : "", justified ? `${justified} justified` : ""].filter(Boolean).join(" \xB7 ");
+    out.push(section("lg-fam-guard", "plan-gate", "Constitution check", sectionHeading("Constitution check", rows.length, news) + verdictMark(gate.verdict, gate.word), rows.map(gateRowHtml).join("")));
     const keep = body.filter((l) => l.trim() && !isTableLine2(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, "")));
     if (keep.length) out.push("", ...keep, "");
     i = end;
@@ -1213,7 +1218,6 @@ function preprocessComplexity(markdown) {
     const table = readTable(body);
     const real = table ? table.rows.filter((r) => r[0] && !/^[[<{]/.test(r[0])) : [];
     const empty = body.find((l) => /\bno\b.*\b(violations?|deviations?)\b/i.test(l));
-    const head = (count) => eyebrow("guard", "Complexity tracking", count);
     if (table && real.length) {
       const cx = real.map((r) => {
         const why = (r[1] ?? "").trim();
@@ -1223,11 +1227,11 @@ function preprocessComplexity(markdown) {
         const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler alternative: missing</span>';
         return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[0] || "Violation")}</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0])}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[1] || "Why needed")}</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[2] || "Simpler alternative")}</span>${altHtml}</div>${verdictMark(v, v === "pending" ? "Needs justification" : "Justified")}</div>`;
       });
-      const justified = real.filter((r) => (r[1] ?? "").trim()).length;
-      out.push(card("lg-fam-guard", "plan-complexity", head(`${justified} justified`), cx.join("")));
+      const open = real.filter((r) => !(r[1] ?? "").trim()).length;
+      out.push(section("lg-fam-guard", "plan-complexity", "Complexity tracking", sectionHeading("Complexity tracking", real.length, open ? `${open} without a reason` : ""), cx.join("")));
     } else if (empty) {
       const clear = `<span class="pl-verdict pl-verdict--pass">${codicon("check")}Clear</span>`;
-      out.push(card("lg-fam-guard", "plan-complexity", head("0"), `<div class="pl-empty"><span>${parseInline(empty.trim())}</span>${clear}</div>`));
+      out.push(section("lg-fam-guard", "plan-complexity", "Complexity tracking", sectionHeading("Complexity tracking"), `<div class="pl-empty"><span>${parseInline(empty.trim())}</span>${clear}</div>`));
     } else {
       out.push(...lines.slice(i, end));
     }
@@ -1291,18 +1295,21 @@ function treeName(e) {
   if (e.dir || !/^[\w.@\-/*{}]+$/.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
   return `<span class="pl-tree-name lg-file" data-file="${escapeHtml(e.path).replace(/"/g, "&quot;")}">${pre}${base}</span>`;
 }
-function treeHtml(entries, withId) {
+function treeHtml(entries, withId, title) {
   const files = entries.filter((e) => !e.dir);
   const added = files.filter((e) => e.change === "new").length;
   const changed = files.filter((e) => e.change === "modified").length;
-  const count = [`${files.length} files`, added ? `${added} new` : "", changed ? `${changed} modified` : ""].filter(Boolean).join(" \xB7 ");
+  const news = [added ? `${added} new` : "", changed ? `${changed} modified` : ""].filter(Boolean).join(" \xB7 ");
   const rows = entries.map((e) => {
     const note2 = e.note ? `<span class="pl-tree-note" title="${escapeHtml(e.note.replace(/`/g, "")).replace(/"/g, "&quot;")}">${parseInline(e.note)}</span>` : "";
     const stat = e.change && !e.dir ? `<span class="pl-tree-stat pl-tree-stat--${e.change}" title="${CHANGE_LABEL[e.change].word}"><span aria-hidden="true">${CHANGE_LABEL[e.change].letter}</span><span class="sr-only">${CHANGE_LABEL[e.change].word}</span></span>` : "";
     const tone = e.change === "new" ? " pl-tree-row--new" : "";
     return `<div class="pl-tree-row${e.dir ? " pl-tree-row--dir" : ""}${tone}" style="--d:${e.depth}">${treeIcon(e)}${treeName(e)}${note2}${stat}</div>`;
   }).join("");
-  return card("lg-fam-task pl-tree", withId ? "plan-structure" : null, eyebrow("task", "Project structure", count), rows, withId ? "Project structure" : void 0);
+  const id = withId ? "plan-structure" : null;
+  if (title) return section("pl-tree", id, title, sectionHeading(title, files.length, news), rows);
+  const count = `${files.length} ${files.length === 1 ? "file" : "files"}${news ? ` \xB7 ${news}` : ""}`;
+  return `<div class="pl-card pl-tree"${id ? ` id="${id}"` : ""}><div class="pl-tree-count">${count}</div>${rows}</div>`;
 }
 var STRUCTURE_SECTION = /^(Project Structure|Source Code|Structure)\b/i;
 function preprocessProjectTree(markdown) {
@@ -1330,7 +1337,11 @@ function preprocessProjectTree(markdown) {
       out.push(line);
       continue;
     }
-    out.push(treeHtml(entries, !idUsed));
+    let above = out.length - 1;
+    while (above >= 0 && !out[above].trim()) above--;
+    const title = (out[above]?.match(H2)?.[1] ?? "").replace(/[*`]/g, "");
+    if (title) out.length = above;
+    out.push(treeHtml(entries, !idUsed, title));
     idUsed = true;
     i = end;
   }
@@ -2017,7 +2028,7 @@ function tasksHeader(model) {
     return `<button type="button" class="lg-filter" data-lg-story="${attr(id)}" aria-pressed="false"><code>${escapeHtml(id)}</code>${title ? ` ${escapeHtml(title)}` : ""}</button>`;
   }).join("") + `</div>` : "";
   const hide = `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>`;
-  return `<div class="lg-tasks-header"><div class="lg-tasks-eyebrow">${eyebrow("task", "Tasks", `${plural(c.total, "task")} \xB7 ${plural(model.phases.length, "phase")}`)}</div><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${groups}</div><div class="lg-tasks-controls">${filters}${hide}</div></div>`;
+  return `<div class="lg-tasks-header"><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` \xB7 ${plural(model.phases.length, "phase")}` : ""}</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${groups}</div><div class="lg-tasks-controls">${filters}${hide}</div></div>`;
 }
 function phaseChips(p) {
   return p.mvp ? '<span class="lg-phase-chip">MVP</span>' : "";
@@ -2134,7 +2145,7 @@ function dependencyChain(body, model) {
   if (known === 0) return null;
   const notes = bullets.filter((_, i) => i !== arrow).map((b) => `<li>${parseInline(b)}</li>`).join("");
   const arrowIcon = `<span class="lg-arrow" aria-hidden="true">${codicon("arrow-right")}</span>`;
-  return `<div class="lg-chain"><div class="lg-chain-eyebrow">${eyebrow("task", "Execution order", `${plural(out.length, "step")} \xB7 ${plural(model.tasks.length, "task")}`)}</div><div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ""}</div>`;
+  return `<div class="lg-chain" data-toc="Execution order">${sectionHeading("Execution order", out.length)}<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ""}</div>`;
 }
 function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
   const lines = markdown.split("\n");
@@ -2923,8 +2934,8 @@ function renderStatesCard(body, info, context) {
   const shown = frames[start] ? `<div class="states-shown">${frames[start]}</div>` : "";
   const stash = frames.some(Boolean) ? `<div class="states-screens" hidden>${frames.map((html, i) => html ? `<div data-state="${i}">${html}</div>` : "").join("")}</div>` : "";
   const note2 = context.note ? `<div class="states-note">${escapeHtml(context.note)}</div>` : "";
-  const card2 = `<div class="states-card"><div class="states-top"><span class="states-badge">states</span>${titleHtml}${legend}</div><div class="states-hint">${droppedLabels(parsed) ? "Pick a state to read what it means and where it goes" : "Pick a state to read what it means"}</div>${renderDiagram(parsed)}<div class="states-caption" aria-live="polite"><strong>${escapeHtml(states[start].name)}</strong>: ${escapeHtml(states[start].sentence)}</div>${movesHtml(parsed, start)}${shown}${stash}<ul class="states-list">${list}</ul>${note2}<span class="line-content" hidden>${escapeHtml(body.trim())}</span></div>`;
-  return context.wrapLine(card2, context.firstLine);
+  const card = `<div class="states-card"><div class="states-top"><span class="states-badge">states</span>${titleHtml}${legend}</div><div class="states-hint">${droppedLabels(parsed) ? "Pick a state to read what it means and where it goes" : "Pick a state to read what it means"}</div>${renderDiagram(parsed)}<div class="states-caption" aria-live="polite"><strong>${escapeHtml(states[start].name)}</strong>: ${escapeHtml(states[start].sentence)}</div>${movesHtml(parsed, start)}${shown}${stash}<ul class="states-list">${list}</ul>${note2}<span class="line-content" hidden>${escapeHtml(body.trim())}</span></div>`;
+  return context.wrapLine(card, context.firstLine);
 }
 
 // packages/viewer/src/core/markdown/ledger/specModel.ts
@@ -2974,6 +2985,7 @@ function splitScenario(line) {
   }));
 }
 function scenarioFor(edge2, stories) {
+  if (!edge2.id) return void 0;
   const named = new RegExp(`\\b${edge2.id}\\b`);
   return stories.find((s) => s.scenarios.some((text) => named.test(text)));
 }
@@ -3046,8 +3058,17 @@ function taskChip(list) {
 function mentions(text, id) {
   return new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(text);
 }
-function sectionEyebrow(family, label, count, tail = "") {
-  return root("lg-sp-eyebrow", `<div class="lg-sp-eyebrow-line">${eyebrow(family, label, count)}${note(tail)}</div>`).replace('<div class="lg-sp ', `<div data-toc="${escapeHtml(label)}" class="lg-sp `);
+function sectionHead(label, count, tail = "") {
+  return `<div class="lg-sp lg-sp-head" data-toc="${escapeHtml(label)}">${sectionHeading(label, count || void 0, tail)}</div>`;
+}
+function idLane(id) {
+  return id ? `<span class="lg-sp-id">${escapeHtml(id)}</span>` : '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>';
+}
+var EDGE_OR_ASSUMPTION = "(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}";
+var OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
+function ownId(text) {
+  const m = text.match(OWN_ID);
+  return m ? { id: m[1] ?? m[2], text: text.slice(m[0].length) } : { id: "", text };
 }
 function statusKind(value) {
   if (/implement|complete|done|ship/i.test(value)) return "done";
@@ -3090,13 +3111,13 @@ function storyProgress(story) {
 function renderStoryIndex(model) {
   if (model.stories.length === 0) return "";
   const p1 = model.stories.filter((s) => s.priority === 1).length;
-  const tail = p1 ? ` \xB7 ${p1 === 1 ? "one is" : `${p1} are`} P1` : "";
+  const tail = partOf(p1, model.stories.length, `${p1 === 1 ? "one is" : `${p1} are`} P1`);
   const rows = model.stories.map((s) => {
     const pr = storyProgress(s);
     const trail = `<span class="lg-sp-trail">${s.priority ? priorityMark(s.priority) : ""}${pr ? `<span class="lg-sp-note">${pr.done}/${pr.total} tasks</span>` : ""}</span>`;
     return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-sp-id lg-fam-story">${escapeHtml(s.id)}</span><span class="lg-sp-main"><span class="lg-sp-rowtitle">${inl(s.title)}</span>${s.desc ? `<span class="lg-sp-sub">${inl(firstSentence(s.desc))}</span>` : ""}</span>${trail}</a>`;
   }).join("");
-  return root("lg-sp-index", `<div class="lg-sp-eyebrow-line">${eyebrow("story", "User stories", model.stories.length)}${note(tail.replace(/^ · /, "\xB7 "))}</div>${rows}`).replace('<div class="lg-sp ', '<div data-toc="User stories" class="lg-sp ');
+  return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading("User stories", model.stories.length, tail)}<div class="lg-sp-grid">${rows}</div></div>`;
 }
 function scenarioHtml(scenario) {
   const rows = splitScenario(scenario).map((step) => {
@@ -3170,15 +3191,17 @@ function renderEdge(edge2, model) {
   const trail = hit ? `${status("done", "Covered by a scenario")}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>` : "";
   return root(
     "lg-sp-row lg-sp-edge lg-fam-guard",
-    `<span class="lg-sp-id">${escapeHtml(edge2.id)}</span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span><span class="lg-sp-trail">${trail}</span>`,
+    idLane(edge2.id) + `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span><span class="lg-sp-trail">${trail}</span>`,
     edge2.id
   );
 }
-function renderAssumption(id, text, confirmed, question) {
-  const trail = confirmed ? `${status("done", "Confirmed")}${question ? `<span class="lg-sp-note">${escapeHtml(question)}</span>` : ""}` : status("todo", "Assumed");
+function renderAssumption(a, model) {
+  const { id, text, confirmed, question } = a;
+  const allAssumed = model.assumptions.every((x) => !x.confirmed);
+  const trail = confirmed ? `${status("done", "Confirmed")}${question ? `<span class="lg-sp-note">${escapeHtml(question)}</span>` : ""}` : allAssumed ? "" : status("todo", "Assumed");
   return root(
     "lg-sp-row lg-sp-assume lg-fam-guard",
-    `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span><span class="lg-sp-trail">${trail}</span>`,
+    idLane(id) + `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span><span class="lg-sp-trail">${trail}</span>`,
     id
   );
 }
@@ -3209,7 +3232,8 @@ function renderClarifications(model) {
       const body = q.a !== void 0 ? `<span class="lg-sp-answer">${inl(q.a)}</span>` : '<span class="lg-sp-sub">No answer yet.</span>';
       return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"><span class="lg-sp-id">Q${q.n}</span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(q.q)}</span>${body}</span><span class="lg-sp-trail">${trail}</span></div></div>`;
     }).join("");
-    const summary = `${eyebrow("decision", "Clarifications")}${session.date ? ` <span class="lg-sp-note">session ${escapeHtml(session.date)}</span>` : ""}${note(`\xB7 ${answered} answered${open ? ` \xB7 ${open} open` : ""}`)}`;
+    const news = [session.date ? `session ${session.date}` : "", open ? `${open} open` : ""].filter(Boolean).join(" \xB7 ");
+    const summary = sectionHeading("Clarifications", session.items.length, news);
     return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open ? " open" : ""}><summary>${summary}</summary>${rows}</details></div>`;
   });
 }
@@ -3279,17 +3303,18 @@ function preprocessSpecLedger(markdown) {
   const model = emptyModel();
   const out = [];
   let inFence = false;
-  let section = "";
+  let section2 = "";
   let sawH1 = false;
   let reqOpen = false;
   let indexed = false;
-  let edgeN = 0;
-  let assumeN = 0;
   let questionN = 0;
   const slot = (render) => out.push({ render });
   const indexStories = () => {
     if (indexed) return;
     indexed = true;
+    let above = out.length - 1;
+    while (above >= 0 && typeof out[above] === "string" && !out[above].trim()) above--;
+    if (model.stories.length && /^## User Scenarios\b/i.test(String(out[above]))) out.length = above;
     slot(() => renderStoryIndex(model));
   };
   const closeReq = () => {
@@ -3355,7 +3380,7 @@ function preprocessSpecLedger(markdown) {
       }
       if (/^clarifications\b/.test(lower)) {
         closeReq();
-        section = "";
+        section2 = "";
         let j = i + 1;
         let session = { date: "", items: [] };
         const sessions = [session];
@@ -3388,49 +3413,57 @@ function preprocessSpecLedger(markdown) {
         i = j - 1;
         continue;
       }
-      const prev = section;
-      if (/^user scenarios/.test(lower)) section = "stories";
-      else if (/^edge cases/.test(lower)) section = "edges";
-      else if (/^(?:functional )?requirements\b/.test(lower) && level <= 2) section = "req";
-      else if (/^success criteria/.test(lower)) section = "sc";
-      else if (/key entities/.test(lower)) section = "entities";
-      else if (/^assumptions/.test(lower)) section = "assume";
-      else if (level <= 2 || level === 3 && section === "stories") section = "";
-      if (prev === "req" && section !== "req") closeReq();
-      if (section === "edges" && prev !== "edges") {
-        slot(() => sectionEyebrow("guard", "Edge cases", model.edges.length));
+      const prev = section2;
+      if (/^user scenarios/.test(lower)) section2 = "stories";
+      else if (/^edge cases/.test(lower)) section2 = "edges";
+      else if (/^(?:functional )?requirements\b/.test(lower) && level <= 2) section2 = "req";
+      else if (/^success criteria/.test(lower)) section2 = "sc";
+      else if (/key entities/.test(lower)) section2 = "entities";
+      else if (/^assumptions/.test(lower)) section2 = "assume";
+      else if (level <= 2 || level === 3 && section2 === "stories") section2 = "";
+      if (prev === "req" && section2 !== "req") closeReq();
+      if (section2 === "edges" && prev !== "edges") {
+        slot(() => sectionHead("Edge cases", model.edges.length));
         continue;
       }
-      if (section === "sc" && /^success criteria/.test(lower)) {
-        slot(() => sectionEyebrow("req", "Success criteria", model.criteria.length, `\xB7 ${model.criteria.filter((c) => /~~|\(withdrawn/i.test(c.text)).length} withdrawn`));
+      if (section2 === "sc" && /^success criteria/.test(lower)) {
+        slot(() => {
+          const withdrawn = model.criteria.filter((c) => /~~|\(withdrawn/i.test(c.text)).length;
+          return sectionHead("Success criteria", model.criteria.length, partOf(withdrawn, model.criteria.length, `${withdrawn} withdrawn`));
+        });
         continue;
       }
-      if (section === "entities" && prev !== "entities") {
-        slot(() => sectionEyebrow("data", "Key entities", model.entities.length));
+      if (section2 === "entities" && prev !== "entities") {
+        slot(() => sectionHead("Key entities", model.entities.length));
         continue;
       }
-      if (section === "assume" && prev !== "assume") {
-        slot(() => sectionEyebrow("guard", "Assumptions", model.assumptions.length, `\xB7 ${model.assumptions.filter((a) => !a.confirmed).length} unconfirmed`));
+      if (section2 === "assume" && prev !== "assume") {
+        slot(() => {
+          const open = model.assumptions.filter((a) => !a.confirmed).length;
+          return sectionHead("Assumptions", model.assumptions.length, partOf(open, model.assumptions.length, `${open} unconfirmed`));
+        });
         continue;
       }
-      if (prev === "sc" && section === "sc" && /^measurable outcomes/.test(lower)) continue;
-      if (prev === "req" && section === "req" && /^functional requirements$/.test(lower)) continue;
-      if (section === "req" && /^(?:functional )?requirements\b/.test(lower) && prev !== "req") {
+      if (prev === "sc" && section2 === "sc" && /^measurable outcomes/.test(lower)) continue;
+      if (prev === "req" && section2 === "req" && /^functional requirements$/.test(lower)) continue;
+      if (section2 === "req" && /^(?:functional )?requirements\b/.test(lower) && prev !== "req") {
         reqOpen = true;
-        slot(() => sectionEyebrow("req", "Requirements", model.reqs.length, tasks.length ? `\xB7 ${model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length} untested` : ""));
+        slot(() => {
+          const untested = tasks.length ? model.reqs.filter((r) => !tasks.some((t) => t.refs.includes(r.id))).length : 0;
+          return sectionHead("Requirements", model.reqs.length, partOf(untested, model.reqs.length, `${untested} untested`));
+        });
         continue;
       }
       out.push(`${head[1]} ${text}`);
-      if (section === "stories") indexStories();
       continue;
     }
-    if (section === "req" || section === "sc") {
+    if (section2 === "req" || section2 === "sc") {
       const m = line.match(/^[-*]\s+\**((?:[A-Z]{2,5})-\d+[a-z]?)\**:?\s*(.*)$/);
       if (m) {
         const c = continuation(lines, i + 1);
         const text = `${m[2]}${c.text}`.trim();
         const id = m[1];
-        if (section === "req") {
+        if (section2 === "req") {
           model.reqs.push({ id, text });
           slot(() => renderRequirement(id, text, model));
         } else {
@@ -3441,17 +3474,11 @@ function preprocessSpecLedger(markdown) {
         continue;
       }
     }
-    if (section === "edges") {
+    if (section2 === "edges") {
       const m = line.match(/^[-*]\s+(.+)$/);
       if (m) {
         const c = continuation(lines, i + 1);
-        let body = `${m[1]}${c.text}`.trim();
-        const idm = body.match(/^\*\*(EC-\d+)\*\*:?\s*/);
-        const id = idm ? idm[1] : `EC-${++edgeN}`;
-        if (idm) {
-          body = body.slice(idm[0].length);
-          edgeN++;
-        }
+        const { id, text: body } = ownId(`${m[1]}${c.text}`.trim());
         const split = body.match(/^(.+?)(?::\s+|\?\s+(?=\S))(.*)$/);
         const edge2 = { id, trigger: split ? body.includes("?") && !body.includes(": ") ? `${split[1]}?` : split[1] : body, outcome: split ? split[2] : "" };
         model.edges.push(edge2);
@@ -3460,21 +3487,21 @@ function preprocessSpecLedger(markdown) {
         continue;
       }
     }
-    if (section === "assume") {
+    if (section2 === "assume") {
       const m = line.match(/^[-*]\s+(.+)$/);
       if (m) {
         const c = continuation(lines, i + 1);
-        const text = `${m[1]}${c.text}`.trim();
-        const id = `A-${++assumeN}`;
+        const { id, text } = ownId(`${m[1]}${c.text}`.trim());
         const q = text.match(/\bQ(\d+)\b/);
         const confirmed = /\(confirmed\)|confirmed in Q\d/i.test(text) || !!q;
-        model.assumptions.push({ id, text, confirmed, question: q ? `Q${q[1]}` : void 0 });
-        slot(() => renderAssumption(id, text, confirmed, q ? `Q${q[1]}` : void 0));
+        const assumption = { id, text, confirmed, question: q ? `Q${q[1]}` : void 0 };
+        model.assumptions.push(assumption);
+        slot(() => renderAssumption(assumption, model));
         i = c.next - 1;
         continue;
       }
     }
-    if (section === "entities") {
+    if (section2 === "entities") {
       const m = line.match(/^[-*]\s+\*\*(.+?)\*\*\s*(\([^)]*\))?\s*[:—–-]?\s*(.*)$/);
       if (m) {
         const c = continuation(lines, i + 1);
@@ -4016,8 +4043,8 @@ function renderMarkdown(markdown) {
   markdown = preprocessRequirements(markdown);
   markdown = preprocessEntities(markdown);
   markdown = preprocessChecklist(markdown, source);
-  markdown = preprocessPlan(markdown);
   markdown = preprocessLedgerArtifacts(markdown);
+  markdown = preprocessPlan(markdown);
   markdown = preprocessDecisions(markdown);
   markdown = parseAcceptanceScenarios(markdown);
   markdown = preprocessCallouts(markdown);

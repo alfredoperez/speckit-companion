@@ -36,6 +36,18 @@ export function eyebrow(family: Family, label: string, count?: string | number):
     return `<span class="lg-eyebrow ${familyClass(family)}">${codicon(FAMILY_ICON[family])}${escapeHtml(label)}${tail}</span>`;
 }
 
+/** A main section's heading: its text, then its count as a light numeral, then a small tail when there is news. */
+export function sectionHeading(label: string, count?: number, tail = ''): string {
+    const number = count === undefined ? '' : ` <span class="lg-heading-count">${count}</span>`;
+    const news = tail ? ` <span class="lg-heading-tail">· ${escapeHtml(tail)}</span>` : '';
+    return `<h2 class="lg-heading">${escapeHtml(label)}${number}${news}</h2>`;
+}
+
+/** A tail is news only when it covers some rows and not all: "1 withdrawn", never "0 withdrawn" or "5 unconfirmed" of 5. */
+export function partOf(n: number, total: number, words: string): string {
+    return n > 0 && n < total ? words : '';
+}
+
 /** `US1` and `US-1` share one anchor; every other id keeps its own shape. */
 export function slugForId(id: string): string {
     const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^us-?(\d)/, 'us-$1');

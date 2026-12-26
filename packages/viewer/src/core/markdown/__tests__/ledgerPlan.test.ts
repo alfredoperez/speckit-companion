@@ -28,6 +28,7 @@ describe('ConstitutionCheck', () => {
         expect(out).toContain('<span class="pl-gate-num">II</span>');
         expect(out).toContain('Composability &amp; Modularity');
         expect(out).toContain('Gate passed');
+        expect(out).toContain('<h2 class="lg-heading">Constitution check <span class="lg-heading-count">2</span></h2>');
         expect(out).not.toContain('GATE: Must pass');
         expect(out).toContain('## Project Structure');
     });
@@ -88,7 +89,7 @@ describe('ComplexityTracking', () => {
         expect(out).toContain('pl-cx-row');
         expect(out).toContain('New --waves mode');
         expect(out).toContain('Justified');
-        expect(out).toContain('1 justified');
+        expect(out).toContain('Complexity tracking <span class="lg-heading-count">1</span>');
     });
 
     it('flags a missing justification with a dashed slot and a word', () => {
@@ -135,7 +136,8 @@ describe('ProjectTree', () => {
         expect(out).toContain('pl-tree-stat--new');
         expect(out).toContain('pl-tree-stat--modified');
         expect((out.match(/pl-tree-stat /g) ?? []).length).toBe(2);
-        expect(out).toContain('3 files · 1 new · 1 modified');
+        expect(out).toContain('<h2 class="lg-heading">Project Structure <span class="lg-heading-count">3</span> <span class="lg-heading-tail">· 1 new · 1 modified</span></h2>');
+        expect(out).not.toContain('## Project Structure');
         expect(out).not.toContain('```');
     });
 
@@ -174,7 +176,7 @@ describe('TechnicalContext', () => {
     it('shows an open question as a hollow ring and a word, and counts it', () => {
         const out = preprocessTechnicalContext('## Technical Context\n\n**Storage**: NEEDS CLARIFICATION\n**Testing**: jest\n');
         expect(out).toContain('Needs clarification');
-        expect(out).toContain('2 facts · 1 open');
+        expect(out).toContain('1 open');
     });
 
     it('folds facts past six into a disclosure naming them', () => {
@@ -262,5 +264,13 @@ describe('ConstitutionCheck verdict reading', () => {
     it('keeps a bold bullet that carries no verdict', () => {
         const out = preprocessConstitution('## Constitution Check\n\n- **I. A**: PASS ok\n- **Note**: reviewed by hand\n');
         expect(out).toContain('reviewed by hand');
+    });
+});
+
+describe('sections beside each other', () => {
+    it('keeps the decision cards of a section right above the file tree', () => {
+        const html = renderMarkdown('# Implementation Plan: X\n\n## Summary\n\nText.\n\n## Key decisions\n\n- **Use the store**: it is there.\n\n## Project Structure\n\n```text\nsrc/\n├── a.ts # new\n```\n');
+        expect(html).toContain('lg-decision');
+        expect(html).toContain('pl-tree');
     });
 });

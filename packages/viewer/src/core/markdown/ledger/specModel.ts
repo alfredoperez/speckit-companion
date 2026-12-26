@@ -27,12 +27,14 @@ export interface SpecItem {
 }
 
 export interface SpecEdge {
+    /** Empty when the document gives none. */
     id: string;
     trigger: string;
     outcome: string;
 }
 
 export interface SpecAssumption {
+    /** Empty when the document gives none. */
     id: string;
     text: string;
     confirmed: boolean;
@@ -130,6 +132,7 @@ export function splitScenario(line: string): SpecScenarioStep[] {
 
 /** The story with a scenario that names the edge case by its id. */
 export function scenarioFor(edge: SpecEdge, stories: SpecStory[]): SpecStory | undefined {
+    if (!edge.id) return undefined;
     const named = new RegExp(`\\b${edge.id}\\b`);
     return stories.find((s) => s.scenarios.some((text) => named.test(text)));
 }
