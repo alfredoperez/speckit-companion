@@ -8,12 +8,12 @@
  * Keep free of `vscode` imports.
  */
 
+import type { ProjectSetup, SetupKind } from './setup';
+
 /** What a node does. Drawn as a chip beside its name. */
 type NodeKind = 'investigate' | 'author' | 'gate' | 'control';
 
 /** Where a hook attaches relative to its anchor. */
-import type { ProjectSetup, SetupKind } from './setup';
-
 export type HookWhen = 'before' | 'after';
 
 /** How a hook acts when it fires. Mirrors `HOOK_TYPES` in companion_config.py. */

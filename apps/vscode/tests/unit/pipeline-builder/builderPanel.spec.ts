@@ -1502,4 +1502,13 @@ describe('Project setup', () => {
         await panel.__receive({ type: 'readSetup' });
         expect(panel.__lastPosted('projectSetup').setup.installed.workflow[0].id).toBe('speckit');
     });
+
+    it('waits for a page that is still loading, instead of asking nobody', async () => {
+        PipelineBuilderPanel.show(
+            { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+            vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, true);
+        expect(panel.__lastPosted('openSetup')).toBeUndefined();
+        await panel.__receive({ type: 'ready' });
+        expect(panel.__lastPosted('openSetup')).toBeDefined();
+    });
 });

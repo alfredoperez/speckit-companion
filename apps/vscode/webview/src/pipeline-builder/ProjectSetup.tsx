@@ -22,7 +22,7 @@ export interface ProjectSetupProps {
     project?: string;
     narrow?: boolean;
     /** On a stock board: the workflow it draws, and how to draw another. */
-    board?: { drawn?: string; onDraw: (id: string) => void };
+    board?: { drawn?: string; drawable: string[]; onDraw: (id: string) => void };
     presets: SpecPreset[];
     presetActions: Omit<PresetsPanelProps, 'presets'>;
     onOpenFile: (kind: SetupKind, id: string) => void;
@@ -78,7 +78,7 @@ function Panel(props: ProjectSetupProps & { setup: Setup }) {
                     row={item => (
                         <SetupRow key={item.id} item={item} narrow={narrow} menu={open(item)}
                             note={board && board.drawn === item.id ? 'On the board' : undefined}
-                            action={board && board.drawn !== item.id && !item.problem ? {
+                            action={board && board.drawn !== item.id && board.drawable.includes(item.id) ? {
                                 label: 'Draw', says: `Draw ${item.name} on the board`, run: () => board.onDraw(item.id),
                             } : undefined} />
                     )} />

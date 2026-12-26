@@ -220,5 +220,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.7,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "2d63b619",
+      "tree": "70391c80d14d505f09f266caaaa2727051c50c8a"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.1,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "2d63b619",
+      "tree": "70391c80d14d505f09f266caaaa2727051c50c8a"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 pipeline-builder/builderPanel ProjectSetup HookModal NodePopover StockHooks workspaceTrust",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 25.3,
+      "result": "Snapshots:   0 total · Time:        24.057 s · Ran all test suites matching /pipeline-builder\\/builderPanel|ProjectSetup|HookModal|NodePopover|StockHooks|workspaceTrust/i.",
+      "commit": "2d63b619",
+      "tree": "70391c80d14d505f09f266caaaa2727051c50c8a"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:41:59.333Z"
+    }
   ]
 }
