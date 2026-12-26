@@ -16,7 +16,7 @@ Run the full Companion pipeline by **invoking each per-step command for real**, 
 
 2. **Invoke each command in order — actually run it, don't re-enact it.** Use your command/skill invocation tool (the same `speckit.companion.*` command a person would type) for each step, waiting for its full work to finish before starting the next. Each command does its *own* size-classification, artifact generation, and capture — your job is only to call them in sequence and not stop:
    - `speckit.companion.specify <the request>` — runs the real specify command: makes the spec folder the way this project starts a spec, classifies size, writes the full spec, persists the size.
-   - **Stay on the folder specify made, for the rest of the run.** That folder is `<feature_directory>`; name it in every later dispatch. When specify made a worktree, the run lives there: `cd` into the worktree before every later command and dispatch, and name the folder by its absolute path. Never go back to the first checkout. Then mark the record:
+   - **Stay on the folder specify made, for the rest of the run.** The folder specify printed is `<feature_directory>`, never the one in the first checkout's `.specify/feature.json`; name it in every later dispatch. When specify made a worktree, the run lives there: `cd` into the worktree before every later command and dispatch, and name the folder by its absolute path. Never go back to the first checkout. Then mark the record:
      ```bash
      python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set unattended=true
      ```

@@ -7,7 +7,7 @@ reads: []
 ---
 1. **Resolve the feature directory and put it on a branch of its own.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work.
 
-   If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use that folder, point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`, and go straight to its branch below.
+   If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use that folder: create it if it is missing, point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`, and go straight to its branch below.
 
    Otherwise number the feature against everything that already claims a number, not only what is on disk. A teammate's branch may hold `014` with no `specs/014-…` here yet:
    ```bash
