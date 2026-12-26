@@ -167,6 +167,8 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 
      Put the task checklist **only** in `tasks.md`. A second copy in the spec would drift. `spec.md` keeps the Approach; `tasks.md` owns the tasks.
 
+     **Hooks other extensions put on plan and tasks still count.** When `.specify/extensions.yml` lists any under `hooks.before_plan`, `after_plan`, `before_tasks` or `after_tasks` whose `extension` is not `companion`, follow "Hooks of a folded step" in `.specify/extensions/companion/commands/reference/speckit-hooks.md`.
+
      Do **not** run `speckit.companion.plan` or `speckit.companion.tasks`: the three lean files plus the lifecycle fold below record those steps as satisfied.
    - **`normal`, full pipeline.** Write `spec.md` only: no appended Approach section, no `plan.md` / `tasks.md` here, no lifecycle fold. Plan and tasks are produced and recorded by their own `speckit.companion.plan` and `speckit.companion.tasks` runs.
 <!-- /speckit-companion:node branch -->

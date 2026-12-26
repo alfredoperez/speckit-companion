@@ -32,8 +32,16 @@ Let `<step>` be this command's phase: `specify`, `plan`, `tasks`, or `implement`
   Wait for the result of the hook command before proceeding to the Outline.
   ```
 
-  Those labels are the **before** pass's. In the **after** pass drop `Pre-` from the label and drop the closing wait line.
+  **Then run it, and wait for it to finish, before you go on.** The block alone runs nothing. Invoke the command the way you would invoke it yourself in this session, in the spelling this project registered. If it fails, or this host cannot run it, say so in one line that names the hook and go on.
+
+  Those labels are the **before** pass's. In the **after** pass drop `Pre-` from the label and drop the block's closing wait line; a mandatory hook is still run and waited for.
 
 For `specify`, branch creation is normally one of these `before_specify` hooks (the git extension); the spec directory and its files are always created by the command body itself. **Skip a branch-creating hook (`speckit.git.feature`) when the run is already on a branch of its own**: `git rev-parse --abbrev-ref HEAD` names something other than the default branch (`main`, `master`, or what `origin/HEAD` points at), as in a worktree cut for this work. Say `stayed on <branch>` instead of emitting its block; a second branch would strand the work.
 
-For `implement`, the `after_` pass emits only the mandatory hooks. **Hold every optional one (a commit, a pull request) until converge has finished**, because converge can still append and build tasks; emit those blocks once converge reports, not before it.
+## Hooks of a folded step
+
+When specify folds `plan` and `tasks` into itself, no plan or tasks command runs, so specify runs their hooks. Run the mandatory ones of `before_plan` and `before_tasks` before you write the lean `plan.md` and `tasks.md`, and those of `after_plan` and `after_tasks` once the fold is recorded, in that order and by the rules above. For the optional ones, say one line and emit no block: `[companion] Small change: skipped the optional hooks on plan and tasks: <command>, …`. No hooks there: say nothing.
+
+## Offers held until the build is finished
+
+For `implement`, the `after_` pass runs only the mandatory hooks and says nothing about the optional ones. **Every optional `after_implement` hook (a commit, a pull request) is offered once the spec is completed**, because converge can still append and build tasks. The Companion command that runs after converge makes the offer, in whatever session converge ran.

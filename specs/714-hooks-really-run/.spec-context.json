@@ -1,0 +1,218 @@
+{
+  "workflow": "companion",
+  "specName": "Extension hooks really run",
+  "branch": "1160-hooks-really-run",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:26:19.469Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.598Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.816Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.817Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.818Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.819Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:03.961Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:04.281Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:04.281Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:04.282Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:04.313Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:05.762Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:06.047Z"
+    }
+  ],
+  "request": "#1160 Extension hooks really run\n\n## Context\n\nCompanion's steps print a hook for the assistant to run. Spec Kit added a line saying the hook must be run and waited for; Companion's copy lacks it. A small change skips plan and tasks, so hooks on those steps are skipped with no message. An offer to commit is held until converge ends, and can be lost when converge runs in another session.\n\n## Goal\n\nA hook runs, or the step says why it didn't.\n\n## Acceptance criteria\n\n- Reproduce first in a throwaway project. If it can't be reproduced, close this with what was tried.\n- A required hook is run and waited for.\n- On a small change, hooks on plan and tasks run, or one line says they were skipped.\n- The commit offer appears after converge in every way of running it.\n\n<details><summary>Technical details</summary>\n\n- `apps/speckit-extension/commands/reference/speckit-hooks.md` against Spec Kit's `specify.md` hook section; `nodes/specify/branch.md` for the folded steps.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Required hooks of folded steps run instead of being reported as skipped",
+      "why": "A team that marks a hook required expects it on every change",
+      "rejected": "Only printing that they were skipped",
+      "by": "agent",
+      "at": "2026-12-26T02:28:03.261Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/commands/reference/speckit-hooks.md",
+    "area: apps/speckit-extension/nodes/specify/branch.md"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A required hook be run and waited for, and one that fails be named.",
+      "assumes": "a live Auto run with a logging hook"
+    },
+    "FR-002": {
+      "title": "On a small change, the required hooks of plan and tasks run, and the optional ones be named as skipped.",
+      "assumes": "a live Auto run with a logging hook"
+    },
+    "FR-003": {
+      "title": "The optional hooks after implement be offered when converge completes the spec, in any session, once.",
+      "assumes": "a live converge in its own session"
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "A host whose converge cannot run its after hook makes no offer",
+  "intent": "A hook runs, or the step says why it did not",
+  "size": "simple",
+  "source": "#1160",
+  "approach": "The hook reference says to run and wait, what a folded step does, and who makes the held offers",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): run every required extension hook, and keep the commit offer",
+      "files": [
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.after-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/specify/branch.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): run every required extension hook, and keep the commit offer",
+      "files": [
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.after-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/specify/branch.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): run every required extension hook, and keep the commit offer",
+      "files": [
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.after-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/specify/branch.md"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "Command bodies match",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "c931ea55",
+      "tree": "cafddc4c5eb0f5cf2757f912720855ab3207eba7"
+    },
+    {
+      "what": "Instruction size",
+      "command": "python3 apps/speckit-extension/scripts/instruction-budget.py --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "speckit.companion.on-prompt.md                     0       0      0      20 · speckit.companion.on-stop.md                       0       0      0      19 · speckit.companion.status.md                        0       0      0     214",
+      "commit": "c931ea55",
+      "tree": "cafddc4c5eb0f5cf2757f912720855ab3207eba7"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:28:05.816Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:28:05.907Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:28:06.179Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
