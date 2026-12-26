@@ -488,3 +488,57 @@ describe('wide tables', () => {
         expect(html).toMatch(/<div class="table-scroll"><table>[\s\S]*<\/table><\/div>/);
     });
 });
+
+describe('nested lists', () => {
+    type Node = { nodeName: string; value?: string; attrs?: { name: string; value: string }[]; childNodes?: Node[] };
+    const own = (li: Node): string => {
+        const text = (n: Node): string => (['ul', 'ol', 'button'].includes(n.nodeName) ? '' : n.value ?? (n.childNodes ?? []).map(text).join(''));
+        return text(li).replace(/\s+/g, ' ').trim();
+    };
+    /** Each list as `ul[item, item>ul[…]]`, which is what a reader sees as levels. */
+    const outline = (node: Node): string => (node.childNodes ?? []).map((n) => {
+        if (n.nodeName !== 'ul' && n.nodeName !== 'ol') return outline(n);
+        const start = n.attrs?.find((a) => a.name === 'start')?.value ?? '';
+        const items = (n.childNodes ?? []).filter((c) => c.nodeName === 'li');
+        return `${n.nodeName}${start}[${items.map((li) => own(li) + (outline(li) && `>${outline(li)}`)).join(', ')}]`;
+    }).join('');
+    const levels = (md: string) => outline(parseFragment(renderMarkdown(md)) as unknown as Node);
+
+    it.each([
+        ['three levels, and back out', '- a\n  - b\n    - c\n  - d\n- e', 'ul[a>ul[b>ul[c], d], e]'],
+        ['a label with its items', '- Appetite: small\n- Rabbit holes:\n  - merge\n  - links', 'ul[Appetite: small, Rabbit holes:>ul[merge, links]]'],
+        ['numbers inside a bullet', '- a\n  1. one\n  2. two\n- b', 'ul[a>ol[one, two], b]'],
+        ['bullets inside a number', '1. one\n   - a\n2. two', 'ol[one>ul[a], two]'],
+        ['a blank line before the sub-item', '- a\n\n  - b\n- c', 'ul[a>ul[b], c]'],
+        ['a wrapped sub-item', '- a\n  - b\n    goes on\n- c', 'ul[a>ul[b goes on], c]'],
+        ['two kinds of list in one item', '- a\n  - b\n  1. one\n- c', 'ul[a>ul[b]ol[one], c]'],
+        ['numbers that carry on in a bullet after a code block', '- a\n  1. x\n  ```bash\n  npm i\n  ```\n  2. y', 'ul[a>ol[x]]ol2[y]'],
+        ['a tab as the indent', '- a\n\t- b', 'ul[a>ul[b]]'],
+    ])('keeps %s', (_name, md, expected) => {
+        expect(levels(md)).toBe(expected);
+    });
+
+    it.each([
+        ['under a plain bullet', '- Group\n  - [ ] T001 foo\n- Group 2\n- end', 4],
+        ['after a list with levels', '- g\n  - s\n- [ ] T001 foo\n  - why\n    - deeper', 5],
+    ])('keeps every item in a list when a task comes %s', (_name, md, count) => {
+        const html = renderMarkdown(md);
+        let depth = 0;
+        const outside = [...html.matchAll(/<(\/?)(ul|li)\b/g)].filter(([, close, tag]) => {
+            if (tag === 'ul') depth += close ? -1 : 1;
+            return tag === 'li' && !close && depth === 0;
+        });
+        expect(outside).toHaveLength(0);
+        expect(depth).toBe(0);
+        // No group of task notes may swallow the end of a list.
+        for (const [, group] of html.matchAll(/<div class="task-details">([\s\S]*?)<\/div>\n(?=<li|<\/ul>)/g)) {
+            expect((group.match(/<ul/g) ?? []).length).toBe((group.match(/<\/ul/g) ?? []).length);
+        }
+        expect(html.match(/<li\b/g)).toHaveLength(count);
+    });
+
+    it('leaves a flat list, and numbers that carry on after a code block, as they were', () => {
+        expect(levels('- a\n- b')).toBe('ul[a, b]');
+        expect(levels('1. a\n```bash\nx\n```\n2. b')).toBe('ol[a]ol2[b]');
+    });
+});

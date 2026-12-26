@@ -296,12 +296,12 @@ export function renderMarkdown(markdown: string): string {
     let codeRawTitle = '';
     const consumedLines = new Set<number>();
     let inTemplateNote = false;
-    let inList = false;
-    let listType: 'ul' | 'ol' = 'ul';
-    let listItemCount = 0;
+    // The open lists, outermost first. `end` closes a list's last item, held back so a deeper list can open inside it.
+    interface OpenList { type: 'ul' | 'ol'; indent: number; count: number; end: string; nested?: boolean; tasks?: boolean }
+    const lists: OpenList[] = [];
+    // The lists the last full close ended, so an ordered one interrupted by a code block carries on.
+    let closedLists: OpenList[] = [];
     let lastListLineIndex = -1;
-    let lastClosedListType: 'ul' | 'ol' | null = null;
-    let lastClosedListCount = 0;
     let inTable = false;
     let tableRows: string[] = [];
     let inBlockquote = false;
@@ -322,6 +322,42 @@ export function renderMarkdown(markdown: string): string {
         blockquoteStartLine = 0;
     };
 
+    const closeLists = (keep = 0) => {
+        if (!keep && lists.length) closedLists = [...lists];
+        while (lists.length > keep) {
+            const { type, end } = lists.pop()!;
+            html += `${end}</${type}>\n`;
+        }
+    };
+
+    /** Make the list an item belongs to the open one, by the item's indent. */
+    const openListFor = (type: 'ul' | 'ol', leading: string, isTask = false) => {
+        const indent = leading.replace(/\t/g, '    ').length;
+        // Tasks and their sub-items stay one flat list, grouped after the render, so they never share one with levels.
+        if (isTask && lists[0]?.nested) closeLists();
+        while (lists.length > 1 && indent < lists[lists.length - 1]!.indent) closeLists(lists.length - 1);
+        const top = lists[lists.length - 1];
+        const list: OpenList = { type, indent, count: 0, end: '' };
+        if (top?.end && !isTask && !lists[0]!.tasks && indent >= top.indent + 2) {
+            lists[0]!.nested = true;
+        } else if (top?.type === type) {
+            html += top.end;
+            top.end = '';
+            top.indent = Math.min(top.indent, indent);
+            return;
+        } else {
+            closeLists(Math.max(0, lists.length - 1));
+            if (type === 'ol' && !lists.length) {
+                const deepestFirst = [...closedLists].reverse();
+                const before = deepestFirst.find((l) => l.type === 'ol' && l.indent <= indent) ?? closedLists[0];
+                if (before?.type === 'ol') list.count = before.count;
+                closedLists = [];
+            }
+        }
+        html += list.count > 0 ? `<ol start="${list.count + 1}">\n` : `<${type}>\n`;
+        lists.push(list);
+    };
+
     let paragraph: { lines: string[]; firstLine: number; lastLine: number; lastIndex: number; htmlStart: number; htmlEnd: number } | null = null;
 
     for (let i = 0; i < lines.length; i++) {
@@ -339,12 +375,7 @@ export function renderMarkdown(markdown: string): string {
         const trimmedLine = line.trim();
         if (trimmedLine.startsWith('```')) {
             // Close any open list before the code block
-            if (inList && !inCodeBlock) {
-                html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-                lastClosedListType = listType;
-                lastClosedListCount = listItemCount;
-                inList = false;
-            }
+            if (!inCodeBlock) closeLists();
             if (!inCodeBlock) {
                 inCodeBlock = true;
                 codeBlockInfo = parseFenceInfo(trimmedLine.slice(3));
@@ -409,14 +440,10 @@ export function renderMarkdown(markdown: string): string {
         // flush on the first non-quoted line.
         if (line.startsWith('>')) {
             if (!inBlockquote) {
-                if (inList) {
-                    html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-                    inList = false;
-                }
+                closeLists();
                 // A blockquote breaks ordered-list continuation: the next
                 // ordered list must restart numbering rather than resume.
-                lastClosedListType = null;
-                lastClosedListCount = 0;
+                closedLists = [];
                 inBlockquote = true;
                 blockquoteStartLine = sourceLineNum;
             }
@@ -441,36 +468,26 @@ export function renderMarkdown(markdown: string): string {
             tableRows = [];
         }
 
-        if (inList && lastListLineIndex === i - 1 && isListContinuation(line)) {
+        if (lists.length && lastListLineIndex === i - 1 && isListContinuation(line)) {
             html = appendToLastListItem(html, parseInline(line.trim()));
             lastListLineIndex = i;
             continue;
         }
 
         // Close list if we're not on a list item
-        if (inList && !line.match(/^(\s*[-*+]|\s*\d+\.)\s/)) {
-            html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-            lastClosedListType = listType;
-            lastClosedListCount = listItemCount;
-            inList = false;
+        if (lists.length && !LIST_ITEM_LINE.test(line)) {
+            // A blank line before a deeper item does not end the list it belongs to.
+            const next = line.trim() ? undefined : lines.slice(i + 1).find(l => l.trim());
+            if (!next || !LIST_ITEM_LINE.test(next) || !/^(\s{2}|\t)/.test(next.slice(lists[0]!.indent))) closeLists();
         }
 
         // Empty line
-        if (!line.trim()) {
-            if (inList) {
-                html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-                lastClosedListType = listType;
-                lastClosedListCount = listItemCount;
-                inList = false;
-            }
-            continue;
-        }
+        if (!line.trim()) continue;
 
         // Headings - wrap h3+ with line actions for commenting
         const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
         if (headingMatch) {
-            lastClosedListType = null;
-            lastClosedListCount = 0;
+            closedLists = [];
             const level = headingMatch[1]!.length;
             const rawText = headingMatch[2]!;
             const content = parseInline(rawText);
@@ -494,8 +511,7 @@ export function renderMarkdown(markdown: string): string {
 
         // Horizontal rule
         if (line.match(/^[-*_]{3,}$/)) {
-            lastClosedListType = null;
-            lastClosedListCount = 0;
+            closedLists = [];
             html += '<hr>\n';
             continue;
         }
@@ -504,19 +520,10 @@ export function renderMarkdown(markdown: string): string {
         const ulMatch = line.match(/^(\s*)[-*+]\s+(.+)$/);
         if (ulMatch) {
             lastListLineIndex = i;
-            if (!inList || listType !== 'ul') {
-                if (inList) {
-                    html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-                    lastClosedListType = listType;
-                    lastClosedListCount = listItemCount;
-                }
-                html += '<ul>\n';
-                inList = true;
-                listType = 'ul';
-                listItemCount = 0;
-            }
             const taskMatch = ulMatch[2]!.match(/^\[([ xX])\]\s*(.+)$/);
+            openListFor('ul', ulMatch[1]!, !!taskMatch);
             if (taskMatch) {
+                lists[0]!.tasks = true;
                 const taskId = taskMatch[2]!.match(/^\s*(?:\*\*)?(T\d+[a-z]?)/i)?.[1] ?? null;
                 const captureHtml = captureFor(taskId);
                 html += renderTaskRow({
@@ -534,8 +541,8 @@ export function renderMarkdown(markdown: string): string {
                         ${COMMENT_ICON_SVG}
                     </button>
                     <span class="line-content">${content}</span>
-                    <div class="line-comment-slot"></div>
-                </li>\n`;
+                    <div class="line-comment-slot"></div>`;
+                lists[lists.length - 1]!.end = '</li>\n';
             }
             continue;
         }
@@ -544,24 +551,8 @@ export function renderMarkdown(markdown: string): string {
         const olMatch = line.match(/^(\s*)\d+\.\s+(.+)$/);
         if (olMatch) {
             lastListLineIndex = i;
-            if (!inList || listType !== 'ol') {
-                if (inList) {
-                    html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-                    lastClosedListType = listType;
-                    lastClosedListCount = listItemCount;
-                }
-                // Continue numbering if resuming an interrupted ordered list
-                const startAttr = (lastClosedListType === 'ol' && lastClosedListCount > 0)
-                    ? ` start="${lastClosedListCount + 1}"`
-                    : '';
-                html += `<ol${startAttr}>\n`;
-                inList = true;
-                listType = 'ol';
-                listItemCount = lastClosedListType === 'ol' ? lastClosedListCount : 0;
-                lastClosedListType = null;
-                lastClosedListCount = 0;
-            }
-            listItemCount++;
+            openListFor('ol', olMatch[1]!);
+            lists[lists.length - 1]!.count++;
             const content = parseInline(olMatch[2]!);
             // Wrap ordered list items with line actions for commenting
             html += `<li class="line" data-line="${sourceLineNum}">
@@ -569,8 +560,8 @@ export function renderMarkdown(markdown: string): string {
                     ${COMMENT_ICON_SVG}
                 </button>
                 <span class="line-content">${content}</span>
-                <div class="line-comment-slot"></div>
-            </li>\n`;
+                <div class="line-comment-slot"></div>`;
+            lists[lists.length - 1]!.end = '</li>\n';
             continue;
         }
 
@@ -640,9 +631,7 @@ export function renderMarkdown(markdown: string): string {
     if (inBlockquote) {
         flushBlockquote();
     }
-    if (inList) {
-        html += listType === 'ul' ? '</ul>\n' : '</ol>\n';
-    }
+    closeLists();
     if (inTable && tableRows.length > 0) {
         html += renderTable(tableRows);
     }
@@ -662,8 +651,10 @@ export function renderMarkdown(markdown: string): string {
     return html;
 }
 
+const LIST_ITEM_LINE = /^\s*([-*+]|\d+\.)\s/;
+
 function isListContinuation(line: string): boolean {
-    return line.trim() !== '' && !/^\s*([-*+]|\d+\.)\s/.test(line) && !/^\s*(#{1,6}\s|>|\||<|```|~~~|[-*_]{3,}\s*$)/.test(line);
+    return line.trim() !== '' && !LIST_ITEM_LINE.test(line) && !/^\s*(#{1,6}\s|>|\||<|```|~~~|[-*_]{3,}\s*$)/.test(line);
 }
 
 function appendToLastListItem(html: string, extra: string): string {

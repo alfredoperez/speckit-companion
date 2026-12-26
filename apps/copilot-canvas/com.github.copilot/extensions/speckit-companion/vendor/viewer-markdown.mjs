@@ -4062,12 +4062,9 @@ function renderMarkdown(markdown) {
   let codeRawTitle = "";
   const consumedLines = /* @__PURE__ */ new Set();
   let inTemplateNote = false;
-  let inList = false;
-  let listType = "ul";
-  let listItemCount = 0;
+  const lists = [];
+  let closedLists = [];
   let lastListLineIndex = -1;
-  let lastClosedListType = null;
-  let lastClosedListCount = 0;
   let inTable = false;
   let tableRows = [];
   let inBlockquote = false;
@@ -4084,6 +4081,41 @@ function renderMarkdown(markdown) {
     blockquoteLines = [];
     blockquoteStartLine = 0;
   };
+  const closeLists = (keep = 0) => {
+    if (!keep && lists.length) closedLists = [...lists];
+    while (lists.length > keep) {
+      const { type, end } = lists.pop();
+      html += `${end}</${type}>
+`;
+    }
+  };
+  const openListFor = (type, leading, isTask = false) => {
+    const indent = leading.replace(/\t/g, "    ").length;
+    if (isTask && lists[0]?.nested) closeLists();
+    while (lists.length > 1 && indent < lists[lists.length - 1].indent) closeLists(lists.length - 1);
+    const top = lists[lists.length - 1];
+    const list = { type, indent, count: 0, end: "" };
+    if (top?.end && !isTask && !lists[0].tasks && indent >= top.indent + 2) {
+      lists[0].nested = true;
+    } else if (top?.type === type) {
+      html += top.end;
+      top.end = "";
+      top.indent = Math.min(top.indent, indent);
+      return;
+    } else {
+      closeLists(Math.max(0, lists.length - 1));
+      if (type === "ol" && !lists.length) {
+        const deepestFirst = [...closedLists].reverse();
+        const before = deepestFirst.find((l) => l.type === "ol" && l.indent <= indent) ?? closedLists[0];
+        if (before?.type === "ol") list.count = before.count;
+        closedLists = [];
+      }
+    }
+    html += list.count > 0 ? `<ol start="${list.count + 1}">
+` : `<${type}>
+`;
+    lists.push(list);
+  };
   let paragraph = null;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -4095,12 +4127,7 @@ function renderMarkdown(markdown) {
     }
     const trimmedLine = line.trim();
     if (trimmedLine.startsWith("```")) {
-      if (inList && !inCodeBlock) {
-        html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-        lastClosedListType = listType;
-        lastClosedListCount = listItemCount;
-        inList = false;
-      }
+      if (!inCodeBlock) closeLists();
       if (!inCodeBlock) {
         inCodeBlock = true;
         codeBlockInfo = parseFenceInfo(trimmedLine.slice(3));
@@ -4164,12 +4191,8 @@ function renderMarkdown(markdown) {
     if (TOUCHES_MARKER_LINE.test(line)) continue;
     if (line.startsWith(">")) {
       if (!inBlockquote) {
-        if (inList) {
-          html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-          inList = false;
-        }
-        lastClosedListType = null;
-        lastClosedListCount = 0;
+        closeLists();
+        closedLists = [];
         inBlockquote = true;
         blockquoteStartLine = sourceLineNum;
       }
@@ -4190,30 +4213,19 @@ function renderMarkdown(markdown) {
       inTable = false;
       tableRows = [];
     }
-    if (inList && lastListLineIndex === i - 1 && isListContinuation(line)) {
+    if (lists.length && lastListLineIndex === i - 1 && isListContinuation(line)) {
       html = appendToLastListItem(html, parseInline(line.trim()));
       lastListLineIndex = i;
       continue;
     }
-    if (inList && !line.match(/^(\s*[-*+]|\s*\d+\.)\s/)) {
-      html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-      lastClosedListType = listType;
-      lastClosedListCount = listItemCount;
-      inList = false;
+    if (lists.length && !LIST_ITEM_LINE.test(line)) {
+      const next = line.trim() ? void 0 : lines.slice(i + 1).find((l) => l.trim());
+      if (!next || !LIST_ITEM_LINE.test(next) || !/^(\s{2}|\t)/.test(next.slice(lists[0].indent))) closeLists();
     }
-    if (!line.trim()) {
-      if (inList) {
-        html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-        lastClosedListType = listType;
-        lastClosedListCount = listItemCount;
-        inList = false;
-      }
-      continue;
-    }
+    if (!line.trim()) continue;
     const headingMatch = line.match(/^(#{1,6})\s+(.+)$/);
     if (headingMatch) {
-      lastClosedListType = null;
-      lastClosedListCount = 0;
+      closedLists = [];
       const level = headingMatch[1].length;
       const rawText = headingMatch[2];
       const content = parseInline(rawText);
@@ -4235,27 +4247,17 @@ function renderMarkdown(markdown) {
       continue;
     }
     if (line.match(/^[-*_]{3,}$/)) {
-      lastClosedListType = null;
-      lastClosedListCount = 0;
+      closedLists = [];
       html += "<hr>\n";
       continue;
     }
     const ulMatch = line.match(/^(\s*)[-*+]\s+(.+)$/);
     if (ulMatch) {
       lastListLineIndex = i;
-      if (!inList || listType !== "ul") {
-        if (inList) {
-          html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-          lastClosedListType = listType;
-          lastClosedListCount = listItemCount;
-        }
-        html += "<ul>\n";
-        inList = true;
-        listType = "ul";
-        listItemCount = 0;
-      }
       const taskMatch = ulMatch[2].match(/^\[([ xX])\]\s*(.+)$/);
+      openListFor("ul", ulMatch[1], !!taskMatch);
       if (taskMatch) {
+        lists[0].tasks = true;
         const taskId = taskMatch[2].match(/^\s*(?:\*\*)?(T\d+[a-z]?)/i)?.[1] ?? null;
         const captureHtml = captureFor(taskId);
         html += renderTaskRow({
@@ -4272,40 +4274,24 @@ function renderMarkdown(markdown) {
                         ${COMMENT_ICON_SVG}
                     </button>
                     <span class="line-content">${content}</span>
-                    <div class="line-comment-slot"></div>
-                </li>
-`;
+                    <div class="line-comment-slot"></div>`;
+        lists[lists.length - 1].end = "</li>\n";
       }
       continue;
     }
     const olMatch = line.match(/^(\s*)\d+\.\s+(.+)$/);
     if (olMatch) {
       lastListLineIndex = i;
-      if (!inList || listType !== "ol") {
-        if (inList) {
-          html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-          lastClosedListType = listType;
-          lastClosedListCount = listItemCount;
-        }
-        const startAttr = lastClosedListType === "ol" && lastClosedListCount > 0 ? ` start="${lastClosedListCount + 1}"` : "";
-        html += `<ol${startAttr}>
-`;
-        inList = true;
-        listType = "ol";
-        listItemCount = lastClosedListType === "ol" ? lastClosedListCount : 0;
-        lastClosedListType = null;
-        lastClosedListCount = 0;
-      }
-      listItemCount++;
+      openListFor("ol", olMatch[1]);
+      lists[lists.length - 1].count++;
       const content = parseInline(olMatch[2]);
       html += `<li class="line" data-line="${sourceLineNum}">
                 <button class="line-add-btn" data-line="${sourceLineNum}" title="Add comment to list line ${sourceLineNum}" aria-label="Add comment to list line ${sourceLineNum}">
                     ${COMMENT_ICON_SVG}
                 </button>
                 <span class="line-content">${content}</span>
-                <div class="line-comment-slot"></div>
-            </li>
-`;
+                <div class="line-comment-slot"></div>`;
+      lists[lists.length - 1].end = "</li>\n";
       continue;
     }
     if (isReviewDocLine(line)) {
@@ -4338,9 +4324,7 @@ function renderMarkdown(markdown) {
   if (inBlockquote) {
     flushBlockquote();
   }
-  if (inList) {
-    html += listType === "ul" ? "</ul>\n" : "</ol>\n";
-  }
+  closeLists();
   if (inTable && tableRows.length > 0) {
     html += renderTable(tableRows);
   }
@@ -4356,8 +4340,9 @@ function renderMarkdown(markdown) {
   }
   return html;
 }
+var LIST_ITEM_LINE = /^\s*([-*+]|\d+\.)\s/;
 function isListContinuation(line) {
-  return line.trim() !== "" && !/^\s*([-*+]|\d+\.)\s/.test(line) && !/^\s*(#{1,6}\s|>|\||<|```|~~~|[-*_]{3,}\s*$)/.test(line);
+  return line.trim() !== "" && !LIST_ITEM_LINE.test(line) && !/^\s*(#{1,6}\s|>|\||<|```|~~~|[-*_]{3,}\s*$)/.test(line);
 }
 function appendToLastListItem(html, extra) {
   const liStart = html.lastIndexOf("<li ");

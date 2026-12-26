@@ -8505,6 +8505,19 @@
 :where(.sk-viewer) li.line .line-comment-slot {
   margin-top: var(--sk-space-2);
 }
+:where(.sk-viewer) #markdown-content li.line > :is(ul, ol) {
+  margin-right: -32px;
+}
+:where(.sk-viewer) li.line:has(> :is(ul, ol) li.line:hover) {
+  background: transparent;
+}
+:where(.sk-viewer) li.line:has(> :is(ul, ol) li.line:hover) > .line-add-btn:not(:focus-visible),
+:where(.sk-viewer) li.line:hover > :is(ul, ol) li.line:not(:hover) > .line-add-btn:not(:focus-visible) {
+  opacity: 0;
+}
+:where(.sk-viewer) li.line.editing > :is(ul, ol) li.line:not(.editing) > .line-add-btn {
+  display: flex;
+}
 :where(.sk-viewer) .line-comment-slot {
   margin-top: 0;
 }

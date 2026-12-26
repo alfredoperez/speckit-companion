@@ -164,6 +164,16 @@ li.line .line-comment-slot {
   margin-top: var(--sk-space-2);
 }
 
+/* A nested item: only the item under the pointer lights up, and every level keeps the same gutter. */
+#markdown-content li.line > :is(ul, ol) { margin-right: -32px; }
+
+li.line:has(> :is(ul, ol) li.line:hover) { background: transparent; }
+
+li.line:has(> :is(ul, ol) li.line:hover) > .line-add-btn:not(:focus-visible),
+li.line:hover > :is(ul, ol) li.line:not(:hover) > .line-add-btn:not(:focus-visible) { opacity: 0; }
+
+li.line.editing > :is(ul, ol) li.line:not(.editing) > .line-add-btn { display: flex; }
+
 /* Comment slot container */
 .line-comment-slot {
   margin-top: 0;

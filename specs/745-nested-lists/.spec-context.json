@@ -1,0 +1,275 @@
+{
+  "workflow": "companion",
+  "specName": "Nested lists keep their levels",
+  "branch": "1228-nested-lists",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:05:17.999Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:06:03.416Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:06:04.330Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:06:04.331Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:06:04.332Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:06:04.333Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:06:04.940Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:06:05.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:06:05.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:06:05.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:06:05.965Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:11:31.364Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:11:31.575Z"
+    }
+  ],
+  "request": "#1228 Nested lists keep their levels\n\nPart of #1218.\n\nA list inside a list loses its level. In an idea's Concept, \"Rabbit holes:\" becomes an empty bullet beside its own items, so the reader cannot tell which items belong to which label.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Concept | \"Rabbit holes:\" shows as an empty bullet, and its items sit at the same level beside it. | `idea/concept-light.png` |\n\n## Done when\n\n- A sub-bullet is indented under its parent, to at least three levels.\n- A bullet that is only a label, such as \"Rabbit holes:\", is followed by its own items under it.\n- Numbered lists inside bullets keep their numbers and their level.\n- Flat lists look as they do today.\n- One test per case fails before the fix.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/renderer.ts`, the list handling around lines 503 to 535.\n- A change to the renderer needs `npm run canvas:build` and the vendored copy committed.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Code blocks and tables inside a list item"
+  ],
+  "context": [
+    "area: packages/viewer markdown renderer"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Deeper items nest",
+      "tests": [
+        "renderer.test.ts::nested lists"
+      ]
+    },
+    "FR-002": {
+      "title": "Numbering carries on",
+      "tests": [
+        "renderer.test.ts::nested lists"
+      ]
+    },
+    "FR-003": {
+      "title": "One comment button at a time"
+    }
+  },
+  "classification": {
+    "projectedFiles": 4,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A list inside a list keeps its level",
+  "size": "simple",
+  "source": "#1228",
+  "approach": "A stack of open lists in the renderer",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Lists nest",
+      "files": [
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_line-actions.css"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Lists nest",
+      "files": [
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_line-actions.css"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Lists nest",
+      "files": [
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_line-actions.css"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "A task list keeps its sub-items flat",
+      "why": "they are grouped under the task after the render",
+      "rejected": "nesting there too",
+      "by": "agent",
+      "at": "2026-12-26T20:11:09.448Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Concept page in light, dark and narrow",
+      "result": "rabbit holes sit under their label"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "c83f8c32",
+      "tree": "b86ca4b3da101ed1756edc588adef9e8acab9fa9"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "c83f8c32",
+      "tree": "b86ca4b3da101ed1756edc588adef9e8acab9fa9"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest packages/viewer/src/core/markdown/__tests__/renderer apps/vscode/webview/src/spec-viewer/editor",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.6,
+      "result": "Snapshots:   0 total · Time:        7.616 s, estimated 14 s · Ran all test suites matching /packages\\/viewer\\/src\\/core\\/markdown\\/__tests__\\/renderer|apps\\/vscode\\/webview\\/src\\/spec-viewer\\/editor/i.",
+      "commit": "c83f8c32",
+      "tree": "b86ca4b3da101ed1756edc588adef9e8acab9fa9"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Nested lists keep their levels"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Lists that mix tasks and nested plain bullets",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 18 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:11:23.296Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:11:23.296Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:11:23.296Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:11:31.412Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:11:31.464Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:11:31.662Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
