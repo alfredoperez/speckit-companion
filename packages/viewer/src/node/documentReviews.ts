@@ -1,8 +1,8 @@
 import * as fs from 'fs';
-import { isStalenessRelevant } from 'speckit-viewer/core/staleness';
-import { reviewedDocOf, type DocumentReview, type ReviewedDoc } from 'speckit-viewer/contract';
-import type { SpecContext } from '../../core/types/specContext';
-import { textHash } from '../../core/utils/textHash';
+import { isStalenessRelevant } from '../core/staleness';
+import { reviewedDocOf } from '../contract/viewer';
+import type { DocumentReview, ReviewedDoc, SpecContext } from '../contract/specContext';
+import { textHash } from './textHash';
 
 /** The stored review; one that cannot be read counts as none. */
 function reviewOf(ctx: SpecContext | null | undefined, doc: ReviewedDoc | undefined): DocumentReview | undefined {

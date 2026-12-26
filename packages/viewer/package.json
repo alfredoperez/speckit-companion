@@ -45,6 +45,16 @@
       "types": "./src/view/*.ts",
       "source": "./src/view/*.ts"
     },
+    "./node": {
+      "types": "./src/node/index.ts",
+      "source": "./src/node/index.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./node/*": {
+      "types": "./src/node/*.ts",
+      "source": "./src/node/*.ts",
+      "default": "./dist/node/*.js"
+    },
     "./element": {
       "types": "./dist/types/element/index.d.ts",
       "source": "./src/element/index.ts",
@@ -73,13 +83,19 @@
       "view/*": [
         "src/view/*"
       ],
+      "node": [
+        "src/node/index.ts"
+      ],
+      "node/*": [
+        "src/node/*"
+      ],
       "element": [
         "dist/types/element/index.d.ts"
       ]
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tsconfig.view.json && node scripts/build-css.mjs && node scripts/build-element.mjs",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.node.json && tsc -p tsconfig.view.json && node scripts/build-css.mjs && node scripts/build-element.mjs",
     "storybook": "npm run build && storybook dev -p 6007",
     "build-storybook": "npm run build && storybook build"
   },

@@ -13,14 +13,14 @@ import {
 } from '../workflows';
 import { resolveSpecDirectories, resolveWorktreeSpecs, hasDuplicateNames, deriveChangeRoot, type SpecDirectoryInfo } from '../../core/specDirectoryResolver';
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../../core/worktrees';
-import { makeDefaultGitRunner } from '../../core/utils/git';
+import { makeDefaultGitRunner } from 'speckit-viewer/node/git';
 import { SpecStatuses, WorkflowSteps, ConfigKeys } from '../../core/constants';
 import { getOpenProjects, getProjectRoot } from '../../core/projectRoot';
 import { readSpecContextSyncSafe } from './specContextReader';
 import { invalidateLineage, lineageFor } from './specLineage';
 import type { SpecContext } from '../../core/types/specContext';
 import { featureSpecName, isFeatureSpecFile, resolveStepFile } from './featureSpecPath';
-import { changedSinceReview } from './documentReviews';
+import { changedSinceReview } from 'speckit-viewer/node/documentReviews';
 import { deriveDocumentState } from './stepHistoryDerivation';
 import { deriveLastTransition } from './lastTransition';
 import { specStatusLabel, documentStateLabel, DocumentStatus } from './specStatusLabel';

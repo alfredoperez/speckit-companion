@@ -10,6 +10,7 @@ npm install speckit-viewer
 
 - `speckit-viewer/contract`: the `.spec-context.json`, navigation-state, viewer-state and message types, with Zod schemas. `ViewerAction` is everything the view asks its host for.
 - `speckit-viewer/core`: `renderMarkdown`, the derivations the viewer draws from, and `buildNavState`. No framework, no DOM.
+- `speckit-viewer/node`: what takes the spec's files or git to tell, for a host that runs in Node. `factsOf` builds the element's `facts`.
 - `speckit-viewer/view`: the Preact view. `App` is the shell; `setActionHandler` receives every `ViewerAction`; `ViewerSlotsContext` lets a host add its own parts (banners, footer, report pages, install banner).
 - `speckit-viewer/element`: registers `<speckit-viewer>`, one ES module with Preact and highlight.js inside.
 - `speckit-viewer/styles/viewer.css`, then one theme (`themes/vscode.css`, `themes/light.css`, `themes/dark.css` or `themes/ap-ui.css`), and `highlight/github-dark.css` for code colours.
@@ -46,9 +47,47 @@ viewer.links = linksOf('specs/002-sync', specs, (folder) => realPathFromProjectR
 
 `links` is plain JSON, so a server can build it and a page can set it. Left `null`, the chain shows only the folders the open record names, as text.
 
+What converge found, which checks are out of date, which document changed since its review and the question a plan stopped at take the spec's files and git to tell. A Node process builds them as `facts`, also plain JSON:
+
+```ts
+import { factsOf } from 'speckit-viewer/node';
+
+viewer.facts = await factsOf(projectRoot, specDir, record);
+```
+
+Left `null`, the viewer shows none of them. Build it again when the record, a document or the code changes. Set it to `null` when you show another spec, so the last one's facts don't stay on screen.
+
 The element moves between documents itself and emits every action. Children with `slot="actions"` show above the rail and stay outside the viewer's styles. One viewer per page.
 
 **The Preact view**, for a host that owns its state (the VS Code extension): set the signals from `/view`, call `setActionHandler`, and render `App` inside `ViewerSlotsContext.Provider`.
+
+## Events
+
+The element is for reading. It sends these as `speckit-action` events, with the action in `event.detail`:
+
+| `type` | Payload | The reader |
+| --- | --- | --- |
+| `stepperClick` | `phase` | Pressed a step in the rail |
+| `switchDocument` | `documentType` | Opened another document |
+| `overviewChosen` | | Opened the Overview |
+| `openFile` | `filename`, `line?` | Pressed a file name |
+| `openSpecFolder` | `folder` | Pressed a linked spec |
+
+The Preact view passes the same objects to `setActionHandler`, and these too, because its host can act on a spec:
+
+| `type` | Payload | The reader |
+| --- | --- | --- |
+| `answerPlan` | `answer?` | Answered the question a plan stopped at. Without `answer`, ask for their own words. |
+| `reviewChoice` | `field`, `choice`, `lineNum`, `lineContent` | Pressed Keep, Overrule or Answer on a decision |
+| `pickOption` | `option`, `lineNum`, `lineContent` | Picked an option on the decision card |
+| `verifyResult` | `step`, `result`, `lineNum` | Marked a check by hand as pass, fail or skip |
+| `clarify` | `command?` | Pressed the open questions |
+| `openIdea` | `folder` | Pressed the idea a spec came from |
+| `showTerminal` | | Asked for the terminal of a run |
+| `resumeRun`, `completeSpec`, `setStatus` | | Pressed a button on the notice about a run that went quiet |
+| `runDocRefinement` | `doc`, `ids?` | Asked to apply the comments on a document |
+
+A host that adds its own parts through `ViewerSlotsContext` can send the rest of `ViewerAction`, such as `footerAction` or `addComment`. `speckit-viewer/contract` types them all.
 
 ## Build
 

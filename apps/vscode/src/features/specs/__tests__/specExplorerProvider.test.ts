@@ -8,7 +8,7 @@ import {
     isSpecGroupItem,
 } from '../specExplorerProvider';
 import { SpecsFilterState } from '../specsFilterState';
-import { recordReview } from '../documentReviews';
+import { recordReview } from 'speckit-viewer/node/documentReviews';
 import type { SpecContext } from '../../../core/types/specContext';
 import { rememberSpecTerminal, _resetForTests as resetSpecTerminals } from '../specTerminals';
 

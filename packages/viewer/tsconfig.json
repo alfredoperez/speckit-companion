@@ -17,5 +17,5 @@
     "types": []
   },
   "include": ["src/**/*"],
-  "exclude": ["**/__tests__/**", "src/view/**", "src/element/**"]
+  "exclude": ["**/__tests__/**", "src/view/**", "src/element/**", "src/node/**"]
 }

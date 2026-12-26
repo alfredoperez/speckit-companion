@@ -3,7 +3,7 @@ import { h, render } from 'preact';
 import { IntentSection, OverviewTiming, CoverageSection, DecisionsSection, VerifiedSection } from '../OverviewDossier';
 import type { HistoryEntry, ViewerState } from '../../types';
 import { deriveStepHistory, deriveTimingSummary } from '../../../../../src/features/specs/stepHistoryDerivation';
-import { deriveConvergeResult } from '../../../../../src/features/spec-viewer/convergeResult';
+import { deriveConvergeResult } from 'speckit-viewer/core/convergeResult';
 import { deriveViewerState } from '../../../../../src/features/spec-viewer/stateDerivation';
 import type { SpecContext } from '../../../../../src/core/types/specContext';
 

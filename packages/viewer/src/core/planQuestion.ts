@@ -27,6 +27,11 @@ export function planQuestionOf(plan: string): PlanQuestion | undefined {
     return open ? parseQuestion(open[1]!) : undefined;
 }
 
+/** Whether a spec stands at its plan, so an open question there holds it up; one past it, completed or archived waits for nobody. */
+export function waitsAtPlan(ctx: { currentStep?: string; status?: string } | undefined): boolean {
+    return ctx?.currentStep === 'plan' && ctx.status !== 'completed' && ctx.status !== 'archived';
+}
+
 /** The sentence that carries an answer to the plan command. */
 export function planAnswerText(answer: string): string {
     return ` My answer to the question on the Decide: line of plan.md: ${JSON.stringify(answer.replace(/\s+/g, ' ').trim())}`;

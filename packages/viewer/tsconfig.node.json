@@ -1,0 +1,10 @@
+{
+  // The part for a host that runs in Node: it reads files and asks git, so it sits apart from /core.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "types": ["node"]
+  },
+  "include": ["src/node/**/*"],
+  "exclude": ["**/__tests__/**"]
+}

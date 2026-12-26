@@ -5,7 +5,7 @@ import * as path from 'path';
 import { execFileSync } from 'child_process';
 import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout, otherWorktreeTag } from '../worktrees';
 import { resolveWorktreeSpecs } from '../specDirectoryResolver';
-import { makeDefaultGitRunner, type GitRunner } from '../utils/git';
+import { makeDefaultGitRunner, type GitRunner } from 'speckit-viewer/node/git';
 import { tempProjects } from './helpers/projects';
 
 const mockWorkspace = vscode.workspace as jest.Mocked<typeof vscode.workspace>;

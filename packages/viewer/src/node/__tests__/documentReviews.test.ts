@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import type { SpecContext } from '../../../core/types/specContext';
+import type { SpecContext } from '../../contract/specContext';
 import { reviewedDocOf } from 'speckit-viewer/contract';
 import { changedSinceReview, recordReview } from '../documentReviews';
 

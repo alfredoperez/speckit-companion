@@ -29,7 +29,7 @@ import {
 import { getConfiguredProviderType } from '../ai-providers/aiProvider';
 import { getOpenProjects, onDidChangeOpenProjects } from '../core/projectRoot';
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../core/worktrees';
-import { makeDefaultGitRunner, type GitRunner } from '../core/utils/git';
+import { makeDefaultGitRunner, type GitRunner } from 'speckit-viewer/node/git';
 
 /**
  * Whether the single completion-notification toggle (step and task-phase) is on.

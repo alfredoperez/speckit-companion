@@ -46,6 +46,7 @@ Set its inputs as JavaScript properties, not HTML attributes.
 | `taskCounts` | `{ checked, total }` for the task bar |
 | `specTitle` | The spec's title. Read from `spec.md` when you leave it out. |
 | `links` | The specs this one extends, replaces or is followed by, and their decisions. Build it with `linksOf` from `speckit-viewer/core/specLineage`. |
+| `facts` | What converge found, which checks are out of date, which document changed since its review, and the question a plan stopped at. Build it in Node with `factsOf` from `speckit-viewer/node`. |
 
 The element moves between documents on its own. Everything else it says as a `speckit-action` event, with the action in `event.detail`.
 
@@ -95,4 +96,4 @@ In React 19, which passes custom element props as properties, Factory renders it
 </speckit-viewer>
 ```
 
-The package's [README](https://github.com/alfredoperez/speckit-companion/tree/main/packages/viewer) covers its other entry points: the data contract, the markdown renderer and the Preact view.
+The package's [README](https://github.com/alfredoperez/speckit-companion/tree/main/packages/viewer) lists the events and covers its other entry points: the data contract, the markdown renderer and the Preact view.

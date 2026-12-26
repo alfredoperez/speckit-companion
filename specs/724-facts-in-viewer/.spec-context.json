@@ -1,0 +1,266 @@
+{
+  "workflow": "companion",
+  "specName": "The viewer package knows what converge found and what is out of date",
+  "branch": "1167-facts-in-viewer",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:48:45.624Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.520Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.735Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.736Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.737Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.738Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:48:46.897Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:48:47.083Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:48:47.083Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:48:47.084Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:48:47.113Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:49:31.792Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:49:32.822Z"
+    }
+  ],
+  "request": "Every viewer shows the same facts about a spec (slice 1: the viewer package)\n\n## Context\n\nWhat converge found, and which checks are out of date, show only in VS Code. The Claude Code mod also lacks the spec chain, the changes made after planning, and who checked the requirements.\n\n## Goal\n\nThe same spec reads the same in VS Code, on the Copilot board, in the mod and in any app that uses the viewer.\n\n## Acceptance criteria\n\n- The Copilot board and the viewer package show the converge result.\n- They show which checks are out of date, and that a document changed since its review.\n- The mod's Overview shows the spec chain, the amendment count, who checked, and what is in doubt.\n- The viewer's README lists the events it sends.\n- VS Code looks as it does today.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. move the logic of `convergeResult.ts` and `checkFreshness.ts` from `apps/vscode/src/features/spec-viewer/` into `packages/viewer`. 2. The Copilot board. 3. The mod.\n- Needs a changeset, `npm run canvas:build` and `npm run mod:build`.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "The Copilot board and the mod, which are the next two slices"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The viewer MUST show the converge result it is given",
+      "tests": [
+        "packages/viewer/src/node/__tests__/specFacts.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "The viewer MUST show which checks are out of date",
+      "tests": [
+        "packages/viewer/src/node/__tests__/specFacts.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "The viewer MUST show that a document changed since its review",
+      "tests": [
+        "packages/viewer/src/node/__tests__/specFacts.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "The package MUST list the events it sends",
+      "assumes": "assumption"
+    }
+  },
+  "classification": {
+    "projectedFiles": 20,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Any app that uses the viewer can show the facts VS Code shows",
+  "size": "simple",
+  "source": "#1167",
+  "approach": "Move the logic out of the VS Code extension into `packages/viewer`: rules in `core/`, files and git in a new `node/`",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The package gives any host the converge result, the checks out of date and the documents changed since review",
+      "files": [
+        "packages/viewer/src/node/specFacts.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/README.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The package gives any host the converge result, the checks out of date and the documents changed since review",
+      "files": [
+        "packages/viewer/src/node/specFacts.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/README.md"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The package gives any host the converge result, the checks out of date and the documents changed since review",
+      "files": [
+        "packages/viewer/src/node/specFacts.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/README.md"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "A separate node entry in the package",
+      "why": "The core runs in a browser, and these facts need files and git",
+      "rejected": "Passing file and git readers into the core",
+      "by": "agent",
+      "at": "2026-12-26T02:49:17.631Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Any app that uses the viewer can show the facts VS Code shows"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether other apps will read the facts often enough to need a watcher",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.3,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "90b0a568",
+      "tree": "3b3515298cfe29cdcfae23ecaca0ff0b4a603d2b"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.7,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "90b0a568",
+      "tree": "3b3515298cfe29cdcfae23ecaca0ff0b4a603d2b"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx, packages/viewer/src/core/markdown/ledger/reviewDocs.ts"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:49:30.728Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:49:30.728Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:49:30.728Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:49:32.056Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:49:32.406Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:49:33.222Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

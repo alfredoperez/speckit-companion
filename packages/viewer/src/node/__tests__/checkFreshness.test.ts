@@ -3,8 +3,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { _clearFreshnessCacheForTests, filesChangedSince, staleCounts } from '../checkFreshness';
-import { markStaleChecks } from '../stateDerivation';
-import { makeDefaultGitRunner, type GitRunner } from '../../../core/utils/git';
+import { markStaleChecks } from '../../core/stateDerivation';
+import { makeDefaultGitRunner, type GitRunner } from '../git';
 
 const TREE = 'a1b2c3d4e5f6';
 

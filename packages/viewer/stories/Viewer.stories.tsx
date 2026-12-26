@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/preact';
 import { useEffect, useRef } from 'preact/hooks';
 import '../src/element/index';
 import type { SpeckitViewerElement } from '../src/element/index';
-import type { SpecContext, SpecDocument } from '../src/contract';
+import type { SpecContext, SpecDocument, SpecFacts } from '../src/contract';
 
 import vscodeTheme from '../dist/styles/themes/vscode.css?inline';
 import lightTheme from '../dist/styles/themes/light.css?inline';
@@ -53,7 +53,19 @@ function useTheme({ css, host = '', bodyClass }: ThemeSetup) {
     }, [css, host, bodyClass]);
 }
 
-function Viewer(theme: ThemeSetup) {
+/** The demo spec after converge found a gap, its plan edited since the review, and one check out of date. */
+const CHECKED_TREE = 'a1b2c3d4e5f6';
+const checkedRecord = {
+    ...record, currentStep: 'implement', status: 'implemented',
+    verified: [{ what: 'The tests pass', command: 'npm test', exitCode: 0, tree: CHECKED_TREE, at: '2026-12-20T10:00:00Z', source: 'derived' }],
+} as unknown as SpecContext;
+const facts: SpecFacts = {
+    converge: { outcome: 'gaps', passCount: 1, passes: [{ index: 1, outcome: 'gaps', addedIds: ['T013'], durationMs: 151000 }], addedTasks: [{ id: 'T013', title: 'Saved filter names must be unique', checked: false }], openAdded: 1 },
+    changedSinceCheck: { [CHECKED_TREE]: 3 },
+    reviewChanges: { plan: { reviewedAt: '2026-12-19T10:00:00Z' } },
+};
+
+function Viewer({ withFacts, ...theme }: ThemeSetup & { withFacts?: boolean }) {
     useTheme(theme);
     const ref = useRef<SpeckitViewerElement>(null);
     useEffect(() => {
@@ -65,9 +77,10 @@ function Viewer(theme: ThemeSetup) {
             if (action.type === 'switchDocument') viewer.content = texts[action.documentType] ?? null;
         };
         viewer.addEventListener('speckit-action', onAction);
-        viewer.record = record;
+        viewer.record = withFacts ? checkedRecord : record;
+        viewer.facts = withFacts ? facts : null;
         viewer.documents = documents;
-        viewer.landing = 'document';
+        viewer.landing = withFacts ? 'overview' : 'document';
         viewer.currentDoc = 'spec';
         viewer.content = spec;
         return () => viewer.removeEventListener('speckit-action', onAction);
@@ -99,6 +112,11 @@ type Story = StoryObj;
 export const VsCode: Story = {
     name: 'VS Code (dark)',
     render: () => <Viewer css={vscodeTheme} host={VSCODE_DARK} bodyClass="vscode-dark" />,
+};
+
+export const Facts: Story = {
+    name: 'What converge found and what is out of date',
+    render: () => <Viewer css={lightTheme} withFacts />,
 };
 
 export const Light: Story = {

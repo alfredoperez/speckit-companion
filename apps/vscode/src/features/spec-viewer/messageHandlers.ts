@@ -69,7 +69,7 @@ import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../pro
 import { reportFile } from "../reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
 import { lineageFor, resolveSpecLink } from "../specs/specLineage";
-import { recordReview } from "../specs/documentReviews";
+import { recordReview } from "speckit-viewer/node/documentReviews";
 import type { ReviewedDoc } from "speckit-viewer/contract";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";

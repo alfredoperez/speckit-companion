@@ -1,5 +1,5 @@
 import { deriveConvergeResult } from '../convergeResult';
-import type { SpecContext } from '../../../core/types/specContext';
+import type { SpecContext } from '../../contract/specContext';
 
 const TASKS = [
     '- [x] **T001** First thing · src/a.ts',

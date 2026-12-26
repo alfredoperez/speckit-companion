@@ -1,4 +1,4 @@
-import { textHash } from '../../core/utils/textHash';
+import { textHash } from 'speckit-viewer/node/textHash';
 
 export type Freshness = 'current' | 'stale' | 'unknown';
 
