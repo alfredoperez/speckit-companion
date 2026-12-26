@@ -35,7 +35,7 @@ export interface ProjectSetupProps {
     onClearChange: () => void;
     onReadCatalogs: () => void;
     /** Add the spec folders to `.gitignore`, after its dialog said yes. */
-    onIgnoreSpecs: () => void;
+    onIgnoreSpecs: (shown: string[]) => void;
     onOpenLink: (kind: SetupKind, id: string) => void;
     onOpenFile: (kind: SetupKind, id: string) => void;
     onOpenRegistry: () => void;

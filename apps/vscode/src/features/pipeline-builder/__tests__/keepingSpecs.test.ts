@@ -7,7 +7,7 @@ import { ignoreSpecs, readKeeping } from '../keepingSpecs';
 describe('how a project keeps its specs', () => {
     let root: string;
     const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' });
-    const read = (reconcile = false) => readKeeping(root, ['specs', '.specify/specs', '../x', 'a b'], reconcile);
+    const read = (reconcile = false) => readKeeping(root, ['./specs', 'specs/*', '.specify/specs'], reconcile);
     const ignored = () => fs.readFileSync(path.join(root, '.gitignore'), 'utf8');
     beforeEach(() => {
         root = fs.mkdtempSync(path.join(os.tmpdir(), 'keeping-'));
@@ -20,19 +20,21 @@ describe('how a project keeps its specs', () => {
         git('init', '-q');
         git('add', 'specs');
         fs.writeFileSync(path.join(root, '.gitignore'), 'dist');
-        expect(await read()).toEqual({ way: 'forward', folders: ['specs'], kept: ['specs'], tracked: true, git: true });
+        expect(await read()).toEqual({ way: 'forward', kept: ['specs'], tracked: ['specs'], unread: [], git: true });
         expect((await read(true)).way).toBe('back');
-        ignoreSpecs(root, await read());
+        ignoreSpecs(root, (await read()).kept);
         expect(ignored()).toBe('dist\n\n# Specs stay on this machine\n/specs/\n');
-        expect(await read(true)).toMatchObject({ way: 'constitution', kept: [], tracked: true });
+        expect(await read(true)).toMatchObject({ way: 'constitution', kept: [], tracked: ['specs'] });
+        const wider = await readKeeping(root, ['specs', 'apps/*/specs', '../x', '.'], false);
+        expect(wider).toMatchObject({ way: 'forward', unread: ['apps/*/specs', '../x', '.'] });
         expect(fs.existsSync(path.join(root, 'specs', '001-a', 'spec.md'))).toBe(true);
     });
 
     it('is forward with no git, and leaves a linked ignore file alone', async () => {
-        expect(await read()).toMatchObject({ way: 'forward', git: false, tracked: false });
+        expect(await read()).toMatchObject({ way: 'forward', git: false, tracked: [] });
         fs.writeFileSync(path.join(root, 'elsewhere'), 'x');
         fs.symlinkSync(path.join(root, 'elsewhere'), path.join(root, '.gitignore'));
-        expect(() => ignoreSpecs(root, { way: 'forward', folders: ['specs'], kept: ['specs'], tracked: false, git: true })).toThrow('plain file');
+        expect(() => ignoreSpecs(root, ['specs'])).toThrow('plain file');
         expect(ignored()).toBe('x');
     });
 });
