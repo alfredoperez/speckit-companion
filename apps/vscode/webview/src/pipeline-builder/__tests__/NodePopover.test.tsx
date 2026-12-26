@@ -7,6 +7,8 @@ const posted: Array<Record<string, unknown>> = [];
 (globalThis as unknown as { acquireVsCodeApi: () => unknown }).acquireVsCodeApi = () => ({
     postMessage: (message: Record<string, unknown>) => { posted.push(message); },
 });
+// Compiles the builder here, before any test: inside `beforeEach` a busy machine can spend the hook's whole time on it.
+require('../index');
 
 let root: HTMLElement;
 let unmount: () => void = () => {};

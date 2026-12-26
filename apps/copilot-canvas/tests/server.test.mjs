@@ -580,13 +580,16 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             write('plan.md', '# Plan\n');
             write('tasks.md', '- [x] T001 One\n- [ ] T002 Added\n');
             write('.spec-context.json', JSON.stringify({ ...SPECIFIED, currentStep: 'implement', status: 'implemented' }));
-            await until(() => row().next === 'implement', 'the open task to come first');
+            board.rescan();
+            assert.equal(row().next, 'implement', 'the open task comes first');
             write('tasks.md', '- [x] T001 One\n- [x] T002 Added\n');
-            await until(() => row().next === 'converge', 'converge');
+            board.rescan();
+            assert.equal(row().next, 'converge');
             await board.run(SPEC, 'converge');
             assert.match(sent.at(-1), /^\/speckit[.-]converge Converge the feature in specs\/001-todo-stars\. If that is not the feature/);
             write('.spec-context.json', JSON.stringify({ ...SPECIFIED, currentStep: 'implement', status: 'completed' }));
-            await until(() => row().next === null, 'nothing left');
+            board.rescan();
+            assert.equal(row().next, null, 'nothing left');
         } finally {
             await board.close();
         }
@@ -612,8 +615,8 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         const { board, sent, row, write } = await open({ record: SPECIFIED });
         try {
             write('plan.md', '# Plan\n\n- **Decide:** [NEEDS CLARIFICATION: Follow the rule or make an exception?]\n');
-            await until(() => row().planQuestion, 'the question');
-            assert.deepEqual(row().planQuestion.answers, ['Follow the rule', 'Make an exception']);
+            board.rescan();
+            assert.deepEqual(row().planQuestion?.answers, ['Follow the rule', 'Make an exception']);
             assert.equal(row().statusLabel, 'Waiting for you');
             await board.run(SPEC, 'plan', 'Follow the rule');
             assert.match(sent.at(-1), /^\/speckit-plan [\s\S]*Decide: line of plan\.md: "Follow the rule"/);
