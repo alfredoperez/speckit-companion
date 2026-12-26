@@ -84,6 +84,7 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
     }] : [];
 
     let action: RowAction | undefined;
+    let note: string | undefined;
     let menu: Array<MenuOption & { run: () => void }> = [];
     if (mine && changeRuns(mine)) {
         action = terminal;
@@ -120,75 +121,56 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
             ...(item.latest ? ['update'] : []),
             ...(item.problem ? [] : [item.enabled ? 'disable' : 'enable']),
             'remove',
-        ] as SetupVerb[]).filter(verb => setupCommand({ kind, id: item.id, verb }));
-        const main = item.latest ? 'update' : !item.enabled && !item.problem ? 'enable' : undefined;
-        action = main && does(main);
-        menu = [...open, ...verbs.filter(verb => verb !== main).map(verb => ({
+        ] as SetupVerb[]).filter(verb => !item.byHand && setupCommand({ kind, id: item.id, verb }));
+        const main = verbs.find(verb => verb === 'update') ?? verbs.find(verb => verb === 'enable');
+        const drawn = kind === 'workflow' && props.board?.drawn === item.id;
+        const draw = kind === 'workflow' && !drawn && props.board?.drawable.includes(item.id) ? [{
+            id: 'draw', label: 'Draw', says: `Draw ${item.name} on the board`, run: () => props.board?.onDraw(item.id),
+        }] : [];
+        note = drawn ? 'On the board' : undefined;
+        action = main ? does(main) : draw[0];
+        menu = [...open, ...(main ? draw : []), ...verbs.filter(verb => verb !== main).map(verb => ({
             ...does(verb), disabled: Boolean(waits), note: waits,
         }))];
     }
     return (
         <SetupRow narrow={props.narrow} item={group === 'installed' ? item : {
             ...item, facts: [item.author && `by ${item.author}`, item.facts].filter(Boolean).join(' · '),
-        }} action={action} menu={menu}
+        }} note={note} action={action} menu={menu}
             status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
     );
 }
 
-function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
-    const { setup, tab, narrow, board, onOpenFile } = props;
-    const items = setup.installed[tab];
-    const open = (item: SetupItem) => (item.file ? [{
-        id: 'open', label: `Open ${item.file.split(/[\\/]/).pop()}`, run: () => onOpenFile(tab, item.id),
-    }] : []);
-    const row = (item: SetupItem) => <SetupRow key={item.id} item={item} narrow={narrow} menu={open(item)} />;
+const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
+    extension: { noun: 'extensions', empty: 'No extensions installed. An extension adds commands and hooks to Spec Kit.' },
+    bundle: { noun: 'bundles', empty: 'No bundles installed. A bundle adds an extension and its workflow together.' },
+    workflow: { noun: 'workflows', empty: 'No workflow file here, so the board draws the installed commands.' },
+    preset: { noun: 'presets', empty: "No presets installed. A preset replaces Spec Kit's own commands and templates." },
+};
 
+function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
+    const { setup, tab, board } = props;
+    const { noun, empty } = LISTS[tab];
     if (setup.unsupported.includes(tab)) {
-        const label = TABS.find(entry => entry.kind === tab)?.label.toLowerCase();
         return (
             <div class="pb-su-missing" role="status">
-                <h3 class="pb-su-missing-title">{`This Spec Kit is too old for ${label}.`}</h3>
+                <h3 class="pb-su-missing-title">{`This Spec Kit is too old for ${noun}.`}</h3>
                 <p class="pb-su-empty">The other tabs still work.</p>
                 <button type="button" class="pb-action pb-action--primary" onClick={props.onUpgradeSpecKit}>Upgrade Spec Kit</button>
             </div>
         );
     }
-    if (tab === 'preset') {
-        return <SetupList key={tab} items={items} catalog={setup.catalogs.preset} noun="presets" onRetry={props.onReadCatalogs}
-            empty="No presets installed. A preset replaces Spec Kit's own commands and templates."
-            row={(item, group) => <ChangeRow key={item.id} {...props} kind="preset" item={item} group={group} />} />;
-    }
-    if (tab === 'bundle') {
-        return <SetupList key={tab} items={items} catalog={setup.catalogs.bundle} noun="bundles" onRetry={props.onReadCatalogs}
-            empty="No bundles installed. A bundle adds an extension and its workflow together."
-            row={(item, group) => <ChangeRow key={item.id} {...props} kind="bundle" item={item} group={group} />} />;
-    }
-    if (tab === 'workflow') {
-        return (
-            <>
-                <SetupList key={tab} items={items} noun="workflows"
-                    empty="No workflow file here, so the board draws the installed commands."
-                    row={item => (
-                        <SetupRow key={item.id} item={item} narrow={narrow} menu={open(item)}
-                            note={board && board.drawn === item.id ? 'On the board' : undefined}
-                            action={board && board.drawn !== item.id && board.drawable.includes(item.id) ? {
-                                label: 'Draw', says: `Draw ${item.name} on the board`, run: () => board.onDraw(item.id),
-                            } : undefined} />
-                    )} />
-                {board && (
-                    <p class="pb-pop-empty">
-                        A run picks its workflow when it starts, with <span class="pb-mono">specify workflow run &lt;id&gt;</span>, so drawing one here changes no file.
-                    </p>
-                )}
-            </>
-        );
-    }
     return (
         <>
-            <SetupList key={tab} items={items} catalog={setup.catalogs.extension} noun="extensions" onRetry={props.onReadCatalogs}
-                empty="No extensions installed. An extension adds commands and hooks to Spec Kit."
-                row={(item, group) => <ChangeRow key={item.id} {...props} kind="extension" item={item} group={group} />} />
-            {setup.registry && (
+            <SetupList key={tab} items={setup.installed[tab]} catalog={setup.catalogs[tab]} noun={noun} empty={empty}
+                onRetry={props.onReadCatalogs}
+                row={(item, group) => <ChangeRow key={item.id} {...props} kind={tab} item={item} group={group} />} />
+            {tab === 'workflow' && board && (
+                <p class="pb-pop-empty">
+                    A run picks its workflow when it starts, with <span class="pb-mono">specify workflow run &lt;id&gt;</span>, so drawing one here changes no file.
+                </p>
+            )}
+            {tab === 'extension' && setup.registry && (
                 <button type="button" class="pb-pop-button pb-ss-registry" onClick={props.onOpenRegistry}>
                     Open extensions.yml
                 </button>

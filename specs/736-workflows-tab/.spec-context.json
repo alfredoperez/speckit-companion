@@ -1,0 +1,173 @@
+{
+  "workflow": "companion",
+  "specName": "Search, add and remove workflows from Project setup",
+  "branch": "1145-workflows-tab",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:58:28.251Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.636Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.846Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.847Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.848Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.849Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:14.977Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:15.228Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:15.229Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:15.229Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:15.260Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:16.429Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:16.875Z"
+    }
+  ],
+  "request": "#1145 Search, add and remove workflows from Project setup\n\n## Context\n\nProject setup lists the workflows installed in a project, but adding or removing one still happens in the terminal.\n\n## Goal\n\nA Workflows tab: search the workflow catalog and add, update or remove a workflow from the list that is already there.\n\n**Design:** round D1, approved 2026-12-25. Boards: [Proposal · Project setup](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa17).\n\n## Acceptance criteria\n\n- A workflow Spec Kit can add by name can be added from the tab, and then shows on the board.\n- A community workflow is marked as listed only. Its button opens the repository.\n- A workflow can be turned on and off.\n- A running, failed or offline state looks the same as in the Extensions tab, and one change runs at a time.\n- An installed workflow can be updated or removed, after the same confirm the other tabs use.\n- Rows follow the same shape as extensions: at most one button, the rest in the menu.\n- Drawing a workflow on the board and opening its file work as they do today.\n\nWaits on #1170 and #1173.\n\n<details><summary>Technical details</summary>\n\n- CLI: `specify workflow list`, `search`, `info`, `add`, `update`, `remove`. The catalog lists 8 workflows.\n- Community workflows don't install by name: `specify workflow add pipeline` ends with \"discovery-only catalog\". 3 of the 8 do. `workflow search` doesn't mark them.\n- No workflow list gives JSON, so read the installed ones and their on or off state from disk.\n- Same row and dialog as every tab (#1170).\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "Add, update, turn on or off and remove MUST use the shared dialog and runner."
+    },
+    "FR-002": {
+      "title": "A row MUST have at most one button; Draw moves to the menu when another step comes first."
+    },
+    "FR-003": {
+      "title": "Drawing and opening the file MUST work as before."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Add, update, turn off and remove workflows from Project setup",
+  "size": "simple",
+  "approach": "All four tabs share one list and one row; workflows add Draw and their own words",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Workflows tab adds, updates, turns off and removes; the four tabs share one list",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Workflows tab adds, updates, turns off and removes; the four tabs share one list",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Workflows tab adds, updates, turns off and removes; the four tabs share one list",
+      "wave": "T001-T003"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Workflows tab adds, updates, turns off and removes; the four tabs share one list"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:59:16.515Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:59:16.637Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:59:17.122Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

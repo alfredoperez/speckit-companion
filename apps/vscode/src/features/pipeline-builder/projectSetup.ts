@@ -46,7 +46,7 @@ function installed(
     const found = folders(dir).flatMap((folder): SetupItem[] => {
         const entry = isDoc(registry[folder]) ? registry[folder] : {};
         const file = path.join(SPECIFY, home, folder, manifest);
-        const common = { enabled: entry.enabled !== false, file };
+        const common = { enabled: entry.enabled !== false, file, ...(isDoc(registry[folder]) ? {} : { byHand: true }) };
         if (!fs.existsSync(path.join(root, file))) { return []; }
         const doc = load(path.join(root, file), yaml.load);
         if (doc) { return [{ ...read(doc, entry, folder), ...common }]; }
@@ -90,14 +90,17 @@ function extensions(root: string): SetupItem[] {
     });
 }
 
-function workflows(root: string): SetupItem[] {
+function workflows(root: string, catalog?: SetupCatalog): SetupItem[] {
     const registry = load(path.join(root, SPECIFY, 'workflows', 'workflow-registry.json'), JSON.parse)?.workflows;
     return installed(root, 'workflows', isDoc(registry) ? registry : {}, 'workflow.yml', (doc, entry, folder) => {
         const meta = isDoc(doc.workflow) ? doc.workflow : {};
         const steps = docs(doc.steps);
+        const id = text(meta.id) || folder;
+        const version = text(meta.version) || text(entry.version);
+        // Spec Kit updates only what it added from a catalog, not what `init` or an address brought.
+        const { latest } = entry.source === 'catalog' ? withLatest({ ...bare(id, entry), enabled: true, version }, catalog) : {};
         return {
-            id: text(meta.id) || folder, name: text(meta.name) || folder,
-            version: text(meta.version) || text(entry.version),
+            id, latest, version, name: text(meta.name) || folder,
             description: text(meta.description), author: text(meta.author),
             facts: tally(steps.length, 'step'),
             details: steps.length ? [{ label: 'Steps', value: steps.map(step => text(step.id)).filter(Boolean).join(', ') }] : [],
@@ -169,7 +172,9 @@ export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''):
         bundle: bundles(root).map(item => {
             const next = catalogs?.bundle.available.find(entry => entry.id === item.id)?.details ?? [];
             return { ...withLatest(item, catalogs?.bundle), next: next.find(detail => detail.label === 'Brings')?.value };
-        }), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
+        }),
+        workflow: workflows(root, catalogs?.workflow),
+        preset: presets(root, catalogs?.preset, cli),
     };
 }
 
