@@ -62,6 +62,11 @@ upstreams:
       Version stamp in generated skills: a build swaps the body and leaves the frontmatter alone.
       Empty or missing plan template now stops `setup-plan`: Companion writes plan.md itself.
       The `none` integration: install and upgrade work, and the extension suggests no provider for it.
+      Several assistants in one project: the Assistants tab reads `.specify/integration.json` and each manifest's hashes, and gives every one
+      the extensions' commands, since `extension add` and `integration install` write them for the default alone.
+      Extension `category` and `effect`: in our manifest.
+      WATCHING.
+      Which assistants are safe beside each other: only the CLI's own code knows, so an add beside another passes `--force`. Drop it once the catalog says so.
       WORTH BUILDING.
       Constrained-field citations (1.4.2): stock tasks cites `data-model.md` and `Entity.field`, and stock analyze reports each
       uncited field as HIGH. Companion's tasks step never asks for the citation, so Analyze may flag a covered field; found by reading, not yet seen in a run.
@@ -70,6 +75,7 @@ upstreams:
       Shipping Companion's gates as stock workflow steps: left to #1100, not decided yet.
       `reasoning_effort` and `context_size` per step: a value fails the step on an assistant that cannot take it (only
       Copilot, Codex and Claude do, Claude for effort alone), and no bench shows a gain. A project can set them with an overlay.
+      `integration status --json`: it takes a process per look, and the files it reads are the ones we read.
       Skill `resources`: Companion's scripts live once under the extension folder, and a copy per skill could go stale.
       Custom workflow functions, strict shell, `output_encoding`, nested bundles: Companion's workflow uses literal commands and ships no bundle.
       `workflow definition` and the MCP workflow list: the extension reads the run files directly.

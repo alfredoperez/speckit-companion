@@ -68,6 +68,22 @@ class AgentLayout(unittest.TestCase):
             _, found = dc.check_agents(self.root)
         self.assertIn("The specify CLI is not on this shell's PATH", [f.title for f in found if f.severity == "note"])
 
+    def test_it_names_the_program_the_events_need_when_it_is_missing(self):
+        self.agent("claude", ".claude/skills/speckit-specify/SKILL.md", ".claude/skills/speckit-companion-specify/SKILL.md")
+        hook = '%s "${CLAUDE_PROJECT_DIR}/.specify/events.py" speckit.companion.on-stop stop 10'
+        (self.root / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"Stop": [
+            {"hooks": [{"command": hook % ".venv/bin/python"}, {"command": "node other.js"}]}]}}), encoding="utf-8")
+        dc._AGENTS_REPORTED.clear()
+        with mock.patch("shutil.which", return_value=None):
+            _, found = dc.check_agents(self.root)
+        self.assertEqual([f.title for f in found if f.severity == "warning"], [
+            "Companion's events can't run: .venv/bin/python is missing",
+            "Companion's events can't run: .specify/events.py is missing"])
+        for rel in (".venv/bin/python", ".specify/events.py"):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text("", encoding="utf-8")
+        self.assertEqual([f for f in self.findings() if f.severity == "warning"], [])
+
     def test_an_older_record_without_the_installed_list_still_ignores_leftovers(self):
         self.agent("claude", ".claude/skills/speckit-specify/SKILL.md", ".claude/skills/speckit-companion-specify/SKILL.md")
         self.agent("codex", ".agents/skills/speckit-specify/SKILL.md")

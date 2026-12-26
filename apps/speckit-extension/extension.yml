@@ -9,6 +9,8 @@ extension:
   repository: https://github.com/alfredoperez/speckit-companion
   homepage: https://github.com/alfredoperez/speckit-companion/tree/main/apps/speckit-extension
   license: MIT
+  category: process
+  effect: read-write
 
 requires:
   # The floor is the highest minimum among the CLI features this extension uses:
@@ -197,8 +199,6 @@ events:
     command: speckit.companion.on-stop
     timeout: 10
 
-# Catalog `category` (process) and `effect` (read-write) live only in the
-# community catalog entry — there is no field for them here.
 tags:
   - "vscode"
   - "progress"

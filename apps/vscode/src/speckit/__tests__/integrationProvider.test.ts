@@ -197,6 +197,17 @@ describe('suggestIntegrationProvider', () => {
         });
     });
 
+    it('names an assistant Companion has no way to send to, once, and none that is no plain name', async () => {
+        setProvider('claude');
+        const { context } = createMockExtensionContext();
+        for (const agent of ['kimi', 'kimi', '[x](command:y)', 'none']) {
+            setFile(JSON.stringify({ default_integration: agent }));
+            await suggestIntegrationProvider(context, channel);
+        }
+        expect(showInfo.mock.calls).toEqual([[expect.stringContaining('"kimi"')]]);
+        expect(update).not.toHaveBeenCalled();
+    });
+
     describe('when there is nothing to suggest', () => {
         it('shows nothing when the integration matches the setting', async () => {
             setProvider('copilot');
@@ -233,16 +244,6 @@ describe('suggestIntegrationProvider', () => {
         it('shows nothing when the file is not valid JSON', async () => {
             setProvider('claude');
             setFile('{ not json');
-            const { context } = createMockExtensionContext();
-
-            await suggestIntegrationProvider(context, channel);
-
-            expect(showInfo).not.toHaveBeenCalled();
-        });
-
-        it('shows nothing for an agent that has no direct provider', async () => {
-            setProvider('claude');
-            setFile(JSON.stringify({ integration: 'cursor-agent', default_integration: 'cursor-agent' }));
             const { context } = createMockExtensionContext();
 
             await suggestIntegrationProvider(context, channel);
