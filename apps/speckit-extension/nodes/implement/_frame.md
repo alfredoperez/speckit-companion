@@ -8,6 +8,8 @@ description: "Companion implement — execute tasks.md in dependency order, then
 $ARGUMENTS
 ```
 
+**Words after the spec folder in the input steer this step.** Follow them, except where they break a rule of the project's constitution. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
+
 <!-- speckit-companion:part step-start -->
 
 <!-- /speckit-companion:part step-start -->

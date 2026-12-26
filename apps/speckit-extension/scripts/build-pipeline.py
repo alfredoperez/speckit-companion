@@ -549,7 +549,7 @@ def use_project_hook_nodes(project_root: str) -> None:
 
 
 #: Nodes of the retired living specs feature that a project's config may still name.
-RETIRED_NODES = frozenset({"load-living-specs", "draft-spec-delta"})
+RETIRED_NODES = frozenset({"load-living-specs", "draft-spec-delta", "cite-fields"})
 
 
 def _is_retired_node(command: str, node) -> bool:

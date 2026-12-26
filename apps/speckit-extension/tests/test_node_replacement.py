@@ -362,25 +362,5 @@ class TheAskChoiceAddOns(unittest.TestCase):
             self.assertIn("review-first", str(refused.exception))
 
 
-class TheCiteFieldsAddOn(unittest.TestCase):
-    """Citing constrained fields is a tasks add-on, and never runs unless picked."""
-
-    CITES = "`data-model.md` plus its exact `Entity.field`"
-
-    def setUp(self):
-        from builder_harness import Project
-        self.project = Project()
-        self.addCleanup(self.project.close)
-
-    def test_the_default_tasks_command_asks_for_no_citation(self):
-        self.project.build_ok()
-        self.assertNotIn(self.CITES, self.project.body("tasks"))
-
-    def test_picked_it_asks_the_code_tasks_for_one(self):
-        self.project.write("--command", "tasks", "--nodes", "size-budget,tasks-doc,cite-fields,handoff")
-        self.project.build_ok()
-        self.assertIn(self.CITES, self.project.body("tasks"))
-
-
 if __name__ == "__main__":
     unittest.main()
