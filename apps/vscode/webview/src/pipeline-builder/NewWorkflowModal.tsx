@@ -51,7 +51,7 @@ function Details({ start }: { start: Start }) {
     const known = preset === SHIPPED || preset?.folds;
     const folds = preset?.folds ?? [];
     const runs = STEPS.filter(step => !folds.includes(step)).map(titled).join(', ')
-        + (folds.length ? ', Converge' : ', then Converge if the requirements check finds something');
+        + (folds.length ? ', Converge' : ', then Converge unless the requirements check is clean');
     const writes = [...(folds.includes('plan') ? ['spec.md with the plan in it'] : ['spec.md', 'plan.md']), 'tasks.md',
         ...(preset?.alsoWrites ?? [])].join(', ');
     const base = document.body.dataset.pictures;
