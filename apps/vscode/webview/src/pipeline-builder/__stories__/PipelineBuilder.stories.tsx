@@ -15,8 +15,6 @@ import { Canvas } from '../Canvas';
 import { DecisionForm } from '../DecisionForm';
 import { BuildBar } from '../BuildBar';
 import { Header } from '../Header';
-import { PresetsPanel } from '../PresetsPanel';
-import { SidePanel } from '../SidePanel';
 import { StockBoard } from '../StockBoard';
 import { ExtraLanes } from '../StockLanes';
 import { SPEC_PRESETS } from './fixtures';
@@ -692,7 +690,7 @@ export const DecisionRoutingEditableLight: Story = {
 // ── 9. A project without the Companion extension ────────
 
 const STOCK_ACTIONS = {
-    onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onSelectWorkflow: noop, onRunCommand: noop,
+    onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onRunCommand: noop, onOpenSetup: noop,
     onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop,
 };
 
@@ -890,7 +888,6 @@ export const StockWithPreset: Story = {
                 ],
                 constitution: { command: 'speckit-constitution', written: false },
             })}
-            presets={SPEC_PRESETS}
             status={{
                 tone: 'done',
                 text: 'specify before hook is off',
@@ -1031,15 +1028,6 @@ export const StockDocumentsNoOverride: Story = {
     ),
 };
 
-export const StockSetupOpen: Story = {
-    name: '39 · Stock, workflows and presets',
-    render: () => (
-        <StockBoard view={stock({ steps: EVERY_KIND_STEPS, workflows: TWO_WORKFLOWS })}
-            presets={SPEC_PRESETS} status={null} {...STOCK_ACTIONS}
-            initialOpen={{ kind: 'setup' }} />
-    ),
-};
-
 export const StockNarrow: Story = {
     name: '40 · Stock, a narrow panel',
     render: () => (
@@ -1058,29 +1046,4 @@ export const StockNarrowHookSheet: Story = {
                 {...STOCK_ACTIONS} initialOpen={{ kind: 'hook', key: 'specify/after/0' }} />
         </div>
     ),
-};
-
-const PRESET_ACTIONS = {
-    onSearch: () => undefined, onAdd: () => undefined,
-    onUpdate: () => undefined, onRemove: () => undefined,
-};
-
-export const SpecPresetsBesideThePipeline: Story = {
-    name: '33 · Spec Kit presets beside the pipeline',
-    render: () => {
-        const g = graph([DECIDING, PLAN], { configured: true, customised: true });
-        return (
-            <div class="builder builder--inspecting">
-                <Header graph={g} buildState="current" busy={false} {...HEADER_ACTIONS} />
-                <div class="builder-body">
-                    <Canvas graph={g} {...CANVAS_ACTIONS} />
-                    <SidePanel label="Spec Kit presets" title="Spec Kit presets"
-                        where="Installed under .specify/presets, and what each one replaces."
-                        onClose={() => undefined}>
-                        <PresetsPanel presets={SPEC_PRESETS} {...PRESET_ACTIONS} />
-                    </SidePanel>
-                </div>
-            </div>
-        );
-    },
 };

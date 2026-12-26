@@ -92,7 +92,7 @@
           "id": "speckit.views.settings",
           "name": "Settings & Feedback",
           "visibility": "collapsed",
-          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.settings.visible && isWorkspaceTrusted"
+          "when": "!(workbenchState == empty || workspaceFolderCount == 0) && config.speckit.views.settings.visible"
         }
       ]
     },
@@ -632,6 +632,11 @@
         "category": "SpecKit Companion",
         "enablement": "isWorkspaceTrusted",
         "icon": "$(circuit-board)"
+      },
+      {
+        "command": "speckit.companion.openProjectSetup",
+        "title": "Project Setup",
+        "category": "SpecKit"
       }
     ],
     "submenus": [

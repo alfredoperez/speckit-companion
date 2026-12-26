@@ -41,8 +41,8 @@ beforeEach(() => {
     run.mockReset().mockResolvedValue(null);
     mockWriteWorkflow.mockReset().mockResolvedValue(null);
     (vscode.window.showInformationMessage as jest.Mock).mockReset();
-    (vscode.commands.registerCommand as jest.Mock).mockImplementation((_name, handler) => {
-        openBuilder = handler;
+    (vscode.commands.registerCommand as jest.Mock).mockImplementation((id, handler) => {
+        if (id === 'speckit.companion.openPipelineBuilder') { openBuilder = handler; }
         return { dispose: jest.fn() };
     });
     const context = { subscriptions: [], extensionPath: '/ext', workspaceState: { get: () => true } };

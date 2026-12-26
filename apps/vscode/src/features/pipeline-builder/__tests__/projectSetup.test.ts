@@ -1,0 +1,50 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { readInstalled, setupFile } from '../projectSetup';
+
+describe('what a project has installed', () => {
+    let root: string;
+    const write = (rel: string, body: string | object) => {
+        const file = path.join(root, '.specify', rel);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+    };
+    beforeEach(() => { root = fs.mkdtempSync(path.join(os.tmpdir(), 'setup-')); });
+    afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    it('takes the version from the manifest over an old one in the registry, and the switch from the registry', () => {
+        write('extensions/companion/extension.yml', [
+            'extension: { id: companion, name: SpecKit Companion, version: 0.31.0 }',
+            'provides: { commands: [{ name: speckit.companion.plan }, { name: speckit.companion.tasks }] }',
+            'hooks: { before_plan: { command: a }, after_plan: [{ command: b }, { command: c }] }', ''].join('\n'));
+        write('extensions/.registry', { extensions: { companion: { version: '0.28.0', enabled: false } } });
+        expect(readInstalled(root).extension).toEqual([expect.objectContaining({
+            id: 'companion', name: 'SpecKit Companion', version: '0.31.0', enabled: false, facts: '2 commands · 3 hooks',
+        })]);
+    });
+
+    it('lists what it cannot read, with why, instead of dropping it', () => {
+        write('extensions/broken/extension.yml', ': : [');
+        write('extensions/.registry', { extensions: { ghost: { version: '1.0.0' } } });
+        const [broken, ghost] = readInstalled(root).extension;
+        expect(broken.problem).toContain('could not be read');
+        expect(ghost).toMatchObject({ id: 'ghost', version: '1.0.0' });
+        expect(ghost.problem).toContain('files are gone');
+    });
+
+    it('names what a bundle added', () => {
+        write('bundle-records.json', { bundles: [{
+            bundle_id: 'bugfix', version: '1.0.3',
+            contributed_components: [{ kind: 'extensions', id: 'bug', version: '1.0.2' }, { kind: 'workflows', id: 'bugfix', version: '1.0.1' }],
+        }] });
+        expect(readInstalled(root).bundle[0].facts).toBe('Added extension bug 1.0.2, workflow bugfix 1.0.1');
+    });
+
+    it('opens only the manifest of something installed', () => {
+        write('workflows/speckit/workflow.yml', 'workflow: { id: speckit }\nsteps: [{ id: plan }]\n');
+        expect(setupFile(root, 'workflow', 'speckit')).toBe(path.join(root, '.specify/workflows/speckit/workflow.yml'));
+        expect(setupFile(root, 'workflow', '../../etc')).toBeNull();
+        expect(setupFile(root, 'nonsense' as 'workflow', 'speckit')).toBeNull();
+    });
+});

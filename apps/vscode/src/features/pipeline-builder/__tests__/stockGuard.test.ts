@@ -20,11 +20,13 @@ const EVERY: Record<MessageType, true> = {
     presetAdd: true, presetUpdate: true, presetRemove: true, readHookRuns: true,
     viewStockFile: true, overrideStockTemplate: true, removeStockOverride: true,
     selectProject: true, draft: true, readProjects: true,
+    readSetup: true, openSetupFile: true, installSpecKit: true,
 };
 const EVERY_MESSAGE = Object.keys(EVERY) as MessageType[];
 
 const ALLOWED: MessageType[] = [
     'ready', 'dismissFirstRun', 'setStockHook', 'openStockFile',
+    'readSetup', 'openSetupFile', 'installSpecKit',
     'selectStockWorkflow', 'runStockCommand', 'addStockHook', 'updateStockHook',
     'removeStockHook', 'installCompanion', 'presetSearch', 'presetAdd',
     'presetUpdate', 'presetRemove', 'readHookRuns', 'viewStockFile',

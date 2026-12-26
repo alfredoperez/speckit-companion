@@ -17,6 +17,7 @@
 import { render } from 'preact';
 import * as components from '../__stories__/Components.stories';
 import * as interactions from '../__stories__/Interactions.stories';
+import * as projectSetup from '../__stories__/ProjectSetup.stories';
 import * as situations from '../__stories__/PipelineBuilder.stories';
 
 type Story = {
@@ -37,6 +38,7 @@ const everyStory = [
     ...storiesIn(components),
     ...interactionStories,
     ...storiesIn(situations),
+    ...storiesIn(projectSetup),
 ];
 
 /** Anything the panel logged while a story drew — a warning here is a defect. */
