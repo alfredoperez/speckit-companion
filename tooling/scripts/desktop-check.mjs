@@ -606,6 +606,7 @@ await ownWindow(['restricted-notice', 'restricted-trust'], { trust: true }, () =
         if (offered.length) throw new Error(`the palette offers ${offered.map(label => label.split('\n')[0]).join(', ')}`);
         await command('SpecKit: Project Setup');
         await page.locator('.notifications-toasts .notification-list-item', { hasText: 'Project setup needs a trusted folder' }).first().waitFor({ timeout: 10000 });
+        await command('Notifications: Clear All Notifications');
         return text.replace(/\s+/g, ' ').slice(0, 160);
     }, { needs: 'fixtures', check: true });
 
@@ -3118,19 +3119,21 @@ try {
         await command('SpecKit: Project Setup');
         const box = webview().locator('.pb-ss[role="dialog"]');
         await box.waitFor({ timeout: 20000 });
-        await page.waitForTimeout(2500);
-        await shot('project-setup');
-        const tabs = box.locator('[role="tab"]');
-        const names = (await tabs.allInnerTexts()).map(text => text.replace(/\s+/g, ' ').trim());
-        for (let i = 0; i < names.length; i++) {
-            await tabs.nth(i).click();
-            await page.waitForTimeout(700);
-            await shot(`project-setup-${i + 1}`);
+        try {
+            const tabs = box.locator('[role="tab"]');
+            await box.getByText('Reading the project').waitFor({ state: 'detached', timeout: 30000 });
+            if ((await tabs.count()) !== 6) throw new Error(`${await tabs.count()} tabs; this step needs \`specify\` on the machine`);
+            for (let i = 0; i < 6; i++) {
+                await tabs.nth(i).click();
+                await page.waitForTimeout(700);
+                if ((await tabs.nth(i).getAttribute('aria-selected')) !== 'true') throw new Error(`tab ${i + 1} did not open`);
+                await shot(`project-setup-${i + 1}`);
+            }
+            return (await tabs.allInnerTexts()).map(text => text.replace(/\s+/g, ' ').trim()).join(', ');
+        } finally {
+            await page.keyboard.press('Escape');
+            await box.waitFor({ state: 'detached', timeout: 5000 });
         }
-        const said = (await box.innerText()).replace(/\s+/g, ' ').slice(0, 120);
-        await page.keyboard.press('Escape');
-        await box.waitFor({ state: 'detached', timeout: 5000 });
-        return names.length ? names.join(', ') : said;
     }, { needs: 'fixtures', check: true });
 
     await step('builder-add-step', 'Add step opens the new-step form, and Cancel leaves the board as it was', async () => {
@@ -3898,12 +3901,14 @@ try {
         await shot('rule-question');
         // Closing the assistant's terminal closes the plan step. The question still holds the plan.
         editRecord(folder, { status: 'planned', history: [...recordOf(folder).history, { step: 'plan', substep: null, kind: 'complete', by: 'extension', at: new Date().toISOString() }] });
-        await page.waitForTimeout(3000);
+        await freshSpecs();
+        await openSpec('Rule question', 'Plan');
+        await webview().locator('footer.actions', { hasText: 'The plan waits for your answer' }).waitFor({ timeout: 15000 });
         if (await tasksButton.count()) throw new Error('the footer offers Tasks once the plan step is closed');
         const before = sentLog(built).length;
         await webview().locator('#decisions-needed button', { hasText: 'Follow the rule' }).click();
         const { prompt } = await nextSent(built, before);
-        if (!/plan/.test(prompt) || !/follow the rule/i.test(prompt)) throw new Error(`the answer went out as: ${prompt.slice(0, 160)}`);
+        if (!/speckit\S*plan\b/i.test(prompt) || !/follow the rule/i.test(prompt)) throw new Error(`the answer went out as: ${prompt.slice(0, 160)}`);
         await page.waitForTimeout(2000);
         const now = recordOf(folder);
         if (now.history.some(({ step: name }) => name === 'tasks')) throw new Error(`the record says tasks started, status ${now.status}`);
