@@ -18,6 +18,7 @@ import { mockNavState } from '../components/__stories__/mockData';
 import type { NavState, SpecDocument } from '../types';
 import { buildBugStory } from '../../../../src/features/reports/bugStory';
 import { buildIdeaDecision } from '../../../../src/features/reports/ideaDecision';
+import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from '../../../../src/features/reports/pageResults';
 import { knownValue, parseReportHeader } from '../../../../src/features/reports/reportValues';
 import type { EngineRun } from '../../../../src/features/bugs/engineRuns';
 import type { RecordStage } from '../../../../src/features/bugs/bugRecord';
@@ -105,7 +106,8 @@ const SETS: Record<ReportFixture['set'], SetShape> = {
 interface Panel {
     title: string;
     badge?: string;
-    badgeTone?: 'review' | 'to-fix';
+    badgeTone?: ReportNav['badgeTone'];
+    results: PageResults;
     actions: ReportAction[];
     kind: ReportNav['kind'];
     defaultDocument: string;
@@ -150,7 +152,8 @@ function readPanel(fixture: ReportFixture): Panel {
                 ? { badge: 'waiting for your review', badgeTone: 'review' as const }
                 : stale
                   ? { badge: 'to fix', badgeTone: 'to-fix' as const }
-                  : { badge: testResult ?? fixStatus ?? verdict }),
+                  : { badge: testResult ?? fixStatus ?? verdict, badgeTone: bugTone({ verdict, fixStatus, testResult }) }),
+            results: bugPageResults({ fixStatus, testResult }),
             actions,
             kind: 'bug',
             defaultDocument: page ? 'story' : stages[0] ?? 'assessment',
@@ -165,6 +168,8 @@ function readPanel(fixture: ReportFixture): Panel {
     return {
         title,
         badge: verdict,
+        badgeTone: ideaTone(verdict),
+        results: ideaPageResults(verdict),
         actions: ideaActions({ state: stages.includes('decision') ? 'decided' : 'assessing', latestStage, verdict }),
         kind: 'idea',
         defaultDocument: latestStage,
@@ -218,7 +223,7 @@ function hostState(fixture: ReportFixture, documentType: string, specs?: LinkedS
         activityPanelEnabled: false,
         landing: 'document',
         ...(panel.actions.length > 0 ? { reportActions: panel.actions } : {}),
-        report: { kind: panel.kind, page, ...(panel.badgeTone && { badgeTone: panel.badgeTone }), ...(specs && { specs }) },
+        report: { kind: panel.kind, page, results: panel.results, ...(panel.badgeTone && { badgeTone: panel.badgeTone }), ...(specs && { specs }) },
     });
     return { nav, content: (doc.exists && fixture.texts[doc.type]) || '' };
 }
@@ -382,6 +387,11 @@ const partialTest: ReportFixture = {
     texts: { assessment: searchAssessment, fix: searchFix, test: searchTest },
 };
 
+const partialFix: ReportFixture = {
+    ...cartFixedNotTested,
+    texts: { ...cartFixedNotTested.texts, fix: cartFix.replace('**Status**: applied', '**Status**: partial') },
+};
+
 const darkModeExport: ReportFixture = { set: 'ideas', slug: 'dark-mode-export', texts: { decision: darkExportDecision } };
 
 const meta: Meta = {
@@ -459,6 +469,11 @@ export const BugRecordedInChat: Story = {
 export const BugReassessedOldReports: Story = {
     name: 'Bug re-assessed, old reports',
     render: () => <ReportViewer fixture={reassessed} />,
+};
+
+export const BugFixPartial: Story = {
+    name: 'Bug fix partial, not tested',
+    render: () => <ReportViewer fixture={partialFix} />,
 };
 
 export const BugTestPartial: Story = {

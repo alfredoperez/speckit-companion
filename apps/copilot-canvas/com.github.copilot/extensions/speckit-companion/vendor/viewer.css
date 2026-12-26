@@ -4504,6 +4504,18 @@
   border-color: var(--sk-success);
   color: var(--sk-bg-primary);
 }
+:where(.sk-viewer) .step-tab.result-failed .step-status {
+  background: var(--sk-error);
+  border-color: var(--sk-error);
+}
+:where(.sk-viewer) .step-tab.result-partial .step-status {
+  background: var(--sk-warning);
+  border-color: var(--sk-warning);
+}
+:where(.sk-viewer) .step-status > .codicon:not(.step-status__sync) {
+  font-size: 11px;
+  line-height: 1;
+}
 :where(.sk-viewer) .step-tab.done .step-label {
   color: var(--sk-text-primary);
 }
@@ -4994,6 +5006,11 @@
   color: var(--sk-review-ink);
   border-color: color-mix(in srgb, var(--sk-review) 40%, transparent);
 }
+:where(.sk-viewer) .spec-badge--report-failed {
+  background: var(--sk-error-subtle);
+  color: var(--sk-error);
+}
+:where(.sk-viewer) .spec-badge--report-partial,
 :where(.sk-viewer) .spec-badge--report-to-fix {
   background: var(--sk-warning-subtle);
   color: var(--sk-warning);
@@ -10706,7 +10723,7 @@
 }
 :where(.sk-viewer) #markdown-content .rp-line {
   --rp-gutter: var(--sk-space-6);
-  --rp-mark: 0.7em;
+  --rp-mark: 16px;
   margin: 0;
   padding: 0 0 0 var(--rp-gutter);
   list-style: none;
@@ -10734,17 +10751,35 @@
 }
 :where(.sk-viewer) #markdown-content .rp-step__mark {
   position: absolute;
-  top: var(--sk-space-1);
+  top: 2px;
   left: calc(-1 * var(--rp-gutter));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   width: var(--rp-mark);
   height: var(--rp-mark);
   border-radius: 50%;
   background: var(--sk-success);
+  color: var(--sk-bg-primary);
+  font-size: 9px;
+  font-weight: 700;
+}
+:where(.sk-viewer) #markdown-content .rp-step__mark > .codicon {
+  font-size: 11px;
+  line-height: 1;
 }
 :where(.sk-viewer) #markdown-content .rp-step--next .rp-step__mark {
   border: 1.5px solid var(--sk-text-muted);
   background: var(--sk-bg-primary);
+}
+:where(.sk-viewer) #markdown-content .rp-step--failed .rp-step__mark {
+  border: 0;
+  background: var(--sk-error);
+}
+:where(.sk-viewer) #markdown-content .rp-step--partial .rp-step__mark {
+  border: 0;
+  background: var(--sk-warning);
 }
 :where(.sk-viewer) #markdown-content .rp-step__when {
   margin: 0 0 var(--sk-space-1);

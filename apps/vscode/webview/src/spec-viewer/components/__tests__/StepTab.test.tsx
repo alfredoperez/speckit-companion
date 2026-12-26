@@ -538,3 +538,27 @@ describe('StepTab: a document that changed since its review', () => {
         }
     });
 });
+
+describe('the rail of a bug or idea', () => {
+    afterEach(() => { navState.value = null; });
+
+    it.each([
+        ['test', true, 'result-failed', 'codicon-close', 'Testfailed'],
+        ['fix', true, 'result-partial', 'codicon-remove', 'Fixnot complete'],
+        ['assessment', true, 'done', null, 'Assessment'],
+    ])('marks %s by its result', (type, exists, state, icon, name) => {
+        navState.value = { report: { kind: 'bug', results: { test: 'failed', fix: 'partial' } } } as unknown as typeof navState.value;
+        const label = type[0].toUpperCase() + type.slice(1);
+        const tab = renderTab(baseProps({ doc: doc(type, exists, label) })).querySelector('.step-tab')!;
+        expect(tab.classList.contains(state)).toBe(true);
+        expect(tab.querySelector('.step-status > .codicon')?.classList.contains(icon ?? '') ?? null).toBe(icon ? true : null);
+        expect(tab.textContent?.replace('✓', '')).toBe(name);
+    });
+
+    it('gives a page that is not written no result', () => {
+        navState.value = { report: { kind: 'bug', results: { test: 'failed' } } } as unknown as typeof navState.value;
+        const tab = renderTab(baseProps({ doc: doc('test', false, 'Test') })).querySelector('.step-tab')!;
+        expect(tab.classList.contains('result-failed')).toBe(false);
+        expect(tab.querySelector('.step-status')?.textContent).toBe('');
+    });
+});

@@ -160,6 +160,22 @@
     color: var(--sk-bg-primary);
 }
 
+/* A bug or idea page that failed, or is only partly there. The shape says it too. */
+.step-tab.result-failed .step-status {
+    background: var(--sk-error);
+    border-color: var(--sk-error);
+}
+
+.step-tab.result-partial .step-status {
+    background: var(--sk-warning);
+    border-color: var(--sk-warning);
+}
+
+.step-status > .codicon:not(.step-status__sync) {
+    font-size: 11px;
+    line-height: 1;
+}
+
 .step-tab.done .step-label {
     color: var(--sk-text-primary);
 }

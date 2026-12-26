@@ -417,6 +417,12 @@ body[data-spec-status="completed"] .spec-badge {
     border-color: color-mix(in srgb, var(--sk-review) 40%, transparent);
 }
 
+.spec-badge--report-failed {
+    background: var(--sk-error-subtle);
+    color: var(--sk-error);
+}
+
+.spec-badge--report-partial,
 .spec-badge--report-to-fix {
     background: var(--sk-warning-subtle);
     color: var(--sk-warning);

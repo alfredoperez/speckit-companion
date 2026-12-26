@@ -23,6 +23,13 @@ const STEPS: Record<BugStepId, { anchor: string; title: string; stage: string; m
     verified: { anchor: 'how-it-was-verified', title: 'How it was verified', stage: 'Test', missing: 'It has not been verified yet.' },
 };
 
+const MARKS: Record<'done' | 'next' | 'failed' | 'partial', { word: string; icon?: string }> = {
+    done: { word: 'Done:' },
+    next: { word: 'Next:' },
+    failed: { word: 'Failed:', icon: 'close' },
+    partial: { word: 'Not complete:', icon: 'remove' },
+};
+
 const FIX_STATUS = { applied: 'fix applied', partial: 'fix partly applied', 'not-applied': 'fix not applied' } as const;
 const CHECK_RESULT = { pass: 'pass', fail: 'fail', 'not-run': 'not run', skipped: 'skipped' } as const;
 
@@ -72,11 +79,14 @@ function Row({ name, path, word, tone, note }: { name?: string; path?: string; w
 function Step({ step, nextAction }: { step: BugStep; nextAction?: string }) {
     const { anchor, title, stage, missing } = STEPS[step.id];
     const next = step.state === 'next';
+    const mark = step.result ?? (next ? 'next' : 'done');
 
     return (
-        <li class={`rp-step rp-step--${next ? 'next' : 'done'}${step.old ? ' rp-step--old' : ''}`}>
-            <span class="rp-step__mark" aria-hidden="true" />
-            <span class="sr-only">{next ? 'Next:' : 'Done:'}</span>
+        <li class={`rp-step rp-step--${mark}${step.old ? ' rp-step--old' : ''}`}>
+            <span class="rp-step__mark" aria-hidden="true">
+                {MARKS[mark].icon ? <span class={`codicon codicon-${MARKS[mark].icon}`} /> : mark === 'done' ? '✓' : null}
+            </span>
+            <span class="sr-only">{MARKS[mark].word}</span>
             {step.when ? <p class="rp-step__when">{`${stage} · ${step.when}${step.old ? ' · old' : ''}`}</p> : null}
             <h2 id={anchor}>{title}</h2>
             {next && isEmpty(step) && missing ? (

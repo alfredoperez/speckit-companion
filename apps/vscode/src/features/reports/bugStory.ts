@@ -14,6 +14,7 @@ import { EngineRun, formatSeconds, gateChoice, gateLabel, resumeCommand } from '
 import type { RecordStage } from '../bugs/bugRecord';
 import type { Freshness } from '../bugs/bugFreshness';
 import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStory, ChangedFile, CheckRow, DiffBlock, EngineStepView } from './reportPageModel';
+import { bugPageResults } from './pageResults';
 import { knownValue, parseReportHeader } from './reportValues';
 
 export interface BugReportTexts {
@@ -190,9 +191,12 @@ function build(texts: BugReportTexts, nextAction?: string, extras?: BugStoryExtr
     if (severity) meta.severity = severity;
     if (fixStatus && testResult) meta.fixStatus = fixStatus;
 
+    const results = bugPageResults({ fixStatus, testResult });
     const wrong: BugStep = { id: 'wrong', state: 'done', body: wrongBody };
     const changed: BugStep = { id: 'changed', state: fix && fixStatus !== 'not-applied' ? 'done' : 'next' };
-    const verified: BugStep = { id: 'verified', state: testResult === 'verified' ? 'done' : 'next' };
+    const verified: BugStep = { id: 'verified', state: test && !results.test ? 'done' : 'next' };
+    if (results.fix) changed.result = results.fix;
+    if (results.test) verified.result = results.test;
 
     const whens: [BugStep, string | undefined][] = [
         [wrong, assessment.fields.get('created')],
@@ -244,6 +248,7 @@ function build(texts: BugReportTexts, nextAction?: string, extras?: BugStoryExtr
     for (const kind of stale) {
         const step = kind === 'fix' ? changed : verified;
         step.state = 'next';
+        delete step.result;
         step.old = true;
     }
     const story: BugStory = {

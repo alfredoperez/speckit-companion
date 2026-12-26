@@ -34,7 +34,7 @@
 
 #markdown-content .rp-line {
     --rp-gutter: var(--sk-space-6);
-    --rp-mark: 0.7em;
+    --rp-mark: 16px;
     margin: 0;
     padding: 0 0 0 var(--rp-gutter);
     list-style: none;
@@ -63,19 +63,30 @@
 
 #markdown-content .rp-step__mark {
     position: absolute;
-    top: var(--sk-space-1);
+    top: 2px;
     left: calc(-1 * var(--rp-gutter));
+    display: flex;
+    align-items: center;
+    justify-content: center;
     box-sizing: border-box;
     width: var(--rp-mark);
     height: var(--rp-mark);
     border-radius: 50%;
     background: var(--sk-success);
+    color: var(--sk-bg-primary);
+    font-size: 9px;
+    font-weight: 700;
 }
+
+#markdown-content .rp-step__mark > .codicon { font-size: 11px; line-height: 1; }
 
 #markdown-content .rp-step--next .rp-step__mark {
     border: 1.5px solid var(--sk-text-muted);
     background: var(--sk-bg-primary);
 }
+
+#markdown-content .rp-step--failed .rp-step__mark { border: 0; background: var(--sk-error); }
+#markdown-content .rp-step--partial .rp-step__mark { border: 0; background: var(--sk-warning); }
 
 #markdown-content .rp-step__when {
     margin: 0 0 var(--sk-space-1);
