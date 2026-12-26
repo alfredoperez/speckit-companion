@@ -60,7 +60,8 @@ import {
   removeComment as removeCommentFromCtx,
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
-import { applyVerifyResult, failedStepsPrompt, keptDecisionText, pickDecisionText, readHandSteps, recordDecision, recordHandChecks, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
+import { readVerifyDoc } from "speckit-viewer/core/markdown/ledger/reviewDocs";
+import { applyVerifyResult, failedStepsPrompt, keptDecisionText, pickDecisionText, recordDecision, recordHandChecks, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
 import { isFeatureSpecFile, stepDocType } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
@@ -834,7 +835,7 @@ async function handleVerifyResult(
       deps.outputChannel.appendLine(`[SpecViewer] verify.md changed under the page: line ${lineNum} is no longer step ${step}`);
     } else if (next !== text) {
       await fs.promises.writeFile(doc.filePath, next, "utf-8");
-      await persistContextMutation(specDirectory, (ctx) => recordHandChecks(ctx, readHandSteps(next)), deps);
+      await persistContextMutation(specDirectory, (ctx) => recordHandChecks(ctx, readVerifyDoc(next)?.steps ?? []), deps);
     }
   } catch (error) {
     deps.outputChannel.appendLine(`[SpecViewer] Could not write verify.md: ${error}`);
@@ -849,7 +850,7 @@ async function handleFixFailedSteps(specDirectory: string, deps: MessageHandlerD
   if (!instance || !doc) return;
   try {
     const text = await fs.promises.readFile(doc.filePath, "utf-8");
-    const prompt = failedStepsPrompt(`${instance.state.changeRoot || specDirectory}/${doc.fileName}`, readHandSteps(text));
+    const prompt = failedStepsPrompt(`${instance.state.changeRoot || specDirectory}/${doc.fileName}`, readVerifyDoc(text)?.steps ?? []);
     if (prompt) await deps.executeInTerminal(prompt);
   } catch (error) {
     deps.outputChannel.appendLine(`[SpecViewer] Could not send the failed steps: ${error}`);

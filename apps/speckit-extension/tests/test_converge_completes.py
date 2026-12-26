@@ -61,6 +61,7 @@ class ConvergeCompletes(unittest.TestCase):
                           "\n## Skipped\n\n- **Step 2:** no network here\n", encoding="utf-8")
         self.write("--hook", "finish", "--step", "converge")
         self.assertEqual(self.status()[0], "completed")
+        self.assertNotIn("last_action", self.ctx())
 
     def test_a_clean_converge_without_a_recorded_start_completes(self):
         self.implemented("- [x] **T001** done")

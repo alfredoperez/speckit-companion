@@ -141,7 +141,7 @@ For a run that stopped, [Overview and progress](/docs/results/the-overview) has 
 
 The **More checks** and **Brownfield** templates turn on **Verify it by hand**. Implement then writes `verify.md`, a list of things to do and what you should see. Open it in the viewer and mark each step **Pass**, **Fail** or **Skip**. Pass is recorded as a check, and Fail and Skip ask for a line on why. When a step failed, **Fix failed steps** sends the failed ones to your assistant with what you saw.
 
-The spec stays at **Implemented** while a step is open or failed, in Auto too. When every step is passed or skipped, press **Mark complete** or run converge.
+The spec stays at **Implemented** while a step is open or failed, in Auto too. When every step is passed or skipped, press **Mark complete** or run converge. **Mark complete** also closes a spec with open steps, because then it's you who decides.
 
 ## Converge
 
@@ -227,7 +227,7 @@ To read the spec before it becomes code, run the steps one at a time and [review
 
 Converge is the Companion workflow's last step, so you rarely need this command. Use it to mark a spec complete by hand. It writes the `completed` status to the spec's `.spec-context.json`, and the spec moves to **Completed** in the sidebar.
 
-A spec with a [check by hand](#checking-by-hand) stays at **Implemented** until a person has passed or skipped each step.
+A spec with a [check by hand](#checking-by-hand) stays at **Implemented** after converge until a person has passed or skipped each step, or presses **Mark complete**.
 
 In the stock workflow a spec stays at **Implemented**, with a yellow beaker in the sidebar, until a clean converge pass completes it or you press **Mark complete**. A completed spec's footer reads **Run complete** and offers **Converge**, **Archive** and **Reactivate**.
 

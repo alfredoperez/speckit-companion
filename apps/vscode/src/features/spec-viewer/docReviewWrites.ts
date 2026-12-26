@@ -1,4 +1,5 @@
 import type { DecisionEntry, ReviewComment, SpecContext } from '../../core/types/specContext';
+import type { VerifyStep } from 'speckit-viewer/core/markdown/ledger/reviewDocs';
 import { extractBlock } from './extractBlock';
 
 const STEP = /^(\s*[-*][ \t]+)\[([ xX])\]([ \t]+\*\*Do:\*\*)/;
@@ -51,46 +52,15 @@ export function applyVerifyResult(text: string, step: number, result: 'pass' | '
 
 const HAND_RESULT = 'passed by hand';
 
-interface HandStep { n: number; what: string; see: string; passed: boolean; failure: string; skipped: boolean }
-
-/** Each step of verify.md with what a person marked it. */
-export function readHandSteps(text: string): HandStep[] {
-    const lines = text.split(/\r?\n/);
-    const steps: HandStep[] = [];
-    let inFence = false;
-    lines.forEach((line, i) => {
-        if (FENCE.test(line)) { inFence = !inFence; return; }
-        const m = inFence ? null : line.match(STEP);
-        if (!m) return;
-        const [what = '', inline] = line.slice(m[0].length).split('**See:**');
-        const see = inline ?? lines[i + 1]?.match(/^\s+\*\*See:\*\*(.+)$/)?.[1] ?? '';
-        steps.push({ n: steps.length + 1, what: oneLine(what), see: oneLine(see), passed: m[2] !== ' ', failure: '', skipped: false });
-    });
-    for (const [heading, key] of [[FAILED_HEADING, 'failure'], [SKIPPED_HEADING, 'skipped']] as const) {
-        const at = lines.findIndex((l) => heading.test(l));
-        if (at < 0) continue;
-        const section = lines.slice(at + 1, sectionEnd(lines, at));
-        for (const step of steps) {
-            const own = entryFor(step.n);
-            const entry = section.find((l) => own.test(l));
-            if (!entry) continue;
-            if (key === 'failure') step.failure = oneLine(entry.replace(own, '').replace(/^\*+/, '')) || 'No note';
-            else step.skipped = true;
-        }
-    }
-    return steps;
-}
-
 /** The record's side of verify.md: one check per passed step, and how many steps still wait for a person. */
-export function recordHandChecks(ctx: SpecContext, steps: HandStep[]): SpecContext {
-    const whats = new Set(steps.map((s) => s.what));
+export function recordHandChecks(ctx: SpecContext, steps: VerifyStep[]): SpecContext {
     const prior = Array.isArray(ctx.verified) ? ctx.verified : [];
-    const kept = prior.filter((v) => typeof v === 'string' || v.result !== HAND_RESULT || !whats.has(v.what));
-    const passed = steps.filter((s) => s.passed && !s.failure);
-    const open = steps.filter((s) => s.failure || (!s.passed && !s.skipped)).length;
+    const kept = prior.filter((v) => typeof v === 'string' || v.result !== HAND_RESULT);
+    const passed = steps.filter((s) => s.state === 'pass');
+    const open = steps.filter((s) => s.state === '' || s.state === 'fail').length;
     return {
         ...ctx,
-        verified: [...kept, ...passed.map((s) => ({ what: s.what, result: HAND_RESULT }))],
+        verified: [...kept, ...passed.map((s) => ({ what: s.doText, result: HAND_RESULT }))],
         last_action: open
             ? `Waits for a person's check: ${open} of ${steps.length} steps in verify.md are open`
             : `Checked by hand: ${passed.length} of ${steps.length} steps passed`,
@@ -98,10 +68,10 @@ export function recordHandChecks(ctx: SpecContext, steps: HandStep[]): SpecConte
 }
 
 /** What "Fix failed steps" sends, or null when no step failed. */
-export function failedStepsPrompt(target: string, steps: HandStep[]): string | null {
-    const failed = steps.filter((s) => s.failure);
+export function failedStepsPrompt(target: string, steps: VerifyStep[]): string | null {
+    const failed = steps.filter((s) => s.state === 'fail');
     if (!failed.length) return null;
-    const rows = failed.map((s) => `- Step ${s.n}: ${s.what}${s.see ? ` Expected: ${s.see}` : ''} What happened: ${s.failure}`);
+    const rows = failed.map((s) => `- Step ${s.n}: ${s.doText}${s.see ? ` Expected: ${s.see}` : ''} What happened: ${s.note}`);
     return `A person checked this spec by hand, and these steps of ${target} failed. Find the cause of each in the code and fix it, with a test where one can catch it. Leave ${target} as it is: the person checks each step again and marks it.\n\n${rows.join('\n')}`;
 }
 

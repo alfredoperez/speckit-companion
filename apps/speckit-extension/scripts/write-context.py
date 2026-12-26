@@ -628,7 +628,7 @@ def fold_plan_tasks(feature_dir: Path, by: str) -> Path | None:
 
 
 _HAND_STEP = re.compile(r"^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*")
-_HAND_ENTRY = re.compile(r"^\s*[-*][ \t]+(?:\*{0,2}Step\s+(\d+))?")
+_HAND_ENTRY = re.compile(r"^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)", re.I)
 HAND_CHECK_WAITS = "Waits for a person's check"
 
 
@@ -636,7 +636,7 @@ def open_hand_checks(feature_dir: Path) -> tuple[int, int]:
     """How many steps of verify.md nobody has passed or skipped, and how many it has; (0, 0) without that document.
 
     The same reading as the viewer's `preprocessVerifyChecklist`: a tick passes a step, and a step
-    named under "Skipped" counts as answered. An entry under "What did not work" is still open."""
+    named under "Skipped" counts as answered. A step named under "What did not work" is still open."""
     try:
         text = (feature_dir / "verify.md").read_text(encoding="utf-8")
     except (OSError, ValueError):
@@ -656,10 +656,10 @@ def open_hand_checks(feature_dir: Path) -> tuple[int, int]:
             section = line.lstrip("#").strip().lower()
         elif step := _HAND_STEP.match(line):
             passed.append(step.group(1) != " ")
-        elif (entry := _HAND_ENTRY.match(line)) and section == "skipped" and entry.group(1):
+        elif (entry := _HAND_ENTRY.match(line)) and section == "skipped":
             skipped.add(int(entry.group(1)))
         elif entry and section.startswith("what did not work"):
-            failed.add(int(entry.group(1) or 0))
+            failed.add(int(entry.group(1)))
     waiting = {n for n, ok in enumerate(passed, 1) if not ok and n not in skipped} | failed
     return len(waiting), len(passed)
 
@@ -851,6 +851,8 @@ def mark_spec_complete(feature_dir: Path, by: str) -> Path | None:
     ctx["status"] = "completed"
     # Nothing is in flight in a finished spec; the task steps leave the last finished id here.
     ctx["currentTask"] = None
+    if str(ctx.get("last_action") or "").startswith(HAND_CHECK_WAITS):
+        ctx.pop("last_action")
     if not _has_entries(ctx.get("verified")) and not ctx.get("concerns"):
         # Added to the record this function is about to publish, so the status and its caveat land in one write.
         ctx["concerns"] = [{"note": UNVERIFIED_NOTE, "step": "implement"}]
