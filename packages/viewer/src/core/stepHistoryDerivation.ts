@@ -38,6 +38,8 @@
 import {
     type HistoryEntry,
     DEFAULT_PIPELINE_STEPS,
+    isSideStep,
+    SIDE_STEPS,
     type StepHistoryEntry,
     STEP_NAMES,
     type StepName,
@@ -46,7 +48,7 @@ import {
     type TimingSummary,
 } from '../contract/specContext';
 import { SpecStatuses } from './statuses';
-import { isStepLevelEntry } from './historyHelpers';
+import { entryKind, isStepLevelEntry } from './historyHelpers';
 import type { DocumentState, DocumentStatus } from './statuses';
 
 /**
@@ -113,6 +115,8 @@ export function isStepCompleted(
 ): boolean {
     const entry = stepHistory[step];
     if (entry?.completedAt) return true;
+    // Nothing requires a side step, so the pipeline passing its place does not finish it.
+    if (isSideStep(step)) return false;
     const stepIdx = STEP_NAMES.indexOf(step);
     const currentIdx = STEP_NAMES.indexOf(currentStep);
     if (stepIdx >= 0 && currentIdx >= 0 && stepIdx < currentIdx) return true;
@@ -294,13 +298,68 @@ function isTrustedBoundaryWriter(by: string | undefined): boolean {
     return by !== undefined && TRUSTED_BOUNDARY_WRITERS.has(by);
 }
 
+/** One run of a side step. `trusted` when its own start and finish were both recorded. */
+export interface SideStepRun {
+    startedAt: string;
+    completedAt: string | null;
+    by: string;
+    trusted: boolean;
+}
+
+/** A side step takes minutes; one open longer was left behind. */
+const SIDE_RUN_MAX_MS = 60 * 60_000;
+
+/** Every recorded run of a side step, oldest first. A run nobody finished ends where the next run or pipeline step starts, or after an hour. */
+export function sideStepRuns(history: readonly HistoryEntry[], step: string, now = Date.now()): SideStepRun[] {
+    const runs: SideStepRun[] = [];
+    let open: SideStepRun | null = null;
+    for (const t of history) {
+        if (!isStepLevelEntry(t)) continue;
+        const isStart = entryKind(t) === 'start';
+        if (t.step !== step) {
+            if (open && isStart && !isSideStep(t.step)) {
+                open.completedAt = t.at;
+                open = null;
+            }
+        } else if (isStart) {
+            if (open) open.completedAt = t.at;
+            open = { startedAt: t.at, completedAt: null, by: t.by, trusted: false };
+            runs.push(open);
+        } else if (open) {
+            open.completedAt = t.at;
+            open.trusted = isTrustedBoundaryWriter(open.by) && isTrustedBoundaryWriter(t.by)
+                && Date.parse(t.at) > Date.parse(open.startedAt);
+            open = null;
+        } else if (runs.length === 0) {
+            runs.push({ startedAt: t.at, completedAt: t.at, by: t.by, trusted: false });
+        }
+    }
+    if (open && now - Date.parse(open.startedAt) > SIDE_RUN_MAX_MS) open.completedAt = open.startedAt;
+    return runs;
+}
+
+/** The pipeline's steps, timed against each other, and each side step as its latest run. */
 export function deriveStepHistory(
     transitions: HistoryEntry[],
     currentStep?: StepName,
     status?: Status
 ): Record<string, StepHistoryEntry> {
+    // A side step runs beside the pipeline, so its entries must not close or reopen a pipeline step.
+    const out = derivePipelineHistory((transitions ?? []).filter(t => !isSideStep(t.step)), currentStep, status);
+    for (const step of SIDE_STEPS) {
+        const last = sideStepRuns(transitions ?? [], step).at(-1);
+        if (last) out[step] = { startedAt: last.startedAt, completedAt: last.completedAt, durationTrusted: last.trusted };
+    }
+    return out;
+}
+
+function derivePipelineHistory(
+    transitions: HistoryEntry[],
+    currentStep?: StepName,
+    status?: Status
+): Record<string, StepHistoryEntry> {
     const out: Record<string, StepHistoryEntry> = {};
-    if (!transitions || transitions.length === 0) return out;
+    if (transitions.length === 0) return out;
 
     const deduped = dedupeConsecutive(transitions);
     const isTerminal = isTerminalStatus(status);

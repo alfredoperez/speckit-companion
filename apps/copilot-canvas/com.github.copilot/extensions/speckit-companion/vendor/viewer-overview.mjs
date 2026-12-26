@@ -665,6 +665,7 @@ var STEP_NAMES = [
   "plan",
   "tasks",
   "analyze",
+  "checklist",
   "implement",
   "converge"
 ];

@@ -1,12 +1,13 @@
 import type { ViewerState, HistoryEntry, StepHistoryEntry } from '../../../contract';
 import { mergeStepEvents, buildHistoryIndex, TimelineEventModel } from '../../../core/timelineEvents';
+import { sideStepRuns } from '../../../core/stepHistoryDerivation';
 import { Badge } from '../Badge';
 import { TimelineEvent } from '../TimelineEvent';
 import {
     formatElapsed,
     formatAbsolute,
 } from '../../../core/relativeTime';
-import { STEP_NAMES } from '../../../contract/specContext';
+import { isSideStep, STEP_NAMES } from '../../../contract/specContext';
 
 // The canonical step order, imported rather than restated.
 const STEP_ORDER: readonly string[] = STEP_NAMES;
@@ -33,6 +34,11 @@ function buildGroups(stepHistory: ViewerState['stepHistory'], history: HistoryEn
         const entry = stepHistory[step];
         if (!entry?.startedAt) continue;
         seen.add(step);
+        if (isSideStep(step)) {
+            const events = runEvents(step, history);
+            groups.push({ step, startedAt: events[0]?.startedAt ?? entry.startedAt, completedAt: entry.completedAt ?? null, events });
+            continue;
+        }
         groups.push({
             step,
             startedAt: entry.startedAt,
@@ -55,6 +61,20 @@ function buildGroups(stepHistory: ViewerState['stepHistory'], history: HistoryEn
     }
 
     return groups;
+}
+
+/** A side step has no tasks or stages of its own, so its runs are what the log shows. */
+function runEvents(step: string, history: HistoryEntry[]): TimelineEventModel[] {
+    return sideStepRuns(history, step).map(run => ({
+        name: `${formatAbsolute(run.startedAt)}, ${run.trusted
+            ? `ran for ${formatElapsed(Date.parse(run.completedAt!) - Date.parse(run.startedAt))}`
+            : run.completedAt ? 'no finish recorded' : 'still running'}`,
+        startedAt: run.startedAt,
+        completedAt: run.completedAt,
+        recordedAt: run.completedAt ?? run.startedAt,
+        source: 'tracked',
+        by: run.by,
+    }));
 }
 
 export function PhasesCard({ state }: PhasesCardProps) {

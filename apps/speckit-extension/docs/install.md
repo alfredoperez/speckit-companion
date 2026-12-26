@@ -59,7 +59,7 @@ A project set up by an older version may still carry a `companion-standard` pres
 specify preset remove companion-standard
 ```
 
-On a plain SpecKit run started from a terminal the viewer's Tasks card stays empty, because the stock commands do not write per-task summaries. Step times and task progress are still recorded. A run sent from VS Code fills the card, since the prompt VS Code sends asks for those summaries. The same holds for `clarify` and `analyze`: only specify, plan, tasks and implement have hooks, so a terminal run of the other two is not recorded.
+On a plain SpecKit run started from a terminal the viewer's Tasks card stays empty, because the stock commands do not write per-task summaries. Step times and task progress are still recorded. A run sent from VS Code fills the card, since the prompt VS Code sends asks for those summaries.
 
 ## Verify
 

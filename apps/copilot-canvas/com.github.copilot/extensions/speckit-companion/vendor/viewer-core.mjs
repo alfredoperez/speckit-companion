@@ -7,9 +7,14 @@ var STEP_NAMES = [
   "plan",
   "tasks",
   "analyze",
+  "checklist",
   "implement",
   "converge"
 ];
+var SIDE_STEPS = ["clarify", "analyze", "checklist"];
+function isSideStep(step) {
+  return SIDE_STEPS.includes(step);
+}
 var STATUSES = [
   "draft",
   "specifying",
@@ -47,6 +52,14 @@ var SpecStatuses = {
 function isStepLevelEntry(e) {
   return e.substep == null && e.task == null;
 }
+function entryKind(e) {
+  if (e.kind === "start" || e.kind === "complete") return e.kind;
+  const from = e.from;
+  if (from?.step === e.step && (from?.substep ?? null) === (e.substep ?? null)) {
+    return "complete";
+  }
+  return "start";
+}
 
 // packages/viewer/src/core/stepHistoryDerivation.ts
 function isTerminalStatus(status) {
@@ -55,6 +68,7 @@ function isTerminalStatus(status) {
 function isStepCompleted(step, currentStep, stepHistory) {
   const entry = stepHistory[step];
   if (entry?.completedAt) return true;
+  if (isSideStep(step)) return false;
   const stepIdx = STEP_NAMES.indexOf(step);
   const currentIdx = STEP_NAMES.indexOf(currentStep);
   if (stepIdx >= 0 && currentIdx >= 0 && stepIdx < currentIdx) return true;
@@ -137,9 +151,44 @@ var TRUSTED_BOUNDARY_WRITERS = /* @__PURE__ */ new Set(["extension", "cli", "der
 function isTrustedBoundaryWriter(by) {
   return by !== void 0 && TRUSTED_BOUNDARY_WRITERS.has(by);
 }
+var SIDE_RUN_MAX_MS = 60 * 6e4;
+function sideStepRuns(history, step, now = Date.now()) {
+  const runs = [];
+  let open = null;
+  for (const t of history) {
+    if (!isStepLevelEntry(t)) continue;
+    const isStart = entryKind(t) === "start";
+    if (t.step !== step) {
+      if (open && isStart && !isSideStep(t.step)) {
+        open.completedAt = t.at;
+        open = null;
+      }
+    } else if (isStart) {
+      if (open) open.completedAt = t.at;
+      open = { startedAt: t.at, completedAt: null, by: t.by, trusted: false };
+      runs.push(open);
+    } else if (open) {
+      open.completedAt = t.at;
+      open.trusted = isTrustedBoundaryWriter(open.by) && isTrustedBoundaryWriter(t.by) && Date.parse(t.at) > Date.parse(open.startedAt);
+      open = null;
+    } else if (runs.length === 0) {
+      runs.push({ startedAt: t.at, completedAt: t.at, by: t.by, trusted: false });
+    }
+  }
+  if (open && now - Date.parse(open.startedAt) > SIDE_RUN_MAX_MS) open.completedAt = open.startedAt;
+  return runs;
+}
 function deriveStepHistory(transitions, currentStep, status) {
+  const out = derivePipelineHistory((transitions ?? []).filter((t) => !isSideStep(t.step)), currentStep, status);
+  for (const step of SIDE_STEPS) {
+    const last = sideStepRuns(transitions ?? [], step).at(-1);
+    if (last) out[step] = { startedAt: last.startedAt, completedAt: last.completedAt, durationTrusted: last.trusted };
+  }
+  return out;
+}
+function derivePipelineHistory(transitions, currentStep, status) {
   const out = {};
-  if (!transitions || transitions.length === 0) return out;
+  if (transitions.length === 0) return out;
   const deduped = dedupeConsecutive(transitions);
   const isTerminal = isTerminalStatus(status);
   const groups = groupStepsInOrder(deduped);

@@ -16,6 +16,7 @@ import {
     Status,
     StepName,
     STATUSES,
+    isSideStep,
     STEP_NAMES,
 } from '../../core/types/specContext';
 
@@ -265,7 +266,7 @@ function coerceStatus(value: unknown, history: HistoryEntry[]): Status {
     if (value === 'active') return 'implementing';
     if (value === 'tasks-done') return 'ready-to-implement';
     // If there's no status, infer `draft` unless history suggests otherwise.
-    if (history.length > 0) {
+    if (history.some(e => !isSideStep(e?.step))) {
         return 'implementing';
     }
     return 'draft';
@@ -285,7 +286,7 @@ function coerceCurrentStep(value: unknown, history: HistoryEntry[]): StepName {
         const step = entry?.step;
         const at = entry?.at;
         if (!step || !at) continue;
-        if (!(STEP_NAMES as string[]).includes(step)) continue;
+        if (!(STEP_NAMES as string[]).includes(step) || isSideStep(step)) continue;
         if (at > bestTime) {
             best = step as StepName;
             bestTime = at;

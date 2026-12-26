@@ -116,6 +116,9 @@ var SpecStatuses = {
   ARCHIVED: "archived"
 };
 
+// packages/viewer/src/core/stepHistoryDerivation.ts
+var SIDE_RUN_MAX_MS = 60 * 6e4;
+
 // packages/viewer/src/core/stateDerivation.ts
 function coerceNameList(v) {
   if (!Array.isArray(v)) return [];

@@ -1,0 +1,413 @@
+{
+  "workflow": "companion",
+  "specName": "Record Clarify, Analyze and Checklist",
+  "branch": "1163-record-side-steps",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:51:42.302Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:01:26.894Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:01:27.087Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:01:27.088Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:01:27.089Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:01:27.090Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:01:27.229Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.457Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.457Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.457Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:01:27.486Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:01:41.430Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:01:41.716Z"
+    }
+  ],
+  "request": "#1163 Record Clarify, Analyze and Checklist\n\n## Context\n\nWhen someone types Clarify, Analyze or Checklist in a terminal, the spec's history shows nothing. Started from a button, Clarify and Analyze are recorded only if the assistant follows a prompt, and Checklist never is.\n\n## Goal\n\nEvery step a person runs on a spec is in its history.\n\n## Acceptance criteria\n\n- Clarify, Analyze and Checklist are recorded with their times, from a button or typed.\n- They show in the run log and don't move the spec's status.\n- A Codex command that starts with `$speckit-` is recorded like one that starts with `/speckit`.\n\n<details><summary>Technical details</summary>\n\n- No entries in `apps/speckit-extension/extension.yml` for `before_clarify`, `after_clarify` and the same for analyze and checklist. Spec Kit fires them.\n- Checklist is missing from `STEP_NAMES` in `packages/viewer/src/contract/specContext.ts`. The event pattern is in `scripts/write-context.py`.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Every run is kept, not only the first",
+      "why": "People clarify more than once, and the pipeline's once-only rule would drop the rest",
+      "rejected": "One entry per step",
+      "by": "agent",
+      "at": "2026-12-26T03:01:26.536Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/scripts/write-context.py",
+    "area: packages/viewer/src/core/stepHistoryDerivation.ts"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Clarify, Analyze and Checklist be recorded with start and finish, typed or from a button.",
+      "tests": [
+        "apps/speckit-extension/tests/test_side_steps.py"
+      ]
+    },
+    "FR-002": {
+      "title": "They show in the Run log with their times.",
+      "assumes": "checked in the story pictures"
+    },
+    "FR-003": {
+      "title": "They NOT change the spec's status or current step.",
+      "tests": [
+        "apps/speckit-extension/tests/test_side_steps.py"
+      ]
+    },
+    "FR-004": {
+      "title": "A command that starts with $speckit- be recorded like one that starts with /speckit.",
+      "tests": [
+        "apps/speckit-extension/tests/test_side_steps.py"
+      ]
+    },
+    "FR-005": {
+      "title": "A run in the middle of a pipeline step NOT change that step's time.",
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/stepHistoryDerivation.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 22,
+    "projectedTasks": 8,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "Whether an agent without hooks always runs the finish line of the prompt",
+  "intent": "Every step a person runs on a spec is in its history, typed or from a button",
+  "size": "simple",
+  "source": "#1163",
+  "approach": "Three steps are named as running beside the pipeline, and the writers record their runs apart from the pipeline's rules",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): record every Clarify, Analyze and Checklist run",
+      "files": [
+        ".specify/extensions.yml",
+        ".specify/extensions/.registry",
+        "apps/claude-mod/hooks/vendor/board-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-core.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-overview.mjs",
+        "apps/speckit-extension/README.md",
+        "apps/speckit-extension/commands/speckit.companion.before-step.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/docs/install.md",
+        "apps/speckit-extension/extension.yml",
+        "apps/speckit-extension/scripts/check_capture.py"
+      ],
+      "wave": "T001-T008"
+    }
+  },
+  "verified": [
+    {
+      "what": "side steps",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p test_side_steps.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.6,
+      "result": "---------------------------------------------------------------------- · Ran 4 tests in 2.516s · OK",
+      "commit": "b332c5d4",
+      "tree": "2c897e78622326b9e3ccb7475f4afb4463d4cebe"
+    },
+    {
+      "what": "types",
+      "command": "npx tsc -p ./ --noEmit",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' -p ./ --noEmit",
+      "commit": "b332c5d4",
+      "tree": "2c897e78622326b9e3ccb7475f4afb4463d4cebe"
+    },
+    {
+      "what": "prompt and history",
+      "command": "npx jest promptBuilder stepHistoryDerivation PhasesCard",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.5,
+      "result": "Snapshots:   0 total · Time:        4.41 s, estimated 13 s · Ran all test suites matching /promptBuilder|stepHistoryDerivation|PhasesCard/i.",
+      "commit": "b332c5d4",
+      "tree": "2c897e78622326b9e3ccb7475f4afb4463d4cebe"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "b332c5d4",
+      "tree": "2c897e78622326b9e3ccb7475f4afb4463d4cebe"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 7 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:01:41.488Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:01:41.537Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:01:41.852Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

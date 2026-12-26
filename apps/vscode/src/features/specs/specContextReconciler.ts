@@ -22,6 +22,7 @@ import {
     SpecContext,
     STATUSES,
     STATUS_OWNING_STEP,
+    isSideStep,
     STEP_NAMES,
     Status,
     StepName,
@@ -134,8 +135,8 @@ function stepOwningCompletedStatus(status: SpecContext['status']): StepName | nu
  * indefinitely. Returns the offending step (or null when consistent).
  */
 export function detectCurrentStepDrift(ctx: SpecContext): StepName | null {
-    if (!ctx.history || ctx.history.length === 0) return null;
-    const last = ctx.history[ctx.history.length - 1];
+    const last = [...(ctx.history ?? [])].reverse().find(e => !isSideStep(e.step));
+    if (!last) return null;
     return lifecycleStepFor(last.step) === lifecycleStepFor(ctx.currentStep) ? null : ctx.currentStep;
 }
 

@@ -26,7 +26,9 @@ from check_report import Report
 from task_sync import phases_spanned
 
 # Inline fallbacks (used only when the schema can't be read).
-_FALLBACK_STEPS = ["specify", "clarify", "plan", "tasks", "analyze", "implement", "converge"]
+#: Run beside the pipeline, so currentStep never names one. Mirrors SIDE_STEPS in spec_context.py.
+SIDE_STEPS = ("clarify", "analyze", "checklist")
+_FALLBACK_STEPS = ["specify", "clarify", "plan", "tasks", "analyze", "checklist", "implement", "converge"]
 _FALLBACK_STATUSES = [
     "draft", "specifying", "specified", "planning", "planned", "tasking",
     "ready-to-implement", "implementing", "implemented", "completed", "archived",
@@ -158,10 +160,11 @@ def run_checks(spec_dir: Path) -> Report:
     r.add(status in CANONICAL_STATUSES, "status-valid", f"status={status}")
 
     # last entry's step matches currentStep (terminal statuses may sit past it).
-    if history:
-        last_step = history[-1].get("step")
+    pipeline = [e for e in history if isinstance(e, dict) and e.get("step") not in SIDE_STEPS]
+    if pipeline:
+        last_step = pipeline[-1].get("step")
         same = {last_step, cur} <= {"implement", "converge"} or last_step == cur
-        ok = same or ctx.get("status") in ("completed", "archived")
+        ok = same or cur in SIDE_STEPS or ctx.get("status") in ("completed", "archived")
         r.add(ok, "last-entry-matches-currentStep",
               f"last history step={last_step}, currentStep={cur}")
 

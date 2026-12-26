@@ -245,3 +245,15 @@ describe('updateSpecContext — profile pin back-fill', () => {
         expect(after.status).toBe('implementing');
     });
 });
+
+describe('steps beside the pipeline', () => {
+    it.each(['clarify', 'analyze', 'checklist'] as const)('records every %s run once per boundary and leaves the spec where it was', (step) => {
+        let ctx = makeContext({ currentStep: 'plan', status: 'planned', history: [] });
+        for (let run = 0; run < 2; run++) {
+            ctx = setStepStarted(setStepStarted(ctx, step, 'extension'), step, 'extension');
+            ctx = setStepCompleted(setStepCompleted(ctx, step, 'ai'), step, 'extension');
+        }
+        expect(ctx.history.map(h => h.kind)).toEqual(['start', 'complete', 'start', 'complete']);
+        expect([ctx.currentStep, ctx.status]).toEqual(['plan', 'planned']);
+    });
+});

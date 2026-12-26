@@ -2,6 +2,7 @@ import {
     CANONICAL_SUBSTEPS,
     completedStatusForStep,
     HISTORY_ENTRY_BY,
+    isSideStep,
     STATUSES,
     STEP_NAMES,
 } from '../core/types/specContext';
@@ -208,6 +209,7 @@ function captureBlock(step: PromptStep, featureDir: string, writerPath: string):
         analyze: [
             `- One \`${base} --concern '{"note": "<finding>", "step": "analyze"}'\` per genuine issue found — none on a clean pass.`,
         ],
+        checklist: [],
         implement: [
             `- One \`${base} --verified '{"what": "<check>", "command": "<cmd>", "result": "<outcome>"}'\` per real check (tests, build, manual pass).`,
             `- \`${base} --coverage-req FR-NNN --tests "<test file or evidence>"\` per covered requirement, else \`--assumes FR-NNN "<what it rests on>"\`.`,
@@ -233,18 +235,13 @@ const DONE_PHRASE_BY_STEP: Record<PromptStep, string> = {
     plan: 'Done planning',
     tasks: 'Done creating tasks',
     analyze: 'Done analyzing',
+    checklist: 'Done with the checklist',
     implement: 'Done implementing',
 };
 
 // Steps whose self-close advances status via `--advance`; mirrors `STEP_COMPLETED_STATUS` in write-context.py (clarify/analyze absent → finish-only).
 const ADVANCING_STEPS: ReadonlySet<PromptStep> = new Set([
     'specify', 'plan', 'tasks',
-]);
-
-// Steps nothing else ever closes. Neither pipeline stamps a boundary for
-// clarify or analyze, so the AI records their finish in both modes.
-const AI_SELF_CLOSE_STEPS: ReadonlySet<PromptStep> = new Set([
-    'clarify', 'analyze',
 ]);
 
 // Steps the companion pipeline closes for itself: specify and implement from
@@ -262,14 +259,13 @@ const COMPANION_CLOSES_STEPS: ReadonlySet<PromptStep> = new Set([
 ]);
 
 /**
- * True when the AI must write `<step>`'s completion itself. clarify and analyze
- * always do. specify, plan and tasks do so only in stock mode — under companion
+ * True when the AI must write `<step>`'s completion itself. The side steps never
+ * reach here. specify, plan and tasks do so only in stock mode — under companion
  * the command bodies and hooks own those boundaries. `implement` never does:
  * the always-on `tasks.md` watcher closes it, and an early `ai` complete would
  * trip the hook's no-backward-clobber guard.
  */
 function aiSelfClosesStep(step: PromptStep, companionInstalled: boolean): boolean {
-    if (AI_SELF_CLOSE_STEPS.has(step)) return true;
     return COMPANION_CLOSES_STEPS.has(step) && !companionInstalled;
 }
 
@@ -308,7 +304,7 @@ function renderClosingInstruction(
 }
 
 const NEXT_STEP_GUARD = (step: PromptStep) =>
-    `Leave currentStep on "${step}". This command is single-step — the user clicks the next-phase button (or the extension dispatches a fresh /speckit.<next> command) to advance; that path appends the next start-entry. Writing a start-entry for the next step here is a lie that makes the viewer render a phantom "Generating <next>…" indefinitely.`;
+    `Leave currentStep on "${step}". This command is single-step — the user clicks the next-phase button (or the extension dispatches /speckit.<next> command) to advance; that path appends the next start-entry. Writing a start-entry for the next step here is a lie that makes the viewer render a phantom "Generating <next>…" forever.`;
 
 /**
  * Slim preamble for a `/speckit.companion.*` dispatch: the command body carries
@@ -327,15 +323,29 @@ function renderSlimCompanionPreamble(step: PromptStep, target: string, dispatchU
     ].join('\n');
 }
 
+/**
+ * A side step's whole protocol: the dispatch recorded its start, so only the finish is left. The hook of
+ * an installed Companion extension records it too; the second write adds nothing.
+ */
+function renderSideStepPreamble(step: PromptStep, specDir: string, writerPath: string): string {
+    return [
+        MARKER_OPEN,
+        `The start of this ${step} run is already recorded. Leave the spec's status and currentStep as they are, and never edit .spec-context.json by hand.`,
+        ...captureBlock(step, specDir, writerPath),
+        `When ${step} is finished, before your turn ends, record its finish (skip it if python3 is missing):`,
+        `    ${selfCloseCmd(step, specDir, writerPath)}`,
+        `Then print "${DONE_PHRASE_BY_STEP[step]}" as the final terminal line.`,
+        MARKER_CLOSE,
+    ].join('\n');
+}
+
 export function renderPreamble(step: PromptStep, specDir: string, dispatchUtc: string, companionInstalled = false, writerPath: string = WORKSPACE_WRITER_PATH): string {
     const target = specDir ? `${specDir}/.spec-context.json` : `${UNKNOWN_DIR_PLACEHOLDER}/.spec-context.json`;
+    if (isSideStep(step)) return renderSideStepPreamble(step, specDir, writerPath);
     if (companionInstalled) {
         return renderSlimCompanionPreamble(step, target, dispatchUtc);
     }
-    const substepsList = CANONICAL_SUBSTEPS[step];
-    const substepsLine = substepsList.length === 0
-        ? `Canonical substeps for ${step}: none — single-pass step.`
-        : `Canonical substeps for ${step}: ${substepsList.join(', ')}. For each substep boundary append a SINGLE finish entry { step, substep: "<name>", kind: "complete", by: "ai", at } the moment it ends (fresh \`date -u\`) — one per substep, never two sharing a timestamp, never a separate start. The delta between finishes is each substep's duration.`;
+    const substepsLine = `Canonical substeps for ${step}: ${CANONICAL_SUBSTEPS[step].join(', ')}. For each substep boundary append a SINGLE finish entry { step, substep: "<name>", kind: "complete", by: "ai", at } the moment it ends (fresh \`date -u\`) — one per substep, never two sharing a timestamp, never a separate start. The delta between finishes is each substep's duration.`;
     const completedStatus = completedStatusForStep(step) ?? 'implemented';
     const donePhrase = DONE_PHRASE_BY_STEP[step];
     const capture = captureBlock(step, specDir, writerPath);
@@ -371,7 +381,7 @@ export function renderPreamble(step: PromptStep, specDir: string, dispatchUtc: s
  */
 function renderSlimLifecycleBody(_featureDir: string): string {
     return [
-        `Each /speckit.companion.* command in this run carries the full \`.spec-context.json\` capture & timing protocol in its body — schema, status lifecycle, self-close, per-task journaling. Follow each command's body for how to close each step (the extension stamps step boundaries: each body records its step's start, and the after-step hooks/scripts record the completes — you self-close only clarify/analyze). This preamble adds only the cross-step rules:`,
+        `Each /speckit.companion.* command in this run carries the full \`.spec-context.json\` capture & timing protocol in its body — schema, status lifecycle, self-close, per-task journaling. Follow each command's body for how to close each step (the extension stamps step boundaries: each body records its step's start, and the after-step hooks/scripts record the completes — you self-close only clarify, analyze and checklist). This preamble adds only the cross-step rules:`,
         '',
         '- Never write a start-entry for the next step when you finish one — that produces a phantom "Generating <next>…". Only the next command seeds its own start.',
         'Invariants: preserve unknown fields; history is append-only.',

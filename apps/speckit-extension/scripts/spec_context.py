@@ -37,10 +37,13 @@ def core_template_text(project_root, name: str):
 
 # Canonical vocab (mirrors src/core/types/specContext.ts). Kept here only to
 # reject the legacy terminal step and to avoid regressing an advanced spec.
-CANONICAL_STEPS = {"specify", "clarify", "plan", "tasks", "analyze", "implement", "converge"}
-STEP_ORDER = {"specify": 0, "clarify": 1, "plan": 2, "tasks": 3, "analyze": 4, "implement": 5, "converge": 6}
+CANONICAL_STEPS = {"specify", "clarify", "plan", "tasks", "analyze", "checklist", "implement", "converge"}
+STEP_ORDER = {"specify": 0, "clarify": 1, "plan": 2, "tasks": 3, "analyze": 4, "checklist": 5, "implement": 6, "converge": 7}
+#: Steps a person runs beside the pipeline, any number of times. Each run is in the history and
+#: none moves the spec's status or current step. Mirrors SIDE_STEPS in specContext.ts.
+SIDE_STEPS = ("clarify", "analyze", "checklist")
 # The single home for the step -> canonical completed-status map. `--advance`
-# flips status to this when finishing a step; clarify/analyze are absent (no
+# flips status to this when finishing a step; the side steps are absent (no
 # status advance) so the verb records only the finish for them.
 STEP_COMPLETED_STATUS = {
     "specify": "specified",

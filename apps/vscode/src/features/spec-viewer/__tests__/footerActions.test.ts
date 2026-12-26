@@ -279,3 +279,13 @@ describe('a converge that added tasks', () => {
         expect(label(footer('completed'))).toBe('Converge');
     });
 });
+
+it('keeps the forward button after a checklist, which sits later in the order but beside the pipeline', () => {
+    const entry = (step: string, kind: 'start' | 'complete', minute: number) =>
+        ({ step, substep: null, kind, by: 'extension', at: `2026-07-21T10:0${minute}:00.000Z` });
+    const ctx = {
+        workflow: 'speckit', specName: 'x', branch: 'main', currentStep: 'plan', status: 'planned',
+        history: [entry('plan', 'start', 0), entry('plan', 'complete', 1), entry('checklist', 'start', 2), entry('checklist', 'complete', 3)],
+    } as unknown as SpecContext;
+    expect(deriveViewerState(ctx, 'plan', WORKFLOW_STEPS).footer.map(a => a.id)).toContain('approve');
+});

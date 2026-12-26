@@ -20,7 +20,8 @@ The Overview is the first tab in the viewer's rail. It reads the run record, a `
 | On the page | Where it comes from | How far it goes |
 | --- | --- | --- |
 | Step boundaries and task finishes | A script writes them | Measured |
-| Clarify and analyze closes, and the stages inside plan and tasks | The assistant reports them, to the second | The assistant's account |
+| The start and finish of each Clarify, Analyze and Checklist run | A script writes them when the Companion Spec Kit extension is installed. Without it the assistant reports the finish. | Measured, or the assistant's account |
+| The stages inside plan and tasks | The assistant reports them, to the second | The assistant's account |
 | A blank phase time | One end of the phase is missing | Not a zero. The page won't guess. |
 | "X active" total | Shown only when specify, plan, tasks and implement all measured cleanly | Excludes the waits between phases |
 | A checked row in Verified | A command the recorder ran, with its exit code | Measured |
@@ -117,7 +118,7 @@ Assumed and weak rows count as traced, but the count stays a warning until every
 
 ### Run log
 
-Collapsed until you open it: the latest activity, when each phase started and ended, and one line per task with who recorded it and when.
+Collapsed until you open it: the latest activity, when each phase started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when.
 
 <DocFigure
   src="live-run-log.png"

@@ -27,6 +27,7 @@ const STEP_QUIET_MINUTES: ReadonlyMap<string, number> = new Map([
     ['clarify', 45],
     ['plan', 45],
     ['analyze', 40],
+    ['checklist', 40],
     ['tasks', 30],
     ['implement', 25],
     ['converge', 45],

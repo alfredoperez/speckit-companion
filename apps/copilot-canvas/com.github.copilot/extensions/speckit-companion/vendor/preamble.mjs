@@ -7,9 +7,14 @@ var STEP_NAMES = [
   "plan",
   "tasks",
   "analyze",
+  "checklist",
   "implement",
   "converge"
 ];
+var SIDE_STEPS = ["clarify", "analyze", "checklist"];
+function isSideStep(step) {
+  return SIDE_STEPS.includes(step);
+}
 var STATUSES = [
   "draft",
   "specifying",
@@ -41,6 +46,7 @@ var CANONICAL_SUBSTEPS = {
   plan: ["research", "design"],
   tasks: ["generate"],
   analyze: [],
+  checklist: [],
   implement: ["run-tests"]
 };
 
@@ -194,6 +200,7 @@ function captureBlock(step, featureDir, writerPath) {
     analyze: [
       `- One \`${base} --concern '{"note": "<finding>", "step": "analyze"}'\` per genuine issue found \u2014 none on a clean pass.`
     ],
+    checklist: [],
     implement: [
       `- One \`${base} --verified '{"what": "<check>", "command": "<cmd>", "result": "<outcome>"}'\` per real check (tests, build, manual pass).`,
       `- \`${base} --coverage-req FR-NNN --tests "<test file or evidence>"\` per covered requirement, else \`--assumes FR-NNN "<what it rests on>"\`.`,
@@ -213,6 +220,7 @@ var DONE_PHRASE_BY_STEP = {
   plan: "Done planning",
   tasks: "Done creating tasks",
   analyze: "Done analyzing",
+  checklist: "Done with the checklist",
   implement: "Done implementing"
 };
 var ADVANCING_STEPS = /* @__PURE__ */ new Set([
@@ -220,17 +228,12 @@ var ADVANCING_STEPS = /* @__PURE__ */ new Set([
   "plan",
   "tasks"
 ]);
-var AI_SELF_CLOSE_STEPS = /* @__PURE__ */ new Set([
-  "clarify",
-  "analyze"
-]);
 var COMPANION_CLOSES_STEPS = /* @__PURE__ */ new Set([
   "specify",
   "plan",
   "tasks"
 ]);
 function aiSelfClosesStep(step, companionInstalled) {
-  if (AI_SELF_CLOSE_STEPS.has(step)) return true;
   return COMPANION_CLOSES_STEPS.has(step) && !companionInstalled;
 }
 function renderClosingInstruction(step, completedStatus, donePhrase, specDir, companionInstalled, writerPath) {
@@ -256,7 +259,7 @@ function renderClosingInstruction(step, completedStatus, donePhrase, specDir, co
     `Print "${donePhrase}" as the final terminal line.`
   ];
 }
-var NEXT_STEP_GUARD = (step) => `Leave currentStep on "${step}". This command is single-step \u2014 the user clicks the next-phase button (or the extension dispatches a fresh /speckit.<next> command) to advance; that path appends the next start-entry. Writing a start-entry for the next step here is a lie that makes the viewer render a phantom "Generating <next>\u2026" indefinitely.`;
+var NEXT_STEP_GUARD = (step) => `Leave currentStep on "${step}". This command is single-step \u2014 the user clicks the next-phase button (or the extension dispatches /speckit.<next> command) to advance; that path appends the next start-entry. Writing a start-entry for the next step here is a lie that makes the viewer render a phantom "Generating <next>\u2026" forever.`;
 function renderSlimCompanionPreamble(step, target, dispatchUtc) {
   return [
     MARKER_OPEN,
@@ -268,13 +271,24 @@ function renderSlimCompanionPreamble(step, target, dispatchUtc) {
     MARKER_CLOSE
   ].join("\n");
 }
+function renderSideStepPreamble(step, specDir, writerPath) {
+  return [
+    MARKER_OPEN,
+    `The start of this ${step} run is already recorded. Leave the spec's status and currentStep as they are, and never edit .spec-context.json by hand.`,
+    ...captureBlock(step, specDir, writerPath),
+    `When ${step} is finished, before your turn ends, record its finish (skip it if python3 is missing):`,
+    `    ${selfCloseCmd(step, specDir, writerPath)}`,
+    `Then print "${DONE_PHRASE_BY_STEP[step]}" as the final terminal line.`,
+    MARKER_CLOSE
+  ].join("\n");
+}
 function renderPreamble(step, specDir, dispatchUtc, companionInstalled = false, writerPath = WORKSPACE_WRITER_PATH) {
   const target = specDir ? `${specDir}/.spec-context.json` : `${UNKNOWN_DIR_PLACEHOLDER}/.spec-context.json`;
+  if (isSideStep(step)) return renderSideStepPreamble(step, specDir, writerPath);
   if (companionInstalled) {
     return renderSlimCompanionPreamble(step, target, dispatchUtc);
   }
-  const substepsList = CANONICAL_SUBSTEPS[step];
-  const substepsLine = substepsList.length === 0 ? `Canonical substeps for ${step}: none \u2014 single-pass step.` : `Canonical substeps for ${step}: ${substepsList.join(", ")}. For each substep boundary append a SINGLE finish entry { step, substep: "<name>", kind: "complete", by: "ai", at } the moment it ends (fresh \`date -u\`) \u2014 one per substep, never two sharing a timestamp, never a separate start. The delta between finishes is each substep's duration.`;
+  const substepsLine = `Canonical substeps for ${step}: ${CANONICAL_SUBSTEPS[step].join(", ")}. For each substep boundary append a SINGLE finish entry { step, substep: "<name>", kind: "complete", by: "ai", at } the moment it ends (fresh \`date -u\`) \u2014 one per substep, never two sharing a timestamp, never a separate start. The delta between finishes is each substep's duration.`;
   const completedStatus = completedStatusForStep(step) ?? "implemented";
   const donePhrase = DONE_PHRASE_BY_STEP[step];
   const capture = captureBlock(step, specDir, writerPath);
@@ -304,7 +318,7 @@ function renderPreamble(step, specDir, dispatchUtc, companionInstalled = false, 
 }
 function renderSlimLifecycleBody(_featureDir) {
   return [
-    `Each /speckit.companion.* command in this run carries the full \`.spec-context.json\` capture & timing protocol in its body \u2014 schema, status lifecycle, self-close, per-task journaling. Follow each command's body for how to close each step (the extension stamps step boundaries: each body records its step's start, and the after-step hooks/scripts record the completes \u2014 you self-close only clarify/analyze). This preamble adds only the cross-step rules:`,
+    `Each /speckit.companion.* command in this run carries the full \`.spec-context.json\` capture & timing protocol in its body \u2014 schema, status lifecycle, self-close, per-task journaling. Follow each command's body for how to close each step (the extension stamps step boundaries: each body records its step's start, and the after-step hooks/scripts record the completes \u2014 you self-close only clarify, analyze and checklist). This preamble adds only the cross-step rules:`,
     "",
     '- Never write a start-entry for the next step when you finish one \u2014 that produces a phantom "Generating <next>\u2026". Only the next command seeds its own start.',
     "Invariants: preserve unknown fields; history is append-only."

@@ -4,7 +4,7 @@ description: "Capture a spec-kit step's start into .spec-context.json for the Co
 
 # Capture Step Start
 
-Run this from the repository root, passing the step that is about to run (specify, plan, tasks or implement) as `--step`; if `python3` is missing, say the step was not recorded and carry on.
+Run this from the repository root, passing the step that is about to run (specify, clarify, plan, tasks, analyze, checklist or implement) as `--step`; if `python3` is missing, say the step was not recorded and carry on.
 
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --hook start --step <step>
