@@ -182,5 +182,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "89ba13c8",
+      "tree": "fba78ea1a77e582802d1458dc490e4c1fa2b13f6"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "89ba13c8",
+      "tree": "fba78ea1a77e582802d1458dc490e4c1fa2b13f6"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 stockOverlays stockWorkflow StockBoard builderPanel",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 13.8,
+      "result": "Snapshots:   0 total · Time:        12.611 s, estimated 14 s · Ran all test suites matching /stockOverlays|stockWorkflow|StockBoard|builderPanel/i.",
+      "commit": "89ba13c8",
+      "tree": "fba78ea1a77e582802d1458dc490e4c1fa2b13f6"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:13:07.474Z"
+    }
   ]
 }

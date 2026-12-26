@@ -41,6 +41,9 @@ describe('overlays on a workflow', () => {
     it.each([
         ['a step that is not there', '  - { remove: gone }', '', 'gone'],
         ['two edits where one destroys the other', '  - { remove: loop }\n  - { remove: build }', '', 'build'],
+        ['a second step with the same id', '  - { insert_after: plan, step: { id: tasks, type: shell, run: a } }', '', 'tasks'],
+        ['nothing left to run', '  - { remove: plan }\n  - { remove: tasks }\n  - { remove: loop }', '', 'every step'],
+        ['more edits than a board can hold', '  - { insert_after: plan, step: { id: a, type: shell } }\n'.repeat(2001), '', '2000'],
         ['an edit it cannot read', '  - { insert_after: plan }', '', 'cannot read'],
     ])('says why Spec Kit refuses %s, and draws the file as it is', (_, edits, more, says) => {
         overlay('odd', edits, more);
@@ -48,8 +51,8 @@ describe('overlays on a workflow', () => {
         expect(steps()).toEqual(['plan', 'tasks', 'loop']);
     });
 
-    it('leaves out one that is turned off', () => {
-        overlay('lean', '  - { remove: tasks }', 'enabled: false');
+    it.each(['false', 'no', 'Off'])('leaves out one that is turned off with %s', word => {
+        overlay('lean', '  - { remove: tasks }', `enabled: ${word}`);
         expect(steps()).toEqual(['plan', 'tasks', 'loop']);
     });
 });
