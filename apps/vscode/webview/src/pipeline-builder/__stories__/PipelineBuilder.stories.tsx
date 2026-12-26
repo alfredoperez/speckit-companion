@@ -18,7 +18,7 @@ import { Header } from '../Header';
 import { PresetsPanel } from '../PresetsPanel';
 import { SidePanel } from '../SidePanel';
 import { StockBoard } from '../StockBoard';
-import { ExtraSteps } from '../StockLanes';
+import { ExtraLanes } from '../StockLanes';
 import { SPEC_PRESETS } from './fixtures';
 import type {
     PipelineGraph,
@@ -829,7 +829,7 @@ export const CompanionExtraSteps: Story = {
                 optional: false, conditional: false, index: 0, enabled: false,
             }],
         })])} {...CANVAS_ACTIONS}>
-            <ExtraSteps steps={EXTRA_STEPS} {...STOCK_ACTIONS} />
+            <ExtraLanes steps={EXTRA_STEPS} open={null} onOpen={noop} onSetHook={noop} />
         </Canvas></div>
     ),
 };

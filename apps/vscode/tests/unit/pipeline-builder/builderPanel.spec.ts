@@ -1457,3 +1457,30 @@ describe('updating a Spec Kit preset', () => {
         expect(detail).toContain('turns it on');
     });
 });
+
+describe('hooks on the steps Spec Kit runs', () => {
+    const put = (rel: string, body: string) => {
+        const file = path.join(workspace, rel);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(file, body);
+    };
+    const registry = () => fs.readFileSync(path.join(workspace, '.specify', 'extensions.yml'), 'utf8');
+    const hook = { command: 'house-note', description: 'Write a note', optional: false };
+
+    beforeEach(() => put('.specify/workflows/bugfix/workflow.yml',
+        'workflow: { id: bugfix }\nsteps:\n  - { id: fix, command: speckit.bug.fix }\n'));
+
+    it('saves one on converge in a Companion project, whatever workflow sorts first', async () => {
+        put('.claude/skills/speckit-converge/SKILL.md', '');
+        graph.readPipelineGraph.mockResolvedValue({ steps: [], warnings: [] } as unknown as PipelineGraphResult);
+        await panel.__receive({ type: 'ready' });
+        await panel.__receive({ type: 'addStockHook', step: 'converge', when: 'after', hook });
+        expect(registry()).toContain('after_converge:');
+    });
+
+    it('saves one on a bug step under its own event', async () => {
+        fs.rmSync(path.join(workspace, '.specify', 'extensions', 'companion'), { recursive: true });
+        await panel.__receive({ type: 'addStockHook', step: 'bug_fix', when: 'before', hook });
+        expect(registry()).toContain('before_bug_fix:');
+    });
+});

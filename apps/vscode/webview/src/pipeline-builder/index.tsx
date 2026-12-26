@@ -30,7 +30,7 @@ import {
 } from '../../../src/protocol/pipeline';
 import { BuildBar } from './BuildBar';
 import { StockBoard } from './StockBoard';
-import { ExtraSteps, HookActions } from './StockLanes';
+import { ExtraLanes, HookActions, HookOpen, StockHookDialogs } from './StockLanes';
 import { PresetsPanel } from './PresetsPanel';
 import { SidePanel } from './SidePanel';
 import { BrokenPipeline } from './BrokenPipeline';
@@ -156,6 +156,7 @@ function App() {
     // A stock project is a different board, not a graph with things missing.
     const [stock, setStock] = useState<StockWorkflowView | null>(null);
     const [extraSteps, setExtraSteps] = useState<StockStepRow[]>([]);
+    const [extraOpen, setExtraOpen] = useState<HookOpen | null>(null);
     const [specPresets, setSpecPresets] = useState<SpecPreset[]>([]);
     const [buildState, setBuildState] = useState<PipelineBuildKind>('unconfigured');
     const [busy, setBusy] = useState(false);
@@ -582,7 +583,8 @@ function App() {
                         setSide({ kind: 'decision', command, node });
                     }}
                 >
-                    <ExtraSteps steps={extraSteps} {...registryActions} />
+                    <ExtraLanes steps={extraSteps} open={extraOpen} onOpen={setExtraOpen}
+                        onSetHook={registryActions.onSetHook} />
                 </Canvas>
 
                 {attachStep && attaching && (
@@ -800,6 +802,8 @@ function App() {
                     />
                 )}
             </div>
+            {/* Outside the canvas, which is a container a fixed dialog would be placed in. */}
+            <StockHookDialogs {...registryActions} steps={extraSteps} open={extraOpen} onOpen={setExtraOpen} />
             {pop && popNode && popStep && (
                 <NodePopover
                     key={`${pop.command}/${pop.nodeId}`}

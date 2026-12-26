@@ -128,6 +128,13 @@ describe('the stock workflow read from a project', () => {
         expect(view.extra).toEqual([]);
     });
 
+    it('reads the GitHub extension\'s command as the step it fires', () => {
+        const root = project();
+        write(root, '.claude/skills/speckit-github-taskstoissues/SKILL.md', '');
+        write(root, '.specify/extensions.yml', 'hooks:\n  before_taskstoissues:\n  - command: house-note\n');
+        expect(extraSteps(root, []).map(step => [step.id, step.hooks.length])).toEqual([['taskstoissues', 1]]);
+    });
+
     it('takes no hook on a step whose command fires none', () => {
         const root = project();
         write(root, '.specify/workflows/assess/workflow.yml',

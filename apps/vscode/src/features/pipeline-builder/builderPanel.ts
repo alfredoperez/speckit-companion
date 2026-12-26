@@ -21,6 +21,7 @@ import {
     HookWhen,
     PipelineGraphResult,
     PipelineStatus,
+    StockStepRow,
     isGraphError,
     routeReads,
 } from '../../protocol/pipeline';
@@ -1081,7 +1082,10 @@ export class PipelineBuilderPanel {
         change: (text: string | null, installed: Set<string>) => { text: string } | { error: string },
         done: string,
     ): Promise<void> {
-        if (!hookableSteps(this.workspaceRoot, this.drawing).includes(step)) {
+        const steps = projectKind(this.workspaceRoot) === 'stock'
+            ? hookableSteps(this.workspaceRoot, this.drawing)
+            : this.extraSteps().map(row => row.id);
+        if (!steps.includes(step)) {
             this.say(`${step} is not a step this project runs.`);
             return;
         }
@@ -1208,6 +1212,12 @@ export class PipelineBuilderPanel {
         }
     }
 
+    /** The steps a Companion board draws under its run. */
+    private extraSteps(): StockStepRow[] {
+        const graph = this.drawn;
+        return graph && !isGraphError(graph) ? extraSteps(this.workspaceRoot, graph.steps.map(step => step.name)) : [];
+    }
+
     private async sendBoard(): Promise<void> {
         const spelled = (command: string) => formatCommandForProvider(command, undefined, dispatchRoot(this.workspaceRoot));
         // A stock project is drawn from its own files. The graph script would
@@ -1233,10 +1243,10 @@ export class PipelineBuilderPanel {
         this.drawn = graph;
         const buildState = readPipelineBuildState(this.workspaceRoot).kind;
         await this.post({ type: 'graph', graph, buildState });
-        if (!isGraphError(graph)) {
-            const steps = extraSteps(this.workspaceRoot, graph.steps.map(step => step.name));
-            await this.post({ type: 'extraSteps', steps: steps.map(step => ({ ...step, command: spelled(step.command) })) });
-        }
+        void this.post({
+            type: 'extraSteps',
+            steps: this.extraSteps().map(step => ({ ...step, command: spelled(step.command) })),
+        });
         // A redraw means the pipeline moved — a panel write, an edit to
         // companion.yml, a node saved. "Built 14:02 · 5 commands written" is
         // then a claim about a pipeline that no longer exists, and it would sit

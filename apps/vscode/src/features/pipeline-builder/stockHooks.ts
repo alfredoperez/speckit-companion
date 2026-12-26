@@ -86,7 +86,7 @@ export function setHookEnabled(text: string, flip: HookSwitch): { text: string }
 export const OWN_HOOK_EXTENSION = 'project';
 
 const COMMAND_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/-]*$/;
-const STEP_NAME = /^[a-z][a-z-]*$/;
+const STEP_NAME = /^[a-z][a-z_-]*$/;
 const WHENS: readonly HookWhen[] = ['before', 'after'];
 
 export interface HookAddress {
