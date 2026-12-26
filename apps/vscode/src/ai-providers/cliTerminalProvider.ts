@@ -188,7 +188,7 @@ export abstract class CliTerminalProvider implements IAIProvider {
      * Whether to convert the temp prompt-file path to WSL form before handing
      * it to the CLI. Defaults to `true` — the right behavior for CLIs invoked
      * via WSL (most of them). Override to `false` for CLIs that run natively
-     * on Windows (notably the `gh copilot` extension) where WSL-style paths
+     * on Windows (notably the Copilot CLI) where WSL-style paths
      * like `/mnt/c/…` are unreadable.
      */
     protected readonly convertTempFilePathForWSL: boolean = true;

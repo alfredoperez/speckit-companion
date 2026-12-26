@@ -11,4 +11,4 @@ export const COMPANION_COMMAND =
   'specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/companion-latest/companion.zip --force';
 
 // The latest released specify-cli.
-export const SOURCE_CLI = 'uv tool install --force specify-cli';
+export const SPEC_KIT_COMMAND = 'uv tool install --force specify-cli';
