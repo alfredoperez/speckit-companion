@@ -14,6 +14,7 @@ interface Overlay { id: string; priority: number; edits: Edit[] }
 
 const OPERATIONS: Operation[] = ['insert_after', 'insert_before', 'replace', 'remove'];
 const MAX_BYTES = 1024 * 1024;
+const MAX_PLACED = 2000;
 
 export const isStep = (value: unknown): value is RawStep => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
@@ -24,11 +25,11 @@ function heldLists(step: RawStep): unknown[][] {
 }
 
 /** Every step id a list holds. A list the file names twice is read once, so one that names itself ends too. */
-function idsIn(steps: unknown[], seen = new Set<unknown>()): string[] {
+function idsIn(steps: unknown[], seen = new Set<unknown>(), counts: (step: RawStep) => boolean = () => true): string[] {
     if (seen.has(steps)) { return []; }
     seen.add(steps);
-    return steps.filter(isStep).flatMap(step => [
-        ...(typeof step.id === 'string' ? [step.id] : []), ...heldLists(step).flatMap(list => idsIn(list, seen)),
+    return steps.filter(isStep).filter(counts).flatMap(step => [
+        ...(typeof step.id === 'string' ? [step.id] : []), ...heldLists(step).flatMap(list => idsIn(list, seen, counts)),
     ]);
 }
 
@@ -47,6 +48,7 @@ function readEdit(raw: unknown): Edit | null {
 /** Every overlay in force, in the order Spec Kit applies them: the lowest priority number last, so it wins. Throws what Spec Kit would refuse. */
 function readOverlays(dir: string, workflow: string): Overlay[] {
     if (!fs.existsSync(dir)) { return []; }
+    if ([path.dirname(dir), dir].some(folder => fs.lstatSync(folder).isSymbolicLink())) { throw new Error('The overlays folder is a link'); }
     const found: Overlay[] = [];
     for (const name of fs.readdirSync(dir).filter(file => /\.ya?ml$/.test(file)).sort()) {
         const file = path.join(dir, name);
@@ -55,9 +57,12 @@ function readOverlays(dir: string, workflow: string): Overlay[] {
         if (stat.isDirectory()) { continue; }
         if (!stat.isFile() || stat.size > MAX_BYTES) { refuse('is not a file it can read'); }
         let doc: unknown;
-        try { doc = yaml.load(fs.readFileSync(file, 'utf8')); } catch { refuse('is not valid YAML'); }
+        try { doc = yaml.load(fs.readFileSync(file, 'utf8'), { json: true }); } catch { refuse('is not valid YAML'); }
         if (!isStep(doc)) { return refuse('is not an overlay'); }
-        if (doc.enabled === false) { continue; }
+        // Spec Kit's YAML also reads yes, no, on and off as true and false; this one leaves them as text.
+        const enabled = doc.enabled === undefined || doc.enabled;
+        if (enabled === false || /^(no|off)$/i.test(String(enabled))) { continue; }
+        if (enabled !== true && !/^(yes|on)$/i.test(String(enabled))) { refuse('has an "enabled" that is not true or false'); }
         const { id, priority } = doc;
         if (typeof id !== 'string' || !SETUP_ID_PATTERN.test(id)) { return refuse('has no usable id'); }
         if (doc.extends !== workflow) { refuse(`is stored under ${workflow} and extends something else`); }
@@ -100,6 +105,7 @@ export function withOverlays(root: string, workflow: string, steps: unknown[]): 
             }
         }
         const place = ({ step, by }: Placed, change: OverlayMark['change']): RawStep => {
+            if (marks.size >= MAX_PLACED) { throw new Error(`Overlays change more than ${MAX_PLACED} steps`); }
             const placed = { ...step };
             marks.set(placed, { by, change });
             return placed;
@@ -140,7 +146,14 @@ export function withOverlays(root: string, workflow: string, steps: unknown[]): 
                 .map(([name, list]) => [name, Array.isArray(list) ? walk(list) : list])) } : {};
             return { ...step, ...held, ...cases };
         };
-        return { steps: byAnchor.size ? walk(steps) : steps, marks };
+        if (!byAnchor.size) { return { steps, marks }; }
+        const result = walk(steps);
+        const runs = result.filter(step => marks.get(step as RawStep)?.change !== 'removed');
+        if (!runs.length) { throw new Error('Overlays remove every step'); }
+        const names = idsIn(runs, new Set(), step => marks.get(step)?.change !== 'removed');
+        const twice = names.find((id, index) => names.indexOf(id) !== index);
+        if (twice) { throw new Error(`Overlays leave two steps with the id ${twice}`); }
+        return { steps: result, marks };
     } catch (error) {
         return { steps, marks: new Map(), problem: error instanceof Error ? error.message : String(error) };
     }
