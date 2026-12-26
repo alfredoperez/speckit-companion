@@ -1,0 +1,49 @@
+---
+title: Pick a workflow
+description: Choose a Companion workflow for your next change, see which checks it runs, and switch workflows between specs.
+---
+
+Start with **Normal** if you're unsure how much work a change needs. Pick **Turbo** when the change is clear and your project's own agents, reviewers or CI already check the work. Each project runs one workflow at a time, so choose one of the other five when you have a specific need.
+
+## By situation
+
+| Situation | Start from |
+| --- | --- |
+| You're changing a label or you're unsure of the scope | Normal |
+| You're migrating stored data or changing permissions | Normal |
+| The change is clear and your team already reviews the code | Turbo |
+| The ticket leaves a user-visible choice open | More checks |
+| Someone needs to try the result before completion | More checks or Brownfield |
+| A change could break how existing code saves or reloads data | Brownfield, with the full pipeline |
+| The request changes a decision in a finished spec | Forward specs |
+| The request contains several changes you could ship separately | Roadmap, in an interactive run |
+| A reviewer or tool needs the Technical Context table | Classic spec-kit, with the full pipeline |
+
+## What each one changes
+
+- **Normal** sizes the change and, on the full path, asks you to review the spec and plan before coding starts. A fresh worker checks each requirement against the code, and a clean check can complete the spec without a hand check.
+- **Turbo** assumes the change is simple and records assumptions so work can start without clarification or approvals. Risk brings back the full plan, approvals and requirements check, but the spec still skips its self-check.
+- **More checks** asks you to settle open choices before coding, even in Auto. It also adds a final hand check that holds the spec at Implemented until the checks pass, someone skips them or someone selects **Mark complete**.
+- **Brownfield** creates a Git branch for the spec and, on the full path, has up to three reviewers look for missing tasks before coding starts. It stops if uncommitted work would carry onto the branch.
+- **Forward specs** finds the newest finished spec that covers the behavior you're changing and asks which decisions to keep. Sharing a screen with an earlier feature isn't enough to make it a match.
+- **Roadmap** proposes two to six smaller specs for an oversized request and lets you revise the split. Use it interactively because Auto records the possible slices and continues with the whole request.
+- **Classic spec-kit** uses Spec Kit's stock story format and adds the Technical Context table to the full plan. A simple change skips that table.
+
+## Size matters too
+
+A change sized *simple* has no separate plan or tasks step. Companion writes the approach and task list during specification, so extras that belong to the skipped steps don't run. If you need those extras, say "run the full pipeline on this" in your request. See [how a change is sized](/docs/steps#specify).
+
+## What they cost
+
+For the same draft-saving feature, API charges to reach working code were about $2 on the short Companion paths and about $4 to $5 on the full paths. For times and costs through review and fixes, see [the measured runs](/docs/steps#stock-or-companion-measured) (one run each).
+
+## Switch
+
+1. Click the circuit icon at the top of the Specs view or run **SpecKit Companion: Open Workflow Builder**.
+2. Open **Workflow** in the header and choose **New workflow…**.
+3. Enter a **Name** using lowercase letters, digits or dashes. Pick a starting point under **Start from** and press **Create**.
+4. When the header says **Selected, not built**, press **Build**.
+
+**Build** rewrites the project's Companion commands, their manifest and the copies your assistant reads. **Classic spec-kit** also writes two document templates.
+
+Switch between specs because the workflow belongs to the project. Choose a saved name, **This project** or **Shipped** for Normal, then press **Build**. See [New workflow](/docs/customize/workflow-builder#steps-and-workflows).
