@@ -116,17 +116,32 @@ describe('the stock workflow read from a project', () => {
             '  - { id: odd, type: shell, run: { toString: x }, message: { toString: x } }',
             '  - { id: script, type: shell, run: "set -e\\nrm -rf build" }',
             '  - { id: broken }', ''].join('\n'));
-        expect(readStockWorkflow(root).steps.map(({ kind, label, runs, holds, gate }) => ({ kind, label, runs, holds, gate }))).toEqual([
+        expect(readStockWorkflow(root).steps.map(({ kind, label, runs, arms, gate }) => (
+            { kind, label, runs, gate, holds: arms?.map(arm => `${arm.label}: ${arm.steps.map(step => step.id)}`) }))).toEqual([
             { kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize it …' },
             { kind: 'shell', label: 'Run in the shell', runs: 'npm test' },
-            { kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.ok', holds: 2 },
-            { kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while inputs.more', holds: 1 },
+            { kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.ok', holds: ['Then: a', 'Otherwise: b'] },
+            { kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while inputs.more', holds: ['Each time: c'] },
             { kind: 'gate', label: 'Look', gate: { answers: ['Yes', 'Reject'], onReject: 'Reject asks you again', file: 'spec.md' } },
             { kind: 'other', label: 'Another kind of step', runs: 'fan-out' },
             { kind: 'shell', label: 'Run in the shell', runs: '' },
             { kind: 'shell', label: 'Run in the shell', runs: 'set -e …' },
             { kind: 'other', label: 'A step that names no command', runs: 'Spec Kit refuses this workflow' },
         ]);
+    });
+
+    it('takes a hook on a step inside a branch, and draws no lane for it outside the run', () => {
+        const root = project();
+        write(root, '.specify/workflows/w/workflow.yml', [
+            'workflow: { id: w }', 'steps:',
+            '  - { id: plan, command: speckit.plan }',
+            '  - { id: which, type: switch, expression: "{{ inputs.size }}", cases: { small: [{ id: loop, type: while, condition: "true", steps: [{ id: fix, command: speckit.converge }] }] } }',
+            ''].join('\n'));
+        write(root, '.claude/commands/speckit.converge.md', '');
+        expect(hookableSteps(root)).toEqual(['plan', 'converge']);
+        expect(readStockWorkflow(root).extra).toEqual([]);
+        const spelled = formatStockCommands(readStockWorkflow(root), command => command.replace(/\./g, '-'));
+        expect(spelled.steps[1].arms![0].steps[0].arms![0].steps[0].command).toBe('speckit-converge');
     });
 
     it('names the registry step a new hook of a command step goes under, and none for a gate', () => {
