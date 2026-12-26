@@ -35,6 +35,9 @@ export interface ProjectSetupProps {
     onOpenFile: (kind: SetupKind, id: string) => void;
     onOpenRegistry: () => void;
     onInstallSpecKit: () => void;
+    onUpgradeSpecKit: () => void;
+    /** Companion's own Spec Kit extension, through the install every other screen uses. */
+    onInstallCompanion: () => void;
     onClose: () => void;
 }
 
@@ -89,17 +92,26 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         menu = mine.state === 'slow' && mine.blind ? [{ id: 'clear', label: 'Stop waiting', run: props.onClearChange }] : [];
     } else if (mine) {
         // An update that failed after Spec Kit removed the old copy leaves something to add.
-        const gone = mine.verb === 'update' && group === 'available';
+        const gone = mine.verb === 'update' && group === 'available' && kind === 'preset';
         action = {
             label: 'Retry', says: `Retry ${item.name}`, run: () => (gone
                 ? ask({ kind, id: item.id, verb: 'add' }, { ...item, priority: mine.priority })
-                : props.onChange({ kind, id: item.id, verb: mine.verb })),
+                : props.onChange({
+                    kind, id: item.id, verb: mine.verb, ...(mine.url !== undefined && { url: mine.url }), ...(mine.keep && { keep: true }),
+                })),
         };
         menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];
+    } else if (group === 'listed' && kind === 'extension' && item.id === 'companion') {
+        // Companion adds itself the way its other screens do, whatever the catalog says.
+        action = { label: 'Add', says: `Add ${item.name}`, waits, run: props.onInstallCompanion };
     } else if (group === 'listed') {
         action = item.repository ? {
             label: 'Open repository', says: `Open the repository of ${item.name}`, run: () => props.onOpenLink(kind, item.id),
         } : undefined;
+        menu = kind === 'extension' ? [{
+            id: 'url', label: 'Add from a URL…', disabled: Boolean(waits), note: waits,
+            run: () => ask({ kind, id: item.id, verb: 'add', url: item.archive ?? '' }, item),
+        }] : [];
     } else if (group === 'available') {
         action = does('add');
     } else {
@@ -115,8 +127,7 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         }))];
     }
     return (
-        <SetupRow item={group === 'installed' ? item : { ...item, facts: item.author && `by ${item.author}` }}
-            narrow={props.narrow} action={action} menu={menu}
+        <SetupRow item={item} narrow={props.narrow} action={action} menu={menu}
             status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
     );
 }
@@ -129,6 +140,16 @@ function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
     }] : []);
     const row = (item: SetupItem) => <SetupRow key={item.id} item={item} narrow={narrow} menu={open(item)} />;
 
+    if (setup.unsupported.includes(tab)) {
+        const label = TABS.find(entry => entry.kind === tab)?.label.toLowerCase();
+        return (
+            <div class="pb-su-missing" role="status">
+                <h3 class="pb-su-missing-title">{`This Spec Kit is too old for ${label}.`}</h3>
+                <p class="pb-su-empty">The other tabs still work.</p>
+                <button type="button" class="pb-action pb-action--primary" onClick={props.onUpgradeSpecKit}>Upgrade Spec Kit</button>
+            </div>
+        );
+    }
     if (tab === 'preset') {
         return <SetupList key={tab} items={items} catalog={setup.catalogs.preset} noun="presets" onRetry={props.onReadCatalogs}
             empty="No presets installed. A preset replaces Spec Kit's own commands and templates."
@@ -160,7 +181,9 @@ function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
     }
     return (
         <>
-            <SetupList key={tab} items={items} noun="extensions" empty="No extensions installed." row={row} />
+            <SetupList key={tab} items={items} catalog={setup.catalogs.extension} noun="extensions" onRetry={props.onReadCatalogs}
+                empty="No extensions installed. An extension adds commands and hooks to Spec Kit."
+                row={(item, group) => <ChangeRow key={item.id} {...props} kind="extension" item={item} group={group} />} />
             {setup.registry && (
                 <button type="button" class="pb-pop-button pb-ss-registry" onClick={props.onOpenRegistry}>
                     Open extensions.yml
@@ -219,7 +242,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
         </div>
         {asking && (
             <SetupDialog {...asking} onCancel={() => setAsking(null)}
-                onRun={() => { setAsking(null); props.onChange(asking.request); }} />
+                onRun={request => { setAsking(null); props.onChange(request); }} />
         )}</div>
     );
 }

@@ -29,7 +29,7 @@ function show(tab: SetupKind, over: Partial<ProjectSetupProps> = {}, width?: str
         <div class="builder" style={{ minHeight: '640px', width }}>
             <ProjectSetup setup={SETUP} tab={tab} onTab={noop}
                 onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
-                onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onClose={noop} {...over} />
+                onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onInstallCompanion={noop} onClose={noop} {...over} />
         </div>
     );
 }
@@ -59,6 +59,34 @@ export const SetupCatalogLoading: Story = {
 };
 export const SetupCatalogFailed: Story = {
     name: '15 · A catalog out of reach', render: () => show('preset', { setup: catalog({ failed: true }) }),
+};
+const EXT = SETUP.catalogs.extension;
+export const SetupAddFromUrl: Story = {
+    name: '19 · Adds an extension from a URL',
+    render: () => (
+        <>
+            {show('extension')}
+            <div class="builder pb-su-over">
+                <SetupDialog item={EXT.listed[0]} onRun={noop} onCancel={noop}
+                    request={{ kind: 'extension', id: 'ado', verb: 'add', url: EXT.listed[0].archive ?? '' }} />
+            </div>
+        </>
+    ),
+};
+export const SetupRemoveGit: Story = {
+    name: '20 · Removing an extension Spec Kit leans on',
+    render: () => (
+        <>
+            {show('extension')}
+            <div class="builder pb-su-over">
+                <SetupDialog item={SETUP.installed.extension[0]} onRun={noop} onCancel={noop}
+                    request={{ kind: 'extension', id: 'git', verb: 'remove' }} />
+            </div>
+        </>
+    ),
+};
+export const SetupOldSpecKit: Story = {
+    name: '21 · A Spec Kit too old for a tab', render: () => show('extension', { setup: { ...SETUP, unsupported: ['extension'] } }),
 };
 const ask = (verb: 'update' | 'remove', width?: string) => (
     <>

@@ -155,7 +155,12 @@ export function unreadCatalogs(): SetupCatalogs {
 
 export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
     return {
-        extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
+        // Spec Kit puts an extension back when its update fails, so any newer version can be offered.
+        extension: extensions(root).map(item => {
+            const version = catalogs?.extension.available.find(entry => entry.id === item.id)?.version;
+            return version && isNewer(version, item.version) ? { ...item, latest: version } : item;
+        }),
+        bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
     };
 }
 
@@ -170,11 +175,14 @@ export function notInstalled(catalogs: SetupCatalogs, installed: Record<SetupKin
 }
 
 /** Answers from the project's files whether a change is there. */
-export function changeCheck(root: string, { kind, id, verb }: SetupRequest): () => boolean {
+export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest): () => boolean {
     const now = () => readInstalled(root)[kind].find(item => item.id === id);
     const before = now()?.version;
+    const count = readInstalled(root)[kind].length;
     return () => {
         const item = now();
+        // An archive can carry another id than the row it was added from.
+        if (url !== undefined) { return Boolean(item) || readInstalled(root)[kind].length > count; }
         if (verb === 'remove') { return !item; }
         if (!item) { return false; }
         if (verb === 'update') { return item.version !== before; }

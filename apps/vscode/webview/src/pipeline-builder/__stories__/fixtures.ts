@@ -327,11 +327,11 @@ export function setupItem(over: Partial<SetupItem> & { id: string; name: string 
 const NO_CATALOG: SetupCatalog = { state: 'ready', failed: false, available: [], listed: [] };
 
 export const SETUP: ProjectSetup = {
-    cli: true, registry: true,
+    cli: true, unsupported: [], registry: true,
     installed: {
         extension: [
             setupItem({
-                id: 'git', name: 'Git Branching Workflow', version: '1.0.11', author: 'spec-kit-core',
+                id: 'git', name: 'Git Branching Workflow', version: '1.0.11', latest: '1.1.0', author: 'spec-kit-core',
                 facts: '5 commands · 18 hooks', file: '.specify/extensions/git/extension.yml',
                 description: 'Feature branch creation, numbering (sequential/timestamp), templating, validation, and Git remote detection',
                 details: [
@@ -382,11 +382,22 @@ export const SETUP: ProjectSetup = {
         ],
     },
     catalogs: {
-        extension: NO_CATALOG, bundle: NO_CATALOG, workflow: NO_CATALOG,
+        extension: {
+            state: 'ready', failed: false,
+            available: [
+                setupItem({ id: 'assess', name: 'Product Assessment Workflow', version: '1.0.0', author: 'spec-kit-core', facts: 'by spec-kit-core', description: 'Decide whether a proposed solution is worth building' }),
+                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', facts: 'by spec-kit-core' }),
+            ],
+            listed: [
+                setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: 'by praveenlavu · 6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
+                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: 'by mbachorik · 3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
+            ],
+        },
+        bundle: NO_CATALOG, workflow: NO_CATALOG,
         preset: {
             state: 'ready', failed: false,
             available: [setupItem({
-                id: 'constitution-sync', name: 'Constitution Sync', version: '1.0.0', author: 'github',
+                id: 'constitution-sync', name: 'Constitution Sync', version: '1.0.0', author: 'github', facts: 'by github',
                 description: 'Keeps the templates in step with the constitution',
             })],
             listed: [
@@ -398,7 +409,7 @@ export const SETUP: ProjectSetup = {
                 ['toc-navigation', 'Table of Contents Navigation', '1.0.0', 'Quratulain-bilal'],
                 ['vscode-ask', 'VS Code Ask Questions', '1.0.0', 'fdcastel'],
             ].map(([id, name, version, author]) => setupItem({
-                id, name, version, author, repository: `https://github.com/example/${id}`,
+                id, name, version, author, facts: `by ${author}`, repository: `https://github.com/example/${id}`,
             })),
         },
     },
