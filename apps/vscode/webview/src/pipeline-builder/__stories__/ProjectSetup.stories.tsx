@@ -3,8 +3,9 @@
  * the git and Companion extensions, one workflow, the bug-fix bundle.
  */
 import type { Meta, StoryObj } from '@storybook/preact';
-import type { ProjectSetup as Setup, SetupChange, SetupItem, SetupKind, SetupVerb } from '../../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupChange, SetupItem, SetupTab, SetupVerb, SpecKeeping } from '../../../../src/protocol/setup';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
+import { IgnoreDialog } from '../KeepingSpecs';
 import { SetupDialog } from '../SetupDialog';
 import { SETUP } from './fixtures';
 
@@ -24,11 +25,11 @@ const catalog = (over: Partial<Setup['catalogs']['preset']>): Setup => ({
     ...SETUP, catalogs: { ...SETUP.catalogs, preset: { ...SETUP.catalogs.preset, available: [], listed: [], ...over } },
 });
 
-function show(tab: SetupKind, over: Partial<ProjectSetupProps> = {}, width?: string) {
+function show(tab: SetupTab, over: Partial<ProjectSetupProps> = {}, width?: string) {
     return (
         <div class="builder" style={{ minHeight: '640px', width }}>
             <ProjectSetup setup={SETUP} tab={tab} onTab={noop}
-                onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
+                onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onOpenLink={noop}
                 onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />
         </div>
     );
@@ -144,4 +145,27 @@ export const SetupRefreshAssistant: Story = {
 };
 export const SetupDefaultAssistant: Story = {
     name: '29 · Making one the default', render: () => askAssistant(SETUP.installed.assistant[2], 'default'),
+};
+
+const keeping = (over: Partial<SpecKeeping>, item?: SetupItem): Setup => ({
+    ...SETUP, keeping: { ...SETUP.keeping, ...over },
+    ...(item && { installed: { ...SETUP.installed, extension: [...SETUP.installed.extension, item] } }),
+});
+export const SetupKeeping: Story = { name: '30 · Keeping specs: forward', render: () => show('keeping') };
+export const SetupKeepingBack: Story = {
+    name: '31 · Keeping specs: back into the spec',
+    render: () => show('keeping', { setup: keeping({ way: 'back' }, { ...SETUP.installed.extension[0], id: 'reconcile', name: 'Reconcile' }) }),
+};
+export const SetupKeepingIgnored: Story = {
+    name: '32 · Keeping specs: constitution only, some still committed',
+    render: () => show('keeping', { setup: keeping({ way: 'constitution', kept: [] }), narrow: true }),
+};
+export const SetupKeepingAsk: Story = {
+    name: '33 · Asks before it ignores the specs folder',
+    render: () => (
+        <>
+            {show('keeping')}
+            <div class="builder pb-su-over"><IgnoreDialog keeping={SETUP.keeping} onRun={noop} onCancel={noop} /></div>
+        </>
+    ),
 };

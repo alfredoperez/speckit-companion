@@ -1,26 +1,28 @@
 // Project setup: what this project has installed, one tab per kind. It opens over either board.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { changeRuns, setupCommand } from '../../../src/protocol/setup';
-import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupVerb } from '../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupTab, SetupVerb } from '../../../src/protocol/setup';
+import { KeepingSpecs } from './KeepingSpecs';
 import { MenuOption } from './Menu';
 import { SetupDialog } from './SetupDialog';
 import { RowAction, SetupGroup, SetupList, SetupRow } from './SetupList';
 import { changeLine, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
-const TABS: Array<{ kind: SetupKind; label: string }> = [
+const TABS: Array<{ kind: SetupTab; label: string }> = [
     { kind: 'extension', label: 'Extensions' },
     { kind: 'bundle', label: 'Bundles' },
     { kind: 'workflow', label: 'Workflows' },
     { kind: 'preset', label: 'Presets' },
     { kind: 'assistant', label: 'Assistants' },
+    { kind: 'keeping', label: 'Keeping specs' },
 ];
 
 export interface ProjectSetupProps {
     /** Null until the host has read the project. */
     setup: Setup | null;
-    tab: SetupKind;
-    onTab: (tab: SetupKind) => void;
+    tab: SetupTab;
+    onTab: (tab: SetupTab) => void;
     /** The project's name, when several are open. */
     project?: string;
     narrow?: boolean;
@@ -32,6 +34,8 @@ export interface ProjectSetupProps {
     /** Stop waiting for a change, or put away one that failed. */
     onClearChange: () => void;
     onReadCatalogs: () => void;
+    /** Add the spec folders to `.gitignore`, after its dialog said yes. */
+    onIgnoreSpecs: () => void;
     onOpenLink: (kind: SetupKind, id: string) => void;
     onOpenFile: (kind: SetupKind, id: string) => void;
     onOpenRegistry: () => void;
@@ -61,7 +65,7 @@ function Tabs({ setup, tab, onTab }: Pick<ProjectSetupProps, 'setup' | 'tab' | '
                     aria-selected={kind === tab} aria-controls="pb-su-panel" tabIndex={kind === tab ? 0 : -1}
                     onClick={() => onTab(kind)}>
                     {label}
-                    {setup && <span class="pb-mono pb-su-count">{setup.installed[kind].length}</span>}
+                    {setup && kind !== 'keeping' && <span class="pb-mono pb-su-count">{setup.installed[kind].length}</span>}
                 </button>
             ))}
         </div>
@@ -153,7 +157,7 @@ const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
     assistant: { noun: 'assistants', empty: "No assistant set up. Add one, and Spec Kit writes its commands for it." },
 };
 
-function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
+function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask; tab: SetupKind }) {
     const { setup, tab, board } = props;
     const { noun, empty } = LISTS[tab];
     if (setup.unsupported.includes(tab)) {
@@ -192,6 +196,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
     const box = useRef<HTMLDivElement>(null);
     useModal(box, onClose);
     const [asking, setAsking] = useState<{ request: SetupRequest; item: SetupItem } | null>(null);
+    const ask: Ask = (request, item) => setAsking({ request, item });
     const missing = setup !== null && !setup.cli;
 
     return (
@@ -223,13 +228,14 @@ export function ProjectSetup(props: ProjectSetupProps) {
                     <>
                         <Tabs setup={setup} tab={tab} onTab={props.onTab} />
                         <div class="pb-ss-body" role="tabpanel" id="pb-su-panel" aria-labelledby={`pb-su-tab-${tab}`}>
-                            {setup ? <Panel {...props} setup={setup} ask={(request, item) => setAsking({ request, item })} />
-                                : <p class="pb-su-empty" role="status">Reading the project…</p>}
+                            {!setup ? <p class="pb-su-empty" role="status">Reading the project…</p>
+                                : tab === 'keeping' ? <KeepingSpecs {...props} setup={setup} ask={ask} />
+                                    : <Panel {...props} tab={tab} setup={setup} ask={ask} />}
                         </div>
                     </>
                 )}
                 <footer class="pb-modal-foot">
-                    <p class="pb-dm-foot-note">Every change asks first, then runs in the terminal.</p>
+                    <p class="pb-dm-foot-note">{tab === 'keeping' ? 'Every change asks first.' : 'Every change asks first, then runs in the terminal.'}</p>
                     <button type="button" class="pb-action pb-modal-cancel" onClick={onClose}>Done</button>
                 </footer>
             </div>

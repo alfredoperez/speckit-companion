@@ -8,7 +8,7 @@
  * Keep free of `vscode` imports.
  */
 
-import type { ProjectSetup, SetupKind, SetupRequest } from './setup';
+import type { ProjectSetup, SetupKind, SetupRequest, SetupTab } from './setup';
 
 /** What a node does. Drawn as a chip beside its name. */
 type NodeKind = 'investigate' | 'author' | 'gate' | 'control';
@@ -875,6 +875,8 @@ export type BuilderToExtensionMessage =
     | { type: 'readSetupCatalogs' }
     /** Open the repository of something a catalog lists. */
     | { type: 'openSetupLink'; kind: SetupKind; id: string }
+    /** Add the spec folders to the project's `.gitignore`, after its dialog said yes. */
+    | { type: 'ignoreSpecs' }
     /** Ask for the last run's outcome per hook; answered with `hookRuns`. Reads only. */
     | { type: 'readHookRuns' };
 
@@ -917,7 +919,7 @@ export type ExtensionToBuilderMessage =
     /** What Project setup lists, sent when it opens and again after a change. */
     | { type: 'projectSetup'; setup: ProjectSetup }
     /** Open Project setup, asked for from outside the board. */
-    | { type: 'openSetup'; tab: SetupKind }
+    | { type: 'openSetup'; tab: SetupTab }
     | { type: 'busy'; busy: boolean }
     /** The projects open in the window, the board's own included. */
     | { type: 'projects'; projects: BuilderProject[]; project: string }

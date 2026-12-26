@@ -48,7 +48,7 @@ import { documentFile, documentNodeId, sectionsOf } from './documentNode';
 import { DecisionForm } from './DecisionForm';
 import { workflowLabel } from './WorkflowMenu';
 
-import type { ProjectSetup as Setup, SetupKind } from '../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupTab } from '../../../src/protocol/setup';
 
 declare const acquireVsCodeApi: () => { postMessage: (message: unknown) => void };
 const host = acquireVsCodeApi();
@@ -157,7 +157,7 @@ function App() {
     const [stock, setStock] = useState<StockWorkflowView | null>(null);
     const [setup, setSetup] = useState<Setup | null>(null);
     // Which tab Project setup shows; null while it is closed.
-    const [setupTab, setSetupTab] = useState<SetupKind | null>(null);
+    const [setupTab, setSetupTab] = useState<SetupTab | null>(null);
     const [extraSteps, setExtraSteps] = useState<StockStepRow[]>([]);
     const [extraOpen, setExtraOpen] = useState<HookOpen | null>(null);
     const [buildState, setBuildState] = useState<PipelineBuildKind>('unconfigured');
@@ -193,7 +193,7 @@ function App() {
         onOpen: () => vscode.postMessage({ type: 'readProjects' }),
         onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }),
     };
-    const openSetup = (tab: SetupKind) => {
+    const openSetup = (tab: SetupTab) => {
         setPop(null);
         setSetupTab(tab);
         vscode.postMessage({ type: 'readSetup' });
@@ -307,6 +307,7 @@ function App() {
             onShowTerminal={() => vscode.postMessage({ type: 'showSetupTerminal' })}
             onClearChange={() => vscode.postMessage({ type: 'clearSetupChange' })}
             onReadCatalogs={() => vscode.postMessage({ type: 'readSetupCatalogs' })}
+            onIgnoreSpecs={() => vscode.postMessage({ type: 'ignoreSpecs' })}
             onOpenLink={(kind, id) => vscode.postMessage({ type: 'openSetupLink', kind, id })}
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
             onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}

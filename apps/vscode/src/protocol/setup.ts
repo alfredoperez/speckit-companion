@@ -1,6 +1,9 @@
 // What Project setup lists and what it can ask for. The host and the window both read this.
 export const SETUP_KINDS = ['extension', 'bundle', 'workflow', 'preset', 'assistant'] as const;
 export type SetupKind = typeof SETUP_KINDS[number];
+/** The tabs of the window: a list per kind, then how the project keeps its specs. */
+export const SETUP_TABS = [...SETUP_KINDS, 'keeping'] as const;
+export type SetupTab = typeof SETUP_TABS[number];
 /** What `specify` calls each kind. */
 export const CLI_WORD: Record<SetupKind, string> = {
     extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset', assistant: 'integration',
@@ -146,6 +149,19 @@ export function asksInTerminal({ kind, verb, url }: SetupRequest): boolean {
     return url !== undefined || verb === 'update' && (kind === 'extension' || kind === 'workflow');
 }
 
+/** How the project keeps its specs once they are built, in Spec Kit's own four ways. */
+export interface SpecKeeping {
+    /** A new spec for each change, changes written back into the spec, or no specs in git. */
+    way: 'forward' | 'back' | 'constitution';
+    /** The spec folders, and those of them git keeps. */
+    folders: string[];
+    kept: string[];
+    /** Some spec is committed, whatever the ignore file says now. */
+    tracked: boolean;
+    /** The project is in a git repository. */
+    git: boolean;
+}
+
 export interface ProjectSetup {
     /** Whether the `specify` command is on this machine. */
     cli: boolean;
@@ -156,4 +172,5 @@ export interface ProjectSetup {
     registry: boolean;
     catalogs: Record<SetupKind, SetupCatalog>;
     change: SetupChange | null;
+    keeping: SpecKeeping;
 }

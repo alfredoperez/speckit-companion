@@ -402,6 +402,7 @@ export const SETUP: ProjectSetup = {
             ],
             listed: [
                 setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: '6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
+                setupItem({ id: 'reconcile', name: 'Reconcile Extension', version: '1.3.1', author: 'stn1slv', facts: '1 command', repository: 'https://github.com/example/reconcile' }),
                 setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
             ],
         },
@@ -455,4 +456,5 @@ export const SETUP: ProjectSetup = {
         },
     },
     change: null,
+    keeping: { way: 'forward', folders: ['specs'], kept: ['specs'], tracked: true, git: true },
 };

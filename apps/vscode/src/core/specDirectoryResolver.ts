@@ -54,7 +54,7 @@ function globSegmentToRegex(segment: string): RegExp {
 /**
  * Get configured spec directory patterns from settings
  */
-function getConfiguredPatterns(): string[] {
+export function getConfiguredPatterns(): string[] {
     const config = vscode.workspace.getConfiguration(ConfigKeys.namespace);
     // Keep this fallback in sync with the package.json `specDirectories` default;
     // it is only reached when the contribution isn't loaded (bare config), and a

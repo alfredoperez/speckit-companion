@@ -29,7 +29,7 @@ const ALLOWED_ON_STOCK: ReadonlySet<MessageType> = new Set<MessageType>([
     // Project setup reads the project and its catalogs, and opens what they list.
     'readSetup', 'openSetupFile', 'installSpecKit', 'upgradeSpecKit', 'readSetupCatalogs', 'openSetupLink',
     // Its changes run Spec Kit's own `specify` commands in a terminal.
-    'changeSetup', 'showSetupTerminal', 'clearSetupChange',
+    'ignoreSpecs', 'changeSetup', 'showSetupTerminal', 'clearSetupChange',
     // Reads the last run per hook; the board asks on every focus.
     'readHookRuns',
     // The way off stock: the install command every other surface runs.

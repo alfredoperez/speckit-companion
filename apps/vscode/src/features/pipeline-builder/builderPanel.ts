@@ -27,15 +27,17 @@ import {
 } from '../../protocol/pipeline';
 import { createDispatcher, DispatcherMap } from '../../core/utils/dispatcher';
 import { PROJECT_SETUP_COMMAND } from '../../core/constants';
+import { getConfiguredPatterns } from '../../core/specDirectoryResolver';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
-import { SETUP_KINDS, SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
+import { SETUP_KINDS, SETUP_TABS, SetupKind, SetupRequest, SetupTab, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
 import { missingCommands, setupRunner } from './setupRunner';
 import { followIntegration } from '../../speckit/integrationProvider';
 import { inSequence, resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
 import { detectShell } from '../../core/utils/shellDetection';
+import { ignoreSpecs, readKeeping } from './keepingSpecs';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
@@ -152,7 +154,7 @@ export class PipelineBuilderPanel {
         private readonly outputChannel: vscode.OutputChannel,
         private readonly workspaceRoot: string,
         private readonly fromMenu = false,
-        private setupWanted?: SetupKind,
+        private setupWanted?: SetupTab,
     ) {
         this.panel.webview.html = this.html();
         this.panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -186,6 +188,9 @@ export class PipelineBuilderPanel {
             '.specify/presets/.registry',
             '.specify/extensions/.registry',
             '.specify/bundle-records.json',
+            '.specify/integration.json',
+            '.specify/integrations/*.json',
+            '.gitignore',
             '.specify/workflows/workflow-registry.json',
             '.specify/extensions/companion/**',
         ]) {
@@ -201,7 +206,7 @@ export class PipelineBuilderPanel {
     }
 
     static show(
-        context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string, setup?: SetupKind,
+        context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string, setup?: SetupTab,
     ): void {
         const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
@@ -232,20 +237,20 @@ export class PipelineBuilderPanel {
             panel, context, outputChannel, workspaceRoot, false, setup);
     }
 
-    private openSetup(tab: SetupKind): void {
+    private openSetup(tab: SetupTab): void {
         this.setupWanted = this.listening ? undefined : tab;
         if (this.listening) { void this.post({ type: 'openSetup', tab }); }
     }
 
     /** A new board on the same tab, so a write already queued still finishes in the project it was made for. */
-    private switchTo(root: string, fromMenu = false, setup?: SetupKind): void {
+    private switchTo(root: string, fromMenu = false, setup?: SetupTab): void {
         this.retire();
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
             this.panel, this.context, this.outputChannel, root, fromMenu, setup);
     }
 
     /** The person asked for another project, so an unsaved edit is theirs to keep. */
-    private async choose(root: string, setup?: SetupKind): Promise<void> {
+    private async choose(root: string, setup?: SetupTab): Promise<void> {
         if (this.hasDraft) {
             const action = 'Discard and switch';
             const choice = await vscode.window.showWarningMessage(
@@ -313,6 +318,15 @@ export class PipelineBuilderPanel {
         changeSetup: message => this.changeSetup(message),
         showSetupTerminal: () => this.runner.showTerminal(),
         clearSetupChange: () => this.runner.clear(),
+        ignoreSpecs: async () => {
+            const keeping = await this.keeping();
+            try {
+                if (keeping.git && keeping.kept.length) { ignoreSpecs(this.workspaceRoot, keeping); }
+            } catch (error) {
+                this.say(`The specs folder could not be ignored: ${error instanceof Error ? error.message : String(error)}.`);
+            }
+            await this.sendSetup();
+        },
         readSetupCatalogs: () => this.readCatalogs(true),
         openSetupLink: async message => {
             const { available, listed } = this.catalogs[message.kind];
@@ -1265,6 +1279,11 @@ export class PipelineBuilderPanel {
         }
     }
 
+    private keeping() {
+        const reconcile = readInstalled(this.workspaceRoot).extension.some(item => item.id === 'reconcile' && item.enabled);
+        return readKeeping(this.workspaceRoot, getConfiguredPatterns(), reconcile);
+    }
+
     private async sendSetup(): Promise<void> {
         const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         await this.post({
@@ -1276,6 +1295,7 @@ export class PipelineBuilderPanel {
                 registry: fs.existsSync(path.join(this.workspaceRoot, EXTENSIONS_REL)),
                 catalogs: notInstalled(this.catalogs, installed),
                 change: this.runner.change,
+                keeping: await this.keeping(),
             },
         });
     }
@@ -1375,6 +1395,6 @@ export function registerPipelineBuilderCommands(
             (row?: { projectRoot?: string }) => PipelineBuilderPanel.show(context, outputChannel, row?.projectRoot)),
         vscode.commands.registerCommand(PROJECT_SETUP_COMMAND,
             (tab?: unknown) => PipelineBuilderPanel.show(
-                context, outputChannel, undefined, SETUP_KINDS.find(kind => kind === tab) ?? 'extension')),
+                context, outputChannel, undefined, SETUP_TABS.find(name => name === tab) ?? 'extension')),
     );
 }
