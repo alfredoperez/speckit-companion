@@ -144,7 +144,8 @@ describe('InlineEditor — answering an open question', () => {
 
         expect(textarea(host).placeholder).toBe('Your answer…');
         expect(host.querySelector('.editor-add')?.textContent).toBe('Send answer');
-        expect(host.querySelector('.editor-header')?.textContent).toBe('Your answer');
+        expect(textarea(host).getAttribute('aria-label')).toBe('Your answer');
+        expect(host.querySelector('.editor-header')).toBeNull();
     });
 
     it('offers no line actions', () => {
