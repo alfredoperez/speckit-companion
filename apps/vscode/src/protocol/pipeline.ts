@@ -8,7 +8,7 @@
  * Keep free of `vscode` imports.
  */
 
-import type { ProjectSetup, SetupKind } from './setup';
+import type { ProjectSetup, SetupKind, SetupRequest } from './setup';
 
 /** What a node does. Drawn as a chip beside its name. */
 type NodeKind = 'investigate' | 'author' | 'gate' | 'control';
@@ -841,17 +841,18 @@ export type BuilderToExtensionMessage =
     | { type: 'runStockCommand'; command: 'constitution' }
     /** Add the Companion Spec Kit extension, the way every other install surface does. */
     | { type: 'installCompanion' }
-    /** `specify preset search <query>`, in a terminal the person can see. */
-    | { type: 'presetSearch'; query: string }
-    /** `specify preset add|update|remove <id>`, after a confirm that names what it replaces. */
-    | { type: 'presetAdd'; id: string }
-    | { type: 'presetUpdate'; id: string }
-    | { type: 'presetRemove'; id: string }
+    /** Run one change from Project setup, after its dialog said yes. */
+    | ({ type: 'changeSetup' } & SetupRequest)
+    /** Bring the terminal that runs it to the front. */
+    | { type: 'showSetupTerminal' }
+    /** Stop waiting for a change, or put away one that failed. */
+    | { type: 'clearSetupChange' }
+    /** Read the catalogs again, past the copy kept. */
+    | { type: 'readSetupCatalogs' }
+    /** Open the repository of something a catalog lists. */
+    | { type: 'openSetupLink'; kind: SetupKind; id: string }
     /** Ask for the last run's outcome per hook; answered with `hookRuns`. Reads only. */
     | { type: 'readHookRuns' };
-
-export const PRESET_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
-export const PRESET_QUERY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]*$/;
 
 /** One command, template or script a Spec Kit preset provides. */
 export interface SpecPresetItem {
@@ -889,8 +890,6 @@ export type ExtensionToBuilderMessage =
     | { type: 'stock'; view: StockWorkflowView }
     /** A Companion project's steps that Spec Kit runs on its own, with their hooks. Sent after `graph`. */
     | { type: 'extraSteps'; steps: StockStepRow[] }
-    /** The Spec Kit presets installed here, sent after `stock` or `graph`. */
-    | { type: 'specPresets'; presets: SpecPreset[] }
     /** What Project setup lists, sent when it opens and again after a change. */
     | { type: 'projectSetup'; setup: ProjectSetup }
     /** Open Project setup, asked for from outside the board. */

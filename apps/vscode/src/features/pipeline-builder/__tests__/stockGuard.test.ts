@@ -16,20 +16,20 @@ const EVERY: Record<MessageType, true> = {
     selectWorkflow: true, newWorkflow: true, undo: true, removeNode: true, moveNode: true,
     setDecision: true, restoreDecision: true, dismissFirstRun: true, setStockHook: true,
     openStockFile: true, selectStockWorkflow: true, runStockCommand: true, addStockHook: true,
-    updateStockHook: true, removeStockHook: true, installCompanion: true, presetSearch: true,
-    presetAdd: true, presetUpdate: true, presetRemove: true, readHookRuns: true,
+    updateStockHook: true, removeStockHook: true, installCompanion: true, readHookRuns: true,
     viewStockFile: true, overrideStockTemplate: true, removeStockOverride: true,
     selectProject: true, draft: true, readProjects: true,
-    readSetup: true, openSetupFile: true, installSpecKit: true,
+    readSetup: true, openSetupFile: true, installSpecKit: true, readSetupCatalogs: true, openSetupLink: true,
+    changeSetup: true, showSetupTerminal: true, clearSetupChange: true,
 };
 const EVERY_MESSAGE = Object.keys(EVERY) as MessageType[];
 
 const ALLOWED: MessageType[] = [
     'ready', 'dismissFirstRun', 'setStockHook', 'openStockFile',
-    'readSetup', 'openSetupFile', 'installSpecKit',
+    'readSetup', 'openSetupFile', 'installSpecKit', 'readSetupCatalogs', 'openSetupLink',
+    'changeSetup', 'showSetupTerminal', 'clearSetupChange',
     'selectStockWorkflow', 'runStockCommand', 'addStockHook', 'updateStockHook',
-    'removeStockHook', 'installCompanion', 'presetSearch', 'presetAdd',
-    'presetUpdate', 'presetRemove', 'readHookRuns', 'viewStockFile',
+    'removeStockHook', 'installCompanion', 'readHookRuns', 'viewStockFile',
     'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'draft', 'readProjects',
 ];
 

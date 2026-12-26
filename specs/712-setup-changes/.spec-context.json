@@ -1,0 +1,208 @@
+{
+  "workflow": "companion",
+  "specName": "One row, one dialog and one way to run a change",
+  "branch": "1170-setup-changes",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:38:16.582Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:47:37.785Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:47:38.007Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:47:38.008Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:47:38.009Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:47:38.010Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:47:38.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.146Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.147Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.147Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.147Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.147Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:49:05.172Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:49:06.068Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:49:06.320Z"
+    }
+  ],
+  "request": "#1170 One row, one dialog and one way to run a change in Project setup\n\n## Context\n\nThe Project setup tabs all list things, ask before a change and run it in a terminal. Building that in each tab would make four versions of it.\n\n## Goal\n\nThe shared parts exist once, and the Presets tab proves them.\n\n## Acceptance criteria\n\n- A row shows on, off, update waiting, available, listed only, running, waiting and failed.\n- The window's own dialog lists what changes and shows the exact command. Escape closes the dialog and leaves the window open.\n- One change runs at a time, and other rows' buttons say what they wait for.\n- A command that ends with an error shows on its row, with Retry.\n- When Spec Kit asks again in the terminal, the row says so.\n- Presets use all of it. A preset Spec Kit can't add by name is marked as listed only.\n- Opening the window never adds files to the project.\n\n<details><summary>Technical details</summary>\n\n- `runInTerminal` returns `ended` with the exit code when shell integration works. Without it, read `.specify` again when it changes.\n- `useModal` listens on the whole document: only the top dialog may answer Escape.\n- `extension remove` takes `--force`. `extension update` and an install from a URL always ask.\n- Catalog searches write to `.specify/*/.cache/`, which a project doesn't ignore in git. Fetch the public catalogs and keep a copy outside the project; also read the project's own catalog files.\n- Only 12 of the 287 entries in Spec Kit's four catalogs install by name (Dec 25, 2026).\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "A row MUST show on, off, update waiting, available, listed only, running, waiting and failed."
+    },
+    "FR-002": {
+      "title": "The dialog MUST show the exact command, and Escape MUST close only the dialog."
+    },
+    "FR-003": {
+      "title": "One change MUST run at a time in a project."
+    },
+    "FR-004": {
+      "title": "A result MUST be read from the project's files, not from the exit code alone."
+    },
+    "FR-005": {
+      "title": "The host MUST check every id, and refuse an add the catalogs do not allow."
+    },
+    "FR-006": {
+      "title": "Opening the window MUST write nothing in the project."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Give Project setup one row, one dialog and one runner, and move Presets onto them",
+  "size": "simple",
+  "approach": "Host-side runner and catalog reader; the page draws them with one row and one dialog",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project",
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project",
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project",
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project",
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project",
+      "wave": "T001-T005"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Presets add, update, turn off and remove through one row, one dialog and one runner; the catalogs are read outside the project"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:49:06.123Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:49:06.181Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:49:06.413Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

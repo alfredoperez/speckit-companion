@@ -3,9 +3,10 @@
  * the git and Companion extensions, one workflow, the bug-fix bundle.
  */
 import type { Meta, StoryObj } from '@storybook/preact';
-import type { ProjectSetup as Setup, SetupKind } from '../../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupChange, SetupKind } from '../../../../src/protocol/setup';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
-import { SETUP, SPEC_PRESETS } from './fixtures';
+import { SetupDialog } from '../SetupDialog';
+import { SETUP } from './fixtures';
 
 const meta: Meta = { title: 'VS Code Extension/Pipeline Builder/Project setup' };
 export default meta;
@@ -13,13 +14,21 @@ type Story = StoryObj;
 
 const noop = () => undefined;
 
-const EMPTY: Setup = { cli: true, registry: false, installed: { extension: [], bundle: [], workflow: [], preset: [] } };
+const EMPTY: Setup = {
+    ...SETUP, registry: false, installed: { extension: [], bundle: [], workflow: [], preset: [] },
+};
+const changing = (over: Partial<SetupChange>): Setup => ({
+    ...SETUP, change: { kind: 'preset', id: 'lean', name: 'Lean Workflow', verb: 'update', state: 'running', ...over },
+});
+const catalog = (over: Partial<Setup['catalogs']['preset']>): Setup => ({
+    ...SETUP, catalogs: { ...SETUP.catalogs, preset: { ...SETUP.catalogs.preset, available: [], listed: [], ...over } },
+});
 
 function show(tab: SetupKind, over: Partial<ProjectSetupProps> = {}, width?: string) {
     return (
         <div class="builder" style={{ minHeight: '640px', width }}>
-            <ProjectSetup setup={SETUP} tab={tab} onTab={noop} presets={SPEC_PRESETS}
-                presetActions={{ onSearch: noop, onAdd: noop, onUpdate: noop, onRemove: noop }}
+            <ProjectSetup setup={SETUP} tab={tab} onTab={noop}
+                onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
                 onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onClose={noop} {...over} />
         </div>
     );
@@ -42,3 +51,23 @@ export const SetupNoSpecKit: Story = {
     name: '9 · No Spec Kit on this machine', render: () => show('extension', { setup: { ...EMPTY, cli: false } }),
 };
 export const SetupNarrow: Story = { name: '10 · A narrow panel', render: () => show('extension', { narrow: true }) };
+export const SetupRunning: Story = { name: '11 · A change running', render: () => show('preset', { setup: changing({}) }) };
+export const SetupSlow: Story = { name: '12 · Still running after 2 minutes', render: () => show('preset', { setup: changing({ state: 'slow' }) }) };
+export const SetupFailed: Story = { name: '13 · A change that failed', render: () => show('preset', { setup: changing({ state: 'failed' }) }) };
+export const SetupCatalogLoading: Story = {
+    name: '14 · Reading the catalogs', render: () => show('preset', { setup: catalog({ state: 'loading' }) }),
+};
+export const SetupCatalogFailed: Story = {
+    name: '15 · A catalog out of reach', render: () => show('preset', { setup: catalog({ failed: true }) }),
+};
+const ask = (verb: 'update' | 'remove', width?: string) => (
+    <>
+        {show('preset', { narrow: Boolean(width) }, width)}
+        <div class="builder pb-su-over">
+            <SetupDialog request={{ kind: 'preset', id: 'lean', verb }} item={SETUP.installed.preset[0]} onRun={noop} onCancel={noop} />
+        </div>
+    </>
+);
+export const SetupAskUpdate: Story = { name: '16 · Asks before an update', render: () => ask('update') };
+export const SetupAskRemove: Story = { name: '17 · Asks before a removal', render: () => ask('remove') };
+export const SetupPresetsNarrow: Story = { name: '18 · Presets in a narrow panel', render: () => show('preset', { narrow: true }) };

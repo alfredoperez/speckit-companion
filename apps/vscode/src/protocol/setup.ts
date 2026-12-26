@@ -18,6 +18,67 @@ export interface SetupItem {
     file?: string;
     /** Why it can't be read. */
     problem?: string;
+    /** What goes wrong with it installed, such as a preset that replaces a file Companion writes from. */
+    warning?: string;
+    /** A newer version Spec Kit can put in its place by name. */
+    latest?: string;
+    /** Lower wins. */
+    priority?: number;
+    /** Where its source is, for something in a catalog. */
+    repository?: string;
+}
+
+/** What the project's catalogs hold and it does not have yet. */
+export interface SetupCatalog {
+    state: 'loading' | 'ready';
+    /** A catalog could not be read, so the lists may be short. */
+    failed: boolean;
+    /** Spec Kit adds these by name. */
+    available: SetupItem[];
+    /** Spec Kit shows these and won't add them by name. */
+    listed: SetupItem[];
+}
+
+export type SetupVerb = 'add' | 'update' | 'remove' | 'enable' | 'disable';
+
+export interface SetupRequest {
+    kind: SetupKind;
+    id: string;
+    verb: SetupVerb;
+}
+
+/** The change in flight, or the last one when it did not work. */
+export interface SetupChange extends SetupRequest {
+    name: string;
+    /** `slow` when the terminal has said nothing for two minutes; `unchanged` when it ended and nothing is different. */
+    state: 'running' | 'slow' | 'failed' | 'unchanged';
+}
+
+export function changeRuns(change: SetupChange | null): change is SetupChange & { state: 'running' | 'slow' } {
+    return change?.state === 'running' || change?.state === 'slow';
+}
+
+export const SETUP_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+const COMMANDS: Record<SetupKind, Partial<Record<SetupVerb, string>>> = {
+    extension: { add: 'add', update: 'update', remove: 'remove', enable: 'enable', disable: 'disable' },
+    bundle: { add: 'install', update: 'update', remove: 'remove' },
+    workflow: { add: 'add', update: 'update', remove: 'remove', enable: 'enable', disable: 'disable' },
+    preset: { add: 'add', update: 'update', remove: 'remove', enable: 'enable', disable: 'disable' },
+};
+
+/** The line a change runs, the one its dialog shows; null for anything Spec Kit has no command for. */
+export function setupCommand({ kind, id, verb }: SetupRequest, priority?: number): string | null {
+    const word = COMMANDS[kind]?.[verb];
+    if (!word || typeof id !== 'string' || !SETUP_ID_PATTERN.test(id)) { return null; }
+    const flags = kind === 'extension' && verb === 'remove' ? ' --force'
+        : kind === 'preset' && verb === 'update' ? ` --priority ${priority ?? 10}` : '';
+    return `specify ${kind} ${word} ${id}${flags}`;
+}
+
+/** Whether Spec Kit asks its own question in the terminal, after the window's dialog. */
+export function asksInTerminal({ kind, verb }: SetupRequest): boolean {
+    return verb === 'update' && (kind === 'extension' || kind === 'workflow');
 }
 
 export interface ProjectSetup {
@@ -26,4 +87,6 @@ export interface ProjectSetup {
     installed: Record<SetupKind, SetupItem[]>;
     /** Whether the project has a `.specify/extensions.yml` to open. */
     registry: boolean;
+    catalogs: Record<SetupKind, SetupCatalog>;
+    change: SetupChange | null;
 }
