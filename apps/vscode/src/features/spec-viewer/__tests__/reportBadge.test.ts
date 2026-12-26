@@ -17,6 +17,16 @@ describe('the header badge of a bug page', () => {
 
     it('keeps the latest outcome for every other bug', () => {
         expect(bugBadge({ state: 'verified', outcome: 'verified', freshness: { fix: 'current' } })).toEqual({ badge: 'verified' });
-        expect(bugBadge({ state: 'to-fix', outcome: 'failed', freshness: { test: 'current' } })).toEqual({ badge: 'failed' });
+        expect(bugBadge({ state: 'to-fix', outcome: 'valid', freshness: {} })).toEqual({ badge: 'valid' });
+    });
+
+    it.each([
+        [{ testResult: 'failed', fixStatus: 'applied' }, 'failed'],
+        [{ testResult: 'partial', fixStatus: 'applied' }, 'partial'],
+        [{ fixStatus: 'not-applied' }, 'partial'],
+        [{ verdict: 'invalid' }, 'closed'],
+        [{ testResult: 'verified', fixStatus: 'partial' }, undefined],
+    ] as const)('colours %j by the result it names', (bug, badgeTone) => {
+        expect(bugBadge({ state: 'to-fix', outcome: 'x', freshness: {}, ...bug }).badgeTone).toBe(badgeTone);
     });
 });

@@ -1,0 +1,152 @@
+{
+  "workflow": "companion",
+  "specName": "The rail says how each page came out",
+  "branch": "1225-rail-results",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:52:36.906Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:57:27.206Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:57:28.466Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:57:28.467Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:57:28.468Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:57:28.469Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:57:29.495Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:57:30.761Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:57:30.778Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:57:30.781Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:57:30.866Z"
+    }
+  ],
+  "request": "#1225 The rail says how each page came out\n\nPart of #1218.\n\nThe left rail of a bug or idea puts a green check on every page whose file exists. A bug whose test failed shows \"Test\" with a green check, under a header chip that says FAILED, and that chip is green too.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Bug, any page | \"Test\" has a green check although the test failed. | `bug/story-test-failed-light.png`, `bug/fix-discount-light.png` |\n| Bug story | The header chip says FAILED on a green tint. | `bug/story-test-failed-light.png` |\n| Bug story | The timeline shows an empty ring beside a failed Test, as if it never ran. | `bug/story-test-failed-light.png` |\n| Bug, partial | A partial test also shows a green check. | `bug/story-test-partial-light.png` |\n\n## Picked\n\n**R1 · The mark is the result.** A written page shows a check. A failed result shows a cross. A partial result, or one that waits on answers, shows a minus. A page not written yet shows an empty ring and a greyed name. Closed as invalid and Kill are finished calls, so they show a check. The header chip takes the result's colour. The Bug story's timeline uses the same marks.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 7 · The rail and the two summary pages\". Option picture: `Bug and idea documents design brief - option R1.jpg`.\n\n## Done when\n\n- A failed Test shows a red cross in the rail and in the story's timeline.\n- A partial Test or Fix, and a Decision that needs clarification, show an amber minus.\n- A page that is not written shows an empty ring and a greyed name.\n- Pages with no result of their own (Story, Intake, Research, Problem, Concept) show only a check or an empty ring.\n- The marks differ by shape as well as colour.\n- The header chip is red for a failed result and never green for one.\n- A verified bug and a \"go\" idea look as they do today.\n\n<details><summary>Technical details</summary>\n\n- The rail counts a step as done when its file exists. It should read the document's own result (`BUG_FIX_STATUSES`, `BUG_TEST_RESULTS`, `IDEA_VERDICTS`).\n- Rail and pages: `apps/vscode/webview/src/spec-viewer/report-pages/` (`ReportPage.tsx`, `BugStoryPage.tsx`), with stories in `apps/vscode/webview/src/spec-viewer/__stories__/ReportPages.stories.tsx`.\n- Limit found while drawing: the icon set has the check but no cross or minus at this size. Both need real icons.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The words on the chip and in the timeline"
+  ],
+  "context": [
+    "area: packages/viewer rail",
+    "area: apps/vscode reports"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Cross, minus or check by result"
+    },
+    "FR-002": {
+      "title": "Chip is red for failed"
+    },
+    "FR-003": {
+      "title": "Timeline uses the rail's marks"
+    },
+    "FR-004": {
+      "title": "Marks differ by shape and are named"
+    }
+  },
+  "classification": {
+    "projectedFiles": 10,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The rail says how each bug and idea page came out",
+  "size": "simple",
+  "source": "#1225",
+  "approach": "The host sends each page's result; rail, chip and timeline read it",
+  "currentTask": "T003",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Results reach the rail, the chip and the timeline",
+      "files": [
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "apps/vscode/src/features/reports/pageResults.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Results reach the rail, the chip and the timeline",
+      "files": [
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "apps/vscode/src/features/reports/pageResults.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Results reach the rail, the chip and the timeline",
+      "files": [
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "apps/vscode/src/features/reports/pageResults.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  }
+}

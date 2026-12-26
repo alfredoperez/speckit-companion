@@ -221,10 +221,18 @@ export type StalenessMap = Record<DocumentType, StalenessInfo>;
 // Message Protocols
 // ============================================
 
-/** What the view reads of a host's report page: the rail label and the header badge. */
+/** How a bug or idea page came out, when it did not simply come out well. */
+export type ReportPageResult = 'failed' | 'partial';
+
+/** `closed`: a finished call that is neither good nor bad, such as a killed idea. */
+export type ReportBadgeTone = 'review' | 'to-fix' | 'closed' | ReportPageResult;
+
+/** What the view reads of a host's report page: the rail label and marks, and the header badge. */
 export interface ReportSummary {
     kind: 'bug' | 'idea';
-    badgeTone?: 'review' | 'to-fix';
+    badgeTone?: ReportBadgeTone;
+    /** The rail's mark for a page, by document type. A written page with no entry shows a check. */
+    results?: Partial<Record<string, ReportPageResult>>;
     page?: unknown;
 }
 

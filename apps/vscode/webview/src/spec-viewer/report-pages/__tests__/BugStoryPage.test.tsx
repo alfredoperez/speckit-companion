@@ -238,7 +238,8 @@ describe('BugStoryPage', () => {
             const story = buildBugStory({ assessment: read(CART, 'assessment.md'), fix }, 'Fix bug') as BugStory;
             const container = renderPage(story);
             const changed = container.querySelectorAll('.rp-step')[1];
-            expect(changed.className).toBe('rp-step rp-step--next');
+            expect(changed.className).toBe('rp-step rp-step--partial');
+            expect(changed.querySelector('.rp-step__mark > .codicon-remove')).not.toBeNull();
             expect(changed.querySelector('.rp-next')).toBeNull();
             expect(changed.querySelectorAll('ul.rp-rows > li')).toHaveLength(2);
             expect(container.querySelector('.rp-next strong')).toBeNull();

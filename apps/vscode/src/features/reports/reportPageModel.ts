@@ -1,3 +1,4 @@
+import type { ReportBadgeTone, ReportPageResult } from 'speckit-viewer/contract/viewer';
 import type { BugCheckResult, BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
 import type { IdeaRating, IdeaStage, IdeaTone, IdeaVerdict } from '../ideas/ideaValues';
 
@@ -42,6 +43,8 @@ export type BugStepId = 'wrong' | 'changed' | 'verified';
 export interface BugStep {
     id: BugStepId;
     state: 'done' | 'next';
+    /** How its report came out, when not simply well. The same mark as in the rail. */
+    result?: ReportPageResult;
     /** Written for an assessment that has since changed. */
     old?: boolean;
     when?: string;
@@ -116,7 +119,9 @@ export interface ReportNav {
     kind: 'bug' | 'idea';
     /** Specs whose record names this idea's folder as their source. */
     specs?: LinkedSpec[];
-    /** Colours the header badge when the bug is waiting for review or back in To fix. */
-    badgeTone?: 'review' | 'to-fix';
+    /** Colours the header badge. */
+    badgeTone?: ReportBadgeTone;
+    /** How each page came out, by document. A written page with no entry simply came out well. */
+    results?: Partial<Record<string, ReportPageResult>>;
     page?: BugStory | IdeaDecision;
 }

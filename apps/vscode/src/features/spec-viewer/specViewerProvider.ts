@@ -792,7 +792,7 @@ export class SpecViewerProvider {
       undefined,     // assistantName
       false,         // hasTerminal
       report?.actions ?? [],
-      report ? { kind: report.kind, page, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
+      report ? { kind: report.kind, page, results: report.results, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
     );
 
     this.outputChannel.appendLine(

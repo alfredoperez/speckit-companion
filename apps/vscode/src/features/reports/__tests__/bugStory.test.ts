@@ -46,7 +46,7 @@ describe('buildBugStory', () => {
             const unclear = cart.test.replace('**Result**: verified', '**Result**: verified | partial | failed');
             const story = buildBugStory({ ...cart, test: unclear });
             expect(story?.lead).toBe('test-unclear');
-            expect(story?.steps[2].state).toBe('next');
+            expect(story?.steps[2]).toMatchObject({ state: 'done' });
         });
 
         it('is assessed when only the assessment exists', () => {
@@ -120,6 +120,20 @@ describe('buildBugStory', () => {
             ]);
             expect(story?.steps[1]).toEqual({ id: 'changed', state: 'next' });
             expect(story?.steps[2]).toEqual({ id: 'verified', state: 'next' });
+        });
+
+        it.each([
+            ['failed', undefined, 'failed'],
+            ['partial', undefined, 'partial'],
+            ['verified', 'partial', undefined],
+            ['verified', 'not-applied', undefined],
+        ])('marks a %s test and a %s fix by their result', (result, status, expected) => {
+            const cart = texts(CART);
+            const test = cart.test.replace('**Result**: verified', `**Result**: ${result}`);
+            const fix = status ? cart.fix.replace('**Status**: applied', `**Status**: ${status}`) : cart.fix;
+            const story = buildBugStory({ ...cart, fix, test });
+            expect(story?.steps[2].result).toBe(expected);
+            expect(story?.steps[1].result).toBe(status && 'partial');
         });
 
         it('joins the symptom and the root cause for what was wrong', () => {

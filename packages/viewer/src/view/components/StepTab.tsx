@@ -16,6 +16,9 @@ const STEP_TOOLTIPS: Record<string, string> = {
     done: 'Implement — execute and ship',
 };
 
+const RESULT_ICON = { failed: 'close', partial: 'remove' } as const;
+const RESULT_WORD = { failed: 'failed', partial: 'not complete' } as const;
+
 export interface StepTabProps {
     doc: SpecDocument;
     index: number;
@@ -95,11 +98,13 @@ export function StepTab(props: StepTabProps) {
         canonicalState = 'current';
     }
 
+    const result = canonicalState === 'done' ? navState.value?.report?.results?.[phase] : undefined;
     const classes = [
         'step-tab',
         canonicalState,
         canonicalState !== 'current' && isViewing && 'current',
         isStale && 'stale',
+        result && `result-${result}`,
     ].filter(Boolean).join(' ');
 
     // The implement-step percentage is a live label (right-aligned, color-ramping)
@@ -150,10 +155,13 @@ export function StepTab(props: StepTabProps) {
                 <span class="step-status">
                     {showSyncGlyph
                         ? <span class="codicon codicon-sync step-status__sync" aria-hidden="true" />
-                        : statusIcon}
+                        : result
+                            ? <span class={`codicon codicon-${RESULT_ICON[result]}`} aria-hidden="true" />
+                            : statusIcon}
                 </span>
             )}
             <span class="step-label">{doc.label}</span>
+            {result && <span class="sr-only">{RESULT_WORD[result]}</span>}
             {showPercentLabel && (
                 <span
                     class="step-tab__percent"

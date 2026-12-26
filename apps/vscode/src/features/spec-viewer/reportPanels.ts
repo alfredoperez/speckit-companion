@@ -11,6 +11,8 @@ import { readSpecContextSyncSafe } from '../specs/specContextReader';
 import { featureSpecPath } from '../specs/featureSpecPath';
 import { bugActions, ideaActions, type ReportAction } from '../processes/processActions';
 import { getProjectRootForPath } from '../../core/projectRoot';
+import type { ReportBadgeTone } from 'speckit-viewer/contract/viewer';
+import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from '../reports/pageResults';
 import { processExtensionInfo, type ProcessExtensionId } from '../../speckit/processExtensions';
 
 export type ReportSetId = ReportSet<string>['id'];
@@ -19,7 +21,8 @@ export interface ReportPanelItem {
     slug: string;
     title: string;
     badge?: string;
-    badgeTone?: 'review' | 'to-fix';
+    badgeTone?: ReportBadgeTone;
+    results?: PageResults;
     /** Workspace-relative folder, always with forward slashes. */
     folder: string;
     actions: ReportAction[];
@@ -66,10 +69,11 @@ function writtenAt(reports: Partial<Record<string, ReportFile<string>>>): Partia
 }
 
 /** The header badge follows the bug's state, not its latest report. */
-export function bugBadge(bug: Pick<BugReport, 'state' | 'outcome' | 'freshness'>): Pick<ReportPanelItem, 'badge' | 'badgeTone'> {
+export function bugBadge(bug: Pick<BugReport, 'state' | 'outcome' | 'freshness' | 'verdict' | 'fixStatus' | 'testResult'>): Pick<ReportPanelItem, 'badge' | 'badgeTone'> {
     if (bug.state === 'in-review') return { badge: 'waiting for your review', badgeTone: 'review' };
     if (bug.state === 'to-fix' && staleReports(bug).length > 0) return { badge: 'to fix', badgeTone: 'to-fix' };
-    return { badge: bug.outcome };
+    const badgeTone = bugTone(bug);
+    return { badge: bug.outcome, ...(badgeTone && { badgeTone }) };
 }
 
 /** A turned-off extension's commands don't run, so its pages offer none. */
@@ -94,6 +98,7 @@ const READERS: Record<ReportSetId, (directory: string) => ReportPanelItem | unde
             slug: bug.slug,
             title: bug.title,
             ...bugBadge(bug),
+            results: bugPageResults(bug),
             folder: folderOf(BUG_SET.dir, bug.slug),
             actions,
             kind: 'bug',
@@ -114,6 +119,8 @@ const READERS: Record<ReportSetId, (directory: string) => ReportPanelItem | unde
             slug: idea.slug,
             title: idea.title,
             badge: idea.verdict,
+            badgeTone: ideaTone(idea.verdict),
+            results: ideaPageResults(idea.verdict),
             folder: folderOf(ideasDir(getProjectRootForPath(directory)), idea.slug),
             actions: extensionOff('assess', directory) ? [] : ideaActions(idea),
             decisionPath: idea.reports.decision.exists ? idea.reports.decision.path : undefined,
