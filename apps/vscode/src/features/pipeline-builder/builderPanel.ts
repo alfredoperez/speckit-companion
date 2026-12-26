@@ -1415,7 +1415,7 @@ export function registerPipelineBuilderCommands(
         vscode.commands.registerCommand('speckit.companion.openPipelineBuilder',
             (row?: { projectRoot?: string }) => PipelineBuilderPanel.show(context, outputChannel, row?.projectRoot)),
         vscode.commands.registerCommand(PROJECT_SETUP_COMMAND,
-            (tab?: unknown) => PipelineBuilderPanel.show(
-                context, outputChannel, undefined, SETUP_TABS.find(name => name === tab) ?? 'extension')),
+            (tab?: unknown, project?: unknown) => PipelineBuilderPanel.show(
+                context, outputChannel, getOpenProjects().find(root => root === project), SETUP_TABS.find(name => name === tab) ?? 'extension')),
     );
 }
