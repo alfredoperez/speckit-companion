@@ -166,9 +166,9 @@ describe('preprocessChecklist', () => {
     });
 
     it('gives each box the line of its item in the file, repeated items included', () => {
-        const source = ['---', 'x: 1', '---', '# UX Checklist', '## A', '- [ ] Same', '## B', '- [ ] Same'].join('\n');
+        const source = ['---', 'x: 1', '---', '# UX Checklist', '- [ ] Same', '## A', '- [ ] Same', '## B', '- [ ] Same'].join('\n');
         const out = preprocessChecklist(source.split('\n').slice(3).join('\n'), source);
-        expect([...out.matchAll(/data-line="(\d+)"/g)].map((m) => m[1])).toEqual(['6', '8']);
+        expect([...out.matchAll(/data-line="(\d+)"/g)].map((m) => m[1])).toEqual(['7', '9']);
     });
 
     it('leaves the Notes section as plain markdown', () => {

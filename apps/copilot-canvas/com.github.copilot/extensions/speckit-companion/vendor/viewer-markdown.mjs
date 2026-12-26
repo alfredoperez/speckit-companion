@@ -1515,7 +1515,7 @@ function preprocessChecklist(markdown, source = markdown) {
   if (!h1 || !/checklist/i.test(h1[1])) return markdown;
   const lines = markdown.split("\n");
   const sourceLines = source.split("\n");
-  let searchFrom = 0;
+  const seen = /* @__PURE__ */ new Map();
   const out = [];
   let group2 = null;
   const flush = () => {
@@ -1525,6 +1525,8 @@ function preprocessChecklist(markdown, source = markdown) {
     }
   };
   for (const line of lines) {
+    const at = /^-[ \t]+\[/.test(line) ? sourceLines.indexOf(line, seen.get(line) ?? 0) : -1;
+    if (at >= 0) seen.set(line, at + 1);
     let m;
     if (m = line.match(/^##[ \t]+(.+)$/)) {
       flush();
@@ -1539,8 +1541,6 @@ function preprocessChecklist(markdown, source = markdown) {
       const ok = m[1].toLowerCase() === "x";
       group2.total++;
       if (ok) group2.pass++;
-      const at = sourceLines.indexOf(line, searchFrom);
-      if (at >= 0) searchFrom = at + 1;
       const tick = at >= 0 ? `data-line="${at + 1}"` : "disabled";
       group2.items.push(`<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? " checked" : ""}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(m[2])}</span></label>`);
       continue;
