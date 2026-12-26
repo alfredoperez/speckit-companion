@@ -1,7 +1,7 @@
 // Spec Kit's own steps as lanes, with the hooks registered on each and what opens from them. Both boards draw these.
-import { HookWhen, StockHookDraft, StockHookRow, StockStepRow } from '../../../src/protocol/pipeline';
+import { HookWhen, StockHookDraft, StockHookRow, StockStepRow, everyStep } from '../../../src/protocol/pipeline';
 import { WriteAnswer } from './AddedLine';
-import { HookIcon } from './HookIcon';
+import { GateIcon, HookIcon } from './HookIcon';
 import { StockHookModal } from './StockHookModal';
 import { StockHookPopover } from './StockHookPopover';
 import { HookSwitch, PlugIcon, hookKey, hookMeta, hookTitle, laneName } from './stockParts';
@@ -38,8 +38,8 @@ const KIND: Record<StockStepRow['kind'], string> = {
 export function laneCounts(step: StockStepRow): string {
     const count = step.hooks.length;
     if (step.kind !== 'command') {
-        const holds = step.holds === undefined ? '' : ` · ${step.holds} step${step.holds === 1 ? '' : 's'}`;
-        return `${KIND[step.kind]}${holds}`;
+        const holds = everyStep([step]).length - 1;
+        return `${KIND[step.kind]}${holds ? ` · ${holds} step${holds === 1 ? '' : 's'}` : ''}`;
     }
     if (!count) { return '1 command'; }
     const off = step.hooks.filter(hook => !hook.enabled).length;
@@ -91,13 +91,21 @@ interface LaneProps {
     onSetHook: HookActions['onSetHook'];
 }
 
-export function StockLane({ step, number, companion, open, onOpen, onSetHook }: LaneProps & {
-    step: StockStepRow;
-    /** Its place in the run. Absent on a step a person runs on their own. */
-    number?: number;
-    /** Say what Companion would add to it. */
-    companion?: boolean;
-}) {
+/** A review: its message, its answers and what a rejection does. */
+export function GateCard({ gate, name }: { gate: StockStepRow; name: string }) {
+    return (
+        <div class="pb-sj-gate" data-step={gate.id}>
+            <span class="pb-sj-gate-name"><GateIcon />{name}</span>
+            <span class="pb-sj-gate-says">{gate.label}</span>
+            {gate.gate && <span class="pb-sc-meta">{gate.gate.answers.join(' · ')}</span>}
+            {gate.gate?.file && <span class="pb-sc-meta">{`shows ${gate.gate.file}`}</span>}
+            <span class="pb-sj-gate-wait">{['Waits for you', gate.gate?.onReject].filter(Boolean).join(' · ')}</span>
+        </div>
+    );
+}
+
+/** One step's card with its hooks, and under it what the step holds. */
+function StepCard({ step, open, onOpen, onSetHook }: LaneProps & { step: StockStepRow }) {
     const openKey = open?.kind === 'hook' ? open.key : '';
     const slot = (when: HookWhen) => {
         const hooks = step.hooks.filter(hook => hook.when === when);
@@ -116,16 +124,9 @@ export function StockLane({ step, number, companion, open, onOpen, onSetHook }: 
         <EdgeAdd when={when} label={step.label}
             onAdd={() => onOpen({ kind: 'add', step: step.hookStep!, when })} />
     );
-
+    if (step.kind === 'gate') { return <GateCard gate={step} name={step.id} />; }
     return (
-        <section class="pb-sl" data-step={step.id} aria-labelledby={`pb-sl-${step.id}`}>
-            <header class="pb-sl-head">
-                <h2 class="pb-sl-title" id={`pb-sl-${step.id}`}>
-                    {number !== undefined && <span class="pb-sl-number">{number}</span>}
-                    <span class="pb-sl-name">{laneName(step)}</span>
-                </h2>
-                <p class="pb-sl-counts">{laneCounts(step)}</p>
-            </header>
+        <>
             <div class="pb-node-group pb-sc-group">
                 {add('before')}
                 <div class={`pb-sc${step.hooks.length ? ' pb-sc--hooked' : ''}`}>
@@ -140,6 +141,37 @@ export function StockLane({ step, number, companion, open, onOpen, onSetHook }: 
                 </div>
                 {add('after')}
             </div>
+            {step.arms?.map((arm, at) => (
+                <div key={at} class="pb-sa" role="group" aria-label={arm.label}>
+                    <span class="pb-sa-label">{arm.label}</span>
+                    <div class="pb-sa-steps">
+                        {arm.steps.map((held, index) => (
+                            <StepCard key={`${held.id}/${index}`} step={held} open={open} onOpen={onOpen} onSetHook={onSetHook} />
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </>
+    );
+}
+
+export function StockLane({ step, number, companion, ...card }: LaneProps & {
+    step: StockStepRow;
+    /** Its place in the run. Absent on a step a person runs on their own. */
+    number?: number;
+    /** Say what Companion would add to it. */
+    companion?: boolean;
+}) {
+    return (
+        <section class="pb-sl" data-step={step.id} aria-labelledby={`pb-sl-${step.id}`}>
+            <header class="pb-sl-head">
+                <h2 class="pb-sl-title" id={`pb-sl-${step.id}`}>
+                    {number !== undefined && <span class="pb-sl-number">{number}</span>}
+                    <span class="pb-sl-name">{laneName(step)}</span>
+                </h2>
+                <p class="pb-sl-counts">{laneCounts(step)}</p>
+            </header>
+            <StepCard step={step} {...card} />
             {companion && (
                 <div class="pb-sl-companion">
                     <span class="pb-sl-companion-label">With Companion</span>

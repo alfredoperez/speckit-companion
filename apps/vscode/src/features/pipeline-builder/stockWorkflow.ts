@@ -11,7 +11,7 @@ import * as path from 'path';
 import * as yaml from 'js-yaml';
 import {
     HookWhen, StockHookRow, StockStepRow, StockTemplate, StockTemplateLayer,
-    StockWorkflowChoice, StockWorkflowView,
+    StockWorkflowChoice, StockWorkflowView, everyStep,
 } from '../../protocol/pipeline';
 
 const WORKFLOWS_REL = path.join('.specify', 'workflows');
@@ -260,21 +260,35 @@ function gateOf(raw: RawStep): StockStepRow['gate'] {
     };
 }
 
-/** The steps directly inside a branch or a loop. */
-function inside(raw: RawStep): RawStep[] {
-    const cases = isStep(raw.cases) ? Object.values(raw.cases) : [];
-    return [raw.then, raw.else, raw.steps, ...cases, raw.default].flatMap(rawSteps);
+/** The ways through a step that holds others, in the order the file has them. A file can nest without end, so depth is capped. */
+function waysThrough(type: string, raw: RawStep): Array<[string, unknown]> {
+    switch (type) {
+        case 'if': return [['Then', raw.then], ['Otherwise', raw.else]];
+        case 'switch': return [
+            ...Object.entries(isStep(raw.cases) ? raw.cases : {}).map(([name, steps]): [string, unknown] => [`When it is ${name}`, steps]),
+            ['Otherwise', raw.default],
+        ];
+        case 'while':
+        case 'do-while': return [['Each time', raw.steps]];
+        case 'fan-out': return [['For each item', [raw.step]]];
+        default: return [];
+    }
 }
+
+const DEEPEST = 8;
 
 /** Any step of a workflow file as its card reads. A step with no `type` is a command, as Spec Kit has it. */
 function stepRow(
-    raw: RawStep, registry: Record<string, unknown> | null, installed: ReadonlySet<string>,
+    raw: RawStep, registry: Record<string, unknown> | null, installed: ReadonlySet<string>, depth = 0,
 ): StockStepRow {
     const id = text(raw.id);
     const type = text(raw.type ?? 'command');
     const command = text(raw.command);
+    const arms = depth >= DEEPEST ? [] : waysThrough(type, raw)
+        .map(([label, steps]) => ({ label, steps: rawSteps(steps).map(step => stepRow(step, registry, installed, depth + 1)) }))
+        .filter(arm => arm.steps.length > 0);
     const row = (kind: StockStepRow['kind'], label: string, more: Partial<StockStepRow> = {}): StockStepRow =>
-        ({ id, command: '', kind, label, writes: [], hooks: [], ...more });
+        ({ id, command: '', kind, label, writes: [], hooks: [], ...(arms.length ? { arms } : {}), ...more });
     switch (type) {
         case 'command': return command ? commandStep(id, command, registry, installed)
             : row('other', 'A step that names no command', { runs: 'Spec Kit refuses this workflow' });
@@ -283,13 +297,13 @@ function stepRow(
         case 'gate': return row('gate', text(raw.message) || 'Review required.', { gate: gateOf(raw) });
         case 'if':
         case 'switch':
-            return row('branch', 'Pick one way', { runs: line(raw.condition ?? raw.expression), holds: inside(raw).length });
+            return row('branch', 'Pick one way', { runs: line(raw.condition ?? raw.expression) });
         case 'while':
         case 'do-while': {
             // Spec Kit stops at 10 when the file sets no limit.
             const most = Number.isInteger(raw.max_iterations) ? raw.max_iterations : 10;
             return row('loop', `Repeat, up to ${most} times`, {
-                runs: `while ${line(raw.condition)}`, holds: inside(raw).length,
+                runs: `while ${line(raw.condition)}`,
             });
         }
         default: return row('other', 'Another kind of step', { runs: type || 'no type' });
@@ -319,10 +333,14 @@ export function formatStockCommands(
     view: StockWorkflowView, format: (command: string) => string,
 ): StockWorkflowView {
     const spelled = (command: string) => (command ? format(command) : command);
+    const spell = (step: StockStepRow): StockStepRow => ({
+        ...step, command: spelled(step.command),
+        ...(step.arms ? { arms: step.arms.map(arm => ({ ...arm, steps: arm.steps.map(spell) })) } : {}),
+    });
     return {
         ...view,
-        steps: view.steps.map(step => ({ ...step, command: spelled(step.command) })),
-        extra: view.extra?.map(step => ({ ...step, command: spelled(step.command) })),
+        steps: view.steps.map(spell),
+        extra: view.extra?.map(spell),
         templates: view.templates.map(
             template => ({ ...template, command: spelled(template.command) })),
         constitution: view.constitution
@@ -378,7 +396,7 @@ export function installedExtensions(
 /** The steps the board drew that a hook can attach to, by their lifecycle name. */
 export function hookableSteps(workspaceRoot: string, drawing?: string): string[] {
     const view = readStockWorkflow(workspaceRoot, drawing);
-    return [...view.steps, ...view.extra ?? []].flatMap(step => step.hookStep ?? []);
+    return everyStep([...view.steps, ...view.extra ?? []]).flatMap(step => step.hookStep ?? []);
 }
 
 /** Spec Kit's priority rule: a whole number from 1 up, else 10. */
@@ -550,7 +568,7 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
         ? workflow.steps.map(raw => stepRow(raw, registry, installed))
         : installedCommands(workspaceRoot).map(step =>
             commandStep(step, `speckit.${step.replace(/_/g, '.')}`, registry, installed));
-    const drawn = steps.flatMap(step => step.hookStep ?? []);
+    const drawn = everyStep(steps).flatMap(step => step.hookStep ?? []);
 
     const choices: StockWorkflowChoice[] = all.map(found => ({
         id: found.id,
