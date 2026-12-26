@@ -1,4 +1,4 @@
-import { deriveStepHistory, deriveDocumentState, deriveTimingSummary } from '../stepHistoryDerivation';
+import { deriveStepHistory, deriveDocumentState, deriveTimingSummary, isStepCompleted, sideStepRuns } from '../stepHistoryDerivation';
 import { findRunningStep } from '../../spec-viewer/stateDerivation';
 import type { HistoryEntry } from '../../../core/types/specContext';
 
@@ -933,5 +933,28 @@ describe('deriveDocumentState', () => {
     it('treats a non-workflow document by its own content', () => {
         expect(deriveDocumentState('complete', 'research', { currentStep: 'specify' })).toBe('complete');
         expect(deriveDocumentState('partial', 'research', { currentStep: 'specify' })).toBe('in-progress');
+    });
+});
+
+describe('steps beside the pipeline', () => {
+    const e = (step: string, kind: 'start' | 'complete', minute: number): HistoryEntry =>
+        ({ step, substep: null, kind, by: 'extension', at: `2026-12-25T10:${String(minute).padStart(2, '0')}:00Z` }) as HistoryEntry;
+
+    it('keeps the time of a pipeline step when a checklist runs in the middle of it', () => {
+        const history = [e('implement', 'start', 0), e('checklist', 'start', 5), e('checklist', 'complete', 7), e('implement', 'complete', 20)];
+        const derived = deriveStepHistory(history, 'implement', 'implemented');
+        expect(derived.implement).toMatchObject({ completedAt: e('implement', 'complete', 20).at, durationTrusted: true });
+        expect(derived.checklist).toMatchObject({ startedAt: e('checklist', 'start', 5).at, durationTrusted: true });
+    });
+
+    it('lists every run, and ends one nobody finished where the next pipeline step starts', () => {
+        const history = [e('clarify', 'start', 0), e('clarify', 'complete', 3), e('clarify', 'start', 10), e('plan', 'start', 15)];
+        expect(sideStepRuns(history, 'clarify').map(r => [r.startedAt.slice(14, 16), r.completedAt?.slice(14, 16), r.trusted]))
+            .toEqual([['00', '03', true], ['10', '15', false]]);
+    });
+
+    it('does not call a step done because the pipeline passed it', () => {
+        expect(isStepCompleted('analyze', 'implement', {})).toBe(false);
+        expect(isStepCompleted('tasks', 'implement', {})).toBe(true);
     });
 });

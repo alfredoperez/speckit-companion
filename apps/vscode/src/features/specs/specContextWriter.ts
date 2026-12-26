@@ -20,11 +20,12 @@ import {
     HistoryEntry,
     HistoryEntryBy,
     inFlightStatusForStep,
+    isSideStep,
     SpecContext,
     StepName,
 } from '../../core/types/specContext';
 import { SPEC_CONTEXT_FILENAME, normalizeSpecContext } from './specContextReader';
-import { hasStepStart } from './historyHelpers';
+import { entryKind, hasStepStart, isStepLevelEntry } from './historyHelpers';
 
 /**
  * The cross-process write lock the capture scripts also take (#629). The lock is
@@ -426,6 +427,12 @@ export function appendHistory(ctx: SpecContext, t: HistoryEntry): SpecContext {
     };
 }
 
+/** Whether the latest run of a side step has a start and no finish yet. */
+function sideStepIsOpen(history: readonly HistoryEntry[], step: StepName): boolean {
+    const last = [...history].reverse().find(e => e.step === step && isStepLevelEntry(e));
+    return last !== undefined && entryKind(last) === 'start';
+}
+
 export function setStepStarted(
     ctx: SpecContext,
     step: StepName,
@@ -433,6 +440,9 @@ export function setStepStarted(
     at: string = new Date().toISOString(),
     dedupe = true
 ): SpecContext {
+    if (isSideStep(step)) {
+        return sideStepIsOpen(ctx.history, step) ? ctx : appendHistory(ctx, { step, substep: null, kind: 'start', by, at });
+    }
     // A step the project added carries no lifecycle status, so the spec keeps
     // the one it has; the history entry is still what records the step ran.
     const advanced: SpecContext = {
@@ -455,6 +465,9 @@ export function setStepCompleted(
     at: string = new Date().toISOString()
 ): SpecContext {
     const entry: HistoryEntry = { step, substep: null, kind: 'complete', by, at };
+    if (isSideStep(step)) {
+        return sideStepIsOpen(ctx.history, step) ? appendHistory(ctx, entry) : ctx;
+    }
     return appendHistory(
         {
             ...ctx,

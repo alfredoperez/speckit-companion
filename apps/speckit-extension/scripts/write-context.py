@@ -42,6 +42,7 @@ from spec_context import (  # noqa: E402,F401
     CROSS_STEP_TERMINAL,
     PREFIX_RE,
     STEP_COMPLETED_STATUS,
+    SIDE_STEPS,
     STEP_ORDER,
     TERMINAL_STATUSES,
     _entry_kind,
@@ -160,10 +161,31 @@ def _note_working_branch(ctx: dict, feature_dir: Path) -> None:
             ctx["workingBranch"] = checked_out
 
 
+def record_side_step(feature_dir: Path, step: str, kind: str, by: str, at: str | None = None) -> Path | None:
+    """Add one boundary of a clarify, analyze or checklist run, on a spec of any status.
+
+    A run is open from its start to its finish. Several writers report the same boundary (the button,
+    the hook, the assistant), so a start on an open run and a finish without one add nothing."""
+    target = feature_dir / ".spec-context.json"
+    ctx = read_ctx(target)
+    log = canonical_log(ctx)
+    fill_required(ctx, feature_dir, _git_branch(_repo_root_for(feature_dir)) or "main")
+    own = [e for e in log if isinstance(e, dict) and e.get("step") == step and _is_step_level(e)]
+    is_open = bool(own) and _entry_kind(own[-1]) == "start"
+    if is_open == (kind == "start") and (own or kind == "start"):
+        return target
+    log.append({"step": step, "substep": None, "kind": kind, "by": by, "at": at or _now_iso()})
+    commit_log(ctx, log)
+    atomic_write(target, ctx)
+    return target
+
+
 def update_context(
     feature_dir: Path, step: str, status: str | None, by: str, kind: str = "start",
     substep: str | None = None, at: str | None = None,
 ) -> Path | None:
+    if step in SIDE_STEPS and substep is None:
+        return record_side_step(feature_dir, step, kind, by, at)
     target = feature_dir / ".spec-context.json"
     # `at` carries the dispatcher's own clock for a start it already decided —
     # the GUI sends a dispatch time and asks for it verbatim, and until this
@@ -266,6 +288,8 @@ def journal_finish(feature_dir: Path, step: str, by: str, substep: str | None = 
             file=sys.stderr,
         )
         return None
+    if step in SIDE_STEPS and substep is None:
+        return record_side_step(feature_dir, step, "complete", by)
     target = feature_dir / ".spec-context.json"
     opened = _open_ctx_or_none(feature_dir, f"a {step}{('/' + substep) if substep else ''} finish")
     if opened is None:
@@ -296,6 +320,8 @@ def journal_advance(feature_dir: Path, step: str, by: str) -> Path | None:
             file=sys.stderr,
         )
         return None
+    if step in SIDE_STEPS:
+        return record_side_step(feature_dir, step, "complete", by)
     target = feature_dir / ".spec-context.json"
     opened = _open_ctx_or_none(feature_dir, f"an {step} advance")
     if opened is None:
@@ -474,7 +500,7 @@ def _bug_hook(args) -> int:
 #: The steps a document can show finished; converge is left to its hooks.
 STEP_DOCUMENTS = {"plan": "plan.md", "tasks": "tasks.md", "implement": "tasks.md"}
 EVENT_STEPS = ("specify", *STEP_DOCUMENTS)
-_STEP_PROMPT = re.compile(r"^\s*/speckit(?:[-.]companion)?[-.](" + "|".join(EVENT_STEPS) + r")\b")
+_STEP_PROMPT = re.compile(r"^\s*[/$]speckit(?:[-.]companion)?[-.](" + "|".join((*EVENT_STEPS, *SIDE_STEPS)) + r")\b")
 #: Skipped when an event changed nothing, so a turn that is not a step leaves no trace line.
 _EVENT_NOOP = False
 
@@ -1525,6 +1551,9 @@ def _main() -> int:
                 _shown = json.loads(target.read_text(encoding="utf-8")).get("status") or _shown
             except (OSError, ValueError, AttributeError):
                 pass
+            if args.step in SIDE_STEPS:
+                print(f"[companion] Recorded the {args.step} {'start' if args.kind == 'start' else 'finish'} in {target} (by={args.by})")
+                return 0
             print(f"[companion] Updated {target} (currentStep={args.step}, status={_shown}, kind={args.kind}, by={args.by})")
     return 0
 

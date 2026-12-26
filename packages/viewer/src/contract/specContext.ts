@@ -11,6 +11,7 @@ export type StepName =
     | 'plan'
     | 'tasks'
     | 'analyze'
+    | 'checklist'
     | 'implement'
     | 'converge';
 
@@ -20,9 +21,20 @@ export const STEP_NAMES: StepName[] = [
     'plan',
     'tasks',
     'analyze',
+    'checklist',
     'implement',
     'converge',
 ];
+
+/**
+ * Steps a person runs beside the pipeline, any number of times. Each run is in the history and none
+ * moves the spec's status or current step. Mirrored by `SIDE_STEPS` in `spec_context.py`.
+ */
+export const SIDE_STEPS: readonly StepName[] = ['clarify', 'analyze', 'checklist'];
+
+export function isSideStep(step: string | null | undefined): boolean {
+    return SIDE_STEPS.includes(step as StepName);
+}
 
 export type Status =
     | 'draft'
@@ -81,8 +93,8 @@ export function isSettledStatus(status?: string | null): boolean {
  * `STEP_COMPLETED_STATUS` in `apps/speckit-extension/scripts/spec_context.py`; the
  * vocabulary consistency test holds the two together.
  *
- * `clarify` is a sub-phase of specify and `analyze` a sub-phase of tasks, so
- * each reuses its parent's pair rather than adding statuses.
+ * Running a side step keeps the spec's status. `clarify` and `analyze` have a pair here only for an
+ * older record that stands on one of them; `checklist` never could.
  *
  * Note where `implement` lands: finishing it means the code is written, not
  * that the spec is closed. The step settles at `implemented`, and only the
@@ -179,7 +191,7 @@ export const HISTORY_ENTRY_BY: HistoryEntryBy[] = ['extension', 'user', 'cli', '
 /**
  * The steps a default pipeline dispatches and measures, in order.
  *
- * A narrower list than `STEP_NAMES`: clarify and analyze are optional and are
+ * A narrower list than `STEP_NAMES`: the side steps are optional and are
  * not part of the default path, so they are not expected to be timed. A project
  * whose workflow defines its own steps overrides this — it is the fallback, not
  * a definition of what a pipeline may contain.
@@ -587,5 +599,6 @@ export const CANONICAL_SUBSTEPS = {
     plan: ['research', 'design'],
     tasks: ['generate'],
     analyze: [],
+    checklist: [],
     implement: ['run-tests'],
 } as const;

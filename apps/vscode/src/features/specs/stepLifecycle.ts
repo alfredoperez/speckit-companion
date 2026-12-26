@@ -11,6 +11,7 @@ import {
     completedStatusForStep,
     HistoryEntryBy,
     inFlightStatusForStep,
+    isSideStep,
     lifecycleStepFor,
     SpecContext,
     STATUS_OWNING_STEP,
@@ -247,6 +248,7 @@ export function runUntouchedSince(ctx: SpecContext | null | undefined, position:
 
 /** Back to `from`, keeping the stray start; a settled step it left is re-stamped complete so its forward button returns. */
 export function restoreRunPosition(ctx: SpecContext, step: string, from: RunPosition): SpecContext {
+    if (isSideStep(step)) return setStepCompleted(ctx, step as StepName, 'extension');
     const back: SpecContext = { ...ctx, status: from.status, currentStep: from.currentStep };
     // A project-added step is not ranked against the built-in order, so a re-stamped earlier completion would read as closing it.
     const settledElsewhere = from.currentStep !== step

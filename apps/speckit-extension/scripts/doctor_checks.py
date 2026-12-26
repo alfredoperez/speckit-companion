@@ -43,8 +43,6 @@ from task_sync import parse_task_markers, phases_spanned  # noqa: E402
 #: Steps whose boundaries the extension stamps; an `ai` complete there is an
 #: anomaly, because it lands first and permanently blocks the hook's close.
 EXTENSION_STEPS = {"specify", "plan", "tasks", "implement", "converge"}
-#: Steps the AI self-closes. An `extension` complete here is the mirror anomaly.
-AI_STEPS = {"clarify", "analyze"}
 
 #: Task finishes packed tighter than this are journaling recorded in one burst,
 #: not work that genuinely took that long.
@@ -205,10 +203,6 @@ def _attribution_anomalies(ctx: dict, tasks_done: bool = False) -> list:
             out.append((step, by, e.get("at"),
                         "the extension stamps this step's boundaries; an ai complete lands "
                         "first and permanently blocks the hook's close"))
-        elif step in AI_STEPS and by == "extension":
-            out.append((step, by, e.get("at"),
-                        "this step is self-closed by the ai; an extension complete here means "
-                        "a hook fired for a step it does not own"))
     return out
 
 

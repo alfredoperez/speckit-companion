@@ -36,6 +36,7 @@ NEXT_STEP = {
     "plan": "tasks",
     "tasks": "implement",
     "analyze": "implement",
+    "checklist": "implement",
     "implement": None,
 }
 
@@ -78,10 +79,10 @@ NEXT_LABEL = {
 
 # Pipeline ordering + the artifact each step requires on disk. Used to reconcile
 # recorded state against on-disk evidence (FR-011).
-PIPELINE_ORDER = {"specify": 0, "clarify": 0, "plan": 1, "tasks": 2, "analyze": 2, "implement": 3, "converge": 3}
+PIPELINE_ORDER = {"specify": 0, "clarify": 0, "plan": 1, "tasks": 2, "analyze": 2, "checklist": 2, "implement": 3, "converge": 3}
 REQUIRED_FILE = {
     "specify": "spec.md", "clarify": "spec.md", "plan": "plan.md",
-    "tasks": "tasks.md", "analyze": "tasks.md", "implement": "tasks.md",
+    "tasks": "tasks.md", "analyze": "tasks.md", "checklist": "tasks.md", "implement": "tasks.md",
     "converge": "tasks.md",
 }
 
@@ -242,7 +243,7 @@ def resolve(feature_dir: Path) -> dict:
         # In-progress (specifying/planning/tasking/draft) — finish current step.
         # clarify/analyze (optional, no dedicated done-status) fall through here
         # and re-dispatch toward their next canonical step.
-        if current_step in ("clarify", "analyze"):
+        if current_step in ("clarify", "analyze", "checklist"):
             next_step = NEXT_STEP.get(current_step)
             resolution["nextStep"] = next_step
             resolution["nextCommand"] = _step_command(next_step, companion) if next_step else None

@@ -28,6 +28,9 @@ provides:
     - name: speckit.companion.before-step
       file: commands/speckit.companion.before-step.md
       description: "Capture a spec-kit step's start into .spec-context.json for the Companion GUI"
+    - name: speckit.companion.after-step
+      file: commands/speckit.companion.after-step.md
+      description: "Record the finish of clarify, analyze or checklist in .spec-context.json for the Companion GUI"
     - name: speckit.companion.after-specify
       file: commands/speckit.companion.after-specify.md
       description: "Capture the current spec-kit step into .spec-context.json for the Companion GUI"
@@ -136,6 +139,30 @@ hooks:
     command: speckit.companion.after-converge
     optional: false
     description: "Record the converge finish"
+  before_clarify:
+    command: speckit.companion.before-step
+    optional: false
+    description: "Record the clarify start"
+  after_clarify:
+    command: speckit.companion.after-step
+    optional: false
+    description: "Record the clarify finish"
+  before_analyze:
+    command: speckit.companion.before-step
+    optional: false
+    description: "Record the analyze start"
+  after_analyze:
+    command: speckit.companion.after-step
+    optional: false
+    description: "Record the analyze finish"
+  before_checklist:
+    command: speckit.companion.before-step
+    optional: false
+    description: "Record the checklist start"
+  after_checklist:
+    command: speckit.companion.after-step
+    optional: false
+    description: "Record the checklist finish"
   before_bug_assess:
     command: speckit.companion.before-bug
     optional: false

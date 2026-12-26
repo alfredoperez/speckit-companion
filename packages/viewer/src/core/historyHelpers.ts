@@ -33,7 +33,7 @@ export function isPerTaskEntry(e: DiscriminatorEntry): boolean {
  * `_entry_kind` does: a self-loop (`from.step === step` with the matching
  * substep) is a completion, anything else is a start. The TS twin of that rule.
  */
-function entryKind(e: HistoryEntry): 'start' | 'complete' {
+export function entryKind(e: HistoryEntry): 'start' | 'complete' {
     if (e.kind === 'start' || e.kind === 'complete') return e.kind;
     const from = e.from;
     if (from?.step === e.step && (from?.substep ?? null) === (e.substep ?? null)) {

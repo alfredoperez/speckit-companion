@@ -14,6 +14,7 @@
 import {
     Status,
     StepName,
+    isSideStep,
     STEP_NAMES,
 } from '../../core/types/specContext';
 import { SpecStatuses } from '../../core/constants';
@@ -51,6 +52,7 @@ export async function updateStepProgress(
             (c) => {
                 let next = { ...c, specName: c.specName || deriveSpecName(specDir) };
                 const prevStep = c.currentStep;
+                if (isSideStep(stepName)) return canonicalSetStepStarted(next, stepName as StepName, 'extension');
                 if (prevStep === stepName && hasStepStart(c.history ?? [], stepName as StepName)) {
                     return next;
                 }

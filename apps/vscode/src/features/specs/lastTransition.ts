@@ -36,6 +36,7 @@ const STEP_LABELS: Record<StepName, string> = {
     plan: 'Plan',
     tasks: 'Tasks',
     analyze: 'Analyze',
+    checklist: 'Checklist',
     implement: 'Implement',
     converge: 'Converge',
 };

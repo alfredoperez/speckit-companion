@@ -34,6 +34,7 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set([
     // Lifecycle names: positional inference would draw a completed mark on a step that never ran.
     'clarify',
     'analyze',
+    'checklist',
 ]);
 
 /** The shape the builder enforces when it creates the directory. */

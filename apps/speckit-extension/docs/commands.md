@@ -17,7 +17,7 @@ Everything the extension declares, by family. The README's [Commands](../README.
 | [Run state](#read-commands-status--resume) | `speckit.companion.status`, `speckit.companion.resume`, `speckit.companion.amend` |
 | [Setup](#setup) | `speckit.companion.project` |
 | [Diagnostics](#diagnostics) | `speckit.companion.doctor` |
-| [Hooks](#lifecycle-hooks) | `speckit.companion.before-step`, `speckit.companion.after-specify`, `speckit.companion.after-plan`, `speckit.companion.after-tasks`, `speckit.companion.after-implement`, `speckit.companion.before-converge`, `speckit.companion.after-converge`, `speckit.companion.before-bug`, `speckit.companion.after-bug`, `speckit.companion.on-prompt`, `speckit.companion.on-stop` |
+| [Hooks](#lifecycle-hooks) | `speckit.companion.before-step`, `speckit.companion.after-specify`, `speckit.companion.after-plan`, `speckit.companion.after-tasks`, `speckit.companion.after-implement`, `speckit.companion.before-converge`, `speckit.companion.after-converge`, `speckit.companion.after-step`, `speckit.companion.before-bug`, `speckit.companion.after-bug`, `speckit.companion.on-prompt`, `speckit.companion.on-stop` |
 
 ## Setup
 
@@ -74,6 +74,8 @@ Registered in the extension's `extension.yml` (and, once installed, in the proje
 | `before_plan` | `speckit.companion.before-step` | `false` (auto-runs) | Record the plan start |
 | `before_tasks` | `speckit.companion.before-step` | `false` (auto-runs) | Record the tasks start |
 | `before_implement` | `speckit.companion.before-step` | `false` (auto-runs) | Record the implement start |
+| `before_clarify`, `before_analyze`, `before_checklist` | `speckit.companion.before-step` | `false` (auto-runs) | Record the start of that run; the spec's status and current step stay |
+| `after_clarify`, `after_analyze`, `after_checklist` | `speckit.companion.after-step` | `false` (auto-runs) | Record the finish of that run |
 | `after_specify` | `speckit.companion.after-specify` | `false` (auto-runs) | Record the saved specify start, then the specify finish |
 | `after_plan` | `speckit.companion.after-plan` | `false` (auto-runs) | Record the plan finish |
 | `after_tasks` | `speckit.companion.after-tasks` | `false` (auto-runs) | Record the tasks finish |
@@ -93,7 +95,7 @@ Registered in the extension's `extension.yml` (and, once installed, in the proje
 
 ## `speckit.companion.before-step`
 
-Runs before `/speckit.specify`, `/speckit.plan`, `/speckit.tasks` and `/speckit.implement`. One command serves all four hooks, and which step is starting decides what it does. For plan, tasks and implement it records the step's start. The start is idempotent: when the GUI already recorded it at dispatch, the call appends nothing and the earlier time stands. A `completed` or `archived` spec is not written. While the `Decide:` line of `plan.md` still asks a question, tasks and implement record nothing and the step does not run: the agent repeats the question and stops.
+Runs before `/speckit.specify`, `/speckit.plan`, `/speckit.tasks`, `/speckit.implement`, `/speckit.clarify`, `/speckit.analyze` and `/speckit.checklist`. One command serves every hook, and which step is starting decides what it does. For plan, tasks and implement it records the step's start. The start is idempotent: when the GUI already recorded it at dispatch, the call appends nothing and the earlier time stands. A `completed` or `archived` spec is not written. While the `Decide:` line of `plan.md` still asks a question, tasks and implement record nothing and the step does not run: the agent repeats the question and stops.
 
 **What the agent runs**, with the step that is about to run:
 
@@ -102,6 +104,16 @@ python3 .specify/extensions/companion/scripts/write-context.py --hook start --st
 ```
 
 For plan, tasks and implement the writer records the start with that step's in-progress status. For specify it writes no record: the new feature directory does not exist yet and `.specify/feature.json` still points at the previous spec, so a write at that moment would land on finished work. It saves the clock to a file kept outside the project, keyed by the repository, and `after_specify` records it once the folder exists. A saved start more than an hour older than the folder is an abandoned run's and is dropped.
+
+## `speckit.companion.after-step`
+
+Runs after `/speckit.clarify`, `/speckit.analyze` and `/speckit.checklist`. These three run beside the pipeline, as often as you like, on a spec of any status, and every run gets its own start and finish in `history`. They never change `status` or `currentStep`. The writer adds nothing for a start while a run is open, or for a finish with no open run, so a button, a hook and the assistant can all report the same one.
+
+**What the agent runs**, with the step that just finished:
+
+```bash
+python3 .specify/extensions/companion/scripts/write-context.py --hook finish --step <step>
+```
 
 ## `speckit.companion.after-specify`
 
@@ -120,7 +132,7 @@ The writer records the start saved by `before_specify` (a no-op when the GUI alr
 | Flag | Default | Meaning |
 |------|---------|---------|
 | `--hook` | — | `start` or `finish`: the one-call form the hook pages use, with `--step`. The writer maps the step and boundary to the status and kind; pass no `--status`, `--kind` or `--tasks-file`. A bad call exits 0. |
-| `--step` | `specify` | Canonical step (`specify`/`clarify`/`plan`/`tasks`/`analyze`/`implement`/`converge`). A non-canonical value (incl. legacy `done`) is a no-op. |
+| `--step` | `specify` | Canonical step (`specify`/`clarify`/`plan`/`tasks`/`analyze`/`checklist`/`implement`/`converge`). A non-canonical value (incl. legacy `done`) is a no-op. |
 | `--status` | `specified` | Canonical lifecycle status written to the file. |
 | `--kind` | `start` | Which boundary of the step this call records: `start` or `complete`. |
 | `--at` | — | The time a step start is recorded at, as an ISO-8601 UTC stamp. Step starts only; every other boundary is stamped live. |

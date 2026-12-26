@@ -62,7 +62,7 @@ describe('buildPrompt', () => {
         beforeEach(() => mockConfig(true));
 
         it('wraps command with preamble for each known step', () => {
-            for (const step of ['specify', 'clarify', 'plan', 'tasks', 'analyze', 'implement'] as const) {
+            for (const step of ['specify', 'plan', 'tasks', 'implement'] as const) {
                 const out = buildPrompt({
                     command: '/speckit.' + step + ' specs/001-demo',
                     step,
@@ -97,11 +97,11 @@ describe('buildPrompt', () => {
             expect(out).toContain('Done clarifying');
         });
 
-        it('renders an empty-substep line for single-pass steps (analyze, clarify)', () => {
-            for (const step of ['analyze', 'clarify'] as const) {
-                const out = buildPrompt({ command: 'x', step, specDir: 'specs/001-demo' });
-                expect(out).toContain(`Canonical substeps for ${step}: none — single-pass step.`);
-            }
+        it.each(['clarify', 'analyze', 'checklist'] as const)('asks %s for its finish only, and to leave the status and current step alone', (step) => {
+            const out = buildPrompt({ command: 'x', step, specDir: 'specs/001-demo' });
+            expect(out).toContain(`--step ${step} --finish --by ai`);
+            expect(out).toContain("Leave the spec's status and currentStep as they are");
+            expect(out).not.toContain('currentStep = ');
         });
 
         it('warns against writing the deprecated stepHistory/transitions fields, and requires real timestamps', () => {
@@ -270,7 +270,7 @@ describe('buildPrompt', () => {
         // phantom "Generating <next>…" state the schema cleanup exists to
         // prevent.
         mockConfig(true);
-        for (const step of ['specify', 'clarify', 'plan', 'tasks', 'analyze', 'implement'] as const) {
+        for (const step of ['specify', 'plan', 'tasks', 'implement'] as const) {
             const out = buildPrompt({ command: 'x', step, specDir: 'specs/001-demo' });
             expect(out).toContain(`Leave currentStep on "${step}"`);
             expect(out).not.toContain('ATOMICALLY (in the same write');

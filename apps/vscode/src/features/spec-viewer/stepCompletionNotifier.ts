@@ -17,6 +17,7 @@ const STEP_LABELS: ReadonlyMap<string, string> = new Map([
     ['plan', 'Plan'],
     ['tasks', 'Tasks'],
     ['analyze', 'Analyze'],
+    ['checklist', 'Checklist'],
     ['implement', 'Implement'],
     ['converge', 'Converge'],
 ]);

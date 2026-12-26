@@ -11,6 +11,7 @@
  */
 
 import type { Meta, StoryObj } from '@storybook/preact';
+import { deriveStepHistory } from 'speckit-viewer/core/stepHistoryDerivation';
 import { ActivityPanel } from './ActivityPanel';
 import { ActivityErrorBoundary } from './ActivityErrorBoundary';
 import { viewerState, navState } from '../signals';
@@ -608,6 +609,21 @@ export const DossierLogOnly: Story = {
             },
             lastAction: 'T002 finished — hero stats derivation',
         });
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
+/** Clarify ran twice and a checklist once: each run has its own row in the Run log. */
+export const DossierSideSteps: Story = {
+    render: () => {
+        const at = (minute: number) => `2026-07-02T10:${String(minute).padStart(2, '0')}:00Z`;
+        const run = (step: 'clarify' | 'analyze' | 'checklist', from: number, to?: number) => [
+            { step, substep: null, kind: 'start' as const, by: 'extension' as const, at: at(from) },
+            ...(to === undefined ? [] : [{ step, substep: null, kind: 'complete' as const, by: 'extension' as const, at: at(to) }]),
+        ];
+        const history = [...run('clarify', 1, 5), ...run('clarify', 12, 14), ...run('checklist', 20, 21), ...run('analyze', 30)];
+        viewerState.value = baseState({ ...richReasoningState, history, stepHistory: { ...richReasoningState.stepHistory, ...deriveStepHistory(history) } });
         navState.value = { installPrompt: null } as NavState;
         return <div style="max-width: 900px;"><ActivityPanel /></div>;
     },

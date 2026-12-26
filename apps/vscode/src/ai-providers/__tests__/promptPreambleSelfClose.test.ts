@@ -1,5 +1,5 @@
 import { isKnownStep, renderPreamble } from '../promptPreamble';
-import { HISTORY_ENTRY_BY, STATUSES, STEP_NAMES } from '../../core/types/specContext';
+import { HISTORY_ENTRY_BY, isSideStep, STATUSES, STEP_NAMES } from '../../core/types/specContext';
 
 const SPEC_DIR = 'specs/001-example';
 const AT = '2026-08-26T12:00:00Z';
@@ -14,7 +14,7 @@ describe('who closes a step, per pipeline', () => {
     // Stock spec-kit stamps no boundaries of its own, so every step the
     // assistant can close, it must — or the step sticks at its in-progress
     // status forever (#332).
-    for (const step of ['specify', 'plan', 'tasks', 'clarify', 'analyze'] as const) {
+    for (const step of ['specify', 'plan', 'tasks', 'clarify', 'analyze', 'checklist'] as const) {
         it(`asks the assistant to close ${step} in stock mode, where nothing else will`, () => {
             expect(tellsAssistantToCloseStep(step, false)).toBe(true);
         });
@@ -30,7 +30,7 @@ describe('who closes a step, per pipeline', () => {
     // after-step hooks. The preamble must not restate a weaker rule beside it —
     // the completion append is first-writer-wins, so an `ai` complete landing
     // first would permanently block the hook's close (the #509 failure).
-    for (const step of STEP_NAMES.filter(isKnownStep)) {
+    for (const step of STEP_NAMES.filter(isKnownStep).filter(s => !isSideStep(s))) {
         it(`defers ${step} entirely to the command body under companion`, () => {
             const preamble = renderPreamble(step, SPEC_DIR, AT, true);
             expect(preamble).toContain("command's body carries the full");

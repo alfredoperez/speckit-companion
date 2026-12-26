@@ -27,9 +27,8 @@ from check_report import Report  # noqa: E402
 from spec_context import feature_spec_path  # noqa: E402
 
 PIPELINE_STEPS = ["specify", "plan", "tasks", "implement"]
-# Full lifecycle order — overlap handling must see clarify/analyze spans too,
-# exactly like the viewer's STEP_NAMES.
-STEP_NAMES = ["specify", "clarify", "plan", "tasks", "analyze", "implement", "converge"]
+# Full lifecycle order, exactly like the viewer's STEP_NAMES.
+STEP_NAMES = ["specify", "clarify", "plan", "tasks", "analyze", "checklist", "implement", "converge"]
 # Same trust rule as the viewer's deriveStepHistory (`isTrustedBoundaryWriter`).
 _TRUSTED_BOUNDARY_WRITERS = frozenset({"extension", "cli", "derive", "user", "ai"})
 
@@ -162,7 +161,8 @@ def _derive_trusted_spans(history: list[dict]) -> dict[str, float]:
     complete precedes the start, no competing step-level start falls inside
     the span, and the span doesn't overlap another trusted span (overlap
     untrusts both sides). Returns step -> seconds for trusted spans only."""
-    raw = [e for e in history if isinstance(e, dict)]
+    # Clarify, analyze and checklist run beside the pipeline and are not timed against it.
+    raw = [e for e in history if isinstance(e, dict) and e.get("step") not in ("clarify", "analyze", "checklist")]
     deduped = _dedupe_consecutive(raw)
 
     order: list[str] = []
