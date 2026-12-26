@@ -69,7 +69,7 @@ Then run plan, tasks and implement the same way, or all four at once with `/spec
 
 The rest run by themselves, so don't type them: `speckit.companion.classify`, and the hooks `speckit.companion.before-step`, `speckit.companion.after-specify`, `speckit.companion.after-plan`, `speckit.companion.after-tasks`, `speckit.companion.after-implement`, `speckit.companion.before-converge`, `speckit.companion.after-converge`, `speckit.companion.after-step`, and `speckit.companion.before-bug` and `speckit.companion.after-bug` around spec-kit's bug commands. Two more, `speckit.companion.on-prompt` and `speckit.companion.on-stop`, record step boundaries from spec-kit's runtime events with no model in the loop; agents without events keep the hooks.
 
-`speckit.companion.mark-complete` marks a spec complete by hand; a clean converge pass normally does it for you.
+`speckit.companion.mark-complete` marks a spec complete by hand; a clean requirements check or a clean converge pass normally does it for you.
 
 Full reference: [docs/commands.md](./docs/commands.md). A build check requires every command to be named in this section.
 

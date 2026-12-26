@@ -15,14 +15,14 @@ const {
       <li class="wfd__step">
         <p class="wfd__num">01</p>
         <p class="wfd__name">Specify</p>
-        <p class="wfd__out">The spec and its requirements checklist. Sizes the change.</p>
-        <p class="wfd__workers">Several code areas: up to four readers, extra areas share one.</p>
+        <p class="wfd__out">The spec, checked once against a short quality list. Sizes the change.</p>
+        <p class="wfd__workers">Several code areas: one reader per area.</p>
       </li>
       <li class="wfd__step">
         <p class="wfd__num">02</p>
         <p class="wfd__name">Plan</p>
         <p class="wfd__out">The plan, with research, data model and contracts as the size warrants.</p>
-        <p class="wfd__workers">Several areas or documents: readers per area, then a writer per design document.</p>
+        <p class="wfd__workers">Several areas or documents: up to four readers, then a writer per design document.</p>
       </li>
       <li class="wfd__step">
         <p class="wfd__num">03</p>
@@ -62,13 +62,13 @@ const {
     <div class="wfd__step wfd__step--done" role="group" aria-label="Completed">
       <p class="wfd__num">Then</p>
       <p class="wfd__name">Completed</p>
-      <p class="wfd__out">Once every task is checked and the checks pass, implement marks the spec completed. Mark-complete is the same path, for recovery.</p>
+      <p class="wfd__out">A clean requirements check completes the spec at the end of implement. Otherwise a clean converge does. Mark-complete does it by hand.</p>
     </div>
 
-    <div class="wfd__card wfd__card--optional" role="group" aria-label="Optional: Spec Kit's converge">
-      <p class="wfd__tag">Optional, outside the run</p>
+    <div class="wfd__card wfd__card--optional" role="group" aria-label="Spec Kit's converge">
+      <p class="wfd__tag">When the check found something, or didn't run</p>
       <p class="wfd__title">Spec Kit's converge</p>
-      <p>On a spec not yet completed, usually one a stock Spec Kit run leaves at implemented, converge checks the code against the spec, plan and tasks, then adds a phase of tasks or reports converged. It never changes the status, and completion does not wait for it.</p>
+      <p>Converge checks the code against the spec, plan and tasks. If something is missing it adds a phase of tasks, and implement builds them. If nothing is missing, the spec is completed.</p>
     </div>
   </div>
 

@@ -155,7 +155,7 @@ const renderRelease = async (release: Release, open: boolean) => {
     date: release.date,
     unreleased: release.unreleased,
     latest: latestIds.has(release.id),
-    lead: leadFor(release),
+    leadHtml: await renderInline(leadFor(release)),
     topics: ordered,
     changeCount: release.highlights.length + release.entries.length,
     open,

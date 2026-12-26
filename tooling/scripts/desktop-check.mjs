@@ -928,7 +928,8 @@ try {
 
     await step('bug-report-tab', 'The Assessment tab shows the raw report', async () => {
         await webview().locator('.step-tab', { hasText: 'Assessment' }).click();
-        await webview().locator('.rp-lead').waitFor({ state: 'detached', timeout: 15000 });
+        await webview().locator('[aria-current="page"]', { hasText: 'Assessment' }).first().waitFor({ timeout: 15000 });
+        await webview().locator('.rp-step').first().waitFor({ state: 'detached', timeout: 15000 });
         return expectText(webview().locator('#markdown-content h2').first(), /Report|Symptom/);
     }, { needs: 'fixtures' });
 
@@ -1057,8 +1058,9 @@ try {
         await clear();
         await (await row('Bugs', 'cartTotal skips the first cart item')).click();
         await webview().locator('.step-tab', { hasText: 'Assessment' }).click();
-        await webview().locator('.rp-lead').waitFor({ state: 'detached', timeout: 15000 });
-        const line = await expectText(webview().locator('#markdown-content .rp-meta'), /Reported Oct 1, 2026 from pasted text · valid · high severity/);
+        await webview().locator('[aria-current="page"]', { hasText: 'Assessment' }).first().waitFor({ timeout: 15000 });
+        await webview().locator('.rp-step').first().waitFor({ state: 'detached', timeout: 15000 });
+        const line = await expectText(webview().locator('#markdown-content .rp-strip'), /Valid[\s\S]*High severity[\s\S]*2026-10-01 · pasted text/);
         const body = await webview().locator('#markdown-content').innerText();
         if (/Slug\s*:/.test(body)) throw new Error('the slug bullet is still shown');
         await capture('report-header', { target: 'editor', ratio: 16 / 9 });
@@ -1068,7 +1070,7 @@ try {
     await step('answer-open-question', 'An open question has an Answer button', async () => {
         const question = webview().locator('.rp-question').first();
         await question.scrollIntoViewIfNeeded();
-        await expectText(question.locator('.rp-question__badge'), /Needs an answer/);
+        await expectText(question.locator('.rp-question__answer'), /^Answer$/);
         await question.locator('.rp-question__answer').click();
         await webview().locator('textarea').first().fill('No. The wrong totals never reached an order: checkout recomputes them on the server.');
         if (SHOTS) {
@@ -1077,9 +1079,9 @@ try {
         }
     }, { needs: 'fixtures' });
 
-    await step('answer-sends', 'Send answer asks the assistant to fill in that one report, not to re-run the stage', async () => {
-        await webview().locator('button', { hasText: 'Send answer' }).click();
-        await expectText(webview().locator('.rp-question__sent'), /Sent to your assistant/);
+    await step('answer-sends', 'Sending an answer asks the assistant to fill in that one report, not to re-run the stage', async () => {
+        await webview().locator('.editor-add', { hasText: 'Send' }).click();
+        await expectText(webview().locator('.rp-question__sent'), /Sent\. Waiting for the document to be updated/);
         return terminalText(/\[sent to assistant\] Update\b/);
     }, { needs: 'fixtures' });
 
@@ -1109,7 +1111,7 @@ try {
             await page.waitForTimeout(1200);
         };
         await open('Specification');
-        await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+        await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
         await page.waitForTimeout(300);
         await capture('rich-spec-stories', { target: 'editor', ratio: 16 / 9 });
         await scrollTo(webview().locator('.lg-sp-scn'), 'start', 130);
@@ -1201,9 +1203,12 @@ try {
 
     await step('shot-overview-regions', 'Each region of a finished run\'s Overview is on the page', async () => {
         await clear();
+        // The list draws only the rows on screen, so the Specs pane gets the whole side bar while the row is found.
+        await setPanes(['Bugs', 'Ideas'], false);
         const completed = await row('Specs', 'Completed');
         if ((await completed.getAttribute('aria-expanded')) === 'false') await completed.click();
         await (await row('Specs', 'Profile photo upload')).click();
+        await setPanes(['Bugs', 'Ideas'], true);
         await webview().locator('.rail-overview').first().click();
         const regions = {
             'overview-intent': '.dossier-intent',
@@ -1264,7 +1269,7 @@ try {
     await step('film-tasks-ticking', 'A run ticking along: the Tasks tab repaints as the assistant ticks one task after another', async () => {
         await openWalk('tasked', 'Tasks');
         const tasks = join(walkFolder, 'tasks.md');
-        const phase = webview().locator('.phase-header').first();
+        const phase = webview().locator('.lg-phase').first();
         await phase.waitFor({ timeout: 15000 });
         return film('tasks-ticking', 'The Tasks tab of a run that is under way. Nothing is ticked when it opens; then three tasks are finished one at a time, and each checkbox fills in while the count beside the title climbs from none of six to three of six, with nobody touching the window.', async (recording) => {
             for (const id of ['T001', 'T002', 'T003']) {
@@ -1441,14 +1446,14 @@ try {
                 await page.waitForTimeout(1200);
             };
             await open('Specification');
-            await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+            await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
             await page.waitForTimeout(300);
             await capture('tall-viewer', { target: 'editor' });
             names.push('tall-viewer');
 
             await open('Tasks');
             await bare(true);
-            await scrollTo(webview().locator('.phase-header[data-phase="1"]'), 'start', 16);
+            await scrollTo(webview().locator('.lg-phase[data-phase="1"]'), 'start', 16);
             await page.waitForTimeout(300);
             await capture('tall-tasks', { target: frame });
             names.push('tall-tasks');
@@ -1645,7 +1650,7 @@ try {
         try {
             await (await row('Specs', tourSpec)).click();
             await railEntry('Tasks').click();
-            await webview().locator('.phase-header').first().waitFor({ timeout: 15000 });
+            await webview().locator('.lg-phase').first().waitFor({ timeout: 15000 });
             if (await sidebarShown()) await command('View: Toggle Primary Side Bar Visibility');
             await page.waitForTimeout(800);
             return await tourFilm('tour-file-link', 'The Tasks page of a finished spec. A file chip under a task is clicked and the real file opens in a VS Code editor tab next to the spec, then the spec tab is picked again.', async (recording, beat) => {
@@ -2145,7 +2150,7 @@ try {
             await openTalkSpec(AUTOSAVE, 'Specification');
             await capture('talk-spec-window', { target: 'window' });
             await capture('talk-spec', { target: 'editor', ratio: 16 / 9 });
-            await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+            await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
             await capture('talk-spec-stories', { target: 'editor', ratio: 16 / 9 });
             await scrollTo(webview().locator('.lg-sp-scn'), 'start', 130);
             await capture('talk-spec-scenarios', { target: 'editor', ratio: 16 / 9 });

@@ -10,7 +10,7 @@ import YouSee from '../../../../components/journey/YouSee.astro';
 
 <DocFigure
   src="canvas/board.png"
-  alt="The SpecKit Companion board in the Copilot app: the spec list on the left, and on the right one spec with its pipeline, the next-step button, and the Overview."
+  alt="The SpecKit Companion board in the Copilot app: the spec list on the left, and on the right one finished spec with its pipeline, the Ask Copilot button, and the Overview."
   caption="The board: every spec on the left, and the selected one with its pipeline and Overview on the right."
 />
 
@@ -21,7 +21,7 @@ The board sits next to the chat in the GitHub Copilot app. It lists every spec i
 | Part | What you see |
 | --- | --- |
 | Spec list | Each spec's status, a four-step bar (specify, plan, tasks, implement) and its task count, most recently active first. Filter by Active, Done or All, or search by name or number. |
-| Pipeline | The four steps of the open spec, each marked Not started, Running or Done |
+| Pipeline | The four steps of the open spec, each marked Not started, Running, Done or Waiting for you. When the plan waits for you, the card shows its question with a button per answer. |
 | Next-step card | The step that comes next and the button that runs it, with the command it sends on the line below |
 | Constitution line | Shown while the project's constitution is missing or still the template, with a button that runs the Spec Kit constitution command. A constitution in place shows nothing |
 | Stale lines | A note under the next-step card when the plan or tasks file is older than the document before it. Also a spec or plan that changed since you reviewed it |
@@ -66,10 +66,11 @@ A button sends one command into the chat, and your agent runs the step from ther
 | **Mark complete** | The card, once Implement is done | [Mark complete](/docs/steps#mark-complete), without another check |
 | **Resume** | The card while a step is running, or the row under it | Picks a stopped run back up |
 | **Clarify · N open questions** | The row under the card, when the spec still carries open questions | Spec Kit's clarify for the open spec |
+| **Status** | The row under the card | The current position and the next action |
 | **Doctor** | The row under the card | A health check of the run |
 | **Ask Copilot** | The row under the card | A read-only question about where the spec stands |
 
-With the Companion Spec Kit extension in the project, the buttons send `/speckit.companion.*`. Without it they send the stock Spec Kit commands, and Mark complete, Resume, Doctor, and the Companion and Auto choices on New spec aren't offered. A spec keeps the workflow it was started with, so one that was started on Spec Kit gets the stock commands even where Companion is installed.
+With the Companion Spec Kit extension in the project, the buttons send `/speckit.companion.*`. Without it they send the stock Spec Kit commands, and Mark complete, Resume, Status, Doctor, and the Companion and Auto choices on New spec aren't offered. A spec keeps the workflow it was started with, so one that was started on Spec Kit gets the stock commands even where Companion is installed.
 
 The board spells each command the way your project registers it: `/speckit-plan` when the commands are skills, `/speckit.plan` when they're prompt files.
 
@@ -106,8 +107,8 @@ You press one button per step and the board moves on when the agent finishes. Th
 
 <DocFigure
   src="live-copilot-walk-implementing.png"
-  alt="The same spec during implement. The status reads Implementing, Implement is running in the pipeline, the card reads Implement is running with a Resume button, and the Tasks tab reads 3/6 with T001 and T002 ticked and the files each one touched."
-  caption="During implement: three of six tasks ticked, and Resume on the card."
+  alt="The same spec during implement. The status reads Implementing, Implement is running in the pipeline, the card reads Implement is running with a Resume button, and the Tasks tab reads 3/6, with the first phase open under it."
+  caption="During implement: three of six tasks done, and Resume on the card."
 />
 
 What each step writes is on [The steps](/docs/steps).

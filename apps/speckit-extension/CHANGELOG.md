@@ -9,22 +9,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ## [Unreleased]
 
 ### Added
-- **Your project rules hold everywhere.** Tasks and code follow your constitution, and plan ==stops and asks you== when a request breaks a rule. ([#1135](https://github.com/alfredoperez/speckit-companion/pull/1135), [#1141](https://github.com/alfredoperez/speckit-companion/pull/1141), [#1185](https://github.com/alfredoperez/speckit-companion/pull/1185)) <!-- area: pipeline -->
-- **Converge runs when it can help.** A clean requirements check ==completes the spec== at the end of implement, and you can still run converge yourself. ([#1203](https://github.com/alfredoperez/speckit-companion/pull/1203)) <!-- area: pipeline -->
-- **Four more workflow templates.** Start from ==More checks, Turbo, Forward specs or Roadmap==, which splits a change too big for one spec. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120), [#1121](https://github.com/alfredoperez/speckit-companion/pull/1121), [#1207](https://github.com/alfredoperez/speckit-companion/pull/1207)) <!-- area: pipeline -->
-- **Ask about open choices and mark unchecked claims.** Two optional nodes ==ask you before building on a guess== and flag plan claims nobody checked. ([#1119](https://github.com/alfredoperez/speckit-companion/pull/1119), [#1180](https://github.com/alfredoperez/speckit-companion/pull/1180)) <!-- area: pipeline -->
-- **Say the size you want.** Write "treat this as simple" in a request, and ==every run prints the size it chose and why==. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline -->
-- **A straighter close-out.** A check by hand ==waits for a person==, and the receipts say who checked and what is in doubt. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118), [#1123](https://github.com/alfredoperez/speckit-companion/pull/1123), [#1196](https://github.com/alfredoperez/speckit-companion/pull/1196)) <!-- area: pipeline -->
-- **Every run in the history.** Clarify, Analyze and Checklist are ==recorded with their times==, typed or from a button. ([#1204](https://github.com/alfredoperez/speckit-companion/pull/1204)) <!-- area: pipeline -->
-- **A workflow run finishes the job.** `specify workflow run` ==builds what converge adds==, stops at open questions and takes your own steps. ([#1205](https://github.com/alfredoperez/speckit-companion/pull/1205)) <!-- area: pipeline -->
+
+- **Read what changes first.** A new spec opens with two sentences on what changes before you get to the stories and requirements. ([#1240](https://github.com/alfredoperez/speckit-companion/pull/1240)) <!-- area: pipeline -->
+- **Split a big change before you plan.** With **Roadmap**, review two to six proposed specs and approve the split before the assistant creates linked drafts. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120), [#1121](https://github.com/alfredoperez/speckit-companion/pull/1121), [#1207](https://github.com/alfredoperez/speckit-companion/pull/1207)) <!-- area: pipeline -->
+- **Ask before building on a guess.** Use **More checks** to settle an open choice and flag plan claims nobody has checked. ([#1119](https://github.com/alfredoperez/speckit-companion/pull/1119), [#1180](https://github.com/alfredoperez/speckit-companion/pull/1180)) <!-- area: pipeline -->
+- **Set the size of a run.** Write `treat this as simple` in your request and see which size the assistant picks and why. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline -->
+- **Your project rules follow the work.** Resolve rule conflicts during planning, then see the same rules applied to tasks and code. ([#1135](https://github.com/alfredoperez/speckit-companion/pull/1135), [#1137](https://github.com/alfredoperez/speckit-companion/pull/1137), [#1141](https://github.com/alfredoperez/speckit-companion/pull/1141), [#1185](https://github.com/alfredoperez/speckit-companion/pull/1185)) <!-- area: pipeline -->
+- **See every run in the history.** Find **Clarify**, **Analyze** and **Checklist** with their times, whether you typed the command or pressed its button. ([#1204](https://github.com/alfredoperez/speckit-companion/pull/1204)) <!-- area: run-record -->
 
 ### Changed
-- **The code step stays in one session.** It builds every phase itself, or ==only the phase or story you name==, and records progress once per phase. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1210](https://github.com/alfredoperez/speckit-companion/pull/1210)) <!-- area: pipeline -->
+
+- **Finish when the checks are done.** A clean requirements check can finish your spec after **Implement**, while outstanding manual checks wait for you. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118), [#1186](https://github.com/alfredoperez/speckit-companion/pull/1186), [#1196](https://github.com/alfredoperez/speckit-companion/pull/1196), [#1203](https://github.com/alfredoperez/speckit-companion/pull/1203)) <!-- area: pipeline -->
+- **Build one part or every phase.** Choose a phase or story for **Implement**, or let one session build every phase and record progress after each. ([#1113](https://github.com/alfredoperez/speckit-companion/pull/1113), [#1210](https://github.com/alfredoperez/speckit-companion/pull/1210)) <!-- area: pipeline -->
+- **A workflow follows through.** Run `specify workflow run` to use your own steps, pause at questions and build the work **Converge** adds. ([#1205](https://github.com/alfredoperez/speckit-companion/pull/1205)) <!-- area: pipeline -->
 
 ### Fixed
-- **Required hooks always run.** They run ==on small changes too==, and the offer to commit appears whenever converge finishes the spec. ([#1183](https://github.com/alfredoperez/speckit-companion/pull/1183)) <!-- area: pipeline -->
-- **One spec, one folder, the right name.** Names ==keep their accents and letters==, a ticket id is not the number, and Auto keeps your branch or worktree. ([#1114](https://github.com/alfredoperez/speckit-companion/pull/1114), [#1176](https://github.com/alfredoperez/speckit-companion/pull/1176), [#1181](https://github.com/alfredoperez/speckit-companion/pull/1181)) <!-- area: pipeline -->
-- **Plans and tasks miss less.** Contracts cover events, libraries and file formats, and tasks name limited fields so ==Analyze stops flagging them==. ([#1132](https://github.com/alfredoperez/speckit-companion/pull/1132), [#1185](https://github.com/alfredoperez/speckit-companion/pull/1185)) <!-- area: pipeline -->
+
+- **A failed check says why.** See which step failed, read its last 40 lines and follow the path to the full output. ([#1123](https://github.com/alfredoperez/speckit-companion/pull/1123), [#1239](https://github.com/alfredoperez/speckit-companion/pull/1239)) <!-- area: pipeline -->
+- **Small changes keep their required hooks.** Your required hooks run even on small changes, and the offer to commit appears when **Converge** finishes the spec. ([#1183](https://github.com/alfredoperez/speckit-companion/pull/1183)) <!-- area: pipeline -->
+- **Keep each spec in the right place.** Spec names keep their accents, ticket numbers stay out of spec numbering and **Auto** stays in the assigned branch or worktree. ([#1114](https://github.com/alfredoperez/speckit-companion/pull/1114), [#1176](https://github.com/alfredoperez/speckit-companion/pull/1176), [#1181](https://github.com/alfredoperez/speckit-companion/pull/1181)) <!-- area: pipeline -->
 
 ## [0.31.0] - 2026-12-19
 

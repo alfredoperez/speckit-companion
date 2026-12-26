@@ -62,7 +62,7 @@ jobs:
         id: extract_changelog
         run: |
           VERSION="${{ steps.get_version.outputs.VERSION }}"
-          sed -n "/^## \[$VERSION\]/,/^## \[/p" CHANGELOG.md | sed '1d;$d' > version_changelog.txt
+          sed -n "/^## \[$VERSION\]/,/^## \[/p" CHANGELOG.md | sed '1d;$d' | sed -E 's/==([^=]+)==/\1/g; s/ ?<!--.*-->//' > version_changelog.txt
           if [ -s version_changelog.txt ]; then
             echo "CHANGELOG<<EOF" >> $GITHUB_OUTPUT
             cat version_changelog.txt >> $GITHUB_OUTPUT

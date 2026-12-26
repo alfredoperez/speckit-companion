@@ -11,7 +11,7 @@ The Overview is the first tab in the viewer's rail. It reads the run record, a `
 
 <DocFigure
   src="overview-annotated-16x9.png"
-  alt="The Overview of a finished run with the time of each step called out: run status, scope, checks with their commands, decisions with what was turned down, and the requirements table."
+  alt="The Overview of a finished run with the time of each step called out: what the run set out to do, checks with their commands, decisions with what was turned down, and the requirements table."
   caption="A finished run. The Steps strip shows a time for a step only when both of its ends were recorded."
 />
 
@@ -81,7 +81,7 @@ A row that was run reads `at 4f2c9a1`, the commit it ran on. When files outside 
 
 <DocFigure
   src="live-run-verified.png"
-  alt="The Checks region. The count reads 0 run, 5 reported. The first four rows show, each with a quote mark, what was checked, the word pass, and the command."
+  alt="The Checks region. The count reads 0 run, 5 reported. Five rows show, each with a quote mark, what was checked, what came back, and the command."
   caption="Reported rows, each with a quote mark: the assistant's account, not a run."
 />
 
@@ -89,7 +89,7 @@ Two more lines say how far to trust the rest. **Requirements check** names who c
 
 ### Decisions
 
-Each decision keeps the choice, the reason, what was turned down, and who decided it and when: the assistant, or you when a step stopped to ask. A decision made again keeps its earlier answer, struck through beneath it. The first three show and a longer list sits behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
+Each decision keeps the choice, the reason, what was turned down, and who decided it and when: the assistant, or you when a step stopped to ask. A decision made again keeps its earlier answer, struck through beneath it. Up to six show. A longer list shows the first three and puts the rest behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
 
 <DocFigure
   src="live-run-decisions.png"
@@ -122,11 +122,11 @@ Assumed and weak rows count as covered, but the count stays a warning until ever
 
 ### Run log
 
-Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when.
+Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when. It also lists the concerns, the files the run changed and your comments.
 
 <DocFigure
   src="live-run-log.png"
-  alt="The Run log opened: implement completed, the three latest activity lines with their times, the phases with start, active and end times, and the first task lines, each marked AI with the time it was recorded."
+  alt="The Run log opened: implement completed, the three latest activity lines with their times, the steps with their start, active and end times, and the first task lines, each marked AI with the time it was recorded."
   caption="The Run log, opened. Each task line says who recorded it and when."
 />
 
@@ -163,7 +163,7 @@ All three need the [Companion Spec Kit extension](/docs/install) and work with a
 | I stopped halfway. How do I carry on? | `/speckit.companion.resume` | Finds the next step, carries the recorded decisions into scope and sends that step's command. In implement it continues at the next unchecked task. |
 | Did the run do what it says it did? | `/speckit.companion.doctor` | Recomputes what happened and reports problems. Read-only. |
 
-Resume is also the play button on a spec's row in the sidebar. On a spec that's implemented, it sends converge, which completes the spec or sends the work back to implement. On a spec that's already completed or archived, it reports that the run is complete and sends nothing.
+Resume is also the play button on the row of a spec that isn't implemented yet. On a spec that's implemented, the command sends converge, which completes the spec or sends the work back to implement. On a spec that's already completed or archived, it reports that the run is complete and sends nothing.
 
 <Actions>
   <CodeLine command="/speckit.companion.doctor" prompt={false} />

@@ -542,7 +542,7 @@ Older releases are archived in [`apps/website/src/data/changelog-archive-speckit
 
 ## [0.3.0] - 2026-06-10
 
-The spec-kit extension's first catalog release — full lifecycle capture, Status + Resume, selectable template profiles, and accurate timing. See [ROADMAP.md](./ROADMAP.md).
+The spec-kit extension's first catalog release — full lifecycle capture, Status + Resume, selectable template profiles, and accurate timing.
 
 ### Added
 - **Template profiles — standard and turbo, both always installed.** Two pipeline shapes you switch between with the `speckit.companion.templateProfile` VS Code setting (`standard` | `turbo` | `off`, default `off` — an opt-in beta). Standard runs the stock `/speckit.*` commands; turbo produces a trimmed shape — a spec with no user-story section, a trimmed plan, and tasks grouped by files/dependencies (a smaller spec folder). Switching is **non-destructive**: both command sets stay installed and the setting only routes which one a spec dispatches, so you never lose a command set or hit "Unknown command". Each spec pins the project default the moment it's created, so changing the setting reshapes only new specs, never one already in flight. ([#236](https://github.com/alfredoperez/speckit-companion/pull/236))
@@ -564,7 +564,7 @@ The spec-kit extension's first catalog release — full lifecycle capture, Statu
 
 ## [0.1.0] - 2026-05-25
 
-Foundation + state-write spike — the v1 first slice (PR #173). See [ROADMAP.md](./ROADMAP.md).
+Foundation + state-write spike — the v1 first slice (PR #173).
 
 ### Added
 - `extension.yml` manifest (`id: companion`) registering one `after_specify` lifecycle hook and the `speckit.companion.capture` command — mirrors spec-kit's bundled `git` extension shape. ([#173](https://github.com/alfredoperez/speckit-companion/pull/173))

@@ -63,9 +63,12 @@ The reports as written are the tabs beside it: **Assessment**, **Fix** and **Tes
 | The bug is | Main button | Also offered |
 | --- | --- | --- |
 | Waiting for a fix | **Fix bug** | **Test again**, when a test already failed |
+| Tested in part | **Test again** | **Fix again** |
 | Waiting for a test | **Test fix** | **Fix again** |
 | Verified | | **Test again** |
 | Closed | | **Assess again** |
+
+A bug that Spec Kit's own workflow paused sits under **Waiting for your review**, with **Approve and fix** and **Reject** on its Story when the pause can be answered from there.
 
 ## Ideas
 
@@ -81,11 +84,11 @@ None of these commands changes source code. The order isn't rigid: define can ru
 
 In the viewer the rail lists **Intake**, **Research**, **Problem**, **Concept** and **Decision**, and an idea still being assessed opens on the latest stage it reached. The footer offers the next one: **Research**, **Define the problem**, **Shape a concept**, then **Decide**.
 
-A decided idea's **Decision** tab opens with the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why. A go ends on its handoff, with what is in and out of scope on rows of their own. A decision that needs clarification ends on the questions that block it, each with **Answer**.
+A decided idea's **Decision** tab opens with its line of facts, then the verdict and the first sentence of the rationale, then the rest of the rationale, then a **Scorecard** with each criterion, its rating and why. A go ends on its handoff, with what is in and out of scope on rows of their own. A decision that needs clarification ends on the questions that block it, each with **Answer**.
 
 <DocFigure
   src="live-idea-decision.png"
-  alt="An idea open on its Decision stage, badge Go, with all five stages checked in the rail. The page starts with Go and the first sentence of the rationale, and the Scorecard begins below with Problem validity rated strong."
+  alt="An idea open on its Decision stage, badge Go, with all five stages checked in the rail. The page starts with a line of facts, then Go and the first sentence of the rationale, and the Scorecard begins below."
   caption="A go decision: the verdict and its rationale first, then the scorecard."
 />
 
@@ -94,7 +97,7 @@ The last section of that page and the footer button both depend on the verdict.
 | Verdict | Means | The page closes with | The footer offers |
 | --- | --- | --- | --- |
 | **go** | The problem is valid, the evidence is adequate and a concept is shaped | **Handoff** | **Create spec from this idea** |
-| **needs-clarification** | Something is missing. A go without a shaped concept is downgraded to this. | **What is blocking** | **Continue assessment** |
-| **kill** | Not worth building | **Revisit trigger** | **Reopen from intake** |
+| **needs-clarification** | Something is missing. A go without a shaped concept is downgraded to this. | **What is blocking** | The stage the decision names, such as **Revisit research**, or **Continue assessment** when it names none |
+| **kill** | Not worth building | **Revisit trigger**, or **Why it stopped** when there's none | **Reopen from intake** |
 
-**Create spec from this idea** opens Create Spec with the idea's title, rationale and every handoff field filled in for you to edit and send, and from there it's [a spec like any other](/docs/steps#specify). The spec keeps the idea's folder as its source: its Overview links back to the idea, and the idea page lists the specs made from it. For a needs-clarification verdict, fill the gap in the file that has it, by editing it or asking your assistant, then have the decision revised. You don't rerun the stage.
+**Create spec from this idea** opens Create Spec with the idea's title, rationale and every handoff field filled in for you to edit and send, and from there it's [a spec like any other](/docs/steps#specify). The spec keeps the idea's folder as its source: its Overview links back to the idea, and the idea page lists the specs made from it. For a needs-clarification verdict, fill the gap in the file that has it, by editing it, asking your assistant or pressing the footer's button, which runs that stage again. Then have the decision revised.

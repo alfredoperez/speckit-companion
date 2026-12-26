@@ -5,8 +5,10 @@ Changes to the **Claude Code mod** are listed here. It is versioned on its own i
 ## [Unreleased]
 
 ### Added
-- **The whole run, to the end.** After Implement the pane names converge as the next step, and a waiting plan shows its question.
-- **A fuller Overview.** It shows the spec chain, the amendments, who checked the requirements, what is in doubt and a split change's slices.
+
+- **See where a run needs you.** A waiting plan shows its question, and after **Implement** the pane names **Converge** as your next step. <!-- area: pipeline -->
+- **Follow a change across specs.** The **Overview** lists linked specs, amendments and the slices of a split change. <!-- area: overview -->
+- **See who checked the requirements.** The **Overview** names the reviewer and shows what the assistant is least sure about. <!-- area: overview -->
 
 ## [0.3.0] - 2026-11-24
 

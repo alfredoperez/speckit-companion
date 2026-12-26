@@ -129,6 +129,15 @@ export const CHOICES: PipelineChoices = {
             adds: ['Open with what to review', 'List the open questions', 'Ask about an open choice', 'Name the approach and the ones not taken', 'List how to check it by hand', 'Mark claims nobody checked', 'Put tests where the area\'s tests live', 'Verify it by hand'],
         },
         {
+            name: 'roadmap',
+            label: 'Roadmap',
+            summary: 'For a change too big for one spec. It proposes smaller specs, waits for your yes, and links each one to a roadmap.',
+            size: '',
+            folds: [],
+            alsoWrites: [],
+            adds: ['Split an oversized change'],
+        },
+        {
             name: 'turbo',
             label: 'Turbo',
             summary: 'For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step and no approvals, unless the change is risky.',
