@@ -460,7 +460,7 @@ PRESETS_DIR = os.path.join(EXT, "workflows", "presets")
 
 
 def available_presets() -> list:
-    """The starting configurations Companion ships, as `{name, label, summary}`.
+    """The starting configurations Companion ships, with what each one is for.
 
     A preset is an ordinary workflow file: picking one seeds a project workflow
     with its contents and nothing more, so everything it sets stays editable
@@ -482,6 +482,16 @@ def available_presets() -> list:
             "name": filename[:-4],
             "label": str(meta.get("preset") or filename[:-4]),
             "summary": str(meta.get("summary") or ""),
+            # What a picker shows beside it. `size` is against the shipped
+            # workflow, `folds` names steps whose document lands in the spec.
+            "size": str(meta.get("size") or ""),
+            "folds": [str(s) for s in meta.get("folds") or []],
+            "alsoWrites": [str(f) for f in meta.get("also-writes") or []],
+            "nodes": {
+                command: entry["nodes"]
+                for command, entry in (meta.get("commands") or {}).items()
+                if (entry or {}).get("nodes")
+            },
         })
     return out
 

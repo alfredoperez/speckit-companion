@@ -441,6 +441,15 @@ export interface PipelinePreset {
     /** How it reads in the picker. */
     label: string;
     summary: string;
+    // The rest is absent when the installed extension is older than the picker.
+    /** How long a run is beside the shipped workflow; empty when about the same. */
+    size?: string;
+    /** Steps that never run, because their document lands in the spec. */
+    folds?: string[];
+    /** Documents beyond the three every run writes. */
+    alsoWrites?: string[];
+    /** The names of the pieces it runs that the shipped workflow does not. */
+    adds?: string[];
 }
 
 /** What a hook in this project can be pointed at, so a name is picked not typed. */

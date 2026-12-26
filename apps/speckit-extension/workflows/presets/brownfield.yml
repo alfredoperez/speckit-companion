@@ -2,7 +2,9 @@
 # then "Start from". Nothing here is final: everything it sets can be changed
 # afterwards, one node or one section at a time.
 preset: Brownfield
-summary: For changing a system that already exists. The task list gets attacked before it runs, and a person opens the thing before it is called done.
+summary: For changing a system that already exists. The task list is challenged before it runs, and a person opens the result before it is called done.
+size: larger
+also-writes: [verify.md]
 
 commands:
   specify:

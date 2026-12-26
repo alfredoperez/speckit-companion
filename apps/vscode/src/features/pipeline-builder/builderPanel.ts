@@ -197,7 +197,7 @@ export class PipelineBuilderPanel {
                 enableScripts: true,
                 enableFindWidget: true,
                 retainContextWhenHidden: true,
-                localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'dist'))],
+                localResourceRoots: ['dist', 'assets'].map(dir => vscode.Uri.file(path.join(context.extensionPath, dir))),
             },
         );
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
@@ -1266,18 +1266,20 @@ export class PipelineBuilderPanel {
         const script = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'pipeline-builder.js'));
         const styles = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'pipeline-builder.css'));
         const tokens = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'tokens.css'));
+        const pictures = webview.asWebviewUri(
+            vscode.Uri.file(path.join(this.context.extensionPath, 'assets', 'templates')));
         const id = nonce();
         return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${id}'; font-src ${webview.cspSource};">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${id}'; font-src ${webview.cspSource}; img-src ${webview.cspSource};">
 <link href="${tokens}" rel="stylesheet">
 <link href="${styles}" rel="stylesheet">
 <title>Workflow Builder</title>
 </head>
-<body data-page="${this.page}"${this.fromMenu ? ' data-from-menu' : ''}>
+<body data-page="${this.page}" data-pictures="${pictures}"${this.fromMenu ? ' data-from-menu' : ''}>
 <div id="app-root"></div>
 <script nonce="${id}" src="${script}"></script>
 </body>

@@ -113,6 +113,8 @@ const preview: Preview = {
             // tokens.css and highlighting.ts key off body.vscode-dark/-light,
             // so the class must live on <body>, not just the wrapper div.
             document.body.classList.remove('vscode-dark', 'vscode-light', 'vscode-high-contrast');
+            // The panel's page carries where the template pictures live.
+            document.body.dataset.pictures = './templates';
             document.body.classList.add('sk-viewer', theme.bodyClass);
 
             // tokens.css declares its tokens on :root, and a custom property's

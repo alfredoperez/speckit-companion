@@ -1363,7 +1363,7 @@ export const DocumentNarrow: Story = {
 export const NewWorkflow: Story = {
     name: 'New workflow',
     render: () => (
-        <div class="builder" style="width: 900px; height: 520px">
+        <div class="builder" style="width: 900px; height: 800px">
             <NewWorkflowModal taken={['shipped', '', 'bugfix']} hasProject active=""
                 presets={CHOICES.presets} onCancel={noop} onCreate={noop} />
         </div>
@@ -1373,7 +1373,7 @@ export const NewWorkflow: Story = {
 export const NewWorkflowFromAnother: Story = {
     name: 'New workflow · seeded from one you are on',
     render: () => (
-        <div class="builder" style="width: 900px; height: 560px">
+        <div class="builder" style="width: 900px; height: 800px">
             <NewWorkflowModal taken={['shipped', '', 'bugfix']} hasProject active="bugfix"
                 presets={CHOICES.presets} onCancel={noop} onCreate={noop} />
         </div>
@@ -1383,9 +1383,20 @@ export const NewWorkflowFromAnother: Story = {
 export const NewWorkflowNarrow: Story = {
     name: 'New workflow · a sheet when narrow',
     render: () => (
-        <div class="builder" style="width: 380px; height: 640px">
+        <div class="builder" style="width: 380px; height: 760px">
             <NewWorkflowModal taken={['shipped']} hasProject={false} active=""
-                presets={[]} onCancel={noop} onCreate={noop} />
+                presets={CHOICES.presets} onCancel={noop} onCreate={noop} />
+        </div>
+    ),
+};
+
+export const NewWorkflowOlderExtension: Story = {
+    name: 'New workflow · an installed extension that sends no facts',
+    render: () => (
+        <div class="builder" style="width: 900px; height: 800px">
+            <NewWorkflowModal taken={['shipped', '']} hasProject={false} active=""
+                presets={CHOICES.presets.map(({ name, label, summary }) => ({ name, label, summary }))}
+                onCancel={noop} onCreate={noop} />
         </div>
     ),
 };
