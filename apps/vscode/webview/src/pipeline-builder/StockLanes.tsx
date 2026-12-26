@@ -1,5 +1,4 @@
 // Spec Kit's own steps as lanes, with the hooks registered on each and what opens from them. Both boards draw these.
-import { useState } from 'preact/hooks';
 import { HookWhen, StockHookDraft, StockHookRow, StockStepRow } from '../../../src/protocol/pipeline';
 import { WriteAnswer } from './AddedLine';
 import { HookIcon } from './HookIcon';
@@ -196,16 +195,5 @@ export function StockHookDialogs({ steps, open, onOpen, onOpenRegistry, ...props
             onToggle={() => props.onSetHook({ ...address, enabled: !hook.enabled })}
             onEdit={() => onOpen({ kind: 'edit', key: open.key })}
             onRemove={remove} onOpenRegistry={onOpenRegistry} />
-    );
-}
-
-/** The extra steps with everything they open, for the Companion board, which has no lanes of this kind. */
-export function ExtraSteps({ steps, ...actions }: HookActions & { steps: StockStepRow[] }) {
-    const [open, setOpen] = useState<HookOpen | null>(null);
-    return (
-        <>
-            <ExtraLanes steps={steps} open={open} onOpen={setOpen} onSetHook={actions.onSetHook} />
-            <StockHookDialogs {...actions} steps={steps} open={open} onOpen={setOpen} />
-        </>
     );
 }

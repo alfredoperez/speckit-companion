@@ -217,7 +217,7 @@ function installedCommands(workspaceRoot: string): string[] {
 
 /** The step a lifecycle hook key names, from the command it dispatches: `speckit.bug.fix` fires `before_bug_fix`. */
 function stepName(command: string, id: string): string {
-    const named = /^speckit[.-](?:companion[.-])?([a-z][a-z.-]*)$/.exec(command);
+    const named = /^speckit[.-](?:companion[.-]|github[.-](?=taskstoissues$))?([a-z][a-z.-]*)$/.exec(command);
     return named ? named[1].replace(/^bug-/, 'bug.').replace(/\./g, '_') : id;
 }
 
