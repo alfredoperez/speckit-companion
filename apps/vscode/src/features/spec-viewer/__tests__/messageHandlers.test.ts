@@ -1418,6 +1418,29 @@ describe('Tasks in the viewer while the plan waits for an answer', () => {
     });
 });
 
+describe('answering the question a plan stopped at', () => {
+    const fs = require('fs');
+    const os = require('os');
+    const path = require('path');
+    const { startStep } = require('../../specs/stepLifecycle');
+
+    it.each([
+        ['[NEEDS CLARIFICATION: Follow the rule or make an exception?]', 1],
+        ['Follow the rule.', 0],
+    ])('with "Decide: %s" sends the answer to the plan step %i time(s)', async (decide, sent) => {
+        jest.clearAllMocks();
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-answer-'));
+        fs.writeFileSync(path.join(dir, 'plan.md'), `Decide: ${decide}`);
+        const deps = createMockDeps({ resolveWorkflowSteps: jest.fn().mockResolvedValue([{ name: 'plan', command: 'speckit.plan', file: 'plan.md' }]) });
+        await createMessageHandlers(dir, deps)({ type: 'answerPlan', answer: 'Make an\nexception' });
+        fs.rmSync(dir, { recursive: true });
+        const prompts = (deps.executeInTerminal as jest.Mock).mock.calls.map(([p]) => p);
+        expect(prompts).toHaveLength(sent);
+        for (const prompt of prompts) expect(prompt).toContain('plan.md: "Make an exception"');
+        expect(startStep).not.toHaveBeenCalled();
+    });
+});
+
 describe('the viewer forward button when the dispatched command never runs', () => {
     const { readSpecContextSyncSafe } = require('../../specs/specContextReader');
     const { startStep, retractStepStart } = require('../../specs/stepLifecycle');

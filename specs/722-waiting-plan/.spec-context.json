@@ -1,0 +1,409 @@
+{
+  "workflow": "companion",
+  "specName": "A plan that waits for your answer says so",
+  "branch": "1165-waiting-plan",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:43.281Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.254Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.465Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.466Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.467Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.468Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:44.614Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:32:44.877Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:32:44.877Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:32:44.878Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:32:44.878Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:32:44.908Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:36:44.537Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:36:45.124Z"
+    }
+  ],
+  "request": "A plan that waits for your answer says so\n\n## Context\n\nWhen a request breaks a project rule, or leaves a choice open, the plan stops and asks. The question is on the plan page, but it has no Answer button, and the footer still says the step is running.\n\n## Goal\n\nYou can see that a plan waits for you, and answer it on the page.\n\n## Acceptance criteria\n\n- The viewer says the plan waits for your answer, and the step doesn't look busy.\n- The question has buttons for its answers, and an answer reaches the plan step.\n- The sidebar shows that the spec waits for you.\n- The Copilot board shows the same notice.\n- After the answer, the run goes on as it does today.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/ledger/reviewDocs.ts` gives a rule question no button (`RULE_QUESTION`). `planQuestion.ts` and `open_plan_question` in `write-context.py` already detect it.\n- `openQuestionsOf` in `stateDerivation.ts` counts `spec.md` only.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Questions the spec asks, which Clarify already covers"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The viewer MUST say the plan waits for an answer, and the step MUST NOT look busy",
+      "tests": [
+        "packages/viewer/src/core/__tests__/planQuestion.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "The question MUST have a button per known answer, and the answer MUST reach the plan step",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "The sidebar MUST show that the spec waits",
+      "assumes": "It reads the same helper the viewer does; no test opens the row"
+    },
+    "FR-004": {
+      "title": "The Copilot board MUST show the same notice and send the answer",
+      "tests": [
+        "apps/copilot-canvas/tests/server.test.mjs"
+      ]
+    },
+    "FR-005": {
+      "title": "The run MUST go on after the answer as it does today",
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/dispatchStep.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 24,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A plan that stopped at a question says it waits for you, and takes the answer on the page",
+  "size": "simple",
+  "source": "#1165",
+  "approach": "Read the question once in `packages/viewer/src/core/planQuestion.ts`, and use it in the viewer, the sidebar, the prompts and the board",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The plan's question shows and takes its answer in the viewer, the sidebar and the board",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/speckit-extension/nodes/plan/ask-choice.md",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/specs/planQuestion.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/SpecHeader.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/StepTab.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/stepInFlight.ts",
+        "packages/viewer/src/view/__tests__/docReview.test.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "packages/viewer/src/view/docReview.ts",
+        "packages/viewer/styles/_doc-review.css",
+        "packages/viewer/styles/_navigation.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The plan's question shows and takes its answer in the viewer, the sidebar and the board",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/speckit-extension/nodes/plan/ask-choice.md",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/specs/planQuestion.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/SpecHeader.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/StepTab.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/stepInFlight.ts",
+        "packages/viewer/src/view/__tests__/docReview.test.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "packages/viewer/src/view/docReview.ts",
+        "packages/viewer/styles/_doc-review.css",
+        "packages/viewer/styles/_navigation.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The plan's question shows and takes its answer in the viewer, the sidebar and the board",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/speckit-extension/nodes/plan/ask-choice.md",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/specs/planQuestion.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/SpecHeader.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/StepTab.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/stepInFlight.ts",
+        "packages/viewer/src/view/__tests__/docReview.test.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "packages/viewer/src/view/docReview.ts",
+        "packages/viewer/styles/_doc-review.css",
+        "packages/viewer/styles/_navigation.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The plan's question shows and takes its answer in the viewer, the sidebar and the board",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/speckit-extension/nodes/plan/ask-choice.md",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/core/types/specContext.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/messageHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/specs/planQuestion.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts",
+        "apps/vscode/webview/src/spec-viewer/components/FooterActions.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/SpecHeader.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/StepTab.stories.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts",
+        "packages/viewer/src/contract/viewerState.ts",
+        "packages/viewer/src/core/markdown/ledger/reviewDocs.ts",
+        "packages/viewer/src/core/stepInFlight.ts",
+        "packages/viewer/src/view/__tests__/docReview.test.ts",
+        "packages/viewer/src/view/components/SpecHeader.tsx",
+        "packages/viewer/src/view/components/StepTab.tsx",
+        "packages/viewer/src/view/docReview.ts",
+        "packages/viewer/styles/_doc-review.css",
+        "packages/viewer/styles/_navigation.css"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The answer is given in the question's own row",
+      "why": "One place holds the question and its answer",
+      "rejected": "A band above every tab, which shows the question twice",
+      "by": "agent",
+      "at": "2026-12-26T02:36:33.216Z"
+    },
+    {
+      "decision": "The open-choice step writes its options on the Decide line",
+      "why": "The page can only offer answers the plan holds",
+      "rejected": "Buttons for rule questions only",
+      "by": "agent",
+      "at": "2026-12-26T02:36:33.216Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A plan that stopped at a question says it waits for you, and takes the answer on the page"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether every assistant replaces the question on the Decide line right after it gets the answer",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.6,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "9832e114",
+      "tree": "1a4ae595c16f7e8429e9487a533a18e03e0b85b3"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.9,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "9832e114",
+      "tree": "1a4ae595c16f7e8429e9487a533a18e03e0b85b3"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx, packages/viewer/src/core/markdown/ledger/reviewDocs.ts"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:36:43.837Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:36:43.837Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:36:43.837Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:36:44.636Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:36:44.769Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:36:45.326Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -245,3 +245,24 @@ export const WithOpenQuestions: Story = {
         return <SpecHeader />;
     },
 };
+
+// The plan stopped at a question: the button opens the row that takes the answer.
+export const PlanWaitsForAnswer: Story = {
+    render: () => {
+        navState.value = mockNavState({
+            specContextName: 'Profile Photo Upload',
+            docTypeLabel: 'Specification',
+        });
+        vs.value = {
+            status: 'planning',
+            activeStep: 'plan',
+            steps: {},
+            pulse: null,
+            highlights: [],
+            activeSubstep: null,
+            footer: [],
+            planQuestion: { question: 'Follow the rule or make an exception?', answers: ['Follow the rule', 'Make an exception'] },
+        };
+        return <SpecHeader />;
+    },
+};

@@ -1,4 +1,5 @@
-import { markdownHtml, navState, viewerState } from '../signals';
+import { effect } from '@preact/signals';
+import { markdownHtml, navState, viewerMode, viewerState } from '../signals';
 import { onAction } from '../host';
 import { TITLE_PREFIX } from '../../core/specTitle';
 import { formatStatusLabel } from '../../core/statuses';
@@ -13,12 +14,32 @@ export function documentTitle(html: string): string | null {
     return text || null;
 }
 
+let stopWaiting: (() => void) | undefined;
+
+/** Opens the plan at the row that takes the answer; from another document the page has to load first. */
+function goToPlanQuestion(): void {
+    const show = () => document.querySelector('#markdown-content [data-waiting]')?.scrollIntoView({ block: 'center' });
+    stopWaiting?.();
+    viewerMode.value = 'document';
+    if (navState.value?.currentDoc === 'plan') {
+        requestAnimationFrame(show);
+        return;
+    }
+    stopWaiting = effect(() => {
+        if (navState.value?.currentDoc !== 'plan' || !markdownHtml.value.includes('data-waiting')) return;
+        requestAnimationFrame(show);
+        queueMicrotask(() => stopWaiting?.());
+    });
+    onAction({ type: 'stepperClick', phase: 'plan' });
+}
+
 export function SpecHeader() {
     const ns = navState.value;
     const vs = viewerState.value;
     if (!ns) return null;
 
-    const badgeText = vs ? formatStatusLabel(vs.status) : ns.badgeText;
+    const planWaits = !!vs?.planQuestion;
+    const badgeText = planWaits ? 'Waiting for you' : vs ? formatStatusLabel(vs.status) : ns.badgeText;
     const statusClass = ns.report?.badgeTone ? `report-${ns.report.badgeTone}` : vs?.status ?? ns.specStatus ?? null;
 
     const assistantName = ns.assistantName;
@@ -76,6 +97,17 @@ export function SpecHeader() {
                                     <span class="codicon codicon-hubot" aria-hidden="true"></span>
                                     <span class="spec-header-branch__name">{assistantName}</span>
                                 </span>
+                            )}
+                            {planWaits && (
+                                <button
+                                    type="button"
+                                    class="spec-header-update-btn spec-header-questions-btn"
+                                    title={vs?.planQuestion?.question}
+                                    onClick={goToPlanQuestion}
+                                >
+                                    <span class="codicon codicon-question" aria-hidden="true"></span>
+                                    Answer the plan's question
+                                </button>
                             )}
                             {openQuestions > 0 && (
                                 <button

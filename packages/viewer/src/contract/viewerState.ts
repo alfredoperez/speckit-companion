@@ -18,6 +18,7 @@ import type {
     ViewerDecision,
     ViewerVerification,
 } from './specContext';
+import type { PlanQuestion } from '../core/planQuestion';
 
 /** A footer action as it crosses to the viewer: the host's visibility predicate is stripped. */
 export interface SerializedFooterAction {
@@ -88,6 +89,8 @@ export interface ViewerState extends SpecLinks {
     reviewComments?: ReviewComment[];
     /** Open `[NEEDS CLARIFICATION]` markers in spec.md. Absent when none. */
     openQuestions?: number;
+    /** The question the plan stopped at and the answers it offers. Absent when the plan waits for nobody. */
+    planQuestion?: PlanQuestion;
     /** Living specs this feature loaded/synced. Absent when none. */
     livingSpecs?: LivingSpecsView;
     /** Reasoning-trail capture, normalized for rendering. */

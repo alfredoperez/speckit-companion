@@ -12,6 +12,8 @@ export interface StepRunState {
     stepBadges?: Record<string, 'not-started' | 'in-progress' | 'completed'>;
     stepHistory?: Record<string, { startedAt?: string; completedAt?: string | null }>;
     taskCompletionPercent?: number;
+    /** The plan stopped at a question, so its open step is not running. */
+    planWaits?: boolean;
 }
 
 /** The step a spec-level `status` says is running, or undefined when it names none. */
@@ -24,6 +26,8 @@ export function isStepInFlight(stepName: string, run: StepRunState): boolean {
     // A recorded completion settles the step even when the top-level status still lags it.
     if (run.stepBadges?.[stepName] === 'completed') return false;
     if (run.stepHistory?.[stepName]?.completedAt) return false;
+
+    if (run.planWaits && stepName === 'plan') return false;
 
     const statusStep = inFlightStepFor(run.status);
     if (statusStep !== undefined) return statusStep === stepName;

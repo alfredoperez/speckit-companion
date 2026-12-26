@@ -35,6 +35,7 @@ export function FooterActions(_props: FooterActionsProps) {
         currentStep: vs.activeStep,
         stepHistory: vs.stepHistory,
         stepBadges: vs.steps,
+        planWaits: !!vs.planQuestion,
     });
     const enhancementButtons = ns?.enhancementButtons ?? [];
 

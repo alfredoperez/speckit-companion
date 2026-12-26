@@ -164,6 +164,12 @@
     color: var(--sk-text-primary);
 }
 
+.step-tab.waiting .step-status {
+    border-color: var(--sk-warning);
+    background: var(--sk-warning-subtle);
+    color: var(--sk-warning);
+}
+
 /* In-flight — the spinning sync glyph carries the signal */
 .step-tab.in-flight .step-status {
     background: var(--sk-accent-subtle);

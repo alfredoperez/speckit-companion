@@ -126,7 +126,7 @@ export function scanSpec(root, id, templates = readTemplates(root)) {
     const specFile = featureSpecName(dir);
     const texts = { spec: readText(join(dir, specFile)), plan: readText(join(dir, 'plan.md')), tasks: readText(join(dir, 'tasks.md')) };
     const files = { spec: texts.spec != null ? specFile : null, plan: texts.plan != null ? 'plan.md' : null, tasks: texts.tasks != null ? 'tasks.md' : null };
-    return buildSpecRow({ id, ctx: readSpecContext(dir), specText: texts.spec, files, written: writtenDocs(texts, templates), tasksText: texts.tasks, updatedAt: latestMtime(dir), recordLive: recordLive(root) });
+    return buildSpecRow({ id, ctx: readSpecContext(dir), specText: texts.spec, files, written: writtenDocs(texts, templates), tasksText: texts.tasks, planText: texts.plan, updatedAt: latestMtime(dir), recordLive: recordLive(root) });
 }
 
 /** The repository's name, even from a linked worktree (the Copilot app runs sessions in one). */

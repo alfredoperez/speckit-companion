@@ -3477,6 +3477,23 @@ var REVIEW_FIELD_LABELS = {
   mustnot: "Must not break"
 };
 
+// packages/viewer/src/core/planQuestion.ts
+var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
+var RULE = /follow the rule or make an exception/i;
+var LETTER = /(?:^|\s)([A-F])[.)]\s+/;
+function parseQuestion(raw) {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (RULE.test(text)) return { question: text, answers: ["Follow the rule", "Make an exception"] };
+  const parts = text.split(LETTER);
+  const inOrder = parts.length >= 5 && parts.every((part, i) => i % 2 === 0 || part === String.fromCharCode(65 + (i - 1) / 2));
+  if (!inOrder) return { question: text, answers: [] };
+  return { question: parts[0].trim(), answers: parts.filter((_, i) => i > 0 && i % 2 === 0).map((a) => a.replace(/[\s·;,.]+$/, "")) };
+}
+function planQuestionOf(plan) {
+  const open = OPEN_DECIDE.exec(plan);
+  return open ? parseQuestion(open[1]) : void 0;
+}
+
 // packages/viewer/src/core/markdown/ledger/reviewDocs.ts
 var REVIEW_DOC_LINE = /^<section class="sk-(?:rf|dc|vc)" (?:data-kind|id)="/;
 var emitted = /* @__PURE__ */ new Set();
@@ -3532,11 +3549,14 @@ var PLAN_DOC = /^#[ \t]+(?:Implementation )?Plan\b/i;
 function button(choice, label) {
   return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
-var RULE_QUESTION = /\[NEEDS CLARIFICATION:.*follow the rule or make an exception|^(?:follow the rule|make an exception)\b[^?]*$/i;
+var RULE_ANSWER = /^(?:follow the rule|make an exception)\b[^?]*$/i;
+function answerButtons(answers) {
+  return answers.map((a) => `<button type="button" class="secondary sk-rf-btn" data-rf-answer>${escapeHtml(a)}</button>`).join("") + '<button type="button" class="ghost sk-rf-btn" data-rf-answer="own">Answer in your own words</button><span class="sk-rf-sent" role="status"></span>';
+}
 function rowActions(row, hasOptions) {
   if (row.id === "unknown") return button("answer", "Answer");
   if (row.id === "assumption") return button("keep", "Keep") + button("overrule", "Overrule");
-  if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text) && !RULE_QUESTION.test(row.text)) {
+  if (row.id === "decide" && hasOptions && !/^none\b/i.test(row.text) && !RULE_ANSWER.test(row.text)) {
     return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
   }
   return "";
@@ -3544,9 +3564,11 @@ function rowActions(row, hasOptions) {
 function renderReviewFirst(rows, hasOptions, inPlan) {
   const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id).kind === "understand") ? "understand" : "solve";
   const body = rows.map((r) => {
-    const actions = rowActions(r, hasOptions);
+    const asked2 = inPlan && r.id === "decide" ? planQuestionOf(`Decide: ${r.text}`) : void 0;
+    const compare = rowActions(r, hasOptions);
+    const actions = asked2 ? answerButtons(asked2.answers) + (asked2.answers.length ? "" : compare) : compare;
     const line = r.line > 0;
-    return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
+    return `<div class="sk-rf-row${line ? " line" : ""}" data-field="${r.id}"${asked2 ? ' data-waiting="true"' : ""}${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(asked2?.question ?? r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ""}${line ? '<div class="line-comment-slot"></div>' : ""}</div>`;
   }).join("");
   return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${inPlan ? "Plan" : "Spec"}</span></div>${body}</section>`;
 }

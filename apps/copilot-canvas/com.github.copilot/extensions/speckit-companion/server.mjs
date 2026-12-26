@@ -11,6 +11,7 @@ import { buildSnapshot, findSpec, readConstitution, readSpecDetail, recordLive, 
 import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
 import { BUSY, recordStep } from './run-record.mjs';
 import { stepEvidence, withRunningStep } from './spec-rules.mjs';
+import { planAnswerText } from './vendor/viewer-core.mjs';
 import { validateRepositoryRoot, validateRoot } from './workspace.mjs';
 import { checkCli, recheckCli, projectHealth } from './health.mjs';
 import { pickFolder } from './folder-picker.mjs';
@@ -511,8 +512,9 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         return deliver(null, 'constitution', prompt);
     }
 
-    async function run(query, command) {
+    async function run(query, command, answer) {
         const spec = requireSpec(query);
+        const answered = command === 'plan' && typeof answer === 'string' && answer.trim() ? planAnswerText(answer) : '';
         if (command === 'ask') return deliver(spec.id, command, buildAskPrompt(present(spec)));
         const set = commandSetFor(state.root, spec.workflow);
         const spelling = availableCommands(set).includes(command) ? resolveCommand(state.root, command, set) : null;
@@ -522,7 +524,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         const startedAt = new Date(now());
         const preamble = buildStepPreamble(command, spec.id, state.root, set, startedAt, writer());
         const file = preamble ? writeRunInstructions(state.root, stepInstructionsName(command, spec.id), runInstructionsDoc(line.split('\n')[0], preamble, spelling?.instructions)) : null;
-        const prompt = buildPrompt(command, spec.id, set, spelling, file);
+        const prompt = buildPrompt(command, spec.id, set, spelling, file) + answered;
         if (!STEP_COMMANDS.includes(command)) return deliver(spec.id, command, prompt, file);
         // The run is known before the send, so a turn that starts while the send is still in flight finds it.
         const earlier = state.runs.get(spec.id);
@@ -645,7 +647,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
                 return sendJson(res, 200, { count: rescan().specs.length });
             }
             if (pathname === '/api/focus') return sendJson(res, 200, focus(body.spec));
-            if (pathname === '/api/run') return sendJson(res, 200, await run(body.spec, body.command));
+            if (pathname === '/api/run') return sendJson(res, 200, await run(body.spec, body.command, body.answer));
             if (pathname === '/api/constitution') return sendJson(res, 200, await runConstitution());
             if (pathname === '/api/specify') return sendJson(res, 200, await specify(body.description, body.workflow));
             if (pathname === '/api/install') return sendJson(res, 200, await install());

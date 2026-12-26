@@ -41,6 +41,8 @@ const planReview = [
     '- **Not a server table:** needs an API and a migration for a per-person preference.',
 ].join('\n');
 
+const planWaits = (question: string) => planReview.replace('Store filters in the URL or in local storage.', `[NEEDS CLARIFICATION: ${question}] No tasks or code before the answer.`);
+
 const optionsWithPictures = [
     '# Implementation Plan: Saved filters',
     '',
@@ -111,6 +113,21 @@ export const SpecDecisionsNeeded: Story = {
 export const PlanDecisionsNeeded: Story = {
     name: 'Decisions needed: plan with its approach settled',
     args: { md: planReview },
+};
+
+export const PlanWaitsOnRule: Story = {
+    name: 'Decisions needed: plan waits on a project rule',
+    args: { md: planWaits('"No new runtime dependency." The request asks for a date library. Follow the rule or make an exception?') },
+};
+
+export const PlanWaitsOnChoice: Story = {
+    name: 'Decisions needed: plan waits on a choice, narrow pane',
+    args: { md: planWaits('Where do the filters live? A. In the URL, so a link shares them (recommended) · B. In local storage, on one machine'), width: 380 },
+};
+
+export const PlanWaitsOnOpenQuestion: Story = {
+    name: 'Decisions needed: plan waits, no known answers',
+    args: { md: planWaits('How many filters can a person save?') },
 };
 
 export const SpecAssumptionKept: Story = {

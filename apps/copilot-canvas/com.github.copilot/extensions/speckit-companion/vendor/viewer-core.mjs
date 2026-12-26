@@ -719,6 +719,26 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
   };
 }
 
+// packages/viewer/src/core/planQuestion.ts
+var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
+var RULE = /follow the rule or make an exception/i;
+var LETTER = /(?:^|\s)([A-F])[.)]\s+/;
+function parseQuestion(raw) {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (RULE.test(text)) return { question: text, answers: ["Follow the rule", "Make an exception"] };
+  const parts = text.split(LETTER);
+  const inOrder = parts.length >= 5 && parts.every((part, i) => i % 2 === 0 || part === String.fromCharCode(65 + (i - 1) / 2));
+  if (!inOrder) return { question: text, answers: [] };
+  return { question: parts[0].trim(), answers: parts.filter((_, i) => i > 0 && i % 2 === 0).map((a) => a.replace(/[\s·;,.]+$/, "")) };
+}
+function planQuestionOf(plan) {
+  const open = OPEN_DECIDE.exec(plan);
+  return open ? parseQuestion(open[1]) : void 0;
+}
+function planAnswerText(answer) {
+  return ` My answer to the question on the Decide: line of plan.md: ${JSON.stringify(answer.replace(/\s+/g, " ").trim())}`;
+}
+
 // packages/viewer/src/core/specDisplayName.ts
 var ACRONYMS = {
   cli: "CLI",
@@ -921,5 +941,7 @@ export {
   isStalenessRelevant,
   linksOf,
   markMissingTests,
+  planAnswerText,
+  planQuestionOf,
   stalenessFrom
 };

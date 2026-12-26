@@ -5,6 +5,7 @@ import {
     STATUSES,
     STEP_NAMES,
 } from '../core/types/specContext';
+import { planQuestionOf } from 'speckit-viewer/core/planQuestion';
 
 export type PromptStep = keyof typeof CANONICAL_SUBSTEPS;
 
@@ -15,9 +16,9 @@ export function isKnownStep(step: string | null | undefined): step is PromptStep
     return !!step && Object.prototype.hasOwnProperty.call(CANONICAL_SUBSTEPS, step);
 }
 
-/** Whether a plan's `Decide:` line still asks something: the same rule as `open_plan_question` in the spec-kit extension's write-context.py. */
+/** Whether a plan's `Decide:` line still asks something. */
 export function planAsks(plan: string): boolean {
-    return /\bDecide\W.*?\[NEEDS CLARIFICATION/i.test(plan);
+    return planQuestionOf(plan) !== undefined;
 }
 
 /** Sent in place of the preamble while the plan asks: a preamble would tell the held step to record its own start and finish. */

@@ -62,7 +62,9 @@ export function StepTab(props: StepTabProps) {
         stepBadges: vs?.steps,
         stepHistory,
         taskCompletionPercent,
+        planWaits: !!vs?.planQuestion,
     };
+    const isWaiting = stepName === 'plan' && !!vs?.planQuestion;
     // The percent host stands in for implement when the rail has no implement entry.
     const hostsRunningImplement = !!isPercentHost && isStepInFlight(IMPLEMENT_STEP, run);
     const hostsRunningConverge = !!isPercentHost && !hostsRunningImplement && isConvergeInFlight(run);
@@ -79,13 +81,14 @@ export function StepTab(props: StepTabProps) {
     const vsCompleted = (vs?.highlights?.includes(stepName) ?? false) && stepDocExists;
     const vsSubstep = vs?.activeSubstep?.step === stepName ? vs.activeSubstep.name : null;
 
-    // Collapse to four canonical states (R007, R008).
-    // Precedence: locked > in-flight > done > current; default = untouched.
-    let canonicalState: 'current' | 'done' | 'in-flight' | 'locked' | null = null;
+    // Precedence: locked > in-flight > waiting > done > current; default = untouched.
+    let canonicalState: 'current' | 'done' | 'in-flight' | 'locked' | 'waiting' | null = null;
     if (isLocked) {
         canonicalState = 'locked';
     } else if (isWorking) {
         canonicalState = 'in-flight';
+    } else if (isWaiting) {
+        canonicalState = 'waiting';
     } else if (stepDocExists || vsCompleted) {
         canonicalState = 'done';
     } else if (isViewing) {
@@ -107,7 +110,7 @@ export function StepTab(props: StepTabProps) {
     const showPercentLabel = canonicalState === 'in-flight' && hostsRunningImplement;
 
     // Status content: ✓ done, empty otherwise. The percentage is its own label.
-    const statusIcon = canonicalState === 'done' && !showPercentLabel ? '✓' : '';
+    const statusIcon = canonicalState === 'waiting' ? '?' : canonicalState === 'done' && !showPercentLabel ? '✓' : '';
 
     // The in-flight indicator renders a spinning `sync` codicon: looping arrows
     // that read as "actively working" at a glance. It now fires for EVERY
@@ -121,7 +124,7 @@ export function StepTab(props: StepTabProps) {
     const baseTooltip = STEP_TOOLTIPS[phase] ?? doc.label;
     const tooltip = isLocked
         ? `${baseTooltip} (disabled while ${activeStep} is running)`
-        : baseTooltip;
+        : isWaiting ? `${baseTooltip} (waiting for your answer)` : baseTooltip;
 
     // A hosted implement run already carries its progress in the percent label; a hosted converge times itself.
     const runEntry = hostsRunningConverge ? stepHistory?.[CONVERGE_STEP] : stepHistory?.[phase] ?? stepHistory?.[stepName];

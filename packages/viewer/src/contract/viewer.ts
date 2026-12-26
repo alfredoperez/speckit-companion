@@ -553,6 +553,11 @@ export type DocReviewAction =
           lineNum: number;
           lineContent: string;
       }
+    // An answer to the question the plan stopped at; without one, the host asks for the person's own words
+    | {
+          type: 'answerPlan';
+          answer?: string;
+      }
     // A Pass, Fail or Skip on a verify.md step; `none` clears it
     | {
           type: 'verifyResult';

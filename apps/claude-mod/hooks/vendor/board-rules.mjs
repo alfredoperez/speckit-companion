@@ -683,6 +683,21 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     converge
   };
 }
+var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
+var RULE = /follow the rule or make an exception/i;
+var LETTER = /(?:^|\s)([A-F])[.)]\s+/;
+function parseQuestion(raw) {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (RULE.test(text)) return { question: text, answers: ["Follow the rule", "Make an exception"] };
+  const parts = text.split(LETTER);
+  const inOrder = parts.length >= 5 && parts.every((part, i) => i % 2 === 0 || part === String.fromCharCode(65 + (i - 1) / 2));
+  if (!inOrder) return { question: text, answers: [] };
+  return { question: parts[0].trim(), answers: parts.filter((_, i) => i > 0 && i % 2 === 0).map((a) => a.replace(/[\s·;,.]+$/, "")) };
+}
+function planQuestionOf(plan) {
+  const open = OPEN_DECIDE.exec(plan);
+  return open ? parseQuestion(open[1]) : void 0;
+}
 
 // apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/tasks.mjs
 var FENCE_PATTERN2 = /^\s*(`{3,}|~{3,})/;
@@ -873,7 +888,7 @@ function statusFromSteps(steps) {
 function withRunningStep(row, step) {
   const steps = { ...row.steps, [step]: "in-progress" };
   const status = RUNNING_STATUS[step];
-  return { ...row, steps, status, statusLabel: specStatusLabel(status), done: false };
+  return { ...row, planQuestion: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 function stepEvidence(row, step) {
   if (step === "implement") return Boolean(row.tasks && row.tasks.total > 0 && row.tasks.checked === row.tasks.total);
@@ -902,7 +917,7 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
   const steps = recordLive ? fillFromFiles(ctx, recorded, fromFiles) : filesLead(recorded, fromFiles);
   return PIPELINE_STEPS.every((step) => steps[step] === recorded[step]) ? null : steps;
 }
-function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, updatedAt, recordLive = true }) {
+function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, planText = null, updatedAt, recordLive = true }) {
   const name = id.split("/").pop();
   const tasks = tasksText != null ? countTaskCheckboxes(tasksText) : null;
   const present = written ?? { spec: Boolean(files.spec), plan: Boolean(files.plan), tasks: Boolean(files.tasks) };
@@ -915,6 +930,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, upd
   const history = Array.isArray(ctx?.history) ? ctx.history : [];
   const lastActivity = history.reduce((max, e) => typeof e?.at === "string" && e.at > max ? e.at : max, "") || null;
   const done = status ? TERMINAL.has(status) : steps.implement === "completed";
+  const planQuestion = planText && !done && steps.tasks === "not-started" ? planQuestionOf(planText) ?? null : null;
   const pendingReviews = Array.isArray(ctx?.reviewComments) ? ctx.reviewComments.filter((c) => c?.status !== "applied").length : 0;
   return {
     id,
@@ -922,12 +938,13 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, upd
     number: name.match(/^(\d+)-/)?.[1] ?? null,
     local: name.startsWith("_"),
     title: typeof ctx?.specName === "string" && ctx.specName || firstHeading2(specText) || name,
+    planQuestion,
     openQuestions: specText ? clarificationsIn(specText).length : 0,
     workflow: typeof ctx?.workflow === "string" ? ctx.workflow : null,
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,
     hasContext: ctx != null,
     status,
-    statusLabel: specStatusLabel(status),
+    statusLabel: planQuestion ? "Waiting for you" : specStatusLabel(status),
     currentStep: typeof ctx?.currentStep === "string" ? ctx.currentStep : null,
     steps,
     tasks,

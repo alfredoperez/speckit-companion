@@ -267,6 +267,8 @@ button { font: inherit; color: inherit; }
 .mini-rail span[data-state="completed"] { background: var(--accent); }
 .mini-rail span[data-state="in-progress"] { background: var(--warning); animation: pulse 1.6s ease-in-out infinite; }
 
+.mini-rail span[data-state="waiting"] { background: var(--warning); }
+
 @keyframes pulse { 50% { opacity: 0.45; } }
 
 /* ---------- detail ---------- */
@@ -317,7 +319,7 @@ button { font: inherit; color: inherit; }
     background: var(--border);
 }
 .rail li:first-child::before { display: none; }
-.rail li[data-state="completed"]::before, .rail li[data-state="in-progress"]::before { background: var(--accent); }
+.rail li[data-state="completed"]::before, .rail li[data-state="in-progress"]::before, .rail li[data-state="waiting"]::before { background: var(--accent); }
 .rail-node {
     display: grid;
     place-items: center;
@@ -332,6 +334,7 @@ button { font: inherit; color: inherit; }
 }
 .rail li[data-state="completed"] .rail-node { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .rail li[data-state="in-progress"] .rail-node { border-color: var(--warning); color: var(--warning); animation: pulse 1.6s ease-in-out infinite; }
+.rail li[data-state="waiting"] .rail-node { border-color: var(--warning); color: var(--warning); }
 .sb-rail-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .rail li[data-state="not-started"] .sb-rail-label { color: var(--text-body); }
 .rail-state { font-size: 11.5px; color: var(--text-muted); }
@@ -349,6 +352,8 @@ button { font: inherit; color: inherit; }
 .next-copy { flex: 1; min-width: 0; }
 .next-title { margin: 0; font-weight: 600; color: var(--text-primary); }
 .next-why { margin: 2px 0 0; font-size: 13px; color: var(--text-body); }
+.next-answer { display: flex; flex-wrap: wrap; gap: 6px; }
+.next-answer input { flex: 1; min-width: 180px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font: inherit; }
 .next-more { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
 .btn.sent { background: var(--success-subtle); border-color: var(--success); color: var(--success); }
 .command-hint { margin: 0; font-size: 12px; color: var(--text-muted); }
