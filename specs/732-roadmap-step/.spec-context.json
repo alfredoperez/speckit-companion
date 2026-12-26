@@ -1,0 +1,397 @@
+{
+  "workflow": "companion",
+  "specName": "Split a change too big for one spec",
+  "branch": "1148-roadmap-step",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:12:28.668Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.127Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.324Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.325Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.326Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.327Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:16:43.459Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.679Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.679Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.679Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.680Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:16:43.709Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:16:55.916Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:16:56.871Z"
+    }
+  ],
+  "request": "#1148 Add an optional roadmap step that splits an oversized change\n\n## Context\n\nSpec Kit describes \"spec of specs\": one pass breaks a feature that is too big into smaller specs, and each runs its own cycle. Companion sizes a change as oversized today, but has nothing to split it.\n\n## Goal\n\nAn optional Specify step, offered as a template in the Workflow Builder the way Forward specs is. For an oversized change it proposes independent slices, asks before it splits, and links each slice to its parent.\n\n## Acceptance criteria\n\n- The step is off unless a project picks its template.\n- For an oversized request, it shows the proposed slices and waits for a yes before creating anything.\n- After a yes, a parent folder holds a roadmap, and each slice is its own spec that names its parent.\n- In a sandbox, one oversized request produces a parent with three linked slices.\n- A hands-off run never splits a change on its own.\n- A change that is not oversized runs as it does today.\n\n<details><summary>Technical details</summary>\n\n- A new node under `apps/speckit-extension/nodes/specify/`, modelled on `follow-spec.md`; the size comes from `classify-size.md`.\n- A new parent field in `.spec-context.json`, beside `extends` and `supersedes`. Writers keep the store's guarantees.\n- Stays optional until a benchmark shows it helps.\n- Before building, compare with the sizing extension proposed in Spec Kit (github/spec-kit#5905). A project that has both must not be sized twice.\n- Changelog line goes in `apps/speckit-extension/CHANGELOG.md`. No version bump on the branch.\n\n</details>\n\nPart of #1150.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Specify stops after the split",
+      "why": "Each slice is written when its turn comes, so it can use what the earlier ones decided",
+      "rejected": "Drafting every slice in full at once",
+      "by": "agent",
+      "at": "2026-12-26T03:16:42.745Z"
+    },
+    {
+      "decision": "The parent keeps the status Draft",
+      "why": "It is never planned or built, so no step's status fits it",
+      "rejected": "Marking it completed before any slice is built",
+      "by": "agent",
+      "at": "2026-12-26T03:16:42.745Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify/roadmap.md",
+    "area: apps/speckit-extension/scripts/roadmap.py"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The step be off unless a project picks its template.",
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Nothing be created before a yes.",
+      "tests": [
+        "apps/speckit-extension/tests/test_roadmap.py"
+      ]
+    },
+    "FR-003": {
+      "title": "Each slice be its own spec that names its parent.",
+      "tests": [
+        "apps/speckit-extension/tests/test_roadmap.py"
+      ]
+    },
+    "FR-004": {
+      "title": "A hands-off run NOT split a change.",
+      "tests": [
+        "apps/speckit-extension/tests/test_roadmap.py"
+      ]
+    },
+    "FR-005": {
+      "title": "A change that is not oversized run as it does today.",
+      "assumes": "the step says to go on, and default projects do not have it"
+    },
+    "FR-006": {
+      "title": "A project with Spec Kit's own sizing extension NOT be asked twice.",
+      "assumes": "that extension is not released yet, so only the instruction exists"
+    }
+  },
+  "classification": {
+    "projectedFiles": 16,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "Whether people want the first slice drafted right after the yes instead of running one more command",
+  "intent": "A change too big for one spec becomes smaller linked specs, after a person says yes",
+  "size": "simple",
+  "source": "#1148",
+  "approach": "An optional step after the size check shows the slices and waits",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): an optional step splits a change too big for one spec",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/specify/_order.yml",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir.md",
+        "apps/speckit-extension/scripts/capture.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/tests/test_presets.py",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts"
+      ],
+      "wave": "T001-T007"
+    }
+  },
+  "verified": [
+    {
+      "what": "roadmap",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p test_roadmap.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.6,
+      "result": "---------------------------------------------------------------------- · Ran 3 tests in 3.557s · OK",
+      "commit": "1c32064f",
+      "tree": "81bf74ff91f89871d3f9502b71b15dedb55044cb"
+    },
+    {
+      "what": "presets",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p test_presets.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.1,
+      "result": "---------------------------------------------------------------------- · Ran 29 tests in 5.937s · OK",
+      "commit": "1c32064f",
+      "tree": "81bf74ff91f89871d3f9502b71b15dedb55044cb"
+    },
+    {
+      "what": "packing list",
+      "command": "python3 apps/speckit-extension/scripts/package-manifest.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[package-manifest] OK — 20 runtime scripts, closure matches the declared list",
+      "commit": "1c32064f",
+      "tree": "81bf74ff91f89871d3f9502b71b15dedb55044cb"
+    },
+    {
+      "what": "generated commands",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "1c32064f",
+      "tree": "81bf74ff91f89871d3f9502b71b15dedb55044cb"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 7 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:16:56.147Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:16:56.330Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:16:57.230Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

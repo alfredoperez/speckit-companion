@@ -227,6 +227,11 @@ class WhatEachPresetChanges(unittest.TestCase):
         self.assertEqual([n for n in nodes if n != "follow-spec"], assemble.default_order("specify"))
         self.assertEqual(nodes.index("follow-spec") + 1, nodes.index("classify-size"))
 
+    def test_roadmap_asks_after_the_size_and_before_the_draft(self):
+        nodes = self.build_with("roadmap").nodes_in("specify")
+        self.assertEqual([n for n in nodes if n != "roadmap"], assemble.default_order("specify"))
+        self.assertEqual(nodes[nodes.index("roadmap") - 1:nodes.index("roadmap") + 2], ["persist-size", "roadmap", "draft-spec"])
+
     def test_more_checks_turns_on_every_review_addition_and_the_check_by_hand(self):
         project = self.build_with("more-checks")
         for command, additions in {

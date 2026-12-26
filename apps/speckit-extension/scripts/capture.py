@@ -47,7 +47,7 @@ def _coerce_value(raw: str):
 # `request` is write-once, so only `set_request` may write it.
 PROTECTED_SET_KEYS = frozenset({"history", "transitions", "status", "currentStep", "request", "hookRuns", "requirements_check"})
 # Kept exactly as written: a ticket named "42" or "none" is still that ticket.
-TEXT_SET_KEYS = frozenset({"source", "extends", "supersedes"})
+TEXT_SET_KEYS = frozenset({"source", "extends", "supersedes", "parent"})
 
 
 def set_fields(feature_dir: Path, pairs: list[str]) -> Path | None:

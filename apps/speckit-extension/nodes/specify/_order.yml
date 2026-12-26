@@ -60,6 +60,7 @@ optional:
   - ask-choice
   - project-context
   - follow-spec
+  - roadmap
 
 variants:
   classify-size: [classify-size-simple]

@@ -183,6 +183,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Specify | **Ask about an open choice** | On a small change, asks the one choice your request left open and waits for your answer. Larger changes ask it in the plan. | More checks |
 | Specify | **Read the project file** | Reads the project's mission, non-goals and stack before drafting, and flags a spec that contradicts a non-goal. | None |
 | Specify | **Find the spec this change follows** | Finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting. | Forward specs |
+| Specify | **Split an oversized change** | When a change is too big for one spec, proposes smaller ones, waits for your yes, and links each to a roadmap. | Roadmap |
 | Plan | **Open with what to review** | Opens the plan with the one choice to make, the riskiest file and what must not break. | More checks |
 | Plan | **Name the approach and the ones not taken** | Names the chosen approach and why each obvious alternative lost. | More checks |
 | Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | More checks |
@@ -243,17 +244,32 @@ When you change your mind after work has started, `/speckit.companion.amend` edi
 
 Companion doesn't write changes back into an older spec. To bring a spec back in line with the code, use the community [`reconcile`](https://github.com/stn1slv/spec-kit-reconcile) extension for Spec Kit. It updates the feature's own spec, plan and tasks.
 
-Each spec's `.spec-context.json` can record three lineage fields:
+Each spec's `.spec-context.json` can record four lineage fields:
 
 | Field | Meaning |
 | --- | --- |
 | `source` | The ticket the spec came from, as an id or a URL |
 | `extends` | An earlier spec folder this one builds on |
 | `supersedes` | An earlier spec folder this one replaces |
+| `parent` | The spec folder whose roadmap this one is a slice of |
 
 ### Starting from an earlier spec
 
 The **Forward specs** template in the [Workflow Builder](/docs/customize/workflow-builder) adds a step to Specify for a change that follows an earlier one. It looks through your finished specs, shows the one it found with the decisions to keep or change, and asks before it links it. The new spec then opens with a **Builds on** section that says which decisions it keeps and which it changes. In a hands-off run it links only a spec your request names.
+
+### Splitting a big change
+
+The **Roadmap** template in the [Workflow Builder](/docs/customize/workflow-builder) adds a step to Specify for a change too big for one spec. When the size check says **oversized**, it shows two to six smaller specs, each one something you can use by itself, and waits. Nothing is created before you say yes.
+
+After a yes, the folder you started keeps only a `roadmap.md` that lists the slices in order. Each slice gets its own numbered folder with a short draft that links back to the roadmap. Run specify on one to write it in full, then plan and build it like any other spec:
+
+```bash
+/speckit.companion.specify specs/006-saved-filters
+```
+
+Commit the roadmap first when your project makes a branch or a worktree per spec. The Spec chain card below doesn't draw roadmaps yet; the links in the two documents do that.
+
+You can also keep one spec. A hands-off run never splits a change: it notes the slices it saw and goes on with the whole change. If Spec Kit's `spec-size` extension already asked you, the step doesn't ask again.
 
 ### Following the chain
 
