@@ -1,0 +1,270 @@
+{
+  "workflow": "companion",
+  "specName": "Spec page faults",
+  "branch": "1232-spec-page-faults",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:07:54.651Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.347Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.542Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.543Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.544Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.545Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:07:57.684Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:09:31.449Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:09:31.450Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:09:31.450Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:09:31.450Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:09:31.478Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:09:40.279Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:10:00.466Z"
+    }
+  ],
+  "request": "The Spec page: five faults still on next\n\nPart of #1229.\n\nA read-through of nine real specs found faults on the Spec page that are still on `next` after #1215.\n\n## Still wrong\n\n| What is wrong | Today's picture |\n|---|---|\n| A requirement turns \"Covered\" as soon as any task names it, done or not. | seen in code |\n| The label \"Covered by a scenario\" is wider than its lane, so edge-case titles print under it. It shows on fewer rows since #1215, and still overlaps there. | `stock/spec-light.png`, `normal/spec-light.png` |\n| Requirement text wraps beside a status lane that is kept empty on every row. | `normal/spec-light.png` |\n| A fold hides a single scenario behind \"1 more scenario\". | `normal/spec-light.png` |\n| GIVEN, WHEN and THEN are 10px. | `normal/spec-light.png` |\n\n## Seen in the 25 December pictures, confirm on `next` first\n\n| What was seen | Picture |\n|---|---|\n| Sections start at uneven distances, and a count's tail sits off its line. | `normal/spec-light.png` |\n\n## Done when\n\n- A requirement says \"Covered\" only when a task that names it is done.\n- No label overlaps the text beside it, at any width.\n- A row with no status uses the full width.\n- A fold never hides just one item.\n- The scenario labels are as readable as the text around them.\n- One test per fault in the first table fails before the fix.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/ledger/specDoc.ts`: line 199 (covered), 234 (scenario badge), 23 and 164 to 168 (`FOLD_AFTER = 2`).\n- `packages/viewer/styles/_tokens.css:33` (the 96px lane), `_ledger-spec.css:14`, `:54` and `:98`.\n- Critique findings 12, 52, 62, 70, 75 and 79.\n\n</details>",
+  "unattended": true,
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Fix five faults on the Spec page",
+  "approach": "Status lane sized by its words and left out when empty; coverage from done tasks",
+  "size": "simple",
+  "source": "#1232",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Coverage from done tasks, full-width rows, no fold of one, readable scenario labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/navigate/what-each-file-becomes.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_tokens.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Coverage from done tasks, full-width rows, no fold of one, readable scenario labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/navigate/what-each-file-becomes.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_tokens.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Coverage from done tasks, full-width rows, no fold of one, readable scenario labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/navigate/what-each-file-becomes.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_tokens.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Coverage from done tasks, full-width rows, no fold of one, readable scenario labels",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/navigate/what-each-file-becomes.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_tokens.css"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Real documents drawn in light, dark and narrow",
+      "result": "looked at"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "1de197de",
+      "tree": "860bfc6e52ace3993f48114e0fbc2baf9e681d54"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest ledgerSpec readingCss",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.0,
+      "result": "Snapshots:   0 total · Time:        3.092 s, estimated 6 s · Ran all test suites matching /ledgerSpec|readingCss/i.",
+      "commit": "1de197de",
+      "tree": "860bfc6e52ace3993f48114e0fbc2baf9e681d54"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Coverage from done tasks, full-width rows, no fold of one, readable scenario labels"
+    }
+  },
+  "last_action": "Reviewed once and fixed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "The status lane's width beside long titles in other themes",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 19 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:09:40.099Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:09:40.099Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:09:40.099Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:09:40.331Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:09:40.388Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:10:00.679Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

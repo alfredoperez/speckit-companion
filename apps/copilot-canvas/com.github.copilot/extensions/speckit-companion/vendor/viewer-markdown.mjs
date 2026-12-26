@@ -3064,6 +3064,9 @@ function sectionHead(label, count, tail = "") {
 function idLane(id) {
   return id ? `<span class="lg-sp-id">${escapeHtml(id)}</span>` : '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>';
 }
+function trailLane(html) {
+  return html && `<span class="lg-sp-trail">${html}</span>`;
+}
 var EDGE_OR_ASSUMPTION = "(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}";
 var OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
 function ownId(text) {
@@ -3121,7 +3124,7 @@ function renderStoryIndex(model) {
 }
 function scenarioHtml(scenario) {
   const rows = splitScenario(scenario).map((step) => {
-    const kw = step.kw ? `<span class="lg-sp-kw lg-sp-kw--${step.kw}">${step.kw.toUpperCase()}</span>` : '<span class="lg-sp-kw"></span>';
+    const kw = step.kw ? `<span class="lg-sp-kw lg-sp-kw--${step.kw}">${step.kw[0].toUpperCase()}${step.kw.slice(1)}</span>` : '<span class="lg-sp-kw"></span>';
     return `<div class="lg-sp-step">${kw}<span class="lg-sp-steptext">${inl(step.text)}</span></div>`;
   }).join("");
   return `<div class="lg-sp-scn">${rows}</div>`;
@@ -3131,8 +3134,9 @@ function renderStoryCard(story, model) {
   const trail = pr ? `<div class="lg-sp-headtrail"><span class="lg-sp-prog">${progress(pr.done, pr.total)}</span></div>` : "";
   const why = story.why ? `<div class="lg-sp-why"><span class="lg-sp-whylabel">WHY${story.priority ? ` P${story.priority}` : ""}</span> ${inl(story.why)}</div>` : "";
   const test = story.test ? `<div class="lg-sp-test lg-fam-story lg-wash"><div class="lg-sp-testlabel">Test it alone</div><div>${inl(story.test)}</div></div>` : `<div class="lg-sp-notest">${statusDot("warn")}No independent test written.</div>`;
-  const shown = story.scenarios.slice(0, FOLD_AFTER).map(scenarioHtml).join("");
-  const hidden = story.scenarios.slice(FOLD_AFTER);
+  const visible = story.scenarios.length === FOLD_AFTER + 1 ? FOLD_AFTER + 1 : FOLD_AFTER;
+  const shown = story.scenarios.slice(0, visible).map(scenarioHtml).join("");
+  const hidden = story.scenarios.slice(visible);
   const fold = hidden.length ? `<details class="lg-sp-fold"><summary><span class="lg-sp-more">${plural2(hidden.length, "more scenario")}</span><span class="lg-sp-less">Hide ${plural2(hidden.length, "other scenario")}</span></summary>${hidden.map(scenarioHtml).join("")}</details>` : "";
   const requires = idsIn2(story.raw).filter((id) => !id.startsWith("SC-"));
   const proves = model.criteria.filter((c) => mentions(c.text, story.id) || new RegExp(`User Story ${story.n}\\b`, "i").test(c.text)).map((c) => c.id);
@@ -3158,12 +3162,16 @@ function referencedBy(id, model) {
 }
 function renderRequirement(id, text, model) {
   const t = tasks.filter((task) => task.refs.includes(id));
-  const trail = tasks.length ? t.length ? `${status("done", "Covered")}<span class="lg-sp-note">${plural2(t.length, "task")}</span>` : status("warn", "Untested") : "";
+  const done = t.filter((task) => task.done).length;
+  let trail = "";
+  if (t.length && done === t.length) trail = `${status("done", "Covered")}<span class="lg-sp-note">${plural2(t.length, "task")}</span>`;
+  else if (t.length) trail = `${status("todo", "Planned")}<span class="lg-sp-note">${done}/${plural2(t.length, "task")}</span>`;
+  else if (tasks.length) trail = status("warn", "Untested");
   const by = referencedBy(id, model);
   const gap = tasks.length && t.length === 0 ? ' <span class="lg-sp-note">\xB7 no task builds it</span>' : "";
   return root(
     "lg-sp-row lg-sp-req lg-fam-req",
-    `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ""}</span><span class="lg-sp-trail">${trail}</span>`,
+    `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ""}</span>` + trailLane(trail),
     id
   );
 }
@@ -3182,7 +3190,7 @@ function renderCriterion(id, text, model) {
   const sub = !withdrawn && proves.length ? `<span class="lg-sp-sub"><span class="lg-sp-note">Proves</span> ${chips(proves, model)}</span>` : "";
   return root(
     `lg-sp-row lg-sp-sc lg-fam-req${withdrawn ? " lg-sp-withdrawn" : ""}`,
-    `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${withdrawn ? body : emphasizeNumbers(body)}</span>${sub}</span><span class="lg-sp-trail">${withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ""}</span>`,
+    `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${withdrawn ? body : emphasizeNumbers(body)}</span>${sub}</span>` + trailLane(withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ""),
     id
   );
 }
@@ -3191,7 +3199,7 @@ function renderEdge(edge2, model) {
   const trail = hit ? `${status("done", "Covered by a scenario")}<span class="lg-sp-note">${idChip(hit.id, { title: hit.title })}</span>` : "";
   return root(
     "lg-sp-row lg-sp-edge lg-fam-guard",
-    idLane(edge2.id) + `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span><span class="lg-sp-trail">${trail}</span>`,
+    idLane(edge2.id) + `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span>` + trailLane(trail),
     edge2.id
   );
 }
@@ -3201,7 +3209,7 @@ function renderAssumption(a, model) {
   const trail = confirmed ? `${status("done", "Confirmed")}${question ? `<span class="lg-sp-note">${escapeHtml(question)}</span>` : ""}` : allAssumed ? "" : status("todo", "Assumed");
   return root(
     "lg-sp-row lg-sp-assume lg-fam-guard",
-    idLane(id) + `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span><span class="lg-sp-trail">${trail}</span>`,
+    idLane(id) + `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span>` + trailLane(trail),
     id
   );
 }
@@ -3211,7 +3219,7 @@ function renderEntity(name, desc, model) {
   const used = users.length ? `<span class="lg-sp-note">used by</span> ${chips(users, model, 4)}` : "";
   return root(
     "lg-sp-row lg-sp-entity lg-fam-data",
-    `<span class="lg-sp-id"><i class="lg-sp-square"></i></span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ""}</span><span class="lg-sp-trail">${used}</span>`
+    `<span class="lg-sp-id"><i class="lg-sp-square"></i></span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ""}</span>` + trailLane(used)
   );
 }
 function renderVerbatim(input) {
@@ -3234,7 +3242,7 @@ function renderClarifications(model) {
     }).join("");
     const news = [session.date ? `session ${session.date}` : "", open ? `${open} open` : ""].filter(Boolean).join(" \xB7 ");
     const summary = sectionHeading("Clarifications", session.items.length, news);
-    return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open ? " open" : ""}><summary>${summary}</summary>${rows}</details></div>`;
+    return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open || session.items.length === 1 ? " open" : ""}><summary>${summary}</summary>${rows}</details></div>`;
   });
 }
 var MANDATORY = /\s*\*?\((?:mandatory|include if[^)]*)\)\*?\s*$/i;

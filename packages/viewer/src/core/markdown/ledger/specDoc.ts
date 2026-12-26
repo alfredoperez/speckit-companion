@@ -87,6 +87,11 @@ function idLane(id: string): string {
     return id ? `<span class="lg-sp-id">${escapeHtml(id)}</span>` : '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>';
 }
 
+/** The status lane of a row; a row with nothing to say has none, so its text takes the full width. */
+function trailLane(html: string): string {
+    return html && `<span class="lg-sp-trail">${html}</span>`;
+}
+
 const EDGE_OR_ASSUMPTION = '(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}';
 const OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
 
@@ -162,7 +167,7 @@ export function renderStoryIndex(model: SpecModel): string {
 
 function scenarioHtml(scenario: string): string {
     const rows = splitScenario(scenario).map((step) => {
-        const kw = step.kw ? `<span class="lg-sp-kw lg-sp-kw--${step.kw}">${step.kw.toUpperCase()}</span>` : '<span class="lg-sp-kw"></span>';
+        const kw = step.kw ? `<span class="lg-sp-kw lg-sp-kw--${step.kw}">${step.kw[0]!.toUpperCase()}${step.kw.slice(1)}</span>` : '<span class="lg-sp-kw"></span>';
         return `<div class="lg-sp-step">${kw}<span class="lg-sp-steptext">${inl(step.text)}</span></div>`;
     }).join('');
     return `<div class="lg-sp-scn">${rows}</div>`;
@@ -175,8 +180,10 @@ export function renderStoryCard(story: SpecStory, model: SpecModel): string {
     const test = story.test
         ? `<div class="lg-sp-test lg-fam-story lg-wash"><div class="lg-sp-testlabel">Test it alone</div><div>${inl(story.test)}</div></div>`
         : `<div class="lg-sp-notest">${statusDot('warn')}No independent test written.</div>`;
-    const shown = story.scenarios.slice(0, FOLD_AFTER).map(scenarioHtml).join('');
-    const hidden = story.scenarios.slice(FOLD_AFTER);
+    // A fold that hides one scenario costs a press and saves no room.
+    const visible = story.scenarios.length === FOLD_AFTER + 1 ? FOLD_AFTER + 1 : FOLD_AFTER;
+    const shown = story.scenarios.slice(0, visible).map(scenarioHtml).join('');
+    const hidden = story.scenarios.slice(visible);
     const fold = hidden.length
         ? `<details class="lg-sp-fold"><summary><span class="lg-sp-more">${plural(hidden.length, 'more scenario')}</span><span class="lg-sp-less">Hide ${plural(hidden.length, 'other scenario')}</span></summary>${hidden.map(scenarioHtml).join('')}</details>`
         : '';
@@ -209,15 +216,17 @@ function referencedBy(id: string, model: SpecModel): string {
 
 export function renderRequirement(id: string, text: string, model: SpecModel): string {
     const t = tasks.filter((task) => task.refs.includes(id));
-    const trail = tasks.length
-        ? (t.length ? `${status('done', 'Covered')}<span class="lg-sp-note">${plural(t.length, 'task')}</span>` : status('warn', 'Untested'))
-        : '';
+    const done = t.filter((task) => task.done).length;
+    let trail = '';
+    if (t.length && done === t.length) trail = `${status('done', 'Covered')}<span class="lg-sp-note">${plural(t.length, 'task')}</span>`;
+    else if (t.length) trail = `${status('todo', 'Planned')}<span class="lg-sp-note">${done}/${plural(t.length, 'task')}</span>`;
+    else if (tasks.length) trail = status('warn', 'Untested');
     const by = referencedBy(id, model);
     const gap = tasks.length && t.length === 0 ? ' <span class="lg-sp-note">· no task builds it</span>' : '';
     return root('lg-sp-row lg-sp-req lg-fam-req',
         `<span class="lg-sp-id">${escapeHtml(id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ''}</span>` +
-        `<span class="lg-sp-trail">${trail}</span>`, id);
+        trailLane(trail), id);
 }
 
 export function renderUnresolved(id: string, model: SpecModel): string {
@@ -237,7 +246,7 @@ export function renderCriterion(id: string, text: string, model: SpecModel): str
     return root(`lg-sp-row lg-sp-sc lg-fam-req${withdrawn ? ' lg-sp-withdrawn' : ''}`,
         `<span class="lg-sp-id">${escapeHtml(id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text">${withdrawn ? body : emphasizeNumbers(body)}</span>${sub}</span>` +
-        `<span class="lg-sp-trail">${withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ''}</span>`, id);
+        trailLane(withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ''), id);
 }
 
 /* ---------- edge cases, assumptions, entities ---------- */
@@ -251,7 +260,7 @@ export function renderEdge(edge: SpecEdge, model: SpecModel): string {
         idLane(edge.id) +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge.trigger)}</span>` +
         `${edge.outcome ? `<span class="lg-sp-sub">→ ${inl(edge.outcome)}</span>` : ''}</span>` +
-        `<span class="lg-sp-trail">${trail}</span>`, edge.id);
+        trailLane(trail), edge.id);
 }
 
 export function renderAssumption(a: SpecAssumption, model: SpecModel): string {
@@ -262,7 +271,7 @@ export function renderAssumption(a: SpecAssumption, model: SpecModel): string {
     return root('lg-sp-row lg-sp-assume lg-fam-guard',
         idLane(id) +
         `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span>` +
-        `<span class="lg-sp-trail">${trail}</span>`, id);
+        trailLane(trail), id);
 }
 
 export function renderEntity(name: string, desc: string, model: SpecModel): string {
@@ -272,7 +281,7 @@ export function renderEntity(name: string, desc: string, model: SpecModel): stri
     return root('lg-sp-row lg-sp-entity lg-fam-data',
         '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>' +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ''}</span>` +
-        `<span class="lg-sp-trail">${used}</span>`);
+        trailLane(used));
 }
 
 /* ---------- verbatim and clarifications ---------- */
@@ -300,7 +309,7 @@ export function renderClarifications(model: SpecModel): string[] {
         }).join('');
         const news = [session.date ? `session ${session.date}` : '', open ? `${open} open` : ''].filter(Boolean).join(' · ');
         const summary = sectionHeading('Clarifications', session.items.length, news);
-        return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open ? ' open' : ''}><summary>${summary}</summary>${rows}</details></div>`;
+        return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open || session.items.length === 1 ? ' open' : ''}><summary>${summary}</summary>${rows}</details></div>`;
     });
 }
 
