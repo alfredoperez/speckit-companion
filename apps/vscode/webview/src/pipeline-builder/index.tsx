@@ -217,7 +217,7 @@ function App() {
             } else if (message.type === 'projectSetup') {
                 setSetup(message.setup);
             } else if (message.type === 'openSetup') {
-                openSetup('extension');
+                openSetup(message.tab);
             } else if (message.type === 'extraSteps') {
                 setExtraSteps(message.steps);
             } else if (message.type === 'projects') {

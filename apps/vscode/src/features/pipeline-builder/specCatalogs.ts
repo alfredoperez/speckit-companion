@@ -48,8 +48,40 @@ function configured(file: string): SpecCatalog[] | null {
         .map(({ name, url, installAllowed }) => ({ name, url, installAllowed }));
 }
 
+const BUILTIN: Record<string, string> = { 'builtin://default': 'catalog.json', 'builtin://community': 'catalog.community.json' };
+
+/** Bundles stack their catalogs: a project's or a person's file adds to the two built in, or replaces one by its id. */
+function bundleCatalogs(root: string, home: string): SpecCatalog[] {
+    const base = 'https://raw.githubusercontent.com/github/spec-kit/main/bundles';
+    const stack = new Map([
+        ['default', { url: 'builtin://default', priority: 1, installAllowed: true }],
+        ['community', { url: 'builtin://community', priority: 20, installAllowed: false }],
+    ]);
+    for (const folder of [home, root]) {
+        let text: string;
+        try { text = fs.readFileSync(path.join(folder, '.specify', 'bundle-catalogs.yml'), 'utf8'); } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') { continue; }
+            return [];
+        }
+        try {
+            const doc = (yaml.load(text) ?? {}) as { schema_version?: unknown; catalogs?: Array<Record<string, unknown>> | null };
+            if (String(doc.schema_version ?? '1').split('.')[0] !== '1') { return []; }
+            for (const row of doc.catalogs ?? []) {
+                const [id, url, priority] = [String(row.id ?? '').trim(), String(row.url ?? '').trim(), Number(row.priority ?? NaN)];
+                if (!id || !url || !Number.isInteger(priority)) { return []; }
+                stack.set(id, { url, priority, installAllowed: row.install_policy === 'install-allowed' });
+            }
+        } catch { return []; }
+    }
+    return [...stack].sort(([a, one], [b, two]) => one.priority - two.priority || (a < b ? -1 : 1))
+        .map(([name, { url, installAllowed }]) => ({
+            name, installAllowed, url: Object.hasOwn(BUILTIN, url) ? `${base}/${BUILTIN[url]}` : url,
+        }));
+}
+
 /** Spec Kit's own order: the environment, the project's file, the user's file, then its two public catalogs. */
 export function activeCatalogs(root: string, kind: SetupKind, home = os.homedir()): SpecCatalog[] {
+    if (kind === 'bundle') { return bundleCatalogs(root, home); }
     const fromEnv = process.env[`SPECKIT_${kind.toUpperCase()}_CATALOG_URL`]?.trim();
     if (fromEnv) { return HTTPS.test(fromEnv) ? [{ name: 'custom', url: fromEnv, installAllowed: true }] : []; }
     const file = path.join('.specify', `${kind}-catalogs.yml`);
@@ -73,14 +105,10 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 type Entries = Record<string, Record<string, unknown>>;
 
-/** One catalog's entries, from the copy kept outside the project while it is fresh. */
-async function entriesOf(url: string, kind: SetupKind, cacheDir: string, again: boolean): Promise<Entries> {
+/** Fetches and parses one file, or takes the copy kept outside the project while it is fresh. */
+async function fetchKept<T>(url: string, cacheDir: string, again: boolean, parse: (body: string) => T): Promise<T> {
+    if (!HTTPS.test(url)) { throw new Error('only https addresses are read'); }
     const file = path.join(cacheDir, `${createHash('sha256').update(url).digest('hex').slice(0, 24)}.json`);
-    const parse = (body: string): Entries => {
-        const listed = (JSON.parse(body) as Record<string, unknown> | null)?.[`${kind}s`];
-        if (!listed || typeof listed !== 'object' || Array.isArray(listed)) { throw new Error(`no ${kind}s in the catalog`); }
-        return listed as Entries;
-    };
     if (!again) {
         try {
             if (Date.now() - fs.statSync(file).mtimeMs < FRESH_MS) { return parse(fs.readFileSync(file, 'utf8')); }
@@ -90,12 +118,30 @@ async function entriesOf(url: string, kind: SetupKind, cacheDir: string, again: 
     if (!response.ok || !HTTPS.test(response.url || url)) { throw new Error(`the catalog answered ${response.status}`); }
     const body = await response.text();
     if (body.length > MAX_BYTES) { throw new Error('the catalog is too large'); }
-    const entries = parse(body);
+    const read = parse(body);
     try {
         fs.mkdirSync(cacheDir, { recursive: true });
         fs.writeFileSync(file, body);
     } catch { /* the copy only saves the next fetch */ }
-    return entries;
+    return read;
+}
+
+function entriesOf(url: string, kind: SetupKind, cacheDir: string, again: boolean): Promise<Entries> {
+    return fetchKept(url, cacheDir, again, body => {
+        const listed = (JSON.parse(body) as Record<string, unknown> | null)?.[`${kind}s`];
+        if (!listed || typeof listed !== 'object' || Array.isArray(listed)) { throw new Error(`no ${kind}s in the catalog`); }
+        return listed as Entries;
+    });
+}
+
+/** What a bundle adds, from its own manifest: `extension bug 1.0.2, workflow bugfix 1.0.1`. */
+async function bundleParts(url: string, cacheDir: string, again: boolean): Promise<string> {
+    return fetchKept(url, cacheDir, again, body => {
+        const provides = (yaml.load(body) as { provides?: Record<string, unknown> } | null)?.provides;
+        if (!provides) { throw new Error('no parts in the bundle'); }
+        return Object.entries(provides).flatMap(([kind, rows]) => (Array.isArray(rows) ? rows : [])
+            .map((row: Record<string, unknown>) => `${kind.replace(/s$/, '')} ${word(row.id)} ${word(row.version)}`.trim())).join(', ');
+    });
 }
 
 const word = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -106,7 +152,7 @@ function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>
     // Companion publishes its newest build at one address; the catalog can be releases behind.
     const archive = kind === 'extension' && id === 'companion' ? RELEASE_URL : cleanUrl(entry.download_url);
     const brings = (entry.provides ?? {}) as Record<string, unknown>;
-    const counts = ['command', 'hook'].flatMap(noun => {
+    const counts = ['extension', 'workflow', 'preset', 'command', 'hook'].flatMap(noun => {
         const count = Number(brings[`${noun}s`]);
         return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
     });
@@ -137,6 +183,12 @@ export async function readCatalog(root: string, kind: SetupKind, cacheDir: strin
             (sure ? result.available : result.listed).push(catalogItem(kind, id, entry));
         }
     });
+    if (kind === 'bundle') {
+        await Promise.all(result.available.map(async item => {
+            const parts = await bundleParts(item.archive ?? '', cacheDir, again).catch(() => '');
+            if (parts) { item.details = [{ label: 'Adds', value: parts }]; }
+        }));
+    }
     return result;
 }
 

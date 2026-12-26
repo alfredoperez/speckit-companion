@@ -388,7 +388,7 @@ export const SETUP: ProjectSetup = {
                 description: 'Assess, fix, and validate bug reports against the codebase',
             }),
         ],
-        bundle: [setupItem({ id: 'bugfix', name: 'bugfix', version: '1.0.3', facts: 'Added extension bug 1.0.2, workflow bugfix 1.0.1' })],
+        bundle: [setupItem({ id: 'bugfix', name: 'bugfix', version: '1.0.3', facts: 'Added extension bug 1.0.2, workflow bugfix 1.0.1', details: [{ label: 'Adds', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }] })],
         workflow: [
             setupItem({
                 id: 'speckit', name: 'Full SDD Cycle', version: '1.0.2', facts: '6 steps',
@@ -431,7 +431,18 @@ export const SETUP: ProjectSetup = {
                 setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
             ],
         },
-        bundle: NO_CATALOG, workflow: NO_CATALOG,
+        bundle: {
+            state: 'ready', failed: false,
+            available: [setupItem({
+                id: 'assess', name: 'Assessment Bundle', author: 'GitHub', facts: '1 extension · 1 workflow',
+                description: 'Decide whether an idea is worth building, with a human gate',
+                details: [{ label: 'Adds', value: 'extension assess 1.0.0, workflow assess 1.0.0' }],
+            })],
+            listed: [setupItem({
+                id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu',
+                facts: '1 extension · 1 workflow', repository: 'https://github.com/example/ado',
+            })],
+        }, workflow: NO_CATALOG,
         preset: {
             state: 'ready', failed: false,
             available: [setupItem({

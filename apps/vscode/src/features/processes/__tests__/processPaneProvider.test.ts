@@ -23,6 +23,7 @@ const config: ProcessPaneConfig<BugReportKind, BugReport> = {
     icon: () => new vscode.ThemeIcon('bug'),
     extensionId: 'bug',
     installLabel: "Install Spec Kit's bug extension",
+    bundleLabel: 'Or add the bug fix bundle',
     emptyLabel: () => 'No bugs yet.',
 };
 
@@ -109,7 +110,7 @@ describe('a process pane with nothing to list', () => {
     it('offers the install when the extension is not there', () => {
         open(emptyProject('.specify'));
         const [row, ...rest] = pane().getChildren();
-        expect(rest).toEqual([]);
+        expect(rest.map(other => other.command?.arguments)).toEqual([['bundle', expect.any(String)]]);
         expect(row.label).toBe("Install Spec Kit's bug extension");
         expect(row.contextValue).toBe('process-install');
         expect(row.command?.command).toBe('speckit.processes.installExtension');
@@ -209,7 +210,7 @@ describe('a process pane with several projects open', () => {
         const labels = rows.map(r => r.label as string);
         expect(labels.find(l => l.startsWith('bug-reports'))).toBe('bug-reports (2)');
         const empty = rows.find(r => r.tooltip === other)!;
-        expect(empty.children.map(r => r.contextValue)).toEqual(['process-install']);
+        expect(empty.children.map(r => r.contextValue)).toEqual(['process-install', 'process-install']);
         expect(empty.children[0].command?.arguments).toEqual(['bug', other]);
         const ids: Array<string | undefined> = [];
         const walk = (list: ProcessRow[]) => list.forEach(r => { ids.push(r.id); walk(r.children); });

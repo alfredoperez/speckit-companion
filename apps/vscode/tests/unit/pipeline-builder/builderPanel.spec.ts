@@ -1525,10 +1525,10 @@ describe('Project setup', () => {
             'workflow: { id: speckit }\nsteps: [{ id: plan }]\n');
         PipelineBuilderPanel.show(
             { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
-            vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, true);
+            vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, 'bundle');
         panel = (vscode.window.createWebviewPanel as jest.Mock).mock.results.at(-1)!.value as Panel;
         await panel.__receive({ type: 'ready' });
-        expect(panel.__lastPosted('openSetup')).toBeDefined();
+        expect(panel.__lastPosted('openSetup').tab).toBe('bundle');
         await panel.__receive({ type: 'readSetup' });
         expect(panel.__lastPosted('projectSetup').setup.installed.workflow[0].id).toBe('speckit');
     });
@@ -1536,9 +1536,9 @@ describe('Project setup', () => {
     it('waits for a page that is still loading, instead of asking nobody', async () => {
         PipelineBuilderPanel.show(
             { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
-            vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, true);
+            vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, 'bundle');
         expect(panel.__lastPosted('openSetup')).toBeUndefined();
         await panel.__receive({ type: 'ready' });
-        expect(panel.__lastPosted('openSetup')).toBeDefined();
+        expect(panel.__lastPosted('openSetup').tab).toBe('bundle');
     });
 });
