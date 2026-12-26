@@ -4719,6 +4719,12 @@ span.pb-sb-workflow {
 .pb-sj-gate-says { font-size: var(--text-sm); font-weight: 500; line-height: 18px; color: var(--text-primary); overflow-wrap: anywhere; }
 .pb-sj-gate-wait { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }
 
+.pb-step-gone { opacity: 0.5; }
+.pb-step-gone .pb-sc-name, .pb-step-gone .pb-sj-gate-says { text-decoration: line-through; }
+.pb-overlay { font-size: var(--text-xs); line-height: 16px; font-weight: 500; color: var(--text-primary); }
+
+.pb-sb-banner--warn { background: var(--pb-warn-wash); border-color: var(--pb-warn-edge); }
+
 /* What a branch or a loop holds, stacked inside its lane. */
 .pb-sa { display: flex; flex-direction: column; gap: 6px; }
 .pb-sa-label { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }

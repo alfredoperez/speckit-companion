@@ -63,6 +63,8 @@ export interface StockStepRow {
     runs?: string;
     /** On a gate: its answers, what a rejection does, and the file it shows. */
     gate?: { answers: string[]; onReject: string; file?: string };
+    /** What one of the project's overlays did to it. */
+    overlay?: { by: string; change: 'added' | 'changed' | 'removed' };
     /** What a branch, a loop or a fan-out holds, each way with the words that lead to it. */
     arms?: Array<{ label: string; steps: StockStepRow[] }>;
     /** The documents a run of it writes. */
@@ -166,7 +168,13 @@ export interface StockWorkflowView {
     /** Whether the steps came from a workflow file or from the installed commands. */
     source: 'workflow' | 'commands';
     /** The workflow the steps were read from, when one is installed. */
-    workflow: { id: string; name: string; description: string } | null;
+    workflow: {
+        id: string; name: string; description: string;
+        /** Turned off, so Spec Kit refuses to run it. */
+        off?: boolean;
+        /** Why Spec Kit refuses an overlay on it; the steps are then the file's own. */
+        problem?: string;
+    } | null;
     /** Every installed workflow, so the board can draw another one. */
     workflows: StockWorkflowChoice[];
     steps: StockStepRow[];

@@ -833,6 +833,26 @@ export const StockStepKinds: Story = {
     render: () => <StockBoard view={stock({ steps: KIND_STEPS, extra: [] })} status={null} {...STOCK_ACTIONS} />,
 };
 
+export const StockOverlays: Story = {
+    name: '30e · Overlays, on a workflow that is turned off',
+    render: () => <StockBoard status={null} {...STOCK_ACTIONS} view={stock({
+        workflow: { id: 'speckit', name: 'Full SDD Cycle', description: '', off: true }, extra: [],
+        steps: [
+            STOCK_STEPS[0], { ...STOCK_STEPS[1], overlay: { by: 'fast-lane', change: 'removed' } },
+            { ...STOCK_STEPS[2], overlay: { by: 'house-rules', change: 'changed' } },
+            { ...KIND_STEPS[3], overlay: { by: 'house-rules', change: 'added' } },
+            { ...STOCK_STEPS[3], hookStep: undefined, overlay: { by: 'fast-lane', change: 'removed' } }, STOCK_STEPS[4],
+        ],
+    })} />,
+};
+
+export const StockOverlayRefused: Story = {
+    name: '30f · An overlay Spec Kit refuses',
+    render: () => <StockBoard status={null} {...STOCK_ACTIONS} view={stock({
+        workflow: { id: 'speckit', name: 'Full SDD Cycle', description: '', problem: 'house-rules names a step that is not there: reveiw' },
+    })} />,
+};
+
 export const StockBugWorkflow: Story = {
     name: '30b · The bug workflow, a lane for each step',
     render: () => <StockBoard view={stock({ steps: BUG_STEPS, extra: [] })} status={null} {...STOCK_ACTIONS} />,

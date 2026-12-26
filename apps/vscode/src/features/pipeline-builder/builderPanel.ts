@@ -179,7 +179,7 @@ export class PipelineBuilderPanel {
             // The stock board's own inputs, and the directory whose arrival
             // turns a stock project into a Companion one.
             '.specify/extensions.yml',
-            '.specify/workflows/**/*.yml',
+            '.specify/workflows/**/*.{yml,yaml}',
             '.specify/presets/**/preset.yml',
             '.specify/presets/.registry',
             '.specify/extensions/.registry',
