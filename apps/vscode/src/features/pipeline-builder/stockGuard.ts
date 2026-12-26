@@ -26,10 +26,10 @@ const ALLOWED_ON_STOCK: ReadonlySet<MessageType> = new Set<MessageType>([
     // Dispatches a stock command this project registers. Its payload is a
     // closed set, so it cannot become "run this line for me".
     'runStockCommand',
-    // Spec Kit's own presets, run through `specify preset` in a terminal.
-    'presetSearch', 'presetAdd', 'presetUpdate', 'presetRemove',
-    // Project setup reads the project, and opens files it lists.
-    'readSetup', 'openSetupFile', 'installSpecKit',
+    // Project setup reads the project and its catalogs, and opens what they list.
+    'readSetup', 'openSetupFile', 'installSpecKit', 'readSetupCatalogs', 'openSetupLink',
+    // Its changes run Spec Kit's own `specify` commands in a terminal.
+    'changeSetup', 'showSetupTerminal', 'clearSetupChange',
     // Reads the last run per hook; the board asks on every focus.
     'readHookRuns',
     // The way off stock: the install command every other surface runs.

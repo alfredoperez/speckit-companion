@@ -22,7 +22,6 @@ import {
     HookWhen,
     PipelineNode,
     PipelineStatus,
-    SpecPreset,
     StockStepRow,
     StockWorkflowView,
     isGraphError,
@@ -161,7 +160,6 @@ function App() {
     const [setupTab, setSetupTab] = useState<SetupKind | null>(null);
     const [extraSteps, setExtraSteps] = useState<StockStepRow[]>([]);
     const [extraOpen, setExtraOpen] = useState<HookOpen | null>(null);
-    const [specPresets, setSpecPresets] = useState<SpecPreset[]>([]);
     const [buildState, setBuildState] = useState<PipelineBuildKind>('unconfigured');
     const [busy, setBusy] = useState(false);
     const [side, setSide] = useState<Side>(null);
@@ -196,6 +194,7 @@ function App() {
         onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }),
     };
     const openSetup = (tab: SetupKind) => {
+        setPop(null);
         setSetupTab(tab);
         vscode.postMessage({ type: 'readSetup' });
     };
@@ -221,8 +220,6 @@ function App() {
                 openSetup('extension');
             } else if (message.type === 'extraSteps') {
                 setExtraSteps(message.steps);
-            } else if (message.type === 'specPresets') {
-                setSpecPresets(message.presets);
             } else if (message.type === 'projects') {
                 setOpen(message);
             } else if (message.type === 'busy') {
@@ -297,12 +294,6 @@ function App() {
         if (!graph.steps.find(s => s.name === side.command)?.template) { setSide(null); }
     }, [graph, side]);
 
-    const presetActions = {
-        onSearch: (query: string) => vscode.postMessage({ type: 'presetSearch', query }),
-        onAdd: (id: string) => vscode.postMessage({ type: 'presetAdd', id }),
-        onUpdate: (id: string) => vscode.postMessage({ type: 'presetUpdate', id }),
-        onRemove: (id: string) => vscode.postMessage({ type: 'presetRemove', id }),
-    };
     const setupWindow = setupTab && (
         <ProjectSetup setup={setup} tab={setupTab} onTab={setSetupTab} narrow={narrow}
             project={open.projects.length > 1
@@ -312,7 +303,11 @@ function App() {
                 drawable: stock.workflows.map(workflow => workflow.id),
                 onDraw: id => { setNotice(null); vscode.postMessage({ type: 'selectStockWorkflow', id }); },
             } : undefined}
-            presets={specPresets} presetActions={presetActions}
+            onChange={request => vscode.postMessage({ type: 'changeSetup', ...request })}
+            onShowTerminal={() => vscode.postMessage({ type: 'showSetupTerminal' })}
+            onClearChange={() => vscode.postMessage({ type: 'clearSetupChange' })}
+            onReadCatalogs={() => vscode.postMessage({ type: 'readSetupCatalogs' })}
+            onOpenLink={(kind, id) => vscode.postMessage({ type: 'openSetupLink', kind, id })}
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
             onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}
             onInstallSpecKit={() => vscode.postMessage({ type: 'installSpecKit' })}

@@ -30,9 +30,10 @@ import { PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
-import { BUNDLED_PRESETS, cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from './specPresets';
-import { runSpecifyPreset } from '../../speckit/processExtensions';
-import { readInstalled, setupFile } from './projectSetup';
+import { SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
+import { readCatalog } from './specCatalogs';
+import { setupRunner } from './setupRunner';
+import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
 import { makeOverride, removeOverride } from './stockOverride';
@@ -124,6 +125,9 @@ export class PipelineBuilderPanel {
     private setupRead = false;
     /** Whether `specify` is on this machine, asked each time the window opens. */
     private hasCli = true;
+
+    private catalogs = unreadCatalogs();
+    private get runner() { return setupRunner(this.workspaceRoot); }
 
     /** The report the panel shows now, so a redraw can tell whether it still holds. */
     private report: BuildReport | null = null;
@@ -272,8 +276,10 @@ export class PipelineBuilderPanel {
         },
         readSetup: async () => {
             this.setupRead = true;
+            this.runner.onChange = () => void this.sendSetup();
             this.hasCli = await SpecKitDetector.getInstance().checkCliInstalled();
             await this.sendSetup();
+            await this.readCatalogs();
         },
         openSetupFile: async message => {
             const file = setupFile(this.workspaceRoot, message.kind, message.id);
@@ -294,14 +300,15 @@ export class PipelineBuilderPanel {
         readHookRuns: async () => {
             await this.post({ type: 'hookRuns', answer: await readHookRuns(this.workspaceRoot) });
         },
-        presetSearch: async message => {
-            const query = cleanQuery(message.query);
-            if (!query) { this.say('That search has characters a preset search cannot take.'); return; }
-            await this.runPreset('search', query);
+        changeSetup: message => this.changeSetup(message),
+        showSetupTerminal: () => this.runner.showTerminal(),
+        clearSetupChange: () => this.runner.clear(),
+        readSetupCatalogs: () => this.readCatalogs(true),
+        openSetupLink: async message => {
+            const { available, listed } = this.catalogs[message.kind];
+            const repository = [...available, ...listed].find(item => item.id === message.id)?.repository;
+            if (repository) { await vscode.env.openExternal(vscode.Uri.parse(repository)); }
         },
-        presetAdd: message => this.changePreset('add', message.id),
-        presetUpdate: message => this.changePreset('update', message.id),
-        presetRemove: message => this.changePreset('remove', message.id),
         build: () => this.run(BUILD_COMMAND),
         preview: () => this.run('speckit.companion.previewPipelineBuild'),
 
@@ -1197,45 +1204,27 @@ export class PipelineBuilderPanel {
         }
     }
 
-    private async runPreset(verb: 'search' | 'add' | 'update' | 'remove', arg: string, priority?: number): Promise<void> {
-        const line = presetCommandLine(verb, arg, priority);
-        if (!line) { this.say('That is not a preset name.'); return; }
-        await runSpecifyPreset(this.workspaceRoot, line);
-    }
-
-    private async changePreset(verb: 'add' | 'update' | 'remove', id: string): Promise<void> {
-        if (!isPresetId(id)) { this.say('That is not a preset name.'); return; }
-        const installed = readSpecPresets(this.workspaceRoot).find(preset => preset.id === id);
-        if (verb === 'update' && !installed?.byName) {
-            this.say(`Spec Kit can't add ${id} again by name, so an update would only remove it.`);
+    private changeSetup({ kind, id, verb }: SetupRequest): void {
+        const installed = readInstalled(this.workspaceRoot, this.catalogs);
+        const item = installed[kind]?.find(entry => entry.id === id);
+        const offered = notInstalled(this.catalogs, installed)[kind]?.available.find(entry => entry.id === id);
+        const command = setupCommand({ kind, id, verb }, item?.priority);
+        const target = verb === 'add' ? offered : item;
+        if (!command || !target || (verb === 'update' && !item?.latest)) {
+            this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }
-        const lines: string[] = [];
-        if (installed) {
-            const files = installed.items.map(item => item.replaces);
-            const what = files.length ? files.join(', ') : 'no files';
-            lines.push(verb === 'update'
-                ? `The installed version replaces: ${what}; the new version may differ.`
-                : `It replaces or changes: ${what}.`);
-            if (verb === 'update') {
-                lines.push('Changes you made to its files here are lost.');
-                lines.push(BUNDLED_PRESETS.includes(id)
-                    ? `This installs Spec Kit's own ${id}, in place of the one here.`
-                    : 'Spec Kit removes it before it downloads the new one, so a failed download leaves it removed.');
-                lines.push(`It keeps priority ${installed.priority}.${installed.enabled ? '' : ' It is off here, and the update turns it on.'}`);
-            }
-            if (installed.clashes.length) {
-                lines.push(`Companion relies on: ${installed.clashes.join(', ')}. Changing this preset can affect them.`);
-            }
-        } else {
-            lines.push('This panel cannot see what a catalog preset replaces before it is installed.');
-            lines.push('If it clashes with something Companion relies on, the panel will warn you after the install.');
-        }
-        const action = verb === 'add' ? 'Add preset' : verb === 'update' ? 'Update preset' : 'Remove preset';
-        const choice = await vscode.window.showWarningMessage(
-            `${action} ${id}?`, { modal: true, detail: lines.join('\n') }, action);
-        if (choice !== action) { return; }
-        await this.runPreset(verb, id, installed?.priority);
+        if (this.runner.busy) { this.say(`Wait for ${this.runner.change?.name} to finish.`); return; }
+        void this.runner.run({ kind, id, verb }, target.name, command, changeCheck(this.workspaceRoot, { kind, id, verb }));
+    }
+
+    private async readCatalogs(again = false): Promise<void> {
+        const cache = path.join(this.context.globalStorageUri.fsPath, 'spec-kit-catalogs');
+        const read = (kind: SetupKind) => readCatalog(this.workspaceRoot, kind, cache, again);
+        const [extension, bundle, workflow, preset] = await Promise.all(
+            [read('extension'), read('bundle'), read('workflow'), read('preset')]);
+        this.catalogs = { extension, bundle, workflow, preset };
+        await this.sendSetup();
     }
 
     private async send(): Promise<void> {
@@ -1247,18 +1236,21 @@ export class PipelineBuilderPanel {
         try {
             await this.sendBoard();
         } finally {
-            await this.post({ type: 'specPresets', presets: readSpecPresets(this.workspaceRoot) });
+            this.runner.settle();
             if (this.setupRead) { await this.sendSetup(); }
         }
     }
 
     private async sendSetup(): Promise<void> {
+        const installed = readInstalled(this.workspaceRoot, this.catalogs);
         await this.post({
             type: 'projectSetup',
             setup: {
                 cli: this.hasCli,
-                installed: readInstalled(this.workspaceRoot),
+                installed,
                 registry: fs.existsSync(path.join(this.workspaceRoot, EXTENSIONS_REL)),
+                catalogs: notInstalled(this.catalogs, installed),
+                change: this.runner.change,
             },
         });
     }

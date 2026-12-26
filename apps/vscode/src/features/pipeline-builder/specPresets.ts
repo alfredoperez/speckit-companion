@@ -2,7 +2,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { installableCatalogs } from './specCatalogs';
-import { PRESET_ID_PATTERN, PRESET_QUERY_PATTERN, SpecPreset, SpecPresetItem } from '../../protocol/pipeline';
+import { SpecPreset, SpecPresetItem } from '../../protocol/pipeline';
+import { SETUP_ID_PATTERN } from '../../protocol/setup';
 
 const PRESETS_REL = path.join('.specify', 'presets');
 const EXTENSIONS_REL = path.join('.specify', 'extensions.yml');
@@ -12,29 +13,8 @@ const COMPANION_TEMPLATES = [
     'checklist-template', 'agent-file-template',
 ];
 /** Shipped inside Spec Kit, which adds them by name and records them as `local`. */
-export const BUNDLED_PRESETS = ['lean', 'constitution-sync'];
+const BUNDLED_PRESETS = ['lean', 'constitution-sync'];
 const STRATEGIES = ['replace', 'prepend', 'append', 'wrap', 'replace-section'];
-
-export type PresetVerb = 'search' | 'add' | 'update' | 'remove';
-
-export function isPresetId(id: unknown): id is string {
-    return typeof id === 'string' && PRESET_ID_PATTERN.test(id);
-}
-
-export function cleanQuery(query: unknown): string | null {
-    if (typeof query !== 'string') { return null; }
-    const trimmed = query.trim();
-    return PRESET_QUERY_PATTERN.test(trimmed) ? trimmed : null;
-}
-
-export function presetCommandLine(verb: PresetVerb, arg: string, priority = 10): string | null {
-    if (verb === 'search') {
-        const query = cleanQuery(arg);
-        return query ? `specify preset search "${query}"` : null;
-    }
-    if (!isPresetId(arg)) { return null; }
-    return `specify preset ${verb} ${arg}${verb === 'update' ? ` --priority ${priority}` : ''}`;
-}
 
 function loadYaml(file: string): Record<string, unknown> | null {
     try {
@@ -111,7 +91,7 @@ export function readSpecPresets(root: string): SpecPreset[] {
     let ids: string[] = [];
     try {
         ids = fs.readdirSync(dir, { withFileTypes: true })
-            .filter(entry => entry.isDirectory() && !entry.name.startsWith('.') && PRESET_ID_PATTERN.test(entry.name))
+            .filter(entry => entry.isDirectory() && !entry.name.startsWith('.') && SETUP_ID_PATTERN.test(entry.name))
             .map(entry => entry.name).sort();
     } catch { return []; }
     const listed = loadJson(path.join(dir, '.registry'))?.presets;
@@ -119,7 +99,7 @@ export function readSpecPresets(root: string): SpecPreset[] {
     const commands = companionCommands(root);
     const installable = new Set(installableCatalogs(root, 'preset').map(catalog => catalog.name));
     const priorityOf = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : 10;
-    const gone = Object.keys(registry).filter(id => PRESET_ID_PATTERN.test(id) && !ids.includes(id)).sort()
+    const gone = Object.keys(registry).filter(id => SETUP_ID_PATTERN.test(id) && !ids.includes(id)).sort()
         .map((id): SpecPreset => ({
             id, name: id, version: String(registry[id]?.version ?? ''), description: '',
             source: 'local', enabled: registry[id]?.enabled !== false,

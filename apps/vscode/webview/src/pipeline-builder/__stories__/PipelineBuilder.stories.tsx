@@ -17,7 +17,6 @@ import { BuildBar } from '../BuildBar';
 import { Header } from '../Header';
 import { StockBoard } from '../StockBoard';
 import { ExtraLanes } from '../StockLanes';
-import { SPEC_PRESETS } from './fixtures';
 import type {
     PipelineGraph,
     PipelineHook,
