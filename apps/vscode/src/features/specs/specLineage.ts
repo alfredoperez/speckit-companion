@@ -6,7 +6,7 @@ import { resolveSpecDisplayName } from 'speckit-viewer/core/specDisplayName';
 import * as lineage from 'speckit-viewer/core/specLineage';
 import { readSpecContextSyncSafe } from './specContextReader';
 
-export { buildChainNodes, chainOf, resolveSpecLink } from 'speckit-viewer/core/specLineage';
+export { buildChainNodes, chainOf, resolveSpecLink, roadmapOf } from 'speckit-viewer/core/specLineage';
 
 /** The project's own specs, placed by real path. */
 export interface SpecIndex extends lineage.SpecIndex<SpecDirectoryInfo> {

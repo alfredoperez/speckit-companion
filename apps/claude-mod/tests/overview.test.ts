@@ -138,3 +138,18 @@ test('says a plan waits for an answer instead of naming the next step', () => {
   expect(nextStepLine(row, ctx)).toBe('The plan waits for your answer: Which store?')
   expect(bandParts(row, ctx, null, null).map((p: any) => p.text)).toEqual(['Plan waits for your answer'])
 })
+
+test('the overview lists the slices of a split change, and marks the open one', () => {
+  const slice = (n: string, name: string, status: string) => ({ folder: `specs/${n}`, name, status, isSpec: true, parent: 'specs/010-checkout' })
+  const roadmap = { open: 'specs/012-refund', parent: { folder: 'specs/010-checkout', name: 'Checkout' }, slices: [slice('011-pay', 'Pay', 'completed'), slice('012-refund', 'Refund', 'planned')] }
+  const model = overviewModel({ workflow: null }, { status: 'planned', history: [] }, { roadmap })
+  expect(model.empty).toBe(false)
+  expect(model.roadmap).toEqual({
+    count: '1 of 2 done',
+    lines: [
+      { text: 'Part of Checkout', open: false },
+      { text: '011 Pay · completed', open: false },
+      { text: '012 Refund (this spec) · planned', open: true },
+    ],
+  })
+})

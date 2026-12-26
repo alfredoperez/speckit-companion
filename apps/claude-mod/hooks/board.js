@@ -1,6 +1,6 @@
 // What the band, the pane and the text replies say, from rows the shared board rules built. No IO.
 
-import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, phaseTimings, requirementsCheckLine, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
+import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
 const SEP = ' · '
 // Optional Spec Kit phases, in the order they run around the pipeline; other history steps are not phases.
@@ -288,8 +288,24 @@ function chainLines(chain) {
   })
 }
 
-/** What the Overview tab shows, each part only when the record has it; null with no record. `chain` is every linked spec, when the caller read them. */
-export function overviewModel(row, ctx, chain = null) {
+/** The slices of a split change, in build order, with where each one stands. */
+function roadmapLines(roadmap) {
+  if (!roadmap) return null
+  const { open, parent, slices } = roadmap
+  return {
+    count: `${slicesDone(slices.map(s => s.status))} of ${slices.length} done`,
+    lines: [
+      ...(open === parent.folder ? [] : [{ text: `Part of ${clip(parent.name)}`, open: false }]),
+      ...slices.map(s => ({
+        text: [[specNumber(s), clip(s.name)].filter(Boolean).join(' ') + (s.folder === open ? ' (this spec)' : ''), s.status].filter(Boolean).join(SEP),
+        open: s.folder === open,
+      })),
+    ],
+  }
+}
+
+/** What the Overview tab shows, each part only when the record has it; null with no record. `links` is what the other specs add, when the caller read them. */
+export function overviewModel(row, ctx, links = null) {
   if (!ctx) return null
   let vs = {}
   try { vs = deriveViewerState(ctx) } catch { /* a malformed record still shows what it holds */ }
@@ -321,7 +337,8 @@ export function overviewModel(row, ctx, chain = null) {
     approach: typeof ctx.approach === 'string' && ctx.approach.trim() ? clip(ctx.approach) : null,
     facts: facts.length ? facts.join(SEP) : null,
     expectations: list(ctx.expectations).map(clip).filter(Boolean),
-    chain: chainLines(chain ?? vs.specChain),
+    chain: chainLines(links?.specChain ?? vs.specChain),
+    roadmap: roadmapLines(links?.roadmap),
     decisions,
     verified,
     checkedBy: vs.requirementsCheck ? `Requirements check: ${clip(requirementsCheckLine(vs.requirementsCheck))}` : null,
@@ -332,7 +349,7 @@ export function overviewModel(row, ctx, chain = null) {
       : null,
   }
   const empty = !model.intent && !model.approach && !model.facts && !model.requirements
-    && !model.checkedBy && !model.leastSure && !model.chain.length
+    && !model.checkedBy && !model.leastSure && !model.chain.length && !model.roadmap
     && !model.expectations.length && !model.decisions.length && !model.verified.length && !model.concerns.length
   return { ...model, empty }
 }

@@ -37,4 +37,24 @@ describe('linksOf', () => {
             specChain: { open: 'specs/002-b', specs: [{ folder: 'specs/002-b', name: 'B', isSpec: true, extends: 'specs/001-a' }, { folder: 'specs/001-a', name: 'A', isSpec: true }] },
         });
     });
+
+    it('holds a change and its slices in build order, on the parent and on each slice', () => {
+        const split = [
+            spec('010-checkout', { specName: 'checkout', status: 'draft' }),
+            spec('012-refund', { specName: 'refund', status: 'draft', parent: '010-checkout' }),
+            spec('011-pay', { specName: 'pay', status: 'completed', parent: '010-checkout' }),
+            spec('013-alone', {}),
+        ];
+        const slices = (open: string) => linksOf(`specs/${open}`, split, locate)?.roadmap;
+        expect(slices('010-checkout')).toMatchObject({ open: 'specs/010-checkout', parent: { name: 'Checkout' }, slices: [{ name: 'Pay' }, { name: 'Refund' }] });
+        expect(slices('012-refund')).toMatchObject({ open: 'specs/012-refund', parent: { folder: 'specs/010-checkout' } });
+        expect(slices('013-alone')).toBeUndefined();
+        const twins = ['a', 'b'].flatMap(app => [
+            { name: '001-checkout', path: `${app}/specs/001-checkout`, record: {} },
+            { name: '002-pay', path: `${app}/specs/002-pay`, record: { parent: '001-checkout' } },
+        ]);
+        expect(linksOf('b/specs/002-pay', twins, locate)?.roadmap).toMatchObject({ parent: { folder: 'b/specs/001-checkout' }, slices: [{ folder: 'b/specs/002-pay' }] });
+        const loop = [spec('001-a', { parent: '002-b' }), spec('002-b', { parent: '001-a' })];
+        expect(linksOf('specs/001-a', loop, locate)?.roadmap).toBeUndefined();
+    });
 });

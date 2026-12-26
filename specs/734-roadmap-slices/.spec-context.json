@@ -1,0 +1,270 @@
+{
+  "workflow": "companion",
+  "specName": "Show a roadmap's slices together",
+  "branch": "1149-roadmap-slices",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:35:07.073Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:35:07.970Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:35:08.125Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:35:08.126Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:35:08.127Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:35:08.128Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:35:08.229Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:35:08.364Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:35:08.364Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:35:08.364Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:35:08.383Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:38:26.210Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:38:26.382Z"
+    }
+  ],
+  "request": "Show a roadmap's slices in the Overview and the Specs list\n\n## Context\n\nOnce a big change is split into slices (#1148), nothing shows them together. Each slice looks like an unrelated spec.\n\n## Goal\n\nShow a parent and its slices as one piece of work, in every place a spec is shown.\n\n## Acceptance criteria\n\n- The parent's Overview has a Roadmap card listing each slice with its status.\n- Clicking a slice opens that spec.\n- In the Specs list, slices sit nested under their parent.\n- The Copilot board and the Claude Code mod show the same slices.\n- A spec with no parent and no slices looks as it does today.\n\nWaits on #1148 and design round D4 (the Roadmap card and the nested rows).\n\n<details><summary>Technical details</summary>\n\n- Extend `packages/viewer/src/core/specChain.ts`, `packages/viewer/src/core/specLineage.ts` and `apps/vscode/src/features/specs/specLineage.ts` with the parent field.\n- A viewer change needs a changeset, `npm run canvas:build` and `npm run mod:build`; commit both bundles.\n- Stories for the card, then `npm run clips:capture`.\n\n</details>\n\nPart of #1150.",
+  "expectations": [
+    "Changing the order of slices"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The Overview MUST list a change's slices in build order with their status",
+      "tests": [
+        "packages/viewer/src/core/__tests__/specLineage.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "The Specs list MUST nest slices under their parent",
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "The mod MUST show the same slices",
+      "tests": [
+        "apps/claude-mod/tests/overview.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "The board MUST show the same card",
+      "assumes": "assumption"
+    }
+  },
+  "classification": {
+    "projectedFiles": 16,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A parent and its slices read as one piece of work everywhere a spec is shown",
+  "size": "simple",
+  "source": "#1149",
+  "approach": "Read parent in the lineage core every surface shares, and draw one card",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The roadmap in the core, the card, the nested rows and the mod",
+      "files": [
+        "packages/viewer/src/core/specLineage.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The roadmap in the core, the card, the nested rows and the mod",
+      "files": [
+        "packages/viewer/src/core/specLineage.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The roadmap in the core, the card, the nested rows and the mod",
+      "files": [
+        "packages/viewer/src/core/specLineage.ts",
+        "apps/vscode/src/features/specs/specExplorerProvider.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "One list card, in the look of the Spec chain",
+      "why": "It holds six slices and long names in a narrow pane",
+      "rejected": "A row of tiles",
+      "by": "agent",
+      "at": "2026-12-26T03:38:22.034Z"
+    },
+    {
+      "decision": "A family sits with its least finished slice",
+      "why": "Work in progress is never folded into Completed",
+      "rejected": "Splitting a family over the groups",
+      "by": "agent",
+      "at": "2026-12-26T03:38:22.034Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A parent and its slices read as one piece of work everywhere a spec is shown"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether a parent's own documents should sit above its slices",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "a64fc95c",
+      "tree": "c0af362eccd1d10eaaee2ba1276910894169b89e"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "a64fc95c",
+      "tree": "c0af362eccd1d10eaaee2ba1276910894169b89e"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 5 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:38:25.964Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:38:25.964Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:38:25.964Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:38:26.245Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:38:26.285Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:38:26.448Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -264,6 +264,7 @@ export async function handleSpecContextChange(
         }
 
         void specViewer.refreshContextIfDisplaying(uri.fsPath);
+        if (typeof data.parent === 'string') specViewer.refreshRoadmap(specDir, data.parent.trim());
     } catch {
         // Ignore parse errors
     }

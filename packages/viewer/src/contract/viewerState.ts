@@ -42,6 +42,8 @@ export interface SpecChainNode {
     status?: string;
     extends?: string;
     supersedes?: string;
+    /** The spec whose roadmap this one is a slice of. */
+    parent?: string;
 }
 
 /** The specs joined to the open one by extends and replaces links. */
@@ -49,6 +51,15 @@ export interface SpecChain {
     /** The open spec's folder. */
     open: string;
     specs: SpecChainNode[];
+}
+
+/** A change split into slices, as the parent and each slice show it. */
+export interface Roadmap {
+    /** The open spec's folder: the parent's, or one slice's. */
+    open: string;
+    parent: SpecChainNode;
+    /** In the order they are built. */
+    slices: SpecChainNode[];
 }
 
 export interface EarlierDecisions {
@@ -62,6 +73,8 @@ export interface EarlierDecisions {
 export interface SpecLinks {
     /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
     specChain?: SpecChain;
+    /** The slices this spec was split into, or the ones it sits among. Absent for a spec with neither. */
+    roadmap?: Roadmap;
     /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
     earlierDecisions?: EarlierDecisions[];
 }

@@ -425,6 +425,7 @@ function byAge(a, b) {
   const [x, y] = [order(a), order(b)];
   return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
 }
+var slicesDone = (statuses) => statuses.filter((status) => status === "completed" || status === "archived").length;
 function layoutSpecChain(chain) {
   const specs = [...chain.specs].sort(byAge);
   const byFolder = new Map(specs.map((s) => [s.folder, s]));
@@ -1003,7 +1004,9 @@ function buildChainNodes(index, entries) {
       if (raw && !found) outside.push(raw);
       return found === spec.path ? void 0 : found ?? raw;
     };
-    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: typeof ctx?.status === "string" ? ctx.status : void 0, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+    const beside = typeof ctx?.parent === "string" ? `${spec.path.slice(0, -spec.name.length)}${ctx.parent.trim()}` : void 0;
+    const parent = (resolveSpecLink(index, beside) ?? resolveSpecLink(index, ctx?.parent))?.path;
+    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, ...parent && parent !== spec.path ? { parent } : {}, status: typeof ctx?.status === "string" ? ctx.status : void 0, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
   }
   for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
   return nodes;
@@ -1022,6 +1025,12 @@ function chainOf(nodes, open) {
   for (const folder of found) joined.get(folder)?.forEach((f) => found.add(f));
   const specs = [...found].flatMap((f) => nodes.get(f) ?? []);
   return specs.length > 1 ? { open, specs } : void 0;
+}
+function roadmapOf(nodes, open) {
+  const parent = nodes.get(nodes.get(open)?.parent ?? open);
+  if (!parent || parent.parent) return void 0;
+  const slices = [...nodes.values()].filter((node) => node.parent === parent.folder).sort(byAge);
+  return slices.length > 0 ? { open, parent, slices } : void 0;
 }
 function earlierDecisions(index, self, ctx, read) {
   const out = [];
@@ -1047,7 +1056,7 @@ function linksOf(open, specs, locate) {
   const self = resolveSpecLink(index, open);
   if (!self) return null;
   const earlier = earlierDecisions(index, self.path, self.record ?? {}, (spec) => spec.record);
-  return { specChain: chainOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
+  return { specChain: chainOf(nodes, self.path), roadmap: roadmapOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
 }
 
 // packages/viewer/src/core/staleness.ts
@@ -1109,6 +1118,8 @@ export {
   planAnswerText,
   planQuestionOf,
   requirementsCheckLine,
+  slicesDone,
+  specNumber,
   stalenessFrom,
   withFacts
 };

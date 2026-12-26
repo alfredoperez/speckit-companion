@@ -8510,6 +8510,11 @@
   font-size: 13px;
   line-height: 20px;
 }
+:where(.sk-viewer) .spec-chain__part-of {
+  margin: 0 0 8px;
+  color: var(--sk-text-secondary);
+  font-size: 13px;
+}
 :where(.sk-viewer) .spec-chain__row {
   position: relative;
   display: grid;
