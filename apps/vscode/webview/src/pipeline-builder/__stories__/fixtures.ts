@@ -385,19 +385,19 @@ export const SETUP: ProjectSetup = {
         extension: {
             state: 'ready', failed: false,
             available: [
-                setupItem({ id: 'assess', name: 'Product Assessment Workflow', version: '1.0.0', author: 'spec-kit-core', facts: 'by spec-kit-core', description: 'Decide whether a proposed solution is worth building' }),
-                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', facts: 'by spec-kit-core' }),
+                setupItem({ id: 'assess', name: 'Product Assessment Workflow', version: '1.0.0', author: 'spec-kit-core', facts: '', description: 'Decide whether a proposed solution is worth building' }),
+                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', facts: '' }),
             ],
             listed: [
-                setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: 'by praveenlavu · 6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
-                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: 'by mbachorik · 3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
+                setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: '6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
+                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
             ],
         },
         bundle: NO_CATALOG, workflow: NO_CATALOG,
         preset: {
             state: 'ready', failed: false,
             available: [setupItem({
-                id: 'constitution-sync', name: 'Constitution Sync', version: '1.0.0', author: 'github', facts: 'by github',
+                id: 'constitution-sync', name: 'Constitution Sync', version: '1.0.0', author: 'github',
                 description: 'Keeps the templates in step with the constitution',
             })],
             listed: [
@@ -409,7 +409,7 @@ export const SETUP: ProjectSetup = {
                 ['toc-navigation', 'Table of Contents Navigation', '1.0.0', 'Quratulain-bilal'],
                 ['vscode-ask', 'VS Code Ask Questions', '1.0.0', 'fdcastel'],
             ].map(([id, name, version, author]) => setupItem({
-                id, name, version, author, facts: `by ${author}`, repository: `https://github.com/example/${id}`,
+                id, name, version, author, repository: `https://github.com/example/${id}`,
             })),
         },
     },

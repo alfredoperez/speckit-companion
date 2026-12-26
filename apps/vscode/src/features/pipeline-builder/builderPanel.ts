@@ -33,7 +33,7 @@ import { projectKind } from './projectKind';
 import { SETUP_KINDS, SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
 import { missingCommands, setupRunner } from './setupRunner';
-import { specifyVersion } from '../../speckit/specKitUpgrade';
+import { resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
@@ -281,6 +281,7 @@ export class PipelineBuilderPanel {
             this.setupRead = true;
             this.runner.onChange = () => void this.sendSetup();
             this.hasCli = await SpecKitDetector.getInstance().checkCliInstalled();
+            resetSpecifyVersion();
             const [version, unsupported] = await Promise.all([specifyVersion(), this.hasCli ? missingCommands() : []]);
             this.cliVersion = version?.cli ?? '';
             this.unsupported = unsupported;

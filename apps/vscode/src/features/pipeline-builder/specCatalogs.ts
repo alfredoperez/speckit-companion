@@ -4,6 +4,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
+import { RELEASE_URL } from '../../speckit/specKitExtensionInstall';
 import { SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind, cleanUrl } from '../../protocol/setup';
 
 export interface SpecCatalog {
@@ -99,19 +100,19 @@ async function entriesOf(url: string, kind: SetupKind, cacheDir: string, again: 
 
 const word = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-function catalogItem(id: string, entry: Record<string, unknown>): SetupItem {
+function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>): SetupItem {
     const repository = word(entry.repository);
     const requires = word((entry.requires as Record<string, unknown> | undefined)?.speckit_version);
-    const archive = cleanUrl(entry.download_url);
+    // Companion publishes its newest build at one address; the catalog can be releases behind.
+    const archive = kind === 'extension' && id === 'companion' ? RELEASE_URL : cleanUrl(entry.download_url);
     const brings = (entry.provides ?? {}) as Record<string, unknown>;
     const counts = ['command', 'hook'].flatMap(noun => {
         const count = Number(brings[`${noun}s`]);
         return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
     });
-    const author = word(entry.author);
     return {
         id, name: word(entry.name) || id, version: word(entry.version), description: word(entry.description),
-        author, enabled: true, facts: [author && `by ${author}`, ...counts].filter(Boolean).join(' · '), details: [],
+        author: word(entry.author), enabled: true, facts: counts.join(' · '), details: [],
         ...(archive ? { archive } : {}),
         ...(requires ? { requires } : {}), ...(entry.bundled ? { bundled: true } : {}),
         ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
@@ -133,7 +134,7 @@ export async function readCatalog(root: string, kind: SetupKind, cacheDir: strin
             if (seen.has(id) || !SETUP_ID_PATTERN.test(id)) { continue; }
             seen.add(id);
             if (!entry || typeof entry !== 'object') { continue; }
-            (sure ? result.available : result.listed).push(catalogItem(id, entry));
+            (sure ? result.available : result.listed).push(catalogItem(kind, id, entry));
         }
     });
     return result;

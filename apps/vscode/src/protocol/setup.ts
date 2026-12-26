@@ -73,11 +73,11 @@ export function changeRuns(change: SetupChange | null): change is SetupChange & 
     return change?.state === 'running' || change?.state === 'slow';
 }
 
-/** The address in a form no shell reads into, or null: https, no sign-in, only the characters an archive link uses. */
+/** The address in a form no shell reads into, or null: https, no sign-in, only the characters an archive link uses. No `%`: cmd fills in %NAME% even inside quotes. */
 export function cleanUrl(value: unknown): string | null {
     if (typeof value !== 'string') { return null; }
     const url = value.trim();
-    if (!/^https:\/\/[A-Za-z0-9](?:[A-Za-z0-9._~:/?#@=&+,-]|%[0-9A-Fa-f]{2})+$/.test(url)) { return null; }
+    if (!/^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#@=&+,-]+$/.test(url)) { return null; }
     try {
         const { username, password, hostname } = new URL(url);
         return hostname && !username && !password ? url : null;
