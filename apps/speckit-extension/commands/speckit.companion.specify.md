@@ -11,7 +11,7 @@ $ARGUMENTS
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
 
-Let `<step>`/`<status>` be this command's phase and in-progress status: `specify`/`specifying`, `plan`/`planning`, `tasks`/`tasking`, `implement`/`implementing`. A step that mints its own feature directory (`specify`, `auto`) resolves it first, because `.specify/feature.json` still points at the previous spec; every other step stamps at once, before any hook or node:
+Let `<step>`/`<status>` be this command's phase and in-progress status: `specify`/`specifying`, `plan`/`planning`, `tasks`/`tasking`, `implement`/`implementing`. `<feature_directory>` is the spec folder the input names; otherwise the one `SPECIFY_FEATURE_DIRECTORY` names; otherwise the one in `.specify/feature.json`, read in `SPECIFY_INIT_DIR` when that is set. Keep it for the whole step. `specify` resolves its own first, because `.specify/feature.json` still points at the previous spec; every other step stamps at once, before any hook or node:
 
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --step <step> --status <status> --kind start --by extension
@@ -59,7 +59,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
    <the user input, unchanged>
    COMPANION_REQUEST
    ```
-   The record keeps the first request it is given, so when auto started this run and stored its own, this call changes nothing.
+   Leave out an `unattended: true` line: auto adds it, the person did not write it.
 <!-- /speckit-companion:node resolve-dir -->
 <!-- /speckit-companion:phase gather -->
 <!-- speckit-companion:phase classify -->

@@ -7,7 +7,7 @@ command: specify
 reads: []
 ---
 1. **Resolve the feature directory in a git worktree of its own.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work.
-   - If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), the folder already exists: use it, make no worktree, and say `[companion] No worktree: the folder was already made.`
+   - If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use that folder and make no worktree: create it if it is missing, point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`, and say `[companion] No worktree: the request names the folder.`
    - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run:
      ```bash
      git fetch --all --prune
@@ -25,6 +25,6 @@ reads: []
    <the user input, unchanged>
    COMPANION_REQUEST
    ```
-   The record keeps the first request it is given, so when auto started this run and stored its own, this call changes nothing.
+   Leave out an `unattended: true` line: auto adds it, the person did not write it.
 
    **Pass on what the script printed about the worktree**: its path and the command that opens it (`code <path>`), in your final summary too, so the person knows where the spec lives and that the next steps run from there.

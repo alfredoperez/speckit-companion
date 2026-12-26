@@ -12,19 +12,19 @@ Run the full Companion pipeline by **invoking each per-step command for real**, 
 
 **This is the rule that makes auto faithful.** A standalone `speckit.companion.tasks` run produces a size-classified spec, a slim plan with its design artifacts (`research.md`, `data-model.md`, `contracts/`), and a wave-structured task list — because those behaviors live *inside* each command. If you improvise the artifacts here instead of invoking the commands, auto silently drops all of that (no sizing, no design docs, a flat task list) and stops matching the manual flow. So: **invoke, don't reproduce.**
 
-1. **Mark the run unattended.** This run has no human watching it. Set `unattended: true` so project checkpoint hooks record-and-continue instead of asking (see the unattended convention below) — write it into `.spec-context.json`:
-   ```bash
-   python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set unattended=true
-   ```
-   Carry `unattended` forward to every step you dispatch.
+1. **Tell every step the run is unattended.** This run has no human watching it. Give specify the request exactly as you received it, then `unattended: true` on a line of its own, so project checkpoint hooks record-and-continue instead of asking (see the unattended convention below). Carry `unattended: true` forward to every step you dispatch.
 
 2. **Invoke each command in order — actually run it, don't re-enact it.** Use your command/skill invocation tool (the same `speckit.companion.*` command a person would type) for each step, waiting for its full work to finish before starting the next. Each command does its *own* size-classification, artifact generation, and capture — your job is only to call them in sequence and not stop:
-   - `speckit.companion.specify <feature description>` — runs the real specify command: classifies size, writes the full spec, persists the size.
+   - `speckit.companion.specify <the request>` — runs the real specify command: makes the spec folder the way this project starts a spec, classifies size, writes the full spec, persists the size.
+   - **Stay on the folder specify made, for the rest of the run.** The folder specify printed is `<feature_directory>`, never the one in the first checkout's `.specify/feature.json`; name it in every later dispatch. When specify made a worktree, the run lives there: `cd` into the worktree before every later command and dispatch, and name the folder by its absolute path. Never go back to the first checkout. Then mark the record:
+     ```bash
+     python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set unattended=true
+     ```
    - **Read the verdict before the next dispatch.** When specify returns, repeat its `[companion] Size:` line to the person and read `<feature_directory>/.spec-context.json`. If `size` is `simple`, or its `history` already holds a `tasks` complete, specify folded plan and tasks: the lean `plan.md` and `tasks.md` exist and both steps are recorded. Print `[companion] specify folded plan and tasks; going to implement`, skip the two commands below, and dispatch implement. A re-run of plan or tasks here would only overwrite the lean files and cost the time the fold saved. Any other verdict runs all three.
-   - `speckit.companion.plan` — runs the real plan command: the slim plan **plus** `research.md`, `data-model.md`, and `contracts/` (right-sized by the recorded size).
-   - `speckit.companion.tasks` — runs the real tasks command: the wave-structured, dependency-ordered task list.
-   - `speckit.companion.implement` — runs the real implement command: executes the tasks and journals each finish.
-   - `speckit.converge` — the stock converge command: it checks the build against the spec and either completes the spec or appends the unbuilt work as new tasks. Before each converge, run `python3 .specify/extensions/companion/scripts/write-context.py --hook start --step converge` yourself, so the pass is on record even when the host skips the before hook; it never opens a second pass.
+   - `speckit.companion.plan <feature_directory>` — runs the real plan command: the slim plan **plus** `research.md`, `data-model.md`, and `contracts/` (right-sized by the recorded size).
+   - `speckit.companion.tasks <feature_directory>` — runs the real tasks command: the wave-structured, dependency-ordered task list.
+   - `speckit.companion.implement <feature_directory>` — runs the real implement command: executes the tasks and journals each finish.
+   - `speckit.converge <feature_directory>` — the stock converge command: it checks the build against the spec and either completes the spec or appends the unbuilt work as new tasks. Before each converge, run `python3 .specify/extensions/companion/scripts/write-context.py --hook start --step converge` yourself, so the pass is on record even when the host skips the before hook; it never opens a second pass.
    If your host has no way to invoke another command mid-session, fall back to following each command's body faithfully (read it and do exactly what it specifies — same artifacts, same sizing, same structure); never substitute a quicker improvised version.
 
 3. **Do not pause at review gates.** Where the manual flow would stop and wait for a person at a `gate` (review-spec, review-plan, …), auto instead **records the checkpoint and continues**. Background hooks still fire and review/PR hooks still run — only the human pause is skipped. This is the one behavioral difference from a manual run. A question plan leaves on the `Decide:` line of `plan.md` is not a gate: end the whole run there, with the question and its options in the summary.

@@ -13,7 +13,7 @@ $ARGUMENTS
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
 
-Let `<step>`/`<status>` be this command's phase and in-progress status: `specify`/`specifying`, `plan`/`planning`, `tasks`/`tasking`, `implement`/`implementing`. A step that mints its own feature directory (`specify`, `auto`) resolves it first, because `.specify/feature.json` still points at the previous spec; every other step stamps at once, before any hook or node:
+Let `<step>`/`<status>` be this command's phase and in-progress status: `specify`/`specifying`, `plan`/`planning`, `tasks`/`tasking`, `implement`/`implementing`. `<feature_directory>` is the spec folder the input names; otherwise the one `SPECIFY_FEATURE_DIRECTORY` names; otherwise the one in `.specify/feature.json`, read in `SPECIFY_INIT_DIR` when that is set. Keep it for the whole step. `specify` resolves its own first, because `.specify/feature.json` still points at the previous spec; every other step stamps at once, before any hook or node:
 
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --step <step> --status <status> --kind start --by extension
@@ -64,7 +64,7 @@ This budget governs the step that follows. Where it would produce something the 
 <!-- /speckit-companion:phase gather -->
 <!-- speckit-companion:phase author -->
 <!-- speckit-companion:node tasks-doc -->
-1. Read `.specify/feature.json` for the feature directory. The step's start is already stamped, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present.
+1. Work in the `<feature_directory>` you stamped the start in, above. Load `plan.md` and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), both required, plus `data-model.md`, `contracts/`, and `research.md` if present.
 
 2. Create `<feature_directory>/tasks.md` organized **by user story**, so each story can be implemented, tested, and delivered as an independent increment. Use the line format `- [ ] **T###** [P?] [US#] Description · exact/file/path`:
    - `[P]` marks a task that is **independent** of the others in its wave: a different file with no incomplete dependency, so it can be built in any order or in parallel.

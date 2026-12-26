@@ -1,0 +1,271 @@
+{
+  "workflow": "companion",
+  "specName": "Auto works on one spec, in one place",
+  "branch": "1156-auto-one-spec",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:23:53.486Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:25:49.891Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:25:50.146Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:25:50.147Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:25:50.148Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:25:50.149Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:25:50.560Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:25:51.057Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:25:51.062Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:25:51.063Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:25:51.063Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:25:51.116Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:26:00.526Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:26:01.483Z"
+    }
+  ],
+  "request": "#1156 Auto works on the right spec with a branch or worktree step\n\n## Context\n\nAuto makes the spec folder itself and then runs specify. When a project uses the step that puts a spec on its own branch or in its own worktree, that step may make a second folder, or skip the branch. Plan, tasks and implement also read `.specify/feature.json` directly, so they can follow an old pointer when a variable names another spec.\n\n## Goal\n\nHowever a run starts, every step works on one spec, in one place.\n\n## Acceptance criteria\n\n- Reproduce first in a throwaway project. If it can't be reproduced, close this with what was tried.\n- Auto with the branch step gives one folder on its own branch.\n- Auto with the worktree step gives one worktree, and every later step works there.\n- `SPECIFY_FEATURE_DIRECTORY` and `SPECIFY_INIT_DIR` win over the saved pointer in plan, tasks and implement.\n\n<details><summary>Technical details</summary>\n\n- `nodes/auto/resolve-dir.md`, `nodes/auto/orchestrate.md`, `nodes/specify/resolve-dir-git.md`, `resolve-dir-worktree.md`; `_mint_in_worktree` in `scripts/mint-spec-dir.py`.\n- Direct reads: `nodes/plan/gather-context.md`, `nodes/tasks/tasks-doc.md`, `nodes/implement/implement-exec.md`. `scripts/spec_context.py` already resolves the variables.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Auto lets specify make the folder",
+      "why": "The project's own start step then always runs",
+      "rejected": "Teaching Auto each start step, a second copy to keep right",
+      "by": "agent",
+      "at": "2026-12-26T02:25:49.446Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/auto",
+    "area: apps/speckit-extension/nodes/specify"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Auto leave the spec folder, branch and worktree to the specify step.",
+      "tests": [
+        "apps/speckit-extension/tests/test_node_boundaries.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Auto run every later step in the folder specify made.",
+      "assumes": "two live Auto runs, one per step"
+    },
+    "FR-003": {
+      "title": "Plan, tasks and implement use the folder the input names, then `SPECIFY_FEATURE_DIRECTORY`, then the saved pointer in `SPECIFY_INIT_DIR`.",
+      "assumes": "the assistant follows the order the step states"
+    }
+  },
+  "classification": {
+    "projectedFiles": 12,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "A host that does not keep the directory between commands, in a worktree run",
+  "intent": "However a run starts, every step works on one spec in one place",
+  "size": "simple",
+  "source": "#1156",
+  "approach": "Auto stops making the folder; specify makes it, stamps its start and stores the request",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): Auto keeps to the project's branch or worktree step",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/_frame.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/auto/resolve-dir.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/gather-context.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): Auto keeps to the project's branch or worktree step",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/_frame.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/auto/resolve-dir.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/gather-context.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): Auto keeps to the project's branch or worktree step",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/_frame.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/auto/resolve-dir.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/gather-context.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "fix(speckit-ext): Auto keeps to the project's branch or worktree step",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/_frame.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/auto/resolve-dir.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/gather-context.md",
+        "apps/speckit-extension/nodes/specify/resolve-dir-git.md"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Node boundaries",
+      "command": "cd apps/speckit-extension && python3 -m unittest discover -s tests -p 'test_node*.py'",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.9,
+      "result": "---------------------------------------------------------------------- · Ran 55 tests in 4.765s · OK",
+      "commit": "b31ba4cc",
+      "tree": "609b99b1c034536465654c56c7b32f92ec3696b8"
+    },
+    {
+      "what": "Command bodies match",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.2,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "b31ba4cc",
+      "tree": "609b99b1c034536465654c56c7b32f92ec3696b8"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:26:00.743Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:26:00.904Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:26:01.924Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

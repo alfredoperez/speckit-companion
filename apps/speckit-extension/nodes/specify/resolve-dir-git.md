@@ -7,7 +7,9 @@ reads: []
 ---
 1. **Resolve the feature directory and put it on a branch of its own.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work.
 
-   Number the feature against everything that already claims a number, not only what is on disk. A teammate's branch may hold `014` with no `specs/014-…` here yet:
+   If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use that folder: create it if it is missing, point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`, and go straight to its branch below.
+
+   Otherwise number the feature against everything that already claims a number, not only what is on disk. A teammate's branch may hold `014` with no `specs/014-…` here yet:
    ```bash
    git fetch --all --prune
    ```
@@ -15,7 +17,7 @@ reads: []
 
    Create and check out the branch named after the folder:
    ```bash
-   git checkout -b <the last segment of the path the script printed, for example 651-x>
+   git checkout -b <the last segment of the spec folder, for example 651-x>
    ```
    **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one.
 
@@ -27,6 +29,6 @@ reads: []
    <the user input, unchanged>
    COMPANION_REQUEST
    ```
-   The record keeps the first request it is given, so when auto started this run and stored its own, this call changes nothing.
+   Leave out an `unattended: true` line: auto adds it, the person did not write it.
 
    If the branch already exists, check it out rather than creating a second one, and say so. If the working tree has uncommitted changes that would be carried onto a new branch, stop and say what they are.
