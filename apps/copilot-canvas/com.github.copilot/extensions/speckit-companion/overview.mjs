@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { escapeHtml } from './vendor/viewer-markdown.mjs';
-import { deriveViewerState, markMissingTests } from './vendor/viewer-core.mjs';
+import { deriveViewerState, markMissingTests, withFacts } from './vendor/viewer-core.mjs';
 import { renderDossier } from './vendor/viewer-overview.mjs';
 import { phaseTimings } from './spec-rules.mjs';
 
@@ -61,7 +61,8 @@ function runLog(ctx, vs) {
 /** The whole dossier, or an empty string when the record carries nothing worth a page. */
 export function renderOverview(ctx, root, options = {}) {
     if (!ctx || typeof ctx !== 'object') return '';
-    const vs = derived(ctx);
+    const record = derived(ctx);
+    const vs = record && options.facts ? withFacts(record, options.facts) : record;
     let sections = '';
     if (vs) {
         const coverage = coverageRows(ctx, root);

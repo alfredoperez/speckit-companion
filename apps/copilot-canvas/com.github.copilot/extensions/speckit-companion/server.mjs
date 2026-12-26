@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { realpathSync, statSync, watch } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildSnapshot, findSpec, readConstitution, readSpecDetail, recordLive, resolveSpecDirs } from './specs-core.mjs';
+import { buildSnapshot, findSpec, readConstitution, readSpecDetail, readSpecFacts, recordLive, resolveSpecDirs } from './specs-core.mjs';
 import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
 import { BUSY, recordStep } from './run-record.mjs';
 import { stepEvidence, withRunningStep } from './spec-rules.mjs';
@@ -593,7 +593,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         if (req.method === 'GET' && pathname === '/api/spec') {
             const spec = requireSpec(url.searchParams.get('id'));
             const set = commandSetFor(state.root, spec.workflow);
-            const detail = readSpecDetail(state.root, spec.id);
+            const detail = readSpecDetail(state.root, spec.id, { facts: await readSpecFacts(state.root, spec.id) });
             return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), commandHint: commandPattern(state.root, set) });
         }
 
