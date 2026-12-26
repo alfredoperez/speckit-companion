@@ -35,6 +35,33 @@ const journaled = (ids: string[]): ViewerState => ({
     taskSummaries: Object.fromEntries(ids.map(id => [id, { status: 'DONE', did: 'x', files: [] }])),
 } as unknown as ViewerState);
 
+describe('the header facts', () => {
+    const fact = (key: string) => {
+        const container = document.createElement('div');
+        render(<RunStrip />, container);
+        const text = container.querySelector(`[data-fact="${key}"]`)?.textContent ?? undefined;
+        render(null, container);
+        return text;
+    };
+    const finished = {
+        ...journaled([]), intent: 'x', verified: [{ what: 'tests' }],
+        timing: { measuredPhases: 4, expectedPhases: 4, complete: true, elapsedMs: 16 * 60_000 },
+    } as unknown as ViewerState;
+
+    it('says the time on a document and leaves it to the Overview there', () => {
+        viewerState.value = finished;
+        navState.value = mockNavState({ landing: 'document' });
+        expect(fact('timing')).toBe('16m active');
+        navState.value = mockNavState({ landing: 'overview' });
+        expect(fact('timing')).toBeUndefined();
+    });
+
+    it('counts one check as one check', () => {
+        viewerState.value = finished;
+        expect(fact('checks')).toBe('1 check');
+    });
+});
+
 describe('the header task count', () => {
     it('reads ticked boxes out of every task, not out of the tasks journaled so far', () => {
         navState.value = mockNavState({ taskCompletionPercent: 50, taskCounts: { checked: 3, total: 6 } });
@@ -87,10 +114,10 @@ describe('the converge fact', () => {
         expect(convergeFact()).toEqual({ text: '3 added by converge', warning: true });
     });
 
-    it('says converge clean after a clean pass', () => {
+    it('says nothing is missing after a clean pass', () => {
         navState.value = mockNavState({});
         viewerState.value = withConverge(result({ outcome: 'clean', openAdded: 0 }));
-        expect(convergeFact()).toEqual({ text: 'converge clean', warning: false });
+        expect(convergeFact()).toEqual({ text: 'converge found nothing missing', warning: false });
     });
 
     it('says nothing when converge never ran', () => {

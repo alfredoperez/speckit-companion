@@ -20,7 +20,7 @@ export function RoadmapSection({ state }: { state: ViewerState }) {
 
     return (
         <section class="dossier-section" aria-label="Roadmap">
-            <SectionHead kicker="Roadmap" title={onParent ? 'The slices of this change' : 'One slice of a bigger change'}
+            <SectionHead title="Roadmap"
                 count={`${slicesDone(slices.map(s => (s.folder === open ? state.status : s.status)))} of ${slices.length} done`} />
             {!onParent && <p class="spec-chain__part-of">Part of <SpecLink spec={parent} /></p>}
             <ol class="spec-chain">

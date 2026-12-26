@@ -11,8 +11,8 @@ The Overview is the first tab in the viewer's rail. It reads the run record, a `
 
 <DocFigure
   src="overview-annotated-16x9.png"
-  alt="The Overview of a finished run with its per-phase timing called out: run status, expectations, verified checks with their commands, decisions with rejected alternatives, and the coverage table."
-  caption="A finished run. The Run overview strip shows a time for a phase only when both of its ends were recorded."
+  alt="The Overview of a finished run with the time of each step called out: run status, scope, checks with their commands, decisions with what was turned down, and the requirements table."
+  caption="A finished run. The Steps strip shows a time for a step only when both of its ends were recorded."
 />
 
 ## What's measured and what's reported
@@ -22,16 +22,16 @@ The Overview is the first tab in the viewer's rail. It reads the run record, a `
 | Step boundaries and task finishes | A script writes them | Measured |
 | The start and finish of each Clarify, Analyze and Checklist run | A script writes them when the Companion Spec Kit extension is installed. Without it the assistant reports the finish. | Measured, or the assistant's account |
 | The stages inside plan and tasks | The assistant reports them, to the second | The assistant's account |
-| A blank phase time | One end of the phase is missing | Not a zero. The page won't guess. |
-| "X active" total | Shown only when specify, plan, tasks and implement all measured cleanly | Excludes the waits between phases |
-| A checked row in Verified | A command the recorder ran, with its exit code | Measured |
-| A reported row in Verified, marked with a quote | The assistant's account of something that couldn't be run | Nothing was run for you |
-| Evidence in Coverage | The viewer checks that each named test file is on disk | Nothing runs the test |
+| A blank step time | One end of the step is missing | Not a zero. The page won't guess. |
+| "X active" total | Shown only when specify, plan, tasks and implement all measured cleanly | Excludes the waits between steps |
+| A row run in Checks | A command the recorder ran, with its exit code | Measured |
+| A reported row in Checks, marked with a quote | The assistant's account of something that couldn't be run | Nothing was run for you |
+| Tests in Requirements | The viewer checks that each named test file is on disk | Nothing runs the test |
 | "Out of date" on a check | The viewer compares the files the check ran on with the files now | Measured |
 | Review depth | Computed from the files the change touched; the assistant can only raise it, with a reason | Computed, then the assistant's raise |
 | Requirements check and Least sure about | The assistant says who checked the requirements and what it doubts | The assistant's account |
-| Weak in Coverage | Your mutation tool's report, when you turned the check on | Measured by that tool |
-| Intent, Expectations, Decisions | The assistant writes them during the run | As good as the run that wrote them |
+| Weak in Requirements | Your mutation tool's report, when you turned the check on | Measured by that tool |
+| Intent, Scope, Decisions | The assistant writes them during the run | As good as the run that wrote them |
 
 The Companion Spec Kit extension writes the record and the VS Code extension only reads it. The log only grows: a write that would publish a shorter history is rejected, and a status never moves back within a step. A record that can't be read is copied to `.spec-context.damaged-<time>.json` before a fresh one starts, and the run says so. Commit the file and the record travels with the branch.
 
@@ -39,19 +39,19 @@ The Companion Spec Kit extension writes the record and the VS Code extension onl
 
 A region with nothing recorded doesn't render, so a thin page means a thin record. Most regions have a count on the right, which tells you where to read closely.
 
-### Intent and Run overview
+### Intent and Steps
 
-The one sentence the run answers to, then your request word for word, then the time each phase took, then a card with the approach, the ticket the work came from (linked when it's a URL), an `Amended N times · last: …` line when the spec was changed after it was written, the working area and a sizing line such as `Sized simple: 6 files, 6 tasks projected`. If the sentence doesn't match what you asked for, stop there: the quote under it is what you actually typed, stored once when the run started.
+The one sentence the run answers to, then your request word for word, then the time each step took, then a card with the approach, the ticket the work came from (linked when it's a URL), an `Amended N times · last: …` line when the spec was changed after it was written, the working areas and a size such as `Simple, about 6 files and 6 tasks expected`. If the sentence doesn't match what you asked for, stop there: the quote under it is what you actually typed, stored once when the run started.
 
 <DocFigure
   src="live-run-intent.png"
-  alt="The Intent region of a finished run: one sentence about letting a member set their own profile photo, the time each phase took, then a card with the approach, the sizing line and the working area."
+  alt="The Intent region of a finished run: one sentence about letting a member set their own profile photo, the time each step took, then a card with the approach, the size and the working area."
   caption="Intent, with the approach and the working area."
 />
 
-A phase reads as a duration, as blank, or as "folded into Plan" when the run merged it into an earlier phase. A phase that's still running has no time here, and its live timer is on the rail tab. When some phases have no time, the total is replaced by "Timing coverage: N of M phases" or "Timing not recorded".
+A step reads as a duration, as blank, or as "done with Plan" when the run did it inside an earlier step. A step that's still running has no time here, and its live timer is on the rail tab. When some steps have no time, the total is replaced by "Time recorded for N of M steps" or "No time recorded".
 
-Converge has its own pill at the end of the row. Amber means the last pass added tasks: a card under the row lists each one, the next implement round shows as waiting, the Tasks tab carries a `+N` badge, and the footer offers to implement them. Green means the last pass added nothing, and the card lists every pass and who completed the spec. Converge again from the footer runs another pass.
+Converge has its own pill at the end of the row. Amber means the last pass added tasks: a card under the row lists each one, the next implement round shows as waiting, the Tasks tab carries a `+N` badge, and the footer offers to implement them. Green means the last pass found nothing missing, and the card lists every pass and who completed the spec. Converge again from the footer runs another pass.
 
 ### Roadmap
 
@@ -63,53 +63,53 @@ When a spec extends or replaces another one, this card lists the whole family fr
 
 A solid line means the newer spec builds on the older one. A dashed line and a hollow dot mean the older spec was replaced. Side branches, and the middle of a long chain, fold into one line such as "2 more specs extend 001". Click it to see them.
 
-### Expectations
+### Scope
 
 One card holds what must stay true and the other what was left out on purpose. When something you expected isn't in the diff, check the second card before calling it a gap.
 
 <DocFigure
   src="live-run-expectations.png"
-  alt="The Expectations region, titled The fence around the work. One card lists two things that must stay true, and a second lists three things deliberately out of scope."
-  caption="Constraints on top, declared non-goals under them."
+  alt="The Scope region. One card lists two things that must stay true, and a second lists three things left out on purpose."
+  caption="What must stay true, and what was left out on purpose."
 />
 
-### Verified
+### Checks
 
-Each check with its command and outcome. The count reads `3 checked`, or `2 checked · 1 reported`. A count of `0 checked · 5 reported`, as below, means no command was run, so use the list to learn which commands to run yourself.
+Each check with its command and outcome. The count reads `3 run`, or `2 run · 1 reported`. A count of `0 run · 5 reported`, as below, means no command was run, so use the list to learn which commands to run yourself.
 
-A checked row reads `at 4f2c9a1`, the commit it ran on. When files outside the spec folders changed after it ran, the row turns amber and reads OUT OF DATE with the number of files changed since: rerun it before trusting it. Under the heading, **Review depth** says how hard the work was reviewed: low, normal or high, computed from the files the change touched, and when the assistant raised it, why. With the [mutation check](/docs/customize/workflow-builder) on, a Mutation check row says how many planted bugs the tests caught.
+A row that was run reads `at 4f2c9a1`, the commit it ran on. When files outside the spec folders changed after it ran, the row turns amber and reads OUT OF DATE with the number of files changed since: rerun it before trusting it. Under the heading, **Review depth** says how hard the work was reviewed: low, normal or high, computed from the files the change touched, and when the assistant raised it, why. With the [mutation check](/docs/customize/workflow-builder) on, a Mutation check row says how many planted bugs the tests caught.
 
 <DocFigure
   src="live-run-verified.png"
-  alt="The Verified region, titled What was checked, and what happened. The count reads 0 checked, 5 reported. The first four rows show, each with a quote mark, what was checked, the word pass, and the command."
+  alt="The Checks region. The count reads 0 run, 5 reported. The first four rows show, each with a quote mark, what was checked, the word pass, and the command."
   caption="Reported rows, each with a quote mark: the assistant's account, not a run."
 />
 
-Two more lines say how far to trust the rest. **Requirements check** names who compared the code with the requirements: a fresh worker, the session that wrote the code, or nobody when the check was skipped. If a worker failed first, the line says what it left behind. **Least sure about** is the assistant's answer to "What are you least sure about?", so start your own review there.
+Two more lines say how far to trust the rest. **Requirements check** names who compared the code with the requirements: a second assistant that did not write the code, the assistant that wrote it, or nobody when the check was skipped. If a second assistant failed first, the line says what it left behind. **Least sure about** is the assistant's answer to "What are you least sure about?", so start your own review there.
 
 ### Decisions
 
-Each decision keeps the choice, the reason, what was rejected, and who answered it and when: the assistant, or you when a step stopped to ask. A decision answered again keeps its earlier answer, struck through beneath it. The first three show and the rest sit behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
+Each decision keeps the choice, the reason, what was turned down, and who decided it and when: the assistant, or you when a step stopped to ask. A decision made again keeps its earlier answer, struck through beneath it. The first three show and a longer list sits behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
 
 <DocFigure
   src="live-run-decisions.png"
-  alt="The Decisions region, titled Choices future work should not have to rediscover. Three numbered decisions, each with a Why line and a Rejected line."
+  alt="The Decisions region. Three numbered decisions, each with a Why line and a Turned down line."
   caption="Each decision keeps its reason and the option it turned down."
 />
 
-When a spec extends or replaces another, an **Earlier decisions** region follows, with the choices that spec recorded. Its name opens it. They are read from that spec each time, so there is no second copy to keep up.
+When a spec extends or replaces another, a **Decisions from** region follows, with the choices that spec recorded. Its name opens it. They are read from that spec each time, so there is no second copy to keep up.
 
-### Coverage
+### Requirements
 
-Each requirement, the tasks that delivered it and the tests that exercise it. Untraced requirements sort first, and six rows show before "Show all N requirements". The count reads `4/7 traced` in a warning tone until every requirement names a test.
+Each requirement, the tasks that delivered it and the tests that exercise it. Requirements with no test sort first, and a long list ends in "Show N more requirements". The count reads `4/7 covered` in a warning tone until every requirement names a test.
 
 <DocFigure
   src="live-run-coverage.png"
-  alt="The Coverage region, titled Requirement to task to test. The count reads 4 of 4 traced. Four requirements, each with its task ids on the left and a test count on the right."
-  caption="Requirement to task to test, with every requirement traced."
+  alt="The Requirements region. The count reads 4 of 4 covered. Four requirements, each with its task ids on the left and a test count on the right."
+  caption="Each requirement with its tasks and its tests."
 />
 
-| Evidence reads | Meaning |
+| Tests reads | Meaning |
 | --- | --- |
 | "N tests" | The requirement names N tests, and every file is on disk |
 | "No test linked" | The requirement names no test |
@@ -118,11 +118,11 @@ Each requirement, the tasks that delivered it and the tests that exercise it. Un
 | "Assumed" | No test, but the run recorded what it relies on instead, shown under the requirement |
 | "Weak" | Its tests faced bugs the mutation check planted and caught none of them |
 
-Assumed and weak rows count as traced, but the count stays a warning until every requirement has a test that bites.
+Assumed and weak rows count as covered, but the count stays a warning until every requirement has a test that bites.
 
 ### Run log
 
-Collapsed until you open it: the latest activity, when each phase started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when.
+Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when.
 
 <DocFigure
   src="live-run-log.png"

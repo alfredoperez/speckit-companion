@@ -329,5 +329,5 @@ export function phaseTimings(ctx) {
 export function timingSummaryText(timings) {
     return timings.totalMs != null
         ? `${formatElapsed(timings.totalMs)} active`
-        : `Timing coverage: ${timings.measuredPhases} of ${timings.expectedPhases} phases`;
+        : `Time recorded for ${timings.measuredPhases} of ${timings.expectedPhases} steps`;
 }

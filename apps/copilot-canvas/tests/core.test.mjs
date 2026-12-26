@@ -739,7 +739,7 @@ describe('shared rules the Claude Code mod bundles', () => {
         const timings = phaseTimings({ status: 'planning', currentStep: 'plan', history: [step('specify', 'start', 0), step('specify', 'complete', 4), step('plan', 'start', 10)] });
         assert.equal(timings.totalMs, null);
         assert.deepEqual(timings.phases.map(p => [p.step, p.inFlight]), [['specify', false], ['plan', true]]);
-        assert.equal(timingSummaryText(timings), 'Timing coverage: 1 of 4 phases');
+        assert.equal(timingSummaryText(timings), 'Time recorded for 1 of 4 steps');
     });
 
     it('builds the row the mod gets from $.fs texts the same as scanSpec reads it from disk', () => {

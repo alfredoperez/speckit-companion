@@ -886,12 +886,12 @@ function planAnswerText(answer) {
 
 // packages/viewer/src/core/requirementsCheck.ts
 var CHECK_RAN = {
-  worker: "The run says a fresh worker did it.",
-  session: "The run says the session that wrote the code did it.",
-  skipped: "The run says it was skipped."
+  worker: "Reported as done by a second assistant that did not write the code.",
+  session: "Reported as done by the assistant that wrote the code.",
+  skipped: "Reported as skipped."
 };
 function requirementsCheckLine(check) {
-  return CHECK_RAN[check.ran] + (check.worker_left ? ` A worker failed first and left: ${check.worker_left}` : "");
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A second assistant tried first, failed and left: ${check.worker_left}` : "");
 }
 
 // packages/viewer/src/core/specFacts.ts

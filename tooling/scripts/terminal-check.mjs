@@ -394,7 +394,7 @@ async function replaySteps(project, root) {
     await step('steps-timed', 'With a run record each finished step shows its measured time', async () => {
         for (const label of ['Specify', 'Plan', 'Tasks']) await paneShows(new RegExp(`^✓ ${label}\\s+\\d+[smh]`, 'm'), `${label} shows no measured time`);
         if (/written \d+:\d\d/.test(pane(await look()))) throw new Error('a recorded step shows a file time');
-        return paneShows(/^Timing coverage: .*$/m);
+        return paneShows(/^Time recorded for .*$/m);
     }, { needs: 'record' });
 
     await step('tab-overview', 'Pressing 2 shows the Overview tab', async () => {

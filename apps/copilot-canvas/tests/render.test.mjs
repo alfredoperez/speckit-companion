@@ -33,7 +33,7 @@ describe('overview dossier', () => {
 
     it('renders the sections in the viewer\'s order', () => {
         const html = renderOverview(ctx, TEAMBOARD);
-        const order = ['dossier-intent', 'aria-label="Expectations"', 'aria-label="Verified"', 'aria-label="Decisions"', 'aria-label="Coverage"']
+        const order = ['dossier-intent', 'aria-label="Scope"', 'aria-label="Checks"', 'aria-label="Decisions"', 'aria-label="Requirements"']
             .map(marker => html.indexOf(marker)).filter(i => i >= 0);
         assert.ok(order.length >= 3, `expected at least three sections, got ${order.length}`);
         assert.deepEqual(order, [...order].sort((a, b) => a - b));
@@ -47,7 +47,7 @@ describe('overview dossier', () => {
 
     it('shows the links a record names as text, right after Intent', () => {
         const html = renderOverview({ intent: 'Search offline', specName: 'Offline search', status: 'planned', extends: 'specs/014-offline-reading', expectations: ['No sync'] }, null);
-        const order = ['dossier-intent', 'aria-label="Spec chain"', 'aria-label="Expectations"'].map(marker => html.indexOf(marker));
+        const order = ['dossier-intent', 'aria-label="Spec chain"', 'aria-label="Scope"'].map(marker => html.indexOf(marker));
         assert.ok(order.every(i => i >= 0));
         assert.deepEqual(order, [...order].sort((a, b) => a - b));
         assert.match(html, /Extends 014/);
@@ -176,7 +176,7 @@ describe('overview dossier', () => {
         const duration = name => html.match(new RegExp(`>${name}</span>(<span class="dossier-timing__duration">([^<]*)</span>)?`))?.[2] ?? null;
         assert.equal(duration('Specify'), '22s');
         assert.equal(duration('Plan'), '2m 58s');
-        assert.match(html, /Timing coverage: 2 of 4 phases/);
+        assert.match(html, /Time recorded for 2 of 4 steps/);
     });
 });
 

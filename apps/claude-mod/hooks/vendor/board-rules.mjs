@@ -836,12 +836,12 @@ function planQuestionOf(plan) {
   return open ? parseQuestion(open[1]) : void 0;
 }
 var CHECK_RAN = {
-  worker: "The run says a fresh worker did it.",
-  session: "The run says the session that wrote the code did it.",
-  skipped: "The run says it was skipped."
+  worker: "Reported as done by a second assistant that did not write the code.",
+  session: "Reported as done by the assistant that wrote the code.",
+  skipped: "Reported as skipped."
 };
 function requirementsCheckLine(check) {
-  return CHECK_RAN[check.ran] + (check.worker_left ? ` A worker failed first and left: ${check.worker_left}` : "");
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A second assistant tried first, failed and left: ${check.worker_left}` : "");
 }
 var ACRONYMS = {
   cli: "CLI",
@@ -1308,7 +1308,7 @@ function phaseTimings(ctx) {
   return { phases, totalMs, measuredPhases: summary.measuredPhases, expectedPhases: summary.expectedPhases };
 }
 function timingSummaryText(timings) {
-  return timings.totalMs != null ? `${formatElapsed(timings.totalMs)} active` : `Timing coverage: ${timings.measuredPhases} of ${timings.expectedPhases} phases`;
+  return timings.totalMs != null ? `${formatElapsed(timings.totalMs)} active` : `Time recorded for ${timings.measuredPhases} of ${timings.expectedPhases} steps`;
 }
 export {
   CONTEXT_WRITER,

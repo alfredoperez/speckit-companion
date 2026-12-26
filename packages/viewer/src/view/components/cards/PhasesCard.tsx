@@ -98,7 +98,7 @@ export function PhasesCard({ state }: PhasesCardProps) {
     return (
         <section class="activity-card activity-card--phases">
             <h3 class="activity-card__title">
-                Phases
+                Steps
                 {startAuthor && (
                     <Badge
                         variant="passthrough"

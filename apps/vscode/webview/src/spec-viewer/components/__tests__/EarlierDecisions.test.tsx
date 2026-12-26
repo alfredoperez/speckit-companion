@@ -26,7 +26,7 @@ describe('earlier decisions on the Overview', () => {
         const host = mount([{ folder: 'specs/001-a', name: 'Offline favorites', relation: 'extends', decisions }]);
         const earlier = section(host, 'Offline favorites');
         expect(Array.from(earlier!.querySelectorAll('h3')).map(e => e.textContent)).toEqual(decisions.map(d => d.decision));
-        expect(earlier!.textContent).toContain('from the spec this one extends');
+        expect(earlier!.textContent).toContain('which this spec extends');
         expect(host.querySelector('[aria-label="Decisions"]')?.querySelectorAll('h3')).toHaveLength(1);
     });
 
@@ -35,7 +35,7 @@ describe('earlier decisions on the Overview', () => {
         (globalThis as { vscode?: unknown }).vscode = { postMessage };
         const host = mount([{ folder: 'specs/001-a', name: 'Old', relation: 'supersedes', decisions: [{ decision: '<img src=x>' }] }]);
         const earlier = section(host, 'Old')!;
-        expect(earlier.textContent).toContain('from the spec this one replaces');
+        expect(earlier.textContent).toContain('which this spec replaces');
         expect(earlier.querySelector('img')).toBeNull();
         earlier.querySelector('button')!.click();
         expect(postMessage).toHaveBeenCalledWith({ type: 'openSpecFolder', folder: 'specs/001-a' });
