@@ -61,6 +61,8 @@ test('names a phase after implement that is still running instead of a final tot
     ],
   }
   expect(bandLine(row(ctx, tasksText(12, 12)), ctx)).toBe('Implemented · Tasks 12/12 · Converge running')
+  const before = { ...ctx, currentStep: 'implement', history: ctx.history.slice(0, -1) }
+  expect(bandLine(row(before, tasksText(12, 12)), before)).toBe('Implemented · Tasks 12/12 · Converge next')
 })
 
 test('draws the band from a real run record, and ticks when a task is checked', async ($, on) => {

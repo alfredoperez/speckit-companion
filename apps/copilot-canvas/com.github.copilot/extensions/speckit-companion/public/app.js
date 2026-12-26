@@ -15,12 +15,13 @@ applyTheme();
 systemLight.addEventListener('change', applyTheme);
 
 const STEPS = ['specify', 'plan', 'tasks', 'implement'];
-const STEP_LABELS = { specify: 'Specify', plan: 'Plan', tasks: 'Tasks', implement: 'Implement' };
+const STEP_LABELS = { specify: 'Specify', plan: 'Plan', tasks: 'Tasks', implement: 'Implement', converge: 'Converge' };
 const BADGE_LABELS = { completed: 'Done', 'in-progress': 'Running', 'not-started': 'Not started', waiting: 'Waiting for you' };
 const STEP_WHY = {
     plan: 'Writes plan.md: the approach, research and design for this spec.',
     tasks: 'Breaks the plan into tasks.md, phased by user story.',
     implement: 'Works through tasks.md in order and checks each task off.',
+    converge: 'Checks the code against the spec, and adds tasks for anything missing.',
 };
 const STATUS_TIERS = {
     specifying: 'active', planning: 'active', tasking: 'active', implementing: 'active',
@@ -28,6 +29,7 @@ const STATUS_TIERS = {
     implemented: 'success', completed: 'done', archived: 'muted',
 };
 const SECONDARY = [
+    ['mark-complete', 'Mark complete', 'Close the spec without another check'],
     ['status', 'Status', 'Ask for the resolved position and the next action'],
     ['resume', 'Resume', 'Pick the run back up where it stopped'],
     ['doctor', 'Doctor', 'Check the run health: unfinished steps, drift, missing files'],
@@ -483,12 +485,12 @@ function nextAction(spec) {
     if (running && running !== 'specify') {
         return { title: `${STEP_LABELS[running]} is running`, why: 'Watch the pipeline move here, or pick the run back up if it stopped.', command: commands.includes('resume') ? 'resume' : running, label: commands.includes('resume') ? 'Resume' : `Run ${running}` };
     }
-    const pending = ['plan', 'tasks', 'implement'].find(s => spec.steps[s] !== 'completed');
+    if (spec.converging) return { title: 'Converge is running', why: STEP_WHY.converge, command: 'converge', label: 'Run converge again' };
+    // Specify starts from New spec, so an unwritten spec still leads to plan here.
+    const pending = running === 'specify' || spec.next === 'specify' ? 'plan' : spec.next;
     if (pending) {
-        return { title: `Next: ${STEP_LABELS[pending]}`, why: STEP_WHY[pending], command: pending, label: `Run ${pending}` };
-    }
-    if (!spec.done && commands.includes('mark-complete')) {
-        return { title: 'Every step is done', why: 'Mark the spec complete to close the run.', command: 'mark-complete', label: 'Mark complete' };
+        const open = pending === 'implement' && spec.steps.implement === 'completed' ? spec.tasks.total - spec.tasks.checked : 0;
+        return { title: open ? `${open} ${open === 1 ? 'task is' : 'tasks are'} still open` : `Next: ${STEP_LABELS[pending]}`, why: STEP_WHY[pending], command: pending, label: `Run ${pending}` };
     }
     return { title: 'This spec is finished', why: 'Every step ran. Ask the doctor if anything looks off.', command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
 }
@@ -545,7 +547,7 @@ function renderNext(spec) {
         : null;
     const more = SECONDARY
         .filter(([command]) => command === 'ask' || commands.includes(command))
-        .filter(([command]) => command !== next.command && !(command === 'resume' && spec.done))
+        .filter(([command]) => command !== next.command && !(command === 'resume' && spec.done) && !(command === 'mark-complete' && (spec.done || spec.steps.implement !== 'completed')))
         .map(([command, label, title]) => el('button', { class: 'btn btn-chip', type: 'button', title, onclick: (e) => run(command, e.currentTarget) }, label));
     const questions = spec.openQuestions ?? 0;
     if (questions > 0 && commands.includes('clarify')) {

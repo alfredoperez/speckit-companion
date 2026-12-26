@@ -1,0 +1,322 @@
+{
+  "workflow": "companion",
+  "specName": "Offer converge on the Copilot board and in the Claude Code mod",
+  "branch": "1166-converge-everywhere",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:38:21.948Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.031Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.312Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.313Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.314Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.315Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:38:23.502Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:38:23.783Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:38:23.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:38:23.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:38:23.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:38:23.833Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:41:12.439Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:41:12.842Z"
+    }
+  ],
+  "request": "Offer converge on the Copilot board and in the Claude Code mod\n\n## Context\n\nConverge is the last step of a Companion run. The Copilot board goes from Implement to Mark complete, and the Claude Code mod names no next step once Implement is done. The board also has no tab for a spec's contracts.\n\n## Goal\n\nEvery place that offers the next step offers the last one too.\n\n## Acceptance criteria\n\n- The Copilot board offers Converge after Implement.\n- The mod names converge as the next step.\n- A spec that is already complete offers neither.\n- Contracts open on the Copilot board.\n\n<details><summary>Technical details</summary>\n\n- `prompts.mjs`, `public/app.js` and `specs-core.mjs` in `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion`; `apps/claude-mod/hooks/board.js`.\n- Follow the rule for when converge can be skipped (the requirements check ticket in this epic).\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "When converge can be skipped, which another change owns"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The board MUST offer converge after Implement",
+      "tests": [
+        "apps/copilot-canvas/tests/server.test.mjs"
+      ]
+    },
+    "FR-002": {
+      "title": "The mod MUST name converge as the next step",
+      "tests": [
+        "apps/claude-mod/tests/stock.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "A complete spec MUST offer neither",
+      "tests": [
+        "apps/claude-mod/tests/stock.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Contracts MUST open on the board",
+      "tests": [
+        "apps/copilot-canvas/tests/server.test.mjs"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Every place that offers the next step offers converge after Implement",
+  "size": "simple",
+  "source": "#1166",
+  "approach": "Put the next step on the row the board and the mod share, in `spec-rules.mjs`",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The board and the mod offer converge after Implement, and the board opens contracts",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/tests/band.test.ts",
+        "apps/claude-mod/tests/stock.test.ts",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/core.test.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/website/src/content/docs/docs/copilot-app/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The board and the mod offer converge after Implement, and the board opens contracts",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/tests/band.test.ts",
+        "apps/claude-mod/tests/stock.test.ts",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/core.test.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/website/src/content/docs/docs/copilot-app/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The board and the mod offer converge after Implement, and the board opens contracts",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/tests/band.test.ts",
+        "apps/claude-mod/tests/stock.test.ts",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/core.test.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/website/src/content/docs/docs/copilot-app/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The board and the mod offer converge after Implement, and the board opens contracts",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/tests/band.test.ts",
+        "apps/claude-mod/tests/stock.test.ts",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/core.test.mjs",
+        "apps/copilot-canvas/tests/server.test.mjs",
+        "apps/vscode/src/ai-providers/promptPreamble.ts",
+        "apps/vscode/src/features/specs/specCommands.ts",
+        "apps/website/src/content/docs/docs/copilot-app/index.mdx"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Mark complete stays on the board as a second button",
+      "why": "Someone may close a spec without another check",
+      "rejected": "Replacing it with converge",
+      "by": "agent",
+      "at": "2026-12-26T02:40:58.666Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Every place that offers the next step offers converge after Implement"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether an old Spec Kit without converge should still be offered it",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "e11e02a3",
+      "tree": "c378f23fc8610d1cc26131effcb09d6fefd7e1fd"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "e11e02a3",
+      "tree": "c378f23fc8610d1cc26131effcb09d6fefd7e1fd"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx, packages/viewer/src/core/markdown/ledger/reviewDocs.ts"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:41:11.790Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:41:11.790Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:41:11.790Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:41:12.537Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:41:12.632Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:41:13.030Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

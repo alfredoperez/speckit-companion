@@ -156,8 +156,9 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             const spec = specs.find(s => s.id === id);
             const sentAt = Date.parse(run.startedAt);
             const idleFor = now() - Math.max(sentAt, Date.parse(spec?.updatedAt ?? '') || 0);
-            // Companion's recorder closed the step after the send: the record leads there.
-            const recorded = spec && live && spec.steps[run.step] === 'completed' && Date.parse(spec.lastActivity ?? '') > sentAt;
+            // Companion's recorder closed the step after the send: the record leads there. A build sent for tasks added later was closed before it began, so its open tasks keep it running.
+            const recorded = spec && live && spec.steps[run.step] === 'completed' && Date.parse(spec.lastActivity ?? '') > sentAt
+                && (run.step !== 'implement' || !spec.tasks || spec.tasks.checked === spec.tasks.total);
             if (!spec || recorded || idleFor >= ceilingMs) {
                 state.runs.delete(id);
                 continue;

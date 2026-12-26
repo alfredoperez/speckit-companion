@@ -574,6 +574,40 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         }
     });
 
+    it('offers converge after a finished build, and nothing once the spec is complete', async () => {
+        const { board, sent, row, write } = await open({ record: SPECIFIED });
+        try {
+            write('plan.md', '# Plan\n');
+            write('tasks.md', '- [x] T001 One\n- [ ] T002 Added\n');
+            write('.spec-context.json', JSON.stringify({ ...SPECIFIED, currentStep: 'implement', status: 'implemented' }));
+            await until(() => row().next === 'implement', 'the open task to come first');
+            write('tasks.md', '- [x] T001 One\n- [x] T002 Added\n');
+            await until(() => row().next === 'converge', 'converge');
+            await board.run(SPEC, 'converge');
+            assert.match(sent.at(-1), /^\/speckit[.-]converge Converge the feature in specs\/001-todo-stars\. If that is not the feature/);
+            write('.spec-context.json', JSON.stringify({ ...SPECIFIED, currentStep: 'implement', status: 'completed' }));
+            await until(() => row().next === null, 'nothing left');
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('opens the contracts, and shows a schema as code', async () => {
+        const { root, board, write } = await open({ record: SPECIFIED });
+        try {
+            mkdirSync(join(root, SPEC, 'contracts'));
+            write('contracts/api.md', '# The API\n');
+            write('contracts/openapi.yaml', 'openapi: 3.1.0\ninfo: "<b>"\n');
+            const { documents } = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
+            const contracts = documents.filter(d => d.type.startsWith('contracts/'));
+            assert.deepEqual(contracts.map(d => d.label), ['Contract: api', 'Contract: openapi']);
+            assert.match(contracts[1].html, /<pre[\s\S]*openapi: 3\.1\.0/);
+            assert.doesNotMatch(contracts[1].html, /<b>/);
+        } finally {
+            await board.close();
+        }
+    });
+
     it('shows a plan that waits for an answer, and sends the answer to the plan step', async () => {
         const { board, sent, row, write } = await open({ record: SPECIFIED });
         try {
@@ -962,6 +996,22 @@ describe('a Companion project where the agent wrote the document and never close
             board.rescan();
             assert.deepEqual(context(), left);
             assert.equal(row().steps.plan, 'in-progress');
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('keeps showing Implement as running when it builds tasks added after it finished', async () => {
+        const implemented = { ...SPECIFIED, currentStep: 'implement', status: 'implemented' };
+        const { board, row, write, later } = await open({ record: implemented, files: ['spec.md', 'plan.md'] });
+        try {
+            write('tasks.md', '- [x] T001 One\n- [ ] T002 Added\n');
+            board.rescan();
+            assert.equal(row().next, 'implement');
+            await board.run(SPEC, 'implement');
+            write('.spec-context.json', JSON.stringify({ ...implemented, history: [...implemented.history, { step: 'implement', substep: 'phase-1', kind: 'start', by: 'ai', at: later().toISOString() }] }));
+            board.rescan();
+            assert.equal(row().steps.implement, 'in-progress');
         } finally {
             await board.close();
         }
