@@ -1,0 +1,233 @@
+---
+title: "What's new in 0.44"
+description: "Set up a project in one window, answer a plan on the page, and see how a bug test or idea decision came out."
+---
+
+import DocFigure from '../../../../components/journey/DocFigure.astro';
+
+Project setup brings everything a project has installed into one window. When a plan needs a decision, you can answer it on the page. Bug and idea pages lead with the result, so you can see what failed or which option to take before reading the details.
+
+These versions go together: VS Code 0.44.0, Spec Kit extension 0.32.0, Copilot board 0.4.0, Claude Code mod 0.4.0, viewer package 0.4.0.
+
+## Do this after updating
+
+- Update Companion in each project. Updating VS Code leaves the project's Companion extension at its old version. **Project setup** and **Project health** both offer the update.
+- If your project uses its own saved workflow, press **Build** in the Workflow Builder so the new steps reach your assistant.
+- To try Turbo, More checks, Forward specs or Roadmap, open **New workflow**.
+
+## Set up a project
+
+Open **Project setup** from the sidebar, command palette or Workflow Builder to see what any open project has installed.
+
+<DocFigure
+  src="whats-new-project-setup.png"
+  alt="The Extensions tab lists extensions in rows with versions and Add or Update buttons."
+  caption="Each row shows what you can change in this project."
+/>
+
+- **Extensions, workflows and presets.** Search the counted tabs, see what's installed, available or listed only, and add, update, turn off or remove an entry.
+- **Community extensions and bundles.** Add a community extension by URL, or open **Bundles** to see which extensions and workflows an addition, update or removal affects.
+- **Confirm a change.** The dialog shows the exact command, runs one change at a time and reports the result on its row.
+- **Preset updates.** **Update** appears only if Spec Kit can restore the preset, keeps its priority and tells you what resets.
+- **Assistants.** See the default and any missing commands, then use **Add**, **Make default**, **Refresh** or **Remove**.
+- **Keeping specs.** Four cards explain the choices, mark yours and show the next step, including how to keep specs out of git.
+- **Project health.** Open the fix for missing or old commands, a missing assistant or an old Spec Kit, and see when Companion can't reach an assistant or its event program is missing.
+
+## Reading a spec
+
+The Spec page opens with two sentences about what changes, followed by your request and the stories by title.
+
+<DocFigure
+  src="whats-new-spec.png"
+  alt="What changes and two lines of the request appear above a Stories heading with a count."
+  caption="Use Show the full request to read the original wording."
+/>
+
+- **Sections and stories.** Spec, Plan and Research headings carry counts, stories show task counts, and IDs appear only where the document supplies them.
+- **Coverage.** A requirement says **Covered** once every task that names it is done, and scenario text uses the full row when there's no status.
+- **Plan files.** The plan counts new and modified files separately, draws folders as a tree, wraps full call names and paths, preserves label case and gives sketches a neutral mark.
+- **Tasks.** Story filters, **Hide done**, folds and ID buttons work in every viewer, and open phases stay open through updates.
+- **Overview.** Read the same two-line request, follow the spec chain and reach every work area under plain headings, with one active time and counts on shortened lists.
+- **Navigation.** Jumps mark their target and move keyboard focus there, the outline keeps your selection, new documents open at the top and only live runs pulse.
+
+## Answer and review on the page
+
+A paused plan says **Waiting for your answer** in the Specs list, header and footer, with a button for each answer on the page.
+
+<DocFigure
+  src="whats-new-waiting-plan.png"
+  alt="A plan's Decisions needed card asks about a project rule, with the buttons Follow the rule and Make an exception."
+  caption="Press the answer you want the plan to use."
+/>
+
+- **Review in place.** Keep or overrule a finding, answer a question, tick a checklist item or see **Changed since review** on a spec or plan edited after approval.
+- **Guide a step.** Open the arrow beside its button to add instructions, or use **Implement** for one phase or story and return to the remaining task count.
+- **Revise a plan.** Choose **Other actions** and **Change this spec** to say what should change after planning.
+- **Review evidence.** See who checked the requirements, what's least certain, the finished spec's pull request and the files its tasks touched.
+
+## Bugs and ideas
+
+Each document opens with its own verdict, severity or size, date, source and slug, so you can read the result first.
+
+<DocFigure
+  src="whats-new-bug.png"
+  alt="A bug's Test page opens with a strip of facts, then lists checks in rows with the failed check first."
+  caption="Expand a check to read the command that ran."
+/>
+
+- **Results.** Verdict dots and severity bars summarize the report, while checks, red crosses and amber minuses distinguish passed, failed and partial results in the sidebar and timeline.
+- **Evidence.** Assessment lines up **Ran**, **Returned** and **Expected**, marking mismatches in amber, while Fix lists local checks and Research marks each finding's source and confidence.
+- **Options.** Concept compares names and sizes, marks the recommendation and puts gains beside tradeoffs on cards that Assessment also uses for possible fixes.
+- **Recommendations.** The report emphasizes its own first sentence above the reason, and the Bug story ends with Test's recommendation after its checks and wrapped diff lines.
+- **Questions and scope.** Counted rows put **Answer** beside each question shared across reports, while Decision separates scope, lists carried questions individually and lets you answer blocking ones.
+
+## What the assistant does at each step
+
+A clean requirements check can finish a build without Converge, but a spec that needs a person's check stays open.
+
+<DocFigure
+  src="whats-new-check-by-hand.png"
+  alt="The by-hand checklist has Pass, Fail and Skip buttons beside each check."
+  caption="The spec stays Implemented until every manual check passes or is skipped."
+/>
+
+- **Checks.** Implement asks before building with open checklist items, and **Fix failed steps** sends manual failures to the assistant.
+- **Project rules.** Every step follows your constitution, Plan asks about conflicts, and the requirements check names earlier decisions the change would break.
+- **Contracts and tasks.** Plans cover events, libraries, file formats and plugins, and tasks name the data model and constrained fields so Analyze recognizes them.
+- **Build progress.** Auto stays on the chosen branch or worktree, and one session builds every phase and records progress once per phase.
+- **Hooks and history.** Required hooks run even on small changes, skipped optional hooks are named, and the offer to commit comes at completion.
+- **Failed checks.** A chain names the failed step, and the check shows its last 40 lines and the path to the full output.
+
+## Workflows and templates
+
+**New workflow** shows what each template does, what it writes and how its run compares with Normal.
+
+<DocFigure
+  src="whats-new-templates.png"
+  alt="The New workflow window has Turbo selected, with its steps and a picture of a run."
+  caption="The picture under the details comes from a real run."
+/>
+
+- **Choose a workflow.** Compare added or folded steps and documents before selecting a template, or change the workflow named in **New Spec**.
+- **Roadmap.** Specify proposes two to six linked specs for approval, then the parent and each slice show build order, status, progress and links. In the Specs list, the slices sit beneath their parent.
+- **Optional steps.** The picker explains each step, the site lists all 20 with their templates, and More checks asks about open choices and marks unchecked plan claims.
+- **Run and review.** **Run** opens the workflow's form, and the spec footer offers **Approve**, **Reject** or **Resume** after a failure.
+- **Follow the run.** It follows your routing, worktree and custom steps, pauses at questions and builds and rechecks work Converge adds.
+- **Read the board.** **Draw** shows a stock workflow with distinct step cards, nested branches, loops, hooks, overlay changes and disabled workflows.
+
+## Several projects
+
+Specs, Bugs and Ideas group by project, and each step runs in the project that holds its spec.
+
+<DocFigure
+  src="whats-new-projects.png"
+  alt="The Specs list with two projects, payments-api and web-shop, each with its own specs and a count."
+  caption="Each project keeps its own specs and count."
+/>
+
+- **Choose a project.** **New Bug** and **New Idea** ask where to create the item, Steering shows the selected project's document, and the Builder can switch projects.
+- **Open the right folder.** A repository offers to open projects inside it, a read-only spec names its worktree, and an untrusted folder explains why SpecKit is off.
+
+## The Copilot board and Claude Code
+
+The Copilot board and Claude Code mod both offer **Converge** after Implement and show linked roadmap specs together.
+
+<DocFigure
+  src="whats-new-board.png"
+  alt="The Copilot board shows a plan that waits, its question and the buttons Follow the rule and Make an exception."
+  caption="Answer a waiting plan without leaving the board."
+/>
+
+- **Board and viewer.** See Converge results, stale checks and changed documents, answer a waiting plan on the board and open its contracts as tabs.
+- **Claude Code.** The Overview shows amendments, the spec chain, who checked the requirements and what's in doubt, and a waiting plan shows its question.
+
+## Known limits
+
+- **Plan** still opens on a roadmap parent, which is only a list. Splits made in another worktree have no Roadmap card.
+- Runs in another worktree have no review buttons. Failures before a spec exists appear only in the terminal.
+- The board lists only specs and lacks the guidance form, help link and **Fix failed steps**. File names in its Tasks don't open.
+- Editor-panel assistants stay in the first folder, so the prompt names the project.
+
+## Every change
+
+| Area | Change | Link |
+| --- | --- | --- |
+| Setup | Open setup from any project | [#1142](https://github.com/alfredoperez/speckit-companion/issues/1142) |
+| Setup | Manage catalog and community extensions | [#1143](https://github.com/alfredoperez/speckit-companion/issues/1143) |
+| Setup | Preview bundle contents from setup, Bugs or Ideas | [#1144](https://github.com/alfredoperez/speckit-companion/issues/1144) |
+| Setup | Search and manage workflows | [#1145](https://github.com/alfredoperez/speckit-companion/issues/1145) |
+| Setup | Choose how to keep specs | [#1146](https://github.com/alfredoperez/speckit-companion/issues/1146) |
+| Setup | Preserve preset priority on update | [#1152](https://github.com/alfredoperez/speckit-companion/issues/1152) |
+| Setup | Install released versions and initialize editor-only assistants | [#1155](https://github.com/alfredoperez/speckit-companion/issues/1155) |
+| Setup | Support Spec Kit 1.5.1 | [#1109](https://github.com/alfredoperez/speckit-companion/issues/1109) |
+| Setup | Preview commands and report results per row | [#1170](https://github.com/alfredoperez/speckit-companion/issues/1170) |
+| Setup | Add, refresh, switch or remove assistants | [#1171](https://github.com/alfredoperez/speckit-companion/issues/1171) |
+| Setup | Diagnose project health and open fixes | [#1172](https://github.com/alfredoperez/speckit-companion/issues/1172) |
+| Reading | Draw the linked spec chain | [#1090](https://github.com/alfredoperez/speckit-companion/issues/1090) |
+| Reading | Show light-theme scenario labels and one icon per file | [#1103](https://github.com/alfredoperez/speckit-companion/pull/1103) |
+| Reading | Find panel text with Ctrl+F or Cmd+F | [#1126](https://github.com/alfredoperez/speckit-companion/pull/1126) |
+| Reading | Open comment links, count tasks and preserve tabs on edits | [#1133](https://github.com/alfredoperez/speckit-companion/pull/1133) |
+| Reading | Match page contents to source documents | [#1214](https://github.com/alfredoperez/speckit-companion/issues/1214) |
+| Reading | Introduce specs and fold long requests | [#1230](https://github.com/alfredoperez/speckit-companion/issues/1230) |
+| Reading | Give main sections headings and counts | [#1231](https://github.com/alfredoperez/speckit-companion/issues/1231) |
+| Reading | Correct coverage, row widths and scenario labels | [#1232](https://github.com/alfredoperez/speckit-companion/issues/1232) |
+| Reading | Count plan files and wrap paths | [#1233](https://github.com/alfredoperez/speckit-companion/issues/1233) |
+| Reading | Preserve task controls, story order, wave brackets and phase headings | [#1234](https://github.com/alfredoperez/speckit-companion/issues/1234) |
+| Reading | Simplify Overview headings, time and lists | [#1235](https://github.com/alfredoperez/speckit-companion/issues/1235) |
+| Reading | Keep selection and keyboard focus at jump targets | [#1236](https://github.com/alfredoperez/speckit-companion/issues/1236) |
+| Review | Answer, overrule and mark checks in place | [#1102](https://github.com/alfredoperez/speckit-companion/issues/1102) |
+| Review | Identify reviewers, uncertainty and conflicting decisions | [#1105](https://github.com/alfredoperez/speckit-companion/issues/1105) |
+| Review | Flag edits since approval | [#1106](https://github.com/alfredoperez/speckit-companion/issues/1106) |
+| Review | Refine one comment, retain narrow-panel actions and draw folder trees | [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124) |
+| Review | Confirm before Cancel discards text | [#1140](https://github.com/alfredoperez/speckit-companion/issues/1140) |
+| Review | Link pull requests and show touched files | [#1157](https://github.com/alfredoperez/speckit-companion/issues/1157) |
+| Review | Tick checklist items and confirm outstanding work | [#1158](https://github.com/alfredoperez/speckit-companion/issues/1158) |
+| Review | Guide steps, build part or amend | [#1164](https://github.com/alfredoperez/speckit-companion/issues/1164) |
+| Review | Answer a waiting plan | [#1165](https://github.com/alfredoperez/speckit-companion/issues/1165) |
+| Bugs and ideas | Lead with report facts | [#1219](https://github.com/alfredoperez/speckit-companion/issues/1219) |
+| Bugs | Compare returned and expected values | [#1220](https://github.com/alfredoperez/speckit-companion/issues/1220) |
+| Bugs and ideas | Put failures first and mark research confidence | [#1221](https://github.com/alfredoperez/speckit-companion/issues/1221) |
+| Bugs and ideas | Compare options and identify the recommendation | [#1222](https://github.com/alfredoperez/speckit-companion/issues/1222) |
+| Bugs and ideas | Emphasize the report's own recommendation | [#1223](https://github.com/alfredoperez/speckit-companion/issues/1223) |
+| Bugs and ideas | Answer shared questions once | [#1224](https://github.com/alfredoperez/speckit-companion/issues/1224) |
+| Bugs and ideas | Match status marks to outcomes | [#1225](https://github.com/alfredoperez/speckit-companion/issues/1225) |
+| Bugs | End stories with Test's call and wrap diffs | [#1226](https://github.com/alfredoperez/speckit-companion/issues/1226) |
+| Ideas | Separate scope and answer blocking questions | [#1227](https://github.com/alfredoperez/speckit-companion/issues/1227) |
+| Bugs and ideas | Preserve nested list indentation and numbering | [#1228](https://github.com/alfredoperez/speckit-companion/issues/1228) |
+| Assistant | Build all phases in one session | [#1099](https://github.com/alfredoperez/speckit-companion/issues/1099) |
+| Assistant | Keep issue references separate from spec numbering | [#1114](https://github.com/alfredoperez/speckit-companion/pull/1114) |
+| Assistant | Name models and constrained fields in tasks | [#1115](https://github.com/alfredoperez/speckit-companion/issues/1115) |
+| Assistant | Ask about open choices and flag unchecked claims | [#1116](https://github.com/alfredoperez/speckit-companion/issues/1116) |
+| Assistant | Accept "treat this as simple" and explain sizing | [#1120](https://github.com/alfredoperez/speckit-companion/pull/1120) |
+| Assistant | Ask before linking a finished spec | [#1121](https://github.com/alfredoperez/speckit-companion/pull/1121) |
+| Assistant | Name the failed step in chained checks | [#1123](https://github.com/alfredoperez/speckit-companion/pull/1123) |
+| Assistant | Pause planning on rule conflicts | [#1134](https://github.com/alfredoperez/speckit-companion/issues/1134) |
+| Assistant | Keep accents and non-Latin folder names | [#1154](https://github.com/alfredoperez/speckit-companion/issues/1154) |
+| Assistant | Keep Auto in its branch or worktree | [#1156](https://github.com/alfredoperez/speckit-companion/issues/1156) |
+| Assistant | Apply project rules to tasks and code | [#1159](https://github.com/alfredoperez/speckit-companion/issues/1159) |
+| Assistant | Run required hooks and offer commits at completion | [#1160](https://github.com/alfredoperez/speckit-companion/issues/1160) |
+| Assistant | Wait for manual checks and offer fixes | [#1161](https://github.com/alfredoperez/speckit-companion/issues/1161) |
+| Assistant | Skip Converge after clean checks | [#1162](https://github.com/alfredoperez/speckit-companion/issues/1162) |
+| Assistant | Log typed and button-triggered Clarify, Analyze and Checklist runs without moving specs | [#1163](https://github.com/alfredoperez/speckit-companion/issues/1163) |
+| Assistant | Write descriptive headings and pass plan checks on built files | [#1237](https://github.com/alfredoperez/speckit-companion/issues/1237) |
+| Assistant | Show failure output and its full log | [#1238](https://github.com/alfredoperez/speckit-companion/issues/1238) |
+| Workflows | Add workflow templates | [#1104](https://github.com/alfredoperez/speckit-companion/issues/1104) |
+| Workflows | Honor bug approvals with reordered answers | [#1112](https://github.com/alfredoperez/speckit-companion/pull/1112) |
+| Workflows | Run from forms and review from footers | [#1147](https://github.com/alfredoperez/speckit-companion/issues/1147) |
+| Workflows | Split large changes into approved draft specs | [#1148](https://github.com/alfredoperez/speckit-companion/issues/1148) |
+| Workflows | Run bug hooks and show Clarify, Converge and disabled hooks | [#1153](https://github.com/alfredoperez/speckit-companion/issues/1153) |
+| Workflows | Describe all optional steps and matching templates | [#1169](https://github.com/alfredoperez/speckit-companion/issues/1169) |
+| Workflows | Draw step types, branches and loops | [#1173](https://github.com/alfredoperez/speckit-companion/issues/1173) |
+| Workflows | Honor routing and build follow-up work | [#1174](https://github.com/alfredoperez/speckit-companion/issues/1174) |
+| Workflows | Preview template purpose, documents and run size | [#1175](https://github.com/alfredoperez/speckit-companion/issues/1175) |
+| Workflows | Show workflow choice, separate Move links and restore board icons | [#1216](https://github.com/alfredoperez/speckit-companion/issues/1216) |
+| Projects | Group specs and run steps in their project | [#1070](https://github.com/alfredoperez/speckit-companion/issues/1070) |
+| Projects | Explain untrusted folders in the sidebar | [#1097](https://github.com/alfredoperez/speckit-companion/issues/1097) |
+| Projects | Name the worktree for read-only specs | [#1098](https://github.com/alfredoperez/speckit-companion/issues/1098) |
+| Projects | Switch projects inside the Builder | [#1131](https://github.com/alfredoperez/speckit-companion/pull/1131) |
+| Projects | Discover nested projects and choose where work belongs | [#1168](https://github.com/alfredoperez/speckit-companion/issues/1168) |
+| Projects | Copy paths, reveal folders or delete bugs and ideas | [#1201](https://github.com/alfredoperez/speckit-companion/pull/1201) |
+| Viewers | Show linked specs across viewers | [#1136](https://github.com/alfredoperez/speckit-companion/pull/1136) |
+| Viewers | Show roadmap slices together | [#1149](https://github.com/alfredoperez/speckit-companion/issues/1149) |
+| Viewers | Offer Converge and open board contracts as tabs | [#1166](https://github.com/alfredoperez/speckit-companion/issues/1166) |
+| Viewers | Show review changes, check results and spec history | [#1167](https://github.com/alfredoperez/speckit-companion/issues/1167) |

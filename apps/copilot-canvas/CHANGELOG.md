@@ -6,17 +6,21 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ### Added
 
-- **Review parts on the board.** Specs and plans show ==what to review first==, the plan options and the steps to check by hand, to read only. <!-- area: copilot-app -->
-- **Who checked the requirements.** The Overview says ==who compared the code with the spec==, and what the assistant is least sure about. <!-- area: copilot-app -->
-- **A card for linked specs.** The Overview links ==every spec before and after==, and lists the decisions of the one it extends or replaces. <!-- area: copilot-app -->
-- **Answer a waiting plan.** A plan that stopped to ask shows its question, with ==a button for each answer==. <!-- area: copilot-app -->
-- **Converge and contracts.** After Implement the board offers ==converge as the next step==, and a spec's contracts open as tabs. <!-- area: copilot-app -->
-- **What converge found.** The Overview shows ==what is out of date==, the pull request, the files and the slices of a split change. <!-- area: copilot-app -->
+- **Read what changes first.** A spec opens with two sentences on the change and a preview of your request, with counts beside the section headings. <!-- area: spec-viewer -->
+- **Answer a waiting plan.** Read the question where the plan stops and press the answer you want it to use. <!-- area: spec-viewer -->
+- **Read the checks before you build.** See which assumptions need review, which options the plan offers and which steps need a person to check them. <!-- area: spec-viewer -->
+- **Follow linked specs from the Overview.** Open the specs before and after yours, or use the roadmap to see each slice's status in build order. <!-- area: overview -->
+- **See what still needs review.** The **Overview** shows who checked the requirements, what **Converge** found and which checks are out of date. <!-- area: overview -->
+- **Go from building to checking.** Choose **Converge** after **Implement** and open a spec's contracts in their own tabs. <!-- area: pipeline -->
+
+### Changed
+
+- **Keep your place as you read.** The outline keeps your selection, jumps mark the heading you chose and each new document opens at the top. <!-- area: spec-viewer -->
+- **Find your way around the Overview.** Scan plain headings, see your active time once and check how many items a shortened list holds. <!-- area: overview -->
 
 ### Fixed
 
-- **Pages match their files.** Totals ==count every task and hand check==, and a story keeps the priority its spec gives it. <!-- area: copilot-app -->
-- **Icons on every page.** File links show ==a file icon==, and phases have the arrow that opens them. <!-- area: copilot-app -->
+- **Task filters and folds work on the board.** Filter by story, use **Hide done** and keep a phase open when its tasks update. <!-- area: spec-viewer -->
 
 ## [0.3.1] - 2026-12-09
 
