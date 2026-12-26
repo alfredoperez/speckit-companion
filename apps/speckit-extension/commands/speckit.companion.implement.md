@@ -60,9 +60,9 @@ Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as
 
    **On a new project, or when the change adds a tool that makes files, leave the ignore files right.** In a git repository, `.gitignore` covers what this stack makes: dependencies, build output, logs, coverage and `.env*` secrets. Do the same for a tool the change sets up that has its own ignore list (Docker, Prettier, Terraform, Helm, an ESLint config's `ignores`). Add only missing lines, never remove one, and never create an `.npmignore`: npm would stop reading `.gitignore`.
 
-3. **One part, when the input names one.** When the input asks for one phase or one user story, build only that part's open tasks and leave the rest unticked. When a task it depends on is still open, build that one first and say so. The checks after this step then judge only the requirements those tasks name.
+3. **Build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
 
-   **Otherwise build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
+   **Only one part, when the input names one.** When the input asks for one phase or one user story, build only that part's open tasks and leave the rest unticked. When a task it depends on is still open, build that one first and say so. The checks after this step then judge only the requirements those tasks name.
 
 4. **Close each phase with one call the moment its last task is done**, listing that phase's tasks and no others:
    ```bash
