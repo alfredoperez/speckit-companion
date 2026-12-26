@@ -211,5 +211,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "e79e7fbc",
+      "tree": "b8644ad3cb4926314a7c0e2472b1466a6e3f2ad9"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "e79e7fbc",
+      "tree": "b8644ad3cb4926314a7c0e2472b1466a6e3f2ad9"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 workflowRuns FooterActions showSpec stockGuard ProjectSetup terminalUtils",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.4,
+      "result": "Snapshots:   0 total · Time:        3.705 s, estimated 68 s · Ran all test suites matching /workflowRuns|FooterActions|showSpec|stockGuard|ProjectSetup|terminalUtils/i.",
+      "commit": "e79e7fbc",
+      "tree": "b8644ad3cb4926314a7c0e2472b1466a6e3f2ad9"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:41:57.323Z"
+    }
   ]
 }

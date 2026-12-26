@@ -1337,8 +1337,8 @@ export class SpecViewerProvider {
     if (!root || this.isWorktreeSpec(specDirectory) || status === SpecStatuses.COMPLETED || status === SpecStatuses.ARCHIVED) return undefined;
     const run = readSpecRun(root, specDirectory);
     if (!run || leftRuns(this.context).includes(run.runId)) return undefined;
-    const { asking, stamp: _stamp, verdictInput: _verdictInput, ...view } = run;
-    return { ...view, ...(asking && !askingTerminal(root) && { elsewhere: true }) };
+    const { asking, stamp: _stamp, createdAt: _createdAt, verdictInput: _verdictInput, ...view } = run;
+    return { ...view, ...(asking && !askingTerminal(root, run) && { elsewhere: true }) };
   }
 
   /** The spec and plan whose text is not the one a person last reviewed. */
