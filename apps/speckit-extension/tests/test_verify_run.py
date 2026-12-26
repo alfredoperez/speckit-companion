@@ -65,9 +65,9 @@ class RunningAVerification(unittest.TestCase):
         self.assertTrue(v["result"].endswith("second-step-failed"))
 
     def test_it_times_out_rather_than_hanging_the_run(self):
-        v = capture.run_verification("Hangs", "sleep 30", timeout=1)
+        v = capture.run_verification("Hangs", "echo got-this-far; sleep 30", timeout=1)
         self.assertEqual(v["exitCode"], 124)
-        self.assertIn("timed out", v["result"])
+        self.assertEqual(v["result"], "got-this-far · timed out after 1s")
 
 
 class AppendingThem(unittest.TestCase):

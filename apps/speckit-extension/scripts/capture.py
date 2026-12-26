@@ -157,8 +157,10 @@ def run_verification(what: str, command: str, timeout: int = 900, at: Path | Non
         # One stream in the order it was written, so the tail is the last thing that ran, not the last of stderr.
         proc = subprocess.run(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
         code, out = proc.returncode, proc.stdout or ""
-    except subprocess.TimeoutExpired:
-        code, out = 124, f"timed out after {timeout}s"
+    except subprocess.TimeoutExpired as err:
+        # Bytes even with text=True, so decode what it printed before it hung.
+        partial = err.stdout.decode(errors="replace") if isinstance(err.stdout, bytes) else err.stdout or ""
+        code, out = 124, f"{partial}\ntimed out after {timeout}s"
     except Exception as err:  # noqa: BLE001
         code, out = 127, f"could not run: {err}"
     took = round(time.monotonic() - started, 1)
