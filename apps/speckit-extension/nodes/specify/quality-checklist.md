@@ -31,6 +31,8 @@ reads: [draft-spec]
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --decision '{"decision": "<the answer, in their terms>", "id": "spec-question-<n>", "by": "you"}'
    ```
 
+   **The input says `workflow engine step`**: never ask and never assume. Leave each marker in the spec, close this step, and list the questions in the summary. The engine stops there until a person answers.
+
    **Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`): never ask. Replace each marker with the most reasonable answer, write it under Assumptions, and record one concern per question:
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Question <n>: assumed <answer> for: <question>", "step": "specify"}'
