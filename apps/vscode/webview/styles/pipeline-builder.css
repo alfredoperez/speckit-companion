@@ -5615,7 +5615,7 @@ body.vscode-high-contrast {
     border-radius: var(--radius-sm);
 }
 
-/* ---- Stock board: gates in a 76px column, one line each when stacked ---- */
+/* ---- Stock board: the join between two lanes ---- */
 
 .pb-sj { flex-basis: 84px; }
 
@@ -5628,9 +5628,6 @@ body.vscode-high-contrast {
 }
 
 .pb-sh-row--yours .pb-sh-name { font-family: inherit; font-size: var(--text-sm); }
-
-@container builder (width <= 640px) {
-}
 
 .pb-sh-mark .pb-hook-icon,
 .pb-shp-mark .pb-hook-icon { color: inherit; }
