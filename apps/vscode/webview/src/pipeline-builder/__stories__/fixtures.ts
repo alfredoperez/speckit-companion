@@ -324,7 +324,7 @@ export const SPEC_PRESETS: SpecPreset[] = [
     {
         id: 'acme-house-style', name: 'Acme House Style', version: '1.2.0',
         description: 'The team\'s own spec and plan templates.', source: 'catalog',
-        enabled: true, priority: 10, clashes: ['speckit.specify', 'spec-template'],
+        enabled: true, priority: 10, byName: true, clashes: ['speckit.specify', 'spec-template'],
         items: [
             {
                 type: 'command', name: 'speckit.specify', replaces: 'speckit.specify',
@@ -338,7 +338,7 @@ export const SPEC_PRESETS: SpecPreset[] = [
     },
     {
         id: 'strict-plans', name: '', version: '0.3.0', description: '', source: 'local',
-        enabled: false, priority: 20, clashes: [], problem: 'manifest has no items list',
+        enabled: false, priority: 20, byName: false, clashes: [], problem: 'manifest has no items list',
         items: [],
     },
 ];

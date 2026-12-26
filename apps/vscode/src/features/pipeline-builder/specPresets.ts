@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
+import { activeCatalogs } from './specCatalogs';
 import { PRESET_ID_PATTERN, PRESET_QUERY_PATTERN, SpecPreset, SpecPresetItem } from '../../protocol/pipeline';
 
 const PRESETS_REL = path.join('.specify', 'presets');
@@ -10,6 +11,8 @@ const COMPANION_TEMPLATES = [
     'constitution-template', 'spec-template', 'plan-template', 'tasks-template',
     'checklist-template', 'agent-file-template',
 ];
+/** Shipped inside Spec Kit, which adds them by name and records them as `local`. */
+const BUNDLED_PRESETS = ['lean', 'constitution-sync'];
 const STRATEGIES = ['replace', 'prepend', 'append', 'wrap', 'replace-section'];
 
 export type PresetVerb = 'search' | 'add' | 'update' | 'remove';
@@ -24,12 +27,13 @@ export function cleanQuery(query: unknown): string | null {
     return PRESET_QUERY_PATTERN.test(trimmed) ? trimmed : null;
 }
 
-export function presetCommandLine(verb: PresetVerb, arg: string): string | null {
+export function presetCommandLine(verb: PresetVerb, arg: string, priority = 10): string | null {
     if (verb === 'search') {
         const query = cleanQuery(arg);
         return query ? `specify preset search "${query}"` : null;
     }
-    return isPresetId(arg) ? `specify preset ${verb} ${arg}` : null;
+    if (!isPresetId(arg)) { return null; }
+    return `specify preset ${verb} ${arg}${verb === 'update' ? ` --priority ${priority}` : ''}`;
 }
 
 function loadYaml(file: string): Record<string, unknown> | null {
@@ -113,22 +117,26 @@ export function readSpecPresets(root: string): SpecPreset[] {
     const listed = loadJson(path.join(dir, '.registry'))?.presets;
     const registry = (listed && typeof listed === 'object' && !Array.isArray(listed) ? listed : {}) as Record<string, Record<string, unknown>>;
     const commands = companionCommands(root);
+    const installable = new Set(activeCatalogs(root, 'preset').filter(c => c.installAllowed).map(c => c.name));
+    const priorityOf = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : 10;
     const gone = Object.keys(registry).filter(id => PRESET_ID_PATTERN.test(id) && !ids.includes(id)).sort()
         .map((id): SpecPreset => ({
             id, name: id, version: String(registry[id]?.version ?? ''), description: '',
             source: 'local', enabled: registry[id]?.enabled !== false,
-            priority: typeof registry[id]?.priority === 'number' ? registry[id].priority as number : 10,
+            priority: priorityOf(registry[id]?.priority), byName: false,
             items: [], clashes: [], problem: 'listed in .registry but its folder is gone',
         }));
     return [...ids.map(id => {
         const entry = registry[id] ?? {};
         const source = entry.source;
+        const from = typeof source === 'string' ? source
+            : !source ? 'local' : String((source as Record<string, unknown>).catalog ?? 'catalog');
         const base = {
             id,
-            source: typeof source === 'string' ? source
-                : !source ? 'local' : String((source as Record<string, unknown> | undefined)?.catalog ?? 'catalog'),
+            source: from,
+            byName: BUNDLED_PRESETS.includes(id) || (from !== 'local' && installable.has(from)),
             enabled: entry.enabled !== false,
-            priority: typeof entry.priority === 'number' ? entry.priority : 10,
+            priority: priorityOf(entry.priority),
         };
         const manifest = loadYaml(path.join(dir, id, 'preset.yml'));
         const meta = manifest?.preset as Record<string, unknown> | undefined;

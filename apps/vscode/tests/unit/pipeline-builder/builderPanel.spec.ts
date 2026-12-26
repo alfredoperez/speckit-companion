@@ -1432,3 +1432,28 @@ describe('what the stock board can change', () => {
         }
     });
 });
+
+describe('updating a Spec Kit preset', () => {
+    const install = (id: string, entry: object) => {
+        const dir = path.join(workspace, '.specify', 'presets');
+        fs.mkdirSync(path.join(dir, id), { recursive: true });
+        fs.writeFileSync(path.join(dir, id, 'preset.yml'), `preset:\n  id: ${id}\n  name: ${id}\n  version: "1.0.0"\n`);
+        fs.writeFileSync(path.join(dir, '.registry'), JSON.stringify({ presets: { [id]: entry } }));
+    };
+
+    it('is refused for one Spec Kit cannot add again, whatever the page asks', async () => {
+        install('mine', { source: 'local' });
+        await panel.__receive({ type: 'presetUpdate', id: 'mine' });
+        expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
+        expect(panel.__lastPosted('notice').text).toContain('would only remove it');
+    });
+
+    it('asks first, naming the lost edits, the priority and the switch', async () => {
+        install('lean', { source: 'local', enabled: false, priority: 3 });
+        await panel.__receive({ type: 'presetUpdate', id: 'lean' });
+        const { detail } = (vscode.window.showWarningMessage as jest.Mock).mock.calls[0][1];
+        expect(detail).toContain('are lost');
+        expect(detail).toContain('priority 3');
+        expect(detail).toContain('turns it on');
+    });
+});

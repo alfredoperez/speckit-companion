@@ -1154,8 +1154,8 @@ export class PipelineBuilderPanel {
         }
     }
 
-    private async runPreset(verb: 'search' | 'add' | 'update' | 'remove', arg: string): Promise<void> {
-        const line = presetCommandLine(verb, arg);
+    private async runPreset(verb: 'search' | 'add' | 'update' | 'remove', arg: string, priority?: number): Promise<void> {
+        const line = presetCommandLine(verb, arg, priority);
         if (!line) { this.say('That is not a preset name.'); return; }
         await runSpecifyPreset(this.workspaceRoot, line);
     }
@@ -1163,6 +1163,10 @@ export class PipelineBuilderPanel {
     private async changePreset(verb: 'add' | 'update' | 'remove', id: string): Promise<void> {
         if (!isPresetId(id)) { this.say('That is not a preset name.'); return; }
         const installed = readSpecPresets(this.workspaceRoot).find(preset => preset.id === id);
+        if (verb === 'update' && !installed?.byName) {
+            this.say(`Spec Kit can't add ${id} again by name, so an update would only remove it.`);
+            return;
+        }
         const lines: string[] = [];
         if (installed) {
             const files = installed.items.map(item => item.replaces);
@@ -1170,6 +1174,10 @@ export class PipelineBuilderPanel {
             lines.push(verb === 'update'
                 ? `The installed version replaces: ${what}; the new version may differ.`
                 : `It replaces or changes: ${what}.`);
+            if (verb === 'update') {
+                lines.push('Changes you made to its files here are lost.');
+                lines.push(`It keeps priority ${installed.priority}.${installed.enabled ? '' : ' It is off here, and the update turns it on.'}`);
+            }
             if (installed.clashes.length) {
                 lines.push(`Companion relies on: ${installed.clashes.join(', ')}. Changing this preset can affect them.`);
             }
@@ -1181,7 +1189,7 @@ export class PipelineBuilderPanel {
         const choice = await vscode.window.showWarningMessage(
             `${action} ${id}?`, { modal: true, detail: lines.join('\n') }, action);
         if (choice !== action) { return; }
-        await this.runPreset(verb, id);
+        await this.runPreset(verb, id, installed?.priority);
     }
 
     private async send(): Promise<void> {

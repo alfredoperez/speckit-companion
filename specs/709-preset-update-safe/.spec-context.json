@@ -1,0 +1,208 @@
+{
+  "workflow": "companion",
+  "specName": "Updating a preset can delete it",
+  "branch": "1152-preset-update-safe",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:00.949Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:50.407Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:50.998Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:50.999Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:51.000Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:51.001Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:51.261Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:20:49.831Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:20:49.833Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:20:49.833Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:20:49.833Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:20:50.020Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:07.666Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:07.963Z"
+    }
+  ],
+  "request": "#1152 Updating a preset can delete it\n\n## Context\n\nThe Update button on a Spec Kit preset runs `specify preset update <id>`. Spec Kit removes the preset first and then adds it again by name. Most catalog presets are community entries that can't be added by name, so the preset is removed and nothing replaces it. When it does work, the preset's priority goes back to 10 and a turned-off preset comes back on. The confirm says none of this.\n\n## Goal\n\nUpdate never leaves a project without its preset, and says what it resets.\n\n## Acceptance criteria\n\n- Update shows only for a preset that Spec Kit can add by name.\n- An update keeps the preset's priority.\n- A preset that was turned off is still off after an update, or the confirm says it will be on.\n- The confirm says that local edits to the preset are lost.\n- For any other preset, the row says how it was installed and offers no Update.\n\n<details><summary>Technical details</summary>\n\n- `changePreset` and `runPreset` in `apps/vscode/src/features/pipeline-builder/builderPanel.ts`; `presetCommandLine` in `specPresets.ts`; the row in `apps/vscode/webview/src/pipeline-builder/PresetsPanel.tsx`.\n- Spec Kit's own message on failure: \"Preset update failed; the previous preset was removed.\" `preset update` takes `--priority`.\n- Tests: `specPresets.test.ts`, `PresetsPanel.test.tsx`, `builderPanel.spec.ts`.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "Update MUST show only for a preset Spec Kit can add by name."
+    },
+    "FR-002": {
+      "title": "An update MUST keep the preset's priority."
+    },
+    "FR-003": {
+      "title": "The confirm MUST say that local edits are lost, and that a preset that was off comes back on."
+    },
+    "FR-004": {
+      "title": "Any other preset MUST say how it was installed."
+    },
+    "FR-005": {
+      "title": "The host MUST refuse an update for a preset that can't be added by name, whatever the page asks."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Update never leaves a project without its preset",
+  "size": "simple",
+  "approach": "Mark presets that can be added by name, keep the priority, say what resets",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Update shows only for presets that can be added back, and keeps the priority",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Update shows only for presets that can be added back, and keeps the priority",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Update shows only for presets that can be added back, and keeps the priority",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Update shows only for presets that can be added back, and keeps the priority",
+      "wave": "T001-T004"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Update shows only for presets that can be added back, and keeps the priority"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "verified": [
+    {
+      "what": "related tests",
+      "command": "npx jest -c /tmp/sp-vscode/jest.fast.js --maxWorkers=3 specPresets PresetsPanel builderPanel.spec",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.1,
+      "result": "Snapshots:   0 total · Time:        2.913 s, estimated 6 s · Ran all test suites matching /specPresets|PresetsPanel|builderPanel.spec/i.",
+      "commit": "15b5823c",
+      "tree": "6665446a27515b4884b0a828504eeadfcb8d3fe4"
+    },
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.1,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "15b5823c",
+      "tree": "13074cbb4c2353994a1d4704f8e6a2c9fdfad1c7"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:21:07.722Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:21:07.817Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:21:08.094Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
