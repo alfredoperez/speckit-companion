@@ -213,3 +213,20 @@ a.lg-chip:focus-visible {
 .lg-backpill:focus-visible {
     outline: 1px solid var(--sk-info);
 }
+
+/* The request a spec started from, on the Spec page and on the Overview. */
+:is(#markdown-content, .dossier-intent) .lg-request-label { display: block; margin-bottom: var(--sk-space-2); font-family: var(--sk-font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sk-text-muted); }
+:is(#markdown-content, .dossier-intent) .lg-request-quote { margin: 0; padding: 0 0 0 var(--sk-space-4); border: 0; border-left: 3px solid var(--sk-border); border-radius: 0; background: none; color: var(--sk-text-body); font-style: normal; line-height: 1.6; overflow-wrap: anywhere; }
+:is(#markdown-content, .dossier-intent) .lg-request-quote > * { margin: 0 0 var(--sk-space-2); color: inherit; }
+:is(#markdown-content, .dossier-intent) .lg-request-quote > :last-child { margin-bottom: 0; }
+:is(#markdown-content, .dossier-intent) .lg-request-quote :is(ul, ol) { padding-left: 1.4em; }
+:is(#markdown-content, .dossier-intent) .lg-request-quote pre { overflow-x: auto; }
+:is(#markdown-content, .dossier-intent) .lg-request-start > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+:is(#markdown-content, .dossier-intent) .lg-request-start:has(+ .lg-request-all[open]) { display: none; }
+:is(#markdown-content, .dossier-intent) .lg-request-all { margin: 0; }
+:is(#markdown-content, .dossier-intent) .lg-request-all > summary { width: fit-content; padding: var(--sk-space-2) 0; cursor: pointer; font-size: var(--sk-text-sm); color: var(--sk-text-body); }
+:is(#markdown-content, .dossier-intent) .lg-request-all > summary > span { text-decoration: underline; text-underline-offset: 3px; }
+:is(#markdown-content, .dossier-intent) .lg-request-all > summary:hover { color: var(--sk-text-primary); }
+:is(#markdown-content, .dossier-intent) .lg-request-all[open] > summary { padding-top: 0; }
+:is(#markdown-content, .dossier-intent) .lg-request-all:not([open]) .lg-request-less,
+:is(#markdown-content, .dossier-intent) .lg-request-all[open] .lg-request-more { display: none; }

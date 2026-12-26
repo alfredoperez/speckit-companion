@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'node:fs';
 import { join, basename, relative, resolve, sep } from 'node:path';
 import { listTasks, phaseProgress } from './tasks.mjs';
-import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from './vendor/viewer-markdown.mjs';
+import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setTaskSummaries } from './vendor/viewer-markdown.mjs';
 import { pullRequestOf, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import { factsOf } from './vendor/viewer-node.mjs';
@@ -222,6 +222,7 @@ export function readSpecDetail(root, id, { html = true, facts = null } = {}) {
     setHasSpecContext(hasContext);
     setCurrentTask(currentTask(ctx));
     setTaskSummaries(ctx.task_summaries && typeof ctx.task_summaries === 'object' ? ctx.task_summaries : null);
+    setSpecRequest(asText(ctx.request));
     const documents = listDocuments(dir, featureSpecName(dir)).map(doc => {
         const raw = readText(join(dir, doc.fileName));
         return html ? { ...doc, html: renderMarkdown(asMarkdown(doc.fileName, raw ?? '')) } : doc;

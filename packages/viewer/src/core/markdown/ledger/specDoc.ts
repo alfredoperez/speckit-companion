@@ -1,7 +1,7 @@
 /**
  * Ledger spec document: turns a spec.md into SpecHeader, StoryIndex, StoryCard,
  * RequirementRow, SuccessCriteria, EdgeCaseList, AssumptionList, EntityGlossary,
- * ClarificationList and VerbatimList. Works on stock spec-kit text alone; a
+ * ClarificationList and the request. Works on stock spec-kit text alone; a
  * tasks.md, when the viewer has one, adds progress, coverage and "built by".
  *
  * Each component is one HTML line (the renderer passes such lines through and
@@ -10,21 +10,28 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, eyebrow, idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
+import { codicon, idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
+import { renderRequest } from './request';
 import {
-    emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange,
+    emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange, unwrapInput,
     type SpecAssumption, type SpecEdge, type SpecModel, type SpecStory, type SpecTask,
 } from './specModel';
 
-export const SPEC_LEDGER_LINE = /^<div class="lg-sp[ "]/;
+export const SPEC_LEDGER_LINE = /^<div (?:data-src="[^"]*" )?class="lg-sp[ "]/;
 
 const FOLD_AFTER = 2;
 
 let tasks: SpecTask[] = [];
+let recordedRequest = '';
 
 /** Give the spec components the tasks.md that belongs to the spec (or none). */
 export function setSpecLedgerTasks(tasksMarkdown: string | null | undefined): void {
     tasks = tasksMarkdown ? parseTasks(tasksMarkdown) : [];
+}
+
+/** Give the spec page the request its record holds; the document's own `**Input**` goes before it. */
+export function setSpecRequest(request: string | null | undefined): void {
+    recordedRequest = request ?? '';
 }
 
 const inl = (text: string): string => parseInline(text.trim());
@@ -47,16 +54,17 @@ function root(cls: string, inner: string, id?: string): string {
     return `<div class="lg-sp ${cls}"${anchor}><div class="lg-sp-grid">${inner}</div></div>`;
 }
 
+/** Names the file line a comment on this row goes to, for a row the page draws away from its place in the file. */
+function from(html: string, line: string): string {
+    return html.replace('<div ', `<div data-src="${encodeURIComponent(line.trim()).replace(/\*/g, '%2A')}" `);
+}
+
 function emphasizeModals(html: string): string {
     return html.split(/(<[^>]+>)/).map((part) => part.startsWith('<') ? part : part.replace(/\b(MUST NOT|MUST|SHOULD NOT|SHOULD|SHALL NOT|SHALL)\b/g, '<strong>$1</strong>')).join('');
 }
 
 function emphasizeNumbers(html: string): string {
     return html.split(/(<[^>]+>)/).map((part) => part.startsWith('<') ? part : part.replace(/(?<![\w-])(\d+(?:[.,]\d+)?(?:%|\s+(?:seconds?|minutes?|ms|hours?|days?|MB|GB)\b)?)/g, '<strong class="lg-sp-num">$1</strong>')).join('');
-}
-
-function note(text: string): string {
-    return text ? ` <span class="lg-sp-note">${escapeHtml(text)}</span>` : '';
 }
 
 function status(kind: Status, word: string): string {
@@ -103,12 +111,6 @@ function ownId(text: string): { id: string; text: string } {
 
 /* ---------- header and index ---------- */
 
-function statusKind(value: string): Status {
-    if (/implement|complete|done|ship/i.test(value)) return 'done';
-    if (/progress|running|implementing/i.test(value)) return 'running';
-    return 'todo';
-}
-
 function progress(done: number, total: number): string {
     const pct = total ? Math.round((done / total) * 100) : 0;
     return `<span class="lg-sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="lg-sp-count">${done}/${total}</span>`;
@@ -119,29 +121,17 @@ function slug(text: string): string {
 }
 
 export function renderSpecHeader(model: SpecModel): string {
-    const meta = ['SPEC', model.branch, model.created ? `CREATED ${model.created}` : ''].filter(Boolean).map(escapeHtml).join(' · ');
-    const done = tasks.filter((t) => t.done).length;
-    const trail = tasks.length
-        ? `<div class="lg-sp-headtrail"><span class="lg-sp-prog">${progress(done, tasks.length)}</span><span class="lg-sp-note">tasks done</span></div>`
-        : '';
-    const counts = [
-        model.stories.length ? plural(model.stories.length, 'story', 'stories') : '',
-        model.reqs.length ? plural(model.reqs.length, 'requirement') : '',
-        model.criteria.length ? plural(model.criteria.length, 'criterion', 'criteria') : '',
-        model.edges.length ? plural(model.edges.length, 'edge case') : '',
-    ].filter(Boolean).join(' · ');
-    const chip = model.status ? `<span class="lg-sp-statuschip">${statusDot(statusKind(model.status))}${escapeHtml(model.status)}</span>` : '';
+    const meta = [model.branch, model.created ? `Created ${model.created}` : ''].filter(Boolean)
+        .map((text) => `<span>${escapeHtml(text)}</span>`).concat(model.status ? `<span class="lg-sp-statuschip">${escapeHtml(model.status)}</span>` : '').filter(Boolean).join(' · ');
     return root('lg-sp-header',
-        `<div class="lg-sp-meta">${meta}</div>` +
-        `<div class="lg-sp-titlerow"><h1 class="lg-sp-title" id="${slug(model.title) || 'spec'}">${inl(model.title)}</h1>${trail}</div>` +
-        `<div class="lg-sp-sub">${chip}<span>${escapeHtml(counts)}</span></div>`);
+        `<h1 class="lg-sp-title" id="${slug(model.title) || 'spec'}">${inl(model.title)}</h1>` +
+        (meta && `<div class="lg-sp-meta">${meta}</div>`));
 }
 
-function firstSentence(text: string, max = 120): string {
-    const clean = text.replace(/\s+/g, ' ').trim();
-    const cut = clean.match(/^(.+?[.!?])(\s|$)/);
-    const sentence = cut ? cut[1]! : clean;
-    return sentence.length > max ? `${sentence.slice(0, max - 1).trimEnd()}…` : sentence;
+/** What the feature changes: the first sentence carries the weight, the rest follows. */
+export function renderOpening(text: string): string {
+    const [, lead, rest] = text.match(/^(.+?[.!?])\s+(?=[^a-z])(.+)$/) ?? [];
+    return root('lg-sp-opening', `<p class="lg-sp-lead">${inl(lead ?? text)}</p>${rest ? `<p>${inl(rest)}</p>` : ''}`);
 }
 
 function storyProgress(story: SpecStory): { done: number; total: number } | null {
@@ -154,11 +144,8 @@ export function renderStoryIndex(model: SpecModel): string {
     const p1 = model.stories.filter((s) => s.priority === 1).length;
     const tail = partOf(p1, model.stories.length, `${p1 === 1 ? 'one is' : `${p1} are`} P1`);
     const rows = model.stories.map((s) => {
-        const pr = storyProgress(s);
-        const trail = `<span class="lg-sp-trail">${s.priority ? priorityMark(s.priority) : ''}${pr ? `<span class="lg-sp-note">${pr.done}/${pr.total} tasks</span>` : ''}</span>`;
-        return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-sp-id lg-fam-story">${escapeHtml(s.id)}</span>` +
-            `<span class="lg-sp-main"><span class="lg-sp-rowtitle">${inl(s.title)}</span>` +
-            `${s.desc ? `<span class="lg-sp-sub">${inl(firstSentence(s.desc))}</span>` : ''}</span>${trail}</a>`;
+        return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-fam-story"><span class="lg-chip lg-sp-own">${escapeHtml(s.id)}</span></span>` +
+            `<span class="lg-sp-rowtitle">${inl(s.title)}</span>${trailLane(s.priority ? priorityMark(s.priority) : '')}</a>`;
     }).join('');
     return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading('User stories', model.stories.length, tail)}<div class="lg-sp-grid">${rows}</div></div>`;
 }
@@ -284,15 +271,7 @@ export function renderEntity(name: string, desc: string, model: SpecModel): stri
         trailLane(used));
 }
 
-/* ---------- verbatim and clarifications ---------- */
-
-export function renderVerbatim(input: string): string {
-    const text = input.replace(/^User description:\s*/i, '').replace(/^["“](.*)["”]$/s, '$1').trim();
-    if (!text) return '';
-    return root('lg-sp-verbatim lg-fam-decision',
-        `<div class="lg-sp-eyebrow-line">${eyebrow('decision', 'Verbatim')}${note('· user input, as written')}</div>` +
-        `<blockquote class="lg-sp-quote">“${escapeHtml(text).replace(/\n{2,}/g, '<br><br>').replace(/\n/g, '<br>')}”</blockquote>`);
-}
+/* ---------- clarifications ---------- */
 
 export function renderClarifications(model: SpecModel): string[] {
     return model.sessions.map((session) => {
@@ -382,6 +361,8 @@ export function preprocessSpecLedger(markdown: string): string {
     let reqOpen = false;
     let indexed = false;
     let questionN = 0;
+    let requested = false;
+    let requestLine = '';
 
     const slot = (render: () => string) => out.push({ render });
     const indexStories = () => {
@@ -392,6 +373,13 @@ export function preprocessSpecLedger(markdown: string): string {
         // The story list's heading takes the place of the template's title right above it.
         if (model.stories.length && /^## User Scenarios\b/i.test(String(out[above]))) out.length = above;
         slot(() => renderStoryIndex(model));
+    };
+    // Last in the opening, so whatever the document says before its first section stays above it.
+    const showRequest = () => {
+        if (requested || !sawH1) return;
+        requested = true;
+        const html = renderRequest(unwrapInput(model.input) || recordedRequest);
+        if (html) slot(() => from(root('lg-sp-request', html), requestLine));
     };
     const closeReq = () => {
         if (!reqOpen) return;
@@ -412,6 +400,7 @@ export function preprocessSpecLedger(markdown: string): string {
         if (h1) {
             sawH1 = true;
             model.title = cleanHeading(h1[1]!).replace(/^(?:Feature )?Specification:\s*/i, '');
+            requestLine = line;
             const unknown: string[] = [];
             let j = i + 1;
             for (; j < lines.length; j++) {
@@ -424,19 +413,28 @@ export function preprocessSpecLedger(markdown: string): string {
                 else if (label === 'created' || label === 'date') model.created = value;
                 else if (label === 'status') model.status = value;
                 else if (label === 'input') {
+                    requestLine = lines[j]!;
                     const end = inputEnd(lines, j, meta[2]!);
                     model.input = [meta[2]!, ...lines.slice(j + 1, end + 1)].join('\n').trim();
                     j = end;
                 } else unknown.push(lines[j]!, '');
             }
-            i = j - 1;
             slot(() => renderSpecHeader(model));
             if (unknown.length) out.push('', ...unknown);
+            const heading = j;
+            if (/^##[ \t]+What changes\s*$/i.test(lines[j] ?? '')) while (++j < lines.length && !lines[j]!.trim());
+            const start = j;
+            const said: string[] = [];
+            for (; j < lines.length && /^(?:[^\s#>|<`~*+\-\d]|\*\*|`[^`]|\d+(?![.)]))/.test(lines[j]!); j++) said.push(lines[j]!.trim());
+            if (said.length) slot(() => from(renderOpening(said.join(' ')), lines[start]!));
+            else j = heading;
+            i = j - 1;
             continue;
         }
 
         const head = line.match(/^(#{1,6})[ \t]+(.*)$/);
         if (head) {
+            showRequest();
             const level = head[1]!.length;
             const text = cleanHeading(head[2]!);
             const lower = text.toLowerCase();
@@ -572,7 +570,7 @@ export function preprocessSpecLedger(markdown: string): string {
         out.push(line);
     }
     closeReq();
-    if (model.input) slot(() => renderVerbatim(model.input));
+    showRequest();
 
     return out.map((s) => typeof s === 'string' ? s : s.render()).join('\n');
 }

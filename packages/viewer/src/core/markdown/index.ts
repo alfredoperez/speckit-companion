@@ -4,7 +4,7 @@
  */
 
 export { renderMarkdown, setCurrentTask, setHasSpecContext, setReportMode, setTaskSummaries, slugify } from './renderer';
-export { setSpecLedgerTasks } from './ledger/specDoc';
+export { setSpecLedgerTasks, setSpecRequest } from './ledger/specDoc';
 export { renderScreenByName } from './screenCard';
 export { markClarifications, writtenQuestion } from './clarifications';
 export { parseInline, escapeHtml, escapeHtmlInScenario } from './inline';

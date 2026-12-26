@@ -1,4 +1,4 @@
-import { preprocessSpecLedger, setSpecLedgerTasks } from '../ledger/specDoc';
+import { preprocessSpecLedger, setSpecLedgerTasks, setSpecRequest } from '../ledger/specDoc';
 import { isSpecDocument, parseTasks, splitScenario } from '../ledger/specModel';
 import { renderMarkdown } from '../renderer';
 
@@ -91,16 +91,15 @@ describe('Ledger spec document', () => {
 
     describe('SpecHeader and StoryIndex', () => {
         const out = preprocessSpecLedger(SPEC);
-        it('titles the page with the spec title and counts what it holds', () => {
+        it('titles the page with what the header says, and no counts', () => {
             expect(out).toContain('<h1 class="lg-sp-title" id="new-monitor-interface">New Monitor Interface</h1>');
-            expect(out).toContain('SPEC · 002-new-ui · CREATED 2026-10-09');
-            expect(out).toContain('2 stories · 3 requirements · 2 criteria · 2 edge cases');
-            expect(out).toContain('Clarified');
+            expect(lines(out, 'lg-sp-header')[0]!.replace(/<[^>]+>/g, '')).toBe('New Monitor Interface002-new-ui · Created 2026-10-09 · Clarified');
+            expect(out).not.toContain('2 stories');
         });
         it('lists each story with a jump link and priority', () => {
             expect(out).toContain('href="#ref-us-1"');
             expect(out).toContain('one is P1');
-            expect(out).toContain('An operator opens the monitor and sees whether the instance is healthy.');
+            expect(out.match(/An operator opens the monitor/g)).toHaveLength(1);
         });
         it('puts the review card before the story list', () => {
             const html = renderMarkdown(SPEC.replace('## User Scenarios', '## Decisions needed\n\n- **Problem:** Nobody sees the health.\n\n## User Scenarios'));
@@ -263,33 +262,76 @@ describe('Ledger spec document', () => {
         });
     });
 
-    describe('EntityGlossary, VerbatimList, ClarificationList', () => {
+    describe('Feature brief', () => {
+        const input = (text: string, after = '') => SPEC.replace(/^\*\*Input\*\*.*$/m, `**Input**: ${text}${after}`);
+        const request = (md: string) => lines(preprocessSpecLedger(md), 'lg-sp-request')[0] ?? '';
+        const whole = (md: string) => request(md).split('<details')[1] ?? '';
+        const LONG = 'Keep drafts.\n\n**Behavior**\n\n- The editor shows "Discard draft"\n- Uses `localStorage`\n\nThe rest stays.';
+        afterEach(() => setSpecRequest(null));
+
+        it('opens with what changes, then the request, then the stories', () => {
+            const html = preprocessSpecLedger(SPEC.replace('## User Scenarios', '## What changes\n\nAn operator sees v1.2 health at once. It opens first,\non every visit.\n\n## User Scenarios'));
+            expect(html).toContain('<p class="lg-sp-lead">An operator sees v1.2 health at once.</p><p>It opens first, on every visit.</p>');
+            expect(html).not.toContain('What changes');
+            const at = ['lg-sp-header', 'lg-sp-opening', 'lg-sp-request', 'lg-sp-index'].map((c) => html.indexOf(c));
+            expect(at).toEqual([...at].sort((a, b) => a - b));
+        });
+        it('shows a short request whole, without its label or quotes', () => {
+            expect(request(SPEC)).toContain('<p>uma interface web nova</p>');
+            expect(request(SPEC)).not.toContain('User description');
+            expect(request(SPEC)).not.toContain('<details');
+        });
+        it.each([['quoted', `User description: "${LONG}"`], ['not quoted', LONG], ['opened with a quote that never closes', `"${LONG}`]])('keeps a request of several lines whole when it is %s', (_kind, text) => {
+            const got = preprocessSpecLedger(input(text, '\n\n**Source**: TICKET-1'));
+            expect(whole(input(text))).toContain('<li>The editor shows "Discard draft"</li><li>Uses <code>localStorage</code></li>');
+            expect(got.match(/The rest stays/g)).toHaveLength(1);
+            expect(got).toContain('\n**Source**: TICKET-1\n');
+        });
+        it.each([
+            ['a code block with a comment', 'Run this:\n\n```sh\n# install\nnpm i\n```\n\nLast words.', 'Last words.'],
+            ['a quoted word first', '"Cancel" sits before "Save"\n\nLast words.', '"Cancel" sits before "Save"'],
+            ['an inch mark', '"Make a 27" screen work.\n\nLast words."', 'Last words.'],
+            ['bold labels at its end', 'Do it.\n\n**Behavior**: keep drafts.\n\n**Note**: last words.', 'last words.'],
+            ['bold text that starts like a header label', 'Do it.\n\n**Source of truth** is the db.\n\nLast words.', 'Last words.'],
+        ])('keeps a request whole when it has %s', (_kind, text, kept) => {
+            const got = preprocessSpecLedger(input(text));
+            expect(request(input(text))).toContain(kept);
+            expect(got.match(/last words/gi)).toHaveLength(request(input(text)).match(/last words/gi)!.length);
+            expect(got).not.toContain('lg-sp-opening');
+            expect(got).toContain('lg-sp-index');
+        });
+        it('sends a comment to the line the words stand on', () => {
+            const md = SPEC.replace('## User Scenarios', '## What changes\n\nAll is new. Yes.\n\n## User Scenarios');
+            const lineOf = (cls: string) => Number(renderMarkdown(md).match(new RegExp(`data-line="(\\d+)"[^>]*>(?:(?!data-line).)*class="lg-sp ${cls}`))![1]);
+            const at = (text: string) => md.split('\n').findIndex((l) => l.startsWith(text)) + 1;
+            expect(lineOf('lg-sp-opening')).toBe(at('All is new.'));
+            expect(lineOf('lg-sp-request')).toBe(at('**Input**'));
+        });
+        it('cuts a long request to the first two things it says', () => {
+            const start = request(input(`"${LONG}"`)).split('<details')[0]!;
+            expect(start.match(/<p>/g)).toHaveLength(2);
+            expect(start).not.toContain('Behavior');
+        });
+        it('ends an input at its closing quote even when words follow it', () => {
+            const got = preprocessSpecLedger(input('"Add a button" (from TICKET-1)', '\n\n**Source**: "the board"'));
+            expect(lines(got, 'lg-sp-request')[0]).not.toContain('the board');
+            expect(got).toContain('\n**Source**: "the board"\n');
+        });
+        it('takes the request from the record only when the document has none', () => {
+            setSpecRequest('From the record');
+            expect(request(SPEC)).not.toContain('From the record');
+            expect(request(SPEC.replace(/^\*\*Input\*\*.*$/m, ''))).toContain('From the record');
+            setSpecRequest(null);
+            expect(request(SPEC.replace(/^\*\*Input\*\*.*$/m, ''))).toBe('');
+        });
+    });
+
+    describe('EntityGlossary, ClarificationList', () => {
         const out = preprocessSpecLedger(SPEC);
         it('renders entities with the requirements that use them', () => {
             const md = SPEC.replace('The Overview MUST show all metrics.', 'The Overview metric MUST show all metrics.');
             expect(lines(preprocessSpecLedger(md), 'lg-sp-entity')[0]).toContain('used by');
             expect(lines(out, 'lg-sp-entity')[0]).toContain('Overview metric');
-        });
-        it('quotes the input verbatim without the label', () => {
-            const quote = lines(out, 'lg-sp-verbatim')[0];
-            expect(quote).toContain('“uma interface web nova”');
-            expect(quote).not.toContain('User description');
-        });
-        it('keeps an input of several lines whole, up to its closing quote', () => {
-            const md = SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: User description: "Keep drafts.\n\n- The editor shows "Discard draft"\n- Uses `localStorage`\n\nThe rest stays."\n\n**Source**: TICKET-1');
-            const got = preprocessSpecLedger(md);
-            expect(lines(got, 'lg-sp-verbatim')[0]).toContain('“Keep drafts.<br><br>- The editor shows &quot;Discard draft&quot;<br>- Uses `localStorage`<br><br>The rest stays.”');
-            expect(got.match(/The rest stays/g)).toHaveLength(1);
-            expect(got).toContain('\n**Source**: TICKET-1\n');
-        });
-        it('ends an input at its closing quote even when words follow it', () => {
-            const got = preprocessSpecLedger(SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: "Add a button" (from TICKET-1)\n\n**Source**: "the board"'));
-            expect(lines(got, 'lg-sp-verbatim')[0]).not.toContain('the board');
-            expect(got).toContain('\n**Source**: "the board"\n');
-        });
-        it('leaves the text after an input that never closes its quote on the page', () => {
-            const got = preprocessSpecLedger(SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: "Keep drafts.\n\nA note.'));
-            expect(got).toContain('\nA note.\n');
         });
         it('shows answered and open questions in a session fold', () => {
             const fold = lines(out, 'lg-sp-clars')[0];

@@ -139,19 +139,48 @@ export function scenarioFor(edge: SpecEdge, stories: SpecStory[]): SpecStory | u
 
 const SPEC_SECTION = /^##[ \t]+(?:User Scenarios|Clarifications|(?:Functional )?Requirements)\b/i;
 
-/** The last line of a quoted input that opens on line `at`: the first one that closes the quote, or `at` itself when none does. */
-export function inputEnd(lines: string[], at: number, value: string): number {
-    const open = value.replace(/^User description:\s*/i, '')[0];
-    if (open !== '"' && open !== '“') return at;
-    const count = (text: string, mark: string) => text.split(mark).length - 1;
-    let depth = 0;
-    for (let i = at; i < lines.length && !SPEC_SECTION.test(lines[i]!); i++) {
-        const text = i === at ? value : lines[i]!;
-        depth += open === '"' ? count(text, '"') : count(text, '“') - count(text, '”');
-        const closed = open === '"' ? depth % 2 === 0 : depth === 0;
-        if (closed) return i;
+const OWN_LABEL = /^\*\*(?:Feature Branch|Created|Updated|Last Updated|Date|Status|Version|Priority|Author|Owner|Source|Ticket|Issue|Epic|Related|Part of|Needs)(?::\*\*|\*\*:)/i;
+const CLOSING_QUOTE = /["”](?:\s*\([^)]*\))?\s*$/;
+
+/** The lines from `at` up to the next section or header label, whichever comes first; what a code block holds is neither. */
+function inputBlock(lines: string[], at: number): number {
+    let end = at;
+    let fence = false;
+    for (let i = at + 1; i < lines.length; i++) {
+        const line = lines[i]!;
+        const mark = /^\s*(?:```|~~~)/.test(line);
+        if (!fence && !mark && (/^#{1,2}[ \t]|^-{3,}\s*$/.test(line) || OWN_LABEL.test(line))) break;
+        if (mark) fence = !fence;
+        if (line.trim()) end = i;
     }
-    return at;
+    return end;
+}
+
+const PREFIX = /^User description:\s*/i;
+
+/** Whether quotes wrap the input. In `"Cancel" sits before "Save"` the first one closes right after a word, so they belong to the text. */
+function isWrapped(value: string): boolean {
+    const text = value.replace(PREFIX, '');
+    return /^["“]/.test(text) && (text !== value || !/^["“][^"”\n]*[^\s(]["”][ \t]*[^\s(]/.test(text));
+}
+
+/** The input without the template's `User description: "…"` around it. */
+export function unwrapInput(input: string): string {
+    const text = input.replace(PREFIX, '');
+    return (isWrapped(input) ? text.replace(/^["“](.*)["”]$/s, '$1') : text).trim();
+}
+
+/** The last line of the input that opens on line `at`: where its quote closes, or the end of the header when it has no closed quote. */
+export function inputEnd(lines: string[], at: number, value: string): number {
+    const end = inputBlock(lines, at);
+    if (!isWrapped(value)) return end;
+    // Quotes inside the text make the first closing one a guess, so the last one that ends a line and leaves none open closes it.
+    const closes = (i: number) => CLOSING_QUOTE.test(lines[i]!) && (lines.slice(at, i + 1).join('').match(/["“”]/g)?.length ?? 0) % 2 === 0;
+    for (let i = end; i > at; i--) if (closes(i)) return i;
+    if (CLOSING_QUOTE.test(value.replace(PREFIX, '').slice(1))) return at;
+    // A quoted request may hold headings of its own.
+    for (let i = end + 1; i < lines.length && !SPEC_SECTION.test(lines[i]!) && !OWN_LABEL.test(lines[i]!); i++) if (closes(i)) return i;
+    return end;
 }
 
 export function isSpecDocument(markdown: string): boolean {

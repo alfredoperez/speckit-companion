@@ -1,0 +1,374 @@
+{
+  "workflow": "companion",
+  "specName": "Feature brief",
+  "branch": "1230-feature-brief",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:42:02.055Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:42:04.615Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:42:04.911Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:42:04.912Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:42:04.913Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:42:04.914Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:42:05.118Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.391Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.392Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.392Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.392Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.392Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.393Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:49:23.492Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:50:03.030Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:50:03.377Z"
+    }
+  ],
+  "request": "Open a spec by saying what the feature is\n\nPart of #1229.\n\nA spec opens with a counts line, \"4 stories · 9 requirements · 4 criteria · 6 edge cases\". It never says what the feature is. A reader has to work that out from four stories.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Spec | The page opens with counts, then stories. No sentence says what changes for the user. | `normal/spec-light.png` |\n| Spec | The story index repeats each story's title and its first sentence. | `normal/spec-light.png`, `stock/spec-light.png` |\n| Spec, plain Spec Kit | A request that runs over several lines without quotes still leaves its later lines loose on the page. Quoted requests were fixed in #1215. | `stock/spec-light.png` |\n| Overview | \"Your request, word for word\" prints raw text such as `**Behavior**` in a scroll box, with no way to open it in full. | `normal/overview-light.png` |\n\n## Picked\n\n**A · Brief, then stories**, and **5A · Two lines for a plain Spec Kit spec.** Under the title sits a feature brief: two sentences on what changes, then the request in two lines with \"Show the full request\". The stories follow. The counts line goes. A plain Spec Kit spec, which has no opening sentences, shows its request in two lines the same way.\n\nDesign: [Ideation · Critique: Spec viewer](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa19), boards \"Overview\" and \"Part 1 · Feature brief\". Option pictures: `Spec viewer reading parts design brief - option A.jpg`, `… - option 5A.jpg`.\n\n## Done when\n\n- A spec with opening sentences shows them first, under the title.\n- The request follows in two lines, and \"Show the full request\" opens all of it, with its formatting drawn.\n- A spec with no request recorded shows the brief without the request, and says nothing invented.\n- A plain Spec Kit spec shows its request in two lines, whether the request is quoted or not, and no part of it is left loose on the page.\n- The counts line no longer opens the spec.\n- The Overview shows the same request the same way.\n- Header labels the document wrote, such as a source, still show.\n- It holds at 372px and in dark.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/ledger/specModel.ts` (`inputEnd` reads to the closing quote, around line 140), `specDoc.ts` (story index, around lines 139 to 141), `packages/viewer/src/view/components/OverviewDossier.tsx` (request box, around lines 291 to 292).\n- The opening sentences have to be written first. That is the template half, in the ticket for Companion's own templates under the same parent.\n- The story ids and priority marks are the shipped parts. Everything else in the brief is new.\n- Known gap from the board: the shipped badge prints \"DRAFT\" in capitals where the document says \"Draft\".\n- Critique findings 4, 19, 32 and 36.\n\n</details>",
+  "unattended": true,
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Open a spec with what it changes and the request in two lines",
+  "approach": "One function draws the request for the Spec page and the Overview; the counts line and repeated sentences go",
+  "size": "simple",
+  "source": "#1230",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__stories__/viewerHarness.tsx",
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/OverviewDossier.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/vscode/webview/src/spec-viewer/messageHandlers.ts",
+        "apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "apps/website/src/content/docs/docs/results/the-overview.mdx",
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts",
+        "packages/viewer/src/core/markdown/index.ts",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "packages/viewer/src/core/markdown/ledger/specModel.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/components/OverviewDossier.tsx",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/styles/_overview-dossier.css"
+      ],
+      "wave": "T001-T006"
+    }
+  },
+  "verified": [
+    {
+      "what": "Real documents drawn in light, dark and narrow",
+      "result": "looked at"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 15.6,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "97f32d9d",
+      "tree": "e7305fa9404acf135f58bb91edf9a9f0ed7e6fcd"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest packages/viewer/src/core/markdown",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 18.1,
+      "result": "Snapshots:   0 total · Time:        16.876 s, estimated 44 s · Ran all test suites matching /packages\\/viewer\\/src\\/core\\/markdown/i.",
+      "commit": "97f32d9d",
+      "tree": "e7305fa9404acf135f58bb91edf9a9f0ed7e6fcd"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A spec opens with what it changes and the request in two lines, on the Spec page and the Overview"
+    }
+  },
+  "last_action": "Reviewed once and fixed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Where an unquoted request ends when a header label nobody listed follows it",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 28 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:50:02.660Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:50:02.660Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:50:02.660Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:50:03.151Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:50:03.213Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:50:03.509Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
