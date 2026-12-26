@@ -154,6 +154,12 @@ export function isInWindow(root: string): boolean {
     return (vscode.workspace.workspaceFolders ?? []).some(folder => samePath(folder.uri.fsPath, root));
 }
 
+/** Opens more folders in this window, after the ones already there. */
+export function addToWindow(folders: string[]): void {
+    const count = vscode.workspace.workspaceFolders?.length ?? 0;
+    vscode.workspace.updateWorkspaceFolders(count, 0, ...folders.map(folder => ({ uri: vscode.Uri.file(folder) })));
+}
+
 /** Every open folder with Spec Kit files, plus the window's project, in the window's order. */
 export function getOpenProjects(): string[] {
     return current().projects;

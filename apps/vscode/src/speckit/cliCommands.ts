@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { SpecKitDetector } from './detector';
+import { Commands } from '../core/constants';
+import { openNestedProjects } from '../core/nestedProjects';
 import { getProjectRoot } from '../core/projectRoot';
 import { resolveCompanionGap, type CompanionGap } from './companionVersionGap';
 import { installedAgents, specifyVersion } from './specKitUpgrade';
@@ -24,6 +26,8 @@ export function registerCliCommands(
         vscode.commands.registerCommand('speckit.initWorkspace', async () => {
             await specKitDetector.initializeWorkspace();
         }),
+
+        vscode.commands.registerCommand(Commands.openNestedProjects, openNestedProjects),
 
         vscode.commands.registerCommand('speckit.upgradeCli', async () => {
             await specKitDetector.upgradeCli();

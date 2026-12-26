@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { getProjectRoot, getProjectRootUri, hasSpecKitMarker } from '../core/projectRoot';
+import { nestedProjects } from '../core/nestedProjects';
 import * as path from 'path';
 import * as fs from 'fs';
 import { exec } from 'child_process';
@@ -29,6 +30,7 @@ export class SpecKitDetector {
     private static instance: SpecKitDetector;
     private _isInstalled = false;
     private _isInitialized = false;
+    private _hasNestedProjects = false;
     private _constitutionNeedsSetup = false;
     private outputChannel: vscode.OutputChannel | null = null;
 
@@ -93,6 +95,8 @@ export class SpecKitDetector {
         if (!root) {
             this._isInitialized = false;
             await setContextKey(CONTEXT_KEYS.detected, false);
+            this._hasNestedProjects = false;
+            await setContextKey(CONTEXT_KEYS.nestedProjects, false);
             return false;
         }
 
@@ -100,6 +104,8 @@ export class SpecKitDetector {
 
         // Update context for welcome view
         await setContextKey(CONTEXT_KEYS.detected, this._isInitialized);
+        this._hasNestedProjects = nestedProjects(root).length > 0;
+        await setContextKey(CONTEXT_KEYS.nestedProjects, this._hasNestedProjects);
         this.log(`Workspace initialized: ${this._isInitialized}`);
 
         return this._isInitialized;
@@ -297,6 +303,10 @@ export class SpecKitDetector {
 
     get cliInstalled(): boolean {
         return this._isInstalled;
+    }
+
+    get hasNestedProjects(): boolean {
+        return this._hasNestedProjects;
     }
 
     get workspaceInitialized(): boolean {

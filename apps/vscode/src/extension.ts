@@ -97,7 +97,8 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     // Show init suggestion when CLI is installed but workspace is not initialized
     // ONLY if a workspace is actually open (US1 fix - 005-speckit-views-enhancement)
     const hasWorkspace = getProjectRoot() !== undefined;
-    if (cliInstalled && !workspaceInitialized && hasWorkspace) {
+    // A repository whose projects sit in its folders is offered those in the Specs view instead.
+    if (cliInstalled && !workspaceInitialized && hasWorkspace && !specKitDetector.hasNestedProjects) {
         showInitSuggestion(context);
     }
 
