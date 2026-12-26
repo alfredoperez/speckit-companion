@@ -1224,7 +1224,7 @@ export class PipelineBuilderPanel {
         const priority = item?.priority ?? (last?.kind === kind && last.id === id ? last.priority : undefined);
         const command = setupCommand(request, priority);
         const target = verb === 'add' ? offered : item;
-        if (!command || !target || (verb === 'update' && !item?.latest)) {
+        if (!command || !target || target.byHand || (verb === 'update' && !item?.latest)) {
             this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }

@@ -100,6 +100,18 @@ export const SetupAddBundle: Story = {
         </>
     ),
 };
+export const SetupTurnOffWorkflow: Story = {
+    name: '23 · Turning a workflow off',
+    render: () => (
+        <>
+            {show('workflow')}
+            <div class="builder pb-su-over">
+                <SetupDialog item={SETUP.installed.workflow[0]} onRun={noop} onCancel={noop}
+                    request={{ kind: 'workflow', id: 'speckit', verb: 'disable' }} />
+            </div>
+        </>
+    ),
+};
 const ask = (verb: 'update' | 'remove', width?: string) => (
     <>
         {show('preset', { narrow: Boolean(width) }, width)}

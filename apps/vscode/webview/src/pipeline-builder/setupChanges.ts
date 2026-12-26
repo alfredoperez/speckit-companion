@@ -95,6 +95,19 @@ function bundlePoints(verb: SetupVerb, item: SetupItem): string[] {
     ];
 }
 
+function workflowPoints(verb: SetupVerb, item: SetupItem): string[] {
+    const run = `specify workflow run ${item.id}`;
+    switch (verb) {
+        case 'add': return ['It shows on the board of a stock Spec Kit project once it is installed.'];
+        case 'update': return [
+            'Changes made to its file here are lost.', 'Spec Kit asks once more in the terminal.',
+        ];
+        case 'remove': return ['Its file and folder are deleted, with any change made to them here.', `Stops working: ${run}.`];
+        case 'disable': return [`Spec Kit refuses ${run} until it is on again. Its file stays.`];
+        case 'enable': return [`Works again: ${run}.`];
+    }
+}
+
 const NOUN: Record<SetupKind, string> = { extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset' };
 
 /** What the dialog says before a change. */
@@ -105,6 +118,6 @@ export function question(request: SetupRequest, item: SetupItem): Question {
     return {
         lead: [`Spec Kit ${NOUN[kind]}`, version, by].filter(Boolean).join(' · '),
         points: kind === 'preset' ? presetPoints(verb, item) : kind === 'extension' ? extensionPoints(request, item)
-            : kind === 'bundle' ? bundlePoints(verb, item) : [],
+            : kind === 'bundle' ? bundlePoints(verb, item) : workflowPoints(verb, item),
     };
 }

@@ -29,13 +29,21 @@ describe('Project setup', () => {
 
     it('draws a workflow from a stock board only', () => {
         const drawn: string[] = [];
-        const stock = show({ tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: id => drawn.push(id) } });
+        const setup = { ...SETUP, installed: { ...SETUP.installed, workflow: SETUP.installed.workflow.map(item => ({ ...item, enabled: true })) } };
+        const stock = show({ setup, tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: id => drawn.push(id) } });
         button(stock, 'Draw Guided Bug Fix on the board')!.click();
         expect(drawn).toEqual(['bugfix']);
         expect(stock.textContent).toContain('On the board');
-        const unreadable = show({ tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit'], onDraw: noop } });
+        const unreadable = show({ setup, tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit'], onDraw: noop } });
         expect(button(unreadable, 'Draw Guided Bug Fix on the board')).toBeUndefined();
-        expect(button(show({ tab: 'workflow' }), 'Draw Guided Bug Fix on the board')).toBeUndefined();
+        expect(button(show({ setup, tab: 'workflow' }), 'Draw Guided Bug Fix on the board')).toBeUndefined();
+    });
+
+    it('has no change for a workflow Spec Kit never added', () => {
+        const byHand = { ...SETUP.installed.workflow[1], byHand: true, file: undefined };
+        const host = show({ tab: 'workflow', setup: { ...SETUP, installed: { ...SETUP.installed, workflow: [byHand] } } });
+        expect(button(host, 'Turn on Guided Bug Fix')).toBeUndefined();
+        expect(button(host, 'More for Guided Bug Fix')).toBeUndefined();
     });
 
     it('is one message with one install button when Spec Kit is missing', () => {
