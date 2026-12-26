@@ -52,6 +52,8 @@ export const Commands = {
     ideasRefresh: 'speckit.ideas.refresh',
     processesInstallExtension: 'speckit.processes.installExtension',
     processesEnableExtension: 'speckit.processes.enableExtension',
+    processesCopyPath: 'speckit.processes.copyPath',
+    processesDelete: 'speckit.processes.delete',
 } as const;
 
 /**

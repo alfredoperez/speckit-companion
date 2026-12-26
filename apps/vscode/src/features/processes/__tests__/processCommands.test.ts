@@ -54,3 +54,33 @@ describe('the install command', () => {
         await expect(handlerFor('speckit.processes.installExtension')('bug')).resolves.toBe('terminal');
     });
 });
+
+describe("a bug or idea row's menu", () => {
+    const row = { label: 'Total is wrong', resourcePath: '/ws/.specify/bugs/total-wrong' };
+    const remove = () => vscode.workspace.fs.delete as jest.Mock;
+
+    beforeEach(() => {
+        (vscode.workspace.fs as unknown as { delete: unknown }).delete = jest.fn().mockResolvedValue(undefined);
+    });
+
+    it('copies the folder path from the project root', async () => {
+        await handlerFor('speckit.processes.copyPath')(row);
+        expect(vscode.env.clipboard.writeText).toHaveBeenCalledWith('.specify/bugs/total-wrong');
+    });
+
+    it('deletes nothing until the person says so', async () => {
+        (vscode.window.showWarningMessage as jest.Mock).mockResolvedValueOnce(undefined);
+        await handlerFor('speckit.processes.delete')(row);
+        expect(remove()).not.toHaveBeenCalled();
+
+        await handlerFor('speckit.processes.delete')();
+        expect(vscode.window.showWarningMessage).toHaveBeenCalledTimes(1);
+    });
+
+    it('deletes that folder and refreshes the panes', async () => {
+        (vscode.window.showWarningMessage as jest.Mock).mockResolvedValueOnce('Delete');
+        await handlerFor('speckit.processes.delete')(row);
+        expect(remove()).toHaveBeenCalledWith(expect.objectContaining({ fsPath: row.resourcePath }), { recursive: true });
+        expect(bugs.refresh).toHaveBeenCalled();
+    });
+});
