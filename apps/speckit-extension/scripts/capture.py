@@ -176,8 +176,23 @@ def run_verification(what: str, command: str, timeout: int = 900, at: Path | Non
     # a run that could not prove its work should say so where the reader looks.
     if code != 0:
         entry["warnings"] = [f"exited {code}"]
+        _show_failure(what, out)
     entry.update(code_at)
     return entry
+
+
+def _show_failure(what: str, out: str) -> None:
+    """Print why a check failed: without it the assistant runs the whole suite again to find out."""
+    import tempfile
+
+    where = ""
+    try:
+        with tempfile.NamedTemporaryFile("w", prefix="companion-check-", suffix=".log", delete=False, encoding="utf-8") as log:
+            log.write(out)
+        where = f", whole output in {log.name}"
+    except OSError:
+        pass  # nowhere to write: the last lines still print
+    print(f"[companion] {what!r} failed{where}. Its last lines:", *out.rstrip().splitlines()[-40:], sep="\n", file=sys.stderr)
 
 
 def append_verification_runs(feature_dir: Path, specs: list[str]) -> tuple[Path | None, list[str]]:
