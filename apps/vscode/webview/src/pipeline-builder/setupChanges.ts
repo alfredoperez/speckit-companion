@@ -1,5 +1,5 @@
 // The words of a Project setup change: on its row while it runs, and in the dialog that asks first.
-import { SetupChange, SetupItem, SetupKind, SetupVerb, asksInTerminal } from '../../../src/protocol/setup';
+import { SetupChange, SetupItem, SetupKind, SetupRequest, SetupVerb, asksInTerminal } from '../../../src/protocol/setup';
 
 export const VERB: Record<SetupVerb, { does: string; doing: string }> = {
     add: { does: 'Add', doing: 'Adding' },
@@ -45,14 +45,46 @@ function presetPoints(verb: SetupVerb, item: SetupItem): string[] {
     }
 }
 
+const COMPANION = 'companion';
+const GIT = 'git';
+
+/** What a project loses with an extension Companion or Spec Kit's branches stand on. */
+const LOSES: Record<string, string> = {
+    [COMPANION]: 'This is Companion itself: the /speckit.companion commands, live progress and the Workflow Builder stop working in this project.',
+    [GIT]: 'Spec Kit stops making a branch for each feature, and stops its own commits.',
+};
+
+function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[] {
+    const commands = detail(item, 'Commands');
+    const stops = [
+        ...(LOSES[item.id] ? [LOSES[item.id]] : []),
+        commands ? `Stops working: ${commands}.` : 'It brings no commands.',
+    ];
+    switch (verb) {
+        case 'add': return url === undefined ? [item.facts ? `Brings: ${item.facts}.` : 'Its commands and hooks show here once it is installed.'] : [
+            'Spec Kit has not checked this extension. It can run commands on your machine, so read its repository first.',
+            'Spec Kit asks once more in the terminal.',
+        ];
+        case 'update': return [
+            'Hooks of it you turned off come back on.',
+            'Changes made to its commands here are lost. Its settings files stay.',
+            'Spec Kit asks once more in the terminal.',
+        ];
+        case 'remove': return stops;
+        case 'disable': return [...stops, 'It stays installed.'];
+        case 'enable': return ['Its commands and hooks work again.'];
+    }
+}
+
 const NOUN: Record<SetupKind, string> = { extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset' };
 
 /** What the dialog says before a change. */
-export function question(kind: SetupKind, verb: SetupVerb, item: SetupItem): Question {
+export function question(request: SetupRequest, item: SetupItem): Question {
+    const { kind, verb } = request;
     const version = verb === 'update' ? `${item.version} → ${item.latest}` : item.version;
     const by = verb === 'add' && item.author ? `by ${item.author}` : '';
     return {
         lead: [`Spec Kit ${NOUN[kind]}`, version, by].filter(Boolean).join(' · '),
-        points: kind === 'preset' ? presetPoints(verb, item) : [],
+        points: kind === 'preset' ? presetPoints(verb, item) : kind === 'extension' ? extensionPoints(request, item) : [],
     };
 }

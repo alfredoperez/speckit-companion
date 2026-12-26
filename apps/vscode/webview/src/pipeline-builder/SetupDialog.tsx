@@ -1,38 +1,57 @@
 // Asks before a Project setup change: what it does, and the exact command.
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { SetupItem, SetupRequest, setupCommand } from '../../../src/protocol/setup';
 import { VERB, question } from './setupChanges';
 import { useModal } from './useModal';
 
-export function SetupDialog({ request, item, onRun, onCancel }: {
+export function SetupDialog({ request: asked, item, onRun, onCancel }: {
+    /** With a `url`, even an empty one, the dialog asks for the address. */
     request: SetupRequest;
     item: SetupItem;
-    onRun: () => void;
+    onRun: (request: SetupRequest) => void;
     onCancel: () => void;
 }) {
     const box = useRef<HTMLDivElement>(null);
     useModal(box, onCancel);
+    const [url, setUrl] = useState(asked.url);
+    const [keep, setKeep] = useState(false);
+    const request: SetupRequest = { ...asked, ...(url !== undefined && { url: url.trim() }), ...(keep && { keep }) };
+    const command = setupCommand(request, item.priority);
     const { does } = VERB[request.verb];
-    const { lead, points } = question(request.kind, request.verb, item);
+    const { lead, points } = question(request, item);
     return (
         <div class="pb-modal-layer">
             <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
             <div ref={box} class="pb-modal pb-su-ask" role="dialog" aria-modal="true"
                 aria-labelledby="pb-su-ask-title" aria-describedby="pb-su-ask-body">
                 <div class="pb-su-ask-body" id="pb-su-ask-body">
-                    <h2 class="pb-modal-title" id="pb-su-ask-title">{`${does} ${item.name}?`}</h2>
+                    <h2 class="pb-modal-title" id="pb-su-ask-title">{url === undefined ? `${does} ${item.name}?` : `Add ${item.name} from a URL?`}</h2>
                     <p class="pb-su-empty">{lead}</p>
                     {points.length > 0 && (
                         <ul class="pb-su-points">{points.map(point => <li key={point}>{point}</li>)}</ul>
                     )}
+                    {url !== undefined && (
+                        <label class="pb-su-runs">
+                            <span class="pb-su-label">Address of its .zip</span>
+                            <input class="pb-input pb-mono" type="url" value={url} placeholder="https://"
+                                onInput={event => setUrl((event.target as HTMLInputElement).value)} />
+                        </label>
+                    )}
+                    {request.kind === 'extension' && request.verb === 'remove' && (
+                        <label class="pb-su-keep">
+                            <input type="checkbox" checked={keep} onChange={() => setKeep(!keep)} />
+                            <span>Keep its settings files. Without this, a copy goes to .specify/extensions/.backup.</span>
+                        </label>
+                    )}
                     <div class="pb-su-runs">
                         <span class="pb-su-label">Runs</span>
-                        <code class="pb-mono">{setupCommand(request, item.priority)}</code>
+                        {command ? <code class="pb-mono">{command}</code>
+                            : <p class="pb-su-empty">Needs a full https address with no sign-in in it.</p>}
                     </div>
                 </div>
                 <footer class="pb-modal-foot">
                     <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
-                    <button type="button" onClick={onRun}
+                    <button type="button" disabled={!command} onClick={() => onRun(request)}
                         class={`pb-action ${request.verb === 'remove' ? 'pb-su-danger' : 'pb-action--primary'}`}>{does}</button>
                 </footer>
             </div>

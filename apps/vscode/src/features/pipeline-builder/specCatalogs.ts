@@ -4,7 +4,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind } from '../../protocol/setup';
+import { SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind, cleanUrl } from '../../protocol/setup';
 
 export interface SpecCatalog {
     name: string;
@@ -102,9 +102,17 @@ const word = (value: unknown): string => (typeof value === 'string' ? value.trim
 function catalogItem(id: string, entry: Record<string, unknown>): SetupItem {
     const repository = word(entry.repository);
     const requires = word((entry.requires as Record<string, unknown> | undefined)?.speckit_version);
+    const archive = cleanUrl(entry.download_url);
+    const brings = (entry.provides ?? {}) as Record<string, unknown>;
+    const counts = ['command', 'hook'].flatMap(noun => {
+        const count = Number(brings[`${noun}s`]);
+        return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
+    });
+    const author = word(entry.author);
     return {
         id, name: word(entry.name) || id, version: word(entry.version), description: word(entry.description),
-        author: word(entry.author), enabled: true, facts: '', details: [],
+        author, enabled: true, facts: [author && `by ${author}`, ...counts].filter(Boolean).join(' · '), details: [],
+        ...(archive ? { archive } : {}),
         ...(requires ? { requires } : {}), ...(entry.bundled ? { bundled: true } : {}),
         ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
     };

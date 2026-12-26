@@ -311,6 +311,8 @@ function App() {
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
             onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}
             onInstallSpecKit={() => vscode.postMessage({ type: 'installSpecKit' })}
+            onUpgradeSpecKit={() => vscode.postMessage({ type: 'upgradeSpecKit' })}
+            onInstallCompanion={() => vscode.postMessage({ type: 'installCompanion' })}
             onClose={() => setSetupTab(null)} />
     );
 
