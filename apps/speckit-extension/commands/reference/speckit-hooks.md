@@ -44,6 +44,6 @@ When specify folds `plan` and `tasks` into itself, no plan or tasks command runs
 
 ## Offers held until the build is finished
 
-For `implement`, the `after_` pass runs only the mandatory hooks and says nothing about the optional ones. **Every optional `after_implement` hook (a commit, a pull request) is offered once the spec is completed**, because converge can still append and build tasks. The command that closes the spec makes the offer, in whatever session it runs: `speckit.companion.after-converge` after a converge, `speckit.companion.mark-complete` when a person closes it by hand.
+For `implement`, the `after_` pass runs only the mandatory hooks and says nothing about the optional ones. **Every optional `after_implement` hook (a commit, a pull request) is offered once the spec is completed**, because converge can still append and build tasks. The command that closes the spec makes the offer, in whatever session it runs: `speckit.companion.implement` when its requirements check found nothing, `speckit.companion.after-converge` after a converge, `speckit.companion.mark-complete` when a person closes it by hand.
 
 To make it: only when the spec's `.spec-context.json` says `"workflow": "companion"` and `"status": "completed"`, emit the optional block above for each `hooks.after_implement` entry with `optional: true` that the rules at the top do not skip. Leave out one already shown in this session, and never run one yourself. A run that ends with open tasks makes no offer: name the held commands in its summary instead.

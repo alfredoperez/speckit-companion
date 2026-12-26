@@ -135,6 +135,8 @@ The Companion command builds every phase in one session and records a phase's ta
 
 Before it records what it verified, a change sized normal or oversized gets its requirements checked by a worker that never saw the plan. It reads each requirement against the diff and calls it met, missing or at risk. A missing requirement gets built and an at-risk one gets a test. When the spec extends or replaces another, the worker also gets the decisions that spec recorded and names any the diff goes against: the code changes, or the new spec records why the decision did. A simple change skips this check.
 
+When the check finds nothing, the spec is **Completed** there and converge doesn't run. When it found something, or didn't run, converge takes the last look.
+
 For a run that stopped, [Overview and progress](/docs/results/the-overview) has Resume, status and doctor.
 
 ### Checking by hand
@@ -198,7 +200,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
   <p>Or click <strong>Auto</strong> beside <strong>Create Spec</strong> in Create New Spec, or run <strong>SpecKit: Run Spec Hands-Off (Auto)</strong> from the command palette.</p>
 </Actions>
 
-Auto runs specify, plan, tasks, implement and converge in order without stopping for approval. It repeats implement and converge until a converge pass adds nothing, up to three passes. If tasks are still being added after the third, it stops and raises a concern instead of looping on. It dispatches the same step commands, so the documents come out the same.
+Auto runs specify, plan, tasks, implement and converge in order without stopping for approval. When [the requirements check](#implement) finds nothing, the spec is completed and converge is skipped. Otherwise converge runs, and when it adds tasks, auto builds them and converges one more time. If tasks are still open after that, it stops and raises a concern instead of looping on. It dispatches the same step commands, so the documents come out the same.
 
 <DocFigure
   src="live-new-spec.png"

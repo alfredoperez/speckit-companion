@@ -346,6 +346,8 @@ export const REQUIREMENTS_CHECK_RUNS = ['worker', 'session', 'skipped'] as const
 
 export interface RequirementsCheckEntry {
     ran: (typeof REQUIREMENTS_CHECK_RUNS)[number];
+    /** How many findings the first answer had, before any was fixed; 0 completes the spec without converge. */
+    found?: number;
     /** What a worker that failed left behind; `nothing` when it left nothing. */
     worker_left?: string;
 }

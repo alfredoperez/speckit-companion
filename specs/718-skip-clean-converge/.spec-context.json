@@ -1,0 +1,378 @@
+{
+  "workflow": "companion",
+  "specName": "Skip converge when the requirements check is clean",
+  "branch": "1162-skip-clean-converge",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:42:18.688Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:46:20.110Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:46:21.028Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:46:21.029Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:46:21.030Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:46:21.031Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:46:21.588Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.559Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.561Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.564Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.565Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:46:22.679Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:47:33.147Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:47:33.453Z"
+    }
+  ],
+  "request": "#1162 Skip converge when the requirements check is clean\n\n## Context\n\nConverge runs after every build, even when Companion's own requirements check has just found nothing. A spec can also stay open because converge asks for a sentence in the plan.\n\n## Goal\n\nConverge runs when it can add something, and a spec doesn't stay open over wording.\n\n## Acceptance criteria\n\n- When the requirements check ran and found nothing, the spec completes without converge.\n- When that check didn't run, as on a small change, converge still runs.\n- A finding that is only something to write down becomes a note, and the spec completes.\n- Code nobody asked for gets a question: remove it or keep it. In Auto it is removed.\n- The Converge button stays, for running it anyway.\n- The docs, the Auto prompt and the step agree on how many rounds Auto does.\n- Constitution rows no longer start with a stray period.\n\n<details><summary>Technical details</summary>\n\n- `nodes/implement/check-requirements.md`, `complete.md`, `nodes/auto/orchestrate.md`; `commands/speckit.companion.after-converge.md`.\n- Three statements disagree: `orchestrate.md` (one correction round), `steps/index.mdx` and `docs/commands.md` (three passes), `promptPreamble.ts` (exactly once). The step is right.\n- The period: `packages/viewer/src/core/markdown/ledger/plan.ts` strips \"PASS\" but not the period after it.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Clean means the first answer found nothing",
+      "why": "A check that found something and was fixed can hide a second fault, so converge still looks",
+      "rejected": "Counting findings after the fixes",
+      "by": "agent",
+      "at": "2026-12-26T02:46:18.523Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/scripts/write-context.py",
+    "area: apps/speckit-extension/nodes/implement"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The spec complete at implement's close when the requirements check ran and its first answer found nothing.",
+      "tests": [
+        "apps/speckit-extension/tests/test_converge_completes.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Converge run when the check did not run or found something.",
+      "tests": [
+        "apps/speckit-extension/tests/test_converge_completes.py"
+      ]
+    },
+    "FR-003": {
+      "title": "A finding that is only something to write down become a note.",
+      "assumes": "the assistant follows the reference"
+    },
+    "FR-004": {
+      "title": "Code nobody asked for get a question, and in Auto be removed.",
+      "assumes": "the assistant follows the reference"
+    },
+    "FR-005": {
+      "title": "The docs, the Auto prompt and the step name the same number of rounds.",
+      "assumes": "read side by side"
+    },
+    "FR-006": {
+      "title": "A constitution row NOT start with the period after its verdict.",
+      "tests": [
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "An assistant that reports 0 after fixing findings skips a converge it should run",
+  "intent": "Converge runs when it can add something, and a spec does not stay open over wording",
+  "size": "simple",
+  "source": "#1162",
+  "approach": "The script completes the spec when implement closes and the recorded check found nothing",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): skip converge when the requirements check is clean",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/preamble.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/speckit-extension/commands/reference/self-advance.md",
+        "apps/speckit-extension/commands/reference/speckit-hooks.md",
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.before-converge.md",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md"
+      ],
+      "wave": "T001-T007"
+    }
+  },
+  "verified": [
+    {
+      "what": "Completion",
+      "command": "cd apps/speckit-extension && python3 -m unittest tests.test_converge_completes",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 57.4,
+      "result": "---------------------------------------------------------------------- · Ran 18 tests in 57.222s · OK",
+      "commit": "c34e065e",
+      "tree": "ecb9ecf678bd39d92954c10c1aaba4b7c647ee16"
+    },
+    {
+      "what": "Constitution rows",
+      "command": "npx jest packages/viewer/src/core/markdown/__tests__/ledgerPlan",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.3,
+      "result": "Snapshots:   0 total · Time:        2.821 s, estimated 31 s · Ran all test suites matching /packages\\/viewer\\/src\\/core\\/markdown\\/__tests__\\/ledgerPlan/i.",
+      "commit": "c34e065e",
+      "tree": "ecb9ecf678bd39d92954c10c1aaba4b7c647ee16"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "c34e065e",
+      "tree": "ecb9ecf678bd39d92954c10c1aaba4b7c647ee16"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 7 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:47:33.208Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:47:33.270Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:47:33.566Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -129,7 +129,7 @@ function classify(text: string): Verdict | null {
 }
 
 function stripVerdictWord(text: string): string {
-    return text.replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s:—–-]*/iu, '').trim();
+    return text.replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s.:—–-]*/iu, '').trim();
 }
 
 function splitPrinciple(raw: string): { numeral: string; name: string } {
@@ -164,7 +164,7 @@ function readGateRows(body: string[]): GateRow[] {
         return rows;
     }
     for (const line of body) {
-        let m = line.match(/^-[ \t]+\*\*(.+?)\*\*:?[ \t]*(?:[✅❌⚠️]\s*)?(PASS|FAIL|JUSTIFIED|N\/A)\b[ \t]*[—–:-]?[ \t]*(.*)$/iu);
+        let m = line.match(/^-[ \t]+\*\*(.+?)\*\*:?[ \t]*(?:[✅❌⚠️]\s*)?(PASS|FAIL|JUSTIFIED|N\/A)\b[ \t]*[.—–:-]?[ \t]*(.*)$/iu);
         let name: string, verdict: string, note: string;
         if (m) { [, name, verdict, note] = m as [string, string, string, string]; }
         else if ((m = line.match(/^-[ \t]+\*\*(.+?)\*\*[ \t]*[—–:-]?[ \t]*(.*?)[ \t]*(?:[✅❌]\s*)?(PASS|FAIL)\b\.?[ \t]*$/iu))) {
