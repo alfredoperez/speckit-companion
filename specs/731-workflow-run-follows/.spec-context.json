@@ -1,0 +1,399 @@
+{
+  "workflow": "companion",
+  "specName": "A workflow run ends where a step-by-step run ends",
+  "branch": "1174-workflow-run-follows",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:07:47.447Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:11:13.593Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:11:14.090Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:11:14.091Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:11:14.092Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:11:14.093Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:11:14.589Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.015Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.016Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.041Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:11:24.410Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:11:24.691Z"
+    }
+  ],
+  "request": "#1174 A workflow run finishes the job\n\n## Context\n\nCompanion's pipeline also runs through `specify workflow run`. That run does one converge pass, so it can end as completed with work left to build. It can also plan past a question the spec still asks, and it ignores a project's own size routing.\n\n## Goal\n\nA workflow run ends in the same state as the same run done step by step.\n\n## Acceptance criteria\n\n- When converge adds tasks, the run builds them and converges again.\n- An open question in the spec stops the run until it is answered.\n- A project's own routing is followed, in Auto too.\n- With the worktree step, later steps work in the worktree.\n- A review gate shows the file it is about.\n- A project can add its own steps at a named place.\n\n<details><summary>Technical details</summary>\n\n- `apps/speckit-extension/workflows/speckit-companion.workflow.yml`: a `do-while` around implement and converge, `show_file` on the gates, `slot` steps.\n- The \"workflow engine step\" case is handled in `ask-choice.md` and `constitution-check.md`, but not in `quality-checklist.md`, its blocking variant, `ask-first.md` or `follow-spec.md`.\n- The simple route is hard-coded in `orchestrate.md`, the workflow file and `finalize.md`.\n- Raise `requires.speckit_version` to what the file uses.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "Two build rounds, then a concern",
+      "why": "Auto has the same limit, and a loop without one can spend all night",
+      "rejected": "Looping until nothing is left",
+      "by": "agent",
+      "at": "2026-12-26T03:11:13.146Z"
+    },
+    {
+      "decision": "Raise the needed Spec Kit to 1.3.0",
+      "why": "It is the first release whose shell steps take a value without quoting it into the command",
+      "rejected": "Writing a second pointer file in the first checkout",
+      "by": "agent",
+      "at": "2026-12-26T03:11:13.146Z"
+    }
+  ],
+  "context": [
+    "area: apps/speckit-extension/workflows/speckit-companion.workflow.yml",
+    "area: apps/speckit-extension/scripts/workflow-state.py"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The run build the tasks converge adds and converge again, once.",
+      "tests": [
+        "apps/speckit-extension/tests/test_workflow_engine.py"
+      ]
+    },
+    "FR-002": {
+      "title": "An open question in the spec stop the run until it is answered.",
+      "tests": [
+        "apps/speckit-extension/tests/test_workflow_engine.py"
+      ]
+    },
+    "FR-003": {
+      "title": "The project's routing decide which steps run, in Auto too.",
+      "tests": [
+        "apps/speckit-extension/tests/test_workflow_engine.py"
+      ]
+    },
+    "FR-004": {
+      "title": "Later steps work in the spec's worktree when it has one.",
+      "tests": [
+        "apps/speckit-extension/tests/test_workflow_engine.py"
+      ]
+    },
+    "FR-005": {
+      "title": "Each gate show the file it is about.",
+      "tests": [
+        "apps/speckit-extension/tests/test_workflow_integrity.py"
+      ]
+    },
+    "FR-006": {
+      "title": "A project be able to add steps at named places without editing the file.",
+      "assumes": "shown with an overlay on the real engine"
+    }
+  },
+  "classification": {
+    "projectedFiles": 20,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "Whether an agent started in the first checkout may write in the worktree beside it depends on its own permission settings",
+  "intent": "`specify workflow run` ends in the same state as the same run done step by step",
+  "size": "simple",
+  "source": "#1174",
+  "approach": "One script answers what the engine cannot know: where the spec is, which steps are left and whether to go round again",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a workflow run ends where a step-by-step run ends",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.auto.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/nodes/auto/orchestrate.md",
+        "apps/speckit-extension/nodes/specify/ask-first.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/finalize.md",
+        "apps/speckit-extension/nodes/specify/follow-spec.md",
+        "apps/speckit-extension/nodes/specify/handoff.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist-blocking.md",
+        "apps/speckit-extension/nodes/specify/quality-checklist.md",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        "apps/speckit-extension/scripts/status-context.py"
+      ],
+      "wave": "T001-T007"
+    }
+  },
+  "verified": [
+    {
+      "what": "workflow steps",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p 'test_workflow*.py'",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.2,
+      "result": "---------------------------------------------------------------------- · Ran 93 tests in 7.094s · OK",
+      "commit": "27a43b01",
+      "tree": "4e571d730299e85b3dc01ad15767a1cf6a16693b"
+    },
+    {
+      "what": "routing",
+      "command": "python3 -m unittest discover -s apps/speckit-extension/tests -p test_decision_routes.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "---------------------------------------------------------------------- · Ran 14 tests in 0.024s · OK",
+      "commit": "27a43b01",
+      "tree": "4e571d730299e85b3dc01ad15767a1cf6a16693b"
+    },
+    {
+      "what": "generated commands",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "27a43b01",
+      "tree": "4e571d730299e85b3dc01ad15767a1cf6a16693b"
+    },
+    {
+      "what": "packing list",
+      "command": "python3 apps/speckit-extension/scripts/package-manifest.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[package-manifest] OK — 19 runtime scripts, closure matches the declared list",
+      "commit": "27a43b01",
+      "tree": "4e571d730299e85b3dc01ad15767a1cf6a16693b"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 7 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:11:24.469Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:11:24.533Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:11:24.793Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

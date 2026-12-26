@@ -107,9 +107,8 @@ class ClassifySpeaksTheSharedVocabulary(unittest.TestCase):
                                  (SCRIPTS / "write-context.py").read_text()).group(1).split("|"))
         self.assertEqual(emitted, accepted)
 
-class EngineWorkflowRoutesAndResumes(unittest.TestCase):
-    """#933 — on `specify workflow run`, the switch must read a value a step can
-    carry, route on the recorded verdicts, and every gate must pass headless."""
+class EngineWorkflowIsWired(unittest.TestCase):
+    """On `specify workflow run`, every value a step reads has to come from an earlier step, and every gate must pass headless."""
 
     EXT = REPO / "apps" / "speckit-extension"
 
@@ -117,59 +116,39 @@ class EngineWorkflowRoutesAndResumes(unittest.TestCase):
         import re
         import companion_config as cc
         self.wf = cc.load_yaml((self.EXT / "workflows" / "speckit-companion.workflow.yml").read_text())
-        order = cc.load_yaml((self.EXT / "nodes" / "specify" / "_order.yml").read_text())
-        self.verdicts = order["decisions"][0]["verdicts"]
-        self.steps = {s["id"]: s for s in self.wf["steps"]}
-        self.route = next(s for s in self.wf["steps"] if s.get("type") == "switch")
+        self.steps = list(self._walk(self.wf["steps"]))
         self.re = re
 
-    def _gates(self, steps):
+    def _walk(self, steps):
         for step in steps:
-            if step.get("type") == "gate":
-                yield step
-            for branch in list((step.get("cases") or {}).values()) + [step.get("default") or []]:
-                yield from self._gates(branch)
+            yield step
+            yield from self._walk((step.get("then") or []) + (step.get("steps") or []))
 
-    def test_the_switch_reads_the_stdout_of_a_shell_step(self):
-        ref = self.re.fullmatch(r"\{\{\s*steps\.([\w-]+)\.output\.stdout\s*\}\}", self.route["expression"])
-        self.assertIsNotNone(ref, f"the switch reads {self.route['expression']!r}, which no step outputs")
-        self.assertEqual(self.steps[ref.group(1)].get("type"), "shell",
-                         "only a shell step carries stdout for the switch to read")
-
-    def test_the_cases_are_the_verdicts_that_change_the_route(self):
-        changing = {v["name"] for v in self.verdicts if v.get("folds") or v.get("warns")}
-        self.assertEqual(set(self.route["cases"]), changing)
-        self.assertTrue(self.route.get("default"), "an unknown or missing size has no route")
-
-    def _commands(self, steps):
-        for step in steps:
-            if step.get("command"):
-                yield step
-            for branch in list((step.get("cases") or {}).values()) + [step.get("default") or []]:
-                yield from self._commands(branch)
+    def test_every_value_read_is_printed_by_a_json_step(self):
+        by_id = {s["id"]: s for s in self.steps}
+        read = self.re.findall(r"steps\.([\w-]+)\.output\.data\.", json.dumps(self.wf))
+        self.assertTrue(read)
+        for step in read:
+            self.assertEqual((by_id[step]["type"], by_id[step].get("output_format")), ("shell", "json"), step)
 
     def test_every_companion_step_is_told_not_to_hand_off(self):
         """Without the marker a step self-advances through the gates the engine owns."""
         part = (self.EXT / "presets" / "_parts" / "self-advance.md").read_text()
         marker = self.re.search(r"input says `([^`]+)`", part).group(1)
-        for step in self._commands(self.wf["steps"]):
-            if step["command"].startswith("speckit.companion."):
-                self.assertIn(marker, step["input"]["args"], f"{step['id']} would run past the engine's gates")
+        self.assertIn(marker, (SCRIPTS / "workflow-state.py").read_text())
+        for step in self.steps:
+            if step.get("command"):
+                args = step["input"]["args"]
+                self.assertTrue(marker in args or args == "{{ steps.place.output.data.args }}",
+                                f"{step['id']} would run past the engine's gates")
 
-    def test_the_unused_scope_input_is_gone(self):
-        self.assertNotIn("scope", self.wf["inputs"])
-
-    def test_every_gate_names_its_own_resumable_verdict_input(self):
-        gates = list(self._gates(self.wf["steps"]))
-        self.assertTrue(gates)
+    def test_every_gate_shows_its_file_and_has_its_own_resumable_verdict_input(self):
+        gates = [s for s in self.steps if s.get("type") == "gate"]
+        self.assertEqual(len(gates), 2)
         for gate in gates:
-            name = gate.get("verdict_input")
-            self.assertIn(name, self.wf["inputs"], f"{gate['id']} cannot be passed headless")
-            self.assertEqual(self.wf["inputs"][name].get("enum"), ["", "approve", "reject"])
-        # A route never reuses an input, or approving one gate would pass the next.
-        for branch in [self.route["default"], *self.route["cases"].values()]:
-            names = [g["verdict_input"] for g in self._gates(branch)]
-            self.assertEqual(len(names), len(set(names)))
+            self.assertTrue(gate.get("show_file"), gate["id"])
+            self.assertEqual(self.wf["inputs"][gate["verdict_input"]].get("enum"), ["", "approve", "reject"])
+        self.assertEqual(len({g["verdict_input"] for g in gates}), 2)
 
 
 class WorkflowIdentityIsPinnedEveryStep(unittest.TestCase):

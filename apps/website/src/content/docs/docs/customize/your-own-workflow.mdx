@@ -69,13 +69,13 @@ The sidebar and the viewer's rail show your steps under the labels you wrote.
 
 ## Run Companion on spec-kit's workflow engine
 
-Companion auto is the usual way to run hands-off. The same pipeline also runs on spec-kit's own workflow engine. Register it once, then check that `specify workflow list` shows it:
+Companion auto is the usual way to run hands-off. The same pipeline also runs on spec-kit's own workflow engine. It needs Spec Kit 1.3.0 or later. Register it once, then check that `specify workflow list` shows it:
 
 ```bash
 specify workflow add .specify/extensions/companion/workflows/speckit-companion.workflow.yml
 ```
 
-The doctor reports a missing or outdated registration, and `python3 .specify/extensions/companion/scripts/doctor.py --fix` registers it for you.
+Register it again after you update Companion. The doctor reports a missing or outdated registration, and `python3 .specify/extensions/companion/scripts/doctor.py --fix` registers it for you.
 
 Start a run with your request:
 
@@ -83,16 +83,41 @@ Start a run with your request:
 specify workflow run speckit-companion --input spec="Add a dark mode toggle"
 ```
 
-The engine reads the size specify recorded. A simple change goes straight to implement. A normal or oversized one stops at a review gate after the spec and again after the plan. Outside a terminal the run pauses there, and you pass the gate with its input:
+The engine reads the size specify recorded and follows [your project's own routing](/docs/customize/workflow-builder#where-a-verdict-routes) for it. As shipped, a simple change goes straight to implement. A normal or oversized one stops at a review gate after the spec and again after the plan, and each gate shows the file it is about. Outside a terminal the run pauses there, and you pass the gate with its input:
 
 ```bash
 specify workflow resume <run id> --input review_spec=approve
 specify workflow resume <run id> --input review_plan=approve
 ```
 
-`reject` stops the run. Each gate has its own input, so approving the spec never approves the plan. If the plan step left a question in the plan, approving the gate does not answer it: the run stops before tasks, and you run the plan command with your answer, then resume.
+`reject` stops the run. Each gate has its own input, so approving the spec never approves the plan. 
+
+A question stops the run until you answer it. When the spec still asks something, the run fails at **spec-answered**, with the questions in the specify step's output above it: run the specify command naming that spec folder, with your answers, then resume. When the plan asks something, approving its gate does not answer it: run the plan command with your answer, then resume.
+
+After the build, converge runs unless implement's own check found nothing. The tasks it adds are built in one more round, as in auto. Tasks still open after that stay on the spec as a concern.
+
+When specify gives the spec its own worktree, every later step works there. Let your agent write outside the folder you started in, for example with `--add-dir ..` for Claude Code.
 
 The engine runs each step as a headless agent with that agent's own permission settings, so a step that cannot write files stops. Pass the flags your agent needs through `SPECKIT_INTEGRATION_<AGENT>_EXTRA_ARGS`, for example `SPECKIT_INTEGRATION_CLAUDE_EXTRA_ARGS="--permission-mode acceptEdits"`.
+
+### Add your own steps
+
+The workflow has four named places that do nothing until you fill them: `after-specify`, `after-plan`, `after-tasks` and `after-build`. Fill one with an overlay, and updates to the workflow keep it:
+
+```yaml
+# .specify/workflows/overlays/speckit-companion/my-checks.yml
+id: my-checks
+extends: speckit-companion
+priority: 10
+edits:
+  - replace: after-build
+    step:
+      id: after-build
+      type: shell
+      run: npm run e2e
+```
+
+`after-plan` runs only when the plan step does, and `after-tasks` only when the tasks step does.
 
 ## Custom commands
 

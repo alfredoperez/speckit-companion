@@ -49,7 +49,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 <!-- speckit-companion:node resolve-dir -->
 1. **Resolve the feature directory. Mint a fresh dir for new work.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work. On a project's first run it is absent or zero-byte, which means the same thing. Pick the target:
    - If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use it.
-   - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run `python3 .specify/extensions/companion/scripts/mint-spec-dir.py --short-name "<short-name>"`. It creates the next folder, numbered the way this project's `feature_numbering` says and safe against a run started at the same time, points `.specify/feature.json` at it, and prints its path. Never pick the number yourself; when the request names a spec number ("spec 671"; a ticket id such as "#931" is not one), add `--number 671` and the script uses it, refusing a number another folder already holds. The spec file is `<feature_directory>/spec.md`. **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one.
+   - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run `python3 .specify/extensions/companion/scripts/mint-spec-dir.py --short-name "<short-name>"`. It creates the next folder, numbered the way this project's `feature_numbering` says and safe against a run started at the same time, points `.specify/feature.json` at it, and prints its path. Never pick the number yourself; when the request names a spec number ("spec 671"; a ticket id such as "#931" is not one), add `--number 671` and the script uses it, refusing a number another folder already holds. The spec file is `<feature_directory>/spec.md`. **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one. The exception is a folder the request names whose specify step is still open: go on with that spec.
    For a named target, create `<feature_directory>/` and point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`. Later capture calls resolve the spec through that exact key when they run without `--feature-dir`, so any other key silently drops those writes.
    Then stamp the **specify START** as the step-start instruction above directs: the directory exists now, so run it before any other work.
 
@@ -150,6 +150,8 @@ Produce a feature specification: prioritized user stories with acceptance scenar
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --decision '{"decision": "<the answer, in their terms>", "id": "spec-question-<n>", "by": "you"}'
    ```
 
+   **The input says `workflow engine step`**: never ask and never assume. Leave each marker in the spec, stop before the branch step so no plan or tasks rest on a guess, and list the questions in the summary. Say how to go on: run this command naming the spec folder with the answers, then resume the run.
+
    **Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`): never ask. Replace each marker with the most reasonable answer, write it under Assumptions, and record one concern per question:
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Question <n>: assumed <answer> for: <question>", "step": "specify"}'
@@ -158,9 +160,9 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 <!-- /speckit-companion:phase author -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node branch -->
-7. **Branch on the verdict.**
+7. **Branch on the verdict.** What a verdict skips is this project's choice: `simple` skips plan and tasks unless this project's routing note above says otherwise.
 
-   - **`simple`, minimal mode.** Read `.specify/memory/constitution.md` when it exists: no plan step will check it, so the Approach and the tasks must follow its rules. Write **three lean files** in this one pass so the file-driven views (top stepper, sidebar, implement progress) reconcile with the history-driven fold. Never a single combined spec file:
+   - **The verdict skips plan and tasks: minimal mode.** Read `.specify/memory/constitution.md` when it exists: no plan step will check it, so the Approach and the tasks must follow its rules. Write **three lean files** in this one pass so the file-driven views (top stepper, sidebar, implement progress) reconcile with the history-driven fold. Never a single combined spec file:
      - Append an **Approach** section to the already-written `spec.md`: the files to touch and any dependencies, in a few bullets. This is the plan content, inline, and stays the plan source-of-truth.
      - Write `<feature_directory>/plan.md` as a **short pointer** to the spec's Approach (say, a one-line blockquote linking `./spec.md#approach` and `./tasks.md`). Do **not** duplicate the approach bullets; `plan.md` references them.
      - Write `<feature_directory>/tasks.md` carrying the **real task checklist**: a dependency-ordered list, one per line as `- [ ] **T001** [P?] <description> + <path>` (`[P]` marks tasks that can run in parallel). This MUST be the actual checklist, not a pointer: implement progress counts these checkboxes, so a pointer would read 0/0. Include one test task per requirement, testing it through the public surface in the condition it states.
@@ -170,10 +172,11 @@ Produce a feature specification: prioritized user stories with acceptance scenar
      **Hooks other extensions put on plan and tasks still count.** When `.specify/extensions.yml` lists any under `hooks.before_plan`, `after_plan`, `before_tasks` or `after_tasks` whose `extension` is not `companion`, follow "Hooks of a folded step" in `.specify/extensions/companion/commands/reference/speckit-hooks.md`.
 
      Do **not** run `speckit.companion.plan` or `speckit.companion.tasks`: the three lean files plus the lifecycle fold below record those steps as satisfied.
-   - **`normal`, full pipeline.** Write `spec.md` only: no appended Approach section, no `plan.md` / `tasks.md` here, no lifecycle fold. Plan and tasks are produced and recorded by their own `speckit.companion.plan` and `speckit.companion.tasks` runs.
+   - **It skips only plan.** Do the same, without `tasks.md`: the tasks step writes it.
+   - **It skips neither, or tasks alone: full pipeline.** Write `spec.md` only: no appended Approach section, no `plan.md` / `tasks.md` here, no lifecycle fold. Plan and tasks are produced and recorded by their own `speckit.companion.plan` and `speckit.companion.tasks` runs.
 <!-- /speckit-companion:node branch -->
 <!-- speckit-companion:node finalize -->
-**Output**: `<feature_directory>/spec.md`. In **simple** mode the spec additionally carries an **Approach** section, and two lean files sit alongside it: `plan.md` (a pointer to that Approach) and `tasks.md` (the real `- [ ] **T001** …` checklist; the task list lives here, not in the spec). In **normal** mode the spec holds the drafted sections only, and no `plan.md` / `tasks.md` are written here.
+**Output**: `<feature_directory>/spec.md`. When the verdict skips plan, the spec additionally carries an **Approach** section, and lean files sit alongside it: `plan.md` (a pointer to that Approach) and, when it skips tasks too, `tasks.md` (the real `- [ ] **T001** …` checklist; the task list lives here, not in the spec). Otherwise the spec holds the drafted sections only, and no `plan.md` / `tasks.md` are written here.
 
 **Capture the whole wrap-up in one call.** Everything this step learned goes in a single `--batch`: what it worked *from* (the areas investigated, the constraints honored), the distilled intent, the explicit non-goals, and the workflow identity.
 
@@ -189,18 +192,18 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 
 Best-effort as a whole: skip silently if `python3` is unavailable. `expectations` holds each item of the spec's **Non-goals** section. Omit `expectations` when that section says "None", and `context` when there is nothing worth recording; never invent either. A spec with a `**Source**:` line adds `"source": "<that ticket, as written>"` to `set`, and one the brief says extends or supersedes an earlier folder adds `"extends"` or `"supersedes"` with that folder. **`workflow` is the one field that is not optional**: without it the shared writer defaults to `speckit`, and a later footer advance dispatches the stock command.
 
-**On a `simple` run, add the approach to the same call.** A `simple` run writes its plan inline and never reaches `plan`, where a full run records it. So when `verdict == "simple"`, put `"approach": "<one-line summary of the Approach section>"` in the `set` map alongside the rest rather than paying a second call.
+**When the verdict skips plan, add the approach to the same call.** That run never reaches `plan`, where a full run records it. Put `"approach": "<one-line summary of the Approach section>"` in the `set` map alongside the rest rather than paying a second call.
 
 **Record completion.** After `spec.md` is written, close the specify step. The extension stamps the real end, so do **not** hand-write an `ai` complete for specify:
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --step specify --status specified --kind complete --by extension
 ```
 
-**Fast-path lifecycle fold (simple mode only).** When `verdict == "simple"`, record the folded `plan` and `tasks` steps so the history-driven panels read them as satisfied-by-fast-path and the spec lands ready for implement. One call, **after** the specify completion above, writes all four boundaries in order (plan start and complete, tasks start and complete) in a single write, so the fold lands whole or not at all. It is idempotent. Do not hand-write the boundaries, and do not run it for a `normal` verdict:
+**Fast-path lifecycle fold, only when the verdict skips plan and tasks.** Record the folded `plan` and `tasks` steps so the history-driven panels read them as satisfied-by-fast-path and the spec lands ready for implement. One call, **after** the specify completion above, writes all four boundaries in order (plan start and complete, tasks start and complete) in a single write, so the fold lands whole or not at all. It is idempotent. Do not hand-write the boundaries, and do not run it when both steps still run. When the verdict skips only plan, pass `--fold plan`:
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --fold plan,tasks --by extension
 ```
-After the fold, the spec sits at the **tasks** step with `status: ready-to-implement`; the developer triggers implement next. Do **not** write a `completed` status: the final completed gate stays a user action.
+After a full fold, the spec sits at the **tasks** step with `status: ready-to-implement`; the developer triggers implement next. Do **not** write a `completed` status: the final completed gate stays a user action.
 <!-- /speckit-companion:node finalize -->
 <!-- speckit-companion:node handoff -->
 <!-- speckit-companion:part timing -->
@@ -235,7 +238,7 @@ Record every boundary by **running the writer script**, never by editing `.spec-
 - **Never write the next step's start.** The next command owns it.
 <!-- /speckit-companion:part timing -->
 
-**The next step is `plan`**: dispatch `speckit.companion.plan <feature_dir>`. Unless this spec was classified `simple`, in which case plan and tasks are already folded and the next step is `implement`: `speckit.companion.implement <feature_dir>`.
+**The next step is the first one the verdict did not skip**: `speckit.companion.plan <feature_dir>`, else `speckit.companion.tasks <feature_dir>`, else `speckit.companion.implement <feature_dir>`.
 
 <!-- speckit-companion:part self-advance -->
 ## After this step

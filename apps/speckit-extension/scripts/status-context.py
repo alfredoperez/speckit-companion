@@ -307,17 +307,6 @@ def _print_summary(res: dict, plain: bool = False) -> None:
         print(f"RESOLUTION: {json.dumps(res, ensure_ascii=True)}")
 
 
-def _print_size(feature_dir) -> int:
-    """Print the recorded size and nothing else; any gap prints nothing, so the engine takes its default route."""
-    try:
-        size = json.loads((feature_dir / ".spec-context.json").read_text(encoding="utf-8")).get("size")
-    except (OSError, ValueError, TypeError, AttributeError):
-        return 0
-    if size in ("simple", "normal", "oversized"):
-        print(size)
-    return 0
-
-
 def _check_plan_answer(feature_dir) -> int:
     """Fail while the plan's `Decide:` line still waits for a person; anything unreadable passes."""
     waiting = wc.open_plan_question(feature_dir)
@@ -335,8 +324,6 @@ def main() -> int:
     parser.add_argument("--feature-dir", default=None)
     parser.add_argument("--plain", action="store_true",
                         help="only the lines a person reads: no RESOLUTION line, and a missing spec said on stdout")
-    parser.add_argument("--size", action="store_true",
-                        help="print only the recorded size (simple|normal|oversized), or nothing; for the workflow engine's route step")
     parser.add_argument("--plan-answered", action="store_true",
                         help="exit 1 while the plan's Decide line waits for a person's answer; for the workflow engine")
     args = parser.parse_args()
@@ -344,8 +331,6 @@ def main() -> int:
 
     root = wc._repo_root()
     feature_dir = wc.resolve_feature_dir(root, args.feature_dir)
-    if args.size:
-        return _print_size(feature_dir)
     if args.plan_answered:
         return _check_plan_answer(feature_dir)
     if feature_dir is None or not feature_dir.is_dir():

@@ -20,7 +20,7 @@ reads: []
    ```bash
    git checkout -b <the last segment of the spec folder, for example 651-x>
    ```
-   **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one.
+   **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one. The exception is a folder the request names whose specify step is still open: go on with that spec.
 
    Then stamp the **specify START** as the step-start instruction above directs: the directory exists now, so run it before any other work.
 

@@ -11,7 +11,7 @@ last: true
 
 <!-- /speckit-companion:part timing -->
 
-**The next step is `plan`**: dispatch `speckit.companion.plan <feature_dir>`. Unless this spec was classified `simple`, in which case plan and tasks are already folded and the next step is `implement`: `speckit.companion.implement <feature_dir>`.
+**The next step is the first one the verdict did not skip**: `speckit.companion.plan <feature_dir>`, else `speckit.companion.tasks <feature_dir>`, else `speckit.companion.implement <feature_dir>`.
 
 <!-- speckit-companion:part self-advance -->
 

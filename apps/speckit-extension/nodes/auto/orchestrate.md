@@ -21,7 +21,11 @@ Run the full Companion pipeline by **invoking each per-step command for real**, 
      ```bash
      python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set unattended=true
      ```
-   - **Read the verdict before the next dispatch.** When specify returns, repeat its `[companion] Size:` line to the person and read `<feature_directory>/.spec-context.json`. If `size` is `simple`, or its `history` already holds a `tasks` complete, specify folded plan and tasks: the lean `plan.md` and `tasks.md` exist and both steps are recorded. Print `[companion] specify folded plan and tasks; going to implement`, skip the two commands below, and dispatch implement. A re-run of plan or tasks here would only overwrite the lean files and cost the time the fold saved. Any other verdict runs all three.
+   - **Read the verdict before the next dispatch.** When specify returns, repeat its `[companion] Size:` line to the person. Then ask which steps are left, and dispatch exactly the ones it prints, in that order:
+     ```bash
+     python3 .specify/extensions/companion/scripts/workflow-state.py route --feature-dir <feature_directory>
+     ```
+     It follows this project's own routing for the size, and leaves out what specify already folded into lean files, because a re-run would overwrite them. Without `python3`, run plan and tasks unless `history` holds their complete entries.
    - `speckit.companion.plan <feature_directory>` — runs the real plan command: the slim plan **plus** `research.md`, `data-model.md`, and `contracts/` (right-sized by the recorded size).
    - `speckit.companion.tasks <feature_directory>` — runs the real tasks command: the wave-structured, dependency-ordered task list.
    - `speckit.companion.implement <feature_directory>` — runs the real implement command: executes the tasks and journals each finish.

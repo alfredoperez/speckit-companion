@@ -24,6 +24,8 @@ reads: [draft-spec]
 
    Do not proceed to the next step on an unanswered table. The default self-check asks only the open questions; this one holds the step until every checklist item passes. Pick it when a wrong spec is more expensive than a slow one.
 
+   **The input says `workflow engine step`**: never ask and never assume. Leave a `[NEEDS CLARIFICATION: <question>]` marker in the spec for each unresolved item, stop before the branch step so no plan or tasks rest on a guess, and list the questions in the summary. Say how to go on: run this command naming the spec folder with the answers, then resume the run.
+
    **Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`): never ask. Replace each unresolved item with the most reasonable answer, write it under Assumptions, and record one concern per question:
    ```bash
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Question <n>: assumed <answer> for: <question>", "step": "specify"}'

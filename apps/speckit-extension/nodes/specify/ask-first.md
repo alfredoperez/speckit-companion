@@ -27,8 +27,8 @@ Record each answer the moment it arrives, keyed by its row, then size and draft 
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --decision '{"decision": "<the answer, in their terms>", "id": "ask-first-<n>", "by": "you"}'
 ```
 
-**Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`): never guess. Record each open question as a concern, then stop before drafting and end the run with the questions in its summary:
+**Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`, or the input says `workflow engine step`): never guess. Record each open question as a concern, then stop before drafting and end the run with the questions in its summary:
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Asked first: <the question>", "step": "specify"}'
 ```
-Leave the specify step open: it stays in progress until the person answers and runs specify again.
+Leave the specify step open: it stays in progress until the person answers and runs specify again, naming this folder.

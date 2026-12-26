@@ -53,6 +53,8 @@ RUNTIME_SCRIPTS = frozenset({
     "mint-spec-dir.py",
     "derive-from-files.py",
     "companion_config.py",
+    # The shell steps of the workflow file, and the routing auto asks for.
+    "workflow-state.py",
     # Prints the briefs plan dispatches and records each worker's check-in.
     "dispatch-briefs.py",
     # Run tracing + the doctor. `run_trace` is reached from inside write-context

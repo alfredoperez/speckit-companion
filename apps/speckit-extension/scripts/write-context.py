@@ -622,23 +622,25 @@ def _record_pending_specify_start(args) -> None:
 FOLD_BOUNDARIES = (("plan", "start"), ("plan", "complete"), ("tasks", "start"), ("tasks", "complete"))
 
 
-def fold_plan_tasks(feature_dir: Path, by: str) -> Path | None:
-    """Append the missing plan/tasks boundaries in order, 1 ms apart, in one write."""
+def fold_plan_tasks(feature_dir: Path, by: str, folded: str = "plan,tasks") -> Path | None:
+    """Append the missing boundaries of the folded steps in order, 1 ms apart, in one write."""
+    boundaries = [b for b in FOLD_BOUNDARIES if b[0] in folded.split(",")]
+    last = boundaries[-1][0]
     target = feature_dir / ".spec-context.json"
     opened = _open_ctx_or_none(feature_dir, "the plan/tasks fold")
     if opened is None:
         return None
     ctx, log, _branch = opened
-    if _is_more_advanced(ctx, "tasks"):
+    if _is_more_advanced(ctx, last):
         print(
             f"[companion] {target} already at currentStep={ctx.get('currentStep')} / "
-            f"status={ctx.get('status')}; not folding plan and tasks.",
+            f"status={ctx.get('status')}; not folding {folded}.",
             file=sys.stderr,
         )
         return None
     present = [
         _has_step_start(log, step) if kind == "start" else _has_complete(log, step)
-        for step, kind in FOLD_BOUNDARIES
+        for step, kind in boundaries
     ]
     if present != sorted(present, reverse=True):
         print(
@@ -646,8 +648,8 @@ def fold_plan_tasks(feature_dir: Path, by: str) -> Path | None:
             file=sys.stderr,
         )
         return None
-    missing = [b for b, there in zip(FOLD_BOUNDARIES, present) if not there]
-    if not missing and (ctx.get("currentStep"), ctx.get("status")) == ("tasks", "ready-to-implement"):
+    missing = [b for b, there in zip(boundaries, present) if not there]
+    if not missing and (ctx.get("currentStep"), ctx.get("status")) == (last, STEP_COMPLETED_STATUS[last]):
         return target
     if missing and missing[0][1] == "start":
         _note_working_branch(ctx, feature_dir)
@@ -656,8 +658,7 @@ def fold_plan_tasks(feature_dir: Path, by: str) -> Path | None:
         at = stamp.strftime("%Y-%m-%dT%H:%M:%S.") + f"{stamp.microsecond // 1000:03d}Z"
         log.append({"step": step, "substep": None, "kind": kind, "by": by, "at": at})
         stamp += timedelta(milliseconds=1)
-    ctx["currentStep"] = "tasks"
-    ctx["status"] = "ready-to-implement"
+    ctx["currentStep"], ctx["status"] = last, STEP_COMPLETED_STATUS[last]
     commit_log(ctx, log)
     atomic_write(target, ctx)
     return target
@@ -992,7 +993,8 @@ def _main() -> int:
     parser.add_argument(
         "--fold", default=None, metavar="plan,tasks",
         help="A simple spec's fast path: record plan start, plan complete, tasks start and "
-             "tasks complete (ready-to-implement) in order, in one write. Idempotent.",
+             "tasks complete (ready-to-implement) in order, in one write; `plan` folds plan alone. "
+             "Idempotent.",
     )
     parser.add_argument(
         "--did", default=None,
@@ -1136,8 +1138,8 @@ def _main() -> int:
         if handled is not None:
             return handled
 
-    if args.fold is not None and args.fold != "plan,tasks":
-        msg = f"--fold takes exactly 'plan,tasks'; got {args.fold!r}."
+    if args.fold is not None and args.fold not in ("plan,tasks", "plan"):
+        msg = f"--fold takes 'plan,tasks' or 'plan'; got {args.fold!r}."
         print(f"[companion] {msg}", file=sys.stderr)
         _record_outcome(False, msg)
         return 2
@@ -1463,7 +1465,7 @@ def _main() -> int:
         elif args.advance:
             target = journal_advance(feature_dir, args.step, args.by)
         elif args.fold:
-            target = fold_plan_tasks(feature_dir, args.by)
+            target = fold_plan_tasks(feature_dir, args.by, args.fold)
         elif args.materialize:
             target = materialize_log(feature_dir, args.by)
         elif args.close_task:
@@ -1540,7 +1542,7 @@ def _main() -> int:
         elif args.advance:
             print(f"[companion] Advanced {args.step} in {target} (by={args.by})")
         elif args.fold:
-            print(f"[companion] Folded plan and tasks in {target} (status=ready-to-implement, by={args.by})")
+            print(f"[companion] Folded {args.fold} in {target} (by={args.by})")
         elif args.materialize:
             print(f"[companion] Materialized append-log into {target}")
         elif args.close_task:
