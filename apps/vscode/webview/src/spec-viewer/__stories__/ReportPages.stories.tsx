@@ -19,6 +19,7 @@ import type { NavState, SpecDocument } from '../types';
 import { buildBugStory } from '../../../../src/features/reports/bugStory';
 import { buildIdeaDecision } from '../../../../src/features/reports/ideaDecision';
 import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from '../../../../src/features/reports/pageResults';
+import { withHeaderLine } from '../../../../src/features/reports/reportMeta';
 import { knownValue, parseReportHeader } from '../../../../src/features/reports/reportValues';
 import type { EngineRun } from '../../../../src/features/bugs/engineRuns';
 import type { RecordStage } from '../../../../src/features/bugs/bugRecord';
@@ -225,7 +226,8 @@ function hostState(fixture: ReportFixture, documentType: string, specs?: LinkedS
         ...(panel.actions.length > 0 ? { reportActions: panel.actions } : {}),
         report: { kind: panel.kind, page, results: panel.results, ...(panel.badgeTone && { badgeTone: panel.badgeTone }), ...(specs && { specs }) },
     });
-    return { nav, content: (doc.exists && fixture.texts[doc.type]) || '' };
+    const text = (doc.exists && fixture.texts[doc.type]) || '';
+    return { nav, content: withHeaderLine(doc.type, text) };
 }
 
 export function ReportViewer({ fixture, initialDocument, specs }: { fixture: ReportFixture; initialDocument?: string; specs?: LinkedSpec[] }) {

@@ -235,7 +235,7 @@ describe('Bug report panel', () => {
         it('shows a report tab with its header bullets as one line of facts', async () => {
             await provider.show(path.join(CART, 'assessment.md'), { bug: true });
             const content = String(lastRender()[2]);
-            expect(content).toContain('<p class="rp-meta">Reported Oct 1, 2026 from pasted text · valid · high severity</p>');
+            expect(content).toContain('<div class="rp-strip">');
             expect(content).not.toContain('**Slug**');
         });
 

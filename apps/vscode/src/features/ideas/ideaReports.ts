@@ -15,8 +15,8 @@ import {
 import { buildIdeaDecision } from '../reports/ideaDecision';
 import { IDEA_STAGES, IDEA_VERDICTS, IdeaStage, IdeaVerdict } from './ideaValues';
 
-export { IDEA_RATINGS, IDEA_RATING_TONES, IDEA_STAGES, IDEA_VERDICTS } from './ideaValues';
-export type { IdeaRating, IdeaStage, IdeaTone, IdeaVerdict } from './ideaValues';
+export { IDEA_RATINGS, IDEA_STAGES, IDEA_VERDICTS } from './ideaValues';
+export type { IdeaRating, IdeaStage, IdeaVerdict } from './ideaValues';
 
 export const IDEAS_DIR = path.join('.specify', 'assessments');
 

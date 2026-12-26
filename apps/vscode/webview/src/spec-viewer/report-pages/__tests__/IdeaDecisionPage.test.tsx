@@ -63,24 +63,16 @@ describe('IdeaDecisionPage', () => {
     });
 
     describe('the scorecard', () => {
-        it('renders one row per criterion with the rating word and its tone class', () => {
+        it('renders one row per criterion with the rating as a mark and a word', () => {
             const container = renderPage(fixture('report-pages', 'bulk-archive'));
             expect(container.querySelector('h2#scorecard')?.textContent).toBe('Scorecard');
             const rows = Array.from(container.querySelectorAll('ul.rp-score > li'));
             expect(rows).toHaveLength(6);
             expect(rows[0].firstElementChild?.textContent).toBe('Problem validity');
             const ratings = rows.map(row => row.querySelector('.rp-score__rating'));
-            expect(ratings.map(rating => rating?.textContent)).toEqual(['adequate', 'weak', 'unknown', 'adequate', 'adequate', 'weak']);
-            expect(ratings[0]?.className).toBe('rp-score__rating rp-tone--mixed');
-            expect(ratings[1]?.className).toBe('rp-score__rating rp-tone--unfavourable');
-            expect(ratings[2]?.className).toBe('rp-score__rating');
+            expect(ratings.map(rating => rating?.textContent)).toEqual(['Adequate', 'Weak', 'Unknown', 'Adequate', 'Adequate', 'Weak']);
+            expect(ratings.slice(0, 3).map(rating => rating?.querySelector('.lg-dot')?.className)).toEqual(['lg-dot lg-dot--neutral', 'lg-dot lg-dot--warn', 'lg-dot lg-dot--todo']);
             expect(rows[1].lastElementChild?.textContent).toContain('Nothing was measured.');
-        });
-
-        it('marks a strong rating as favourable', () => {
-            const rating = renderPage(fixture('report-pages', 'saved-filters')).querySelector('.rp-score__rating');
-            expect(rating?.textContent).toBe('strong');
-            expect(rating?.classList.contains('rp-tone--favourable')).toBe(true);
         });
 
         it('renders a row with no rating without a rating element', () => {
@@ -163,11 +155,12 @@ describe('IdeaDecisionPage', () => {
     });
 
     describe('a missing part', () => {
-        it('renders only the lead for a decision with nothing else', () => {
+        it('renders only its facts and the lead for a decision with nothing else', () => {
             const container = renderPage(fixture('idea-reports', 'member-badges'));
-            expect(container.children).toHaveLength(1);
+            expect(container.children).toHaveLength(2);
             expect(container.querySelector('h2, ul, dl')).toBeNull();
-            expect(container.textContent).toBe('Go. Three requesters, a small change, and no constitution conflict.');
+            expect(container.querySelector('.rp-strip')?.textContent).toBe('Go2026-10-03 · member-badges · reviewed intake.md');
+            expect(container.querySelector('.rp-lead')?.textContent).toBe('Go. Three requesters, a small change, and no constitution conflict.');
         });
 
         it('renders no empty section for an empty closing', () => {

@@ -57,10 +57,9 @@ function fileChip(path) {
 function statusDot(status2) {
   return `<span class="lg-dot lg-dot--${status2}" aria-hidden="true"></span>`;
 }
+var bars = (on, of) => Array.from({ length: of }, (_, n) => `<i${n < on ? ' class="on"' : ""}></i>`).join("");
 function priorityMark(priority) {
-  const on = Math.max(1, 4 - priority);
-  const bars = [1, 2, 3].map((n) => `<i${n <= on ? ' class="on"' : ""}></i>`).join("");
-  return `<span class="lg-priority" aria-label="Priority ${priority}">${bars}<span>P${priority}</span></span>`;
+  return `<span class="lg-priority" aria-label="Priority ${priority}">${bars(Math.max(1, 4 - priority), 3)}<span>P${priority}</span></span>`;
 }
 
 // packages/viewer/src/core/markdown/ledger/refs.ts
@@ -4306,7 +4305,7 @@ function renderMarkdown(markdown) {
       html += wrapComponentLine(line, sourceLineNum) + "\n";
       continue;
     }
-    if (line.includes('<div class="callout') || line.includes('<p class="rp-meta') || line.includes('<div class="ck-group') || line.includes('<div class="tech-grid') || line.includes('<div class="decision-card') || line.includes('<div class="decision-field') || line.includes('<div class="spec-meta') || line.includes('<div class="spec-input') || line.includes('<p class="scenario-label') || line.includes('<table class="scenario-table') || line.includes("<details") || line.includes("<summary") || line.includes("</details>") || line.includes("</summary>") || line.includes('<span class="meta-') || line.includes('<span class="story-') || line.includes('<span class="priority-') || line.includes('<span class="scenario-') || line.includes("</div>") || line.includes("</span>") || line.includes("</p>") || line.includes("</table>")) {
+    if (line.includes('<div class="callout') || line.includes('<div class="ck-group') || line.includes('<div class="tech-grid') || line.includes('<div class="decision-card') || line.includes('<div class="decision-field') || line.includes('<div class="spec-meta') || line.includes('<div class="spec-input') || line.includes('<p class="scenario-label') || line.includes('<table class="scenario-table') || line.includes("<details") || line.includes("<summary") || line.includes("</details>") || line.includes("</summary>") || line.includes('<span class="meta-') || line.includes('<span class="story-') || line.includes('<span class="priority-') || line.includes('<span class="scenario-') || line.includes("</div>") || line.includes("</span>") || line.includes("</p>") || line.includes("</table>")) {
       html += line + "\n";
       continue;
     }

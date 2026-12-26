@@ -7,7 +7,7 @@
 import { escapeHtml } from '../inline';
 
 export type Family = 'story' | 'req' | 'decision' | 'task' | 'data' | 'guard';
-export type Status = 'done' | 'running' | 'warn' | 'fail' | 'todo';
+export type Status = 'done' | 'running' | 'warn' | 'fail' | 'todo' | 'neutral';
 
 const FAMILY_ICON: Record<Family, string> = {
     story: 'person',
@@ -99,9 +99,14 @@ export function statusDot(status: Status): string {
     return `<span class="lg-dot lg-dot--${status}" aria-hidden="true"></span>`;
 }
 
+const bars = (on: number, of: number): string => Array.from({ length: of }, (_, n) => `<i${n < on ? ' class="on"' : ''}></i>`).join('');
+
+/** A size as `on` of `of` bars, for a mark whose word stands beside it. */
+export function levelBars(on: number, of: number, alarm = false): string {
+    return `<span class="lg-bars${alarm ? ' lg-bars--alarm' : ''}" aria-hidden="true">${bars(on, of)}</span>`;
+}
+
 /** P1 = three bars on, P3 = one. Neutral ink only. */
 export function priorityMark(priority: number): string {
-    const on = Math.max(1, 4 - priority);
-    const bars = [1, 2, 3].map((n) => `<i${n <= on ? ' class="on"' : ''}></i>`).join('');
-    return `<span class="lg-priority" aria-label="Priority ${priority}">${bars}<span>P${priority}</span></span>`;
+    return `<span class="lg-priority" aria-label="Priority ${priority}">${bars(Math.max(1, 4 - priority), 3)}<span>P${priority}</span></span>`;
 }

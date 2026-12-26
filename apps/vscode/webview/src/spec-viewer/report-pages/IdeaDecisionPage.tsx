@@ -1,5 +1,6 @@
 import type { IdeaClosing, IdeaDecision, LinkedSpec } from '../../../../src/features/reports/reportPageModel';
 import type { VSCodeApi } from '../types';
+import { scaleWord } from '../../../../src/features/reports/scale';
 import { Inline, Prose } from './fragments';
 
 const VERDICT_SENTENCE: Record<IdeaDecision['verdict'], string> = {
@@ -92,6 +93,7 @@ function SpecsFromIdea({ specs }: { specs: LinkedSpec[] }) {
 export function IdeaDecisionPage({ decision, specs }: { decision: IdeaDecision; specs?: LinkedSpec[] }) {
     return (
         <>
+            {decision.strip && <div dangerouslySetInnerHTML={{ __html: decision.strip }} />}
             <p class="rp-lead">
                 <strong>{VERDICT_SENTENCE[decision.verdict]}</strong>
                 {decision.lead && ' '}
@@ -106,9 +108,7 @@ export function IdeaDecisionPage({ decision, specs }: { decision: IdeaDecision; 
                             <li key={index}>
                                 <Inline md={row.criterion} />
                                 {row.rating && (
-                                    <span class={row.tone ? `rp-score__rating rp-tone--${row.tone}` : 'rp-score__rating'}>
-                                        {row.rating}
-                                    </span>
+                                    <span class="rp-score__rating" dangerouslySetInnerHTML={{ __html: scaleWord('rating', row.rating).html }} />
                                 )}
                                 {row.reason && <Inline md={row.reason} />}
                             </li>

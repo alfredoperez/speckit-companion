@@ -1,0 +1,325 @@
+{
+  "workflow": "companion",
+  "specName": "A strip of facts opens every bug and idea document",
+  "branch": "1219-facts-strip",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:12:17.760Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.182Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.591Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.592Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.593Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.594Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:12:21.912Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:12:22.378Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:12:22.379Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:12:22.380Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:12:22.452Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:18:01.332Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:18:01.613Z"
+    }
+  ],
+  "request": "#1219 Open every bug and idea document with a strip of its own facts\n\nPart of #1218.\n\nA bug or idea document opens with its facts as a bullet list: verdict, severity, date, slug, links to the other documents. The reader has to read five bullets to learn \"valid, high severity\".\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Assessment, Fix, Test | Verdict, severity, status and result are plain bullets among slug and file links. | `bug/assessment-light.png`, `bug/test-light.png` |\n| Intake, Research, Problem, Concept, Decision | The same: type, confidence, appetite and verdict are bullets. | `idea/intake-light.png`, `idea/concept-light.png` |\n\n## Picked\n\n**S2 · Bars for sizes, dots for outcomes.** One strip on one line opens every document, read from the lines the document already starts with. A fact from a fixed list is a mark and a word. A size (severity, confidence, appetite) is level bars. An outcome (verdict, fix status, test result, idea verdict, rating) is a coloured dot. Dates, sources and slugs are small mono type. Lines that only point at another document are dropped, because the rail already holds them.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 1 · Header strip and scale word\". Option picture: `Bug and idea documents design brief - option S2.jpg`.\n\n## Done when\n\n- Each of the eight documents opens with one strip that shows its own facts, and the bullet list of those facts is gone.\n- Severity, confidence and appetite show as level bars with their word. Only Critical is red.\n- Verdict, fix status, test result, idea verdict and ratings show as a dot with their word. Green is used only for a good outcome.\n- A value that is not on the known list shows as the word the document wrote, with no mark.\n- A document with no verdict or severity line shows the strip without it. Nothing is invented.\n- Under about 560px the strip wraps and the marks stay together on the first line.\n- It reads the same in light and dark.\n- The rest of each document is unchanged.\n\n<details><summary>Technical details</summary>\n\n- Stock Spec Kit's `bug` and `assess` extensions write these documents. Companion has no copy of the templates, so the viewer reads the documents as written.\n- The eight documents use the plain markdown path today (`packages/viewer/src/core/markdown/renderer.ts`). The report pages live in `apps/vscode/webview/src/spec-viewer/report-pages/`.\n- The known values already exist as lists: `BUG_VERDICTS`, `BUG_SEVERITIES`, `BUG_FIX_STATUSES`, `BUG_TEST_RESULTS`, `BUG_CHECK_RESULTS`, `IDEA_VERDICTS`, `IDEA_RATINGS`.\n- Limits found while drawing: the shipped status dot has no neutral filled state (needed for \"Valid\" and \"Kill\"), and the shipped priority mark draws three levels and prints P1 to P3, while severity needs four levels and no P label.\n- Everything a document controls reaches the page as text, never markup.\n- The exact mark for each value is the S2 table on the board.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The Bug story's own line of facts"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer ledger primitives"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "One strip opens each document",
+      "tests": [
+        "reportMeta.test.ts::opens a document with its own facts"
+      ]
+    },
+    "FR-002": {
+      "title": "Sizes are bars, only Critical is red",
+      "tests": [
+        "reportMeta.test.ts::reddens only a critical severity"
+      ]
+    },
+    "FR-003": {
+      "title": "Outcomes are dots"
+    },
+    "FR-004": {
+      "title": "Nothing is invented",
+      "tests": [
+        "reportMeta.test.ts::shows a value that is not on the list as written"
+      ]
+    },
+    "FR-005": {
+      "title": "Wraps when narrow"
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Every bug and idea document opens with a strip of its own facts",
+  "size": "simple",
+  "source": "#1219",
+  "approach": "The header line becomes the strip; one table holds each known value's mark",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Strip drawn for all eight documents",
+      "files": [
+        "apps/vscode/src/features/reports/scale.ts",
+        "apps/vscode/src/features/reports/reportMeta.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Strip drawn for all eight documents",
+      "files": [
+        "apps/vscode/src/features/reports/scale.ts",
+        "apps/vscode/src/features/reports/reportMeta.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Strip drawn for all eight documents",
+      "files": [
+        "apps/vscode/src/features/reports/scale.ts",
+        "apps/vscode/src/features/reports/reportMeta.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The Decision page gets the strip above its first sentence",
+      "why": "all eight documents open the same way",
+      "rejected": "leaving it out because the page already says Go",
+      "by": "agent",
+      "at": "2026-12-26T20:15:50.122Z"
+    },
+    {
+      "decision": "Scorecard ratings use the same dots, so Adequate is no longer amber",
+      "why": "one mark for one value",
+      "rejected": "the coloured words of today",
+      "by": "agent",
+      "at": "2026-12-26T20:15:50.122Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "All eight documents, light, dark and narrow",
+      "result": "the strip matches the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "467b234c",
+      "tree": "8f0d47d37598b06cae8ac77a2206eeac2ace4819"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "467b234c",
+      "tree": "8f0d47d37598b06cae8ac77a2206eeac2ace4819"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports apps/vscode/src/features/spec-viewer/__tests__/bugPanel apps/vscode/src/features/spec-viewer/__tests__/ideaPanel apps/vscode/webview/src/spec-viewer/report-pages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 13.1,
+      "result": "Snapshots:   0 total · Time:        11.843 s, estimated 12 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/bugPanel|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/ideaPanel|apps\\/vscode\\/webview\\/src\\/spec-viewer\\/report-pages/i.",
+      "commit": "467b234c",
+      "tree": "8f0d47d37598b06cae8ac77a2206eeac2ace4819"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Every bug and idea document opens with a strip of its own facts"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Header lines written in a form no sample shows",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 19 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:16:40.269Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:16:40.269Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:16:40.269Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:18:01.069Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:18:01.069Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:18:01.069Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:18:01.387Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:18:01.445Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:18:01.709Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

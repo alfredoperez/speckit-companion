@@ -1,7 +1,8 @@
-import { IDEA_RATINGS, IDEA_RATING_TONES, IDEA_STAGES, IDEA_VERDICTS } from '../ideas/ideaValues';
+import { IDEA_RATINGS, IDEA_STAGES, IDEA_VERDICTS } from '../ideas/ideaValues';
 import type { IdeaStage, IdeaVerdict } from '../ideas/ideaValues';
 import { findSection, parseFields, parseItems, parseReportDoc, parseTable, sectionProse } from './reportDoc';
 import type { ReportDoc, ReportField } from './reportDoc';
+import { headerStrip } from './reportMeta';
 import type { HandoffField, IdeaClosing, IdeaDecision, ScoreRow } from './reportPageModel';
 import { knownValue, parseReportHeader } from './reportValues';
 
@@ -69,10 +70,6 @@ function scoreRows(doc: ReportDoc): ScoreRow[] {
         const rating = knownValue(IDEA_RATINGS, cells['rating']);
         if (rating) {
             row.rating = rating;
-            const tone = IDEA_RATING_TONES[rating];
-            if (tone) {
-                row.tone = tone;
-            }
         }
         const reason = (cells['justification'] ?? '').trim();
         if (reason) {
@@ -140,7 +137,7 @@ export function buildIdeaDecision(text: string): IdeaDecision | undefined {
         if (!rationaleSection && !findSection(doc, 'Scorecard')) {
             return undefined;
         }
-        const decision: IdeaDecision = { verdict, scorecard: scoreRows(doc) };
+        const decision: IdeaDecision = { strip: headerStrip('decision', source), verdict, scorecard: scoreRows(doc) };
         const { lead, rationale } = splitRationale(rationaleSection ? sectionProse(rationaleSection.body) : '');
         if (lead) {
             decision.lead = lead;

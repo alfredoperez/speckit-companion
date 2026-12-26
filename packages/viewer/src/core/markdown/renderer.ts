@@ -588,7 +588,6 @@ export function renderMarkdown(markdown: string): string {
         // Check if line is preprocessed HTML (callouts, user stories, metadata, scenario tables)
         // Match any line containing our custom class patterns or HTML structure elements
         if (line.includes('<div class="callout') ||
-            line.includes('<p class="rp-meta') ||
             line.includes('<div class="ck-group') ||
             line.includes('<div class="tech-grid') ||
             line.includes('<div class="decision-card') ||
