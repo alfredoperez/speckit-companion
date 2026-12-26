@@ -65,14 +65,16 @@ upstreams:
       Several assistants in one project: the Assistants tab reads `.specify/integration.json` and each manifest's hashes, and gives every one
       the extensions' commands, since `extension add` and `integration install` write them for the default alone.
       Extension `category` and `effect`: in our manifest.
+      Constrained-field citations (1.4.2): Companion's tasks step names `data-model.md` and `Entity.field`, as stock tasks does.
       WATCHING.
       Which assistants are safe beside each other: only the CLI's own code knows, so an add beside another passes `--force`. Drop it once the catalog says so.
-      WORTH BUILDING.
-      Constrained-field citations (1.4.2): stock tasks cites `data-model.md` and `Entity.field`, and stock analyze reports each
-      uncited field as HIGH. Companion's tasks step never asks for the citation, so Analyze may flag a covered field; found by reading, not yet seen in a run.
+      github/spec-kit#5872, movable spec folders: Companion looks for specs in `specs/`, so this needs a ticket the day it merges.
+      github/spec-kit#5920, a separate `tasks-done.md`: finished tasks would leave the file our task counts read.
+      github/spec-kit#5770, `integration refresh`: it could replace our own rewrite of the extensions' commands.
       SKIPPED.
       Bundled `assess` workflow: the Ideas list reads the reports its commands write; its run and final gate only confirm a verdict already on disk.
-      Shipping Companion's gates as stock workflow steps: left to #1100, not decided yet.
+      Custom step types, and Companion's gates shipped as them: Spec Kit's own step catalog is empty, and Companion's workflow runs on the stock types.
+      The experimental MCP server: Companion reads the same files, and nothing it does needs a server running.
       `reasoning_effort` and `context_size` per step: a value fails the step on an assistant that cannot take it (only
       Copilot, Codex and Claude do, Claude for effort alone), and no bench shows a gain. A project can set them with an overlay.
       `integration status --json`: it takes a process per look, and the files it reads are the ones we read.
