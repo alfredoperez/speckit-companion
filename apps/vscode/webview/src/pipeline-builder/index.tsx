@@ -307,7 +307,7 @@ function App() {
             onShowTerminal={() => vscode.postMessage({ type: 'showSetupTerminal' })}
             onClearChange={() => vscode.postMessage({ type: 'clearSetupChange' })}
             onReadCatalogs={() => vscode.postMessage({ type: 'readSetupCatalogs' })}
-            onIgnoreSpecs={() => vscode.postMessage({ type: 'ignoreSpecs' })}
+            onIgnoreSpecs={shown => vscode.postMessage({ type: 'ignoreSpecs', shown })}
             onOpenLink={(kind, id) => vscode.postMessage({ type: 'openSetupLink', kind, id })}
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
             onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}

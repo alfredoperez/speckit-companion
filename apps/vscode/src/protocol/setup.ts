@@ -153,13 +153,19 @@ export function asksInTerminal({ kind, verb, url }: SetupRequest): boolean {
 export interface SpecKeeping {
     /** A new spec for each change, changes written back into the spec, or no specs in git. */
     way: 'forward' | 'back' | 'constitution';
-    /** The spec folders, and those of them git keeps. */
-    folders: string[];
+    /** The spec folders git keeps. */
     kept: string[];
-    /** Some spec is committed, whatever the ignore file says now. */
-    tracked: boolean;
+    /** The ones with a committed spec, whatever the ignore file says now. */
+    tracked: string[];
+    /** Configured folders git can't be asked about: a pattern, a link, a repository of its own. */
+    unread: string[];
     /** The project is in a git repository. */
     git: boolean;
+}
+
+/** What keeping specs out of git adds to `.gitignore`. */
+export function ignoreLines(folders: string[]): string {
+    return ['# Specs stay on this machine', ...folders.map(folder => `/${folder}/`)].join('\n');
 }
 
 export interface ProjectSetup {
