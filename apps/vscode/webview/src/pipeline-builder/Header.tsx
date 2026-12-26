@@ -27,7 +27,8 @@ interface Props {
     onNewWorkflow: () => void;
     /** Append a step to the run. The board's seams pass the step to follow. */
     onNewStep?: () => void;
-    /** Open the Spec Kit presets installed here. */
+    /** Open Project setup, and Project setup on its Presets tab. */
+    onOpenSetup?: () => void;
     onOpenPresets?: () => void;
     /** The first-run line has been read. Absent outside the panel. */
     onDismissFirstRun?: () => void;
@@ -198,12 +199,14 @@ export function Header(props: Props) {
                         { id: 'preview', label: 'Preview build', disabled: busy },
                         ...(props.onBuild && !waiting
                             ? [{ id: 'build', label: 'Build again', disabled: busy }] : []),
+                        { id: 'setup', label: 'Project setup' },
                         { id: 'presets', label: 'Spec Kit presets' },
                         ...tallyOptions(counts),
                     ]}
                     onPick={id => {
                         if (id === 'step') { props.onNewStep?.(); }
                         else if (id === 'open') { onOpenConfig(); }
+                        else if (id === 'setup') { props.onOpenSetup?.(); }
                         else if (id === 'presets') { props.onOpenPresets?.(); }
                         else if (id === 'preview') { onPreview(); }
                         else if (id === 'build') { props.onBuild?.(); }

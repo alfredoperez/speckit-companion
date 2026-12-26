@@ -1,0 +1,31 @@
+---
+title: Project setup
+description: See the Spec Kit extensions, bundles, workflows and presets a project has installed, and add, update or remove a preset.
+---
+
+Project setup lists what Spec Kit has installed in a project, in one window. Open it from **Project setup** in the sidebar's Settings & Feedback view, from the Workflow Builder's **⋯** menu, or run **SpecKit: Project Setup**. It opens the same way in a stock Spec Kit project and in a Companion one.
+
+Each kind has a tab with a count of what is installed:
+
+| Tab | What it lists |
+| --- | --- |
+| **Extensions** | Commands and hooks added to Spec Kit, such as Git Branching Workflow or Companion itself |
+| **Bundles** | Sets that add an extension and its workflow together |
+| **Workflows** | The run plans under `.specify/workflows/` |
+| **Presets** | Replacements for Spec Kit's commands and templates |
+
+Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
+
+With several projects open, the window names the one it shows, and it changes only that one. In a folder you haven't trusted, both ways in say so first.
+
+## Draw a workflow on the board
+
+In a stock Spec Kit project, **Draw** on the Workflows tab shows that workflow on the board. It changes no file: a run picks its workflow when it starts, with `specify workflow run <id>`.
+
+## Spec Kit presets
+
+A Spec Kit preset is not one of the [Workflow Builder](/docs/customize/workflow-builder)'s presets. Those are starting points for your own Companion workflow. A Spec Kit preset replaces or wraps Spec Kit's commands and templates for the whole project.
+
+The Presets tab lists each one installed: its version, where it came from, whether it is on, its priority, and every command, template or script it provides with what it replaces. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
+
+You can search the catalog and add, update or remove a preset. Each runs `specify preset` in a terminal you can see, and asks first, naming the files it replaces and any clash. A clash warns; it never blocks. **Update** shows only for a preset Spec Kit can add again by name, since an update removes it first.

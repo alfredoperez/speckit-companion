@@ -29,13 +29,27 @@ describe('startWhenTrusted', () => {
         expect(registerTree).not.toHaveBeenCalled();
     });
 
-    it('shows only an empty Specs view before the folder is trusted', async () => {
+    it('says Project setup needs a trusted folder, from its row and its command', async () => {
+        workspace.isTrusted = false;
+        const commands = vscode.commands.registerCommand as jest.Mock;
+        commands.mockClear();
+        await startWhenTrusted(context, start);
+
+        const [, provider] = registerTree.mock.calls.find(([view]) => view === 'speckit.views.settings')!;
+        expect(provider.getChildren()[0]).toMatchObject({ label: 'Project setup', description: 'Trust this folder first' });
+        const [id, run] = commands.mock.calls[0];
+        expect(id).toBe('speckit.companion.openProjectSetup');
+        await run();
+        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(
+            expect.stringContaining('needs a trusted folder'), 'Manage Workspace Trust');
+    });
+
+    it('shows an empty Specs view before the folder is trusted', async () => {
         workspace.isTrusted = false;
 
         await startWhenTrusted(context, start);
 
         expect(start).not.toHaveBeenCalled();
-        expect(registerTree).toHaveBeenCalledTimes(1);
         const [view, provider] = registerTree.mock.calls[0];
         expect(view).toBe('speckit.views.explorer');
         expect(provider.getChildren()).toEqual([]);

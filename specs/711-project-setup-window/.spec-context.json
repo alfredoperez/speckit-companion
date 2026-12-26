@@ -1,0 +1,224 @@
+{
+  "workflow": "companion",
+  "specName": "Open Project setup from every project",
+  "branch": "1142-project-setup-window",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:47.931Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.554Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.810Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.811Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.812Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.813Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:37:57.994Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.233Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.234Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.235Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.235Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:37:58.265Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:37:59.510Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:37:59.774Z"
+    }
+  ],
+  "request": "#1142 Open Project setup from every project\n\n## Context\n\nThe Workflow Builder has a \"Workflows and presets\" window, but only a stock Spec Kit project sees it. There is no single place to see what a project has installed or how it keeps its specs.\n\n## Goal\n\nGrow that window into **Project setup** and show it in every project. Later tickets add their sections to it.\n\n**Design:** round D1, approved 2026-12-25. Boards: [Proposal · Project setup](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa17).\n\n## Acceptance criteria\n\n- Project setup opens from the Workflow Builder's menu, from the command palette, and from a row in the sidebar's Settings pane.\n- All three open the same window in a stock Spec Kit project and in a Companion project.\n- The sections are tabs across the top, each with a count of what is installed.\n- With several projects open, the window names the project it shows and changes only that one.\n- In Restricted Mode, the Settings row and the command say the folder has to be trusted first.\n- \"Draw on the board\" shows only in a stock Spec Kit project.\n- In a Companion project, the presets button on the board opens this window on its Presets tab.\n- While the project is being read, the tabs show with no counts and the list says so.\n- With no Spec Kit on the machine, the window is one message with one Install button.\n- In a narrow panel the tabs scroll sideways, search stays, and every action stays reachable.\n- The site has a Project setup page, and the Spec Kit presets instructions live only there.\n- No regression for the stock board's existing \"Workflows and presets\" actions.\n\n<details><summary>Technical details</summary>\n\n- Grow `apps/vscode/webview/src/pipeline-builder/StockSetup.tsx`; `StockBoard.tsx` opens it today.\n- Palette command \"SpecKit: Project Setup\"; a row in the Settings pane (`apps/vscode/src/features/settings/overviewProvider.ts`).\n- The shared row, dialog and change runner are #1170, right after this one.\n- Read what is installed from disk, the manifest before the registry: the registry can hold an old version.\n- The Companion board has no workflow list today; it needs one posted to it.\n- Docs: new page under `apps/website/src/content/docs/docs/customize/`; move the \"Spec Kit presets\" section out of `workflow-builder.mdx`.\n- Stories for the window and each state, then `npm run clips:capture`. One line in the root changelog.\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "The window MUST open from the builder's menu, the palette and the sidebar, in every kind of project."
+    },
+    "FR-002": {
+      "title": "The tabs MUST count what is installed, and show no count while the project is read."
+    },
+    "FR-003": {
+      "title": "Versions MUST come from the manifest before the registry."
+    },
+    "FR-004": {
+      "title": "Draw MUST show only on a stock project's board."
+    },
+    "FR-005": {
+      "title": "The Companion board's presets item MUST open the Presets tab."
+    },
+    "FR-006": {
+      "title": "An untrusted folder MUST say it has to be trusted."
+    },
+    "FR-007": {
+      "title": "In a narrow panel the tabs MUST scroll and the search MUST stay."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "One window lists what a project has installed, in every project",
+  "size": "simple",
+  "approach": "Read the four kinds from disk and draw them in a tabbed window over either board",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Project setup opens from every project and lists what is installed",
+      "wave": "T001-T006"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Project setup opens from every project and lists what is installed"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:37:59.569Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:37:59.629Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:37:59.874Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

@@ -61,8 +61,8 @@ describe('the header is the name and the workflow', () => {
     it('folds every other action into one menu', async () => {
         const host = mount(
             <Header graph={graph({ configured: true })} buildState="current" busy={false} {...HEAD} />);
-        expect((await menu(host)).slice(0, 4))
-            .toEqual(['Add step', 'Open companion.yml', 'Preview build', 'Spec Kit presets']);
+        expect((await menu(host)).slice(0, 5))
+            .toEqual(['Add step', 'Open companion.yml', 'Preview build', 'Project setup', 'Spec Kit presets']);
     });
 
     it('offers no companion.yml the project does not have', async () => {

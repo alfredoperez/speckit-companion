@@ -532,6 +532,9 @@ describe('Restricted Mode', () => {
         for (const view of views) {
             if (view.id === SPECS_VIEW) {
                 expect(view.when).toBeUndefined();
+            } else if (view.id === 'speckit.views.settings') {
+                // It stays, holding one row that says Project setup waits for trust.
+                expect(view.when).not.toContain(TRUSTED);
             } else {
                 // `speckit.detected` is only ever set after the folder is trusted.
                 expect(view.when).toMatch(/&& (speckit\.detected|isWorkspaceTrusted)/);
@@ -551,7 +554,9 @@ describe('Restricted Mode', () => {
 
     it('turns off every command, shortcut and walkthrough until the folder is trusted', () => {
         expect(manifest.contributes.walkthroughs.filter((w: { when?: string }) => !w.when?.includes(TRUSTED))).toEqual([]);
-        expect(manifest.contributes.commands.filter((c: { enablement?: string }) => !c.enablement?.includes(TRUSTED))).toEqual([]);
+        const always = manifest.contributes.commands.filter((c: { enablement?: string }) => !c.enablement?.includes(TRUSTED));
+        // This one answers that the folder has to be trusted first.
+        expect(always.map((c: { command: string }) => c.command)).toEqual(['speckit.companion.openProjectSetup']);
         expect(manifest.contributes.keybindings.filter((k: { when?: string }) => !k.when?.includes(TRUSTED))).toEqual([]);
     });
 });

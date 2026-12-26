@@ -1,7 +1,9 @@
 import * as vscode from 'vscode';
-import { Views } from './constants';
+import { PROJECT_SETUP_COMMAND, Views } from './constants';
 
-/** Run `start` once the folder is trusted. Until then SpecKit only shows an empty Specs view, so its Restricted Mode notice appears. */
+const MANAGE_TRUST = 'Manage Workspace Trust';
+
+/** Run `start` once the folder is trusted. Until then SpecKit shows an empty Specs view, so its Restricted Mode notice appears, and Project setup says it has to wait. */
 export async function startWhenTrusted(context: vscode.ExtensionContext, start: () => Promise<void>): Promise<void> {
     if (vscode.workspace.isTrusted) {
         return start();
@@ -11,10 +13,24 @@ export async function startWhenTrusted(context: vscode.ExtensionContext, start: 
         getChildren: () => [],
         getTreeItem: item => item,
     });
+    const setupCommand = vscode.commands.registerCommand(PROJECT_SETUP_COMMAND, async () => {
+        const choice = await vscode.window.showWarningMessage(
+            'Project setup needs a trusted folder. Trust this one first, then open it again.', MANAGE_TRUST);
+        if (choice === MANAGE_TRUST) { await vscode.commands.executeCommand('workbench.trust.manage'); }
+    });
+    const setupRow = new vscode.TreeItem('Project setup');
+    setupRow.description = 'Trust this folder first';
+    setupRow.iconPath = new vscode.ThemeIcon('package');
+    setupRow.command = { command: PROJECT_SETUP_COMMAND, title: 'Open Project setup' };
+    const settings = vscode.window.registerTreeDataProvider<vscode.TreeItem>(Views.settings, {
+        getChildren: () => [setupRow],
+        getTreeItem: item => item,
+    });
+    const standIns = [emptySpecs, settings, setupCommand];
     context.subscriptions.push(
-        emptySpecs,
+        ...standIns,
         vscode.workspace.onDidGrantWorkspaceTrust(() => {
-            emptySpecs.dispose();
+            standIns.forEach(standIn => standIn.dispose());
             start().catch(err => {
                 const detail = err instanceof Error ? err.message : String(err);
                 void vscode.window.showErrorMessage(`SpecKit Companion failed to start: ${detail}. Reload the window to try again.`);

@@ -5,6 +5,7 @@
  * names and hook text — so a story shows the widths and the wrapping the panel
  * actually has to survive rather than the ones a short placeholder would.
  */
+import type { ProjectSetup, SetupItem } from '../../../../src/protocol/setup';
 import type {
     PipelineChoices,
     PipelineGraph,
@@ -342,3 +343,49 @@ export const SPEC_PRESETS: SpecPreset[] = [
         items: [],
     },
 ];
+
+/** One row of Project setup. */
+export function setupItem(over: Partial<SetupItem> & { id: string; name: string }): SetupItem {
+    return { version: '1.0.0', description: '', author: '', enabled: true, facts: '', details: [], ...over };
+}
+
+export const SETUP: ProjectSetup = {
+    cli: true, registry: true,
+    installed: {
+        extension: [
+            setupItem({
+                id: 'git', name: 'Git Branching Workflow', version: '1.0.11', author: 'spec-kit-core',
+                facts: '5 commands · 18 hooks', file: '.specify/extensions/git/extension.yml',
+                description: 'Feature branch creation, numbering (sequential/timestamp), templating, validation, and Git remote detection',
+                details: [
+                    { label: 'Commands', value: 'speckit.git.feature, speckit.git.validate, speckit.git.remote, speckit.git.initialize, speckit.git.commit' },
+                    { label: 'Priority', value: '10' },
+                ],
+            }),
+            setupItem({
+                id: 'companion', name: 'SpecKit Companion', version: '0.31.0', author: 'alfredoperez',
+                facts: '23 commands · 16 hooks', file: '.specify/extensions/companion/extension.yml',
+                description: 'Spec-driven development with live progress.',
+            }),
+            setupItem({
+                id: 'bug', name: 'Bug Triage Workflow', version: '1.0.2', author: 'spec-kit-core', enabled: false,
+                facts: '3 commands', file: '.specify/extensions/bug/extension.yml',
+                description: 'Assess, fix, and validate bug reports against the codebase',
+            }),
+        ],
+        bundle: [setupItem({ id: 'bugfix', name: 'bugfix', version: '1.0.3', facts: 'Added extension bug 1.0.2, workflow bugfix 1.0.1' })],
+        workflow: [
+            setupItem({
+                id: 'speckit', name: 'Full SDD Cycle', version: '1.0.2', facts: '6 steps',
+                description: 'Runs specify → plan → tasks → implement with review gates',
+                file: '.specify/workflows/speckit/workflow.yml',
+            }),
+            setupItem({
+                id: 'bugfix', name: 'Guided Bug Fix', version: '1.0.1', facts: '4 steps',
+                description: 'Runs bug assess → human review gate → bug fix → bug test on a bug report',
+                file: '.specify/workflows/bugfix/workflow.yml',
+            }),
+        ],
+        preset: SPEC_PRESETS.map(preset => setupItem({ id: preset.id, name: preset.name || preset.id, version: preset.version })),
+    },
+};
