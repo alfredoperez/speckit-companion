@@ -49,7 +49,7 @@
     background: var(--sk-bg-secondary);
     color: var(--sk-text-primary);
     font-weight: 650;
-    box-shadow: var(--sk-shadow-sm);
+    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 
 .rail-overview .codicon {
@@ -119,7 +119,7 @@
 .step-tab.current {
     background: var(--sk-bg-secondary);
     color: var(--sk-text-primary);
-    box-shadow: var(--sk-shadow-sm);
+    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 
 .step-tab.current .step-label {
@@ -147,7 +147,7 @@
     font-weight: 700;
     color: transparent;
     background: transparent;
-    transition: all var(--sk-transition-fast);
+    transition: background var(--sk-transition-fast), border-color var(--sk-transition-fast), color var(--sk-transition-fast);
     flex-shrink: 0;
     overflow: visible;
     position: relative;
@@ -373,7 +373,7 @@
     background: var(--sk-bg-secondary);
     color: var(--sk-text-primary);
     font-weight: 600;
-    box-shadow: var(--sk-shadow-sm);
+    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 
 /* The horizontal strip keeps the chip look with an accent-tinted active. */

@@ -1,5 +1,5 @@
 import type { SpecDocument, StalenessMap } from '../../contract';
-import { navState, viewerState } from '../signals';
+import { navState, runIsLive, viewerState } from '../signals';
 import { CONVERGE_STEP, IMPLEMENT_STEP, isConvergeInFlight, isStepInFlight } from '../../core/stepInFlight';
 import { ElapsedTimer } from './ElapsedTimer';
 
@@ -49,6 +49,8 @@ export function StepTab(props: StepTabProps) {
     const stepDocExists = doc.exists;
     const exists = stepDocExists || !!hasRelatedChildren;
     const isViewing = phase === currentDoc || (isViewingRelatedDoc && phase === parentPhaseForRelated);
+    // Its open file is the one marked when a reader is on a file of this step.
+    const isSelected = phase === currentDoc;
     const isStale = stalenessMap?.[phase]?.isStale ?? false;
     const staleReason = stalenessMap?.[phase]?.staleReason;
     const changedSinceReview = !!navState.value?.reviewChanges?.[phase];
@@ -71,9 +73,8 @@ export function StepTab(props: StepTabProps) {
     // The percent host stands in for implement when the rail has no implement entry.
     const hostsRunningImplement = !!isPercentHost && isStepInFlight(IMPLEMENT_STEP, run);
     const hostsRunningConverge = !!isPercentHost && !hostsRunningImplement && isConvergeInFlight(run);
-    // A host that knows no run is going (`live: false`) shows an open step as left open, not working.
-    const live = navState.value?.live ?? true;
-    const isWorking = live && (isStepInFlight(stepName, run) || hostsRunningImplement || hostsRunningConverge);
+    // With no run going, an open step shows as left open, not working.
+    const isWorking = runIsLive.value && (isStepInFlight(stepName, run) || hostsRunningImplement || hostsRunningConverge);
     const isLocked = runningStepIndex != null
         && index > runningStepIndex
         && !isViewing
@@ -94,7 +95,7 @@ export function StepTab(props: StepTabProps) {
         canonicalState = 'waiting';
     } else if (stepDocExists || vsCompleted) {
         canonicalState = 'done';
-    } else if (isViewing) {
+    } else if (isSelected) {
         canonicalState = 'current';
     }
 
@@ -102,7 +103,7 @@ export function StepTab(props: StepTabProps) {
     const classes = [
         'step-tab',
         canonicalState,
-        canonicalState !== 'current' && isViewing && 'current',
+        canonicalState !== 'current' && isSelected && 'current',
         isStale && 'stale',
         result && `result-${result}`,
     ].filter(Boolean).join(' ');
@@ -146,7 +147,7 @@ export function StepTab(props: StepTabProps) {
             class={classes}
             data-phase={phase}
             title={tooltip}
-            aria-current={isViewing ? 'page' : undefined}
+            aria-current={isSelected ? 'page' : undefined}
             aria-disabled={!isClickable}
             disabled={!isClickable}
             onClick={() => isClickable && phase !== 'done' && onClick(phase)}

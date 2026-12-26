@@ -238,7 +238,7 @@
     background: var(--sk-info);
     color: var(--sk-bg-primary);
     opacity: 0;
-    transition: all var(--sk-transition-fast);
+    transition: opacity var(--sk-transition-fast), background var(--sk-transition-fast);
     cursor: pointer;
     display: inline-flex;
     align-items: center;

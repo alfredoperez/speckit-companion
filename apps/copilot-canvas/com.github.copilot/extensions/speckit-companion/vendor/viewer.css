@@ -2326,13 +2326,17 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--sk-content-padding) var(--sk-content-padding) 108px;
-  scroll-behavior: smooth;
   display: grid;
   grid-template-columns: minmax(0, var(--reading-column-width)) minmax(var(--toc-column-min), var(--toc-column-width));
   justify-content: center;
   column-gap: clamp(20px, 3vw, 56px);
   align-items: start;
   align-content: start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :where(.sk-viewer) .content-area {
+    scroll-behavior: smooth;
+  }
 }
 :where(.sk-viewer) .content-area > #markdown-content {
   grid-column: 1;
@@ -3478,7 +3482,7 @@
   color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .lg-filter span {
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 :where(.sk-viewer) #markdown-content .lg-filter[aria-pressed=true] {
   background: var(--sk-bg-inset);
@@ -3756,7 +3760,7 @@
   font-weight: 600;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-story {
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-body {
   display: flex;
@@ -3894,12 +3898,12 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
   font-family: var(--sk-font-mono);
   font-size: 11px;
 }
 :where(.sk-viewer) #markdown-content .lg-checkpoint-state--done {
-  color: var(--sk-success);
+  color: color-mix(in srgb, var(--sk-success) 80%, var(--sk-text-primary));
 }
 :where(.sk-viewer) #markdown-content .lg-chain {
   margin: var(--sk-space-5) 0;
@@ -4427,7 +4431,7 @@
   background: var(--sk-bg-secondary);
   color: var(--sk-text-primary);
   font-weight: 650;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 :where(.sk-viewer) .rail-overview .codicon {
   font-size: 14px;
@@ -4480,7 +4484,7 @@
 :where(.sk-viewer) .step-tab.current {
   background: var(--sk-bg-secondary);
   color: var(--sk-text-primary);
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 :where(.sk-viewer) .step-tab.current .step-label {
   color: var(--sk-text-primary);
@@ -4503,7 +4507,10 @@
   font-weight: 700;
   color: transparent;
   background: transparent;
-  transition: all var(--sk-transition-fast);
+  transition:
+    background var(--sk-transition-fast),
+    border-color var(--sk-transition-fast),
+    color var(--sk-transition-fast);
   flex-shrink: 0;
   overflow: visible;
   position: relative;
@@ -4674,7 +4681,7 @@
   background: var(--sk-bg-secondary);
   color: var(--sk-text-primary);
   font-weight: 600;
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
 }
 :where(.sk-viewer) .compact-nav .step-child.active {
   background: var(--sk-accent-subtle);
@@ -5044,11 +5051,14 @@
 :where(.sk-viewer) .spec-badge--implementing {
   background: var(--sk-warning-subtle);
   color: var(--sk-warning);
+}
+:where(.sk-viewer) .spec-badge.is-working {
   animation: spec-badge-working 2.5s ease-in-out infinite;
 }
 :where(.sk-viewer) .spec-badge--specified,
 :where(.sk-viewer) .spec-badge--planned,
-:where(.sk-viewer) .spec-badge--ready-to-implement {
+:where(.sk-viewer) .spec-badge--ready-to-implement,
+:where(.sk-viewer) .spec-badge--implemented {
   background: var(--sk-success-subtle);
   color: var(--sk-success);
 }
@@ -5218,13 +5228,13 @@
 :where(.sk-viewer) .spec-toc-link[aria-current=location] {
   color: var(--sk-text-primary);
   background: var(--sk-bg-secondary);
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
   font-weight: 650;
 }
 :where(.sk-viewer) .spec-toc-link--h3[aria-current=location] {
   color: var(--sk-text-primary);
   background: var(--sk-bg-secondary);
-  box-shadow: var(--sk-shadow-sm);
+  box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
   font-weight: 650;
   border-left-color: var(--sk-accent);
 }
@@ -6179,7 +6189,7 @@
   flex: none;
   width: var(--code-num-w);
   text-align: right;
-  color: color-mix(in srgb, var(--sk-code-text) 50%, transparent);
+  color: color-mix(in srgb, var(--sk-code-text) 62%, transparent);
   user-select: none;
 }
 :where(.sk-viewer) #markdown-content .code-text {
@@ -6600,7 +6610,7 @@
   background: var(--sk-info);
   color: var(--sk-bg-primary);
   opacity: 0;
-  transition: all var(--sk-transition-fast);
+  transition: opacity var(--sk-transition-fast), background var(--sk-transition-fast);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -6870,7 +6880,7 @@
   cursor: pointer;
   flex-shrink: 0;
   position: relative;
-  transition: all var(--sk-transition-fast);
+  transition: background var(--sk-transition-fast), border-color var(--sk-transition-fast);
 }
 :where(.sk-viewer) #markdown-content li.task-item input[type=checkbox]:hover {
   border-color: var(--sk-accent);
@@ -8396,7 +8406,7 @@
   padding: 2px 0;
   margin-left: 0;
   border-radius: var(--sk-radius-sm);
-  transition: all var(--sk-transition-fast);
+  transition: background var(--sk-transition-fast);
   min-height: 24px;
   padding-right: 32px;
 }
@@ -8447,7 +8457,11 @@
   background: var(--sk-bg-secondary);
   color: var(--sk-text-secondary);
   opacity: 0;
-  transition: all var(--sk-transition-fast);
+  transition:
+    opacity var(--sk-transition-fast),
+    background var(--sk-transition-fast),
+    color var(--sk-transition-fast),
+    border-color var(--sk-transition-fast);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -8669,7 +8683,10 @@
   font-weight: 500;
   border-radius: var(--sk-radius-sm);
   cursor: pointer;
-  transition: all var(--sk-transition-fast);
+  transition:
+    background var(--sk-transition-fast),
+    color var(--sk-transition-fast),
+    border-color var(--sk-transition-fast);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -8708,7 +8725,7 @@
   font-weight: 500;
   border-radius: var(--sk-radius-sm);
   cursor: pointer;
-  transition: all var(--sk-transition-fast);
+  transition: background var(--sk-transition-fast), color var(--sk-transition-fast);
 }
 :where(.sk-viewer) .editor-cancel {
   background: transparent;
@@ -9379,7 +9396,7 @@
   line-height: 1.4;
 }
 :where(.sk-viewer) .activity-actor-badge.is-extension {
-  color: var(--sk-accent);
+  color: color-mix(in srgb, var(--sk-accent) 75%, var(--sk-text-primary));
   border-color: color-mix(in srgb, var(--sk-accent) 60%, transparent);
   background: color-mix(in srgb, var(--sk-accent) 15%, transparent);
 }
@@ -9436,7 +9453,7 @@
   border: 1px solid var(--sk-border);
 }
 :where(.sk-viewer) .task-row__status.is-done {
-  color: var(--sk-success);
+  color: color-mix(in srgb, var(--sk-success) 80%, var(--sk-text-primary));
   border-color: color-mix(in srgb, var(--sk-success) 50%, transparent);
   background: color-mix(in srgb, var(--sk-success) 12%, transparent);
 }
@@ -9834,12 +9851,9 @@
 }
 :where(.sk-viewer) .dossier-timing__phase.is-in-flight .dossier-timing__dot {
   background: var(--sk-accent);
-  animation: activity-dot-pulse 2s ease-in-out infinite;
 }
-@media (prefers-reduced-motion: reduce) {
-  :where(.sk-viewer) .dossier-timing__phase.is-in-flight .dossier-timing__dot {
-    animation: none;
-  }
+:where(.sk-viewer) .dossier-timing__phase.is-live .dossier-timing__dot {
+  animation: activity-dot-pulse 2s ease-in-out infinite;
 }
 :where(.sk-viewer) .dossier-timing__name {
   color: var(--sk-text-primary);
@@ -10323,9 +10337,6 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-}
-:where(.sk-viewer) .dossier-decision__rejected {
-  opacity: 0.82;
 }
 :where(.sk-viewer) .dossier-coverage__head {
   display: grid;
@@ -11119,34 +11130,6 @@
     transform: translateY(0);
   }
 }
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-@keyframes pulse-badge {
-  0%, 100% {
-    box-shadow: 0 0 0 3px var(--sk-accent-subtle), 0 0 8px var(--sk-accent);
-  }
-  50% {
-    box-shadow: 0 0 0 5px var(--sk-accent-subtle), 0 0 16px var(--sk-accent);
-  }
-}
-@keyframes glow-complete {
-  0%, 100% {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--sk-success) 40%, transparent);
-    border-color: var(--sk-success);
-  }
-  50% {
-    box-shadow: 0 0 16px color-mix(in srgb, var(--sk-success) 60%, transparent);
-    border-color: color-mix(in srgb, var(--sk-success) 80%, white);
-  }
-}
 @keyframes spec-badge-working {
   0%, 100% {
     border-color: color-mix(in srgb, var(--sk-warning) 35%, transparent);
@@ -11155,34 +11138,12 @@
     border-color: color-mix(in srgb, var(--sk-warning) 70%, transparent);
   }
 }
-@keyframes working-pulse {
-  0%, 100% {
-    box-shadow:
-      0 0 0 2px var(--sk-bg-secondary),
-      0 0 0 4px var(--sk-purple),
-      0 0 8px var(--sk-purple);
-  }
-  50% {
-    box-shadow:
-      0 0 0 3px var(--sk-bg-secondary),
-      0 0 0 5px var(--sk-purple),
-      0 0 16px var(--sk-purple);
-  }
-}
 :where(.sk-viewer) .step-tab__substep {
   display: block;
   margin-top: 2px;
   font-size: 0.75em;
   opacity: 0.7;
   font-style: italic;
-}
-@keyframes review-glow {
-  0%, 100% {
-    box-shadow: 0 0 0 0 transparent;
-  }
-  50% {
-    box-shadow: 0 0 8px var(--sk-review-glow);
-  }
 }
 
 /* packages/viewer/dist/styles/themes/vscode-roles.css */

@@ -39,5 +39,11 @@ export const showingOverview = computed(() => {
     return (viewerMode.value ?? landing) === 'overview';
 });
 
+/** Whether a run is going now: the host does not say otherwise, no notice says it went quiet, and no plan waits for an answer. */
+export const runIsLive = computed(() => {
+    const ns = navState.value;
+    return (ns?.live ?? true) && !ns?.runRecovery?.show && !viewerState.value?.planQuestion;
+});
+
 /** History array mirrored from viewerState for the timeline panel. */
 export const historyEntries = signal<HistoryEntry[]>([]);

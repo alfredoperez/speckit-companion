@@ -206,14 +206,14 @@ aside.spec-toc.spec-toc--compact {
 .spec-toc-link[aria-current="location"] {
     color: var(--sk-text-primary);
     background: var(--sk-bg-secondary);
-    box-shadow: var(--sk-shadow-sm);
+    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
     font-weight: 650;
 }
 
 .spec-toc-link--h3[aria-current="location"] {
     color: var(--sk-text-primary);
     background: var(--sk-bg-secondary);
-    box-shadow: var(--sk-shadow-sm);
+    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
     font-weight: 650;
     border-left-color: var(--sk-accent);
 }

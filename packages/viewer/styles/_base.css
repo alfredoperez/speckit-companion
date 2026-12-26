@@ -269,7 +269,6 @@ body {
     overflow-y: auto;
     /* Extra bottom room so the floating footer never covers the last lines. */
     padding: var(--sk-content-padding) var(--sk-content-padding) 108px;
-    scroll-behavior: smooth;
     /* A controlled grid, not flex: the reading column gets its 72ch and the
        outline gets its fixed column, so the gutter is a decision rather than
        whatever space happens to be left over. */
@@ -287,6 +286,10 @@ body {
     /* Rows take their content's height. Stretching them split the spare height of
        a short document between the outline and the text, leaving a blank band. */
     align-content: start;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .content-area { scroll-behavior: smooth; }
 }
 
 /* width:100% stops auto margins from sizing the column to its widest code line. */

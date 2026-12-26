@@ -115,7 +115,7 @@
     font-weight: 500;
     border-radius: var(--sk-radius-sm);
     cursor: pointer;
-    transition: all var(--sk-transition-fast);
+    transition: background var(--sk-transition-fast), color var(--sk-transition-fast), border-color var(--sk-transition-fast);
     display: flex;
     align-items: center;
     gap: 4px;
@@ -163,7 +163,7 @@
     font-weight: 500;
     border-radius: var(--sk-radius-sm);
     cursor: pointer;
-    transition: all var(--sk-transition-fast);
+    transition: background var(--sk-transition-fast), color var(--sk-transition-fast);
 }
 
 .editor-cancel {

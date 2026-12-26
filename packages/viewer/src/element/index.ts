@@ -23,6 +23,9 @@ export { specTitleOf } from '../core/specTitle';
 /** The event every action of the viewer comes out as. */
 export type SpeckitActionEvent = CustomEvent<ViewerAction>;
 
+/** Codicons with their font inside, put in by the build: a page outside VS Code has no icons of its own. */
+declare const __CODICON_CSS__: string | undefined;
+
 const STYLE_ID = 'speckit-viewer-element-style';
 // The host's slotted children sit above the view and outside `.sk-viewer`, so the viewer's styles never reach
 // them; the element never moves them, so a framework keeps owning them.
@@ -98,7 +101,7 @@ export class SpeckitViewerElement extends HTMLElement {
         if (!document.getElementById(STYLE_ID)) {
             const style = document.createElement('style');
             style.id = STYLE_ID;
-            style.textContent = ELEMENT_CSS;
+            style.textContent = ELEMENT_CSS + (typeof __CODICON_CSS__ === 'string' ? __CODICON_CSS__ : '');
             document.head.appendChild(style);
         }
         if (!this.#shell) {

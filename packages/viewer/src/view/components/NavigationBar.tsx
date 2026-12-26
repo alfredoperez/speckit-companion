@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { SpecDocument } from '../../contract';
 import { navState, overviewAvailable, showingOverview, viewerMode, viewerState } from '../signals';
 import { StepTab } from './StepTab';
@@ -6,8 +7,30 @@ import { onAction } from '../host';
 
 const RAIL_LABELS = { spec: 'Pipeline', bug: 'Reports', idea: 'Stages' } as const;
 
+/** Scrolls the rail, and only the rail, until its selected row is in view. */
+function showSelected(rail: HTMLElement): void {
+    const row = rail.querySelector('[aria-current="page"]');
+    if (!row) return;
+    const r = row.getBoundingClientRect();
+    const box = rail.getBoundingClientRect();
+    if (r.left < box.left || r.right > box.right) rail.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
+    if (r.top < box.top || r.bottom > box.bottom) rail.scrollTop += r.top - box.top - (box.height - r.height) / 2;
+}
+
 export function NavigationBar() {
     const ns = navState.value;
+    const railRef = useRef<HTMLElement>(null);
+    const selected = showingOverview.value ? '' : ns?.currentDoc;
+    // A resize can fold the rail into a strip and push the selected row out of it.
+    useLayoutEffect(() => {
+        const rail = railRef.current;
+        if (!rail) return;
+        showSelected(rail);
+        if (typeof ResizeObserver === 'undefined') return;
+        const resized = new ResizeObserver(() => showSelected(rail));
+        resized.observe(rail);
+        return () => resized.disconnect();
+    }, [selected, !ns]);
     if (!ns) return null;
 
     const { coreDocs, relatedDocs, currentDoc,
@@ -88,7 +111,7 @@ export function NavigationBar() {
     const selectedDoc = onOverview ? '' : currentDoc;
 
     return (
-        <nav class="doc-rail" aria-label="Spec documents">
+        <nav class="doc-rail" aria-label="Spec documents" ref={railRef}>
             {hasOverview && (
                 <div class="rail-group">
                     <button

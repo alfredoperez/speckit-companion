@@ -1,5 +1,6 @@
 import type { DocumentType, ReviewComment, ViewerState } from '../../../contract';
 import { onAction } from '../../host';
+import { landOn } from '../../land';
 
 
 export interface CommentsCardProps {
@@ -46,11 +47,11 @@ export function CommentsCard({ state }: CommentsCardProps) {
         onAction({ type: 'switchDocument', documentType: c.doc });
         // Best-effort scroll when the target line is already in the DOM (same doc).
         const line = c.anchor.line;
-        const el = document.querySelector(`.line[data-line="${line}"]`)
-            ?? Array.from(document.querySelectorAll('.line[data-line-end]')).find(
+        const el = document.querySelector<HTMLElement>(`.line[data-line="${line}"]`)
+            ?? Array.from(document.querySelectorAll<HTMLElement>('.line[data-line-end]')).find(
                 e => Number(e.getAttribute('data-line')) <= line && line <= Number(e.getAttribute('data-line-end')),
             );
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (el) landOn(el, 'center');
     };
     const runDoc = (doc: DocumentType) => {
         onAction({ type: 'runDocRefinement', doc });

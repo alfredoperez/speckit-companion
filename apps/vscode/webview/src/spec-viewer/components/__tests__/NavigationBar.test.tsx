@@ -296,7 +296,23 @@ describe('NavigationBar — artifacts nested under their step', () => {
             const child = c.querySelector('.step-substeps [data-doc="data-model"]')!;
             expect(child.className).toContain('active');
             expect(child.getAttribute('aria-current')).toBe('page');
+            expect(c.querySelectorAll('[aria-current="page"], .step-tab.current')).toHaveLength(1);
         } finally {
+            cleanup(c);
+        }
+    });
+
+    it('scrolls a narrow rail to the open document', () => {
+        const real = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function () {
+            const [left, width] = this.matches('.doc-rail') ? [0, 420] : [511, 80];
+            return { left, right: left + width, width, top: 0, bottom: 30, height: 30 } as DOMRect;
+        };
+        const c = renderBar(baseNav({ coreDocs: [doc('spec', true, 'Specification'), doc('tasks', true, 'Tasks')], currentDoc: 'tasks' }));
+        try {
+            expect(c.querySelector('.doc-rail')!.scrollLeft).toBe(341);
+        } finally {
+            Element.prototype.getBoundingClientRect = real;
             cleanup(c);
         }
     });

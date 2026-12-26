@@ -3,8 +3,8 @@
  *
  * Scans rendered headings inside #markdown-content, populates an aside.spec-toc
  * with anchor links, and wires up:
- *   - smooth-scroll click handlers (honoring prefers-reduced-motion)
- *   - IntersectionObserver to track the active heading (aria-current="location")
+ *   - click handlers that jump to the heading and mark where they landed
+ *   - a scroll listener that tracks the active heading (aria-current="location")
  *   - ResizeObserver on the scroll container to toggle .content-area--narrow
  *     when its inline size drops below --toc-min-width.
  *
@@ -20,15 +20,28 @@
  * so it can be called on every doc switch (spec → plan → tasks → related).
  */
 
-interface ObserverPair {
-    io: IntersectionObserver;
+import { landOn } from './land';
+
+/** What a built outline listens to, so a rebuild can stop it. */
+interface Listening {
     ro: ResizeObserver;
-    clickCleanup: () => void;
+    listeners: AbortController;
 }
 
-const observers = new WeakMap<HTMLElement, ObserverPair>();
+const observers = new WeakMap<HTMLElement, Listening>();
+
+// How far below the top of the page a heading may sit and still be the section being read.
+const READING_LINE_PX = 96;
 
 let showSubsections = false;
+
+// The entry a reader pressed stays marked until they scroll on, however short its section is; a refresh keeps it.
+let held: string | null = null;
+
+/** Lets go of the pressed entry; another page has its own outline. */
+export function releaseOutline(): void {
+    held = null;
+}
 
 // Headings that are instructional/reference, not navigable sections.
 // They stay in the rendered markdown but get filtered out of the outline so
@@ -42,10 +55,6 @@ const TOC_SKIP_PATTERNS: RegExp[] = [
 // surface priority next to the heading. The user-story card already shows
 // priority prominently, so the TOC strips the suffix to keep entries scannable.
 const PRIORITY_SUFFIX = /\s*\(Priority:\s*P\d+\)\s*$/i;
-
-export function prefersReducedMotion(): boolean {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function readTocMinWidth(): number {
     const raw = getComputedStyle(document.documentElement)
@@ -64,9 +73,8 @@ function isNarrow(scrollRoot: HTMLElement): boolean {
 function teardown(tocRoot: HTMLElement): void {
     const prev = observers.get(tocRoot);
     if (!prev) return;
-    prev.io.disconnect();
     prev.ro.disconnect();
-    prev.clickCleanup();
+    prev.listeners.abort();
     observers.delete(tocRoot);
 }
 
@@ -84,14 +92,16 @@ const slugOf = (text: string): string =>
  * that stands in for one with `data-toc` (title = the attribute, or its own text
  * when empty; level from `data-toc-level`, default 2). Ledger components replace
  * a heading with an eyebrow, so without this the outline loses those sections.
+ * A data model's entities are cards, so their name is the title.
  */
 export function collectOutline(root: HTMLElement): OutlineEntry[] {
     const taken = new Set<string>();
     root.querySelectorAll<HTMLElement>('[id]').forEach(e => taken.add(e.id));
     const out: OutlineEntry[] = [];
-    for (const el of Array.from(root.querySelectorAll<HTMLElement>('h2[id], h3[id], [data-toc]'))) {
+    for (const el of Array.from(root.querySelectorAll<HTMLElement>('h2[id], h3[id], [data-toc], .lg-entity[id]'))) {
         const marked = el.hasAttribute('data-toc');
-        const raw = marked ? (el.dataset.toc || el.textContent) : el.textContent;
+        const entity = el.querySelector(':scope .lg-entity__name');
+        const raw = entity?.textContent ?? (marked ? (el.dataset.toc || el.textContent) : el.textContent);
         const title = (raw ?? '').replace(/\s+/g, ' ').trim();
         if (!title || TOC_SKIP_PATTERNS.some(re => re.test(title))) continue;
         let level: 2 | 3;
@@ -110,7 +120,13 @@ export function collectOutline(root: HTMLElement): OutlineEntry[] {
     }
     // A section component and the heading it grew from would list twice.
     const marked = new Set(out.filter(e => e.el.hasAttribute('data-toc')).map(e => e.title.toLowerCase()));
-    return out.filter(e => e.el.hasAttribute('data-toc') || !marked.has(e.title.toLowerCase()));
+    const kept = out.filter(e => e.el.hasAttribute('data-toc') || !marked.has(e.title.toLowerCase()));
+    // Two phases with one title are told apart by their number.
+    const count = (title: string) => kept.filter(e => e.title === title).length;
+    return kept.map(e => {
+        const phase = /^phase-(.+)$/.exec(e.el.id)?.[1];
+        return phase && count(e.title) > 1 ? { ...e, title: `${e.title} (phase ${phase})` } : e;
+    });
 }
 
 export function buildToc(
@@ -225,7 +241,11 @@ export function buildToc(
         tocRoot.appendChild(list);
     }
 
-    // Click handler — smooth scroll, honor prefers-reduced-motion, set active.
+    const setActive = (id: string) => {
+        for (const other of linkByTargetId.values()) other.removeAttribute('aria-current');
+        linkByTargetId.get(id)?.setAttribute('aria-current', 'location');
+    };
+
     const onClick = (event: Event) => {
         const target = event.target as HTMLElement;
         const link = target.closest('a.spec-toc-link') as HTMLAnchorElement | null;
@@ -235,41 +255,32 @@ export function buildToc(
         const targetEl = markdownRoot.querySelector<HTMLElement>(`#${CSS.escape(targetId)}`);
         if (!targetEl) return;
         event.preventDefault();
-        targetEl.scrollIntoView({
-            behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-            block: 'start'
-        });
-        for (const other of linkByTargetId.values()) {
-            other.removeAttribute('aria-current');
-        }
-        link.setAttribute('aria-current', 'location');
+        landOn(targetEl, 'start');
+        setActive(targetId);
+        held = targetId;
     };
-    tocRoot.addEventListener('click', onClick);
 
-    // IntersectionObserver — wakes on each heading crossing the activation line;
-    // the active entry is the last heading at or above that line, else the first.
+    // The active entry is the last heading at or above the reading line; at the page's end, the last one.
     const updateActive = () => {
-        const rootRect = scrollRoot.getBoundingClientRect();
-        const line = rootRect.top + rootRect.height * 0.3;
-        let best: HTMLElement | null = headings[0]?.el ?? null;
-        for (const { el: heading } of headings) {
-            const rect = heading.getBoundingClientRect();
-            if (rect.height === 0 && rect.width === 0) continue;
-            if (rect.top <= line) best = heading;
-            else break;
+        if (held && linkByTargetId.has(held)) {
+            setActive(held);
+            return;
         }
-        if (!best) return;
-        for (const link of linkByTargetId.values()) {
-            link.removeAttribute('aria-current');
-        }
-        linkByTargetId.get(best.id)?.setAttribute('aria-current', 'location');
+        const shown = headings.filter(({ el }) => el.getClientRects().length > 0);
+        const line = scrollRoot.getBoundingClientRect().top + READING_LINE_PX;
+        const atEnd = scrollRoot.scrollTop > 0 && scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 2;
+        const above = shown.filter(({ el }) => el.getBoundingClientRect().top <= line);
+        const best = (atEnd ? shown : above).at(-1) ?? shown[0];
+        if (best) setActive(best.el.id);
     };
-    const io = new IntersectionObserver(updateActive, {
-        root: scrollRoot,
-        rootMargin: '0px 0px -70% 0px',
-        threshold: 0
-    });
-    for (const { el } of headings) io.observe(el);
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    tocRoot.addEventListener('click', onClick, { signal });
+    scrollRoot.addEventListener('scroll', updateActive, { signal, passive: true });
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown']) {
+        scrollRoot.addEventListener(type, releaseOutline, { signal, passive: true });
+    }
+    updateActive();
 
     // ResizeObserver — the column and the disclosure are different DOM, so a
     // crossing of the threshold rebuilds rather than merely restyling. Rebuild
@@ -288,9 +299,5 @@ export function buildToc(
     const ro = new ResizeObserver(applyWidthClass);
     ro.observe(scrollRoot);
 
-    observers.set(tocRoot, {
-        io,
-        ro,
-        clickCleanup: () => tocRoot.removeEventListener('click', onClick)
-    });
+    observers.set(tocRoot, { ro, listeners });
 }

@@ -1,4 +1,5 @@
-import { useRef, useEffect, useState } from 'preact/hooks';
+import { useRef, useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { releaseOutline } from './toc';
 import { NavigationBar } from './components/NavigationBar';
 import { PageChrome } from './components/PageChrome';
 import { ActivityPanel } from './components/ActivityPanel';
@@ -22,6 +23,20 @@ export function App() {
     useEffect(() => {
         if (showOverview) setHasMountedActivity(true);
     }, [showOverview]);
+
+    // Every page shares one scroller, so one opened from another starts at its top. The first page keeps the place the host restores.
+    const page = showOverview ? '' : ns?.currentDoc;
+    const lastPage = useRef(page);
+    useLayoutEffect(() => {
+        if (lastPage.current === page) return;
+        lastPage.current = page;
+        releaseOutline();
+        const scroller = document.getElementById('content-area');
+        if (!scroller) return;
+        scroller.style.scrollBehavior = 'auto';
+        scroller.scrollTop = 0;
+        scroller.style.scrollBehavior = '';
+    }, [page]);
 
     // After Preact sets innerHTML, fire a custom event so highlighting can run.
     useEffect(() => {

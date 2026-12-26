@@ -38,6 +38,18 @@ describe('outline entries marked with data-toc', () => {
         expect(document.getElementById('toc-edge-cases')).not.toBeNull();
     });
 
+    it('lists each entity of a data model by its name', () => {
+        const entries = outline('<div class="lg-entity" id="article"><span class="lg-entity__name">Article</span> 4 fields</div><h2 id="r">Rules</h2>');
+
+        expect(entries).toEqual(['Article', 'Rules']);
+    });
+
+    it('tells two phases with one title apart by their number', () => {
+        const entries = outline('<span id="phase-5" data-toc="">Polish</span><span id="phase-6" data-toc="">Convergence</span><span id="phase-7" data-toc="">Convergence</span>');
+
+        expect(entries).toEqual(['Polish', 'Convergence (phase 6)', 'Convergence (phase 7)']);
+    });
+
     it('reads an empty attribute as the element text', () => {
         const entries = outline('<span data-toc="">Phase 1: Setup</span>');
 

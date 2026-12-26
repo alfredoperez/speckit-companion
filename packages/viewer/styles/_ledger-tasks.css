@@ -52,7 +52,7 @@
 }
 
 #markdown-content .lg-filter code { font-family: var(--sk-font-mono); background: none; padding: 0; color: var(--sk-text-primary); }
-#markdown-content .lg-filter span { color: var(--sk-text-muted); }
+#markdown-content .lg-filter span { color: var(--sk-text-secondary); }
 #markdown-content .lg-filter[aria-pressed="true"] { background: var(--sk-bg-inset); border-color: var(--sk-text-muted); color: var(--sk-text-primary); }
 #markdown-content .lg-filter:focus-visible,
 #markdown-content .lg-toggle:focus-visible { outline: 1px solid var(--sk-info); outline-offset: 1px; }
@@ -143,7 +143,7 @@
 }
 #markdown-content li.lg-task .lg-task-ids { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 52px; }
 #markdown-content li.lg-task .lg-task-id { font-weight: 600; }
-#markdown-content li.lg-task .lg-task-story { color: var(--sk-text-muted); }
+#markdown-content li.lg-task .lg-task-story { color: var(--sk-text-secondary); }
 #markdown-content li.lg-task .lg-task-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
 #markdown-content li.lg-task .lg-task-title {
@@ -184,8 +184,8 @@
 #markdown-content .lg-checkpoint { margin: var(--sk-space-3) 0 0; padding: var(--sk-space-2) var(--sk-space-3); background: var(--sk-bg-inset); border-radius: var(--sk-radius-sm); }
 #markdown-content .lg-checkpoint p { margin: 2px 0 0; color: var(--sk-text-body); }
 #markdown-content .lg-checkpoint-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-2); font-size: var(--sk-text-sm); }
-#markdown-content .lg-checkpoint-state { display: inline-flex; align-items: center; gap: 6px; color: var(--sk-text-muted); font-family: var(--sk-font-mono); font-size: 11px; }
-#markdown-content .lg-checkpoint-state--done { color: var(--sk-success); }
+#markdown-content .lg-checkpoint-state { display: inline-flex; align-items: center; gap: 6px; color: var(--sk-text-secondary); font-family: var(--sk-font-mono); font-size: 11px; }
+#markdown-content .lg-checkpoint-state--done { color: color-mix(in srgb, var(--sk-success) 80%, var(--sk-text-primary)); }
 
 /* ── Dependency chain ── */
 
