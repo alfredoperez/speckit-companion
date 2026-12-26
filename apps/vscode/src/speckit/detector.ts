@@ -10,7 +10,9 @@ import { getConfiguredSpecKitAgent, runsInEditorPanel, specKitInitAgentArgs, Spe
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { isCompanionInstalled } from '../features/settings/companionPresetReconciler';
 import { buildInstallCommand } from './specKitExtensionInstall';
-import { CLI_INSTALL_COMMAND, cliUpgradeCommand, inSequence, installedAgents, projectUpgradeCommands, specifyVersion } from './specKitUpgrade';
+import {
+    CLI_INSTALL_COMMAND, cliUpgradeCommand, defaultAgent, inSequence, installedAgents, projectUpgradeCommands, shareExtensionCommands, specifyVersion,
+} from './specKitUpgrade';
 import { detectShell } from '../core/utils/shellDetection';
 import { constitutionNeedsSetup as templatePlaceholdersIn } from 'speckit-viewer/core/constitution';
 
@@ -245,7 +247,7 @@ export class SpecKitDetector {
             return [initCommand('specify init --here --force', await this.detectAgentFlag())];
         }
         const companion = isCompanionInstalled(root) ? [buildInstallCommand({ force: true })] : [];
-        return [...projectUpgradeCommands(agents), ...companion];
+        return [...projectUpgradeCommands(agents), ...companion, ...shareExtensionCommands(agents, defaultAgent(root))];
     }
 
     async upgradeProject(): Promise<void> {

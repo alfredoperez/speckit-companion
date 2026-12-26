@@ -67,6 +67,11 @@ const AGENT_TO_PROVIDER: ReadonlyMap<string, AIProviderType> = (() => {
     return map;
 })();
 
+/** The provider that sends to a Spec Kit agent, or undefined when Companion has none for it. */
+export function providerForAgent(agent: string): AIProviderType | undefined {
+    return AGENT_TO_PROVIDER.get(agent);
+}
+
 /** The provider to suggest for the project's Spec Kit integration agent, or undefined when there is nothing to suggest. */
 export function resolveIntegrationProvider(
     configured: AIProviderType,
@@ -76,7 +81,7 @@ export function resolveIntegrationProvider(
     if (configured === AIProviders.IDE_CHAT && host === 'windsurf') { return undefined; }
     if (configured !== AIProviders.IDE_CHAT && !Object.prototype.hasOwnProperty.call(PROVIDER_TO_AGENT, configured)) { return undefined; }
     if (resolveSpecKitAgent(configured, host) === integrationAgent) { return undefined; }
-    return AGENT_TO_PROVIDER.get(integrationAgent);
+    return providerForAgent(integrationAgent);
 }
 
 /**

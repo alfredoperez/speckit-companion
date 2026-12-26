@@ -1,6 +1,10 @@
 // What Project setup lists and what it can ask for. The host and the window both read this.
-export const SETUP_KINDS = ['extension', 'bundle', 'workflow', 'preset'] as const;
+export const SETUP_KINDS = ['extension', 'bundle', 'workflow', 'preset', 'assistant'] as const;
 export type SetupKind = typeof SETUP_KINDS[number];
+/** What `specify` calls each kind. */
+export const CLI_WORD: Record<SetupKind, string> = {
+    extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset', assistant: 'integration',
+};
 
 /** One thing installed in the project. */
 export interface SetupItem {
@@ -36,6 +40,13 @@ export interface SetupItem {
     bundled?: boolean;
     /** The archive a catalog names for it. */
     archive?: string;
+    /** An assistant whose files need writing again, and whether that writes over changes made to them. */
+    stale?: boolean;
+    edited?: boolean;
+    /** The assistant Spec Kit writes for first. */
+    isDefault?: boolean;
+    /** What Companion calls this assistant, when it can send to it. */
+    sends?: string;
 }
 
 /** What the project's catalogs hold and it does not have yet. */
@@ -49,7 +60,7 @@ export interface SetupCatalog {
     listed: SetupItem[];
 }
 
-export type SetupVerb = 'add' | 'update' | 'remove' | 'enable' | 'disable';
+export type SetupVerb = 'add' | 'update' | 'remove' | 'enable' | 'disable' | 'default';
 
 /** What `specify` changes, one at a time. */
 export interface SetupRequest {
@@ -95,15 +106,29 @@ const COMMANDS: Record<SetupKind, Partial<Record<SetupVerb, string>>> = {
     bundle: { add: 'install', update: 'update', remove: 'remove' },
     workflow: { add: 'add', update: 'update', remove: 'remove', enable: 'enable', disable: 'disable' },
     preset: { add: 'add', update: 'update', remove: 'remove', enable: 'enable', disable: 'disable' },
+    assistant: { add: 'install', update: 'upgrade', remove: 'uninstall', default: 'use' },
 };
 
-/** The line a change runs, the one its dialog shows; null for anything Spec Kit has no command for. */
-export function setupCommand({ kind, id, verb, url, keep }: SetupRequest, priority?: number): string | null {
+/**
+ * What a change runs, the text its dialog shows, one command a line; null for anything Spec Kit has no command for.
+ * `active` is the project's default assistant.
+ */
+export function setupCommand(
+    { kind, id, verb, url, keep }: SetupRequest, { priority, edited }: Pick<SetupItem, 'priority' | 'edited'> = {}, active?: string,
+): string | null {
     const word = COMMANDS[kind]?.[verb];
     if (!word || typeof id !== 'string' || !SETUP_ID_PATTERN.test(id)) { return null; }
     if (url !== undefined) {
         const from = kind === 'extension' && verb === 'add' ? cleanUrl(url) : null;
         return from && `specify ${kind} add ${id} --from "${from}"`;
+    }
+    if (kind === 'assistant') {
+        const beside = active !== undefined && active !== id && SETUP_ID_PATTERN.test(active);
+        // Spec Kit refuses a second one it has not tried beside the first, and a refresh over edited files, without it.
+        const force = (verb === 'add' && beside) || (verb === 'update' && edited) ? ' --force' : '';
+        // It writes the extensions' commands only for the active one, so this one takes a turn and gives it back.
+        const turn = beside && (verb === 'add' || verb === 'update') ? [id, active].map(one => `specify integration use ${one}`) : [];
+        return [`specify integration ${word} ${id}${force}`, ...turn].join('\n');
     }
     const flags = kind === 'extension' && verb === 'remove' ? `${keep ? ' --keep-config' : ''} --force`
         : kind === 'preset' && (verb === 'update' || (verb === 'add' && priority)) ? ` --priority ${priority ?? 10}` : '';

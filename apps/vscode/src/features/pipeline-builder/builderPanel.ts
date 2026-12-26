@@ -33,7 +33,9 @@ import { projectKind } from './projectKind';
 import { SETUP_KINDS, SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
 import { missingCommands, setupRunner } from './setupRunner';
-import { resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
+import { followIntegration } from '../../speckit/integrationProvider';
+import { inSequence, resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
+import { detectShell } from '../../core/utils/shellDetection';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
@@ -1222,14 +1224,16 @@ export class PipelineBuilderPanel {
         const last = this.runner.change;
         // Adding again after a failed update gives back the priority it had.
         const priority = item?.priority ?? (last?.kind === kind && last.id === id ? last.priority : undefined);
-        const command = setupCommand(request, priority);
+        const command = setupCommand(request, { ...item, priority }, installed.assistant.find(entry => entry.isDefault)?.id);
         const target = verb === 'add' ? offered : item;
-        if (!command || !target || target.byHand || (verb === 'update' && !item?.latest)) {
+        if (!command || !target || target.byHand || (verb === 'update' && !item?.latest && !item?.stale)) {
             this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }
         if (this.runner.busy) { this.say(`Wait for ${this.runner.change?.name} to finish.`); return; }
-        void this.runner.run(request, target.name, command, changeCheck(this.workspaceRoot, request), priority);
+        void this.runner.run(
+            request, target.name, inSequence(command.split('\n'), detectShell()), changeCheck(this.workspaceRoot, request, this.cliVersion), priority,
+            verb === 'default' ? () => void followIntegration(id) : undefined);
     }
 
     private async readCatalogs(again = false): Promise<void> {

@@ -1,6 +1,6 @@
 ---
 title: Project setup
-description: See the Spec Kit extensions, bundles, workflows and presets a project has installed, and add, update or remove a preset.
+description: See the Spec Kit extensions, bundles, workflows, presets and assistants a project has, and change them.
 ---
 
 Project setup lists what Spec Kit has installed in a project, in one window. Open it from **Project setup** in the sidebar's Settings & Feedback view, from the Workflow Builder's **⋯** menu, or run **SpecKit: Project Setup**. It opens the same way in a stock Spec Kit project and in a Companion one.
@@ -13,6 +13,7 @@ Each kind has a tab with a count of what is installed:
 | **Bundles** | Sets that add an extension and its workflow together |
 | **Workflows** | The run plans under `.specify/workflows/` |
 | **Presets** | Replacements for Spec Kit's commands and templates |
+| **Assistants** | The AI assistants Spec Kit wrote its commands for |
 
 Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
 
@@ -48,6 +49,17 @@ A Spec Kit preset is not one of the [Workflow Builder](/docs/customize/workflow-
 The Presets tab lists each one installed: its version, whether it is on, its priority, and, once you press the row, what it replaces and where it came from. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
 
 Search looks through what is installed and what Spec Kit's catalogs hold. You can add, update, turn off or remove a preset. **Update** shows when a catalog has a newer version of one Spec Kit can add again by name, since an update removes it first. The presets Spec Kit ships come with Spec Kit itself, so upgrade Spec Kit, then remove and add them again. A clash warns; it never blocks.
+
+## Assistants
+
+Spec Kit writes its commands into the project once for each assistant. This tab shows which ones it did that for, and where the files are.
+
+- **Default** marks the one Spec Kit writes for first. **Make default** moves the mark. Companion then sends to that assistant too, when it can.
+- **Add** sets the project up for one more. The first one stays.
+- **Refresh** shows when command files are missing, edited, or from an older Spec Kit, and when an extension's commands are not there for that assistant. If you edited a file, the dialog names it first, since a refresh writes over it.
+- **Remove** deletes the command files of that assistant and keeps the ones you edited.
+
+Spec Kit gives an extension's commands only to the default assistant. So **Add** and **Refresh** make the new one the default for a moment, then give the default its place back. **Upgrade Project Files** does the same for every assistant, so Companion's commands are there for each of them.
 
 ## Make a change
 

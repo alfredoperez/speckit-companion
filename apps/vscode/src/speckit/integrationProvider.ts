@@ -2,27 +2,27 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getConfiguredProviderType, getProviderDisplayName } from '../ai-providers/aiProvider';
+import type { AIProviderType } from '../ai-providers/aiProvider';
 import { detectHostIde } from '../ai-providers/ideChatProvider';
 import { resolveIntegrationProvider } from './specKitAgent';
+import { parseIntegrationAgent } from './specKitUpgrade';
 import { getProjectRoot } from '../core/projectRoot';
 
 const KEPT_KEY = 'speckit.integrationProviderKept';
 
-/** The agent Spec Kit records as this project's default, or undefined when the file does not name one. */
-export function parseIntegrationAgent(text: string): string | undefined {
-    let data: unknown;
-    try {
-        data = JSON.parse(text);
-    } catch {
-        return undefined;
-    }
-    if (typeof data !== 'object' || data === null) { return undefined; }
-    const record = data as Record<string, unknown>;
-    for (const key of ['default_integration', 'integration']) {
-        const value = record[key];
-        if (typeof value === 'string' && value.trim()) { return value.trim(); }
-    }
-    return undefined;
+/** Makes `target` the assistant Companion sends to, in the settings that hold the choice now. */
+async function setProvider(target: AIProviderType): Promise<void> {
+    const config = vscode.workspace.getConfiguration('speckit');
+    const scope = config.inspect('aiProvider')?.workspaceValue !== undefined
+        ? vscode.ConfigurationTarget.Workspace
+        : vscode.ConfigurationTarget.Global;
+    await config.update('aiProvider', target, scope);
+}
+
+/** Sends to the project's new default agent from now on, when Companion can. */
+export async function followIntegration(agent: string): Promise<void> {
+    const target = resolveIntegrationProvider(getConfiguredProviderType(), detectHostIde(), agent);
+    if (target) { await setProvider(target); }
 }
 
 function readIntegrationAgent(root: string, log: (message: string) => void): string | undefined {
@@ -73,11 +73,7 @@ export async function suggestIntegrationProvider(context: vscode.ExtensionContex
             keepLabel
         );
         if (choice === switchLabel) {
-            const config = vscode.workspace.getConfiguration('speckit');
-            const scope = config.inspect('aiProvider')?.workspaceValue !== undefined
-                ? vscode.ConfigurationTarget.Workspace
-                : vscode.ConfigurationTarget.Global;
-            await config.update('aiProvider', target, scope);
+            await setProvider(target);
             log(`[integration] Switched speckit.aiProvider to ${target} to match project integration ${agent}`);
             return;
         }

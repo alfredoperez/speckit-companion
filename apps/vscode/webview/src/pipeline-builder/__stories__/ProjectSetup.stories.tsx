@@ -3,7 +3,7 @@
  * the git and Companion extensions, one workflow, the bug-fix bundle.
  */
 import type { Meta, StoryObj } from '@storybook/preact';
-import type { ProjectSetup as Setup, SetupChange, SetupKind } from '../../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupChange, SetupItem, SetupKind, SetupVerb } from '../../../../src/protocol/setup';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
 import { SetupDialog } from '../SetupDialog';
 import { SETUP } from './fixtures';
@@ -15,7 +15,7 @@ type Story = StoryObj;
 const noop = () => undefined;
 
 const EMPTY: Setup = {
-    ...SETUP, registry: false, installed: { extension: [], bundle: [], workflow: [], preset: [] },
+    ...SETUP, registry: false, installed: { extension: [], bundle: [], workflow: [], preset: [], assistant: [] },
 };
 const changing = (over: Partial<SetupChange>): Setup => ({
     ...SETUP, change: { kind: 'preset', id: 'lean', name: 'Lean Workflow', verb: 'update', state: 'running', ...over },
@@ -123,3 +123,25 @@ const ask = (verb: 'update' | 'remove', width?: string) => (
 export const SetupAskUpdate: Story = { name: '16 · Asks before an update', render: () => ask('update') };
 export const SetupAskRemove: Story = { name: '17 · Asks before a removal', render: () => ask('remove') };
 export const SetupPresetsNarrow: Story = { name: '18 · Presets in a narrow panel', render: () => show('preset', { narrow: true }) };
+
+export const SetupAssistants: Story = { name: '24 · Assistants', render: () => show('assistant') };
+export const SetupAssistantsNarrow: Story = { name: '25 · Assistants in a narrow panel', render: () => show('assistant', { narrow: true }) };
+export const SetupNoAssistant: Story = { name: '26 · No assistant set up', render: () => show('assistant', { setup: EMPTY }) };
+const askAssistant = (item: SetupItem, verb: SetupVerb) => (
+    <>
+        {show('assistant')}
+        <div class="builder pb-su-over">
+            <SetupDialog item={item} active={SETUP.installed.assistant[0]} request={{ kind: 'assistant', id: item.id, verb }}
+                onRun={noop} onCancel={noop} />
+        </div>
+    </>
+);
+export const SetupAddAssistant: Story = {
+    name: '27 · Adding an assistant beside another', render: () => askAssistant(SETUP.catalogs.assistant.available[0], 'add'),
+};
+export const SetupRefreshAssistant: Story = {
+    name: '28 · Refreshing one with edited files', render: () => askAssistant(SETUP.installed.assistant[1], 'update'),
+};
+export const SetupDefaultAssistant: Story = {
+    name: '29 · Making one the default', render: () => askAssistant(SETUP.installed.assistant[2], 'default'),
+};

@@ -1,0 +1,215 @@
+{
+  "workflow": "companion",
+  "specName": "See and change which assistants a project is set up for",
+  "branch": "1171-assistants-tab",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:15:23.924Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.233Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.599Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.600Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.601Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.602Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:15:25.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.561Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:18:30.590Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:18:31.700Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:18:31.973Z"
+    }
+  ],
+  "request": "#1171 Manage a project's AI assistants from Project setup\n\n## Context\n\nSpec Kit can set a project up for more than one assistant, add one later and switch between them. In Companion that takes the terminal, and changing Companion's own setting doesn't change the project.\n\n## Goal\n\nAn Assistants tab that shows what the project is set up for, and changes it.\n\n## Acceptance criteria\n\n- The tab lists the installed assistants and marks the default.\n- An assistant can be added, made the default, or removed after the shared confirm.\n- Changing the default there also changes the assistant Companion sends to, when Companion can send to it.\n- After an upgrade, Companion's commands are there for every installed assistant.\n\n<details><summary>Technical details</summary>\n\n- CLI: `specify integration list`, `install`, `use`, `switch`, `uninstall`, `status --json`.\n- `apps/vscode/src/speckit/specKitAgent.ts` maps providers to assistants; `specKitUpgrade.ts` refreshes them.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "The tab MUST list the installed assistants from the project's files and mark the default."
+    },
+    "FR-002": {
+      "title": "Add, make default, refresh and remove MUST ask in the shared dialog and show the exact commands."
+    },
+    "FR-003": {
+      "title": "Making one the default MUST change Companion's assistant when Companion can send to it."
+    },
+    "FR-004": {
+      "title": "An add, a refresh and an upgrade MUST leave the extensions' commands in place for every assistant."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "See and change which assistants a project is set up for",
+  "size": "simple",
+  "approach": "One more kind in the Project setup window, read from the project's files",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Assistants tab, with every assistant keeping the extensions' commands",
+      "wave": "T001-T006"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Assistants tab, with every assistant keeping the extensions' commands"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:18:31.749Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:18:31.799Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:18:32.070Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}
