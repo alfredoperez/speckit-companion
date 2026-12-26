@@ -1,0 +1,262 @@
+{
+  "workflow": "companion",
+  "specName": "The Claude Code mod shows the chain, the amendments, who checked and what is in doubt",
+  "branch": "1167-facts-in-mod",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:58.437Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.282Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.501Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.502Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.503Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.504Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:59.637Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:59.898Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:59.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:59.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:59.928Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:55:07.729Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:55:08.055Z"
+    }
+  ],
+  "request": "Every viewer shows the same facts about a spec (slice 3: the mod)\n\n## Context\n\nWhat converge found, and which checks are out of date, show only in VS Code. The Claude Code mod also lacks the spec chain, the changes made after planning, and who checked the requirements.\n\n## Goal\n\nThe same spec reads the same in VS Code, on the Copilot board, in the mod and in any app that uses the viewer.\n\n## Acceptance criteria\n\n- The Copilot board and the viewer package show the converge result.\n- They show which checks are out of date, and that a document changed since its review.\n- The mod's Overview shows the spec chain, the amendment count, who checked, and what is in doubt.\n- The viewer's README lists the events it sends.\n- VS Code looks as it does today.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. move the logic of `convergeResult.ts` and `checkFreshness.ts` from `apps/vscode/src/features/spec-viewer/` into `packages/viewer`. 2. The Copilot board. 3. The mod.\n- Needs a changeset, `npm run canvas:build` and `npm run mod:build`.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Check freshness in the mod, which would need git on every refresh"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The mod MUST show the spec chain",
+      "tests": [
+        "apps/claude-mod/tests/overview.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "The mod MUST show the amendment count, who checked and what is in doubt",
+      "tests": [
+        "apps/claude-mod/tests/overview.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "The mod MUST say that a plan waits for an answer",
+      "tests": [
+        "apps/claude-mod/tests/overview.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A spec reads the same in the Claude Code mod as in VS Code",
+  "size": "simple",
+  "source": "#1167",
+  "approach": "Lay out the chain with the viewer package's own layout",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The mod shows the chain, the amendments, who checked, what is in doubt and a waiting plan",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/hooks/register.js",
+        "packages/viewer/src/core/requirementsCheck.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The mod shows the chain, the amendments, who checked, what is in doubt and a waiting plan",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/hooks/register.js",
+        "packages/viewer/src/core/requirementsCheck.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The mod shows the chain, the amendments, who checked, what is in doubt and a waiting plan",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/hooks/register.js",
+        "packages/viewer/src/core/requirementsCheck.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "No out-of-date marks in the mod",
+      "why": "They need git, and the mod runs no command but the editor",
+      "rejected": "Running git on a timer",
+      "by": "agent",
+      "at": "2026-12-26T02:54:58.464Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A spec reads the same in the Claude Code mod as in VS Code"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether long chains read well in a narrow pane",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "e1a434e2",
+      "tree": "727e42a799d81695e1a9cffa839621d2973971a9"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "e1a434e2",
+      "tree": "727e42a799d81695e1a9cffa839621d2973971a9"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx, packages/viewer/src/core/markdown/ledger/reviewDocs.ts"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:55:07.285Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:55:07.285Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:55:07.285Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:55:07.778Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:55:07.906Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:55:08.208Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

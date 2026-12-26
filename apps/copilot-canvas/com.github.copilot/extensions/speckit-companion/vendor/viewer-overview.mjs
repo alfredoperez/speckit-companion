@@ -566,6 +566,16 @@ function V2(e2) {
   }
 }
 
+// packages/viewer/src/core/requirementsCheck.ts
+var CHECK_RAN = {
+  worker: "The run says a fresh worker did it.",
+  session: "The run says the session that wrote the code did it.",
+  skipped: "The run says it was skipped."
+};
+function requirementsCheckLine(check) {
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A worker failed first and left: ${check.worker_left}` : "");
+}
+
 // packages/viewer/src/core/relativeTime.ts
 function formatElapsed(ms) {
   if (Number.isNaN(ms)) return "unknown";
@@ -933,11 +943,6 @@ function ExpectationsSection({ state }) {
     ] })
   ] });
 }
-var CHECK_RAN = {
-  worker: "The run says a fresh worker did it.",
-  session: "The run says the session that wrote the code did it.",
-  skipped: "The run says it was skipped."
-};
 function CloseOutLines({ state }) {
   const check = state.requirementsCheck;
   if (!check && !state.leastSure) return null;
@@ -945,8 +950,7 @@ function CloseOutLines({ state }) {
     check && /* @__PURE__ */ u3("p", { children: [
       /* @__PURE__ */ u3("b", { children: "Requirements check" }),
       " ",
-      CHECK_RAN[check.ran],
-      check.worker_left && ` A worker failed first and left: ${check.worker_left}`
+      requirementsCheckLine(check)
     ] }),
     state.leastSure && /* @__PURE__ */ u3("p", { children: [
       /* @__PURE__ */ u3("b", { children: "Least sure about" }),

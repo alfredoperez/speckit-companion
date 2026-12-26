@@ -7,6 +7,7 @@ import {
   findSpec,
   isSpecFolder,
   isWritten,
+  linksOf,
   parseSpecContext,
   parseSpecDirsSetting,
   pickFeatureSpecName,
@@ -56,6 +57,7 @@ const HEADING = {
   decisions: C.documents,
   verified: C.done,
   concerns: C.accent,
+  'spec chain': C.steps,
   'success criteria': C.done,
   'plan summary': C.title,
 }
@@ -72,6 +74,8 @@ const TONE = { plain: {}, dim: { dimColor: true }, running: RUNNING }
 let view = 'run'
 let root = null
 let rows = []
+// Every spec's record at the last scan, for the links between specs.
+let records = []
 let pinned = null
 let followed = null
 let signature = ''
@@ -169,6 +173,7 @@ async function readSpec($, id, full) {
   }
   const light = read ? null : { spec: !closed || !ctx?.specName ? await doc(specFile, 'spec') : null, plan: closed ? null : await doc('plan.md', 'plan'), tasks: closed ? null : await doc('tasks.md', 'tasks') }
   const specText = (read ? read.texts.spec : light.spec?.text) ?? null
+  const planText = (read ? read.texts.plan : light.plan?.text) ?? null
   const tasksText = (read ? read.texts.tasks : light.tasks?.text) ?? null
   const written = read ? read.written : closed ? null : { spec: Boolean(light.spec?.written), plan: Boolean(light.plan?.written), tasks: Boolean(light.tasks?.written) }
   const newest = Math.max(0, ...entries.map(f => f.mtimeMs || 0))
@@ -179,10 +184,18 @@ async function readSpec($, id, full) {
     files: { spec: hasSpec ? specFile : null, plan: names.includes('plan.md') ? 'plan.md' : null, tasks: hasTasks ? 'tasks.md' : null },
     written,
     tasksText,
+    planText,
     recordLive,
     updatedAt: newest ? new Date(newest).toISOString() : null,
   })
   return { row, ctx, tasksText, ctxText, folder: read?.folder ?? null }
+}
+
+/** Every spec linked to this one, from the last scan; the record's own links when none of them is a spec here. */
+function chainFor({ row, ctx }) {
+  const slashed = path => path.replace(/\\/g, '/')
+  const locate = folder => slashed(folder).replace(slashed(root) + '/', '').replace(/^\.\//, '').replace(/\/+$/, '')
+  return linksOf(row.id, records.map(r => (r.path === row.id ? { ...r, record: ctx } : r)), locate)?.specChain ?? null
 }
 
 let knownFolders = ''
@@ -213,7 +226,9 @@ async function scanAll($) {
   for (let i = 0; i < ids.length; i += SCAN_BATCH) {
     read.push(...(await Promise.all(ids.slice(i, i + SCAN_BATCH).map(id => readSpec($, id, false)))))
   }
-  rows = sortSpecs(read.filter(Boolean).map(r => r.row))
+  const found = read.filter(Boolean)
+  rows = sortSpecs(found.map(r => r.row))
+  records = found.map(r => ({ name: r.row.name, path: r.row.id, record: r.ctx }))
 }
 
 /** The hand-picked spec while its folder still exists; a vanished one counts as following the latest. */
@@ -483,7 +498,7 @@ export function register(on) {
             onPress: async () => {
               view = name
               doc = null
-              if (name === 'specs') await scanAll($)
+              if (name !== 'run') await scanAll($)
               $.ui.invalidate('ui.render')
             },
           }),
@@ -550,7 +565,7 @@ export function register(on) {
     } else if (!followed) {
       body.push(line('No specs found in this project yet. Run /speckit-specify or /speckit-companion-specify to start one.'))
     } else if (view === 'overview') {
-      const o = overviewModel(followed.row, followed.ctx)
+      const o = overviewModel(followed.row, followed.ctx, chainFor(followed))
       const f = fileOverview(followed.folder)
       const item = text => para('- ' + text)
       const titled = title => (body.length ? section(title) : [heading(title)])
@@ -577,6 +592,7 @@ export function register(on) {
         if (o.approach) body.push(...titled('Approach'), para(o.approach))
         if (o.facts) body.push(...(body.length ? [gap()] : []), line(o.facts, { dimColor: true }))
         stories()
+        if (o.chain.length) body.push(...titled('Spec chain'), ...o.chain.flatMap(c => [para('- ' + c.text, c.open ? { bold: true } : {}), ...(c.note ? [para('  ' + c.note, { dimColor: true })] : [])]))
         if (o.expectations.length) body.push(...section('Expectations'), line('Out of scope', { dimColor: true }), ...o.expectations.map(item))
         if (o.decisions.length) {
           body.push(...section('Decisions'))
@@ -595,6 +611,8 @@ export function register(on) {
             )
           }
         }
+        const closeOut = [o.checkedBy, o.leastSure].filter(Boolean)
+        if (closeOut.length) body.push(...(o.verified.length ? [gap()] : section('Verified')), ...closeOut.map(text => para(text)))
         if (o.concerns.length) body.push(...section('Concerns'), ...o.concerns.map(item))
         if (o.requirements) body.push(gap(), line(o.requirements))
       }

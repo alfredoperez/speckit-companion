@@ -22,4 +22,5 @@ export * from './staleness';
 export * from './constitution';
 export * from './convergeResult';
 export * from './planQuestion';
+export * from './requirementsCheck';
 export * from './specFacts';

@@ -367,6 +367,92 @@ function clarificationsIn(markdown) {
 }
 
 // packages/viewer/src/core/specChain.ts
+var PATH_SHOWN = 7;
+var BESIDE_OPEN = 2;
+var folderName = (spec) => spec.folder.split(/[\\/]/).filter(Boolean).pop() ?? "";
+var specNumber = (spec) => /^\d{1,6}(?=[-_]|$)/.exec(folderName(spec))?.[0];
+function byAge(a, b) {
+  const order = (s) => Number(/^\d+(?=[-_]|$)/.exec(folderName(s))?.[0] ?? Infinity);
+  const [x, y] = [order(a), order(b)];
+  return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
+}
+function layoutSpecChain(chain) {
+  const specs = [...chain.specs].sort(byAge);
+  const byFolder = new Map(specs.map((s) => [s.folder, s]));
+  const open = byFolder.get(chain.open);
+  if (!open) return [];
+  const placed = /* @__PURE__ */ new Set([open]);
+  const take = (spec) => {
+    placed.add(spec);
+    return spec;
+  };
+  const free = (spec) => spec && !placed.has(spec) ? spec : void 0;
+  const target = (folder) => folder === void 0 ? void 0 : byFolder.get(folder);
+  const path = [open];
+  for (let at = open, prev; prev = free(target(at.supersedes)) ?? free(target(at.extends)); at = prev) path.unshift(take(prev));
+  for (let at = open, next; next = specs.filter((s) => free(s) && s.supersedes === at.folder).pop() ?? specs.filter((s) => free(s) && s.extends === at.folder).pop(); at = next) path.push(take(next));
+  const collect = (start) => {
+    const found = [take(start)];
+    for (const at of found) {
+      for (const s of specs) {
+        const joined = s.folder === at.extends || s.folder === at.supersedes || s.extends === at.folder || s.supersedes === at.folder;
+        if (joined && free(s)) found.push(take(s));
+      }
+    }
+    return found.sort(byAge);
+  };
+  const ref = (spec) => specNumber(spec) ?? spec.name;
+  const toRow = (spec, folded) => {
+    const [replaces, extended] = [spec.supersedes, spec.extends].map((f) => target(f)).map((to) => to === folded ? void 0 : to);
+    const words = [
+      ...replaces ? [`Replaces ${ref(replaces)}`] : [],
+      ...extended ? [`${replaces ? "extends" : "Extends"} ${ref(extended)}`] : []
+    ];
+    return {
+      kind: "spec",
+      spec,
+      number: spec.isSpec || spec === open ? specNumber(spec) : void 0,
+      links: words.join(", "),
+      replaced: specs.some((s) => s.supersedes === spec.folder),
+      above: target(spec.supersedes) ? "replaces" : target(spec.extends) ? "extends" : void 0
+    };
+  };
+  const steps = path.map((spec, i) => {
+    const parent = free(target(spec.supersedes)) ?? free(target(spec.extends));
+    const earlier = parent ? collect(parent) : [];
+    const later = specs.filter((s) => s.extends === spec.folder || s.supersedes === spec.folder).flatMap((s) => free(s) ? collect(s) : []).sort(byAge);
+    const prev = path[i - 1];
+    const above = prev && (spec.supersedes === prev.folder ? "replaces" : "extends");
+    return { spec, parent, earlier, later, above };
+  });
+  const openAt = path.indexOf(open);
+  const shown = (i) => path.length <= PATH_SHOWN || i === 0 || i === path.length - 1 || Math.abs(i - openAt) <= BESIDE_OPEN;
+  const items = [];
+  for (let i = 0; i < steps.length; i++) {
+    let end = i;
+    while (!shown(end)) end++;
+    if (end - i > 1) {
+      const rows = steps.slice(i, end).flatMap((s) => [...s.earlier, s.spec, ...s.later]).map((s) => toRow(s));
+      items.push({ kind: "fold", text: `${rows.length} specs in between`, rows, line: "gap" });
+      i = end;
+    }
+    const { spec, parent, earlier, later, above } = steps[i];
+    const below = steps[i + 1]?.above;
+    if (parent) {
+      const verb = spec.supersedes === parent.folder ? "replaces" : "extends";
+      const others = earlier.length - 1;
+      const what = others ? `${ref(parent)} and its ${others} linked spec${others === 1 ? "" : "s"}` : "1 earlier spec";
+      items.push({ kind: "fold", text: `${ref(spec)} also ${verb} ${what}`, rows: earlier.map((s) => s === parent ? { ...toRow(s), above: verb } : toRow(s)), line: above });
+    }
+    items.push({ ...toRow(spec, parent), above, below });
+    if (later.length) {
+      const verb = later.every((s) => s.extends === spec.folder) ? "extend" : later.every((s) => s.supersedes === spec.folder) ? "replace" : "branch from";
+      const count = later.length === 1 ? `1 more spec ${verb}s` : `${later.length} more specs ${verb}`;
+      items.push({ kind: "fold", text: `${count} ${ref(spec)}`, rows: later.map((s) => toRow(s)), line: below });
+    }
+  }
+  return items;
+}
 var recordedFolder = (value) => typeof value === "string" && value.trim().replace(/[\\/]+$/, "") || void 0;
 function recordChain(record) {
   const links = { extends: recordedFolder(record.extends), supersedes: recordedFolder(record.supersedes) };
@@ -747,6 +833,16 @@ function planAnswerText(answer) {
   return ` My answer to the question on the Decide: line of plan.md: ${JSON.stringify(answer.replace(/\s+/g, " ").trim())}`;
 }
 
+// packages/viewer/src/core/requirementsCheck.ts
+var CHECK_RAN = {
+  worker: "The run says a fresh worker did it.",
+  session: "The run says the session that wrote the code did it.",
+  skipped: "The run says it was skipped."
+};
+function requirementsCheckLine(check) {
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A worker failed first and left: ${check.worker_left}` : "");
+}
+
 // packages/viewer/src/core/specFacts.ts
 function withFacts(state, facts) {
   return {
@@ -957,10 +1053,12 @@ export {
   deriveViewerState,
   formatElapsed,
   isStalenessRelevant,
+  layoutSpecChain,
   linksOf,
   markMissingTests,
   planAnswerText,
   planQuestionOf,
+  requirementsCheckLine,
   stalenessFrom,
   withFacts
 };

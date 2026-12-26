@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { overviewModel } from '../hooks/board.js'
+import { bandParts, nextStepLine, overviewModel } from '../hooks/board.js'
 import { buildSpecRow } from '../hooks/vendor/board-rules.mjs'
 import { DEMO_SPECS } from './fixtures/demo-specs.js'
 import { PANE, ROOT, project, startSession } from './harness.ts'
@@ -103,4 +103,38 @@ test('the overview names the source, the review depth and who decided', async ()
   expect(model.facts).toContain('Source: #931')
   expect(model.facts).toContain('Review depth: high')
   expect(model.decisions[0].decision).toBe('Stream the rows (decided by you)')
+})
+
+test('shows the specs linked to this one, the amendments, who checked and what is in doubt', async ($, on) => {
+  const ctx = {
+    ...FULL,
+    extends: 'specs/001-lists/',
+    amendments: [{ what: 'Drop Excel' }, { what: 'Quote every field' }],
+    requirements_check: { ran: 'worker' },
+    least_sure: 'Very long lists',
+  }
+  project(on, {
+    ...living(ctx),
+    'specs/001-lists/spec.md': '# Lists\n',
+    'specs/001-lists/.spec-context.json': JSON.stringify({ specName: 'lists', status: 'completed', history: [] }),
+    'specs/009-export-again/spec.md': '# Export again\n',
+    'specs/009-export-again/.spec-context.json': JSON.stringify({ specName: 'export again', status: 'planned', supersedes: '_03_demo-living', history: [] }),
+  }, follow)
+  await startSession($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-overview' })
+  expect(await ui.find({ type: 'Text', text: 'SPEC CHAIN' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '- 001 Lists' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '- 009 Export Again' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /\(this spec\)/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Amended 2 times, last: Quote every field/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Requirements check: The run says a fresh worker did it.' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Least sure about: Very long lists' })).toBeDefined()
+})
+
+test('says a plan waits for an answer instead of naming the next step', () => {
+  const ctx = { workflow: 'speckit-companion', currentStep: 'plan', status: 'planned', history: [] }
+  const row = buildSpecRow({ id: 'specs/001-a', ctx, specText: '# A', files: { spec: 'spec.md', plan: 'plan.md' }, tasksText: null, planText: '- **Decide:** [NEEDS CLARIFICATION: Which store?]', updatedAt: null })
+  expect(nextStepLine(row, ctx)).toBe('The plan waits for your answer: Which store?')
+  expect(bandParts(row, ctx, null, null).map((p: any) => p.text)).toEqual(['Plan waits for your answer'])
 })

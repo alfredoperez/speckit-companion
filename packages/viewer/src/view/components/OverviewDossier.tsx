@@ -1,3 +1,4 @@
+import { requirementsCheckLine } from '../../core/requirementsCheck';
 import type { ComponentChildren } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
@@ -381,12 +382,6 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
     );
 }
 
-const CHECK_RAN = {
-    worker: 'The run says a fresh worker did it.',
-    session: 'The run says the session that wrote the code did it.',
-    skipped: 'The run says it was skipped.',
-};
-
 /** How the requirements check ran, and what the author is least sure about. */
 function CloseOutLines({ state }: { state: ViewerState }) {
     const check = state.requirementsCheck;
@@ -395,8 +390,7 @@ function CloseOutLines({ state }: { state: ViewerState }) {
         <div class="dossier-closeout">
             {check && (
                 <p>
-                    <b>Requirements check</b> {CHECK_RAN[check.ran]}
-                    {check.worker_left && ` A worker failed first and left: ${check.worker_left}`}
+                    <b>Requirements check</b> {requirementsCheckLine(check)}
                 </p>
             )}
             {state.leastSure && <p><b>Least sure about</b> {state.leastSure}</p>}
