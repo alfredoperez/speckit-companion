@@ -53,7 +53,7 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
                 </div>
                 <footer class="pb-modal-foot">
                     <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
-                    <button type="button" disabled={!command} onClick={() => onRun(request)}
+                    <button type="button" disabled={!command} onClick={() => command && onRun({ ...request, shown: command })}
                         class={`pb-action ${request.verb === 'remove' ? 'pb-su-danger' : 'pb-action--primary'}`}>{does}</button>
                 </footer>
             </div>

@@ -45,8 +45,10 @@ export interface SetupItem {
     edited?: boolean;
     /** The assistant Spec Kit writes for first. */
     isDefault?: boolean;
-    /** What Companion calls this assistant, when it can send to it. */
+    /** What Companion sends to once this assistant is the default; left out when its setting would stay as it is. */
     sends?: string;
+    /** It comes as a package from outside Spec Kit. */
+    external?: boolean;
 }
 
 /** What the project's catalogs hold and it does not have yet. */
@@ -71,6 +73,8 @@ export interface SetupRequest {
     url?: string;
     /** Remove it and keep its settings files. */
     keep?: boolean;
+    /** The command the dialog showed. Another one never runs in its place. */
+    shown?: string;
 }
 
 /** The change in flight, or the last one when it did not work. */

@@ -172,7 +172,8 @@ function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>
         const sends = sendsTo(id);
         return {
             id, name: word(entry.name) || id, version: '', description: word(entry.description), author: '', enabled: true,
-            facts: sends ? 'Companion can send to it' : "Companion can't send to it", details: [], ...(sends && { sends }),
+            facts: sends ? 'Companion can send to it' : "Companion can't send to it", details: [],
+            ...(entry.download_url ? { external: true } : {}),
             ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
         };
     }
