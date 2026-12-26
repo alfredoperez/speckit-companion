@@ -23,12 +23,13 @@ A person opens Project health and a tick means that part works. What does not wo
 
 ### Edge Cases
 
+- A formatter or a person edited a command file: it still works, so the row keeps its tick and says so.
 - A project set up for "none" has no assistant.
 - A settings file Spec Kit shares with a person is not a command file, so a change to it is no problem.
 
 ## Requirements
 
-- **FR-001**: The assistant row MUST warn on missing, edited or older command files.
+- **FR-001**: The assistant row MUST warn on missing or older command files, and name edited ones without a warning.
 - **FR-002**: The Spec Kit row MUST warn below the version Companion's own manifest asks for.
 - **FR-003**: The message about an assistant Companion can't send to MUST show once per project.
 - **FR-004**: The doctor MUST warn when an event hook of Companion names a program that is not there.

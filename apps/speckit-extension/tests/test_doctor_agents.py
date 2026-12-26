@@ -84,6 +84,21 @@ class AgentLayout(unittest.TestCase):
             (self.root / rel).write_text("", encoding="utf-8")
         self.assertEqual([f for f in self.findings() if f.severity == "warning"], [])
 
+    def test_it_reads_the_hooks_of_codex_and_the_right_shell_of_copilot(self):
+        files = {".codex/config.toml": '[[hooks.Stop.hooks]]\ncommand = "py3 .specify/events.py speckit.companion.on-stop stop 10"\n',
+                 ".github/hooks/speckit.json": json.dumps({"hooks": {"agentStop": [{
+                     "bash": "python3 .specify/events.py speckit.companion.on-stop stop 10",
+                     "powershell": "& 'python' '.specify/events.py' 'speckit.companion.on-stop' 'stop' '10'"}]}})}
+        for rel, body in {**files, ".specify/events.py": ""}.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(body, encoding="utf-8")
+        with mock.patch("shutil.which", return_value=None):
+            for name, copilot in (("posix", "python3"), ("nt", "python")):
+                with mock.patch("os.name", name):
+                    commands = [text for rel in files for text in dc._hook_commands(self.root / rel)]
+                self.assertEqual([dc._EVENT_HOOK.match(text).group(1).strip("'") for text in commands], ["py3", copilot])
+            self.assertEqual(len(dc._event_findings(self.root)), 2)
+
     def test_an_older_record_without_the_installed_list_still_ignores_leftovers(self):
         self.agent("claude", ".claude/skills/speckit-specify/SKILL.md", ".claude/skills/speckit-companion-specify/SKILL.md")
         self.agent("codex", ".agents/skills/speckit-specify/SKILL.md")

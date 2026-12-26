@@ -2,9 +2,10 @@
 import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
+import * as yaml from 'js-yaml';
 import { followedProvider } from '../../speckit/integrationProvider';
 import { getProviderDisplayName } from '../../ai-providers/aiProvider';
-import { SetupCatalog, SetupItem } from '../../protocol/setup';
+import { SETUP_ID_PATTERN, SetupCatalog, SetupItem } from '../../protocol/setup';
 import { defaultAgent, installedAgents } from '../../speckit/specKitUpgrade';
 import { isNewer, sendsTo } from './specCatalogs';
 
@@ -33,10 +34,11 @@ export function assistantFiles(root: string, id: string, installed: string[] = [
     if (!manifest || !isDoc(manifest.files)) { return null; }
     const others = installed.filter(one => one !== id).map(one => ({ one, files: written(one)?.files }));
     const shared = new Set<string>();
+    const replaced = presetCommands(root);
     const [all, missing, edited]: string[][] = [[], [], []];
     for (const [rel, hash] of Object.entries(manifest.files)) {
-        // Its settings file is shared with the person, so a change there is no fault.
-        if (!rel.includes('speckit') || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) { continue; }
+        // A settings or hook file is shared with the person, so a change there is no fault.
+        if (!rel.includes('speckit') || (isDoc(manifest.ownership_modes) && rel in manifest.ownership_modes) || path.isAbsolute(rel) || rel.split(/[\\/]/).includes('..')) { continue; }
         all.push(rel);
         const file = path.join(root, rel);
         try {
@@ -45,21 +47,46 @@ export function assistantFiles(root: string, id: string, installed: string[] = [
                 ? createHash('sha256').update(fs.readFileSync(file)).digest('hex') : null;
             if (now === hash) { continue; }
             const owner = others.find(({ files }) => now !== null && isDoc(files) && files[rel] === now);
-            if (owner) { shared.add(owner.one); } else { edited.push(rel); }
+            if (owner) { shared.add(owner.one); } else if (!replaced.some(name => dashed(rel).includes(`/${name}`))) { edited.push(rel); }
         } catch { missing.push(rel); }
     }
     return { all, missing, edited, shared: [...shared], version: typeof manifest.version === 'string' ? manifest.version : '' };
 }
 
-/** The extensions whose commands Spec Kit gave to another assistant and not to this one: it writes them only for the active one. */
-function withoutCommands(root: string, id: string): string[] {
+/** `speckit.plan` and `speckit-plan` are one command, spelled for a command file and for a skill. */
+const dashed = (name: string) => name.replace(/\./g, '-');
+
+/** The commands a preset writes its own version of, which Spec Kit's record of the first version does not follow. */
+function presetCommands(root: string): string[] {
+    const presets = readJson(root, 'presets', '.registry')?.presets;
+    const names = (value: unknown): string[] => (typeof value === 'string' ? [dashed(value)]
+        : value && typeof value === 'object' ? Object.values(value).flatMap(names) : []);
+    return Object.values(isDoc(presets) ? presets : {})
+        .flatMap(entry => (isDoc(entry) ? [...names(entry.registered_commands), ...names(entry.registered_skills)] : []));
+}
+
+/** The extensions whose commands are not in this assistant's folder: Spec Kit writes them only for the default. */
+function withoutCommands(root: string, files: string[]): string[] {
+    const own = files.find(file => dashed(file).includes('speckit-specify'));
     const registry = readJson(root, 'extensions', '.registry')?.extensions;
-    return Object.entries(isDoc(registry) ? registry : {}).flatMap(([extension, entry]) => {
-        if (!isDoc(entry) || entry.enabled === false || !isDoc(entry.registered_commands)) { return []; }
-        // An assistant that takes them as skills is not named here, so any skill counts as there.
-        const skills = Array.isArray(entry.registered_skills) && entry.registered_skills.length > 0;
-        return !skills && Object.keys(entry.registered_commands).length && !(id in entry.registered_commands) ? [extension] : [];
+    if (!own || !isDoc(registry)) { return []; }
+    return Object.entries(registry).flatMap(([extension, entry]) => {
+        if (!SETUP_ID_PATTERN.test(extension) || !isDoc(entry) || entry.enabled === false) { return []; }
+        const command = extensionCommand(root, extension);
+        // Forge spells its own commands with dots and an extension's with dashes.
+        const there = [command, dashed(command)].some(name => fs.existsSync(path.join(root, own.replace(/speckit[.-]specify/, name))));
+        return command && !there ? [extension] : [];
     });
+}
+
+/** The first command an extension brings; empty when it brings none. */
+function extensionCommand(root: string, extension: string): string {
+    try {
+        const doc = yaml.load(fs.readFileSync(path.join(root, '.specify', 'extensions', extension, 'extension.yml'), 'utf8')) as Doc | null;
+        const commands = isDoc(doc?.provides) ? doc.provides.commands : undefined;
+        const name = Array.isArray(commands) && isDoc(commands[0]) ? commands[0].name : undefined;
+        return typeof name === 'string' && /^[\w.-]+$/.test(name) ? name : '';
+    } catch { return ''; }
 }
 
 /** `Skills in .claude/skills`, from the first file of it. */
@@ -80,7 +107,7 @@ export function readAssistants(root: string, catalog?: SetupCatalog, cli = ''): 
         const known = [...catalog?.available ?? [], ...catalog?.listed ?? []].find(entry => entry.id === id);
         const follows = followedProvider(id);
         const files = assistantFiles(root, id, installed);
-        const lacks = files ? withoutCommands(root, id) : [];
+        const lacks = files ? withoutCommands(root, files.all) : [];
         const wrong = files ? [
             ...(files.missing.length ? [`${count(files.missing)} ${are(files.missing)} missing`] : []),
             ...(files.edited.length ? [`${count(files.edited)} ${are(files.edited)} edited`] : []),
@@ -98,6 +125,7 @@ export function readAssistants(root: string, catalog?: SetupCatalog, cli = ''): 
                 ...(files?.edited.length ? [{ label: 'Edited', value: files.edited.join(', ') }] : []),
             ],
             ...(files ? {} : { problem: 'Spec Kit has no readable record of its files' }),
+            ...(wrong.length > (files?.edited.length ? 1 : 0) || !files ? { broken: true } : {}),
             ...(wrong.length ? { warning: `${wrong.join('. ')}.`, stale: true } : {}),
             ...(files?.edited.length ? { edited: true } : {}),
             ...(id === active ? { isDefault: true } : {}), ...(follows ? { sends: getProviderDisplayName(follows) } : {}),

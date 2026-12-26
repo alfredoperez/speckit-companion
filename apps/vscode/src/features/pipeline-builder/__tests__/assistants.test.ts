@@ -58,12 +58,30 @@ describe('the assistants of a project', () => {
         expect(readAssistants(root)[0].stale).toBeUndefined();
     });
 
-    it("sees an extension's commands only the active one was given", () => {
-        write('.specify/extensions/.registry', { extensions: {
-            companion: { registered_commands: { claude: ['speckit.companion.plan'] } },
-            off: { enabled: false, registered_commands: { claude: ['speckit.off'] } },
-        } });
+    it("sees an extension's commands only the default was given", () => {
+        write('.specify/integrations/claude.manifest.json', { files: { '.claude/skills/speckit-specify/SKILL.md': hash('') } });
+        write('.specify/integrations/kimi.manifest.json', { files: { '.kimi/commands/speckit.specify.md': hash('') } });
+        for (const id of ['companion', 'off']) {
+            write(`.specify/extensions/${id}/extension.yml`, `provides: { commands: [{ name: speckit.${id}.plan }] }`);
+        }
+        for (const file of ['.claude/skills/speckit-specify/SKILL.md', '.kimi/commands/speckit.specify.md', '.claude/skills/speckit-companion-plan/SKILL.md']) {
+            write(file, '');
+        }
+        write('.specify/extensions/.registry', { extensions: { companion: {}, off: { enabled: false } } });
         expect(readAssistants(root).map(item => item.warning)).toEqual([undefined, 'No commands from companion.']);
+        write('.kimi/commands/speckit.companion.plan.md', '');
+        expect(readAssistants(root)[1].warning).toBeUndefined();
+    });
+
+    it("counts neither a preset's version of a command nor a file it shares with the person as an edit", () => {
+        write(PLAN, 'from the preset');
+        write('.github/hooks/speckit.json', 'mine');
+        write('.specify/integrations/claude.manifest.json', {
+            files: { [PLAN]: hash('plan'), '.github/hooks/speckit.json': hash('theirs') }, ownership_modes: { '.github/hooks/speckit.json': 'partial' },
+        });
+        expect(readAssistants(root)[0].edited).toBe(true);
+        write('.specify/presets/.registry', { presets: { lean: { registered_commands: { claude: ['speckit.plan'] } } } });
+        expect(readAssistants(root)[0].warning).toBeUndefined();
     });
 });
 

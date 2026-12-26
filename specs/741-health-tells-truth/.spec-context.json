@@ -198,5 +198,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.8,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "eb1c83f0",
+      "tree": "a6ec08563f9ed8fb0dd054b6036c6b59070f48e3"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "eb1c83f0",
+      "tree": "a6ec08563f9ed8fb0dd054b6036c6b59070f48e3"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 projectHealth assistants integrationProvider overviewProvider",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.7,
+      "result": "Snapshots:   0 total · Time:        3.015 s, estimated 4 s · Ran all test suites matching /projectHealth|assistants|integrationProvider|overviewProvider/i.",
+      "commit": "eb1c83f0",
+      "tree": "a6ec08563f9ed8fb0dd054b6036c6b59070f48e3"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:25:22.524Z"
+    }
   ]
 }
