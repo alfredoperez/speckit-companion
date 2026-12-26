@@ -136,6 +136,7 @@ export const SpecContextSchema = z.looseObject({
     source: z.string().optional(),
     extends: z.string().optional(),
     supersedes: z.string().optional(),
+    parent: z.string().optional(),
     convergePasses: z
         .array(
             z.looseObject({

@@ -501,6 +501,8 @@ export interface SpecContext {
     extends?: string;
     /** An earlier spec folder this one replaces. */
     supersedes?: string;
+    /** The spec folder whose roadmap this one is a slice of. */
+    parent?: string;
     /** Changes made to the spec after it was written. */
     amendments?: AmendmentEntry[];
     /** Converge passes, appended by the converge start and finish hooks. */

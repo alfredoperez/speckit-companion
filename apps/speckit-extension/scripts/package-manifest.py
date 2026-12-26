@@ -55,6 +55,8 @@ RUNTIME_SCRIPTS = frozenset({
     "companion_config.py",
     # The shell steps of the workflow file, and the routing auto asks for.
     "workflow-state.py",
+    # Specify's optional roadmap node names it: makes the parent and its slices.
+    "roadmap.py",
     # Prints the briefs plan dispatches and records each worker's check-in.
     "dispatch-briefs.py",
     # Run tracing + the doctor. `run_trace` is reached from inside write-context
@@ -228,10 +230,12 @@ def sibling_deps(script: str, existing: set[str]) -> set[str]:
 
 
 def derive_closure() -> set[str]:
-    """The roots plus everything reachable from them, to a fixed point."""
+    """The roots plus everything reachable from them, to a fixed point.
+
+    An optional node is a root too: a project that turns it on runs its script from the release."""
     existing = _script_files()
     closure: set[str] = set()
-    pending = [s for s in direct_refs() if s in existing]
+    pending = [s for s in direct_refs() | node_refs() if s in existing]
     while pending:
         script = pending.pop()
         if script in closure:
