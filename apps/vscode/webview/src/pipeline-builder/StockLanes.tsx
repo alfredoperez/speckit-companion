@@ -30,9 +30,17 @@ export interface HookActions {
     onRemoveHook: (address: Address) => void;
 }
 
+const KIND: Record<StockStepRow['kind'], string> = {
+    command: 'Command', prompt: 'Prompt', shell: 'Shell command', gate: 'Review', branch: 'Branch', loop: 'Loop', other: 'Step',
+};
+
 /** The quiet line under a lane's name. */
 export function laneCounts(step: StockStepRow): string {
     const count = step.hooks.length;
+    if (step.kind !== 'command') {
+        const holds = step.holds === undefined ? '' : ` · ${step.holds} step${step.holds === 1 ? '' : 's'}`;
+        return `${KIND[step.kind]}${holds}`;
+    }
     if (!count) { return '1 command'; }
     const off = step.hooks.filter(hook => !hook.enabled).length;
     return `1 command · ${count} hook${count === 1 ? '' : 's'}${off ? `, ${off} off` : ''}`;
@@ -124,8 +132,8 @@ export function StockLane({ step, number, companion, open, onOpen, onSetHook }: 
                     {slot('before')}
                     <div class="pb-sc-command">
                         <span class="pb-sc-name">{step.label}</span>
-                        <span class="pb-sc-meta">
-                            {[step.command && `/${step.command}`, ...step.writes].filter(Boolean).join(' · ')}
+                        <span class="pb-sc-meta" title={step.runs}>
+                            {step.runs ?? [step.command && `/${step.command}`, ...step.writes].filter(Boolean).join(' · ')}
                         </span>
                     </div>
                     {slot('after')}

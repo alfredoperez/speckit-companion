@@ -707,6 +707,7 @@ const STOCK_STEPS: StockStepRow[] = [
     {
         id: 'review-spec', command: '', kind: 'gate',
         label: 'Review the generated spec before planning.', writes: [], hooks: [],
+        gate: { answers: ['approve', 'reject'], onReject: 'Reject ends the run' },
     },
     {
         id: 'plan', command: 'speckit-plan', kind: 'command', hookStep: 'plan',
@@ -810,6 +811,23 @@ function stockHook(
 export const StockProject: Story = {
     name: '30 · A stock Spec Kit project (Claude Code spelling)',
     render: () => <StockBoard view={stock()} status={null} {...STOCK_ACTIONS} />,
+};
+
+const card = (over: Partial<StockStepRow> & Pick<StockStepRow, 'id' | 'kind' | 'label'>): StockStepRow => (
+    { command: '', writes: [], hooks: [], ...over });
+
+const KIND_STEPS: StockStepRow[] = [
+    STOCK_STEPS[0], STOCK_STEPS[1],
+    card({ id: 'summarize', kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize the plan in five lines for the team channel.' }),
+    card({ id: 'checks', kind: 'shell', label: 'Run in the shell', runs: 'npm test' }),
+    card({ id: 'tests-passed', kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.exit_code == 0', holds: 2 }),
+    card({ id: 'until-done', kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while steps.converge.output.tasks > 0', holds: 1 }),
+    card({ id: 'publish', kind: 'other', label: 'Another kind of step', runs: 'fan-out' }),
+];
+
+export const StockStepKinds: Story = {
+    name: '30d · Every kind of step',
+    render: () => <StockBoard view={stock({ steps: KIND_STEPS, extra: [] })} status={null} {...STOCK_ACTIONS} />,
 };
 
 export const StockBugWorkflow: Story = {

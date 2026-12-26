@@ -103,6 +103,28 @@ describe('the stock workflow read from a project', () => {
         expect(plan.writes).toContain('plan.md');
     });
 
+    it('reads each kind of step as itself, not as a review', () => {
+        const root = project();
+        write(root, '.specify/workflows/mixed/workflow.yml', [
+            'workflow: { id: mixed }', 'steps:',
+            '  - { id: ask, type: prompt, prompt: "Summarize it\\nin short" }',
+            '  - { id: checks, type: shell, run: npm test }',
+            '  - { id: which, type: if, condition: "{{ steps.checks.output.ok }}", then: [{ id: a, command: speckit.plan }], else: [{ id: b, command: speckit.tasks }] }',
+            '  - { id: again, type: do-while, condition: "{{ inputs.more }}", max_iterations: 5, steps: [{ id: c, command: speckit.converge }] }',
+            '  - { id: check, type: gate, message: Look, options: [Yes, Reject], on_reject: retry, show_file: spec.md }',
+            '  - { id: many, type: fan-out }',
+            '  - { id: broken }', ''].join('\n'));
+        expect(readStockWorkflow(root).steps.map(({ kind, label, runs, holds, gate }) => ({ kind, label, runs, holds, gate }))).toEqual([
+            { kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize it' },
+            { kind: 'shell', label: 'Run in the shell', runs: 'npm test' },
+            { kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.ok', holds: 2 },
+            { kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while inputs.more', holds: 1 },
+            { kind: 'gate', label: 'Look', gate: { answers: ['Yes', 'Reject'], onReject: 'Reject asks you again', file: 'spec.md' } },
+            { kind: 'other', label: 'Another kind of step', runs: 'fan-out' },
+            { kind: 'other', label: 'A step that names no command', runs: 'Spec Kit refuses this workflow' },
+        ]);
+    });
+
     it('names the registry step a new hook of a command step goes under, and none for a gate', () => {
         const root = project();
         write(root, '.specify/workflows/speckit/workflow.yml', WORKFLOW);

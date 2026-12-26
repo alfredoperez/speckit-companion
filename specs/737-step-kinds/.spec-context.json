@@ -1,0 +1,173 @@
+{
+  "workflow": "companion",
+  "specName": "Draw every kind of workflow step, slice 1: step kinds",
+  "branch": "1173-step-kinds",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:02:46.599Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:03:57.752Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:03:58.518Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:03:58.519Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:03:58.520Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:03:58.521Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:03:58.847Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:03:59.447Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:03:59.448Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:03:59.448Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:03:59.548Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:04:02.117Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:04:02.834Z"
+    }
+  ],
+  "request": "#1173 Draw every kind of workflow step\n\n## Context\n\nIn a stock project the Workflow Builder draws any step that isn't a command as a review that waits for you. Shell commands, branches and loops all look like that, and the steps inside a branch are hidden. Changes made with overlays don't show, and a turned-off workflow looks normal.\n\n## Goal\n\nThe board shows what the workflow really does.\n\n## Acceptance criteria\n\n- Each kind of step has its own card: command, prompt, shell, review gate, branch, loop, and the rest under one plain card.\n- Steps inside a branch or a loop show, with their hooks.\n- A review gate shows its message, its answers and what a rejection does.\n- Steps an overlay adds or removes are drawn that way, and say which layer they come from.\n- A turned-off workflow says so.\n- The board opens on the project's main workflow, not on the first by name.\n- Template layers match what Spec Kit uses.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. step kinds. 2. branches and loops. 3. overlays, turned-off workflows and layers.\n- `readStockWorkflow` in `stockWorkflow.ts` treats a step without a command as a gate and reads the top level only.\n- `specify workflow resolve` and `specify artifact list --json` give the layers.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "Command, prompt, shell, review, branch and loop steps MUST each read as what they are."
+    },
+    "FR-002": {
+      "title": "A gate MUST show its message, answers, rejection and the file it shows."
+    },
+    "FR-003": {
+      "title": "Any other kind MUST use one plain card that names its type."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Draw each kind of workflow step as what it is",
+  "size": "simple",
+  "approach": "The reader gives every raw step a kind and one line of what it runs; the gate on the join shows its own words",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Prompt, shell, branch, loop and other steps have their own card, and a review shows its message, answers and rejection",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Prompt, shell, branch, loop and other steps have their own card, and a review shows its message, answers and rejection",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Prompt, shell, branch, loop and other steps have their own card, and a review shows its message, answers and rejection",
+      "wave": "T001-T003"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Prompt, shell, branch, loop and other steps have their own card, and a review shows its message, answers and rejection"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:04:02.229Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:04:02.394Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:04:03.126Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}
