@@ -79,6 +79,8 @@ describe('project health', () => {
         assistant('claude');
         fs.rmSync(path.join(root, '.x/speckit.plan.md'));
         expect((await agent()).detail).toContain('1 command file is missing');
+        write('.x/speckit.plan.md', 'mine');
+        expect(await agent()).toMatchObject({ ok: true, detail: 'Claude Code: 1 command file is edited' });
         assistant('none');
         expect(await agent()).toMatchObject({ ok: false, detail: 'None set up' });
     });

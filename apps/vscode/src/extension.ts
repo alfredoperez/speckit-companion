@@ -206,6 +206,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     // persisted query on first paint; the refresh callback closes over
     // `specExplorer` (declared next), resolved lazily at invocation time.
     const overviewProvider = new OverviewProvider(context);
+    const settingsView = vscode.window.createTreeView(Views.settings, { treeDataProvider: overviewProvider });
     let specExplorer!: SpecExplorerProvider;
     const filterState = new SpecsFilterState(context, () => specExplorer.refresh());
     const sortState = new SpecsSortState(context, () => specExplorer.refresh());
@@ -247,7 +248,9 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     );
 
     context.subscriptions.push(
-        vscode.window.registerTreeDataProvider(Views.settings, overviewProvider),
+        settingsView,
+        // Command files can go while the view is hidden, and nothing watches every assistant's folder.
+        settingsView.onDidChangeVisibility(({ visible }) => { if (visible) { overviewProvider.refreshHealth(); } }),
         specsTreeView,
         vscode.window.registerTreeDataProvider(Views.bugs, bugsPane),
         ideasView,
