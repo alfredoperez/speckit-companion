@@ -895,7 +895,7 @@ export type ExtensionToBuilderMessage =
     /** What Project setup lists, sent when it opens and again after a change. */
     | { type: 'projectSetup'; setup: ProjectSetup }
     /** Open Project setup, asked for from outside the board. */
-    | { type: 'openSetup' }
+    | { type: 'openSetup'; tab: SetupKind }
     | { type: 'busy'; busy: boolean }
     /** The projects open in the window, the board's own included. */
     | { type: 'projects'; projects: BuilderProject[]; project: string }

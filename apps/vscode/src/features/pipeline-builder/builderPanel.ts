@@ -150,7 +150,7 @@ export class PipelineBuilderPanel {
         private readonly outputChannel: vscode.OutputChannel,
         private readonly workspaceRoot: string,
         private readonly fromMenu = false,
-        private setupWanted = false,
+        private setupWanted?: SetupKind,
     ) {
         this.panel.webview.html = this.html();
         this.panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -199,7 +199,7 @@ export class PipelineBuilderPanel {
     }
 
     static show(
-        context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string, setup = false,
+        context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string, setup?: SetupKind,
     ): void {
         const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
@@ -211,7 +211,7 @@ export class PipelineBuilderPanel {
         if (shown) {
             shown.panel.reveal();
             if (project && project !== shown.workspaceRoot) { void shown.choose(project, setup); return; }
-            if (setup) { shown.openSetup(); }
+            if (setup) { shown.openSetup(setup); }
             void shown.send();
             return;
         }
@@ -230,20 +230,20 @@ export class PipelineBuilderPanel {
             panel, context, outputChannel, workspaceRoot, false, setup);
     }
 
-    private openSetup(): void {
-        this.setupWanted = !this.listening;
-        if (this.listening) { void this.post({ type: 'openSetup' }); }
+    private openSetup(tab: SetupKind): void {
+        this.setupWanted = this.listening ? undefined : tab;
+        if (this.listening) { void this.post({ type: 'openSetup', tab }); }
     }
 
     /** A new board on the same tab, so a write already queued still finishes in the project it was made for. */
-    private switchTo(root: string, fromMenu = false, setup = false): void {
+    private switchTo(root: string, fromMenu = false, setup?: SetupKind): void {
         this.retire();
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
             this.panel, this.context, this.outputChannel, root, fromMenu, setup);
     }
 
     /** The person asked for another project, so an unsaved edit is theirs to keep. */
-    private async choose(root: string, setup = false): Promise<void> {
+    private async choose(root: string, setup?: SetupKind): Promise<void> {
         if (this.hasDraft) {
             const action = 'Discard and switch';
             const choice = await vscode.window.showWarningMessage(
@@ -274,7 +274,7 @@ export class PipelineBuilderPanel {
     private readonly handlers: DispatcherMap<BuilderToExtensionMessage, []> = {
         ready: async () => {
             this.listening = true;
-            if (this.setupWanted) { this.openSetup(); }
+            if (this.setupWanted) { this.openSetup(this.setupWanted); }
             await this.send();
         },
         readSetup: async () => {
@@ -1365,6 +1365,7 @@ export function registerPipelineBuilderCommands(
         vscode.commands.registerCommand('speckit.companion.openPipelineBuilder',
             (row?: { projectRoot?: string }) => PipelineBuilderPanel.show(context, outputChannel, row?.projectRoot)),
         vscode.commands.registerCommand(PROJECT_SETUP_COMMAND,
-            () => PipelineBuilderPanel.show(context, outputChannel, undefined, true)),
+            (tab?: unknown) => PipelineBuilderPanel.show(
+                context, outputChannel, undefined, SETUP_KINDS.find(kind => kind === tab) ?? 'extension')),
     );
 }

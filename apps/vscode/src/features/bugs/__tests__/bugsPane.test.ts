@@ -171,7 +171,7 @@ describe('the Bugs pane', () => {
     describe('given no bugs', () => {
         it('offers to install the bug extension when it is missing', () => {
             const [row, ...rest] = groups(project({}, '.specify'));
-            expect(rest).toEqual([]);
+            expect(rest.map(other => other.command?.arguments)).toEqual([['bundle']]);
             expect(row.label).toBe("Install Spec Kit's bug extension");
             expect(row.command?.arguments).toEqual(['bug']);
         });

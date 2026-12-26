@@ -78,6 +78,15 @@ function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[]
     }
 }
 
+function bundlePoints(verb: SetupVerb, item: SetupItem): string[] {
+    const parts = detail(item, 'Adds');
+    if (verb === 'add') { return [parts ? `Adds: ${parts}.` : `Adds ${item.facts || 'what its repository lists'}.`]; }
+    if (verb === 'update') {
+        return [...(parts ? [`Brings up to date: ${parts}.`] : []), 'Changes made to those files here are lost.'];
+    }
+    return [...(parts ? [`Removes: ${parts}.`] : []), 'What another bundle still needs stays.'];
+}
+
 const NOUN: Record<SetupKind, string> = { extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset' };
 
 /** What the dialog says before a change. */
@@ -87,6 +96,7 @@ export function question(request: SetupRequest, item: SetupItem): Question {
     const by = verb === 'add' && item.author ? `by ${item.author}` : '';
     return {
         lead: [`Spec Kit ${NOUN[kind]}`, version, by].filter(Boolean).join(' · '),
-        points: kind === 'preset' ? presetPoints(verb, item) : kind === 'extension' ? extensionPoints(request, item) : [],
+        points: kind === 'preset' ? presetPoints(verb, item) : kind === 'extension' ? extensionPoints(request, item)
+            : kind === 'bundle' ? bundlePoints(verb, item) : [],
     };
 }

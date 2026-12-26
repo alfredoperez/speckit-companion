@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { Commands } from '../../core/constants';
+import { Commands, PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { BaseTreeDataProvider } from '../../core/providers/BaseTreeDataProvider';
 import { getProjectRoot, hasSpecKitMarker } from '../../core/projectRoot';
 import type { ReportFile, ReportSet } from '../reports/reportSet';
@@ -31,6 +31,8 @@ export interface ProcessPaneConfig<K extends string, T extends ProcessItem<K>> {
     icon(item: T): vscode.ThemeIcon;
     extensionId: ProcessExtensionId;
     installLabel: string;
+    /** The bundle that adds the extension with its workflow, offered in Project setup. */
+    bundleLabel: string;
     emptyLabel(): string;
     /** A row shown ahead of the groups, for a setting that moved the folder this pane reads. */
     settingNote?(root: string): { label: string; tooltip: string; setting: string } | undefined;
@@ -78,7 +80,7 @@ export class ProcessPaneProvider<K extends string, T extends ProcessItem<K>> ext
         const note = [...this.settingNoteRow(root), ...this.extensionNoteRow(extension, items.length)];
         if (items.length === 0) {
             if (!hasSpecKitMarker(root)) return note;
-            return extension.disabled ? note : [...note, this.nothingToList(root)];
+            return extension.disabled ? note : [...note, ...this.nothingToList(root)];
         }
 
         return [...note, ...this.config.groups
@@ -126,7 +128,7 @@ export class ProcessPaneProvider<K extends string, T extends ProcessItem<K>> ext
         return [row];
     }
 
-    private nothingToList(root: string): ProcessRow {
+    private nothingToList(root: string): ProcessRow[] {
         if (processExtensionState(root, this.config.extensionId) === 'absent') {
             const row = new ProcessRow(this.config.installLabel, vscode.TreeItemCollapsibleState.None, 'process-install');
             row.id = `${this.config.set.id}:install`;
@@ -136,12 +138,17 @@ export class ProcessPaneProvider<K extends string, T extends ProcessItem<K>> ext
                 title: this.config.installLabel,
                 arguments: [this.config.extensionId],
             };
-            return row;
+            const bundle = new ProcessRow(this.config.bundleLabel, vscode.TreeItemCollapsibleState.None, 'process-install');
+            bundle.id = `${this.config.set.id}:bundle`;
+            bundle.iconPath = new vscode.ThemeIcon('package');
+            bundle.description = 'The extension and a guided workflow';
+            bundle.command = { command: PROJECT_SETUP_COMMAND, title: this.config.bundleLabel, arguments: ['bundle'] };
+            return [row, bundle];
         }
         const row = new ProcessRow(this.config.emptyLabel(), vscode.TreeItemCollapsibleState.None, 'process-empty');
         row.id = `${this.config.set.id}:empty`;
         row.iconPath = new vscode.ThemeIcon('info');
-        return row;
+        return [row];
     }
 
     private groupRow(group: ProcessGroup, members: T[], readOnly: boolean): ProcessRow {

@@ -23,6 +23,7 @@ const config: ProcessPaneConfig<BugReportKind, BugReport> = {
     icon: () => new vscode.ThemeIcon('bug'),
     extensionId: 'bug',
     installLabel: "Install Spec Kit's bug extension",
+    bundleLabel: 'Or add the bug fix bundle',
     emptyLabel: () => 'No bugs yet.',
 };
 
@@ -109,7 +110,7 @@ describe('a process pane with nothing to list', () => {
     it('offers the install when the extension is not there', () => {
         open(emptyProject('.specify'));
         const [row, ...rest] = pane().getChildren();
-        expect(rest).toEqual([]);
+        expect(rest.map(other => other.command?.arguments)).toEqual([['bundle']]);
         expect(row.label).toBe("Install Spec Kit's bug extension");
         expect(row.contextValue).toBe('process-install');
         expect(row.command?.command).toBe('speckit.processes.installExtension');

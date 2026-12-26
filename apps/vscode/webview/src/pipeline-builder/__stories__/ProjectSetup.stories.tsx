@@ -88,6 +88,18 @@ export const SetupRemoveGit: Story = {
 export const SetupOldSpecKit: Story = {
     name: '21 · A Spec Kit too old for a tab', render: () => show('extension', { setup: { ...SETUP, unsupported: ['extension'] } }),
 };
+export const SetupAddBundle: Story = {
+    name: '22 · Adding a bundle names its parts',
+    render: () => (
+        <>
+            {show('bundle')}
+            <div class="builder pb-su-over">
+                <SetupDialog item={SETUP.catalogs.bundle.available[0]} onRun={noop} onCancel={noop}
+                    request={{ kind: 'bundle', id: 'assess', verb: 'add' }} />
+            </div>
+        </>
+    ),
+};
 const ask = (verb: 'update' | 'remove', width?: string) => (
     <>
         {show('preset', { narrow: Boolean(width) }, width)}
