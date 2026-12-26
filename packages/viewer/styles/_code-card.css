@@ -87,11 +87,6 @@
   padding: 0 var(--sk-space-2);
 }
 
-#markdown-content .code-kind--sketch {
-  color: var(--sk-success);
-  border-color: var(--sk-success);
-}
-
 #markdown-content .code-lines {
   --code-num-w: 36px;
   display: grid;

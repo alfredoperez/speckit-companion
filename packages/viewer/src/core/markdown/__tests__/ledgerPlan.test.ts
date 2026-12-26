@@ -274,3 +274,27 @@ describe('sections beside each other', () => {
         expect(html).toContain('pl-tree');
     });
 });
+
+describe('file counts', () => {
+    const plan = (...rows: string[]) => preprocessProjectTree(['## Project Structure', '', '```text', 'src/', ...rows, '```'].join('\n'));
+    const heading = (html: string) => html.match(/<h2 class="lg-heading">(.*?)<\/h2>/)![1]!.replace(/<[^>]+>/g, '');
+
+    it('covers the files of a marked folder, and lets a file say otherwise', () => {
+        const out = plan('├── draft/  # NEW', '│   ├── a.ts  # the slice', '│   ├── b.ts', '│   └── c.ts  # CHANGE: keep', '└── d.ts');
+        expect(heading(out)).toBe('Project Structure 4 · 2 new · 1 modified');
+    });
+    it.each(['# [NEW] the hook', '# **new**: the hook', '# the hook (new)', '← new', '// added', '(new)'])('counts a file marked "%s" as new', (mark) => {
+        expect(heading(plan(`├── a.ts ${mark}`, '└── b.ts'))).toBe('Project Structure 2 · 1 new');
+    });
+    it.each(['(new file)', '**New file**: the hook', '`update` command handler', '(add/remove) buttons'])('keeps the whole note "%s"', (note) => {
+        expect(plan(`├── a.ts # ${note}`, '└── b.ts')).toContain(`title="${note.replace(/`/g, '')}"`);
+    });
+    it('leaves a file that says it is unchanged out of its folder\'s mark', () => {
+        expect(heading(plan('├── draft/  # changed', '│   ├── a.ts', '│   └── b.ts # unchanged'))).toBe('Project Structure 2 · 1 modified');
+    });
+    it('does not read "created by" as a mark', () => {
+        const out = plan('├── tasks.md # created by /speckit-tasks', '└── b.ts');
+        expect(heading(out)).toBe('Project Structure 2');
+        expect(out).toContain('created by /speckit-tasks');
+    });
+});

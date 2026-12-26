@@ -363,7 +363,7 @@ export function renderStatesCard(body: string, info: FenceInfo, context: BlockCo
     const proposed = states.filter((s) => s.proposed).length;
     const title = info.title || context.rawTitle;
     const titleHtml = title ? `<span class="states-title">${escapeHtml(title)}</span>` : '';
-    const legend = `<span class="states-legend">${states.length} state${states.length === 1 ? '' : 's'}${proposed ? ` · <span class="states-legend-new">${proposed} proposed</span>` : ''}</span>`;
+    const legend = `<span class="states-legend">${states.length} state${states.length === 1 ? '' : 's'}${proposed ? ` · ${proposed} proposed` : ''}</span>`;
     const list = states.map((s, i) =>
         `<li data-state="${i}"><span class="states-list-name">${escapeHtml(s.name)}</span> <span class="states-sentence">${escapeHtml(s.sentence)}</span>${movesHtml(parsed, i)}</li>`).join('');
     const frames = states.map((s) => (s.shows ? renderScreenFrameByName(s.shows) : null));

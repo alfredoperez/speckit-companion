@@ -1,0 +1,322 @@
+{
+  "workflow": "companion",
+  "specName": "Plan page faults",
+  "branch": "1233-plan-page-faults",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:13:25.891Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.266Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.652Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.653Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.654Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.655Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:13:28.824Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.669Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.670Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.670Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.670Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.670Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:19:05.699Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:19:13.397Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:19:13.627Z"
+    }
+  ],
+  "request": "The Plan page: four faults still on next\n\nPart of #1229.\n\nA read-through of nine real plans found faults on the Plan page that are still on `next`.\n\n## Still wrong\n\n| What is wrong | Today's picture |\n|---|---|\n| \"14 files · 7 modified\" leaves out new files that are marked another way, and a folder's mark does not cover the files in it. | `stock/plan-light.png` |\n| Call paths and names are cut with an ellipsis. | `normal/plan-light.png` |\n| The states legend and the kind of a code card print in capitals. File paths were fixed in #1217. | `normal/plan-light.png` |\n| \"SKETCH\" is green on an item that is not done. | `normal/plan-light.png` |\n\n## Seen in the 25 December pictures, confirm on `next` first\n\n| What was seen | Picture |\n|---|---|\n| Gate notes end in a stray full stop. | `normal/plan-light.png` |\n| The plan's title is 40px and the spec's is 30px, with an empty strip above. | `stock/plan-light.png`, `stock/spec-light.png` |\n| The \"①\" marker in States has no note. | `normal/plan-light.png` |\n| Blocks end on two or three different right edges. | `normal/plan-light.png` |\n\n## Done when\n\n- The file counts match the files the plan lists, however a new file is marked.\n- A call path shows in full, wrapped if it has to be.\n- Nothing the plan wrote in lower case prints in capitals.\n- Green is used only for something done or passed.\n- One test per fault in the first table fails before the fix.\n\n<details><summary>Technical details</summary>\n\n- `packages/viewer/src/core/markdown/ledger/plan.ts`: lines 258 to 290 and 316 to 317 (file counts), 131 to 133 and 158 (gate notes).\n- `packages/viewer/styles/_calls.css:106-112` and `:134-140`, `_ledger-plan.css:244-268`, `_code-card.css:90-93`.\n- The always-open gate card is not here. It waits for its drawing (part 3, gate line).\n- Critique findings 20, 21, 30, 38, 41, 45, 61 and 63.\n\n</details>",
+  "unattended": true,
+  "classification": {
+    "projectedFiles": 9,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Fix the Plan page's faults",
+  "approach": "One mark reader in the tree parser; the rest in styles",
+  "size": "simple",
+  "source": "#1233",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/__tests__/statesShows.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/screenCard.ts",
+        "packages/viewer/src/core/markdown/statesCard.ts",
+        "packages/viewer/styles/_calls.css",
+        "packages/viewer/styles/_code-card.css",
+        "packages/viewer/styles/_content.css",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_states.css",
+        "packages/viewer/styles/_typography.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/__tests__/statesShows.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/screenCard.ts",
+        "packages/viewer/src/core/markdown/statesCard.ts",
+        "packages/viewer/styles/_calls.css",
+        "packages/viewer/styles/_code-card.css",
+        "packages/viewer/styles/_content.css",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_states.css",
+        "packages/viewer/styles/_typography.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/__tests__/statesShows.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/screenCard.ts",
+        "packages/viewer/src/core/markdown/statesCard.ts",
+        "packages/viewer/styles/_calls.css",
+        "packages/viewer/styles/_code-card.css",
+        "packages/viewer/styles/_content.css",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_states.css",
+        "packages/viewer/styles/_typography.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/__tests__/statesShows.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/screenCard.ts",
+        "packages/viewer/src/core/markdown/statesCard.ts",
+        "packages/viewer/styles/_calls.css",
+        "packages/viewer/styles/_code-card.css",
+        "packages/viewer/styles/_content.css",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_states.css",
+        "packages/viewer/styles/_typography.css"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/__tests__/statesShows.test.ts",
+        "packages/viewer/src/core/markdown/__tests__/ledgerPlan.test.ts",
+        "packages/viewer/src/core/markdown/ledger/plan.ts",
+        "packages/viewer/src/core/markdown/screenCard.ts",
+        "packages/viewer/src/core/markdown/statesCard.ts",
+        "packages/viewer/styles/_calls.css",
+        "packages/viewer/styles/_code-card.css",
+        "packages/viewer/styles/_content.css",
+        "packages/viewer/styles/_ledger-plan.css",
+        "packages/viewer/styles/_ledger-spec.css",
+        "packages/viewer/styles/_states.css",
+        "packages/viewer/styles/_typography.css"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "verified": [
+    {
+      "what": "Real documents drawn in light, dark and narrow",
+      "result": "looked at"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "17418bc7",
+      "tree": "54adbd5103d997e02701c01e16381788ee766239"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest readingCss statesShows ledgerPlan",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "result": "Snapshots:   0 total · Time:        2.099 s, estimated 3 s · Ran all test suites matching /readingCss|statesShows|ledgerPlan/i.",
+      "commit": "17418bc7",
+      "tree": "54adbd5103d997e02701c01e16381788ee766239"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Counts follow every mark, call paths wrap, labels keep their case, one title size and one right edge"
+    }
+  },
+  "last_action": "Reviewed once and fixed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether a plan marks files in a way no spec here uses",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 22 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:19:13.208Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:19:13.208Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:19:13.208Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:19:13.446Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:19:13.500Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:19:13.718Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

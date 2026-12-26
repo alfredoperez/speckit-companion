@@ -1062,8 +1062,9 @@ function preprocessTechnicalContext(markdown) {
     lastIsOpen = false;
     if (!facts.length) return;
     const open = facts.filter((f) => OPEN_VALUE.test(f.val)).length;
-    const shown = facts.slice(0, 6).map(cell).join("");
-    const rest = facts.slice(6);
+    const visible = facts.length === 7 ? 7 : 6;
+    const shown = facts.slice(0, visible).map(cell).join("");
+    const rest = facts.slice(visible);
     const more = rest.length ? `<details class="pl-more"><summary>${rest.length} more facts \xB7 ${escapeHtml(rest.map((f) => f.key.replace(/[*`]/g, "")).join(", "))}</summary><div class="tech-grid">${rest.map(cell).join("")}</div></details>` : "";
     out.push(section("lg-fam-data", null, "Technical context", sectionHeading("Technical context", facts.length, open ? `${open} open` : ""), `<div class="tech-grid">${shown}</div>${more}`));
     facts = [];
@@ -1239,10 +1240,27 @@ function preprocessComplexity(markdown) {
   }
   return out.join("\n");
 }
-var NEW_WORD = /^(?:already\s+)?(?:NEW|ADD(?:ED)?|CREATE[D]?)\b[\s:—–-]*/i;
-var MOD_WORD = /^(?:already\s+)?(?:MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?)\b[\s:—–-]*/i;
+var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
+var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
+var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+var CHANGE_MARKS = [
+  new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, "i")
+];
+var SAYS_OTHERWISE = /^\(?(?:unchanged|untouched|existing|as is|no change|keep|kept|delete[ds]?|remove[ds]?)\b/i;
+var FILE_NAME = /^[\w.@\-/*{}]+$/;
+var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
+function readChange(note2) {
+  for (const mark of CHANGE_MARKS) {
+    const m = note2.match(mark);
+    if (m) return { change: m[1] ? "new" : "modified", note: note2.replace(m[0], "").replace(/^(?:#|\/\/)\s*/, "") };
+  }
+  return { change: "", note: note2 };
+}
 function parseTree(codeLines) {
   const entries = [];
+  const covers = [];
   const indents = [];
   const parents = [];
   let marks = 0;
@@ -1252,9 +1270,9 @@ function parseTree(codeLines) {
     const rest = raw.slice(pre.length);
     if (!rest.trim()) continue;
     if (/[├└│]|^\s*[|+\\]--/.test(raw)) marks++;
-    const hash = rest.search(/\s+[#+~](?:\s|$)/);
+    const hash = rest.search(NOTE_START);
     const name = (hash >= 0 ? rest.slice(0, hash) : rest).trim();
-    let comment = hash >= 0 ? rest.slice(hash).replace(/^\s*#?\s*/, "").trim() : "";
+    let comment = hash >= 0 ? rest.slice(hash).replace(/^\s*(?:#|\/\/|←|<--?)?\s*/, "").trim() : "";
     const mark = comment.match(/^([+~])(?:\s+|$)/);
     if (mark) comment = `${mark[1] === "+" ? "new" : "modified"}: ${comment.slice(mark[0].length)}`;
     if (!name) continue;
@@ -1265,16 +1283,11 @@ function parseTree(codeLines) {
     const dir = name.endsWith("/");
     const path = parents.join("") + name;
     if (dir) parents[depth] = name;
-    let change = "";
-    let note2 = comment;
-    if (NEW_WORD.test(comment)) {
-      change = "new";
-      note2 = comment.replace(NEW_WORD, "");
-    } else if (MOD_WORD.test(comment)) {
-      change = "modified";
-      note2 = comment.replace(MOD_WORD, "");
-    }
-    entries.push({ depth, name, dir, path, change, note: note2 });
+    const own = readChange(comment);
+    const covered = depth > 0 && FILE_NAME.test(name) && !SAYS_OTHERWISE.test(comment);
+    const change = own.change || (covered ? covers[depth - 1] : "");
+    covers[depth] = dir ? change : "";
+    entries.push({ depth, name, dir, path, change, note: own.note });
   }
   const looksLikeTree = entries.length >= 2 && (marks > 0 || entries.some((e) => e.dir) || entries.some((e) => e.depth > 0));
   return looksLikeTree ? entries : null;
@@ -1292,7 +1305,7 @@ function treeName(e) {
   const cut = e.name.replace(/\/$/, "").lastIndexOf("/") + 1;
   const pre = cut ? `<span class="pl-tree-pre">${escapeHtml(e.name.slice(0, cut))}</span>` : "";
   const base = escapeHtml(e.name.slice(cut));
-  if (e.dir || !/^[\w.@\-/*{}]+$/.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
+  if (e.dir || !FILE_NAME.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
   return `<span class="pl-tree-name lg-file" data-file="${escapeHtml(e.path).replace(/"/g, "&quot;")}">${pre}${base}</span>`;
 }
 function treeHtml(entries, withId, title) {
@@ -2477,7 +2490,7 @@ function buildScreen(rawTitle, body, noteLines) {
   return { ...header, parts: parsed.parts, notes: list };
 }
 var dotHtml = (part, notes) => {
-  if (part.dot === null) return "";
+  if (part.dot === null || !notes) return "";
   const note2 = notes.get(part.dot);
   const label = escapeHtml(`Note ${part.dot}: ${(note2?.lead ?? "").replace(/\*\*|`/g, "")}`);
   return `<button type="button" class="screen-dot" data-n="${part.dot}" aria-label="${label}">${part.dot}</button>`;
@@ -2518,17 +2531,15 @@ function countHtml(def) {
   }
   return { html: bits.map((b) => b.html).join(" \xB7 "), label: bits.map((b) => b.label).join(", ") };
 }
-function renderScreenFrame(def) {
-  const notes = new Map(def.notes.map((note2) => [note2.n, note2]));
+function renderScreenFrame(def, notes) {
   return `<div class="screen-frame">${def.parts.map((part) => renderPart(part, notes)).join("")}</div>`;
 }
 function renderScreenCard(def, hidden = "") {
-  const notes = new Map(def.notes.map((note2) => [note2.n, note2]));
   const summary = countHtml(def);
   const count = summary.html ? `<span class="screen-count" title="${escapeHtml(summary.label)}" aria-label="${escapeHtml(summary.label)}">${summary.html}</span>` : "";
   const quote = hidden ? `<span class="line-content" hidden>${escapeHtml(hidden)}</span>` : "";
   const list = def.notes.length ? `<ol class="screen-notes">${def.notes.map((note2) => `<li class="screen-note" value="${note2.n}" data-n="${note2.n}" tabindex="0"><span class="screen-note-n" aria-hidden="true">${note2.n}</span><span class="screen-note-text">${noteHtml(note2)}</span></li>`).join("")}</ol>` : "";
-  const frame = renderScreenFrame(def);
+  const frame = renderScreenFrame(def, new Map(def.notes.map((note2) => [note2.n, note2])));
   return `<div class="screen-card" data-screen="${escapeHtml(def.name)}"><div class="screen-head"><span class="screen-badge">screen</span><span class="screen-title">${escapeHtml(def.title || def.name)}</span>${count}</div>${quote}<div class="screen-body">${frame}${list}</div></div>`;
 }
 function renderScreenBlock(body, _info, context) {
@@ -2560,7 +2571,7 @@ function renderScreenByName(name) {
 }
 function renderScreenFrameByName(name) {
   const def = index.get(name);
-  return def ? renderScreenFrame(def) : null;
+  return def ? renderScreenFrame(def, null) : null;
 }
 
 // packages/viewer/src/core/markdown/codeCard.ts
@@ -2928,7 +2939,7 @@ function renderStatesCard(body, info, context) {
   const proposed = states.filter((s) => s.proposed).length;
   const title = info.title || context.rawTitle;
   const titleHtml = title ? `<span class="states-title">${escapeHtml(title)}</span>` : "";
-  const legend = `<span class="states-legend">${states.length} state${states.length === 1 ? "" : "s"}${proposed ? ` \xB7 <span class="states-legend-new">${proposed} proposed</span>` : ""}</span>`;
+  const legend = `<span class="states-legend">${states.length} state${states.length === 1 ? "" : "s"}${proposed ? ` \xB7 ${proposed} proposed` : ""}</span>`;
   const list = states.map((s, i) => `<li data-state="${i}"><span class="states-list-name">${escapeHtml(s.name)}</span> <span class="states-sentence">${escapeHtml(s.sentence)}</span>${movesHtml(parsed, i)}</li>`).join("");
   const frames = states.map((s) => s.shows ? renderScreenFrameByName(s.shows) : null);
   const shown = frames[start] ? `<div class="states-shown">${frames[start]}</div>` : "";

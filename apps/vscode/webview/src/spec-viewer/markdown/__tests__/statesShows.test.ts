@@ -45,15 +45,14 @@ describe('a state that shows a screen', () => {
 
         expect(row()?.querySelector('.screen-frame')).not.toBeNull();
         expect(row()?.textContent).toContain('Approve');
-        expect(row()?.querySelector('.screen-dot')).not.toBeNull();
         expect(row()?.previousElementSibling?.classList.contains('states-moves')).toBe(true);
     });
 
-    it('leaves out the screen header and the notes list', () => {
+    it('leaves out the screen header, the notes list and the markers that point at it', () => {
         mount(`${STATES}\n\n${SCREEN}`);
         pick(1);
 
-        expect(row()?.querySelector('.screen-head, .screen-notes')).toBeNull();
+        expect(row()?.querySelector('.screen-head, .screen-notes, .screen-dot')).toBeNull();
     });
 
     it('swaps it away when another state is picked', () => {

@@ -9,9 +9,9 @@
 
 /* Document scale: a strong page title, quiet bounded sections. */
 #markdown-content h1 {
-    font-size: clamp(30px, 5vw, 40px);
+    font-size: 30px;
     font-weight: 700;
-    line-height: 1.05;
+    line-height: 1.15;
     letter-spacing: -0.04em;
     margin: 0 0 30px 0;
     color: var(--sk-header-title);
