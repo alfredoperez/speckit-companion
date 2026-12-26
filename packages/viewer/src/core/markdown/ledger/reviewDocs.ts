@@ -398,11 +398,17 @@ export function renderVerifyChecklist(steps: VerifyStep[], interactive: boolean,
     const more = folded.size
         ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>`
         : '';
+    const fix = interactive && steps.some((s) => s.state === 'fail')
+        ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>'
+        : '';
     const counts = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
-    return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}</section>`;
+    return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}${fix}</section>`;
 }
 
-export function preprocessVerifyChecklist(markdown: string, source = markdown): string {
+interface VerifyDoc { steps: VerifyStep[]; looseNotes: string[]; interactive: boolean; out: string[] }
+
+/** The steps of a do-this, see-that list with what a person marked each one, or null when the document has none. */
+export function readVerifyDoc(markdown: string, source = markdown): VerifyDoc | null {
     const lines = markdown.split('\n');
     const interactive = VERIFY_DOC.test(markdown);
     let inFence = false;
@@ -411,7 +417,7 @@ export function preprocessVerifyChecklist(markdown: string, source = markdown): 
         if (FENCE.test(lines[i]!)) { inFence = !inFence; continue; }
         if (!inFence && STEP.test(lines[i]!)) { start = i; break; }
     }
-    if (start < 0) return markdown;
+    if (start < 0) return null;
 
     const src = source.split('\n');
     const steps: VerifyStep[] = [];
@@ -453,6 +459,12 @@ export function preprocessVerifyChecklist(markdown: string, source = markdown): 
             out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
         }
     }
-    const html = emit(renderVerifyChecklist(steps, interactive, looseNotes));
-    return out.map((l) => (l === '\u0000CHECKLIST\u0000' ? html : l)).join('\n');
+    return { steps, looseNotes, interactive, out };
+}
+
+export function preprocessVerifyChecklist(markdown: string, source = markdown): string {
+    const doc = readVerifyDoc(markdown, source);
+    if (!doc) return markdown;
+    const html = emit(renderVerifyChecklist(doc.steps, doc.interactive, doc.looseNotes));
+    return doc.out.map((l) => (l === '\u0000CHECKLIST\u0000' ? html : l)).join('\n');
 }

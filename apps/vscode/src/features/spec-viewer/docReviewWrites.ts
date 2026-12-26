@@ -1,4 +1,5 @@
 import type { DecisionEntry, ReviewComment, SpecContext } from '../../core/types/specContext';
+import type { VerifyStep } from 'speckit-viewer/core/markdown/ledger/reviewDocs';
 import { extractBlock } from './extractBlock';
 
 const STEP = /^(\s*[-*][ \t]+)\[([ xX])\]([ \t]+\*\*Do:\*\*)/;
@@ -47,6 +48,31 @@ export function applyVerifyResult(text: string, step: number, result: 'pass' | '
         if (after < lines.length && lines[after]!.trim()) lines.splice(after, 0, '');
     }
     return lines.join(eol);
+}
+
+const HAND_RESULT = 'passed by hand';
+
+/** The record's side of verify.md: one check per passed step, and how many steps still wait for a person. */
+export function recordHandChecks(ctx: SpecContext, steps: VerifyStep[]): SpecContext {
+    const prior = Array.isArray(ctx.verified) ? ctx.verified : [];
+    const kept = prior.filter((v) => typeof v === 'string' || v.result !== HAND_RESULT);
+    const passed = steps.filter((s) => s.state === 'pass');
+    const open = steps.filter((s) => s.state === '' || s.state === 'fail').length;
+    return {
+        ...ctx,
+        verified: [...kept, ...passed.map((s) => ({ what: s.doText, result: HAND_RESULT }))],
+        last_action: open
+            ? `Waits for a person's check: ${open} of ${steps.length} steps in verify.md are open`
+            : `Checked by hand: ${passed.length} of ${steps.length} steps passed`,
+    };
+}
+
+/** What "Fix failed steps" sends, or null when no step failed. */
+export function failedStepsPrompt(target: string, steps: VerifyStep[]): string | null {
+    const failed = steps.filter((s) => s.state === 'fail');
+    if (!failed.length) return null;
+    const rows = failed.map((s) => `- Step ${s.n}: ${s.doText}${s.see ? ` Expected: ${s.see}` : ''} What happened: ${s.note}`);
+    return `A person checked this spec by hand, and these steps of ${target} failed. Find the cause of each in the code and fix it, with a test where one can catch it. Leave ${target} as it is: the person checks each step again and marks it.\n\n${rows.join('\n')}`;
 }
 
 /** The step number (1-based) of the step line at `at`, counting steps outside code fences as the viewer does. */

@@ -6332,6 +6332,11 @@
   padding: 10px 16px;
   font-size: 13px;
 }
+:where(.sk-viewer) #markdown-content .sk-vc-fix {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
 :where(.sk-viewer) #markdown-content .sk-vc-more {
   color: var(--sk-text-muted);
 }

@@ -71,6 +71,26 @@ describe('the review parts on the host', () => {
             expect(d.sendContentUpdateMessage).toHaveBeenCalledWith(dir, 'verify');
         });
 
+        it('records a passed step as a check, and takes it back when the step fails', async () => {
+            const written = captureWrite({ ...ctx(), verified: ['tests pass'] });
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'pass', lineNum: 3 });
+            const passed = written.get();
+            expect(passed.verified).toContainEqual({ what: 'reload the board', result: 'passed by hand' });
+            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('the filter reset');
+            const again = captureWrite(passed);
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 });
+            expect(again.get().verified).not.toContainEqual(expect.objectContaining({ what: 'reload the board' }));
+        });
+
+        it('sends the failed steps, with what the person saw, to the assistant', async () => {
+            const d = deps(dir);
+            await createMessageHandlers(dir, d)({ type: 'fixFailedSteps' });
+            expect(d.executeInTerminal).not.toHaveBeenCalled();
+            fs.appendFileSync(path.join(dir, 'verify.md'), '\n## What did not work\n\n- **Step 1:** the filter reset\n');
+            await createMessageHandlers(dir, d)({ type: 'fixFailedSteps' });
+            expect(d.executeInTerminal).toHaveBeenCalledWith(expect.stringMatching(/Step 1: reload the board.*What happened: the filter reset/));
+        });
+
         it('asks for the note on fail and writes it under a new heading', async () => {
             (vscode.window.showInputBox as jest.Mock).mockResolvedValue('the filter reset');
             await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 });

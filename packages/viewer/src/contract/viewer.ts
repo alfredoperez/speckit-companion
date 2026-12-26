@@ -564,6 +564,10 @@ export type DocReviewAction =
           step: number;
           result: 'pass' | 'fail' | 'skip' | 'none';
           lineNum: number;
+      }
+    // Send the failed verify.md steps to the assistant
+    | {
+          type: 'fixFailedSteps';
       };
 
 /** The rows of a "Decisions needed" card and the label each is written with. */

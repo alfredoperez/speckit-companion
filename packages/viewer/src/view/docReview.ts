@@ -218,6 +218,8 @@ export function setupDocReview(): void {
         const result = target.closest<HTMLElement>('[data-vc-result]');
         if (result) return isReadOnlyPage() ? undefined : onVerifyResult(result);
 
+        if (target.closest('[data-vc-fix]')) return isReadOnlyPage() ? undefined : onAction({ type: 'fixFailedSteps' });
+
         const showAll = target.closest<HTMLElement>('[data-vc-showall]');
         const list = showAll?.closest<HTMLElement>('.sk-vc');
         if (list) list.dataset.all = 'true';

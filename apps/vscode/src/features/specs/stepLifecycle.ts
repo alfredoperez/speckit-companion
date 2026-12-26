@@ -118,7 +118,11 @@ export async function setStatus(
     try {
         await updateSpecContext(
             specDir,
-            ctx => {
+            stored => {
+                // A closed spec waits for nobody, so the note about its check by hand goes with the status.
+                const ctx = status === 'completed' && stored.last_action?.startsWith("Waits for a person's check")
+                    ? { ...stored, last_action: undefined }
+                    : stored;
                 // Only converge's own hook closes converge; a finish stamped here would bill the wait to it.
                 if (ctx.currentStep === 'converge') return { ...ctx, status };
                 const at = new Date().toISOString();

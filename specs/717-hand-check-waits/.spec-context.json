@@ -1,0 +1,352 @@
+{
+  "workflow": "companion",
+  "specName": "A spec that needs a person's check waits for it",
+  "branch": "1161-hand-check-waits",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:37:07.880Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.084Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.353Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.354Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.355Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.356Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:40:31.534Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.879Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.879Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.879Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.880Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.880Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.880Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:40:31.913Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:41:12.179Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:41:12.645Z"
+    }
+  ],
+  "request": "#1161 A spec that needs a person's check waits for it\n\n## Context\n\nThe More checks and Brownfield templates say a person opens the result before the spec is done. In Auto and in a workflow run, the spec can complete with nobody looking. A check that passes is saved as a concern, and pressing Fail leads nowhere.\n\n## Goal\n\n\"Checked by hand\" means a person looked.\n\n## Acceptance criteria\n\n- In Auto and in a workflow run, a spec that needs a hand check stays at Implemented and says it waits for one.\n- A step marked Pass is recorded as a check, not as a concern.\n- A step marked Fail offers \"Fix failed steps\", which sends the failed steps to the assistant.\n- The plan's by-hand steps and the docs agree on where Pass and Fail appear.\n\n<details><summary>Technical details</summary>\n\n- `nodes/implement/verify-manually.md` records \"verified by hand\" through `--concern`; use `--verified`.\n- `handleVerifyResult` in `apps/vscode/src/features/spec-viewer/messageHandlers.ts` only edits the file.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "The script holds the spec open, not the assistant",
+      "why": "An instruction can be skipped; the script is the only way a run completes",
+      "rejected": "Asking the assistant not to run converge",
+      "by": "agent",
+      "at": "2026-12-26T02:40:30.353Z"
+    }
+  ],
+  "expectations": [
+    "Marking steps on the Copilot board"
+  ],
+  "context": [
+    "area: apps/speckit-extension/scripts/write-context.py",
+    "area: apps/vscode/src/features/spec-viewer/messageHandlers.ts"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Converge NOT complete a spec while a step of `verify.md` is open or failed.",
+      "tests": [
+        "apps/speckit-extension/tests/test_converge_completes.py"
+      ]
+    },
+    "FR-002": {
+      "title": "The run say that the spec waits for a check.",
+      "tests": [
+        "apps/speckit-extension/tests/test_converge_completes.py"
+      ]
+    },
+    "FR-003": {
+      "title": "A step marked Pass be recorded as a check.",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "A failed step offer Fix failed steps, which sends the failed steps.",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "The docs say Pass and Fail appear in `verify.md`, not in the plan.",
+      "assumes": "read on the page"
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "A verify.md written in another shape than the template's is not read, so it holds nothing",
+  "intent": "Checked by hand means a person looked",
+  "size": "simple",
+  "source": "#1161",
+  "approach": "The one script that completes a spec after converge reads `verify.md` first",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): a spec that needs a person's check waits for it",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/tests/test_converge_completes.py",
+        "apps/vscode/src/features/spec-viewer/__tests__/docReviewHandlers.test.ts",
+        "apps/vscode/src/features/spec-viewer/docReviewWrites.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/viewer.ts"
+      ],
+      "wave": "T001-T006"
+    }
+  },
+  "verified": [
+    {
+      "what": "Converge completes",
+      "command": "cd apps/speckit-extension && python3 -m unittest tests.test_converge_completes",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 20.3,
+      "result": "---------------------------------------------------------------------- · Ran 16 tests in 20.192s · OK",
+      "commit": "a588bf56",
+      "tree": "ea7a7ebbbf4c679fb001efd20ad8aac4734d8233"
+    },
+    {
+      "what": "Review handlers",
+      "command": "npx jest apps/vscode/src/features/spec-viewer/__tests__/docReview",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.8,
+      "result": "Snapshots:   0 total · Time:        6.637 s, estimated 13 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/docReview/i.",
+      "commit": "a588bf56",
+      "tree": "ea7a7ebbbf4c679fb001efd20ad8aac4734d8233"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "a588bf56",
+      "tree": "ea7a7ebbbf4c679fb001efd20ad8aac4734d8233"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 4 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:41:12.292Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:41:12.392Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:41:12.804Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -61,7 +61,8 @@ import {
   removeComment as removeCommentFromCtx,
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
-import { applyVerifyResult, keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
+import { readVerifyDoc } from "speckit-viewer/core/markdown/ledger/reviewDocs";
+import { applyVerifyResult, failedStepsPrompt, keptDecisionText, pickDecisionText, recordDecision, recordHandChecks, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
 import { isFeatureSpecFile, stepDocType } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
@@ -234,6 +235,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     pickOption: (msg, dir, deps) => handlePickOption(dir, msg, deps),
     answerPlan: (msg, dir, deps) => handleAnswerPlan(dir, msg, deps),
     verifyResult: (msg, dir, deps) => handleVerifyResult(dir, msg, deps),
+    fixFailedSteps: (_msg, dir, deps) => handleFixFailedSteps(dir, deps),
   };
 }
 
@@ -837,11 +839,26 @@ async function handleVerifyResult(
       deps.outputChannel.appendLine(`[SpecViewer] verify.md changed under the page: line ${lineNum} is no longer step ${step}`);
     } else if (next !== text) {
       await fs.promises.writeFile(doc.filePath, next, "utf-8");
+      await persistContextMutation(specDirectory, (ctx) => recordHandChecks(ctx, readVerifyDoc(next)?.steps ?? []), deps);
     }
   } catch (error) {
     deps.outputChannel.appendLine(`[SpecViewer] Could not write verify.md: ${error}`);
   }
   await resend();
+}
+
+/** Sends the failed steps of verify.md, with what the person saw, to the assistant. */
+async function handleFixFailedSteps(specDirectory: string, deps: MessageHandlerDependencies): Promise<void> {
+  const instance = deps.getInstance(specDirectory);
+  const doc = instance?.state.availableDocuments.find((d) => d.exists && path.basename(d.filePath) === "verify.md");
+  if (!instance || !doc) return;
+  try {
+    const text = await fs.promises.readFile(doc.filePath, "utf-8");
+    const prompt = failedStepsPrompt(`${instance.state.changeRoot || specDirectory}/${doc.fileName}`, readVerifyDoc(text)?.steps ?? []);
+    if (prompt) await deps.executeInTerminal(prompt);
+  } catch (error) {
+    deps.outputChannel.appendLine(`[SpecViewer] Could not send the failed steps: ${error}`);
+  }
 }
 
 const REVIEW_CHOICES = new Set(["keep", "overrule", "answer"]);

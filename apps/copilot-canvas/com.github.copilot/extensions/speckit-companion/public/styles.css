@@ -429,7 +429,7 @@ button { font: inherit; color: inherit; }
 .viewer-scope .dossier { grid-column: 1 / -1; }
 .viewer-scope .line-add-btn,
 .viewer-scope .calls-strike,
-.viewer-scope :is(.sk-rf-actions, .sk-dc-hint, .sk-dc-open, .sk-dc-pick, .sk-vc-actions, .sk-vc-empty, .sk-vc-fold, .sk-vc-foot) { display: none !important; }
+.viewer-scope :is(.sk-rf-actions, .sk-dc-hint, .sk-dc-open, .sk-dc-pick, .sk-vc-actions, .sk-vc-empty, .sk-vc-fold, .sk-vc-foot, .sk-vc-fix) { display: none !important; }
 .viewer-scope #markdown-content .sk-vc .sk-vc-row[data-folded] { display: grid; }
 .viewer-scope #markdown-content input[type="checkbox"],
 .viewer-scope #markdown-content .ck-item { pointer-events: none; }

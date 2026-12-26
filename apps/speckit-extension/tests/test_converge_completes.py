@@ -46,6 +46,23 @@ class ConvergeCompletes(unittest.TestCase):
         self.assertEqual(status, "completed")
         self.assertEqual({h.get("by") for h in completes}, {"extension"})
 
+    def test_a_hand_check_nobody_finished_holds_the_spec_open(self):
+        page = "# Verify by hand: X\n\n- [{}] **Do:** open it\n      **See:** a list\n- [ ] **Do:** reload\n      **See:** the list\n"
+        self.implemented("- [x] **T001** done")
+        verify = self.spec / "verify.md"
+        still_open = [page.format(" "), page.format("x"),
+                      page.format("x") + "\n## What did not work\n\n- **Step 2:** it was empty\n"]
+        for text in still_open:
+            verify.write_text(text, encoding="utf-8")
+            self.write("--hook", "finish", "--step", "converge")
+            self.assertEqual(self.status()[0], "implemented", text)
+        self.assertIn("Waits for a person's check: 1 of 2", self.ctx()["last_action"])
+        verify.write_text(page.format("x") + "\n## What did not work\n\n_(leave empty if everything passed)_\n"
+                          "\n## Skipped\n\n- **Step 2:** no network here\n", encoding="utf-8")
+        self.write("--hook", "finish", "--step", "converge")
+        self.assertEqual(self.status()[0], "completed")
+        self.assertNotIn("last_action", self.ctx())
+
     def test_a_clean_converge_without_a_recorded_start_completes(self):
         self.implemented("- [x] **T001** done")
         self.write("--hook", "finish", "--step", "converge")
