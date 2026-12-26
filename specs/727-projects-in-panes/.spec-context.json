@@ -1,0 +1,375 @@
+{
+  "workflow": "companion",
+  "specName": "Bugs, Ideas and Steering know every open project",
+  "branch": "1168-projects-in-panes",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:49.144Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.235Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.480Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.481Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.482Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.483Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:59:50.644Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:50.898Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:50.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:50.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:50.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:59:50.930Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:06:03.521Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:06:03.799Z"
+    }
+  ],
+  "request": "Several projects: bugs, ideas and nested projects (slice 1: the panes)\n\n## Context\n\nThe Specs list groups specs by project when several are open. Bugs, Ideas and Steering show only one project and don't say which. A repository opened at its root doesn't find projects in its folders. Rows for bugs and ideas have no menu.\n\n## Goal\n\nSeveral projects work the same in every pane.\n\n## Acceptance criteria\n\n- Bugs and Ideas group by project when more than one is open.\n- New Bug and New Idea ask which project, as New Spec does.\n- Steering shows the files of the project you pick, `project.md` included.\n- A repository with projects in its folders offers to open them, instead of offering to create one at the root.\n- Bug and idea rows have Copy path, Reveal and Delete. Delete asks first.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. the panes. 2. nested projects. 3. the row menu.\n- `apps/vscode/src/features/processes/processPaneProvider.ts`, `processCreateCommands.ts`; `core/projectRoot.ts`; `steeringExplorerProvider.ts`. Reuse the grouping the Specs list has.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Projects nested in a repository",
+    "The menu on a bug or idea row"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Bugs and Ideas MUST group by project when more than one is open",
+      "tests": [
+        "apps/vscode/src/features/processes/__tests__/processPaneProvider.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "New Bug and New Idea MUST ask which project when more than one is open",
+      "tests": [
+        "apps/vscode/src/features/process-create/__tests__/processCreateCommands.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "A bug or idea's step MUST run in its own project",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/bugPanel.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Steering MUST show the picked project's files, project.md included",
+      "tests": [
+        "apps/vscode/src/features/steering/__tests__/steeringExplorerProvider.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Several projects in one window work the same in every pane",
+  "size": "simple",
+  "source": "#1168",
+  "approach": "Group rows by project in the shared Bugs and Ideas pane, as Specs does",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Bugs, Ideas and Steering know every open project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/core/constants.ts",
+        "apps/vscode/src/extension.ts",
+        "apps/vscode/src/features/agents/agentManager.ts",
+        "apps/vscode/src/features/bugs/__tests__/bugsPane.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateCommands.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateProvider.test.ts",
+        "apps/vscode/src/features/process-create/processCreateCommands.ts",
+        "apps/vscode/src/features/process-create/processCreateProvider.ts",
+        "apps/vscode/src/features/processes/__tests__/processPaneProvider.test.ts",
+        "apps/vscode/src/features/processes/processCommands.ts",
+        "apps/vscode/src/features/processes/processPaneProvider.ts",
+        "apps/vscode/src/features/skills/skillManager.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/bugPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/ideaPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/reportPanels.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/steering/__tests__/steeringExplorerProvider.test.ts",
+        "apps/vscode/src/features/steering/steeringCommands.ts",
+        "apps/vscode/src/features/steering/steeringExplorerProvider.ts",
+        "apps/vscode/src/features/steering/steeringManager.ts",
+        "apps/vscode/src/features/steering/types.ts",
+        "apps/vscode/src/speckit/processExtensions.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Bugs, Ideas and Steering know every open project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/core/constants.ts",
+        "apps/vscode/src/extension.ts",
+        "apps/vscode/src/features/agents/agentManager.ts",
+        "apps/vscode/src/features/bugs/__tests__/bugsPane.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateCommands.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateProvider.test.ts",
+        "apps/vscode/src/features/process-create/processCreateCommands.ts",
+        "apps/vscode/src/features/process-create/processCreateProvider.ts",
+        "apps/vscode/src/features/processes/__tests__/processPaneProvider.test.ts",
+        "apps/vscode/src/features/processes/processCommands.ts",
+        "apps/vscode/src/features/processes/processPaneProvider.ts",
+        "apps/vscode/src/features/skills/skillManager.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/bugPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/ideaPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/reportPanels.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/steering/__tests__/steeringExplorerProvider.test.ts",
+        "apps/vscode/src/features/steering/steeringCommands.ts",
+        "apps/vscode/src/features/steering/steeringExplorerProvider.ts",
+        "apps/vscode/src/features/steering/steeringManager.ts",
+        "apps/vscode/src/features/steering/types.ts",
+        "apps/vscode/src/speckit/processExtensions.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Bugs, Ideas and Steering know every open project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/core/constants.ts",
+        "apps/vscode/src/extension.ts",
+        "apps/vscode/src/features/agents/agentManager.ts",
+        "apps/vscode/src/features/bugs/__tests__/bugsPane.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateCommands.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateProvider.test.ts",
+        "apps/vscode/src/features/process-create/processCreateCommands.ts",
+        "apps/vscode/src/features/process-create/processCreateProvider.ts",
+        "apps/vscode/src/features/processes/__tests__/processPaneProvider.test.ts",
+        "apps/vscode/src/features/processes/processCommands.ts",
+        "apps/vscode/src/features/processes/processPaneProvider.ts",
+        "apps/vscode/src/features/skills/skillManager.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/bugPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/ideaPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/reportPanels.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/steering/__tests__/steeringExplorerProvider.test.ts",
+        "apps/vscode/src/features/steering/steeringCommands.ts",
+        "apps/vscode/src/features/steering/steeringExplorerProvider.ts",
+        "apps/vscode/src/features/steering/steeringManager.ts",
+        "apps/vscode/src/features/steering/types.ts",
+        "apps/vscode/src/speckit/processExtensions.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Bugs, Ideas and Steering know every open project",
+      "files": [
+        "apps/vscode/src/ai-providers/aiProvider.ts",
+        "apps/vscode/src/core/constants.ts",
+        "apps/vscode/src/extension.ts",
+        "apps/vscode/src/features/agents/agentManager.ts",
+        "apps/vscode/src/features/bugs/__tests__/bugsPane.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateCommands.test.ts",
+        "apps/vscode/src/features/process-create/__tests__/processCreateProvider.test.ts",
+        "apps/vscode/src/features/process-create/processCreateCommands.ts",
+        "apps/vscode/src/features/process-create/processCreateProvider.ts",
+        "apps/vscode/src/features/processes/__tests__/processPaneProvider.test.ts",
+        "apps/vscode/src/features/processes/processCommands.ts",
+        "apps/vscode/src/features/processes/processPaneProvider.ts",
+        "apps/vscode/src/features/skills/skillManager.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/bugPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/__tests__/ideaPanel.test.ts",
+        "apps/vscode/src/features/spec-viewer/messageHandlers.ts",
+        "apps/vscode/src/features/spec-viewer/reportPanels.ts",
+        "apps/vscode/src/features/spec-viewer/specViewerProvider.ts",
+        "apps/vscode/src/features/steering/__tests__/steeringExplorerProvider.test.ts",
+        "apps/vscode/src/features/steering/steeringCommands.ts",
+        "apps/vscode/src/features/steering/steeringExplorerProvider.ts",
+        "apps/vscode/src/features/steering/steeringManager.ts",
+        "apps/vscode/src/features/steering/types.ts",
+        "apps/vscode/src/speckit/processExtensions.ts",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Steering shows one project at a time",
+      "why": "Its rows for the user are the same for every project",
+      "rejected": "A copy of every section per project",
+      "by": "agent",
+      "at": "2026-12-26T03:05:52.446Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Several projects in one window work the same in every pane"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether an assistant in an editor panel follows the project its prompt names",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.3,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "f702e19c",
+      "tree": "afd9034d907b001263e33c683a9963b235c18eb7"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "f702e19c",
+      "tree": "afd9034d907b001263e33c683a9963b235c18eb7"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:06:03.077Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:06:03.077Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:06:03.077Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:06:03.575Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:06:03.640Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:06:03.916Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

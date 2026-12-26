@@ -41,14 +41,14 @@ export class SkillManager {
     /**
      * Get list of skills from all sources
      */
-    async getSkillList(type: SkillType | 'all' = 'all'): Promise<SkillInfo[]> {
+    async getSkillList(type: SkillType | 'all' = 'all', projectRoot = getProjectRoot()): Promise<SkillInfo[]> {
         const skills: SkillInfo[] = [];
         const { skillsDir, userSkillsDir = skillsDir } = getProviderPaths();
 
         // Get project skills
         if (skillsDir && (type === 'project' || type === 'all')) {
-            if (this.workspaceRoot) {
-                const projectSkillsPath = path.join(this.workspaceRoot, skillsDir);
+            if (projectRoot) {
+                const projectSkillsPath = path.join(projectRoot, skillsDir);
                 skills.push(...await this.getSkillsFromDirectory(projectSkillsPath, 'project'));
             }
         }

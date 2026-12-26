@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { SteeringManager } from './steeringManager';
 import { SteeringExplorerProvider } from './steeringExplorerProvider';
+import { Commands } from '../../core/constants';
 import { reportSteeringOpened } from '../../core/telemetry';
 
 /**
@@ -19,7 +20,7 @@ export function registerSteeringCommands(
         }),
 
         vscode.commands.registerCommand('speckit.steering.create', async () => {
-            await steeringManager.createCustom();
+            await steeringManager.createCustom(steeringExplorer.project());
         }),
 
         vscode.commands.registerCommand('speckit.steering.refine', async (item: any) => {
@@ -40,8 +41,10 @@ export function registerSteeringCommands(
         }),
 
         vscode.commands.registerCommand('speckit.steering.createProjectRule', async () => {
-            await steeringManager.createProjectSteeringFile();
+            await steeringManager.createProjectSteeringFile(steeringExplorer.project());
         }),
+
+        vscode.commands.registerCommand(Commands.steering.pickProject, () => steeringExplorer.pickProject()),
 
         vscode.commands.registerCommand('speckit.steering.refresh', async () => {
             outputChannel.appendLine('[Manual Refresh] Refreshing steering explorer...');

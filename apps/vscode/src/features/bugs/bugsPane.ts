@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import type { ProcessPaneConfig } from '../processes/processPaneProvider';
 import { BUG_SET, BugReport, BugReportKind, BugState, readBugReports, staleReports } from './bugReports';
 import { formatSeconds, gateLabel } from './engineRuns';
@@ -47,5 +47,5 @@ export const bugsPaneConfig: ProcessPaneConfig<BugReportKind, BugReport> = {
     },
     extensionId: 'bug',
     installLabel: "Install Spec Kit's bug extension",
-    emptyLabel: () => `No bugs yet. Start one with /${formatCommandForProvider('speckit.bug.assess')}.`,
+    emptyLabel: root => `No bugs yet. Start one with /${formatCommandForProvider('speckit.bug.assess', undefined, dispatchRoot(root))}.`,
 };

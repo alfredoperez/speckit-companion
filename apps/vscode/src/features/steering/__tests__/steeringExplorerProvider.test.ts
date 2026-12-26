@@ -76,6 +76,23 @@ describe('SteeringExplorerProvider', () => {
             expect(roots.map(r => r.label)).toEqual(['Companion', 'Gemini']);
         });
 
+        it('shows the files of the project you pick, project.md included', async () => {
+            (vscode.workspace as any).workspaceFolders = ['/api', '/web'].map(root => ({ uri: { fsPath: root }, name: root.slice(1) }));
+            (mockFs.statSync as jest.Mock).mockReturnValue({});
+            (mockFs.existsSync as jest.Mock).mockImplementation((p: any) => p === '/web/.specify/memory/project.md');
+            expect((await provider.getChildren()).map(r => r.label)).toEqual(['Project: api', 'Gemini']);
+
+            (vscode.window.showQuickPick as jest.Mock).mockImplementationOnce(async (items: Array<{ root: string }>) => items[1]);
+            await provider.pickProject();
+            const roots = await provider.getChildren();
+            expect(roots.map(r => r.label)).toEqual(['Project: web', 'Gemini', 'SpecKit Project Files']);
+            const files = await provider.getChildren(roots[2]);
+            expect(files.map(r => r.resourcePath)).toEqual(['/web/.specify/memory/project.md']);
+
+            (vscode.workspace as any).workspaceFolders = [{ uri: { fsPath: '/api' }, name: 'api' }];
+            expect(provider.project()).toBe('/api');
+        });
+
         it('names the spec-kit section SpecKit Project Files when it has content', async () => {
             (mockFs.existsSync as jest.Mock).mockImplementation((p: any) =>
                 String(p).endsWith('constitution.md')

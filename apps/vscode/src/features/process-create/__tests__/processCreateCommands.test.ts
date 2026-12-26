@@ -1,3 +1,6 @@
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
 import * as vscode from 'vscode';
 import { registerProcessCreateCommands } from '../processCreateCommands';
 import { processExtensionInfo } from '../../../speckit/processExtensions';
@@ -37,7 +40,7 @@ describe.each([
         await handlerFor(command)();
 
         expect(info).toHaveBeenCalledWith('/ws', extensionId);
-        expect(provider.show).toHaveBeenCalledWith(kind);
+        expect(provider.show).toHaveBeenCalledWith(kind, '/ws');
         expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
     });
 
@@ -55,7 +58,7 @@ describe.each([
         (vscode.window.showWarningMessage as jest.Mock).mockResolvedValue('Install');
         await handlerFor(command)();
 
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.processes.installExtension', extensionId);
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.processes.installExtension', extensionId, '/ws');
         expect(provider.show).not.toHaveBeenCalled();
     });
 
@@ -65,7 +68,7 @@ describe.each([
         await handlerFor(command)();
 
         expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(`${warning} It is turned off.`, 'Turn it on');
-        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.processes.enableExtension', extensionId);
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.processes.enableExtension', extensionId, '/ws');
         expect(provider.show).not.toHaveBeenCalled();
     });
 
@@ -76,6 +79,22 @@ describe.each([
         expect(vscode.window.showErrorMessage).toHaveBeenCalled();
         expect(info).not.toHaveBeenCalled();
         expect(provider.show).not.toHaveBeenCalled();
+    });
+
+    it('asks which project when several are open, and opens nothing when the person backs out', async () => {
+        const roots = ['api', 'web'].map(name => fs.mkdtempSync(path.join(os.tmpdir(), `${name}-`)));
+        for (const root of roots) fs.mkdirSync(path.join(root, '.specify'));
+        (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = roots.map(root => ({ uri: { fsPath: root }, name: path.basename(root) }));
+        state.mockReturnValue('present');
+        const pick = vscode.window.showQuickPick as jest.Mock;
+        pick.mockResolvedValueOnce(undefined);
+        await handlerFor(command)();
+        expect(provider.show).not.toHaveBeenCalled();
+
+        pick.mockImplementationOnce(async (items: Array<{ root: string }>) => items[1]);
+        await handlerFor(command)();
+        expect(provider.show).toHaveBeenCalledWith(kind, roots[1]);
+        roots.forEach(root => fs.rmSync(root, { recursive: true }));
     });
 
     it('returns a promise so the command can be awaited', () => {

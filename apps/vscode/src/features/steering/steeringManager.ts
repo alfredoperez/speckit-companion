@@ -2,10 +2,11 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
 import { getAIProvider } from '../../extension';
+import { elsewhereNote } from '../../ai-providers/aiProvider';
 import { ConfigManager } from '../../core/utils/configManager';
 import { runInTerminal } from '../../core/utils/terminalUtils';
 import { NotificationUtils } from '../../core/utils/notificationUtils';
-import { getProjectRoot } from '../../core/projectRoot';
+import { getOpenProjects, getProjectRootForPath } from '../../core/projectRoot';
 
 export class SteeringManager {
     private configManager: ConfigManager;
@@ -21,7 +22,7 @@ export class SteeringManager {
         return this.configManager.getPath('steering');
     }
 
-    async createCustom() {
+    async createCustom(projectRoot: string | undefined) {
         const description = await vscode.window.showInputBox({
             title: 'Create Steering Document',
             prompt: 'Describe what guidance you need for your project',
@@ -33,7 +34,6 @@ export class SteeringManager {
             return;
         }
 
-        const projectRoot = getProjectRoot();
         if (!projectRoot) {
             vscode.window.showErrorMessage('No workspace folder open');
             return;
@@ -54,7 +54,7 @@ The document should:
 3. Include code examples where appropriate
 4. Be referenced in CLAUDE.md with a @-mention`;
 
-            await getAIProvider().executeInTerminal(prompt, 'SpecKit - Create Steering');
+            await getAIProvider().executeInTerminal(prompt + elsewhereNote(projectRoot), 'SpecKit - Create Steering', { projectRoot });
 
             await NotificationUtils.showAutoDismissNotification('Claude is creating a steering document. Check the terminal for progress.');
         } catch (error) {
@@ -68,7 +68,7 @@ The document should:
 
             const prompt = `The steering document "${documentName}" has been deleted from ${this.getSteeringBasePath()}.
 
-Please update CLAUDE.md to remove any references to this deleted document.`;
+Please update ${getOpenProjects().length > 1 ? path.join(getProjectRootForPath(documentPath) ?? '', 'CLAUDE.md') : 'CLAUDE.md'} to remove any references to this deleted document.`;
 
             await NotificationUtils.showAutoDismissNotification(`Deleting "${documentName}" and updating CLAUDE.md...`);
 
@@ -91,14 +91,13 @@ Please update CLAUDE.md to remove any references to this deleted document.`;
         }
     }
 
-    async init() {
-        const projectRoot = getProjectRoot();
+    async init(projectRoot: string | undefined) {
         if (!projectRoot) {
             vscode.window.showErrorMessage('No workspace folder open');
             return;
         }
 
-        const existingDocs = await this.getSteeringDocuments();
+        const existingDocs = await this.getSteeringDocuments(projectRoot);
         if (existingDocs.length > 0) {
             const existingNames = existingDocs.map(doc => doc.name).join(', ');
             const confirm = await vscode.window.showWarningMessage(
@@ -129,7 +128,7 @@ Based on the project structure and code, create steering documents for:
 
 Update CLAUDE.md to reference these new steering documents.`;
 
-            await getAIProvider().executeInTerminal(prompt, 'SpecKit - Init Steering');
+            await getAIProvider().executeInTerminal(prompt + elsewhereNote(projectRoot), 'SpecKit - Init Steering', { projectRoot });
 
             await NotificationUtils.showAutoDismissNotification('Steering documents generation started. Check the terminal for progress.');
         });
@@ -144,13 +143,12 @@ Analyze the document and:
 3. Fill in any gaps in coverage
 4. Update based on current best practices`;
 
-        await getAIProvider().executeInTerminal(prompt, 'SpecKit - Refine Steering');
+        await getAIProvider().executeInTerminal(prompt, 'SpecKit - Refine Steering', { projectRoot: getProjectRootForPath(uri.fsPath) });
 
         await NotificationUtils.showAutoDismissNotification('Claude is refining the steering document. Check the terminal for progress.');
     }
 
-    async getSteeringDocuments(): Promise<Array<{ name: string, path: string }>> {
-        const projectRoot = getProjectRoot();
+    async getSteeringDocuments(projectRoot: string | undefined): Promise<Array<{ name: string, path: string }>> {
         if (!projectRoot) {
             return [];
         }
@@ -170,10 +168,10 @@ Analyze the document and:
         }
     }
 
-    async createProjectSteeringFile() {
+    async createProjectSteeringFile(projectRoot: string | undefined) {
         const terminal = vscode.window.createTerminal({
             name: 'Claude Code - Init',
-            cwd: getProjectRoot(),
+            cwd: projectRoot,
             location: {
                 viewColumn: vscode.ViewColumn.Two
             }
