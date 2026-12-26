@@ -94,6 +94,20 @@ describe('the board on a stock Spec Kit project', () => {
         expect(host.querySelectorAll('.pb-sl')).toHaveLength(2);
     });
 
+    it('opens a hook on the card that was pressed when two branches run the same command', async () => {
+        const hook = { when: 'after' as const, step: 'plan', index: 0, extension: 'git', command: 'git.commit', description: '', enabled: true, optional: false, conditional: false };
+        const plan = { id: 'plan', command: 'speckit-plan', kind: 'command' as const, label: 'Plan', writes: [], hooks: [hook], hookStep: 'plan' };
+        const branch = {
+            id: 'which', command: '', kind: 'branch' as const, label: 'Pick one way', writes: [], hooks: [],
+            arms: [{ label: 'Then', steps: [plan] }, { label: 'Otherwise', steps: [{ ...plan, id: 'again' }] }],
+        };
+        const host = mount(<StockBoard view={{ ...view(), steps: [branch] }} status={null} {...ACTIONS} />);
+        const rows = () => Array.from(host.querySelectorAll<HTMLElement>('.pb-sh-open'));
+        rows()[1].click();
+        await flush();
+        expect(rows().map(row => row.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    });
+
     it('puts each lane\'s before hooks above its command and after hooks below it', () => {
         const host = mount(<StockBoard view={view()} status={null} {...ACTIONS} />);
 
