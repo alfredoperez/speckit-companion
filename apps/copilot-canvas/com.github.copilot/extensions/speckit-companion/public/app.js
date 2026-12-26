@@ -643,6 +643,7 @@ function renderDetail() {
         el('div', { class: 'head-pills' },
             statusPill(spec),
             spec.workflow ? el('span', { class: 'pill tier-muted', title: 'Workflow' }, spec.workflow) : null,
+            detail.pullRequest ? el('a', { class: 'pill tier-info', href: detail.pullRequest.url, target: '_blank', rel: 'noopener', title: detail.pullRequest.url }, `Pull request${detail.pullRequest.number ? ` #${detail.pullRequest.number}` : ''}`) : null,
             spec.pendingReviews ? el('span', { class: 'pill tier-review', title: 'Review comments not applied yet' }, `${spec.pendingReviews} review ${spec.pendingReviews === 1 ? 'note' : 'notes'}`) : null,
             spec.lastActivity ? el('span', { class: 'pill tier-muted', title: spec.lastActivity }, `active ${relativeTime(spec.lastActivity)}`) : null));
 

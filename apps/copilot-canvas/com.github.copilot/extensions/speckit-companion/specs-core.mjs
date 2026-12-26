@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'n
 import { join, basename, relative, resolve, sep } from 'node:path';
 import { listTasks, phaseProgress } from './tasks.mjs';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from './vendor/viewer-markdown.mjs';
-import { renderOverview } from './overview.mjs';
+import { pullRequestOf, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import {
     DEFAULT_SPEC_DIRS,
@@ -220,6 +220,7 @@ export function readSpecDetail(root, id, { html = true } = {}) {
         taskList: listTasks(tasksText),
         phases: phaseProgress(tasksText),
         overviewHtml,
+        pullRequest: pullRequestOf(ctx),
         timing: stepTiming(ctx),
         history,
         intent: typeof ctx.intent === 'string' ? ctx.intent : null,

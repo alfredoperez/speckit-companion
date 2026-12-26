@@ -33,6 +33,12 @@ function derived(ctx) {
     }
 }
 
+/** The pull request a run opened, as the header links it, or null. */
+export function pullRequestOf(ctx) {
+    const vs = derived(ctx);
+    return vs?.prUrl ? { url: vs.prUrl, number: vs.prNumber ?? null } : null;
+}
+
 /** Coverage rows from the viewer's derivation, with named test files checked against the workspace. */
 export function coverageRows(ctx, root) {
     const rows = derived(ctx ?? {})?.coverage ?? [];
@@ -40,10 +46,10 @@ export function coverageRows(ctx, root) {
     return [...checked].sort((a, b) => a.req.localeCompare(b.req, undefined, { numeric: true }));
 }
 
-function runLog(ctx) {
+function runLog(ctx, vs) {
     const lastAction = text(ctx.last_action);
     const concerns = list(ctx.concerns).map(c => (typeof c === 'string' ? c : c?.note)).filter(c => typeof c === 'string');
-    const files = list(ctx.files_modified).filter(f => typeof f === 'string');
+    const files = vs?.filesModified ?? [];
     if (!lastAction && !concerns.length && !files.length) return '';
     return '<details class="dossier-log"><summary>Run log</summary><div class="dossier-log__body">'
         + (lastAction ? `<p class="dossier-log__last-action">${e(lastAction)}</p>` : '')
@@ -69,6 +75,6 @@ export function renderOverview(ctx, root, options = {}) {
     } else if (text(ctx.intent)) {
         sections = `<section class="dossier-intent" aria-label="Intent"><p class="dossier-kicker">Intent</p><p class="dossier-intent__statement">${e(text(ctx.intent))}</p></section>`;
     }
-    const body = sections + runLog(ctx);
+    const body = sections + runLog(ctx, vs);
     return body ? `<div class="dossier">${body}</div>` : '';
 }

@@ -244,12 +244,10 @@ export function canonicalStatusLabel(status?: string | null): string | null {
 
 /**
  * Compute a human-readable badge text from spec-context fields.
- * When progress is non-null (in-progress work), appends "..." suffix.
  */
 export function computeBadgeText(
     ctx?: {
         currentStep?: string | null;
-        progress?: string | null;
         currentTask?: string | null;
         status?: string;
         stepHistory?: Record<string, { startedAt?: string; completedAt?: string | null }>;
@@ -271,18 +269,16 @@ export function computeBadgeText(
     if (ctx.status === SpecStatuses.COMPLETED) return 'COMPLETED';
     if (ctx.status === SpecStatuses.ARCHIVED) return 'ARCHIVED';
 
-    const inProgress = ctx.progress != null;
     const effectiveStepHistory = derivedStepHistory ?? ctx.stepHistory;
     const stepCompleted = ctx.currentStep && effectiveStepHistory?.[ctx.currentStep]?.completedAt;
 
     // Show next action based on current step
-    if (ctx.currentStep === WorkflowSteps.IMPLEMENT && ctx.currentTask) return `IMPLEMENTING ${ctx.currentTask}${inProgress ? '...' : ''}`;
-    if (ctx.currentStep === WorkflowSteps.IMPLEMENT && inProgress) return 'IMPLEMENTING...';
+    if (ctx.currentStep === WorkflowSteps.IMPLEMENT && ctx.currentTask) return `IMPLEMENTING ${ctx.currentTask}`;
     if (ctx.currentStep === WorkflowSteps.IMPLEMENT && stepCompleted) return 'IMPLEMENT COMPLETE';
     if (ctx.currentStep === WorkflowSteps.IMPLEMENT) return 'IMPLEMENTING';
 
-    // Step completion: completedAt set with no active progress
-    if (stepCompleted && !inProgress) {
+    // Step completion: completedAt set
+    if (stepCompleted) {
         const completionLabels: Record<string, string> = {
             [WorkflowSteps.SPECIFY]: 'SPECIFY COMPLETE',
             [WorkflowSteps.PLAN]: 'PLAN COMPLETE',
@@ -292,10 +288,10 @@ export function computeBadgeText(
         if (label) return label;
     }
 
-    // Fallback to current step (with in-progress suffix)
-    if (ctx.currentStep === WorkflowSteps.SPECIFY) return `SPECIFYING${inProgress ? '...' : ''}`;
-    if (ctx.currentStep === WorkflowSteps.PLAN) return `PLANNING${inProgress ? '...' : ''}`;
-    if (ctx.currentStep === WorkflowSteps.TASKS) return `CREATING TASKS${inProgress ? '...' : ''}`;
+    // Fallback to current step
+    if (ctx.currentStep === WorkflowSteps.SPECIFY) return 'SPECIFYING';
+    if (ctx.currentStep === WorkflowSteps.PLAN) return 'PLANNING';
+    if (ctx.currentStep === WorkflowSteps.TASKS) return 'CREATING TASKS';
 
     return 'ACTIVE';
 }

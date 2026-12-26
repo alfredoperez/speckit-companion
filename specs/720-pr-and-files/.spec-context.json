@@ -1,0 +1,318 @@
+{
+  "workflow": "companion",
+  "specName": "Show the pull request and the files a run touched",
+  "branch": "1157-pr-and-files",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:31.477Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:45.886Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:46.084Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:46.085Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:46.086Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:16:46.087Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:16:46.223Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:19:57.667Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:19:57.668Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:19:57.668Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:19:57.668Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:19:57.789Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:15.342Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:16.178Z"
+    }
+  ],
+  "request": "Show the pull request and the files a run touched\n\n## Context\n\nThe Overview has a place for the pull request and for the files a run touched. Nothing writes either one, so new specs never show them.\n\n## Goal\n\nA finished spec links its pull request and lists its files.\n\n## Acceptance criteria\n\n- When a run opens a pull request, the Overview links it.\n- Files touched lists the files the tasks recorded.\n- A spec with neither looks as it does today.\n\n<details><summary>Technical details</summary>\n\n- `prUrl` and `files_modified` are read in `packages/viewer/src/core/stateDerivation.ts` and `view/components/RunStrip.tsx`; no script writes them.\n- `task_summaries[].files` already holds the files: derive from it instead of adding a second copy.\n- Add a writer for the pull request to `scripts/write-context.py`. Remove the unused `progress` read.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Finding a pull request the run did not record"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A run records its pull request and the viewer links it",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "Files touched lists the files the tasks recorded, each once",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "A spec with neither looks as it does today",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "The Copilot board shows the same pull request and files",
+      "tests": [
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A finished spec links its pull request and lists the files its tasks touched",
+  "size": "simple",
+  "source": "#1157",
+  "approach": "Derive both from the record the run already keeps",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Derived the files and the pull request, and showed both on the board",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/overview.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md",
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/phaseCalculation.ts",
+        "packages/viewer/src/core/stateDerivation.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Derived the files and the pull request, and showed both on the board",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/overview.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md",
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/phaseCalculation.ts",
+        "packages/viewer/src/core/stateDerivation.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Derived the files and the pull request, and showed both on the board",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/overview.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md",
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/phaseCalculation.ts",
+        "packages/viewer/src/core/stateDerivation.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Derived the files and the pull request, and showed both on the board",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/overview.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/specs-core.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/record-verified.md",
+        "apps/vscode/src/features/spec-viewer/__tests__/stateDerivation.test.ts",
+        "packages/viewer/src/contract/schemas.ts",
+        "packages/viewer/src/contract/specContext.ts",
+        "packages/viewer/src/core/phaseCalculation.ts",
+        "packages/viewer/src/core/stateDerivation.ts"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Record the pull request with the writer's existing --set",
+      "why": "It already writes any plain field safely",
+      "rejected": "A new --pr flag",
+      "by": "agent",
+      "at": "2026-12-26T02:21:10.493Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The viewer links the recorded pull request and lists the files the tasks touched"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether every assistant remembers to record the address after it opens the pull request",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 13.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "dae96d24",
+      "tree": "4ecc23e31d4e558b52124b8206ec9b9b731b326a"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.3,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "dae96d24",
+      "tree": "4ecc23e31d4e558b52124b8206ec9b9b731b326a"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:21:14.650Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:21:14.650Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:21:14.650Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:21:15.525Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:21:15.741Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:21:16.626Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
