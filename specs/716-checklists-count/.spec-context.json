@@ -1,0 +1,264 @@
+{
+  "workflow": "companion",
+  "specName": "Checklists count in a Companion run",
+  "branch": "1158-checklists-count",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:32:48.557Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:35:42.281Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:35:42.768Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:35:42.769Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:35:42.770Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:35:42.771Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:35:43.054Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:35:43.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:35:43.562Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:35:43.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:35:43.563Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:35:43.634Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:36:00.169Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:36:00.451Z"
+    }
+  ],
+  "request": "#1158 Checklists count in a Companion run\n\n## Context\n\nSpec Kit's implement reads the spec's checklists and asks before it builds when items are open. Companion's implement never reads them, and the viewer draws the boxes as text you can't tick.\n\n## Goal\n\nA checklist is something you can finish, and the build respects it.\n\n## Acceptance criteria\n\n- A checklist item can be ticked in the viewer, and the file changes.\n- Implement shows how many items are open and asks before building.\n- In Auto, implement goes on and records the open items as a concern.\n- A spec with no checklist runs as it does today.\n- The Checklist button says it checks the requirements, not the plan.\n\n<details><summary>Technical details</summary>\n\n- Stock behavior: the checklist check in Spec Kit's `implement.md`.\n- `nodes/implement/implement-exec.md`; `packages/viewer/src/core/markdown/preprocessors.ts` draws a span; tooltip in `apps/vscode/src/features/spec-viewer/optionalCommands.ts`.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "expectations": [
+    "Ticking on the Copilot board, which edits no boxes"
+  ],
+  "context": [
+    "area: packages/viewer/src/core/markdown/preprocessors.ts",
+    "area: apps/speckit-extension/nodes/implement/implement-exec.md"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A checklist item be a box a person can tick, and the file change.",
+      "tests": [
+        "packages/viewer/src/core/markdown/__tests__/preprocessors.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "Implement show the open items and ask before it builds.",
+      "assumes": "the assistant follows the step"
+    },
+    "FR-003": {
+      "title": "In Auto and in a workflow run, implement go on and record the open items as a concern.",
+      "assumes": "the assistant follows the step"
+    },
+    "FR-004": {
+      "title": "The Checklist button say it checks the requirements.",
+      "assumes": "read in the source"
+    }
+  },
+  "classification": {
+    "projectedFiles": 12,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A checklist is something you can finish, and the build respects it",
+  "size": "simple",
+  "source": "#1158",
+  "approach": "The checklist cards use a real box that carries its line, saved by the message tasks already use",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(spec-viewer): tick checklist items, and ask before building with open ones",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/vscode/src/features/spec-viewer/optionalCommands.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/core/markdown/__tests__/preprocessors.test.ts",
+        "packages/viewer/src/core/markdown/preprocessors.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_artifacts.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(spec-viewer): tick checklist items, and ask before building with open ones",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/vscode/src/features/spec-viewer/optionalCommands.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/core/markdown/__tests__/preprocessors.test.ts",
+        "packages/viewer/src/core/markdown/preprocessors.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_artifacts.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(spec-viewer): tick checklist items, and ask before building with open ones",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/vscode/src/features/spec-viewer/optionalCommands.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/core/markdown/__tests__/preprocessors.test.ts",
+        "packages/viewer/src/core/markdown/preprocessors.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_artifacts.css"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(spec-viewer): tick checklist items, and ask before building with open ones",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer-markdown.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/vendor/viewer.css",
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/vscode/src/features/spec-viewer/optionalCommands.ts",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "packages/viewer/src/core/markdown/__tests__/preprocessors.test.ts",
+        "packages/viewer/src/core/markdown/preprocessors.ts",
+        "packages/viewer/src/core/markdown/renderer.ts",
+        "packages/viewer/styles/_artifacts.css"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Checklist rendering",
+      "command": "npx jest packages/viewer/src/core/markdown/__tests__/preprocessors",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.8,
+      "result": "Snapshots:   0 total · Time:        6.911 s, estimated 14 s · Ran all test suites matching /packages\\/viewer\\/src\\/core\\/markdown\\/__tests__\\/preprocessors/i.",
+      "commit": "602e5dd8",
+      "tree": "705baac776bddd7c999ff665ffc1c179a184b3e0"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.8,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "602e5dd8",
+      "tree": "705baac776bddd7c999ff665ffc1c179a184b3e0"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 3 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:36:00.232Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:36:00.298Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:36:00.559Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

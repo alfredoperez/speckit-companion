@@ -597,6 +597,8 @@ function renderPanel(detail, tabId) {
     const doc = detail.documents.find(d => `doc:${d.type}` === tabId);
     const body = el('div', { id: 'markdown-content', dataset: { doc: doc?.type ?? '' } });
     body.innerHTML = doc?.html ?? '';
+    // The board saves no tick, so the keyboard must not make one either.
+    body.querySelectorAll('input[type="checkbox"]').forEach(box => { box.disabled = true; });
     return viewerScope(body);
 }
 

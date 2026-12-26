@@ -37,7 +37,7 @@ export const OPTIONAL_SPECKIT_COMMANDS: readonly OptionalCommand[] = [
         command: Commands.checklist,
         label: 'Checklist',
         tab: CORE_DOCUMENTS.PLAN,
-        tooltip: 'Generate a quality checklist for the plan',
+        tooltip: 'Write a checklist that checks the requirements are clear and complete',
     },
     {
         command: Commands.analyze,

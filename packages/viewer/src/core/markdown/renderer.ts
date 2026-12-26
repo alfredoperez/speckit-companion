@@ -274,7 +274,7 @@ export function renderMarkdown(markdown: string): string {
     markdown = preprocessTaskPhases(markdown);
     markdown = preprocessRequirements(markdown);
     markdown = preprocessEntities(markdown);
-    markdown = preprocessChecklist(markdown);
+    markdown = preprocessChecklist(markdown, source);
     markdown = preprocessPlan(markdown);
     markdown = preprocessLedgerArtifacts(markdown);
     markdown = preprocessDecisions(markdown);

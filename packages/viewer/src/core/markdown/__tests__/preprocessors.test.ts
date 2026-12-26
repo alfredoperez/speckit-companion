@@ -157,13 +157,18 @@ describe('preprocessChecklist', () => {
         '- A trailing note.',
     ].join('\n');
 
-    it('groups checklist sections into pass/fail report cards with a count', () => {
+    it('groups checklist sections into cards with a count', () => {
         const out = preprocessChecklist(checklist);
 
         expect(out).toContain('class="ck-group"');
         expect(out).toContain('class="ck-count">2/3<'); // 2 of 3 checked
-        expect(out).toContain('class="ck-item ok"');
-        expect(out).toContain('class="ck-item"'); // the unchecked one (no ok)
+        expect(out.match(/ checked>/g)).toHaveLength(2);
+    });
+
+    it('gives each box the line of its item in the file, repeated items included', () => {
+        const source = ['---', 'x: 1', '---', '# UX Checklist', '- [ ] Same', '## A', '- [ ] Same', '## B', '- [ ] Same'].join('\n');
+        const out = preprocessChecklist(source.split('\n').slice(3).join('\n'), source);
+        expect([...out.matchAll(/data-line="(\d+)"/g)].map((m) => m[1])).toEqual(['7', '9']);
     });
 
     it('leaves the Notes section as plain markdown', () => {
