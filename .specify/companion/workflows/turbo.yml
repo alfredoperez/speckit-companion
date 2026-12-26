@@ -1,0 +1,34 @@
+# Turbo for this repo: one short spec, then the code, with one review, a commit and a pull request.
+# Started from the Turbo template. Remove `workflow: turbo` from companion.yml to go back to the full setup.
+commands:
+  specify:
+    nodes: [resolve-dir, classify-size-simple, persist-size, draft-spec, branch, finalize, handoff]
+    phases:
+      - name: gather
+        nodes: [resolve-dir]
+      - name: classify
+        nodes: [classify-size-simple, persist-size]
+      - name: author
+        nodes: [draft-spec]
+      - name: wrap-up
+        nodes: [branch, finalize, handoff]
+
+  implement:
+    hooks:
+      after:
+        handoff:
+          - { type: prompt, text: "Before this work is committed, self-review your full diff against the project conventions and the review checklist, and fix any violations you find." }
+          - { type: prompt, text: "Now have the diff reviewed by someone other than yourself, before the commit. Dispatch ONE subagent running the /code-review skill over the working diff. The subagent reads `.specify/extensions/companion/commands/reference/review-rubric.md` before the diff and returns findings only, never file contents. Then judge every finding yourself: fix the real ones, and say in one line which you rejected and why. ONE ROUND. Never a second round. Carry anything still open into the PR body as a gap. If a subagent tool is unavailable, run /code-review inline once and say so." }
+          - { type: prompt, text: "Commit the work and open a pull request into the `next` branch (`--base next`) using the create-pr skill, following the repo PR conventions, and paste the output of `python3 .specify/extensions/companion/scripts/receipts.py --feature-dir <feature_directory>` into the body unedited, before the footer. Do not merge. Leave the PR open for review. If you cannot run git or gh, report what you would do and continue." }
+
+# Paths that make a change high risk, on top of Companion's defaults.
+# Only the code that turns repository text into markup, not the whole webview.
+risk:
+  high:
+    - "packages/viewer/src/core/markdown/**"
+    - "apps/vscode/webview/src/spec-viewer/markdown/**"
+    - "apps/vscode/webview/src/spec-viewer/editor/**"
+    - "apps/speckit-extension/scripts/capture.py"
+    - "apps/speckit-extension/scripts/write-context.py"
+    - "apps/speckit-extension/scripts/spec_context.py"
+    - ".claude/commands/publish*.md"

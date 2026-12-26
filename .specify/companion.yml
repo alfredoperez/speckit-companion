@@ -6,6 +6,8 @@
 # NOTE: this file is read by a constrained YAML parser. Block maps, block
 # sequences, inline flow, and quoted scalars only — no anchors or aliases.
 
+workflow: "turbo"
+
 commands:
   implement:
     hooks:
