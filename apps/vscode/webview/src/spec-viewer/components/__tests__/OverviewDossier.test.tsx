@@ -647,11 +647,12 @@ describe('request and decision provenance', () => {
         return host;
     };
 
-    it('shows the request as text with markup escaped', () => {
-        const host = mount(base({ intent: 'Do it.', request: 'Make <b>bold</b> "quotes"\nline two' }));
+    it('shows the request with its formatting drawn and its markup escaped', () => {
+        const host = mount(base({ intent: 'Do it.', request: '"Make" <b>bold</b> **strong** "quotes"' }));
         const el = host.querySelector('.dossier-intent__request');
         expect(host.textContent).toContain('Your request, word for word');
-        expect(el?.textContent).toBe('Make <b>bold</b> "quotes"\nline two');
+        expect(el?.querySelector('blockquote')?.textContent).toBe('"Make" <b>bold</b> strong "quotes"');
+        expect(el?.querySelector('strong')?.textContent).toBe('strong');
         expect(host.querySelector('b')).toBeNull();
     });
 

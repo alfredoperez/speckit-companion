@@ -247,20 +247,9 @@
     color: var(--sk-purple);
 }
 
-.dossier-intent__request-block {
+.dossier-intent__request {
     max-width: 72ch;
     margin: 0 0 var(--sk-space-4);
-}
-
-.dossier-intent__request {
-    margin: 6px 0 0;
-    padding-left: var(--sk-space-3);
-    border-left: 3px solid var(--sk-border-hover);
-    color: var(--sk-text-body);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    max-height: 18em;
-    overflow-y: auto;
 }
 
 .dossier-intent__statement {

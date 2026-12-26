@@ -2823,6 +2823,73 @@
 :where(.sk-viewer) .lg-backpill:focus-visible {
   outline: 1px solid var(--sk-info);
 }
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-label {
+  display: block;
+  margin-bottom: var(--sk-space-2);
+  font-family: var(--sk-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sk-text-muted);
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-quote {
+  margin: 0;
+  padding: 0 0 0 var(--sk-space-4);
+  border: 0;
+  border-left: 3px solid var(--sk-border);
+  border-radius: 0;
+  background: none;
+  color: var(--sk-text-body);
+  font-style: normal;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-quote > * {
+  margin: 0 0 var(--sk-space-2);
+  color: inherit;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-quote > :last-child {
+  margin-bottom: 0;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-quote :is(ul, ol) {
+  padding-left: 1.4em;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-quote pre {
+  overflow-x: auto;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-start > p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-start:has(+ .lg-request-all[open]) {
+  display: none;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all {
+  margin: 0;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all > summary {
+  width: fit-content;
+  padding: var(--sk-space-2) 0;
+  cursor: pointer;
+  font-size: var(--sk-text-sm);
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all > summary > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all > summary:hover {
+  color: var(--sk-text-primary);
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all[open] > summary {
+  padding-top: 0;
+}
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all:not([open]) .lg-request-less,
+:where(.sk-viewer) :is(#markdown-content, .dossier-intent) .lg-request-all[open] .lg-request-more {
+  display: none;
+}
 :where(.sk-viewer) #markdown-content .lg-decision,
 :where(.sk-viewer) #markdown-content .lg-entity,
 :where(.sk-viewer) #markdown-content .lg-contract,
@@ -4009,35 +4076,25 @@
   column-gap: var(--sk-space-4);
   align-items: baseline;
 }
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-quote {
-  grid-column: 2 / -1;
-}
 :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-index-row,
-:where(.sk-viewer) #markdown-content .lg-sp-header > .lg-sp-grid > * {
+:where(.sk-viewer) #markdown-content :is(.lg-sp-header, .lg-sp-opening, .lg-sp-request) > .lg-sp-grid > * {
   grid-column: 1 / -1;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-head > .lg-heading {
   margin-bottom: 0;
-}
-:where(.sk-viewer) #markdown-content .lg-sp-eyebrow-line {
-  margin-bottom: var(--sk-space-2);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-note {
   color: var(--sk-text-muted);
   font-size: var(--sk-text-xs);
   font-family: var(--sk-font-mono);
 }
-:where(.sk-viewer) #markdown-content .lg-sp-eyebrow-line .lg-sp-note {
-  font-size: 11px;
-}
 :where(.sk-viewer) #markdown-content .lg-sp-header {
-  margin: 0 0 var(--sk-space-5);
+  margin: 0 0 var(--sk-space-4);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-meta {
+  margin-top: var(--sk-space-1);
   font-family: var(--sk-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-size: var(--sk-text-xs);
   color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-titlerow {
@@ -4047,11 +4104,8 @@
   gap: var(--sk-space-4);
   flex-wrap: wrap;
 }
-:where(.sk-viewer)[data-has-spec-context=true] #markdown-content :is(.lg-sp-header .lg-sp-meta, .lg-sp-title, .lg-sp-statuschip) {
+:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .line:has(> .lg-sp-header) {
   display: none;
-}
-:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header {
-  margin-bottom: var(--sk-space-3);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-title {
   margin: var(--sk-space-1) 0;
@@ -4078,6 +4132,25 @@
   background: var(--sk-bg-inset);
   color: var(--sk-text-primary);
   font-size: var(--sk-text-xs);
+}
+:where(.sk-viewer) #markdown-content .lg-sp-opening {
+  max-width: 72ch;
+  margin: 0 0 var(--sk-space-4);
+}
+:where(.sk-viewer) #markdown-content .lg-sp-opening p {
+  margin: 0;
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) #markdown-content .lg-sp-opening .lg-sp-lead {
+  margin-bottom: var(--sk-space-2);
+  font-size: 1.2em;
+  font-weight: 550;
+  line-height: 1.4;
+  color: var(--sk-text-primary);
+}
+:where(.sk-viewer) #markdown-content .lg-sp-request {
+  max-width: 72ch;
+  margin: 0;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-headtrail {
   display: flex;
@@ -4129,19 +4202,10 @@
   outline: 1px solid var(--sk-info);
   outline-offset: -1px;
 }
-:where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-id {
-  color: var(--fam, var(--sk-text-muted));
-}
 :where(.sk-viewer) #markdown-content .lg-sp-rowtitle {
   display: block;
   color: var(--sk-text-primary);
   font-weight: 600;
-}
-:where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-sub {
-  display: block;
-  font-size: var(--sk-text-sm);
-  line-height: 1.45;
-  color: var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-rowtitle {
   font-size: 15px;
@@ -4356,16 +4420,6 @@
   align-items: baseline;
   gap: var(--sk-space-1);
 }
-:where(.sk-viewer) #markdown-content .lg-sp-verbatim {
-  margin: var(--sk-space-5) 0 var(--sk-space-3);
-}
-:where(.sk-viewer) #markdown-content .lg-sp-quote {
-  margin: 0;
-  padding: 0 0 0 var(--sk-space-3);
-  border-left: 2px solid var(--sk-border-hover);
-  color: var(--sk-text-body);
-  font-style: normal;
-}
 :where(.sk-viewer) #markdown-content .lg-sp-clars {
   margin: var(--sk-space-5) 0 var(--sk-space-3);
 }
@@ -4382,8 +4436,6 @@
     column-gap: var(--sk-space-3);
     row-gap: var(--sk-space-1);
   }
-  :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
-  :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-quote,
   :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-body {
     grid-column: 1 / -1;
   }
@@ -4409,21 +4461,8 @@
     grid-column: 1 / -1;
   }
   :where(.sk-viewer) #markdown-content .lg-sp-index-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-id {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-trail {
-    grid-column: 2;
-    grid-row: 1;
-    flex-direction: row;
-    gap: var(--sk-space-2);
-  }
-  :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-main {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: var(--sk-space-3);
   }
 }
 :where(.sk-viewer) .compact-nav {
@@ -9997,19 +10036,9 @@
 :where(.sk-viewer) .dossier-intent > .dossier-kicker {
   color: var(--sk-purple);
 }
-:where(.sk-viewer) .dossier-intent__request-block {
+:where(.sk-viewer) .dossier-intent__request {
   max-width: 72ch;
   margin: 0 0 var(--sk-space-4);
-}
-:where(.sk-viewer) .dossier-intent__request {
-  margin: 6px 0 0;
-  padding-left: var(--sk-space-3);
-  border-left: 3px solid var(--sk-border-hover);
-  color: var(--sk-text-body);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  max-height: 18em;
-  overflow-y: auto;
 }
 :where(.sk-viewer) .dossier-intent__statement {
   max-width: 72ch;

@@ -13,7 +13,7 @@
 import { createDispatcher, type DispatcherMap } from '../../../src/core/utils/dispatcher';
 import { showToast } from '../shared/components/Toast';
 import { navState, viewerState, historyEntries, viewerMode, specMoved } from './signals';
-import { setCurrentTask, setHasSpecContext, setReportMode, setSpecLedgerTasks, setTaskSummaries } from 'speckit-viewer/core/markdown/index';
+import { setCurrentTask, setHasSpecContext, setReportMode, setSpecLedgerTasks, setSpecRequest, setTaskSummaries } from 'speckit-viewer/core/markdown/index';
 import type { ExtensionToViewerMessage, NavState, ViewerState } from './types';
 
 /**
@@ -39,6 +39,7 @@ export function applyViewerState(next: ViewerState): void {
     viewerState.value = next;
     historyEntries.value = next.history ?? [];
     setTaskSummaries(next.taskSummaries ?? null);
+    setSpecRequest(next.request);
 }
 
 export function buildHandlers(

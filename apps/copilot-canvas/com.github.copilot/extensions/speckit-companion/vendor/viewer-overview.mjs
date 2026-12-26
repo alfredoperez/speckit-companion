@@ -670,11 +670,202 @@ var STEP_NAMES = [
   "converge"
 ];
 
+// packages/viewer/src/core/markdown/ledger/primitives.ts
+var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-z]?$/;
+function slugForId(id) {
+  const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^us-?(\d)/, "us-$1");
+  return `ref-${slug}`;
+}
+function idChip(id, opts = {}) {
+  const safe = escapeHtml(id);
+  if (!ID_PATTERN.test(id) || opts.resolved === false) {
+    return `<span class="lg-chip lg-chip--unresolved" title="Not found in this spec">${safe}</span>`;
+  }
+  const dot = opts.status ? statusDot(opts.status) : "";
+  const title = opts.title ? ` title="${escapeHtml(opts.title).replace(/"/g, "&quot;")}"` : "";
+  const doc = opts.doc && /^[a-z][a-z-]*$/.test(opts.doc) ? opts.doc : "";
+  const docAttr = doc ? ` data-doc="${doc}"` : "";
+  const label = doc ? `${doc}.md ${safe}` : safe;
+  return `<a class="lg-chip" href="#${slugForId(id)}" data-ref="${safe}"${docAttr}${title}>${dot}${label}</a>`;
+}
+function statusDot(status) {
+  return `<span class="lg-dot lg-dot--${status}" aria-hidden="true"></span>`;
+}
+
+// packages/viewer/src/core/markdown/ledger/refs.ts
+var ID_IN_PROSE = /(?<![\w./#-])(\(?)(?:(spec|plan|tasks|research|data-model|quickstart)\.md\s+)?\b(FR-\d{3}|SC-\d{3}|US-?\d{1,3}|T\d{3,4}|R\d{1,3}|D\d{1,3})\b(?![\w-])([).,;:]*)/g;
+var PROTECTED = /(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|\x00CODE\d+\x00)/;
+function linkifyIds(html) {
+  return html.split(PROTECTED).map((part, i5) => i5 % 2 === 1 ? part : part.replace(ID_IN_PROSE, (_m, before, doc, id, after) => {
+    const chip = idChip(id, { doc });
+    return before || after ? `<span class="lg-keep">${before}${chip}${after}</span>` : chip;
+  })).join("");
+}
+
 // packages/viewer/src/core/markdown/inline.ts
+var KNOWN_EXTENSIONS = /* @__PURE__ */ new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".md",
+  ".json",
+  ".jsonc",
+  ".css",
+  ".scss",
+  ".html",
+  ".htm",
+  ".yml",
+  ".yaml",
+  ".py",
+  ".sh",
+  ".bash",
+  ".zsh",
+  ".toml",
+  ".lock",
+  ".txt",
+  ".svg",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".ico",
+  ".vsix"
+]);
+var MAX_LINE = 9999999;
 var SAFE_URL = /^(?:https?:|mailto:|#|\/|\.{0,2}\/|[^:]*$)/i;
 function safeUrl(target) {
   const url = target.trim();
   return SAFE_URL.test(url) ? url.replace(/"/g, "&quot;") : "#";
+}
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+var basenameOf = (code) => code.slice(Math.max(code.lastIndexOf("/"), code.lastIndexOf("\\")) + 1);
+var isLineNumber = (lineNo) => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
+function fileRefHtml(code, lineNo, label) {
+  const basename = basenameOf(code);
+  const extMatch = basename.match(/\.[a-zA-Z0-9]+$/);
+  const ext = extMatch ? extMatch[0].toLowerCase() : "";
+  if (!ext || !KNOWN_EXTENSIONS.has(ext)) return null;
+  const inAttr = code.replace(/"/g, "&quot;");
+  const titleAttr = code.includes("/") ? ` title="${inAttr}"` : "";
+  const lineAttr = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";
+  return `<button class="file-ref" data-filename="${inAttr}"${lineAttr}${titleAttr}><code>${label}</code></button>`;
+}
+var inAttribute = (value) => value.includes("\0CODE");
+function parseInline(text, linkIds = true) {
+  if (!text) return "";
+  const codeSpans = [];
+  let result = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/`([^`]+)`/g, (_match, raw) => {
+    const lineMatch = raw.match(/^(.+?):(\d+)(?:-(\d+))?$/);
+    const code = lineMatch ? lineMatch[1] : raw;
+    const lineNo = lineMatch ? Number(lineMatch[2]) : NaN;
+    const label = isLineNumber(lineNo) ? raw.slice(code.length - basenameOf(code).length) : basenameOf(code);
+    codeSpans.push(fileRefHtml(code, lineNo, label) ?? `<code>${raw}</code>`);
+    return `\0CODE${codeSpans.length - 1}\0`;
+  }).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/___(.+?)___/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/(?<!\w)_([^_]+)_(?!\w)/g, "<em>$1</em>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
+    if (inAttribute(alt) || inAttribute(target)) return match;
+    codeSpans.push(`<img src="${safeUrl(target)}" alt="${alt.replace(/"/g, "&quot;")}">`);
+    return `\0CODE${codeSpans.length - 1}\0`;
+  }).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, text2, target) => inAttribute(target) ? match : `<a href="${safeUrl(target)}" target="_blank">${text2}</a>`).replace(/^[\s\S]*$/, (html) => linkIds ? linkifyIds(html) : html).replace(/\x00CODE(\d+)\x00/g, (_match, idx) => codeSpans[parseInt(idx)]);
+  result = result.replace(/<strong>Given<\/strong>/g, '<span class="scenario-keyword scenario-given">Given</span>').replace(/<strong>When<\/strong>/g, '<span class="scenario-keyword scenario-when">When</span>').replace(/<strong>Then<\/strong>/g, '<span class="scenario-keyword scenario-then">Then</span>');
+  return result;
+}
+
+// packages/viewer/src/core/markdown/blocks.ts
+var FENCE = /^\s*(`{3,}|~{3,})\s*([^\s`]*)/;
+var BULLET = /^\s*[-*]\s+(.*)$/;
+var NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
+var HEADING = /^\s*#{1,6}\s+(\S.*)$/;
+var QUOTE = /^\s*>\s?(.*)$/;
+function toBlocks(md) {
+  const blocks = [];
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  let open;
+  for (let i5 = 0; i5 < lines.length; i5++) {
+    const line = lines[i5];
+    const fence = line.match(FENCE);
+    if (fence) {
+      const marker = fence[1];
+      const code = [];
+      i5++;
+      while (i5 < lines.length && !lines[i5].trim().startsWith(marker)) {
+        code.push(lines[i5]);
+        i5++;
+      }
+      blocks.push({ kind: "code", language: fence[2], text: code.join("\n") });
+      open = void 0;
+      continue;
+    }
+    if (!line.trim()) {
+      open = void 0;
+      continue;
+    }
+    const heading = line.match(HEADING);
+    if (heading) {
+      blocks.push({ kind: "paragraph", text: heading[1].trimEnd().replace(/#+$/, "").trimEnd(), strong: true });
+      open = void 0;
+      continue;
+    }
+    const bullet = line.match(BULLET);
+    const numbered = bullet ? null : line.match(NUMBERED);
+    const item = bullet ?? numbered;
+    if (item) {
+      const ordered = !bullet;
+      if (open?.kind === "list" && open.ordered === ordered) {
+        open.items.push(item[1]);
+      } else {
+        open = { kind: "list", ordered, items: [item[1]] };
+        blocks.push(open);
+      }
+      continue;
+    }
+    const quote = line.match(QUOTE);
+    const text = (quote ? quote[1] : line).trim();
+    if (!text) {
+      open = void 0;
+      continue;
+    }
+    if (open?.kind === "list") {
+      open.items[open.items.length - 1] += ` ${text}`;
+    } else if (open?.kind === "paragraph") {
+      open.text += ` ${text}`;
+    } else {
+      open = { kind: "paragraph", text };
+      blocks.push(open);
+    }
+  }
+  return blocks;
+}
+
+// packages/viewer/src/core/markdown/ledger/request.ts
+var SHORT = 180;
+var LABEL_ONLY = /^\*\*[^*]+\*\*:?$/;
+function blockHtml(block) {
+  if (block.kind === "code") return `<pre><code>${escapeHtml(block.text).replace(/\n/g, "&#10;")}</code></pre>`;
+  if (block.kind === "list") {
+    const tag = block.ordered ? "ol" : "ul";
+    return `<${tag}>${block.items.map((item) => `<li>${parseInline(item)}</li>`).join("")}</${tag}>`;
+  }
+  const html = parseInline(block.text);
+  return `<p>${block.strong ? `<strong>${html}</strong>` : html}</p>`;
+}
+function opening(blocks) {
+  const said = blocks.flatMap((b4) => b4.kind === "list" ? b4.items : b4.kind === "code" || b4.strong || LABEL_ONLY.test(b4.text) ? [] : [b4.text]);
+  return said.slice(0, (said[0] ?? "").length > SHORT / 2 ? 1 : 2);
+}
+function renderRequest(input) {
+  const text = input.trim();
+  if (!text) return "";
+  const blocks = toBlocks(text);
+  const first = opening(blocks);
+  const whole = `<blockquote class="lg-request-quote">${blocks.map(blockHtml).join("")}</blockquote>`;
+  const short = blocks.length <= 2 && text.length <= SHORT;
+  return '<span class="lg-request-label">Your request, word for word</span>' + (short || !first.length ? whole : `<blockquote class="lg-request-quote lg-request-start">${first.map((t4) => `<p>${parseInline(t4)}</p>`).join("")}</blockquote><details class="lg-request-all"><summary><span class="lg-request-more">Show the full request</span><span class="lg-request-less">Hide the full request</span></summary>${whole}</details>`);
 }
 
 // packages/viewer/src/view/host.ts
@@ -1572,10 +1763,7 @@ function IntentSection({ state }) {
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Steps", children: [
     hasIntentContent && /* @__PURE__ */ u3("p", { class: "dossier-kicker", children: "Intent" }),
     intent && /* @__PURE__ */ u3("p", { class: "dossier-intent__statement", children: intent }),
-    request && /* @__PURE__ */ u3("div", { class: "dossier-intent__request-block", children: [
-      /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Your request, word for word" }),
-      /* @__PURE__ */ u3("p", { class: "dossier-intent__request", tabIndex: 0, children: request })
-    ] }),
+    request && /* @__PURE__ */ u3("div", { class: "dossier-intent__request", dangerouslySetInnerHTML: { __html: renderRequest(request) } }),
     /* @__PURE__ */ u3(OverviewTiming, { state }),
     /* @__PURE__ */ u3(ConvergeCard, { state }),
     (approach || areas.length > 0 || classification || origin || livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__meta", children: [

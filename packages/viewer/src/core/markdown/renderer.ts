@@ -573,7 +573,9 @@ export function renderMarkdown(markdown: string): string {
             continue;
         }
         if (SPEC_LEDGER_LINE.test(line)) {
-            html += wrapComponentLine(line, sourceLineNum) + '\n';
+            const from = line.match(/^<div data-src="([^"]*)"/)?.[1];
+            const at = from === undefined ? -1 : source.split('\n').findIndex((l) => l.trim() === decodeURIComponent(from));
+            html += wrapComponentLine(line, at < 0 ? sourceLineNum : at + 1) + '\n';
             continue;
         }
         if (line.includes('<div class="req-row') ||

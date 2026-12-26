@@ -6,6 +6,7 @@ import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
 import { coverageState, isTraced } from '../../core/coverageState';
 import { STEP_NAMES } from '../../contract/specContext';
 import { safeUrl } from '../../core/markdown/inline';
+import { renderRequest } from '../../core/markdown/ledger/request';
 import { onAction } from '../host';
 import { runIsLive } from '../signals';
 
@@ -292,10 +293,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
             {hasIntentContent && <p class="dossier-kicker">Intent</p>}
             {intent && <p class="dossier-intent__statement">{intent}</p>}
             {request && (
-                <div class="dossier-intent__request-block">
-                    <span class="dossier-meta-label">Your request, word for word</span>
-                    <p class="dossier-intent__request" tabIndex={0}>{request}</p>
-                </div>
+                <div class="dossier-intent__request" dangerouslySetInnerHTML={{ __html: renderRequest(request) }} />
             )}
             <OverviewTiming state={state} />
             <ConvergeCard state={state} />

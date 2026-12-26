@@ -4,7 +4,7 @@ import type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer'
 import type { SpecFacts, SpecLinks, ViewerState } from '../contract/viewerState';
 import { buildNavState } from '../core/navState';
 import { deriveViewerState } from '../core/stateDerivation';
-import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from '../core/markdown/index';
+import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setTaskSummaries } from '../core/markdown/index';
 import { withFacts } from '../core/specFacts';
 import { specTitleOf } from '../core/specTitle';
 import { App } from '../view/App';
@@ -181,6 +181,7 @@ export class SpeckitViewerElement extends HTMLElement {
         setHasSpecContext(!!this.#record);
         setCurrentTask(nav.currentTask ?? null);
         setTaskSummaries(vs?.taskSummaries ?? null);
+        setSpecRequest(vs?.request);
         this.#shell!.dataset.hasSpecContext = String(!!this.#record);
         this.#shell!.dataset.specStatus = nav.specStatus ?? 'active';
 
