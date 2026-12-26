@@ -1,0 +1,4 @@
+- [x] **T001** Read the project's catalog rules in `apps/vscode/src/features/pipeline-builder/specCatalogs.ts`
+- [x] **T002** Mark presets Spec Kit can add by name in `specPresets.ts` and refuse the rest in `builderPanel.ts`
+- [x] **T003** Hide Update and say how the preset was installed in `PresetsPanel.tsx`
+- [x] **T004** [P] Tests for the catalog rules, the priority and the hidden button

@@ -128,7 +128,53 @@ describe('clash normalisation and strategies', () => {
     });
 });
 
+describe('which presets an update can put back', () => {
+    let root: string;
+    const byName = () => Object.fromEntries(readSpecPresets(root).map(p => [p.id, p.byName]));
+    beforeEach(() => {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), 'presets-'));
+        for (const id of ['lean', 'mine', 'listed', 'official']) { write(root, `.specify/presets/${id}/preset.yml`, manifest(id, [])); }
+        const from = (catalog: string) => ({ source: { kind: 'catalog', catalog } });
+        write(root, '.specify/presets/.registry', JSON.stringify({
+            presets: { lean: { source: 'local' }, mine: { source: 'local' }, listed: from('community'), official: from('default') },
+        }));
+    });
+    afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+    it('takes the bundled ones and the ones from a catalog Spec Kit installs from', () => {
+        write(root, '.specify/preset-catalogs.yml', [
+            'catalogs:', '  - { name: default, url: "https://a.test/c.json", install_allowed: true }',
+            '  - { name: community, url: "https://b.test/c.json", install_allowed: false }', ''].join('\n'));
+        expect(byName()).toEqual({ lean: true, mine: false, listed: false, official: true });
+    });
+
+    it.each([
+        ['broken YAML', 'catalogs: ['], ['a list that is not one', 'catalogs: 5'],
+        ['an address that is not https', 'catalogs:\n  - { name: default, url: "http://a.test/c.json", install_allowed: true }'],
+    ])('trusts only the bundled ones when the file has %s, which Spec Kit refuses', (_, text) => {
+        write(root, '.specify/preset-catalogs.yml', text);
+        expect(byName()).toEqual({ lean: true, mine: false, listed: false, official: false });
+    });
+
+    it('does not trust a catalog behind one that only lists', () => {
+        write(root, '.specify/preset-catalogs.yml', [
+            'catalogs:', '  - { name: default, url: "https://a.test/c.json", install_allowed: true, priority: 2 }',
+            '  - { name: community, url: "https://b.test/c.json", priority: 1 }', ''].join('\n'));
+        expect(byName().official).toBe(false);
+    });
+
+    it("follows the project's own catalog file", () => {
+        write(root, '.specify/preset-catalogs.yml',
+            'catalogs:\n  - { name: community, url: "https://b.test/c.json", install_allowed: true }\n');
+        expect(byName()).toEqual({ lean: true, mine: false, listed: true, official: false });
+    });
+});
+
 describe('preset arguments', () => {
+    it('keeps the priority through an update', () => {
+        expect(presetCommandLine('update', 'lean', 3)).toBe('specify preset update lean --priority 3');
+    });
+
     it('accepts only lowercase dashed ids', () => {
         expect(isPresetId('my-preset')).toBe(true);
         expect(isPresetId('Bad; rm')).toBe(false);

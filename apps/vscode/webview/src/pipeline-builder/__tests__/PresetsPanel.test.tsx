@@ -12,7 +12,7 @@ import { flush, mount } from './support';
 function preset(over: Partial<SpecPreset> = {}): SpecPreset {
     return {
         id: 'acme-style', name: 'Acme Style', version: '1.2.0', description: 'House style',
-        source: 'catalog', enabled: true, priority: 10, clashes: [],
+        source: 'catalog', enabled: true, priority: 10, byName: true, clashes: [],
         items: [{
             type: 'template', name: 'spec-template', replaces: 'spec-template',
             strategy: 'replace', file: 'templates/spec-template.md',
@@ -86,6 +86,13 @@ describe('the Spec Kit presets panel', () => {
         button(host, 'Update').click();
         button(host, 'Remove').click();
         expect(calls).toEqual([['update', 'acme-style'], ['remove', 'acme-style']]);
+    });
+
+    it('offers no update for a preset Spec Kit cannot add again, and says how it came', () => {
+        const { host } = panel([preset({ byName: false, source: 'local' })]);
+        expect(button(host, 'Update')).toBeUndefined();
+        expect(button(host, 'Remove')).toBeDefined();
+        expect(host.textContent).toContain('Installed from a folder or an address');
     });
 
     it('posts a search and an add by id, trimmed', async () => {

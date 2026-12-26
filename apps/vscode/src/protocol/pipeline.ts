@@ -861,6 +861,8 @@ export interface SpecPreset {
     enabled: boolean;
     /** Lower wins. */
     priority: number;
+    /** Spec Kit can add it again by name, which is what an update does after removing it. */
+    byName: boolean;
     items: SpecPresetItem[];
     /** Commands or templates Companion relies on that this preset replaces or wraps. */
     clashes: string[];

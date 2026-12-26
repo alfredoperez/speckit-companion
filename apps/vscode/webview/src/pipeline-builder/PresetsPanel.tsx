@@ -40,9 +40,18 @@ function PresetRow({ preset, onUpdate, onRemove }: {
                     {`Overlaps ${preset.clashes.join(', ')}: Companion's hooks or templates may be bypassed.`}
                 </p>
             )}
+            {!preset.byName && !preset.problem && (
+                <p class="pb-stock-preset-note">
+                    {preset.source === 'local'
+                        ? 'Installed from a folder or an address, so there is no update by name.'
+                        : `Installed from the ${preset.source} catalog, which Spec Kit does not add from by name.`}
+                </p>
+            )}
             <div class="pb-spec-preset-actions">
-                <button class="builder-action builder-action--quiet" type="button"
-                    onClick={() => onUpdate(preset.id)}>Update</button>
+                {preset.byName && (
+                    <button class="builder-action builder-action--quiet" type="button"
+                        onClick={() => onUpdate(preset.id)}>Update</button>
+                )}
                 <button class="builder-action builder-action--quiet" type="button"
                     onClick={() => onRemove(preset.id)}>Remove</button>
             </div>
