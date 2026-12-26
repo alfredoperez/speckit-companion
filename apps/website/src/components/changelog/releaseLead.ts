@@ -77,6 +77,6 @@ function derivedLeadOf(release: Release): string | null {
 export function leadFor(release: Release): string {
   const override = LEAD_OVERRIDES[mediaKey(release.product, release.version)];
   if (override) return override;
-  if (release.intro) return withFullStop(toPlainText(release.intro));
+  if (release.intro) return release.intro;
   return derivedLeadOf(release) ?? 'See what changed below.';
 }

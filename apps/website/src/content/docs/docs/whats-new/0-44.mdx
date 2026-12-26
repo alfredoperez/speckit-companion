@@ -11,13 +11,13 @@ These versions go together: VS Code 0.44.0, Spec Kit extension 0.32.0, Copilot b
 
 ## Do this after updating
 
-- Update Companion in each project. Updating VS Code leaves the project's Companion extension at its old version. **Project setup** and **Project health** both offer the update.
+- Update Companion in each project. Updating VS Code leaves the project's Companion extension at its old version. Run **SpecKit: Upgrade…** and pick **Companion's spec-kit extension**, or click **SpecKit commands out of date** in the status bar.
 - If your project uses its own saved workflow, press **Build** in the Workflow Builder so the new steps reach your assistant.
 - To try Turbo, More checks, Forward specs or Roadmap, open **New workflow**.
 
 ## Set up a project
 
-Open **Project setup** from the sidebar, command palette or Workflow Builder to see what any open project has installed.
+Run **SpecKit: Project Setup**, or open it from the Workflow Builder's **⋯** menu, to see what any open project has installed. The sidebar's Settings & Feedback view has it too, once you turn on `speckit.views.settings.visible`.
 
 <DocFigure
   src="whats-new-project-setup.png"
@@ -46,13 +46,13 @@ The Spec page opens with two sentences about what changes, followed by your requ
 - **Sections and stories.** Spec, Plan and Research headings carry counts, stories show task counts, and IDs appear only where the document supplies them.
 - **Coverage.** A requirement says **Covered** once every task that names it is done, and scenario text uses the full row when there's no status.
 - **Plan files.** The plan counts new and modified files separately, draws folders as a tree, wraps full call names and paths, preserves label case and gives sketches a neutral mark.
-- **Tasks.** Story filters, **Hide done**, folds and ID buttons work in every viewer, and open phases stay open through updates.
+- **Tasks.** Story filters, **Hide done**, folds and ID buttons work in VS Code and on the Copilot board, and open phases stay open through updates.
 - **Overview.** Read the same two-line request, follow the spec chain and reach every work area under plain headings, with one active time and counts on shortened lists.
 - **Navigation.** Jumps mark their target and move keyboard focus there, the outline keeps your selection, new documents open at the top and only live runs pulse.
 
 ## Answer and review on the page
 
-A paused plan says **Waiting for your answer** in the Specs list, header and footer, with a button for each answer on the page.
+The Specs list, header and footer say when a plan waits for you, with a button for each answer on the page.
 
 <DocFigure
   src="whats-new-waiting-plan.png"

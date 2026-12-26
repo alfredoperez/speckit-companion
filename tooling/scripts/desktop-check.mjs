@@ -920,7 +920,7 @@ try {
         // The first click after startup can select the row and open nothing; a second one tells that apart from a broken page.
         const opened = await page.locator('.part.editor .tab').first().waitFor({ timeout: 5000 }).then(() => true, () => false);
         if (!opened) await bug.click();
-        const lead = `${await expectText(webview().locator('.rp-lead'), /Fixed and verified\./)}${opened ? '' : ' (opened on the second click)'}`;
+        const lead = `${await expectText(webview().locator('.rp-lead').first(), /Fixed and verified\./)}${opened ? '' : ' (opened on the second click)'}`;
         await capture('bug-story-verified', { target: 'editor', ratio: 3 / 2 });
         await capture('sidebar-and-story', { target: 'window' });
         return lead;
@@ -928,14 +928,15 @@ try {
 
     await step('bug-report-tab', 'The Assessment tab shows the raw report', async () => {
         await webview().locator('.step-tab', { hasText: 'Assessment' }).click();
-        await webview().locator('.rp-lead').waitFor({ state: 'detached', timeout: 15000 });
+        await webview().locator('[aria-current="page"]', { hasText: 'Assessment' }).first().waitFor({ timeout: 15000 });
+        await webview().locator('.rp-step').first().waitFor({ state: 'detached', timeout: 15000 });
         return expectText(webview().locator('#markdown-content h2').first(), /Report|Symptom/);
     }, { needs: 'fixtures' });
 
     await step('bug-test-failed', 'A bug whose test failed says the fix did not hold', async () => {
         await clear();
         await (await row('Bugs', 'promo code discount')).click();
-        const lead = await expectText(webview().locator('.rp-lead'), /The fix did not hold\./);
+        const lead = await expectText(webview().locator('.rp-lead').first(), /The fix did not hold\./);
         await capture('bug-story-failed', { target: 'editor', ratio: 3 / 2 });
         if (SHOTS) {
             await scrollTo(webview().locator('.rp-step', { hasText: 'How it was verified' }));
@@ -952,7 +953,7 @@ try {
     await step('idea-decision', 'A decided idea opens on its decision page', async () => {
         await clear();
         await (await row('Ideas', 'Saved filters')).click();
-        await expectText(webview().locator('.rp-lead'), /^Go\./);
+        await expectText(webview().locator('.rp-lead').first(), /^Go\./);
         await capture('idea-decision', { target: 'editor', ratio: 3 / 2 });
         if (SHOTS) {
             await scrollTo(webview().locator('#markdown-content :is(h2, h3)', { hasText: 'Scorecard' }));
@@ -1057,8 +1058,9 @@ try {
         await clear();
         await (await row('Bugs', 'cartTotal skips the first cart item')).click();
         await webview().locator('.step-tab', { hasText: 'Assessment' }).click();
-        await webview().locator('.rp-lead').waitFor({ state: 'detached', timeout: 15000 });
-        const line = await expectText(webview().locator('#markdown-content .rp-meta'), /Reported Oct 1, 2026 from pasted text · valid · high severity/);
+        await webview().locator('[aria-current="page"]', { hasText: 'Assessment' }).first().waitFor({ timeout: 15000 });
+        await webview().locator('.rp-step').first().waitFor({ state: 'detached', timeout: 15000 });
+        const line = await expectText(webview().locator('#markdown-content .rp-strip'), /Valid[\s\S]*High severity[\s\S]*2026-10-01 · pasted text/);
         const body = await webview().locator('#markdown-content').innerText();
         if (/Slug\s*:/.test(body)) throw new Error('the slug bullet is still shown');
         await capture('report-header', { target: 'editor', ratio: 16 / 9 });
@@ -1068,7 +1070,7 @@ try {
     await step('answer-open-question', 'An open question has an Answer button', async () => {
         const question = webview().locator('.rp-question').first();
         await question.scrollIntoViewIfNeeded();
-        await expectText(question.locator('.rp-question__badge'), /Needs an answer/);
+        await expectText(question.locator('.rp-question__answer'), /^Answer$/);
         await question.locator('.rp-question__answer').click();
         await webview().locator('textarea').first().fill('No. The wrong totals never reached an order: checkout recomputes them on the server.');
         if (SHOTS) {
@@ -1079,7 +1081,7 @@ try {
 
     await step('answer-sends', 'Send answer asks the assistant to fill in that one report, not to re-run the stage', async () => {
         await webview().locator('button', { hasText: 'Send answer' }).click();
-        await expectText(webview().locator('.rp-question__sent'), /Sent to your assistant/);
+        await expectText(webview().locator('.rp-question__sent'), /Sent\. Waiting for the document to be updated/);
         return terminalText(/\[sent to assistant\] Update\b/);
     }, { needs: 'fixtures' });
 
@@ -1109,7 +1111,7 @@ try {
             await page.waitForTimeout(1200);
         };
         await open('Specification');
-        await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+        await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
         await page.waitForTimeout(300);
         await capture('rich-spec-stories', { target: 'editor', ratio: 16 / 9 });
         await scrollTo(webview().locator('.lg-sp-scn'), 'start', 130);
@@ -1441,7 +1443,7 @@ try {
                 await page.waitForTimeout(1200);
             };
             await open('Specification');
-            await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+            await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
             await page.waitForTimeout(300);
             await capture('tall-viewer', { target: 'editor' });
             names.push('tall-viewer');
@@ -2145,7 +2147,7 @@ try {
             await openTalkSpec(AUTOSAVE, 'Specification');
             await capture('talk-spec-window', { target: 'window' });
             await capture('talk-spec', { target: 'editor', ratio: 16 / 9 });
-            await scrollTo(webview().locator('h2', { hasText: /User Scenarios/ }), 'start', 24);
+            await scrollTo(webview().locator('h2', { hasText: /User (Scenarios|stories)/ }), 'start', 24);
             await capture('talk-spec-stories', { target: 'editor', ratio: 16 / 9 });
             await scrollTo(webview().locator('.lg-sp-scn'), 'start', 130);
             await capture('talk-spec-scenarios', { target: 'editor', ratio: 16 / 9 });
