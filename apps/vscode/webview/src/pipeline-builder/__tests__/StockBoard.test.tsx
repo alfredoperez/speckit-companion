@@ -90,7 +90,7 @@ describe('the board on a stock Spec Kit project', () => {
 
         const gate = host.querySelector('.pb-sj .pb-sj-gate')!;
         expect(gate.textContent).toContain('Review the spec');
-        expect(gate.textContent).toContain('waits for you');
+        expect(gate.textContent).toContain('Waits for you');
         expect(host.querySelectorAll('.pb-sl')).toHaveLength(2);
     });
 
