@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { readInstalled, setupFile } from '../projectSetup';
+import { readInstalled, setupFile, unreadCatalogs } from '../projectSetup';
 
 describe('what a project has installed', () => {
     let root: string;
@@ -41,6 +41,20 @@ describe('what a project has installed', () => {
         }] });
         expect(readInstalled(root).bundle[0].details).toEqual([
             { label: 'Brings', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }, { label: 'Added', value: 'workflow bugfix 1.0.1' },
+        ]);
+    });
+
+    it('offers a workflow only the changes Spec Kit would make to it', () => {
+        for (const id of ['mine', 'shipped', 'added']) {
+            write(`workflows/${id}/workflow.yml`, `workflow: { id: ${id}, version: "1.0.0" }\nsteps: [{ id: plan }]\n`);
+        }
+        write('workflows/workflow-registry.json', { workflows: { shipped: { source: 'bundled' }, added: { source: 'catalog' } } });
+        const catalogs = unreadCatalogs();
+        const newer = ['mine', 'shipped', 'added'].map(id => (
+            { id, name: id, version: '2.0.0', description: '', author: '', enabled: true, facts: '', details: [] }));
+        const items = readInstalled(root, { ...catalogs, workflow: { ...catalogs.workflow, available: newer } }).workflow;
+        expect(items.map(item => [item.id, item.byHand, item.latest])).toEqual([
+            ['added', undefined, '2.0.0'], ['mine', true, undefined], ['shipped', undefined, undefined],
         ]);
     });
 

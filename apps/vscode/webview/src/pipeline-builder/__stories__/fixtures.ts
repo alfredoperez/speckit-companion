@@ -5,7 +5,7 @@
  * names and hook text — so a story shows the widths and the wrapping the panel
  * actually has to survive rather than the ones a short placeholder would.
  */
-import type { ProjectSetup, SetupItem, SetupCatalog } from '../../../../src/protocol/setup';
+import type { ProjectSetup, SetupItem } from '../../../../src/protocol/setup';
 import type {
     PipelineChoices,
     PipelineGraph,
@@ -362,8 +362,6 @@ export function setupItem(over: Partial<SetupItem> & { id: string; name: string 
     return { version: '1.0.0', description: '', author: '', enabled: true, facts: '', details: [], ...over };
 }
 
-const NO_CATALOG: SetupCatalog = { state: 'ready', failed: false, available: [], listed: [] };
-
 export const SETUP: ProjectSetup = {
     cli: true, unsupported: [], registry: true,
     installed: {
@@ -396,7 +394,7 @@ export const SETUP: ProjectSetup = {
                 file: '.specify/workflows/speckit/workflow.yml',
             }),
             setupItem({
-                id: 'bugfix', name: 'Guided Bug Fix', version: '1.0.1', facts: '4 steps',
+                id: 'bugfix', name: 'Guided Bug Fix', version: '1.0.1', enabled: false, facts: '4 steps',
                 description: 'Runs bug assess → human review gate → bug fix → bug test on a bug report',
                 file: '.specify/workflows/bugfix/workflow.yml',
             }),
@@ -442,7 +440,16 @@ export const SETUP: ProjectSetup = {
                 id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu',
                 facts: '1 extension · 1 workflow', repository: 'https://github.com/example/ado',
             })],
-        }, workflow: NO_CATALOG,
+        }, workflow: {
+            state: 'ready', failed: false,
+            available: [setupItem({
+                id: 'assess', name: 'Guided Assessment', author: 'GitHub',
+                description: 'Runs intake → research → define → validate → decide with a human gate',
+            })],
+            listed: [setupItem({
+                id: 'pipeline', name: 'Parallel Pipeline', version: '1.2.0', author: 'example', repository: 'https://github.com/example/pipeline',
+            })],
+        },
         preset: {
             state: 'ready', failed: false,
             available: [setupItem({

@@ -16,6 +16,8 @@ export interface SetupItem {
     details: Array<{ label: string; value: string }>;
     /** Its manifest, relative to the project. */
     file?: string;
+    /** Its files are here and Spec Kit has no record of adding it, so it has no command to change it. */
+    byHand?: boolean;
     /** Why it can't be read. */
     problem?: string;
     /** What goes wrong with it installed, such as a preset that replaces a file Companion writes from. */
