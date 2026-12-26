@@ -25,6 +25,6 @@ reads: []
    <the user input, unchanged>
    COMPANION_REQUEST
    ```
-   The record keeps the first request it is given, so when auto started this run and stored its own, this call changes nothing.
+   Leave out an `unattended: true` line: auto adds it, the person did not write it.
 
    **Pass on what the script printed about the worktree**: its path and the command that opens it (`code <path>`), in your final summary too, so the person knows where the spec lives and that the next steps run from there.

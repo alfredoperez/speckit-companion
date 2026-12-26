@@ -8,10 +8,6 @@ description: "Companion auto — run the whole pipeline hands-off (specify → p
 $ARGUMENTS
 ```
 
-<!-- speckit-companion:part step-start -->
-
-<!-- /speckit-companion:part step-start -->
-
 <!-- speckit-companion:part command-spelling -->
 
 <!-- /speckit-companion:part command-spelling -->

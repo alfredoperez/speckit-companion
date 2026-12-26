@@ -149,6 +149,11 @@ class EveryStepStampsItsStartFirst(unittest.TestCase):
         self.assertEqual(len(set(regions.values())), 1,
                          "four copies that can drift is what the parity gate exists to catch")
 
+    def test_auto_leaves_the_spec_folder_to_specify(self):
+        # Auto minting first is what skipped a project's own branch or worktree step.
+        self.assertNotIn("mint-spec-dir.py --", assemble.assemble_command("auto"))
+        self.assertNotIn("speckit-companion:part step-start", self._frame("auto"))
+
 
 if __name__ == "__main__":
     unittest.main()

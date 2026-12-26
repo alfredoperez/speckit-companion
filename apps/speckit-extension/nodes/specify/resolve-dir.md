@@ -17,4 +17,4 @@ reads: []
    <the user input, unchanged>
    COMPANION_REQUEST
    ```
-   The record keeps the first request it is given, so when auto started this run and stored its own, this call changes nothing.
+   Leave out an `unattended: true` line: auto adds it, the person did not write it.
