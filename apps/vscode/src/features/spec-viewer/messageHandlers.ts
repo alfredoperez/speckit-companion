@@ -213,7 +213,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
       if (!root) return;
       if (msg.leave) await leaveRun(deps.context, msg.runId);
       else if (!(await answerRun(root, dir, msg))) {
-        void vscode.window.showInformationMessage("That run has moved on. The footer shows where it is now.");
+        void vscode.window.showInformationMessage("That answer was not given. The footer shows where the run is now.");
       }
       await deps.refreshContextIfDisplaying(path.join(dir, SPEC_CONTEXT_FILENAME));
     },

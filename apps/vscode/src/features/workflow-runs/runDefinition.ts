@@ -12,7 +12,19 @@ const NAME = /^[A-Za-z_][\w-]*$/;
 export const isDoc = (value: unknown): value is Doc => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const text = (value: unknown): string => (['string', 'number', 'boolean'].includes(typeof value) ? String(value).trim() : '');
 
-export interface Gate { id: string; options: string[]; message: string; verdictInput?: string }
+export interface Gate {
+    id: string;
+    options: string[];
+    message: string;
+    /** The input that answers this review and no other: a run keeps it, so it would pass each one that reads it. */
+    verdictInput?: string;
+}
+
+type Arms = Map<Doc, string>;
+interface Found extends Gate { reads?: string; arms: Arms; loops: boolean }
+
+/** Whether a run can only ever reach one of the two: they are in different ways through one branch. */
+const exclusive = (one: Arms, two: Arms) => [...one].some(([step, arm]) => two.has(step) && two.get(step) !== arm);
 
 export function readDefinition(file: string): Doc | null {
     try {
@@ -25,22 +37,34 @@ export function readDefinition(file: string): Doc | null {
 
 /** Every review in the file, inside branches and loops too. A list the file repeats is read once. */
 export function gatesOf(definition: Doc): Gate[] {
-    const gates: Gate[] = [];
-    const lists: unknown[] = [definition.steps];
+    return foundIn(definition).map(({ reads, arms, loops, ...gate }, index, all) => ({
+        ...gate,
+        ...(reads && !loops && all.every((other, at) => at === index || other.reads !== reads || exclusive(arms, other.arms)) && { verdictInput: reads }),
+    }));
+}
+
+function foundIn(definition: Doc): Found[] {
+    const gates: Found[] = [];
+    const lists: Array<{ list: unknown; arms: Arms; loops: boolean }> = [{ list: definition.steps, arms: new Map(), loops: false }];
     const seen = new Set<unknown>();
     for (let index = 0; index < lists.length && seen.size < MAX_STEPS; index++) {
-        const list = lists[index];
+        const { list, arms, loops } = lists[index];
         if (!Array.isArray(list) || seen.has(list)) { continue; }
         seen.add(list);
         for (const step of list.filter(isDoc)) {
             if (step.type === 'gate' && typeof step.id === 'string') {
                 const options = Array.isArray(step.options) ? step.options.filter((option): option is string => typeof option === 'string') : ['approve', 'reject'];
                 gates.push({
-                    id: step.id, options, message: text(step.message),
-                    ...(typeof step.verdict_input === 'string' && NAME.test(step.verdict_input) && { verdictInput: step.verdict_input }),
+                    id: step.id, options, message: text(step.message), arms, loops,
+                    ...(typeof step.verdict_input === 'string' && NAME.test(step.verdict_input) && { reads: step.verdict_input }),
                 });
             }
-            lists.push(step.then, step.else, step.steps, step.default, ...(isDoc(step.cases) ? Object.values(step.cases) : []));
+            const ways: Array<[string, unknown]> = [
+                ['then', step.then], ['else', step.else], ['default', step.default],
+                ...(isDoc(step.cases) ? Object.entries(step.cases).map(([name, way]): [string, unknown] => [`case ${name}`, way]) : []),
+            ];
+            lists.push({ list: step.steps, arms, loops: true });
+            for (const [arm, way] of ways) { lists.push({ list: way, arms: new Map(arms).set(step, arm), loops }); }
         }
     }
     return gates;
@@ -48,7 +72,7 @@ export function gatesOf(definition: Doc): Gate[] {
 
 /** What a run asks a person for: the file's inputs, without the ones a review reads its answer from. */
 export function inputsOf(definition: Doc): RunInput[] {
-    const verdicts = new Set(gatesOf(definition).map(gate => gate.verdictInput));
+    const verdicts = new Set(foundIn(definition).map(gate => gate.reads));
     return Object.entries(isDoc(definition.inputs) ? definition.inputs : {}).flatMap(([name, input]): RunInput[] => {
         if (!NAME.test(name) || verdicts.has(name) || !isDoc(input)) { return []; }
         const type = input.type === 'number' || input.type === 'boolean' ? input.type : 'string';

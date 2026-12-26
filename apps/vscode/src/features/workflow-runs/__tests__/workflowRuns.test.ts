@@ -2,13 +2,20 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { answerRun, startRun, withoutKeyboard } from '../runCommands';
-import { inputsOf } from '../runDefinition';
+import { answerRun, startRun, watchRunTerminals, withoutKeyboard } from '../runCommands';
+import { gatesOf, inputsOf } from '../runDefinition';
 import { readSpecRun } from '../specRuns';
 
+let mockReady = () => undefined as void;
 const ran: string[] = [];
 const typed: string[] = [];
-jest.mock('../../../core/utils/terminalUtils', () => ({ runInTerminal: jest.fn(async (_terminal, command: string) => { ran.push(command); return {}; }) }));
+jest.mock('../../../core/utils/terminalUtils', () => ({ runInTerminal: jest.fn(async (_terminal, command: string, { stillWanted }: { stillWanted?: () => boolean }) => {
+        mockReady();
+        if (stillWanted && !stillWanted()) { throw new Error('moved on'); }
+        ran.push(command);
+        return {};
+    }),
+ }));
 
 let root: string;
 const spec = () => path.join(root, 'specs', '001-a');
@@ -40,6 +47,7 @@ beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'runs-'));
     ran.length = 0;
     typed.length = 0;
+    mockReady = () => undefined;
     (vscode.window.createTerminal as jest.Mock).mockReturnValue({ show: jest.fn(), sendText: (text: string) => typed.push(text) });
     (vscode.env as { shell?: string }).shell = '/bin/zsh';
 });
@@ -65,6 +73,27 @@ describe('the run a spec waits on', () => {
     });
 });
 
+it("finds Spec Kit's own run by the spec its step pointed at, never by a later one", () => {
+    const pointer = path.join(root, '.specify', 'feature.json');
+    run('aaa', { status: 'paused', current_step_id: 'review-spec', step_results: {} });
+    const log = (at: string, event: string) => JSON.stringify({ event, step_id: 'specify', type: 'command', timestamp: at });
+    fs.writeFileSync(path.join(root, '.specify', 'workflows', 'runs', 'aaa', 'log.jsonl'),
+        [log('2026-01-01T00:00:00Z', 'step_started'), log('2026-01-01T00:10:00Z', 'step_completed')].join('\n'));
+    fs.writeFileSync(pointer, JSON.stringify({ feature_directory: 'specs/001-a' }));
+    fs.utimesSync(pointer, new Date(), new Date('2026-01-01T00:05:00Z'));
+    expect(readSpecRun(root, spec())?.runId).toBe('aaa');
+    fs.utimesSync(pointer, new Date(), new Date('2026-01-01T00:20:00Z'));
+    expect(readSpecRun(root, spec())).toBeNull();
+});
+
+it('gives a review its input only when the run can put it to no other one', () => {
+    const gate = (id: string) => ({ id, type: 'gate', verdict_input: 'ok' });
+    const inputs = (steps: object[]) => gatesOf({ steps }).map(one => one.verdictInput);
+    expect(inputs([{ id: 's', cases: { a: [gate('x')] }, default: [gate('y')] }])).toEqual(['ok', 'ok']);
+    expect(inputs([gate('x'), { id: 's', then: [gate('y')] }])).toEqual([undefined, undefined]);
+    expect(inputs([{ id: 'again', type: 'while', steps: [gate('x')] }])).toEqual([undefined]);
+});
+
 describe('answering it', () => {
     const answer = (runId: string, step: string, choice?: string) => answerRun(root, spec(), { runId, step, choice });
 
@@ -81,6 +110,32 @@ describe('answering it', () => {
         paused('bbb', 'review-plan');
         await answer('bbb', 'review-plan', '$(id)');
         expect([ran, typed]).toEqual([['specify workflow resume bbb'], ['2']]);
+    });
+
+    it('gives nothing when the run moves on while the terminal starts, and can be pressed again', async () => {
+        paused('ddd', 'review-spec');
+        mockReady = () => paused('ddd', 'review-plan');
+        expect(await answer('ddd', 'review-spec', 'approve')).toBe(false);
+        expect([ran, typed]).toEqual([[], []]);
+        mockReady = () => undefined;
+        expect(await answer('ddd', 'review-plan', 'approve')).toBe(true);
+    });
+
+    it('types only into the terminal that very run asks in', async () => {
+        const listen = vscode.window as unknown as Record<string, unknown>;
+        const saved = { ...listen };
+        let started: (event: unknown) => void = () => undefined;
+        listen.onDidStartTerminalShellExecution = (heard: typeof started) => { started = heard; return { dispose: () => undefined }; };
+        listen.onDidEndTerminalShellExecution = listen.onDidCloseTerminal = () => ({ dispose: () => undefined });
+        watchRunTerminals();
+        const terminal = { show: jest.fn(), sendText: (text: string) => typed.push(text) };
+        started({ terminal, execution: { commandLine: { value: 'specify workflow resume other' } }, shellIntegration: { cwd: { fsPath: root } } });
+        run('eee', { status: 'running', current_step_id: 'review-spec' }, { event: 'step_started', step_id: 'review-spec' });
+        expect(await answer('eee', 'review-spec', 'reject')).toBe(false);
+        started({ terminal, execution: { commandLine: { value: 'specify workflow resume eee' } }, shellIntegration: { cwd: { fsPath: root } } });
+        expect(await answer('eee', 'review-spec', 'reject')).toBe(true);
+        expect(typed).toEqual(['2']);
+        Object.assign(listen, saved);
     });
 
     it('resumes a failed run', async () => {

@@ -10,7 +10,7 @@ export const WORKFLOW_RUNS_DIR = '.specify/workflows/runs';
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
-function readJson(filePath: string): unknown {
+export function readJson(filePath: string): unknown {
     try {
         const stat = fs.lstatSync(filePath);
         if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return undefined;

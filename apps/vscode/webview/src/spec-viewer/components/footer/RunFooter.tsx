@@ -11,7 +11,7 @@ const spoken = (choice: string) => choice.charAt(0).toUpperCase() + choice.slice
 
 function line({ workflow, state, step, message, rejected, elsewhere }: WorkflowRunView): string {
     if (state === 'failed') { return `${workflow} failed at ${step}${message ? `: ${message}` : ''}`; }
-    if (elsewhere) { return `${workflow} waits at ${step}. Answer it in the terminal it runs in.`; }
+    if (elsewhere) { return `${workflow} waits at ${step}. Answer it in the terminal it runs in. If that terminal is closed, the run is over.`; }
     if (rejected) { return `You turned ${step} down. Change the document, then answer again.`; }
     return message || `${workflow} waits at ${step}.`;
 }

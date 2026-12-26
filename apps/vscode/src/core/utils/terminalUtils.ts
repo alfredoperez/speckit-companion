@@ -16,6 +16,8 @@ export interface RunInTerminalOptions {
     autoExecute?: boolean;
     /** A hidden terminal is shown once its shell keeps the command waiting, so a question there can be answered. */
     hidden?: boolean;
+    /** Asked once the shell is ready, since that can take a while; false drops the command and throws. */
+    stillWanted?: () => boolean;
 }
 
 const runs = new WeakMap<vscode.Terminal, ShellRun>();
@@ -156,7 +158,7 @@ export async function runInTerminal(
     commandLine: string,
     options: RunInTerminalOptions = {},
 ): Promise<ShellRun> {
-    const { autoExecute = true, hidden = false } = options;
+    const { autoExecute = true, hidden = false, stillWanted } = options;
 
     // Shell integration interrupts a running command to start a new one.
     const previous = runs.get(terminal);
@@ -174,6 +176,7 @@ export async function runInTerminal(
         }
     }
 
+    if (stillWanted && !stillWanted()) { throw new Error('The command was no longer wanted once the terminal was ready.'); }
     const run: ShellRun = { startedAt: Date.now(), via: 'send-text' };
     const integration = terminal.shellIntegration;
     if (integration && autoExecute) {
