@@ -32,19 +32,15 @@ function headingIds(container: HTMLElement): string[] {
 
 describe('IdeaDecisionPage', () => {
     describe('the lead', () => {
-        it('opens with the verdict sentence in bold, then the lead', () => {
-            const lead = renderPage({ verdict: 'go', lead: 'It reuses `prefs.js`.', scorecard: [] }).querySelector('p.rp-lead');
+        it('opens with the verdict and the first sentence, as the document words them', () => {
+            const lead = renderPage({ verdict: 'go', opening: '**Go.**', lead: 'It reuses `prefs.js`.', scorecard: [] }).querySelector('p.rp-lead');
             expect(lead?.querySelector('strong')?.textContent).toBe('Go.');
             expect(lead?.textContent).toBe('Go. It reuses prefs.js.');
             expect(lead?.querySelector('code, .file-ref')).not.toBeNull();
         });
 
-        it('uses the three verdict sentences verbatim', () => {
-            const sentence = (verdict: IdeaDecision['verdict']) =>
-                renderPage({ verdict, scorecard: [] }).querySelector('.rp-lead')?.textContent;
-            expect(sentence('go')).toBe('Go.');
-            expect(sentence('needs-clarification')).toBe('Needs clarification.');
-            expect(sentence('kill')).toBe('Kill.');
+        it('adds no verdict the rationale does not state', () => {
+            expect(renderPage({ verdict: 'go', scorecard: [] }).querySelector('.rp-lead')).toBeNull();
         });
 
         it('renders no title and no meta line', () => {
@@ -140,9 +136,8 @@ describe('IdeaDecisionPage', () => {
             expect(heading?.textContent).toBe('Revisit trigger');
             expect(heading?.nextElementSibling?.textContent).toContain('Reopen from /speckit-assess-intake if a real requester appears');
             expect(container.querySelector('.rp-lead')?.textContent).toBe(
-                'Kill. The decisive reason is that no one is on record as needing this.'
+                'Kill, for now. The decisive reason is that no one is on record as needing this.'
             );
-            expect(container.textContent).not.toContain('Kill, for now');
         });
 
         it('shows the closing text from the rationale when a kill has no revisit trigger', () => {

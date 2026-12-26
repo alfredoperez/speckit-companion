@@ -1,3 +1,4 @@
+import { closingCallHtml } from './closingCall';
 import { checkRowsHtml, checksOf, findingRowsHtml, verificationRowsHtml } from './evidenceRows';
 import { conceptOptionsHtml, remediationHtml } from './optionCards';
 import { ranRowsHtml } from './ranRows';
@@ -23,9 +24,12 @@ const SECTIONS: Record<string, DrawSection | undefined> = {
     research: (_heading, body) => replaceLists(body, findingRowsHtml),
 };
 
+/** The section a report ends its case on, in any kind of report. */
+const CLOSING = /^(?:recommendation|recommended option|verdict & rationale)\b/i;
+
 /** A bug or idea report ready for the viewer: its facts as a strip, its sections as the parts made for them. */
 export function drawReport(kind: string, markdown: string): string {
     const drawn = withHeaderLine(kind, markdown);
     const section = Object.prototype.hasOwnProperty.call(SECTIONS, kind) ? SECTIONS[kind] : undefined;
-    return section ? mapSections(drawn, (heading, body) => section(heading, body, markdown)) : drawn;
+    return mapSections(drawn, (heading, body) => (CLOSING.test(heading) ? closingCallHtml(body) : section?.(heading, body, markdown)));
 }

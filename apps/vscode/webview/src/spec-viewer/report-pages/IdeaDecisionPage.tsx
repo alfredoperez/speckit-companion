@@ -3,12 +3,6 @@ import type { VSCodeApi } from '../types';
 import { scaleWord } from '../../../../src/features/reports/scale';
 import { Inline, Prose } from './fragments';
 
-const VERDICT_SENTENCE: Record<IdeaDecision['verdict'], string> = {
-    go: 'Go.',
-    'needs-clarification': 'Needs clarification.',
-    kill: 'Kill.',
-};
-
 function capitalise(word: string): string {
     return word.charAt(0).toUpperCase() + word.slice(1);
 }
@@ -91,14 +85,11 @@ function SpecsFromIdea({ specs }: { specs: LinkedSpec[] }) {
 }
 
 export function IdeaDecisionPage({ decision, specs }: { decision: IdeaDecision; specs?: LinkedSpec[] }) {
+    const lead = [decision.opening, decision.lead].filter(Boolean).join(' ');
     return (
         <>
             {decision.strip && <div dangerouslySetInnerHTML={{ __html: decision.strip }} />}
-            <p class="rp-lead">
-                <strong>{VERDICT_SENTENCE[decision.verdict]}</strong>
-                {decision.lead && ' '}
-                {decision.lead && <Inline md={decision.lead} />}
-            </p>
+            {lead && <p class="rp-lead"><Inline md={lead} /></p>}
             <Prose md={decision.rationale} />
             {decision.scorecard.length > 0 && (
                 <>

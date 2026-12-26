@@ -24,7 +24,7 @@ describe('buildIdeaDecision', () => {
             expect(built?.verdict).toBe('go');
         });
 
-        it('leads with the first sentence of the rationale and says the verdict once', () => {
+        it('leads with the first sentence of the rationale, apart from the verdict as written', () => {
             expect(built?.lead).toBe(
                 'The problem is confirmed by the people who have it, and the recommended option is small because the storage it needs already exists.'
             );
@@ -92,6 +92,7 @@ describe('buildIdeaDecision', () => {
             expect(guest).toEqual({
                 strip: expect.any(String),
                 verdict: 'needs-clarification',
+                opening: '**Needs clarification.**',
                 lead: 'Who the guests are is not known yet.',
                 scorecard: [],
             });
@@ -136,9 +137,10 @@ describe('buildIdeaDecision', () => {
     describe('a kill decision', () => {
         const built = buildIdeaDecision(fixture('idea-reports', 'shared-lists'));
 
-        it('strips the bold verdict opening so the verdict is said once', () => {
+        it('keeps the verdict as the document words it, apart from the lead', () => {
             expect(built?.verdict).toBe('kill');
             expect(built?.lead).toBe('The decisive reason is that no one is on record as needing this.');
+            expect(built?.opening).toBe('**Kill, for now.**');
             expect(`${built?.lead} ${built?.rationale}`).not.toContain('Kill, for now');
         });
 
@@ -185,6 +187,7 @@ describe('buildIdeaDecision', () => {
             expect(built).toEqual({
                 strip: expect.any(String),
                 verdict: 'go',
+                opening: '**Go.**',
                 lead: 'Three requesters, a small change, and no constitution conflict.',
                 scorecard: [],
             });
@@ -250,7 +253,7 @@ describe('buildIdeaDecision', () => {
 
         it('has no lead when only the verdict is written', () => {
             const built = lead('**Go.**');
-            expect(built).toEqual({ strip: expect.any(String), verdict: 'go', scorecard: [] });
+            expect(built).toEqual({ strip: expect.any(String), verdict: 'go', opening: '**Go.**', scorecard: [] });
         });
 
         it('keeps a bold opening that is not a sentence', () => {
