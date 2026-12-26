@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { StockWorkflowView } from '../../../protocol/pipeline';
+import { StockWorkflowView, everyStep } from '../../../protocol/pipeline';
 import { projectKind } from '../projectKind';
 import { extraSteps, formatStockCommands, hookableSteps, readStockWorkflow, stockFileToOpen } from '../stockWorkflow';
 
@@ -112,7 +112,7 @@ describe('the stock workflow read from a project', () => {
             '  - { id: which, type: if, condition: "{{ steps.checks.output.ok }}", then: [{ id: a, command: speckit.plan }], else: [{ id: b, command: speckit.tasks }] }',
             '  - { id: again, type: do-while, condition: "{{ inputs.more }}", max_iterations: 5, steps: [{ id: c, command: speckit.converge }] }',
             '  - { id: check, type: gate, message: Look, options: [Yes, Reject], on_reject: retry, show_file: spec.md }',
-            '  - { id: many, type: fan-out }',
+            '  - { id: many, type: fan-out, step: { id: each, command: speckit.plan } }',
             '  - { id: odd, type: shell, run: { toString: x }, message: { toString: x } }',
             '  - { id: script, type: shell, run: "set -e\\nrm -rf build" }',
             '  - { id: broken }', ''].join('\n'));
@@ -123,11 +123,19 @@ describe('the stock workflow read from a project', () => {
             { kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.ok', holds: ['Then: a', 'Otherwise: b'] },
             { kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while inputs.more', holds: ['Each time: c'] },
             { kind: 'gate', label: 'Look', gate: { answers: ['Yes', 'Reject'], onReject: 'Reject asks you again', file: 'spec.md' } },
-            { kind: 'other', label: 'Another kind of step', runs: 'fan-out' },
+            { kind: 'other', label: 'Another kind of step', runs: 'fan-out', holds: ['For each item: each'] },
             { kind: 'shell', label: 'Run in the shell', runs: '' },
             { kind: 'shell', label: 'Run in the shell', runs: 'set -e …' },
             { kind: 'other', label: 'A step that names no command', runs: 'Spec Kit refuses this workflow' },
         ]);
+    });
+
+    it('stops at a fixed number of steps when a small file names one list over and over', () => {
+        const root = project();
+        const levels = Array.from({ length: 7 }, (_, at) => `  l${at + 1}: &l${at + 1} [${Array(12).fill(`{ id: s, type: while, steps: *l${at} }`).join(', ')}]`);
+        write(root, '.specify/workflows/w/workflow.yml', [
+            'workflow: { id: w }', 'x:', '  l0: &l0 [{ id: s, command: speckit.plan }]', ...levels, 'steps: *l7', ''].join('\n'));
+        expect(everyStep(readStockWorkflow(root).steps)).toHaveLength(500);
     });
 
     it('takes a hook on a step inside a branch, and draws no lane for it outside the run', () => {

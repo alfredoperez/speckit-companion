@@ -4722,7 +4722,8 @@ span.pb-sb-workflow {
 /* What a branch or a loop holds, stacked inside its lane. */
 .pb-sa { display: flex; flex-direction: column; gap: 6px; }
 .pb-sa-label { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }
-.pb-sa-steps { display: flex; flex-direction: column; gap: var(--space-3); padding-left: 10px; border-left: 2px solid var(--border); }
+/* Wide enough for one step's "+ after" over the next one's "+ before". */
+.pb-sa-steps { display: flex; flex-direction: column; gap: 28px; padding-left: 10px; border-left: 2px solid var(--border); }
 .pb-sa .pb-sj-gate { width: 100%; margin: 0; }
 
 .pb-sj-arrow { flex-shrink: 0; }

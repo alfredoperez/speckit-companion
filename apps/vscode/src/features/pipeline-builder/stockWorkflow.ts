@@ -277,20 +277,33 @@ function waysThrough(type: string, raw: RawStep): Array<[string, unknown]> {
 
 const DEEPEST = 8;
 
+/** What reading a workflow's steps needs, and how many it may still make: a small file can name one list thousands of times. */
+interface Reading { registry: Record<string, unknown> | null; installed: ReadonlySet<string>; left: number }
+
+const MOST_ROWS = 500;
+
+function rowsOf(steps: unknown, reading: Reading, depth: number): StockStepRow[] {
+    const rows: StockStepRow[] = [];
+    for (const step of rawSteps(steps)) {
+        if (reading.left <= 0) { break; }
+        reading.left -= 1;
+        rows.push(stepRow(step, reading, depth));
+    }
+    return rows;
+}
+
 /** Any step of a workflow file as its card reads. A step with no `type` is a command, as Spec Kit has it. */
-function stepRow(
-    raw: RawStep, registry: Record<string, unknown> | null, installed: ReadonlySet<string>, depth = 0,
-): StockStepRow {
+function stepRow(raw: RawStep, reading: Reading, depth: number): StockStepRow {
     const id = text(raw.id);
     const type = text(raw.type ?? 'command');
     const command = text(raw.command);
     const arms = depth >= DEEPEST ? [] : waysThrough(type, raw)
-        .map(([label, steps]) => ({ label, steps: rawSteps(steps).map(step => stepRow(step, registry, installed, depth + 1)) }))
+        .map(([label, steps]) => ({ label, steps: rowsOf(steps, reading, depth + 1) }))
         .filter(arm => arm.steps.length > 0);
     const row = (kind: StockStepRow['kind'], label: string, more: Partial<StockStepRow> = {}): StockStepRow =>
         ({ id, command: '', kind, label, writes: [], hooks: [], ...(arms.length ? { arms } : {}), ...more });
     switch (type) {
-        case 'command': return command ? commandStep(id, command, registry, installed)
+        case 'command': return command ? commandStep(id, command, reading.registry, reading.installed)
             : row('other', 'A step that names no command', { runs: 'Spec Kit refuses this workflow' });
         case 'prompt': return row('prompt', 'Ask your assistant', { runs: line(raw.prompt) });
         case 'shell': return row('shell', 'Run in the shell', { runs: line(raw.run) });
@@ -565,7 +578,7 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
     const workflow = all.find(found => found.id === drawing) ?? all[0];
 
     const steps: StockStepRow[] = workflow
-        ? workflow.steps.map(raw => stepRow(raw, registry, installed))
+        ? rowsOf(workflow.steps, { registry, installed, left: MOST_ROWS }, 0)
         : installedCommands(workspaceRoot).map(step =>
             commandStep(step, `speckit.${step.replace(/_/g, '.')}`, registry, installed));
     const drawn = everyStep(steps).flatMap(step => step.hookStep ?? []);

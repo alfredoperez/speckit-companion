@@ -11,7 +11,8 @@ export type HookFlip = Address & { enabled: boolean };
 
 /** What is open over the lanes. */
 export type HookOpen =
-    | { kind: 'hook'; key: string }
+    /** `at` is the card it was opened from: one command can stand in two branches. */
+    | { kind: 'hook'; key: string; at?: string }
     | { kind: 'add'; step: string; when: HookWhen }
     | { kind: 'edit'; key: string };
 
@@ -46,15 +47,16 @@ export function laneCounts(step: StockStepRow): string {
     return `1 command · ${count} hook${count === 1 ? '' : 's'}${off ? `, ${off} off` : ''}`;
 }
 
-function HookRow({ hook, open, onOpen, onSetHook }: {
+function HookRow({ hook, at, open, onOpen, onSetHook }: {
     hook: StockHookRow;
+    at: string;
     open: boolean;
     onOpen: () => void;
     onSetHook: HookActions['onSetHook'];
 }) {
     const own = Boolean(hook.own);
     return (
-        <div data-stock-hook={hookKey(hook)}
+        <div data-stock-hook={hookKey(hook)} data-at={at}
             class={['pb-sh-row', own ? 'pb-sh-row--yours' : '', hook.enabled ? '' : 'pb-sh-row--off',
                 open ? 'pb-sh-row--open' : ''].filter(Boolean).join(' ')}>
             <button type="button" class="pb-sh-open" aria-haspopup="dialog" aria-expanded={open}
@@ -105,16 +107,20 @@ export function GateCard({ gate, name }: { gate: StockStepRow; name: string }) {
 }
 
 /** One step's card with its hooks, and under it what the step holds. */
-function StepCard({ step, open, onOpen, onSetHook }: LaneProps & { step: StockStepRow }) {
-    const openKey = open?.kind === 'hook' ? open.key : '';
+function StepCard({ step, at, open, onOpen, onSetHook }: LaneProps & {
+    step: StockStepRow;
+    /** Its place on the board, down through the ways that lead to it. */
+    at: string;
+}) {
+    const openKey = open?.kind === 'hook' && (open.at ?? at) === at ? open.key : '';
     const slot = (when: HookWhen) => {
         const hooks = step.hooks.filter(hook => hook.when === when);
         return hooks.length > 0 && (
             <div class={`pb-sh-slot pb-sh-slot--${when}`} role="group"
                 aria-label={`Runs ${when} ${step.label}`}>
                 {hooks.map(hook => (
-                    <HookRow key={hookKey(hook)} hook={hook} open={openKey === hookKey(hook)}
-                        onOpen={() => onOpen(openKey === hookKey(hook) ? null : { kind: 'hook', key: hookKey(hook) })}
+                    <HookRow key={hookKey(hook)} hook={hook} at={at} open={openKey === hookKey(hook)}
+                        onOpen={() => onOpen(openKey === hookKey(hook) ? null : { kind: 'hook', key: hookKey(hook), at })}
                         onSetHook={onSetHook} />
                 ))}
             </div>
@@ -141,12 +147,12 @@ function StepCard({ step, open, onOpen, onSetHook }: LaneProps & { step: StockSt
                 </div>
                 {add('after')}
             </div>
-            {step.arms?.map((arm, at) => (
-                <div key={at} class="pb-sa" role="group" aria-label={arm.label}>
+            {step.arms?.map((arm, way) => (
+                <div key={way} class="pb-sa" role="group" aria-label={arm.label}>
                     <span class="pb-sa-label">{arm.label}</span>
                     <div class="pb-sa-steps">
                         {arm.steps.map((held, index) => (
-                            <StepCard key={`${held.id}/${index}`} step={held} open={open} onOpen={onOpen} onSetHook={onSetHook} />
+                            <StepCard key={`${held.id}/${index}`} step={held} at={`${at}/${way}/${index}`} open={open} onOpen={onOpen} onSetHook={onSetHook} />
                         ))}
                     </div>
                 </div>
@@ -171,7 +177,7 @@ export function StockLane({ step, number, companion, ...card }: LaneProps & {
                 </h2>
                 <p class="pb-sl-counts">{laneCounts(step)}</p>
             </header>
-            <StepCard step={step} {...card} />
+            <StepCard step={step} at={step.id} {...card} />
             {companion && (
                 <div class="pb-sl-companion">
                     <span class="pb-sl-companion-label">With Companion</span>
@@ -231,7 +237,7 @@ export function StockHookDialogs({ steps, open, onOpen, onOpenRegistry, ...props
         );
     }
     return (
-        <StockHookPopover hook={hook} command={row.command} narrow={props.narrow} onClose={close}
+        <StockHookPopover hook={hook} at={open.at} command={row.command} narrow={props.narrow} onClose={close}
             onToggle={() => props.onSetHook({ ...address, enabled: !hook.enabled })}
             onEdit={() => onOpen({ kind: 'edit', key: open.key })}
             onRemove={remove} onOpenRegistry={onOpenRegistry} />
