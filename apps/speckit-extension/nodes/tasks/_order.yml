@@ -26,4 +26,3 @@ phases:
 optional:
   - review-gaps
   - tests-in-place
-  - cite-fields

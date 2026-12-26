@@ -1,0 +1,368 @@
+{
+  "workflow": "companion",
+  "specName": "Tasks and code follow the project's rules",
+  "branch": "1159-project-rules",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:29:07.691Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:31:25.984Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:31:26.782Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:31:26.783Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:31:26.784Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:31:26.785Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:31:27.464Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.473Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.479Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:31:28.636Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:31:43.479Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:31:44.199Z"
+    }
+  ],
+  "request": "#1159 Tasks and code follow the project's rules\n\n## Context\n\nIn a Companion run only the plan reads the constitution. The task list and the code are written without it, and a small change skips the plan, so nothing reads the rules. A few other things plain Spec Kit does are also missing.\n\n## Goal\n\nCompanion's steps read and write everything Spec Kit's own steps do, unless we say why not.\n\n## Acceptance criteria\n\n- Tasks and implement read the constitution, and so does a small change.\n- Implement reads `research.md` when there is one, so a rejected option doesn't come back.\n- A contract is written for events, libraries, file formats and plugins, not only for an API or a command line.\n- When there is a data model, tasks name each limited field, so Analyze doesn't flag it.\n- On a new project, setup adds the ignore files its stack needs.\n- The words typed after a step's command are followed.\n\n<details><summary>Technical details</summary>\n\n- `nodes/tasks/tasks-doc.md`, `nodes/implement/implement-exec.md`, `nodes/specify/branch.md`, each `_frame.md`.\n- `_API` in `scripts/dispatch-briefs.py` matches API, CLI, endpoint and webhook words only.\n- `nodes/tasks/cite-fields.md` exists and is optional. Turn it on only when `data-model.md` exists.\n- Fix the contradiction between `tasks-doc.md` (a worker per story) and `implement-exec.md` (no workers).\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "decisions": [
+    {
+      "decision": "The limited-field rule lives in the task list step",
+      "why": "A project that groups its own steps could not build with a new default step",
+      "rejected": "Turning the optional step on by default",
+      "by": "agent",
+      "at": "2026-12-26T02:31:24.638Z"
+    }
+  ],
+  "expectations": [
+    "Checklists, which have their own ticket (#1158)"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/tasks",
+    "area: apps/speckit-extension/nodes/implement",
+    "area: apps/speckit-extension/scripts/dispatch-briefs.py"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Tasks, implement and a small change read the constitution when there is one.",
+      "assumes": "the assistant reads what the step names"
+    },
+    "FR-002": {
+      "title": "Implement read `research.md` when there is one.",
+      "assumes": "the assistant reads what the step names"
+    },
+    "FR-003": {
+      "title": "A contract be written for events, library exports, file formats and plugins.",
+      "tests": [
+        "apps/speckit-extension/tests/test_dispatch_briefs.py"
+      ]
+    },
+    "FR-004": {
+      "title": "Tasks name each limited field when there is a data model.",
+      "assumes": "the assistant walks the data model"
+    },
+    "FR-005": {
+      "title": "Setup add the ignore entries the stack needs.",
+      "assumes": "the assistant reads the stack"
+    },
+    "FR-006": {
+      "title": "Words typed after a step's command be followed.",
+      "assumes": "the assistant reads its input"
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 7,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "least_sure": "Whether the wider contract words ask for a contract a small spec did not need",
+  "intent": "Companion's steps read and write what Spec Kit's own steps do",
+  "size": "simple",
+  "source": "#1159",
+  "approach": "Each step names the files it reads; the contract check knows the other kinds of interface",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "feat(speckit-ext): tasks and code follow the project's rules",
+      "files": [
+        "apps/speckit-extension/commands/speckit.companion.implement.md",
+        "apps/speckit-extension/commands/speckit.companion.plan.md",
+        "apps/speckit-extension/commands/speckit.companion.specify.md",
+        "apps/speckit-extension/commands/speckit.companion.tasks.md",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/nodes/implement/_frame.md",
+        "apps/speckit-extension/nodes/implement/implement-exec.md",
+        "apps/speckit-extension/nodes/plan/_frame.md",
+        "apps/speckit-extension/nodes/plan/side-files.md",
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/tasks/_frame.md",
+        "apps/speckit-extension/nodes/tasks/_order.yml"
+      ],
+      "wave": "T001-T007"
+    }
+  },
+  "verified": [
+    {
+      "what": "Contract signals",
+      "command": "cd apps/speckit-extension && python3 -m unittest discover -s tests -p 'test_dispatch*.py'",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 11.6,
+      "result": "---------------------------------------------------------------------- · Ran 34 tests in 11.305s · OK",
+      "commit": "2292f7a1",
+      "tree": "b74448a80acc7f9c028d6adb24c827cc8a02ec56"
+    },
+    {
+      "what": "Command bodies match",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "2292f7a1",
+      "tree": "b74448a80acc7f9c028d6adb24c827cc8a02ec56"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:31:43.652Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:31:43.836Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:31:44.459Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

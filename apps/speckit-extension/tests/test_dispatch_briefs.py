@@ -136,7 +136,7 @@ class DispatchBriefs(unittest.TestCase):
         out = self._run(self._feature(SPEC_RENAME, size="normal"), "--docs").stdout
         self.assertIn("Working inline: no design document applies", out)
         self.assertIn("skip data-model.md: the spec names no new entity", out)
-        self.assertIn("skip contracts/: the spec names no new or changed API", out)
+        self.assertIn("skip contracts/: the spec names no new or changed interface", out)
         self.assertNotIn("=== doc:", out)
 
     def test_each_design_doc_follows_its_own_signal(self):
@@ -155,6 +155,18 @@ class DispatchBriefs(unittest.TestCase):
         spec = ("# spec\n\n## Edge Cases\n\n- The CLI and API stay as they are.\n\n"
                 "## Functional Requirements\n\nFR-001: rename a stage.\n")
         self.assertEqual(dispatch_briefs.design_docs(self._feature(spec)), [])
+
+    def test_any_interface_others_build_against_calls_for_contracts(self):
+        def docs(rule):
+            return dispatch_briefs.design_docs(self._feature(f"# spec\n\n## Functional Requirements\n\nFR-001: {rule}\n"))
+        for rule in ("The store MUST publish an `order.paid` event.", "The library MUST export a `parse` function.",
+                     "The report MUST use the file format of last year.", "A plugin MUST add its own panel.",
+                     "The settings MUST be saved as a JSON file."):
+            self.assertEqual(docs(rule), ["contracts/"], rule)
+        for rule in ("A person MUST see the events of the day.", "The change MUST add no new library.",
+                     "The page MUST show each file by name.", "A person MUST be able to publish an event and choose its event type.",
+                     "A teacher MUST be able to export the class list.", "The heading MUST name the package that ships today."):
+            self.assertEqual(docs(rule), [], rule)
 
     def test_an_unreadable_spec_keeps_both_design_docs(self):
         with tempfile.TemporaryDirectory() as tmp:

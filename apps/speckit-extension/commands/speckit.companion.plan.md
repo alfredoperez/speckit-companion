@@ -8,6 +8,8 @@ description: "Companion plan — implementation plan with research & design arti
 $ARGUMENTS
 ```
 
+**Words after the spec folder in the input steer this step.** Follow them. Where they break a rule of the project's constitution without naming it, ask instead of dropping either one. A `workflow engine step` or `unattended: true` note, and a request the spec already covers, add nothing.
+
 <!-- speckit-companion:part step-start -->
 ## Record this step's start, before anything else runs
 
@@ -138,7 +140,7 @@ When it prints reader briefs, dispatch every one of them in a single message, un
 
 5. **Phase 1, design and contracts.** With research settled, generate the design artifacts the size budget keeps. They share no evolving state, so once `research.md` is on disk run `python3 .specify/extensions/companion/scripts/dispatch-briefs.py --feature-dir <feature_directory> --docs` and do exactly what it prints: writer briefs are dispatched in a single message, unedited, however short the documents look; `Working inline` means you write the ones it names yourself. It briefs a document only when the spec calls for it, so a document it says to skip is not written at all.
    - `<feature_directory>/data-model.md` *(when the spec names a new entity)*: the entities this feature introduces or reshapes, with fields, relationships, validation rules drawn from the requirements, and any state transitions.
-   - `<feature_directory>/contracts/` *(when the spec names a new or changed API)*: the interface the feature exposes (API / CLI / schema, or a UI contract listing routes and the identifiers a consumer/test codes against). **Copy every identifier from the spec's Verbatim Constraints exactly. Never rename, recase, pluralize, or invent an identifier the spec already pinned: those exact strings *are* the contract.**
+   - `<feature_directory>/contracts/` *(when the spec names a new or changed interface)*: what others build against (an API, a CLI, events, a library's exports, a file format, a plugin's hooks, or a UI contract listing routes and the identifiers a consumer/test codes against). **Copy every identifier from the spec's Verbatim Constraints exactly. Never rename, recase, pluralize, or invent an identifier the spec already pinned: those exact strings *are* the contract.**
    After the documents return, re-check the Constitution Check against the final design.
 
    **`design` closes after `contracts/`, not after the last document you happened to write.** Record the `design` substep finish only once every Phase 1 artifact this size budget keeps is on disk.

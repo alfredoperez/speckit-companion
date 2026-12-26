@@ -99,7 +99,6 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | tasks | `_frame` | — | new file |
 | tasks | `tasks-doc` | author | new file (tasks.md) |
 | tasks | `tests-in-place` | author | optional, off by default: puts each story's tests in the area's existing test files |
-| tasks | `cite-fields` | author | optional, off by default: a task that builds a constrained field cites `data-model.md` and its `Entity.field`, which stock Analyze looks for |
 | tasks | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | implement | `_frame` | — | new file |
 | implement | `implement-exec` | author | new file (executes tasks.md and runs the checks) — single author node |
