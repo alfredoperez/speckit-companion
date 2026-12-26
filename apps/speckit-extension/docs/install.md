@@ -1,11 +1,11 @@
 # Install
 
-## Prerequisite — an extension-capable spec-kit
+## Prerequisite: Spec Kit
 
-The `specify extension` subsystem ships in the **GitHub-source** build of spec-kit. The stock PyPI `specify-cli` package only exposes `init` / `check` / `version` and will fail with *"No such command 'extension'"*. Install from source (a global `uv` tool change, not project-local):
+Companion installs through the `specify extension` command, which every current Spec Kit release has, from PyPI or from GitHub. This line installs the latest release, over an older one too. It changes your global `uv` tools, not the project:
 
 ```bash
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git --force
+uv tool install --force specify-cli
 specify extension --help     # confirm `add` / `list` are present
 ```
 
@@ -22,13 +22,13 @@ specify extension add companion --from https://github.com/alfredoperez/speckit-c
 specify extension list   # confirm "companion" is listed at the new version
 ```
 
-**To update:** re-run the exact same command. The `companion-latest/companion.zip` URL is reused on every release (it's a dedicated rolling asset, not a version-pinned one), and `--force` refreshes an existing install in place — no version string to edit, no new URL to find. A raw-URL install shows a one-time "untrusted source" prompt until the catalog lists `companion`.
+**To update:** re-run the exact same command. The `companion-latest/companion.zip` URL is reused on every release (it's a dedicated rolling asset, not a version-pinned one), and `--force` refreshes an existing install in place — no version string to edit, no new URL to find. An install from a URL shows a one-time "untrusted source" prompt.
 
 > **Why not `/releases/latest/download/…`?** This repo publishes two products into one releases list (the VS Code extension on `v*` tags and this extension on `speckit-ext-v*` tags). GitHub's `/releases/latest` tracks the newest release across **both**, so a `/releases/latest/download/companion.zip` URL would 404 the moment the next VS Code release is cut. The `companion-latest` tag above resolves by name and is immune to that.
 
-## Local / development (today)
+## Local development
 
-Not published to the spec-kit catalog yet, so install straight from this directory. From the repo root:
+To work on the extension itself, install straight from this directory. From the repo root:
 
 ```bash
 specify extension add ./apps/speckit-extension --dev   # installs into .specify/extensions/companion/
@@ -39,19 +39,13 @@ specify extension list                            # confirm "companion" is liste
 
 > This repo commits a registration stub for `companion`. If `specify extension add` reports it's already installed, run `specify extension remove companion` first, then re-run the `add ./apps/speckit-extension --dev` above.
 
-## Catalog (future)
+## Spec Kit's catalog
 
-Once published:
-
-```bash
-specify extension add companion --ai-skills
-```
-
-> **`--ai-skills` is non-destructive on update.** Re-installing will *not* overwrite an existing `SKILL.md`; use `--force` / re-init to upgrade installed Claude assets.
+Spec Kit's community catalog is for finding extensions. It does not install one by name, so `specify extension add companion` alone is refused; use the release line above.
 
 ## Fallback — CLI-less manual install
 
-If you're stuck on the stock PyPI build and can't reinstall, replicate what the CLI does by hand: copy `apps/speckit-extension/` → `.specify/extensions/companion/`, add a `companion` entry to `.specify/extensions/.registry`, register the hooks from its `extension.yml` in `.specify/extensions.yml`, and emit one `.claude/skills/speckit-companion-<command>/SKILL.md` per hook command (`before-step`, `after-specify` and the rest), each mirroring `.claude/skills/speckit-git-commit/SKILL.md`. This is a stopgap — the supported path is the source install above.
+If your Spec Kit is too old to have `specify extension` and you can't update it, replicate what the CLI does by hand: copy `apps/speckit-extension/` → `.specify/extensions/companion/`, add a `companion` entry to `.specify/extensions/.registry`, register the hooks from its `extension.yml` in `.specify/extensions.yml`, and emit one `.claude/skills/speckit-companion-<command>/SKILL.md` per hook command (`before-step`, `after-specify` and the rest), each mirroring `.claude/skills/speckit-git-commit/SKILL.md`. This is a stopgap — the supported path is the install above.
 
 ## Command families (stock SpecKit + the Companion workflow)
 

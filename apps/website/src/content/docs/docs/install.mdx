@@ -10,19 +10,19 @@ import CodeLine from '../../../components/CodeLine.astro';
 import Actions from '../../../components/journey/Actions.astro';
 import DocFigure from '../../../components/journey/DocFigure.astro';
 import YouSee from '../../../components/journey/YouSee.astro';
-import { COMPANION_COMMAND, MARKETPLACE, OPEN_IN_VSCODE, SOURCE_CLI } from '../../../data/installCommands';
+import { COMPANION_COMMAND, MARKETPLACE, OPEN_IN_VSCODE, SPEC_KIT_COMMAND } from '../../../data/installCommands';
 
 Two steps are the same wherever you work. The third depends on your tool.
 
 ## 1. Get Spec Kit
 
 <Actions>
-  <CodeLine command={SOURCE_CLI} />
+  <CodeLine command={SPEC_KIT_COMMAND} />
   <p>Then set the project up, from its root. Swap <code>claude</code> for your assistant, such as <code>copilot</code>, <code>gemini</code> or <code>codex</code>:</p>
   <CodeLine command="specify init --here --integration claude" />
 </Actions>
 
-The first command installs the GitHub build and changes your global `uv` tools. Spec Kit's [installation guide](https://github.com/github/spec-kit/blob/main/docs/installation.md) lists the other channels, PyPI included. Any of them works as long as `specify extension --help` runs.
+The first command installs the latest released Spec Kit and changes your global `uv` tools. Spec Kit's [installation guide](https://github.com/github/spec-kit/blob/main/docs/installation.md) lists the other ways. Any of them works as long as `specify extension --help` runs.
 
 <YouSee label="You should see">
 

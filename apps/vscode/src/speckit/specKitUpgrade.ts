@@ -6,8 +6,8 @@ import type { Shell } from '../core/utils/shellDetection';
 
 const execAsync = promisify(exec);
 
-/** The uv command spec-kit's install page gives, for a CLI too old to have `specify self upgrade`. */
-export const UV_UPGRADE_COMMAND = 'uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git';
+/** Installs the latest released Spec Kit CLI, over whatever is there. The one copy of this line in the extension. */
+export const CLI_INSTALL_COMMAND = 'uv tool install --force specify-cli';
 
 /** On Windows a uv-installed CLI cannot replace itself: since 1.3.1 `specify self upgrade` prints the uv command and exits 0. */
 async function needsUvUpgrade(): Promise<boolean> {
@@ -19,10 +19,10 @@ async function needsUvUpgrade(): Promise<boolean> {
 
 /** `specify self upgrade`, falling back to uv only when it fails. Windows PowerShell 5.1 has no `||`. */
 export async function cliUpgradeCommand(shell: Shell): Promise<string> {
-    if (await needsUvUpgrade()) return UV_UPGRADE_COMMAND;
+    if (await needsUvUpgrade()) return CLI_INSTALL_COMMAND;
     return shell === 'powershell'
-        ? `specify self upgrade; if (-not $?) { ${UV_UPGRADE_COMMAND} }`
-        : `specify self upgrade || ${UV_UPGRADE_COMMAND}`;
+        ? `specify self upgrade; if (-not $?) { ${CLI_INSTALL_COMMAND} }`
+        : `specify self upgrade || ${CLI_INSTALL_COMMAND}`;
 }
 
 /** Runs every command whatever the last one returned, so one blocked step never skips the rest. */

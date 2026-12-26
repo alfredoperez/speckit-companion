@@ -24,7 +24,7 @@ import CourseSignup from '../components/CourseSignup.astro';
 import SproutLoop from '../components/SproutLoop.astro';
 import SoonChip from '../components/SoonChip.astro';
 import manifest from '../../../../content/media/manifest.json';
-import { COMPANION_COMMAND as INSTALL_COMMAND, SOURCE_CLI } from '../data/installCommands';
+import { COMPANION_COMMAND as INSTALL_COMMAND, SPEC_KIT_COMMAND } from '../data/installCommands';
 
 const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=alfredoperez.speckit-companion';
 const OPEN_IN_VSCODE = 'vscode:extension/alfredoperez.speckit-companion';
@@ -354,7 +354,7 @@ type InstallAction =
 type InstallStep = { title: string; optional?: boolean; sub: string; actions: InstallAction[] };
 
 const SPEC_KIT_SUB =
-  'GitHub’s toolkit for spec-driven development, installed from GitHub.';
+  'GitHub’s toolkit for spec-driven development.';
 
 const companionStep: InstallStep = {
   title: 'Add the Companion extension for Spec Kit',
@@ -384,7 +384,7 @@ const installPaths: Array<{
       alt: 'The spec viewer in a VS Code tab: a spec marked Implementing, its documents as tabs, and the Tasks tab at 50% with the first two tasks ticked.',
     },
     steps: [
-      { title: 'Get Spec Kit', sub: SPEC_KIT_SUB, actions: [{ kind: 'code', command: SOURCE_CLI }] },
+      { title: 'Get Spec Kit', sub: SPEC_KIT_SUB, actions: [{ kind: 'code', command: SPEC_KIT_COMMAND }] },
       companionStep,
       {
         title: 'Install the VS Code extension',
@@ -413,7 +413,7 @@ const installPaths: Array<{
         title: 'Get Spec Kit',
         sub: `${SPEC_KIT_SUB} Then set the project up for Copilot, from its root.`,
         actions: [
-          { kind: 'code', command: SOURCE_CLI },
+          { kind: 'code', command: SPEC_KIT_COMMAND },
           { kind: 'code', command: 'specify init --here --integration copilot' },
         ],
       },
@@ -452,7 +452,7 @@ const installPaths: Array<{
         title: 'Get Spec Kit',
         sub: `${SPEC_KIT_SUB} Then set the project up for Claude Code, from its root.`,
         actions: [
-          { kind: 'code', command: SOURCE_CLI },
+          { kind: 'code', command: SPEC_KIT_COMMAND },
           { kind: 'code', command: 'specify init --here --integration claude' },
         ],
       },

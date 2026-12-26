@@ -31,7 +31,7 @@ Each change to the extension is one PR-sized change:
    ```bash
    specify extension add ./apps/speckit-extension --dev
    ```
-   This refreshes `.specify/extensions/companion/`, re-registers hooks in `.specify/extensions.yml`, and re-emits the per-agent commands so your change is live. (Prereq: a github-source spec-kit — see [install.md](./install.md).)
+   This refreshes `.specify/extensions/companion/`, re-registers hooks in `.specify/extensions.yml`, and re-emits the per-agent commands so your change is live. (Prereq: a Spec Kit CLI, see [install.md](./install.md).)
 4. **Run the real command** (`/speckit.specify`, `/speckit.plan`, …), watch the hook fire, and confirm `.spec-context.json` updates (and the Companion GUI re-renders). See [how-it-works.md](./how-it-works.md#end-to-end-proof).
 5. **Commit** the source **and** the refreshed fixture/per-agent files together; open a PR; squash-merge; return to `main`.
 

@@ -87,3 +87,10 @@ export function getConfiguredSpecKitAgent(): SpecKitAgent {
     const provider = vscode.workspace.getConfiguration('speckit').get<string>('aiProvider');
     return resolveSpecKitAgent(provider, detectHostIde());
 }
+
+const EDITOR_PANEL_PROVIDERS: ReadonlySet<string> = new Set([AIProviders.IDE_CHAT, AIProviders.CLAUDE_VSCODE, AIProviders.WIBEY_VSCODE]);
+
+/** Whether the configured assistant is a panel in the editor, which needs no CLI of its own. */
+export function runsInEditorPanel(): boolean {
+    return EDITOR_PANEL_PROVIDERS.has(vscode.workspace.getConfiguration('speckit').get<string>('aiProvider') ?? '');
+}

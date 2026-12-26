@@ -1,9 +1,6 @@
 import * as vscode from 'vscode';
 import {
     RELEASE_URL,
-    BY_NAME_INSTALL,
-    USE_BY_NAME_INSTALL,
-    CLI_PREREQ_COMMAND,
     buildInstallCommand,
     shouldShowInstallPrompt,
     isInstallPromptDismissed,
@@ -15,6 +12,7 @@ import {
     updateAlreadyAttempted,
     __resetForceProbe,
 } from '../specKitExtensionInstall';
+import { CLI_INSTALL_COMMAND } from '../specKitUpgrade';
 
 /** `promisify(exec)` calls `exec(cmd, options, cb)`, so the callback is always the last argument. */
 const done = (args: unknown[]) => args[args.length - 1] as (e: unknown, r: unknown) => void;
@@ -49,24 +47,14 @@ describe('specKitExtensionInstall', () => {
     });
 
     describe('buildInstallCommand', () => {
-        it('installs from the release URL while the catalog form is off', () => {
-            // Guard the launch-time invariant: until the catalog lists the extension,
-            // install must go through the published release asset, not the by-name form.
-            expect(USE_BY_NAME_INSTALL).toBe(false);
-            const cmd = buildInstallCommand();
-            expect(cmd).toBe(`specify extension add ${BY_NAME_INSTALL} --from ${RELEASE_URL}`);
-            expect(cmd).toContain('--from https://github.com/alfredoperez/speckit-companion/releases/');
+        it('installs from the release URL, since a community entry has no by-name install', () => {
+            expect(buildInstallCommand()).toBe(`specify extension add companion --from ${RELEASE_URL}`);
         });
 
         it('passes --force only for an update: a fresh install keeps the #420-safe form', () => {
             expect(buildInstallCommand()).not.toContain('--force');
             expect(buildInstallCommand({ force: false })).not.toContain('--force');
-            expect(buildInstallCommand({ force: true })).toBe(`specify extension add ${BY_NAME_INSTALL} --from ${RELEASE_URL} --force`);
-        });
-
-        it('exposes the github-source CLI prereq (stock PyPI lacks `extension`)', () => {
-            expect(CLI_PREREQ_COMMAND).toContain('git+https://github.com/github/spec-kit.git');
-            expect(CLI_PREREQ_COMMAND).toContain('--force');
+            expect(buildInstallCommand({ force: true })).toBe(`specify extension add companion --from ${RELEASE_URL} --force`);
         });
     });
 
@@ -264,7 +252,7 @@ describe('specKitExtensionInstall', () => {
             expect(sent.some(line => line.startsWith('cd '))).toBe(false);
             // Prereq is echoed (printed, not auto-run) — a raw `#` comment is unreliable
             // in interactive zsh (INTERACTIVE_COMMENTS off), so echo is used instead.
-            expect(sent[0].startsWith('echo "Prerequisite') && sent[0].includes(CLI_PREREQ_COMMAND)).toBe(true);
+            expect(sent[0].startsWith('echo "Prerequisite') && sent[0].includes(CLI_INSTALL_COMMAND)).toBe(true);
             expect(sent.some(line => line.startsWith('#'))).toBe(false);
             expect(sent[1]).toBe(buildInstallCommand());
         });

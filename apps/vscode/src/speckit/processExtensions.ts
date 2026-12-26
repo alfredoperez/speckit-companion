@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { runInTerminal } from '../core/utils/terminalUtils';
-import { CLI_PREREQ_COMMAND } from './specKitExtensionInstall';
+import { CLI_INSTALL_COMMAND } from './specKitUpgrade';
 
 export type ProcessExtensionId = 'bug' | 'assess';
 
@@ -115,7 +115,7 @@ export async function runSpecifyExtensionAdd(
     installing.set(id, terminal);
     terminal.show();
     if (terminal !== open) {
-        await runInTerminal(terminal, `echo "Prerequisite (github-source spec-kit CLI): ${CLI_PREREQ_COMMAND}"`);
+        await runInTerminal(terminal, `echo "Prerequisite (Spec Kit CLI): ${CLI_INSTALL_COMMAND}"`);
     }
     // --force: the registry can still list an extension whose folder is gone, and a plain add would refuse.
     await runInTerminal(terminal, `specify extension add ${id} --force`);

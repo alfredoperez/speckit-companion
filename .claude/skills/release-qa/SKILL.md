@@ -150,7 +150,7 @@ End the chat with the verdict, the top findings, VS Code against canvas against 
 
 Run each and stop with a one-line reason on the first failure. The two Copilot items apply only when a canvas check is scoped.
 
-- [ ] `specify extension --help` works (source build of spec-kit, see `apps/speckit-extension/docs/install.md`)
+- [ ] `specify extension --help` works (see `apps/speckit-extension/docs/install.md`)
 - [ ] `claude --version` works and `claude -p "say ok"` answers (the VS Code provider shells out to it)
 - [ ] `code --version` works
 - [ ] `test -f ~/.copilot/extensions/speckit-companion/extension.mjs` (canvas loader), and the path it imports exists: `grep -o "import('[^']*')" ~/.copilot/extensions/speckit-companion/extension.mjs` must name `$REPO/apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/extension.mjs`. A loader left on an old path makes every canvas check BLOCKED with "the canvas was never declared".

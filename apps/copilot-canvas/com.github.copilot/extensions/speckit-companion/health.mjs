@@ -78,7 +78,7 @@ export function projectHealth(root, cli) {
     const companion = isCompanionInstalled(root);
     const items = [
         cli
-            ? { id: 'cli', ok: cli.installed, label: 'Spec Kit CLI', detail: cli.installed ? (cli.version ? `v${cli.version}` : 'Installed') : 'Not installed', fix: cli.installed ? undefined : 'uv tool install specify-cli --from git+https://github.com/github/spec-kit.git' }
+            ? { id: 'cli', ok: cli.installed, label: 'Spec Kit CLI', detail: cli.installed ? (cli.version ? `v${cli.version}` : 'Installed') : 'Not installed', fix: cli.installed ? undefined : 'uv tool install --force specify-cli' }
             : { id: 'cli', ok: true, pending: true, label: 'Spec Kit CLI', detail: 'Checking…' },
         { id: 'companion', ok: companion, label: 'Companion', detail: companion ? 'Installed' : 'Not installed', fix: companion ? undefined : 'Use the install command shown in the New spec form' },
         { id: 'constitution', ok: constitution === 'filled', label: 'Constitution', detail: constitution === 'filled' ? 'Filled in' : constitution === 'template' ? 'Still the template' : 'Missing', fix: constitution === 'filled' ? undefined : 'Run /speckit.constitution' },

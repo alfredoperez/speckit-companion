@@ -7,6 +7,7 @@ import { ConfigKeys } from '../core/constants';
 import { getProjectRoot } from '../core/projectRoot';
 import { cachedCompanionGap, markInstallInFlight, readInstalledCompanionVersion, type CompanionGap } from './companionVersionGap';
 import type { InstallPrompt } from '../protocol/viewer';
+import { CLI_INSTALL_COMMAND } from './specKitUpgrade';
 import { runInTerminal } from '../core/utils/terminalUtils';
 
 export type { InstallPrompt };
@@ -17,8 +18,7 @@ export type { InstallPrompt };
  * This is a spec-kit *CLI* extension (it ships the `/speckit.companion.*` command
  * family + the capture hooks), NOT a VS Code marketplace extension — so there is
  * no `vscode.extensions` install path. The only way to install it is to run the
- * `specify extension add` CLI in a terminal. Everything install-related lives here
- * so the URL/by-name swap and the prereq note have exactly one home.
+ * `specify extension add` CLI in a terminal. Everything install-related lives here.
  */
 
 /**
@@ -31,46 +31,20 @@ export type { InstallPrompt };
 export const RELEASE_URL =
     'https://github.com/alfredoperez/speckit-companion/releases/download/companion-latest/companion.zip';
 
-/**
- * The catalog by-name form. Resolves ONLY after github/spec-kit's catalog review
- * lists the extension (submission filed; ~3–7 days). Until then we install against
- * {@link RELEASE_URL}.
- *
- * TODO(catalog): once `companion` is listed in the spec-kit extension catalog,
- * flip {@link USE_BY_NAME_INSTALL} to `true` so the install action uses the by-name
- * form below instead of the release URL. This is the single switch to flip.
- */
-export const BY_NAME_INSTALL = 'companion';
-
-/**
- * Whether to install by catalog name instead of by release URL. Keep `false` until
- * the catalog lists the extension (see {@link BY_NAME_INSTALL}'s TODO).
- */
-export const USE_BY_NAME_INSTALL = false;
-
-/**
- * End-user prerequisite: the `extension` subcommand only exists on a github-source
- * spec-kit CLI. Stock PyPI `specify-cli` lacks it, so a plain `pip`/`uv` install of
- * `specify-cli` cannot run `specify extension add`. Surfaced alongside every install.
- */
-export const CLI_PREREQ_COMMAND =
-    'uv tool install specify-cli --from git+https://github.com/github/spec-kit.git --force';
-
 /** README section a banner's "Learn more" link falls back to when the user can't / won't install inline. */
 export const README_FALLBACK_URL =
     'https://github.com/alfredoperez/speckit-companion#install-the-spec-kit-extension';
 
 /**
- * Build the `specify extension add` command. Uses the by-name form once the catalog
- * lists it (see {@link USE_BY_NAME_INSTALL}); the release URL form until then.
+ * Build the `specify extension add` command. Always the release URL: Spec Kit lists community
+ * extensions for discovery only and refuses to install one by name.
  *
  * `extension add` refuses to overwrite an installed extension, so an update passes
  * `--force`. A fresh install must not: an older CLI rejected the flag outright
  * (issue #420), and a missing extension has nothing to overwrite.
  */
 export function buildInstallCommand({ force = false }: { force?: boolean } = {}): string {
-    const target = USE_BY_NAME_INSTALL ? BY_NAME_INSTALL : `${BY_NAME_INSTALL} --from ${RELEASE_URL}`;
-    return `specify extension add ${target}${force ? ' --force' : ''}`;
+    return `specify extension add companion --from ${RELEASE_URL}${force ? ' --force' : ''}`;
 }
 
 /**
@@ -175,9 +149,8 @@ export function readInstallPromptEnabled(): boolean {
 }
 
 /**
- * Run the install/update in a VS Code integrated terminal. Echoes the github-source
- * CLI prereq as a comment first (so a user on stock PyPI `specify-cli` sees why
- * `specify extension add` might be missing), then runs the idempotent install. The
+ * Run the install/update in a VS Code integrated terminal. Echoes the CLI
+ * install line first, for a user whose CLI is missing or too old, then runs the idempotent install. The
  * terminal is shown so the user sees progress and any prompts without leaving the editor.
  */
 export async function runInstallSpecKitExtension(workspaceRoot?: string): Promise<void> {
@@ -194,7 +167,7 @@ export async function runInstallSpecKitExtension(workspaceRoot?: string): Promis
     // comment line is unreliable: interactive zsh has INTERACTIVE_COMMENTS off by
     // default, so a leading `#` would be executed and error ("command not found: #")
     // instead of being treated as a comment. echo is portable across bash/zsh.
-    await runInTerminal(terminal, `echo "Prerequisite (github-source spec-kit CLI): ${CLI_PREREQ_COMMAND}"`);
+    await runInTerminal(terminal, `echo "Prerequisite (Spec Kit CLI): ${CLI_INSTALL_COMMAND}"`);
     // `extension add` refuses when the spec-kit registry lists the extension, which can outlive the directory
     // (a deleted dir, a dropped `--dev` symlink, a half-finished install), so either signal means force.
     const alreadyThere = !!workspaceRoot && (isCompanionInstalled(workspaceRoot) || readInstalledCompanionVersion(workspaceRoot) !== undefined);

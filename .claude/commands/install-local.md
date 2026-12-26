@@ -35,7 +35,7 @@ This repo ships **two** extensions: the **VS Code extension** (`.vsix`) and the 
 5. Reinstall it so changed/new commands + scripts are re-emitted to the agent dirs:
    `specify extension add ./apps/speckit-extension --dev --force`
    - This regenerates `.specify/extensions/companion/` and the per-agent command emissions — all gitignored (source of truth is `apps/speckit-extension/`), so it produces no commit churn.
-   - If `specify` isn't installed or lacks the `extension` subcommand (stock PyPI build), skip with a note — see `apps/speckit-extension/docs/install.md`.
+   - If `specify` isn't installed or lacks the `extension` subcommand (an old build), skip with a note — see `apps/speckit-extension/docs/install.md`.
 6. Confirm the commands registered: `specify extension add` prints the provided commands; verify any you just changed (e.g. `speckit.companion.status` / `speckit.companion.resume`) appear.
 
 ### 3. Report
