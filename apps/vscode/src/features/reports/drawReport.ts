@@ -1,4 +1,5 @@
-import { checkRowsHtml, checksOf, findingRowsHtml } from './evidenceRows';
+import { checkRowsHtml, checksOf, findingRowsHtml, verificationRowsHtml } from './evidenceRows';
+import { ranRowsHtml } from './ranRows';
 import { mapSections, replaceLists, replaceTable } from './reportDoc';
 import { withHeaderLine } from './reportMeta';
 
@@ -6,6 +7,10 @@ type DrawSection = (heading: string, body: string) => string | undefined;
 
 /** How each kind of report draws the sections that have a part of their own. Anything it cannot read stays as written. */
 const SECTIONS: Record<string, DrawSection | undefined> = {
+    assessment: (heading, body) => /^reproduction\b/i.test(heading) ? replaceLists(body, ranRowsHtml) : undefined,
+    fix: (heading, body) => /^local verification\b/i.test(heading)
+        ? replaceLists(body, (items, first) => ranRowsHtml(items, first) ?? verificationRowsHtml(items))
+        : undefined,
     test: (heading, body) => /^checks\b/i.test(heading) ? replaceTable(body, rows => {
         const checks = checksOf(rows);
         return checks && checkRowsHtml(checks);

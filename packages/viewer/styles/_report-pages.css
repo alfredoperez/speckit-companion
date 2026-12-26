@@ -139,6 +139,52 @@
 #markdown-content .rp-ev__source { min-width: 0; font-family: var(--sk-font-mono); font-size: 0.75rem; }
 #markdown-content .rp-ev__source code { font-size: inherit; }
 
+/* What ran, what came back and what was expected. */
+#markdown-content .rp-ran { margin: var(--sk-space-3) 0 var(--sk-space-5); border-bottom: 1px solid var(--sk-border); }
+
+#markdown-content .rp-ran > [role="row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--sk-space-1) var(--sk-space-4);
+    align-items: baseline;
+    padding: var(--sk-space-3) 0;
+    border-top: 1px solid var(--sk-border);
+    color: var(--sk-text-body);
+    font-size: var(--sk-text-sm);
+    line-height: var(--sk-leading-normal);
+    overflow-wrap: anywhere;
+}
+
+#markdown-content .rp-ran > [role="row"]:first-child { padding: 0 0 var(--sk-space-1); border-top: 0; }
+
+#markdown-content .rp-ran [role="columnheader"],
+#markdown-content .rp-ran__label {
+    color: var(--sk-text-muted);
+    font-family: var(--sk-font-mono);
+    font-size: var(--sk-text-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#markdown-content .rp-ran__label { display: none; }
+#markdown-content .rp-ran [role="cell"]:not(:first-child) { color: var(--sk-text-primary); font-weight: 600; }
+#markdown-content .rp-ran code { padding: 0; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+#markdown-content .rp-ran .lg-dot { margin-right: 6px; transform: translateY(-1px); }
+
+@container viewer (max-width: 560px) {
+    #markdown-content .rp-ran > [role="row"] { grid-template-columns: minmax(0, 1fr); }
+    #markdown-content .rp-ran > [role="row"]:first-child { display: none; }
+    #markdown-content .rp-ran__label { display: inline; }
+
+    #markdown-content .rp-ran [role="cell"] {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        align-items: baseline;
+    }
+}
+
+#markdown-content .rp-strip ~ :is(ul, ol, p, .line) code { overflow-wrap: anywhere; }
+
 /* A command's output wraps on a report, so a long line is never out of view. */
 #markdown-content .rp-strip ~ pre.tree-structure > code { white-space: pre-wrap; overflow-wrap: anywhere; }
 

@@ -252,8 +252,8 @@ export function replaceTable(body: string, draw: (rows: TableRow[]) => string | 
 /** A line that goes on with the paragraph above it: not blank, and not the start of a block. */
 const CONTINUES = /^(?!\s*(?:#{1,6}\s|>|\||<|[-*_]{3,}\s*$))\s*\S/;
 
-/** The body with each list replaced by what `draw` makes of its top-level items. A list that holds code or a deeper list is never offered. */
-export function replaceLists(body: string, draw: (items: string[], numbered: boolean) => string | undefined): string | undefined {
+/** The body with each list replaced by what `draw` makes of its top-level items and, for a numbered list, its first number. A list that holds code or a deeper list is never offered. */
+export function replaceLists(body: string, draw: (items: string[], first?: number) => string | undefined): string | undefined {
     const lines = scan(body);
     const isItem = (line: Line | undefined) => !!line && line.kind === 'text' && LIST_ITEM.test(line.text);
     const out: string[] = [];
@@ -269,7 +269,7 @@ export function replaceLists(body: string, draw: (items: string[], numbered: boo
         const plain = lines[end]?.kind !== 'open' && !block.some((text) => /^\s+(?:[-*+]|\d+[.)])\s/.test(text));
         // A wrapped line may start at the margin; indented, it reads as part of its item.
         const items = parseItems(block.map((text) => (LIST_ITEM.test(text) ? text : `  ${text.trim()}`)).join('\n'));
-        const drawn = plain ? draw(items.map((item) => item.split('\n').map((part) => part.trim()).join(' ')), /^\d/.test(block[0])) : undefined;
+        const drawn = plain ? draw(items.map((item) => item.split('\n').map((part) => part.trim()).join(' ')), /^\d/.test(block[0]) ? parseInt(block[0], 10) : undefined) : undefined;
         if (drawn === undefined) {
             out.push(...block);
         } else {

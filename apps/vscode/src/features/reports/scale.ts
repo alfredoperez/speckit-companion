@@ -39,7 +39,7 @@ const capitalised = (value: string): string => value.charAt(0).toUpperCase() + v
 export function scaleWord(name: ScaleName, raw: string, noun = ''): { html: string; rest: string } {
     const scale = SCALES[name] as Scale<string>;
     const stated = statedValue(scale.values, raw);
-    const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, ' ') + noun) : parseInline(capitalised(raw), false);
+    const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, ' ') + noun) : parseInline(raw, false);
     return { html: `<span class="rp-scale">${stated ? scale.mark(stated.value) : ''}<span>${word}</span></span>`, rest: stated?.rest ?? '' };
 }
 

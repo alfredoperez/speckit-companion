@@ -1,0 +1,286 @@
+{
+  "workflow": "companion",
+  "specName": "Values stand in columns: ran, returned, expected",
+  "branch": "1220-ran-returned-expected",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:30:58.816Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:31:01.527Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:31:01.909Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:31:01.910Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:31:01.911Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:31:01.912Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:31:02.149Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:31:02.442Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:31:02.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:31:02.443Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:31:02.481Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:34:22.190Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:34:22.580Z"
+    }
+  ],
+  "request": "#1220 Show what ran, what came back and what was expected side by side\n\nPart of #1218.\n\nA bug Assessment lists reproduction steps as sentences. What ran, what came back and what should have come back sit in one line of prose with inline code, so the wrong value is hard to spot.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Assessment | Each step mixes the command, the observed value and the expected value in one sentence. | `bug/assessment-light.png` |\n| Assessment, 420px | A long one-line command makes the whole page scroll sideways. | `bug/assessment-light-narrow.png` |\n\n## Picked\n\n**V1 · Columns.** A step that states values is a row with three columns: what ran, what it returned, what was expected. A dot marks the value that is wrong. A step that states no values stays in a numbered list.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 2 · Observed and expected\". Option picture: `Bug and idea documents design brief - option V1.jpg`.\n\n## Done when\n\n- Steps that give a returned and an expected value show in three columns, with the wrong value marked.\n- Steps with no values stay a numbered list, in the document's order.\n- A long command wraps inside its cell. The page never scrolls sideways, at any width.\n- Under about 560px the three columns stack under each step.\n- The words are the document's own. Nothing is reworded.\n- The rest of the Assessment is unchanged.\n\n<details><summary>Technical details</summary>\n\n- Used by the Assessment's reproduction steps and the Fix's local verification.\n- The documents are written by stock Spec Kit's `bug` extension, so the step text has no fixed grammar. Fall back to the numbered list whenever a step cannot be split with confidence.\n- Plain markdown path today: `packages/viewer/src/core/markdown/renderer.ts`.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The proposed fix and its alternatives"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Three columns",
+      "tests": [
+        "drawReport.test.ts::shows what ran",
+        "what came back"
+      ]
+    },
+    "FR-002": {
+      "title": "A wrong value is marked",
+      "tests": [
+        "drawReport.test.ts::marks the wrong value"
+      ]
+    },
+    "FR-003": {
+      "title": "Other steps stay",
+      "tests": [
+        "drawReport.test.ts::keeps a step with no expected value"
+      ]
+    },
+    "FR-004": {
+      "title": "No sideways scroll"
+    },
+    "FR-005": {
+      "title": "No invented id or status",
+      "tests": [
+        "drawReport.test.ts::gives its follow-ups no id"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Values stand in columns: ran, returned, expected",
+  "size": "simple",
+  "source": "#1220",
+  "approach": "Read each step for the two values it states, leave the rest as written",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Values in columns, fix verification rows, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/ranRows.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Values in columns, fix verification rows, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/ranRows.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Values in columns, fix verification rows, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/ranRows.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Only two ways to state values are read",
+      "why": "a guess would print something the file does not say",
+      "rejected": "reading any sentence with two code spans",
+      "by": "agent",
+      "at": "2026-12-26T20:33:59.441Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Assessment and Fix pages at 1180px and 420px",
+      "result": "no sideways scroll, rows match the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.6,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "e13d9012",
+      "tree": "928f84147a2fa00d4d2ccd8db6be28418c6bdbdb"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "e13d9012",
+      "tree": "928f84147a2fa00d4d2ccd8db6be28418c6bdbdb"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 13.0,
+      "result": "Snapshots:   0 total · Time:        11.488 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports/i.",
+      "commit": "e13d9012",
+      "tree": "928f84147a2fa00d4d2ccd8db6be28418c6bdbdb"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Ran, returned and expected stand in columns"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Steps that state their values in other words stay a list",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 21 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:34:21.793Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:34:21.793Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:34:21.793Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:34:22.317Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:34:22.448Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:34:22.683Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

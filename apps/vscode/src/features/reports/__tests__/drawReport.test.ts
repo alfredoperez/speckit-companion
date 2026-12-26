@@ -38,7 +38,7 @@ describe('the checks of a test', () => {
 
     it('keeps a result that is not on the list, and a column it does not know', () => {
         const root = page('test', table('| a | n/a | ok | |', '| b | `x` | fail (twice) | n |').replace('| Notes |', '| Owner |'));
-        expect(texts(root, '.rp-ev__row')).toEqual(['Failbtwice · Owner: nCommandx', 'Oka']);
+        expect(texts(root, '.rp-ev__row')).toEqual(['Failbtwice · Owner: nCommandx', 'oka']);
         expect(root.querySelectorAll('.lg-dot--fail')).toHaveLength(2);
     });
 
@@ -57,6 +57,74 @@ describe('the checks of a test', () => {
         const root = page('test', table('| <img src=x onerror=1> | `<b>x</b>` | <i>pass</i> | <script>1</script> |'));
         expect(root.querySelector('img, b, i, script')).toBeNull();
         expect(texts(root, '.rp-ev__name')).toEqual(['<img src=x onerror=1>']);
+    });
+});
+
+describe('the steps of an assessment', () => {
+    const steps = (...lines: string[]) => page('assessment', `# Bug Assessment: x\n\n- **Verdict**: valid\n\n## Reproduction\n\n${lines.join('\n')}\n\nReproduced locally.\n`);
+    const cells = (root: ParentNode) => Array.from(root.querySelectorAll('.rp-ran [role="row"]')).slice(1)
+        .map(row => texts(row, '[role="cell"] > span:last-child'));
+
+    it('shows what ran, what came back and what was expected, and marks the wrong value', () => {
+        const root = page('assessment', read('bug-reports', '.specify', 'bugs', 'cart-total-skips-first', 'assessment.md'));
+        const [reported, single] = cells(root);
+        expect(reported[0]).toMatch(/^node -e 'const \{cartTotal\}/);
+        expect(reported.slice(1)).toEqual(['3', '13']);
+        expect(single).toEqual(['A one-item cart, cartTotal([{price:4,qty:1}])', '0', '4']);
+        expect(root.querySelectorAll('.rp-ran .lg-dot--warn')).toHaveLength(2);
+        expect(root.textContent).toContain('Reproduced locally on 2026-10-01.');
+    });
+
+    it('keeps a step with no expected value in the numbered list, with its own number', () => {
+        const root = page('assessment', read('report-pages', '.specify', 'bugs', 'discount-applied-twice', 'assessment.md'));
+        expect(cells(root)).toHaveLength(1);
+        const left = root.querySelector('.rp-ran ~ ol > li');
+        expect(left?.getAttribute('value')).toBe('3');
+        expect(left?.textContent).toContain('An order with no promo');
+    });
+
+    it('reads values stated as sentences, and says nothing is wrong when they match', () => {
+        const root = steps('1. Reload the page. Observed: the list is empty. Expected: old todos show.', '2. Actual: `1`. Expected: `1`.');
+        expect(cells(root)).toEqual([['Reload the page', 'the list is empty', 'old todos show'], ['', '1', '1']]);
+        expect(root.querySelectorAll('.rp-ran .lg-dot--warn')).toHaveLength(1);
+    });
+
+    it('reads bold labels, and never a label inside a command', () => {
+        const root = steps('1. `run()`', '2. **Observed:** `80`. **Expected**: 80.', '3. Run `log "Actual: 3 Expected: 13"` and read it.');
+        expect(cells(root)).toEqual([['run()', '80', '80']]);
+        expect(root.querySelectorAll('.rp-ran .lg-dot--warn')).toHaveLength(0);
+        expect(texts(root, 'ol > li')).toEqual(['Run log "Actual: 3 Expected: 13" and read it.']);
+    });
+
+    it('numbers a step as the file does, and never numbers a bullet', () => {
+        const after = steps('1. Open the cart.', '```', 'npm start', '```', '2. Reload the page.', '3. Observed: `3`. Expected: `13`.');
+        expect(after.querySelector('ol > li[value="2"]')?.textContent).toBe('Reload the page.');
+        const bullets = steps('- Observed: `3`. Expected: `13`.', '- Manual checks: none.');
+        expect(texts(bullets, 'ul > li')).toEqual(['Manual checks: none.']);
+        expect(bullets.querySelector('ol')).toBeNull();
+    });
+
+    it.each([
+        ['no values', ['1. Add a todo.', '2. Reload. The list is empty.']],
+        ['a value and no expectation', ['1. `f()` returns `80`, so the fault is elsewhere.']],
+        ['a sentence that goes on after the values', ['1. `f()` returns `0` instead of `4` when the cart is new.']],
+    ])('leaves steps with %s as the list they were', (_name, lines) => {
+        const root = steps(...lines);
+        expect(root.querySelector('.rp-ran')).toBeNull();
+        expect(root.querySelectorAll('ol > li')).toHaveLength(lines.length);
+    });
+});
+
+describe('a fix', () => {
+    const root = page('fix', read('bug-reports', '.specify', 'bugs', 'cart-total-skips-first', 'fix.md'));
+
+    it('shows what its local verification ran and gave', () => {
+        expect(texts(root, '.rp-ev__row')).toEqual(['okCommands runall 3 assertions passCommandnpm test', 'Manual checksconfirmed cart.js:3 now reads let i = 0.']);
+    });
+
+    it('gives its follow-ups no id and no status of their own', () => {
+        expect(root.textContent).not.toMatch(/\bF1\b|Deferred|none started/);
+        expect(root.textContent).toContain('Open question from the assessment is still unanswered');
     });
 });
 
