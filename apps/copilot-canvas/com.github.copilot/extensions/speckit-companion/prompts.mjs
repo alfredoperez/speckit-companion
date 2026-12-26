@@ -2,12 +2,13 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONTEXT_WRITER, DEFAULT_SPEC_DIRS } from './spec-rules.mjs';
-import { PLAN_WAITS, isKnownStep, planAsks, renderPreamble, renderSpecifyCreationLifecyclePreamble } from './vendor/preamble.mjs';
+import { PLAN_WAITS, convergeRequest, isKnownStep, planAsks, renderPreamble, renderSpecifyCreationLifecyclePreamble } from './vendor/preamble.mjs';
 
 export const STEP_COMMANDS = ['plan', 'tasks', 'implement'];
-export const SPEC_COMMANDS = [...STEP_COMMANDS, 'status', 'resume', 'doctor', 'mark-complete', 'clarify'];
+export const SPEC_COMMANDS = [...STEP_COMMANDS, 'converge', 'status', 'resume', 'doctor', 'mark-complete', 'clarify'];
 const COMPANION_ONLY = new Set(['status', 'resume', 'doctor', 'mark-complete']);
-const STOCK_ONLY = new Set(['clarify']);
+// Companion has no command of its own for these, so every project sends Spec Kit's.
+const STOCK_ONLY = new Set(['clarify', 'converge']);
 
 /** Companion is installed when its extension folder is: the same check VS Code makes (`isCompanionInstalled`). */
 export function isCompanionInstalled(root) {
@@ -140,7 +141,7 @@ export function buildPrompt(command, specId, commandSet = 'companion', spelling 
         throw new Error(`Unknown command for the ${commandSet} command set: ${command}`);
     }
     const name = spelling?.name ?? dottedName(command, commandSet);
-    const text = `/${name} ${specId}${bodySentence(spelling, `for the spec in \`${specId}\``)}`;
+    const text = `/${name} ${command === 'converge' ? convergeRequest(specId) : specId}${bodySentence(spelling, `for the spec in \`${specId}\``)}`;
     return instructionsFile ? `${text}\n\n${instructionsSentence(instructionsFile)}` : text;
 }
 

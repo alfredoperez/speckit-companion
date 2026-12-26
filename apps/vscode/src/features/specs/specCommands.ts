@@ -20,6 +20,7 @@ import {
     WorkflowConfig,
 } from '../workflows';
 import { updateStepProgress } from './stepProgress';
+import { convergeRequest } from '../../ai-providers/promptPreamble';
 import { waitsOnPlan } from './planQuestion';
 import { readSpecContextSyncSafe } from './specContextReader';
 import { resolveDispatchForRoot } from './profileDispatch';
@@ -49,8 +50,7 @@ function promptSpecPath(specDir: string): string {
 }
 
 export function convergeCommandLine(formattedCommand: string, targetDir: string): string {
-    const specDir = promptSpecPath(targetDir);
-    return `/${formattedCommand} Converge the feature in ${specDir}. If that is not the feature you resolve for this run, stop and say so instead of changing its tasks.`;
+    return `/${formattedCommand} ${convergeRequest(promptSpecPath(targetDir))}`;
 }
 
 /**

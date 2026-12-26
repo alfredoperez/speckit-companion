@@ -24,6 +24,11 @@ export function planAsks(plan: string): boolean {
 /** Sent in place of the preamble while the plan asks: a preamble would tell the held step to record its own start and finish. */
 export const PLAN_WAITS = ' The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.';
 
+/** What converge is asked, since it works on the branch's feature unless the request names one. */
+export function convergeRequest(specDir: string): string {
+    return `Converge the feature in ${specDir}. If that is not the feature you resolve for this run, stop and say so instead of changing its tasks.`;
+}
+
 /** `"a","b"` for embedding a vocabulary in the schema block below. */
 function jsonEnum(values: readonly string[]): string {
     return values.map(v => `"${v}"`).join(',');

@@ -474,7 +474,11 @@ test('the next step names the stock command, or the Companion one with the spec 
   // A record says which workflow ran, whatever skills the project has.
   expect(nextStepLine(row(upToPlan, null, { ...planned, workflow: 'speckit' }), { ...planned, workflow: 'speckit' }, true)).toBe('Next: /speckit-tasks')
   const implementing = { ...planned, status: 'implementing', currentStep: 'implement' }
-  expect(nextStepLine(row(all, tasks(3), implementing), implementing)).toBe(null)
+  expect(nextStepLine(row(all, tasks(3), implementing), implementing)).toBe('Next: /speckit-converge')
+  const implemented = { ...planned, status: 'implemented', currentStep: 'implement' }
+  expect(nextStepLine(row(all, tasks(10), implemented), implemented)).toBe('Next: /speckit-converge')
+  // Tasks converge added are built before it checks again.
+  expect(nextStepLine(row(all, tasks(3), implemented), implemented)).toBe('Next: /speckit-companion-implement specs/001-clear-completed')
   const completed = { ...planned, status: 'completed', currentStep: 'implement' }
   expect(nextStepLine(row(all, tasks(10), completed), completed)).toBe(null)
 

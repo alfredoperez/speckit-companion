@@ -71,6 +71,9 @@ function planAsks(plan) {
   return planQuestionOf(plan) !== void 0;
 }
 var PLAN_WAITS = " The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.";
+function convergeRequest(specDir) {
+  return `Converge the feature in ${specDir}. If that is not the feature you resolve for this run, stop and say so instead of changing its tasks.`;
+}
 function jsonEnum(values) {
   return values.map((v) => `"${v}"`).join(",");
 }
@@ -435,6 +438,7 @@ export {
   PLAN_WAITS,
   UNKNOWN_DIR_FLAG_VALUE,
   WORKSPACE_WRITER_PATH,
+  convergeRequest,
   isKnownStep,
   planAsks,
   renderLifecycleBody,

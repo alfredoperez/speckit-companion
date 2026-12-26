@@ -128,7 +128,7 @@ describe('prompts', () => {
 
     it('falls back to the stock commands when Companion is not installed', () => {
         assert.equal(buildPrompt('plan', 'specs/042-x', 'speckit'), '/speckit.plan specs/042-x');
-        assert.deepEqual(availableCommands('speckit'), ['plan', 'tasks', 'implement', 'clarify']);
+        assert.deepEqual(availableCommands('speckit'), ['plan', 'tasks', 'implement', 'converge', 'clarify']);
         assert.throws(() => buildPrompt('resume', 'specs/042-x', 'speckit'));
     });
 

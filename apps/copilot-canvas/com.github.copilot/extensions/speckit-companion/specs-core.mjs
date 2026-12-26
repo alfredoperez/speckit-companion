@@ -171,6 +171,11 @@ function listDocuments(dir, specFile) {
             docs.push({ type, fileName: `checklists/${fileName}`, label: `Checklist: ${fileName.replace(/\.md$/, '').replace(/[-_]/g, ' ')}` });
         }
     } catch { /* no checklists */ }
+    try {
+        for (const fileName of readdirSync(join(dir, 'contracts')).filter(n => /\.(md|ya?ml|json|graphql|proto|txt)$/i.test(n)).sort()) {
+            docs.push({ type: `contracts/${fileName}`, fileName: `contracts/${fileName}`, label: `Contract: ${fileName.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')}` });
+        }
+    } catch { /* no contracts */ }
     const rank = d => (DOC_ORDER.includes(d.type) ? DOC_ORDER.indexOf(d.type) : DOC_ORDER.length);
     return docs.sort((a, b) => rank(a) - rank(b) || a.fileName.localeCompare(b.fileName));
 }
@@ -179,6 +184,13 @@ function asText(value) {
     if (typeof value === 'string') return value;
     if (value && typeof value === 'object') return value.what ?? value.decision ?? value.summary ?? null;
     return null;
+}
+
+/** A file that is not markdown, such as an API schema, reads as one block of code. */
+function asMarkdown(fileName, text) {
+    if (fileName.endsWith('.md')) return text;
+    // A fence inside the file would end the block early.
+    return `\`\`\`${fileName.split('.').pop().toLowerCase()}\n${text.replace(/^(\s*)```/gm, "$1'''")}\n\`\`\``;
 }
 
 /** The specs linked to this one, read from every spec's record. */
@@ -204,7 +216,7 @@ export function readSpecDetail(root, id, { html = true } = {}) {
     setTaskSummaries(ctx.task_summaries && typeof ctx.task_summaries === 'object' ? ctx.task_summaries : null);
     const documents = listDocuments(dir, featureSpecName(dir)).map(doc => {
         const raw = readText(join(dir, doc.fileName));
-        return html ? { ...doc, html: renderMarkdown(raw ?? '') } : doc;
+        return html ? { ...doc, html: renderMarkdown(asMarkdown(doc.fileName, raw ?? '')) } : doc;
     });
     const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id) }) : undefined;
     const tasksText = spec.files.tasks ? readText(join(dir, 'tasks.md')) ?? '' : '';

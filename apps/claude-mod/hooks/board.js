@@ -49,7 +49,7 @@ export function bandParts(row, ctx, folder, now, settledAt = null) {
     const timings = ctx ? phaseTimings(ctx) : null
     // A phase after implement, such as converge, can still be running on a finished pipeline.
     const extra = timings?.phases.find(p => p.inFlight && STEP_ORDER.includes(p.step) && !PIPELINE_STEPS.includes(p.step))
-    const tail = extra ? live(extra.step) : fact(timings?.totalMs != null ? `${formatElapsed(timings.totalMs)} active` : null)
+    const tail = extra ? live(extra.step) : row.next ? upNext(row.next) : fact(timings?.totalMs != null ? `${formatElapsed(timings.totalMs)} active` : null)
     return [fact(row.status ? row.statusLabel : 'Done'), count, tail].filter(Boolean)
   }
   // The task count stands in for a finished tasks step, so it is not also named as done.
@@ -632,15 +632,17 @@ export function fileOverview(folder) {
   return { ...model, empty }
 }
 
-/** "Next: /speckit-plan", the command for the step that comes next; null once the spec is complete or its last step is running. */
+/** "Next: /speckit-plan", the command for the step that comes next; converge after Implement, and null once the spec is complete or converge runs. */
 export function nextStepLine(row, ctx, companionSkills = false) {
-  if (!row || row.done || row.steps.implement === 'completed') return null
+  if (!row || row.done || row.converging) return null
   const running = PIPELINE_STEPS.findIndex(s => row.steps[s] === 'in-progress')
   // A recorded step in flight was already started, so the step after it is next; without a record nothing says a step is done but its file.
   const step = ctx && running >= 0
-    ? PIPELINE_STEPS.slice(running + 1).find(s => row.steps[s] === 'not-started')
-    : PIPELINE_STEPS.find(s => row.steps[s] !== 'completed')
+    ? PIPELINE_STEPS.slice(running + 1).find(s => row.steps[s] === 'not-started') ?? (running === PIPELINE_STEPS.length - 1 ? 'converge' : null)
+    : row.next ?? PIPELINE_STEPS.find(s => row.steps[s] !== 'completed')
   if (!step) return null
+  // Spec Kit's own command, whichever workflow the spec runs.
+  if (step === 'converge') return 'Next: /speckit-converge'
   const companion = ctx ? /companion/i.test(row.workflow ?? '') : Boolean(companionSkills)
   return companion ? `Next: /speckit-companion-${step} ${row.id}` : `Next: /speckit-${step}`
 }

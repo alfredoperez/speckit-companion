@@ -888,7 +888,7 @@ function statusFromSteps(steps) {
 function withRunningStep(row, step) {
   const steps = { ...row.steps, [step]: "in-progress" };
   const status = RUNNING_STATUS[step];
-  return { ...row, planQuestion: null, steps, status, statusLabel: specStatusLabel(status), done: false };
+  return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 function stepEvidence(row, step) {
   if (step === "implement") return Boolean(row.tasks && row.tasks.total > 0 && row.tasks.checked === row.tasks.total);
@@ -917,6 +917,19 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
   const steps = recordLive ? fillFromFiles(ctx, recorded, fromFiles) : filesLead(recorded, fromFiles);
   return PIPELINE_STEPS.every((step) => steps[step] === recorded[step]) ? null : steps;
 }
+function nextStep({ done, planQuestion, converging, steps, tasks }) {
+  if (done || planQuestion || converging || PIPELINE_STEPS.some((step) => steps[step] === "in-progress")) return null;
+  const pending = PIPELINE_STEPS.find((step) => steps[step] !== "completed");
+  if (pending) return pending;
+  return tasks && tasks.checked < tasks.total ? "implement" : "converge";
+}
+function isConverging(ctx) {
+  try {
+    return phaseTimings(ctx).phases.some((phase) => phase.step === "converge" && phase.inFlight);
+  } catch {
+    return false;
+  }
+}
 function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, planText = null, updatedAt, recordLive = true }) {
   const name = id.split("/").pop();
   const tasks = tasksText != null ? countTaskCheckboxes(tasksText) : null;
@@ -932,6 +945,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
   const done = status ? TERMINAL.has(status) : steps.implement === "completed";
   const planQuestion = planText && !done && steps.tasks === "not-started" ? planQuestionOf(planText) ?? null : null;
   const pendingReviews = Array.isArray(ctx?.reviewComments) ? ctx.reviewComments.filter((c) => c?.status !== "applied").length : 0;
+  const converging = Boolean(ctx) && !done && isConverging(ctx);
   return {
     id,
     name,
@@ -939,6 +953,8 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     local: name.startsWith("_"),
     title: typeof ctx?.specName === "string" && ctx.specName || firstHeading2(specText) || name,
     planQuestion,
+    converging,
+    next: nextStep({ done, planQuestion, converging, steps, tasks }),
     openQuestions: specText ? clarificationsIn(specText).length : 0,
     workflow: typeof ctx?.workflow === "string" ? ctx.workflow : null,
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,

@@ -167,7 +167,7 @@ export function statusFromSteps(steps) {
 export function withRunningStep(row, step) {
     const steps = { ...row.steps, [step]: 'in-progress' };
     const status = RUNNING_STATUS[step];
-    return { ...row, planQuestion: null, steps, status, statusLabel: specStatusLabel(status), done: false };
+    return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 
 /** Whether the files show a step finished: its document written, or for implement every task ticked. */
@@ -205,6 +205,22 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
     return PIPELINE_STEPS.every(step => steps[step] === recorded[step]) ? null : steps;
 }
 
+/** The step a finished run asks for next: tasks still open are built before converge checks the code. Null while a step runs, waits for a person, or the spec is complete. */
+function nextStep({ done, planQuestion, converging, steps, tasks }) {
+    if (done || planQuestion || converging || PIPELINE_STEPS.some(step => steps[step] === 'in-progress')) return null;
+    const pending = PIPELINE_STEPS.find(step => steps[step] !== 'completed');
+    if (pending) return pending;
+    return tasks && tasks.checked < tasks.total ? 'implement' : 'converge';
+}
+
+function isConverging(ctx) {
+    try {
+        return phaseTimings(ctx).phases.some(phase => phase.step === 'converge' && phase.inFlight);
+    } catch {
+        return false;
+    }
+}
+
 /** The board row for one spec folder; `files` names the documents that exist, `written` says which hold real content (existence when omitted). */
 export function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, planText = null, updatedAt, recordLive = true }) {
     const name = id.split('/').pop();
@@ -224,6 +240,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
     const pendingReviews = Array.isArray(ctx?.reviewComments)
         ? ctx.reviewComments.filter(c => c?.status !== 'applied').length
         : 0;
+    const converging = Boolean(ctx) && !done && isConverging(ctx);
 
     return {
         id,
@@ -232,6 +249,8 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         local: name.startsWith('_'),
         title: (typeof ctx?.specName === 'string' && ctx.specName) || firstHeading(specText) || name,
         planQuestion,
+        converging,
+        next: nextStep({ done, planQuestion, converging, steps, tasks }),
         openQuestions: specText ? clarificationsIn(specText).length : 0,
         workflow: typeof ctx?.workflow === 'string' ? ctx.workflow : null,
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,

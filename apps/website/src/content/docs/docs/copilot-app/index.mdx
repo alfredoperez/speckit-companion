@@ -25,7 +25,7 @@ The board sits next to the chat in the GitHub Copilot app. It lists every spec i
 | Next-step card | The step that comes next and the button that runs it, with the command it sends on the line below |
 | Constitution line | Shown while the project's constitution is missing or still the template, with a button that runs the Spec Kit constitution command. A constitution in place shows nothing |
 | Stale lines | A note under the next-step card when the plan or tasks file is older than the document before it |
-| Document tabs | The spec, plan, tasks, research, data model and checklists, rendered as they are in the VS Code viewer |
+| Document tabs | The spec, plan, tasks, research, data model, checklists and contracts, rendered as they are in the VS Code viewer |
 | Overview tab | The same record as [the Overview in VS Code](/docs/results/the-overview) |
 | Activity tab | The run history, newest first |
 | Project health | A foldable panel under the header, shown only when something needs fixing: the Spec Kit CLI, Companion, constitution, AI agent, `node_modules` and symlinked Companion files, each with its fix. A project where all is ready shows no panel. |
@@ -62,8 +62,8 @@ A button sends one command into the chat, and your agent runs the step from ther
 | Button | Where | What it sends |
 | --- | --- | --- |
 | **New spec** | The header | Specify with your description, in the workflow you choose: Companion, Spec Kit, or Auto, which runs every step without pausing |
-| **Run plan**, **Run tasks**, **Run implement** | The next-step card | The next step for the open spec |
-| **Mark complete** | The card, once every step is done | [Mark complete](/docs/steps#mark-complete) |
+| **Run plan**, **Run tasks**, **Run implement**, **Run converge** | The next-step card | The next step for the open spec |
+| **Mark complete** | The card, once Implement is done | [Mark complete](/docs/steps#mark-complete), without another check |
 | **Resume** | The card while a step is running, or the row under it | Picks a stopped run back up |
 | **Clarify · N open questions** | The row under the card, when the spec still carries open questions | Spec Kit's clarify for the open spec |
 | **Doctor** | The row under the card | A health check of the run |
