@@ -338,3 +338,5 @@ export const Directories = {
     /** Instructions directory (Copilot) */
     instructions: 'instructions',
 } as const;
+
+export const PROJECT_SETUP_COMMAND = 'speckit.companion.openProjectSetup';

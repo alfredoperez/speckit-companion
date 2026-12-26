@@ -8,6 +8,8 @@
  * Keep free of `vscode` imports.
  */
 
+import type { ProjectSetup, SetupKind } from './setup';
+
 /** What a node does. Drawn as a chip beside its name. */
 type NodeKind = 'investigate' | 'author' | 'gate' | 'control';
 
@@ -788,6 +790,11 @@ export type BuilderToExtensionMessage =
     | { type: 'restoreDecision'; command: string; node: string; verdict: string }
     /** The first-run line is read once; this is the person saying so. */
     | { type: 'dismissFirstRun' }
+    /** Project setup opened, so read what it lists. */
+    | { type: 'readSetup' }
+    /** Open the manifest of something it lists. */
+    | { type: 'openSetupFile'; kind: SetupKind; id: string }
+    | { type: 'installSpecKit' }
     /** Switch one `.specify/extensions.yml` hook on or off. */
     | {
         type: 'setStockHook';
@@ -884,6 +891,10 @@ export type ExtensionToBuilderMessage =
     | { type: 'extraSteps'; steps: StockStepRow[] }
     /** The Spec Kit presets installed here, sent after `stock` or `graph`. */
     | { type: 'specPresets'; presets: SpecPreset[] }
+    /** What Project setup lists, sent when it opens and again after a change. */
+    | { type: 'projectSetup'; setup: ProjectSetup }
+    /** Open Project setup, asked for from outside the board. */
+    | { type: 'openSetup' }
     | { type: 'busy'; busy: boolean }
     /** The projects open in the window, the board's own included. */
     | { type: 'projects'; projects: BuilderProject[]; project: string }

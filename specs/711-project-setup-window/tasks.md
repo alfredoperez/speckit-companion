@@ -1,0 +1,6 @@
+- [x] **T001** Read what is installed in `apps/vscode/src/features/pipeline-builder/projectSetup.ts`
+- [x] **T002** Draw the window, its tabs, rows and search in `ProjectSetup.tsx` and `SetupList.tsx`
+- [x] **T003** Open it from both boards, the palette and the sidebar
+- [x] **T004** Answer for it in Restricted Mode in `workspaceTrust.ts`
+- [x] **T005** Move the presets instructions to a Project setup page on the site
+- [x] **T006** [P] Tests and stories for each state

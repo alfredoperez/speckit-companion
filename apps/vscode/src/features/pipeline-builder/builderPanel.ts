@@ -26,11 +26,14 @@ import {
     routeReads,
 } from '../../protocol/pipeline';
 import { createDispatcher, DispatcherMap } from '../../core/utils/dispatcher';
+import { PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
 import { BUNDLED_PRESETS, cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from './specPresets';
 import { runSpecifyPreset } from '../../speckit/processExtensions';
+import { readInstalled, setupFile } from './projectSetup';
+import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
 import { makeOverride, removeOverride } from './stockOverride';
 import { addUserHook, removeUserHook, setHookEnabled, updateUserHook } from './stockHooks';
@@ -117,6 +120,11 @@ export class PipelineBuilderPanel {
 
     private readonly runs = latestRun();
 
+    /** Project setup has been open here, so a redraw reads what it lists again. */
+    private setupRead = false;
+    /** Whether `specify` is on this machine, asked each time the window opens. */
+    private hasCli = true;
+
     /** The report the panel shows now, so a redraw can tell whether it still holds. */
     private report: BuildReport | null = null;
     /** The last graph drawn, so a status line can name a node the way its card does. */
@@ -126,6 +134,8 @@ export class PipelineBuilderPanel {
     private hasDraft = false;
     /** Replaced by another project's board, or closed: a write still running must not draw here. */
     private retired = false;
+    /** The page has asked for its first data, so it hears what is posted. */
+    private listening = false;
 
     private constructor(
         private readonly panel: vscode.WebviewPanel,
@@ -133,6 +143,7 @@ export class PipelineBuilderPanel {
         private readonly outputChannel: vscode.OutputChannel,
         private readonly workspaceRoot: string,
         private readonly fromMenu = false,
+        private setupWanted = false,
     ) {
         this.panel.webview.html = this.html();
         this.panel.onDidDispose(() => this.dispose(), null, this.disposables);
@@ -164,6 +175,9 @@ export class PipelineBuilderPanel {
             '.specify/workflows/**/*.yml',
             '.specify/presets/**/preset.yml',
             '.specify/presets/.registry',
+            '.specify/extensions/.registry',
+            '.specify/bundle-records.json',
+            '.specify/workflows/workflow-registry.json',
             '.specify/extensions/companion/**',
         ]) {
             const watcher = vscode.workspace.createFileSystemWatcher(
@@ -177,16 +191,21 @@ export class PipelineBuilderPanel {
         this.disposables.push(onDidChangeOpenProjects(() => this.followOpenProjects()));
     }
 
-    static show(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string): void {
+    static show(
+        context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel, project?: string, setup = false,
+    ): void {
         const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
-            void vscode.window.showWarningMessage('Open a workspace folder to see its pipeline.');
+            void vscode.window.showWarningMessage(setup
+                ? 'Open a project folder to set it up.' : 'Open a workspace folder to see its pipeline.');
             return;
         }
         const shown = PipelineBuilderPanel.current;
         if (shown) {
             shown.panel.reveal();
-            if (project && project !== shown.workspaceRoot) { void shown.choose(project); } else { void shown.send(); }
+            if (project && project !== shown.workspaceRoot) { void shown.choose(project, setup); return; }
+            if (setup) { shown.openSetup(); }
+            void shown.send();
             return;
         }
         const panel = vscode.window.createWebviewPanel(
@@ -201,18 +220,23 @@ export class PipelineBuilderPanel {
             },
         );
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
-            panel, context, outputChannel, workspaceRoot);
+            panel, context, outputChannel, workspaceRoot, false, setup);
+    }
+
+    private openSetup(): void {
+        this.setupWanted = !this.listening;
+        if (this.listening) { void this.post({ type: 'openSetup' }); }
     }
 
     /** A new board on the same tab, so a write already queued still finishes in the project it was made for. */
-    private switchTo(root: string, fromMenu = false): void {
+    private switchTo(root: string, fromMenu = false, setup = false): void {
         this.retire();
         PipelineBuilderPanel.current = new PipelineBuilderPanel(
-            this.panel, this.context, this.outputChannel, root, fromMenu);
+            this.panel, this.context, this.outputChannel, root, fromMenu, setup);
     }
 
     /** The person asked for another project, so an unsaved edit is theirs to keep. */
-    private async choose(root: string): Promise<void> {
+    private async choose(root: string, setup = false): Promise<void> {
         if (this.hasDraft) {
             const action = 'Discard and switch';
             const choice = await vscode.window.showWarningMessage(
@@ -220,7 +244,7 @@ export class PipelineBuilderPanel {
                 { modal: true, detail: 'What you are editing is not saved.' }, action);
             if (choice !== action || this.retired) { return; }
         }
-        this.switchTo(root, true);
+        this.switchTo(root, true, setup);
     }
 
     private followOpenProjects(): void {
@@ -241,7 +265,22 @@ export class PipelineBuilderPanel {
     }
 
     private readonly handlers: DispatcherMap<BuilderToExtensionMessage, []> = {
-        ready: () => this.send(),
+        ready: async () => {
+            this.listening = true;
+            if (this.setupWanted) { this.openSetup(); }
+            await this.send();
+        },
+        readSetup: async () => {
+            this.setupRead = true;
+            this.hasCli = await SpecKitDetector.getInstance().checkCliInstalled();
+            await this.sendSetup();
+        },
+        openSetupFile: async message => {
+            const file = setupFile(this.workspaceRoot, message.kind, message.id);
+            if (!file) { this.say('That is not installed in this project any more.'); return; }
+            await vscode.window.showTextDocument(vscode.Uri.file(file));
+        },
+        installSpecKit: async () => { await vscode.commands.executeCommand('speckit.installCli'); },
         selectProject: async message => {
             if (message.root !== this.workspaceRoot && getOpenProjects().includes(message.root)) {
                 await this.choose(message.root);
@@ -1209,7 +1248,19 @@ export class PipelineBuilderPanel {
             await this.sendBoard();
         } finally {
             await this.post({ type: 'specPresets', presets: readSpecPresets(this.workspaceRoot) });
+            if (this.setupRead) { await this.sendSetup(); }
         }
+    }
+
+    private async sendSetup(): Promise<void> {
+        await this.post({
+            type: 'projectSetup',
+            setup: {
+                cli: this.hasCli,
+                installed: readInstalled(this.workspaceRoot),
+                registry: fs.existsSync(path.join(this.workspaceRoot, EXTENSIONS_REL)),
+            },
+        });
     }
 
     /** The steps a Companion board draws under its run. */
@@ -1305,5 +1356,7 @@ export function registerPipelineBuilderCommands(
     context.subscriptions.push(
         vscode.commands.registerCommand('speckit.companion.openPipelineBuilder',
             (row?: { projectRoot?: string }) => PipelineBuilderPanel.show(context, outputChannel, row?.projectRoot)),
+        vscode.commands.registerCommand(PROJECT_SETUP_COMMAND,
+            () => PipelineBuilderPanel.show(context, outputChannel, undefined, true)),
     );
 }

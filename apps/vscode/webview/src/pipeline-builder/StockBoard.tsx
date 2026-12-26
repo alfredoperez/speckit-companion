@@ -7,20 +7,18 @@
  */
 
 import { useState } from 'preact/hooks';
-import { PipelineStatus, SpecPreset, StockStepRow, StockWorkflowView } from '../../../src/protocol/pipeline';
+import { PipelineStatus, StockStepRow, StockWorkflowView } from '../../../src/protocol/pipeline';
 import { StatusIcon } from './Header';
 import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { GateIcon } from './HookIcon';
 import { StockDocuments, inForceWord } from './StockDocuments';
 import { ExtraLanes, HookActions, HookOpen, StockHookDialogs, StockLane } from './StockLanes';
-import { StockSetup } from './StockSetup';
 import { FileIcon, laneName } from './stockParts';
 
 /** What is open over the board, so a story can draw it open. */
 export type StockOpen =
     | HookOpen
-    | { kind: 'documents'; file?: string }
-    | { kind: 'setup' };
+    | { kind: 'documents'; file?: string };
 
 interface Props extends HookActions {
     view: StockWorkflowView;
@@ -35,22 +33,14 @@ interface Props extends HookActions {
     onOverride: (path: string) => void;
     /** Delete a template override, after the host asks. */
     onRemoveOverride: (path: string) => void;
-    /** Draw another installed workflow. */
-    onSelectWorkflow: (id: string) => void;
     /** Run the stock command that owns the constitution. */
     onRunCommand: (command: 'constitution') => void;
     /** Run the product's own install of the Companion extension. */
     onInstallCompanion: () => void;
-    presets?: SpecPreset[];
-    onPresetSearch?: (query: string) => void;
-    onPresetAdd?: (id: string) => void;
-    onPresetUpdate?: (id: string) => void;
-    onPresetRemove?: (id: string) => void;
+    onOpenSetup: () => void;
     /** Draw with something already open, for a story or a capture. */
     initialOpen?: StockOpen | null;
 }
-
-const noop = () => undefined;
 
 /** The steps Companion runs its own version of. */
 const COMPANION_STEPS = ['specify', 'plan', 'tasks', 'implement'];
@@ -115,7 +105,7 @@ function Join({ gates, arrow, next, previous }: {
 }
 
 export function StockBoard(props: Props) {
-    const { view, status, narrow, onSetHook, onOpenFile, onSelectWorkflow, onRunCommand } = props;
+    const { view, status, narrow, onSetHook, onOpenFile, onRunCommand } = props;
     const [open, setOpen] = useState<StockOpen | null>(props.initialOpen ?? null);
     const { lanes, tail } = lanesOf(view.steps);
     const extra = view.extra ?? [];
@@ -126,12 +116,6 @@ export function StockBoard(props: Props) {
     // The strip names the templates a command fills; the rest are in the documents modal.
     const used = view.templates.filter(template => template.command
         && template.command !== view.constitution?.command);
-    const presetActions = {
-        onSearch: props.onPresetSearch ?? noop,
-        onAdd: props.onPresetAdd ?? noop,
-        onUpdate: props.onPresetUpdate ?? noop,
-        onRemove: props.onPresetRemove ?? noop,
-    };
 
     return (
         <div class="builder builder--stock">
@@ -143,8 +127,8 @@ export function StockBoard(props: Props) {
                 </div>
                 <div class="builder-facts">
                     <button type="button" class="builder-action builder-action--quiet"
-                        aria-haspopup="dialog" onClick={() => setOpen({ kind: 'setup' })}>
-                        Workflows and presets
+                        aria-haspopup="dialog" onClick={props.onOpenSetup}>
+                        Project setup
                     </button>
                 </div>
                 {status && (
@@ -237,12 +221,6 @@ export function StockBoard(props: Props) {
                     open={open.file} onOpenFile={onOpenFile} onViewFile={props.onViewFile}
                     onOverride={props.onOverride} onRemoveOverride={props.onRemoveOverride}
                     onRevise={() => onRunCommand('constitution')}
-                    onClose={() => setOpen(null)} />
-            )}
-
-            {open?.kind === 'setup' && (
-                <StockSetup view={view} presets={props.presets ?? []} presetActions={presetActions}
-                    onSelectWorkflow={onSelectWorkflow} onOpenFile={onOpenFile}
                     onClose={() => setOpen(null)} />
             )}
         </div>

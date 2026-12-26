@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { BaseTreeDataProvider } from '../../core/providers';
-import { Commands } from '../../core/constants';
+import { Commands, PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getProjectRoot, onDidChangeProjectRoot } from '../../core/projectRoot';
 import { gatherProjectHealth, HealthCheck } from './projectHealth';
 import { resetSpecifyVersion } from '../../speckit/specKitUpgrade';
@@ -95,6 +95,8 @@ export class OverviewProvider extends BaseTreeDataProvider<OverviewItem> {
             new OverviewItem('Workflow Builder', vscode.TreeItemCollapsibleState.None,
                 'pipeline-builder', 'circuit-board',
                 { command: 'speckit.companion.openPipelineBuilder', title: 'Open Workflow Builder' }),
+            new OverviewItem('Project setup', vscode.TreeItemCollapsibleState.None,
+                'project-setup', 'package', { command: PROJECT_SETUP_COMMAND, title: 'Open Project setup' }),
             new OverviewItem('Open Settings', vscode.TreeItemCollapsibleState.None,
                 'settings-open', 'gear', { command: Commands.settings.open, title: 'Open Settings' }),
             new OverviewItem('Report a Bug', vscode.TreeItemCollapsibleState.None,

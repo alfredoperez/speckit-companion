@@ -12,6 +12,7 @@ import { StatusMark, hookName, stockName } from './Canvas';
 import { HookFlip } from './StockLanes';
 import { CONDITION_SKIPS, HookSwitch } from './stockParts';
 import { MovePlaces } from './moves';
+import { inFront } from './useModal';
 import { HookRunsAnswer, PipelineHook, PipelineNode, StockHook } from '../../../src/protocol/pipeline';
 
 export type NodeAction =
@@ -265,6 +266,7 @@ export function NodePopover(props: Props) {
     // Before paint, so a key pressed the moment it opens is already caught.
     useLayoutEffect(() => {
         const onKey = (event: KeyboardEvent) => {
+            if (!inFront(box.current)) { return; }
             if (event.key === 'Escape') {
                 // An open menu inside takes Escape for itself.
                 if (box.current?.querySelector('[aria-expanded="true"]')) { return; }

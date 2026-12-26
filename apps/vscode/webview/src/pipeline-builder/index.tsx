@@ -31,8 +31,7 @@ import {
 import { BuildBar } from './BuildBar';
 import { StockBoard } from './StockBoard';
 import { ExtraLanes, HookActions, HookOpen, StockHookDialogs } from './StockLanes';
-import { PresetsPanel } from './PresetsPanel';
-import { SidePanel } from './SidePanel';
+import { ProjectSetup } from './ProjectSetup';
 import { BrokenPipeline } from './BrokenPipeline';
 import {
     Canvas, RemovedRow, hookHome, hooksAt, stockAt, withoutNode as withoutNodeOf,
@@ -50,6 +49,8 @@ import { documentFile, documentNodeId, sectionsOf } from './documentNode';
 import { DecisionForm } from './DecisionForm';
 import { workflowLabel } from './WorkflowMenu';
 
+import type { ProjectSetup as Setup, SetupKind } from '../../../src/protocol/setup';
+
 declare const acquireVsCodeApi: () => { postMessage: (message: unknown) => void };
 const host = acquireVsCodeApi();
 const page = document.body.dataset.page;
@@ -60,6 +61,7 @@ interface Selection { command: string; nodeId: string }
 
 /** The builder's width at which lanes stack, and a node's details become a sheet. */
 const NARROW = 640;
+const REGISTRY_PATH = '.specify/extensions.yml';
 interface Attaching {
     command: string;
     anchor: string;
@@ -86,7 +88,6 @@ type Side =
     | { kind: 'new-workflow' }
     /** The document a step writes, opened from the node that writes it. */
     | { kind: 'document'; command: string; nodeName: string }
-    | { kind: 'presets' }
     /** Where one node's verdicts route. `node` is the node that decides. */
     | { kind: 'decision'; command: string; node: string }
     | null;
@@ -155,6 +156,9 @@ function App() {
     const [graph, setGraph] = useState<PipelineGraphResult | null>(null);
     // A stock project is a different board, not a graph with things missing.
     const [stock, setStock] = useState<StockWorkflowView | null>(null);
+    const [setup, setSetup] = useState<Setup | null>(null);
+    // Which tab Project setup shows; null while it is closed.
+    const [setupTab, setSetupTab] = useState<SetupKind | null>(null);
     const [extraSteps, setExtraSteps] = useState<StockStepRow[]>([]);
     const [extraOpen, setExtraOpen] = useState<HookOpen | null>(null);
     const [specPresets, setSpecPresets] = useState<SpecPreset[]>([]);
@@ -191,6 +195,10 @@ function App() {
         onOpen: () => vscode.postMessage({ type: 'readProjects' }),
         onSelect: (root: string) => vscode.postMessage({ type: 'selectProject', root }),
     };
+    const openSetup = (tab: SetupKind) => {
+        setSetupTab(tab);
+        vscode.postMessage({ type: 'readSetup' });
+    };
     const onDraft = (open: boolean) => vscode.postMessage({ type: 'draft', open });
 
     useEffect(() => {
@@ -207,6 +215,10 @@ function App() {
             } else if (message.type === 'stock') {
                 setStock(message.view);
                 setGraph(null);
+            } else if (message.type === 'projectSetup') {
+                setSetup(message.setup);
+            } else if (message.type === 'openSetup') {
+                openSetup('extension');
             } else if (message.type === 'extraSteps') {
                 setExtraSteps(message.steps);
             } else if (message.type === 'specPresets') {
@@ -265,6 +277,15 @@ function App() {
         };
     }, []);
 
+    // The install runs in a terminal, so the window looks again when the person comes back.
+    const waitsForCli = setupTab !== null && setup?.cli === false;
+    useEffect(() => {
+        if (!waitsForCli) { return undefined; }
+        const again = () => vscode.postMessage({ type: 'readSetup' });
+        window.addEventListener('focus', again);
+        return () => window.removeEventListener('focus', again);
+    }, [waitsForCli]);
+
     // A rebuild that took the node away takes its details with it.
     useEffect(() => {
         if (pop && graph && !isGraphError(graph) && !findNode(graph, pop)) { setPop(null); }
@@ -277,11 +298,26 @@ function App() {
     }, [graph, side]);
 
     const presetActions = {
-        onPresetSearch: (query: string) => vscode.postMessage({ type: 'presetSearch', query }),
-        onPresetAdd: (id: string) => vscode.postMessage({ type: 'presetAdd', id }),
-        onPresetUpdate: (id: string) => vscode.postMessage({ type: 'presetUpdate', id }),
-        onPresetRemove: (id: string) => vscode.postMessage({ type: 'presetRemove', id }),
+        onSearch: (query: string) => vscode.postMessage({ type: 'presetSearch', query }),
+        onAdd: (id: string) => vscode.postMessage({ type: 'presetAdd', id }),
+        onUpdate: (id: string) => vscode.postMessage({ type: 'presetUpdate', id }),
+        onRemove: (id: string) => vscode.postMessage({ type: 'presetRemove', id }),
     };
+    const setupWindow = setupTab && (
+        <ProjectSetup setup={setup} tab={setupTab} onTab={setSetupTab} narrow={narrow}
+            project={open.projects.length > 1
+                ? open.projects.find(project => project.root === open.project)?.name : undefined}
+            board={stock ? {
+                drawn: stock.workflow?.id,
+                drawable: stock.workflows.map(workflow => workflow.id),
+                onDraw: id => { setNotice(null); vscode.postMessage({ type: 'selectStockWorkflow', id }); },
+            } : undefined}
+            presets={specPresets} presetActions={presetActions}
+            onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
+            onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}
+            onInstallSpecKit={() => vscode.postMessage({ type: 'installSpecKit' })}
+            onClose={() => setSetupTab(null)} />
+    );
 
     const registryActions: HookActions = {
         answer: { refusal: notice, written: wrote },
@@ -308,7 +344,7 @@ function App() {
 
     if (stock) {
         return (
-            <StockBoard
+            <><StockBoard
                 view={stock}
                 projectMenu={projectMenu}
                 status={status ?? (notice ? { tone: 'warning', text: notice } : null)}
@@ -318,24 +354,19 @@ function App() {
                 onViewFile={path => vscode.postMessage({ type: 'viewStockFile', path })}
                 onOverride={path => vscode.postMessage({ type: 'overrideStockTemplate', path })}
                 onRemoveOverride={path => vscode.postMessage({ type: 'removeStockOverride', path })}
-                onSelectWorkflow={id => {
-                    setNotice(null);
-                    vscode.postMessage({ type: 'selectStockWorkflow', id });
-                }}
                 onRunCommand={command => vscode.postMessage({ type: 'runStockCommand', command })}
-                presets={specPresets}
-                {...presetActions}
-            />
+                onOpenSetup={() => openSetup('extension')}
+            />{setupWindow}</>
         );
     }
 
     if (!graph) {
-        return <div class="builder-empty">Reading the pipeline…</div>;
+        return <><div class="builder-empty">Reading the pipeline…</div>{setupWindow}</>;
     }
 
     if (isGraphError(graph)) {
         return (
-            <BrokenPipeline
+            <><BrokenPipeline
                 error={graph.error}
                 repairs={graph.repairs ?? []}
                 notice={notice}
@@ -343,7 +374,7 @@ function App() {
                 projectMenu={projectMenu}
                 onRepair={repairId => vscode.postMessage({ type: 'repair', repairId })}
                 onOpenConfig={() => vscode.postMessage({ type: 'openConfig' })}
-            />
+            />{setupWindow}</>
         );
     }
 
@@ -511,7 +542,8 @@ function App() {
                 selectedNotBuilt={switchedTo !== null && switchedTo === graph.workflows.active
                     && needsBuild(buildState)}
                 onNewStep={newStep}
-                onOpenPresets={() => { setNotice(null); setSide({ kind: 'presets' }); }}
+                onOpenPresets={() => openSetup('preset')}
+                onOpenSetup={() => openSetup('extension')}
                 onDismissFirstRun={() => vscode.postMessage({ type: 'dismissFirstRun' })}
             />
             {!sheetOpen && (
@@ -735,18 +767,6 @@ function App() {
                     ) : null;
                 })()}
 
-                {side?.kind === 'presets' && (
-                    <SidePanel label="Spec Kit presets" title="Spec Kit presets"
-                        where="Installed under .specify/presets, and what each one replaces."
-                        onClose={() => setSide(null)}>
-                        <PresetsPanel presets={specPresets}
-                            onSearch={presetActions.onPresetSearch}
-                            onAdd={presetActions.onPresetAdd}
-                            onUpdate={presetActions.onPresetUpdate}
-                            onRemove={presetActions.onPresetRemove} />
-                    </SidePanel>
-                )}
-
                 {side?.kind === 'new-workflow' && (
                     <NewWorkflowModal
                         taken={graph.workflows.available}
@@ -802,6 +822,7 @@ function App() {
                     />
                 )}
             </div>
+            {setupWindow}
             {/* Outside the canvas, which is a container a fixed dialog would be placed in. */}
             <StockHookDialogs {...registryActions} steps={extraSteps} open={extraOpen} onOpen={setExtraOpen} />
             {pop && popNode && popStep && (

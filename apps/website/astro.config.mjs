@@ -218,6 +218,7 @@ export default defineConfig({
           label: 'Customize',
           items: [
             { label: 'Workflow Builder and hooks', slug: 'docs/customize/workflow-builder' },
+            { label: 'Project setup', slug: 'docs/customize/project-setup' },
             { label: 'Custom workflows and commands', slug: 'docs/customize/your-own-workflow' },
           ],
         },

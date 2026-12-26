@@ -63,7 +63,7 @@ function view(over: Partial<StockWorkflowView> = {}): StockWorkflowView {
 
 const noop = () => undefined;
 const ACTIONS = {
-    onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onSelectWorkflow: noop, onRunCommand: noop,
+    onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onRunCommand: noop, onOpenSetup: noop,
     onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop,
 };
 
@@ -215,55 +215,13 @@ describe('the board on a stock Spec Kit project', () => {
         expect(button(pop, 'Open extensions.yml')).toBeDefined();
     });
 
-    it('switches the drawn workflow from Workflows and presets (FR-013)', async () => {
-        const picked: string[] = [];
-        const host = mount(
-            <StockBoard
-                view={view({
-                    workflows: [
-                        { id: 'speckit', name: 'Full SDD Cycle', description: '', path: '.specify/workflows/speckit/workflow.yml', drawn: true },
-                        { id: 'quick-fix', name: 'Quick fix', description: '', path: '.specify/workflows/quick-fix/workflow.yml', drawn: false },
-                    ],
-                })}
-                status={null} {...ACTIONS} onSelectWorkflow={id => picked.push(id)} />);
-
-        expect(host.querySelector('.builder-header')!.textContent).not.toContain('Full SDD Cycle');
-        Array.from(host.querySelectorAll<HTMLButtonElement>('.builder-header button'))
-            .find(el => el.textContent?.trim() === 'Workflows and presets')!.click();
-        await flush();
-        const draw = Array.from(document.querySelectorAll<HTMLButtonElement>('button'))
-            .find(el => el.textContent === 'Draw' && el.closest('li')?.textContent?.includes('Quick fix'))!;
-        draw.click();
-        expect(picked).toEqual(['quick-fix']);
-    });
-
-    it('keeps every earlier stock action reachable (FR-015)', async () => {
-        const opened: string[] = [];
+    it('revises the constitution and opens Project setup', () => {
         const ran: string[] = [];
-        const picked: string[] = [];
-        const host = mount(
-            <StockBoard
-                view={view({
-                    workflows: [
-                        { id: 'speckit', name: 'Full SDD Cycle', description: '', path: '.specify/workflows/speckit/workflow.yml', drawn: true },
-                        { id: 'quick-fix', name: 'Quick fix', description: '', path: '.specify/workflows/quick-fix/workflow.yml', drawn: false },
-                    ],
-                })}
-                status={null} {...ACTIONS} onOpenFile={p => opened.push(p)}
-                onRunCommand={c => ran.push(c)} onSelectWorkflow={id => picked.push(id)} />);
-
+        const host = mount(<StockBoard view={view()} status={null} {...ACTIONS}
+            onRunCommand={c => ran.push(c)} onOpenSetup={() => ran.push('setup')} />);
         button(host, 'Revise').click();
-        expect(ran).toEqual(['constitution']);
-
-        button(host, 'Workflows and presets').click();
-        await flush();
-        const setup = document.querySelector('.pb-ss')!;
-        (setup.querySelector('[aria-label="Draw Quick fix on the board"]') as HTMLButtonElement).click();
-        (setup.querySelector('[aria-label="Open .specify/workflows/quick-fix/workflow.yml"]') as HTMLButtonElement).click();
-        button(setup, 'Open extensions.yml').click();
-        expect(picked).toEqual(['quick-fix']);
-        expect(opened).toEqual(['.specify/workflows/quick-fix/workflow.yml', '.specify/extensions.yml']);
-        expect(setup.textContent).toContain('No Spec Kit presets installed here.');
+        button(host, 'Project setup').click();
+        expect(ran).toEqual(['constitution', 'setup']);
     });
 
     it('says when the lanes are the installed commands because there is no workflow file', () => {
