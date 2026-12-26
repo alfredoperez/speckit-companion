@@ -111,7 +111,7 @@ function isRecommended({ label, name }: Option, recommended: string): boolean {
 }
 
 /** An idea's options: one strip to compare them, then a card for each. Nothing when a card would lose something the section holds. */
-export function conceptOptionsHtml(body: string, markdown: string): string | undefined {
+export function conceptOptionsHtml(body: string, markdown: string): { body: string; count: number } | undefined {
     const lines = body.split('\n');
     const starts = lines.flatMap((line, index) => (/^###\s+\S/.test(line) ? [index] : []));
     if (!starts.length || /^\s*(?:`{3}|~{3})/m.test(body)) return undefined;
@@ -138,7 +138,7 @@ export function conceptOptionsHtml(body: string, markdown: string): string | und
         const letter = option.label.replace(/^option\s+/i, '');
         return cardHtml(inline(option.name ? [letter, option.name].filter(Boolean).join(' · ') : option.label), bodyHtml(option.entries), pill(option));
     });
-    return [...lines.slice(0, starts[0]), '', `<div>${strip}${cards.join('')}</div>`].join('\n');
+    return { body: [...lines.slice(0, starts[0]), '', `<div>${strip}${cards.join('')}</div>`].join('\n'), count: options.length };
 }
 
 /** An assessment's preferred change and its alternatives as cards. The rest of the section stays as written. */

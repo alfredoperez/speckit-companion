@@ -20,13 +20,15 @@ describe('stageReportAnswer', () => {
     it('returns the workspace-relative path with forward slashes', () => {
         const staged = answer('Since when?', 'Since the March release.');
 
-        expect(staged).toBe('.speckit-companion/report-answers/bug-total-wrong-assessment.md');
+        expect(staged).toMatch(/^\.speckit-companion\/report-answers\/bug-total-wrong-assessment-[0-9a-f]{8}\.md$/);
         expect(fs.existsSync(path.join(root, ...staged.split('/')))).toBe(true);
     });
 
-    it('holds only the answer being sent, so an earlier one is never read again', () => {
-        answer('Since when?', 'Since the March release.');
+    it('keeps an answer the assistant has not read yet when a second one is sent', () => {
+        const first = answer('Since when?', 'Since the March release.');
         const staged = answer('Who asked?', 'Support, twice.');
+
+        expect(fs.readFileSync(path.join(root, first), 'utf8')).toContain('Since the March release.');
 
         expect(fs.readFileSync(path.join(root, staged), 'utf8')).toBe('## Question\nWho asked?\n\n## Answer\nSupport, twice.\n\n');
     });
@@ -37,17 +39,6 @@ describe('stageReportAnswer', () => {
 
         expect(() => answer('Since when?', 'March.')).toThrow(/outside the project/);
         expect(fs.readdirSync(outside)).toEqual([]);
-    });
-
-    it('keeps one file per item and document', () => {
-        answer('Since when?', 'March.');
-        const staged = stageReportAnswer(root, { kind: 'idea', slug: 'shared-lists', document: 'intake', question: 'Who asked?', answer: 'Support.' });
-
-        expect(staged).toBe('.speckit-companion/report-answers/idea-shared-lists-intake.md');
-        expect(fs.readdirSync(path.join(root, '.speckit-companion', 'report-answers')).sort()).toEqual([
-            'bug-total-wrong-assessment.md',
-            'idea-shared-lists-intake.md',
-        ]);
     });
 
     it('writes the ignore file once and leaves a later edit to it alone', () => {
@@ -71,6 +62,13 @@ describe('buildAnswerPrompt', () => {
         expect(prompt).toContain('Update .specify/assessments/x/intake.md');
         expect(prompt).not.toMatch(/^\/|slug=/);
         expect(prompt).not.toContain('decision.md');
+    });
+
+    it('names every document that asks the question, and decision.md once', () => {
+        const prompt = buildAnswerPrompt({ ...target, alsoIn: ['research', 'decision'] });
+
+        expect(prompt).toContain('Update .specify/assessments/x/intake.md, .specify/assessments/x/research.md and .specify/assessments/x/decision.md so the');
+        expect(prompt.match(/decision\.md/g)).toHaveLength(1);
     });
 
     it('asks an idea to revise decision.md only when it exists', () => {

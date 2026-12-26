@@ -40,7 +40,7 @@ export function checksOf(rows: TableRow[]): CheckEvidence[] | undefined {
 export function checkRowsHtml(checks: CheckEvidence[]): string {
     const rows = [...checks].sort((a, b) => rank(a) - rank(b)).map(check => {
         const result = check.result ? scaleWord('check', check.result) : undefined;
-        const note = [result?.rest ?? '', ...(check.notes ?? [])].filter(Boolean).map(inline).join(' · ');
+        const note = [result?.rest ?? '', ...(check.notes ?? [])].filter(Boolean).map(text => inline(text)).join(' · ');
         return `<li class="rp-ev__row"><div class="rp-ev__mark">${result?.html ?? ''}</div><div class="rp-ev__name">${inline(check.name)}</div>` +
             `${note ? `<div class="rp-ev__note">${note}</div>` : ''}${check.command ? commandHtml(check.command) : ''}</li>`;
     });

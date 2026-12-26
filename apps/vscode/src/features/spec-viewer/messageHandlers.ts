@@ -77,6 +77,7 @@ import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";
 import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
 import { answerRun, leaveRun } from "../workflow-runs/runCommands";
+import { questionKey } from "../reports/asking";
 import { clarificationsIn } from "../reports/clarifications";
 import { buildAnswerPrompt, stageReportAnswer } from "../reports/reportAnswers";
 import type { ReviewComment, ReviewCommentDoc } from "../../core/types/specContext";
@@ -1222,6 +1223,8 @@ async function handleReportAnswer(
   const drop = (why: string) => {
     deps.outputChannel.appendLine(`[SpecViewer] Report answer dropped: ${why}`);
     void vscode.window.showWarningMessage(`Your answer was not sent: ${why}.`);
+    // The page already shows the answer as sent; drawing it again brings Answer back.
+    if (state?.bug) void deps.updateContent(specDirectory, state.currentDocument);
   };
   const state = deps.getInstance(specDirectory)?.state;
   if (!state?.bug) return drop("not a bug or idea page");
@@ -1261,7 +1264,25 @@ async function handleReportAnswer(
   }
   const reviseDecision =
     item.kind === "idea" && document !== "decision" && reportFile(set, state.specDirectory, "decision" as typeof document).exists;
-  await deps.executeInTerminal(buildAnswerPrompt({ kind: item.kind, folder: item.folder, document, staged, reviseDecision }));
+  const key = questionKey(question);
+  const alsoIn = set.kinds.filter(kind => {
+    const other = reportFile(set, state.specDirectory, kind as typeof document);
+    if (kind === document || !other.exists) return false;
+    try {
+      return clarificationsIn(fs.readFileSync(other.path, "utf-8")).some(asked => questionKey(asked) === key);
+    } catch {
+      return false;
+    }
+  });
+  try {
+    await deps.executeInTerminal(buildAnswerPrompt({ kind: item.kind, folder: item.folder, document, alsoIn, staged, reviseDecision }));
+  } catch {
+    return drop("your assistant could not be started");
+  }
+  // Kept with the panel only: closing it brings Answer back, should the assistant never write the answer in.
+  // Read again, because the page may have been drawn anew while the terminal opened.
+  const current = deps.getInstance(specDirectory)?.state;
+  if (current) current.sentAnswers = { ...current.sentAnswers, [key]: answer };
 }
 
 /**

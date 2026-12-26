@@ -2,6 +2,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { renderMarkdown, setReportMode } from 'speckit-viewer/core/markdown/index';
+import { clarificationsIn } from 'speckit-viewer/core/clarificationsIn';
+import { askedElsewhere, questionKey } from '../asking';
 import { drawReport } from '../drawReport';
 
 const FIXTURES = path.resolve(__dirname, '../../../../tests/fixtures');
@@ -203,7 +205,7 @@ describe('the closing call', () => {
 
     it.each([
         ['one sentence', ['Close the bug'], 'Close the bug', ''],
-        ['a stop inside code and a question', ['Ask `a. B` and [NEEDS CLARIFICATION: Who? Any one.] first. Then close.'], 'Ask a. B and Who? Any one. Needs an answer Answer first.', 'Then close.'],
+        ['a stop inside code and a question', ['Ask `a. B` and [NEEDS CLARIFICATION: Who? Any one.] first. Then close.'], 'Ask a. B and Who? Any one. Answer first.', 'Then close.'],
         ['a wrapped sentence and a list', ['Reopen the fix', 'today:', '- one', '- two'], 'Reopen the fix today:', 'onetwo'],
     ])('keeps every word of %s', (_name, lines, call, reason) => {
         const root = closing(...lines);
@@ -230,6 +232,58 @@ describe('the closing call', () => {
         const root = closing('- Close it.', '- Track the rest.');
         expect(root.querySelector('.rp-lead')).toBeNull();
         expect(root.querySelectorAll('li')).toHaveLength(2);
+    });
+});
+
+describe('open questions', () => {
+    const stage = (kind: string) => ({ kind, label: kind[0].toUpperCase() + kind.slice(1), text: read('idea-reports', '.specify', 'assessments', 'shared-lists', `${kind}.md`) });
+    const stages = ['intake', 'research', 'problem', 'concept', 'decision'].map(stage);
+    const drawn = (kind: string) => {
+        const root = document.createElement('div');
+        root.innerHTML = renderMarkdown(drawReport(kind, stage(kind).text, askedElsewhere(kind, stages)));
+        return root;
+    };
+
+    it('are one row each, with the first sentence, what follows it and where else it is asked', () => {
+        const root = drawn('problem');
+        expect(texts(root, '.lg-heading')).toEqual(['Open Questions 6']);
+        const rows = Array.from(root.querySelectorAll('.rp-ask'));
+        expect(rows).toHaveLength(6);
+        expect(rows.every(row => row.querySelectorAll('.rp-question__answer').length === 1)).toBe(true);
+        expect(texts(rows[1], '.rp-question__text')).toEqual(['Same device or different devices?']);
+        expect(texts(rows[1], 'div')).toEqual(['This decides whether Principle III (no network) blocks the work.', 'Also asked in Intake and Research']);
+    });
+
+    it('keep the exact words of the file for the answer', () => {
+        const asked = Array.from(drawn('problem').querySelectorAll<HTMLElement>('.rp-question'), el => el.dataset.asked);
+        expect(asked).toEqual(clarificationsIn(stage('problem').text));
+    });
+
+    it('are the same question when the first sentence is', () => {
+        const key = questionKey('Same device or different devices? This decides whether Principle III (no network) blocks the work.');
+        expect(questionKey('same device, or different devices?  The first needs no backend.')).toBe(key);
+        expect(questionKey('Which store: A. Redis B. Postgres? It must last.')).toBe('which store a redis b postgres');
+    });
+
+    it('leave a checklist its boxes, and count the checks before a question under them', () => {
+        const tasks = page('intake', '# I\n\n- **Slug**: x\n\n## Unknowns\n\n- [ ] [NEEDS CLARIFICATION: Who?]\n- [x] Done\n');
+        expect(tasks.querySelector('.rp-ask')).toBeNull();
+        expect(tasks.querySelectorAll('.rp-question__answer')).toHaveLength(1);
+        const checks = page('test', table('| a | n/a | pass | |', '| b | n/a | not-run | |').replace('\n\n## Recommendation', '\n\n- [NEEDS CLARIFICATION: Why?]\n\n## Recommendation'));
+        expect(texts(checks, '.lg-heading')).toEqual(['Checks Performed 2 · 1 not run']);
+    });
+
+    it('stay on the line of a field, and an unanswered one in prose keeps the words around it', () => {
+        expect(texts(drawn('intake'), 'li:not(.rp-ask):has(.rp-question)')).toEqual(['Raised by: who asked Answer', 'Trigger: what prompted it Answer']);
+        expect(texts(drawn('problem'), 'p:has(.rp-question)')[0]).toMatch(/using another app\. the trigger and .* exists\. Answer$/);
+    });
+
+    it('keep a numbered list numbered, and a plain item among questions', () => {
+        const root = page('intake', '# I\n\n- **Slug**: x\n\n## Unknowns\n\n2. [NEEDS CLARIFICATION: Who?] Ask them.\n\n## Rest\n\n- [NEEDS CLARIFICATION: Why? Or not.] It matters.\n- Nothing else.\n');
+        expect(root.querySelector('ol')?.getAttribute('start')).toBe('2');
+        expect(texts(root, 'ol > li')).toEqual(['Who? Answer Ask them.']);
+        expect(texts(root, '.rp-ask')).toEqual(['Why? AnswerOr not. It matters.', 'Nothing else.']);
+        expect(texts(root, '.lg-heading')).toEqual(['Rest 1']);
     });
 });
 

@@ -49,10 +49,8 @@ export function InlineEditor(props: InlineEditorProps) {
 
     const card = (
         <div class="inline-editor">
-            <div class="editor-header">
-                {mode === 'answer' ? (
-                    <span class="editor-header-target">Your answer</span>
-                ) : mode === 'row' ? (
+            {mode !== 'answer' && <div class="editor-header">
+                {mode === 'row' ? (
                     scenarioContent && (
                         <>
                             <span class="editor-context-label">Scenario {lineNum}:</span>
@@ -64,11 +62,12 @@ export function InlineEditor(props: InlineEditorProps) {
                         {editing ? `Editing comment on line ${lineNum}` : `Commenting on line ${lineNum}`}
                     </span>
                 )}
-            </div>
+            </div>}
             <div class="editor-body">
                 <textarea
                     ref={textareaRef}
                     class="editor-textarea"
+                    aria-label={mode === 'answer' ? 'Your answer' : undefined}
                     placeholder={mode === 'answer' ? 'Your answer…' : 'Add a comment or refinement instruction...'}
                     maxLength={mode === 'answer' ? 4000 : undefined}
                     value={draft}

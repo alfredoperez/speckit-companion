@@ -1,0 +1,311 @@
+{
+  "workflow": "companion",
+  "specName": "Each open question is asked once, with Answer on its line",
+  "branch": "1224-questions-once",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:51:51.050Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.547Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.741Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.742Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.743Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.744Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:51:53.892Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:51:54.065Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:51:54.066Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:51:54.066Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:51:54.066Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:51:54.094Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:56:02.170Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:56:02.394Z"
+    }
+  ],
+  "request": "#1224 Ask each open question once, with Answer on its line\n\nPart of #1218.\n\nA document marks an open question as `[NEEDS CLARIFICATION: …]`. The viewer shows it with an Answer button that wraps onto a line below its question, and a question repeated in Intake, Research and Problem carries three Answer buttons.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Intake | The Answer control wraps onto a line below its question. | `idea/intake-light.png` |\n| Intake | \"Raised by: who asked\" shows an unanswered question's topic as if it were the answer. | `idea/intake-light.png` |\n| Intake, Research, Problem | The same question is asked three times, each with its own Answer. | `idea/problem-light.png`, `idea/research-light.png` |\n\n## Picked\n\n**Q1 · Question rows.** One row per question. The question is in primary ink, any sentence after it sits on a second line, and a quiet Answer control sits at the right end of the row's first line. A thin line separates rows. A repeated question says \"Also asked in …\" and is answered once.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 6 · Questions, asked once\". Option picture: `Bug and idea documents design brief - option Q1.jpg`.\n\n## Done when\n\n- Every open question in a list is a row with Answer on the question's own line, in the same place on every row.\n- Pressing Answer opens a text box under the question with Send and Cancel.\n- After Send the row shows the answer and says it is waiting for the document to be updated.\n- A question that appears in several documents of one idea names the others, and answering it once marks it sent in all of them.\n- A field whose value is an open question (such as \"Raised by\") shows the question as a question, with Answer on the field's line.\n- A sentence that only restates an open question in prose gets no Answer control.\n- Under about 420px Answer drops under its question, on the left.\n- The section heading shows how many questions are open.\n\n<details><summary>Technical details</summary>\n\n- Markers are found by `clarificationsIn` (`speckit-viewer/core/clarificationsIn`). Answers are staged by `stageReportAnswer` in `apps/vscode/src/features/reports/reportAnswers.ts`, and the assistant then rewrites the document so the marker is gone. The viewer knows three states: open, sent, gone.\n- \"The same question\" needs a rule. On the board the three copies share their first sentence and differ after it.\n- The package view never talks to VS Code: the answer goes out through `onAction`.\n- The heading count follows the spec viewer's section heading with count.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The questions on the Decision page"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Question rows",
+      "tests": [
+        "drawReport.test.ts::are one row each"
+      ]
+    },
+    "FR-002": {
+      "title": "Same question",
+      "tests": [
+        "messageHandlers.test.ts::answers a question once"
+      ]
+    },
+    "FR-003": {
+      "title": "Answered once",
+      "tests": [
+        "drawReport.test.ts::show as sent in every document"
+      ]
+    },
+    "FR-004": {
+      "title": "Heading count",
+      "tests": [
+        "drawReport.test.ts::are one row each"
+      ]
+    },
+    "FR-005": {
+      "title": "Exact words",
+      "tests": [
+        "drawReport.test.ts::keep the exact words"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Each open question is asked once, with Answer on its line",
+  "size": "simple",
+  "source": "#1224",
+  "approach": "The extension reads the item's other documents when it draws one",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Each open question is asked once, with Answer on its line",
+      "files": [
+        "apps/vscode/src/features/reports/questionRows.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Each open question is asked once, with Answer on its line",
+      "files": [
+        "apps/vscode/src/features/reports/questionRows.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Each open question is asked once, with Answer on its line",
+      "files": [
+        "apps/vscode/src/features/reports/questionRows.ts"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Each open question is asked once, with Answer on its line",
+      "files": [
+        "apps/vscode/src/features/reports/questionRows.ts"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Sent answers live with the open page",
+      "why": "a question the assistant never answered must be answerable again",
+      "rejected": "a file on disk, which would leave it stuck",
+      "by": "agent",
+      "at": "2026-12-26T20:55:47.214Z"
+    },
+    {
+      "decision": "Each answer has its own file",
+      "why": "a second answer replaced the first before the assistant read it",
+      "rejected": "one file per document",
+      "by": "agent",
+      "at": "2026-12-26T20:55:47.214Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Problem, Intake and Test pages at 1180px and 420px, and the open, answering and sent states",
+      "result": "no sideways scroll, matches the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "623b2c97",
+      "tree": "997b86bc7fcd2d3e3b1a20b7833be8db781e1c32"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "623b2c97",
+      "tree": "997b86bc7fcd2d3e3b1a20b7833be8db781e1c32"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports messageHandlers answerEditor clarifications report-pages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.4,
+      "result": "Snapshots:   0 total · Time:        8.597 s, estimated 13 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|messageHandlers|answerEditor|clarifications|report-pages/i.",
+      "commit": "623b2c97",
+      "tree": "997b86bc7fcd2d3e3b1a20b7833be8db781e1c32"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Each open question is asked once, with Answer on its line"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Two questions with the same first sentence and a different meaning count as one",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 25 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:56:01.960Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:56:01.960Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:56:01.960Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:56:02.220Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:56:02.277Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:56:02.486Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

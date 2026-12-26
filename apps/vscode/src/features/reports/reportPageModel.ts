@@ -126,5 +126,7 @@ export interface ReportNav {
     badgeTone?: ReportBadgeTone;
     /** How each page came out, by document. A written page with no entry simply came out well. */
     results?: Partial<Record<string, ReportPageResult>>;
+    /** Answers sent from this page and not yet written into its reports, by question. */
+    sent?: Record<string, string>;
     page?: BugStory | IdeaDecision;
 }

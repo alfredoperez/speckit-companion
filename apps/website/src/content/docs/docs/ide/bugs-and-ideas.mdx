@@ -32,12 +32,12 @@ Click an item and it opens in the viewer with one tab per report. A report that 
 
 The footer holds the next step. A button sends that command to your assistant with the item's name, and when the report it writes appears, the buttons move on by themselves.
 
-An open question shows **Needs an answer** with an **Answer** button, on a bug's Assessment, Fix and Test tabs and on an idea's Intake, Research, Problem and Concept tabs. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and the command that wrote the report is sent again with it, so the report is rewritten with the question settled.
+Each open question has an **Answer** button, on a bug's Assessment, Fix and Test tabs and on an idea's Intake, Research, Problem and Concept tabs. A list of them is one row per question, the heading says how many are open, and a question that other reports ask too says which. Press **Answer**, type and press **Send**. Your reply is saved in the project's `.speckit-companion/` folder, which git ignores, and your assistant writes it into every report that asks the question. Until then the question shows your answer and that it was sent, on each of those tabs. If the assistant never wrote it in, close the page and open it again to answer once more.
 
 <DocFigure
   src="live-report-answer.png"
-  alt="A bug's Assessment tab scrolled to Open Questions. The question carries a Needs an answer label and an Answer link, and the answer box under it is open with a reply typed in and a Send answer button."
-  caption="Answer opens a box under the question, and Send answer hands your reply to the assistant."
+  alt="A bug's Assessment tab scrolled to Open Questions. The answer box under the question is open with a reply typed in and a Send button."
+  caption="Answer opens a box under the question, and Send hands your reply to the assistant."
 />
 
 ## Bugs
