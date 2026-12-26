@@ -1,3 +1,4 @@
+import { ideaPageResults, ideaTone } from '../../reports/pageResults';
 import { bugBadge } from '../reportPanels';
 
 describe('the header badge of a bug page', () => {
@@ -25,8 +26,20 @@ describe('the header badge of a bug page', () => {
         [{ testResult: 'partial', fixStatus: 'applied' }, 'partial'],
         [{ fixStatus: 'not-applied' }, 'partial'],
         [{ verdict: 'invalid' }, 'closed'],
+        [{ verdict: 'invalid', fixStatus: 'not-applied' }, 'closed'],
         [{ testResult: 'verified', fixStatus: 'partial' }, undefined],
     ] as const)('colours %j by the result it names', (bug, badgeTone) => {
         expect(bugBadge({ state: 'to-fix', outcome: 'x', freshness: {}, ...bug }).badgeTone).toBe(badgeTone);
+    });
+});
+
+describe('an idea', () => {
+    it.each([
+        ['go', undefined, undefined],
+        ['needs-clarification', 'partial', 'partial'],
+        ['kill', 'closed', undefined],
+    ] as const)('decided %s', (verdict, tone, mark) => {
+        expect(ideaTone(verdict)).toBe(tone);
+        expect(ideaPageResults(verdict).decision).toBe(mark);
     });
 });

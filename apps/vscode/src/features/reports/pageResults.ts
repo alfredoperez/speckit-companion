@@ -20,8 +20,7 @@ export function ideaPageResults(verdict: IdeaVerdict | undefined): PageResults {
 export function bugTone(bug: { verdict?: BugVerdict; fixStatus?: BugFixStatus; testResult?: BugTestResult }): ReportBadgeTone | undefined {
     const results = bugPageResults(bug);
     if (bug.testResult) return results.test;
-    if (bug.fixStatus) return results.fix;
-    return bug.verdict === 'invalid' ? 'closed' : undefined;
+    return bug.verdict === 'invalid' ? 'closed' : results.fix;
 }
 
 export function ideaTone(verdict: IdeaVerdict | undefined): ReportBadgeTone | undefined {

@@ -378,11 +378,14 @@ describe('buildBugStory with a spec-kit run and report freshness', () => {
     });
 
     it('marks old reports and sends the story back to a fix', () => {
-        const story = buildBugStory(texts(CART), undefined, { freshness: { fix: 'stale', test: 'stale' } });
+        const cart = texts(CART);
+        const test = cart.test.replace('**Result**: verified', '**Result**: failed');
+        const story = buildBugStory({ ...cart, test }, undefined, { freshness: { fix: 'stale', test: 'stale' } });
         expect(story?.lead).toBe('stale');
         expect(story?.stale).toEqual(['fix', 'test']);
         expect(story?.steps[1]).toMatchObject({ id: 'changed', state: 'next', old: true });
         expect(story?.steps[2]).toMatchObject({ id: 'verified', state: 'next', old: true });
+        expect(story?.steps[2]).not.toHaveProperty('result');
     });
 
     it('stays quiet about reports of unknown freshness', () => {
