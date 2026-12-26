@@ -60,7 +60,7 @@ describe('the bundle catalogs', () => {
                 ? 'provides:\n  extensions: [{ id: bug, version: "1.0.2" }]\n  workflows: [{ id: bugfix, version: "1.0.1" }]\n'
                 : JSON.stringify({ bundles: String(url).includes('community') ? {} : { bugfix: { download_url: 'https://a.test/bundle.yml' } } })),
         }) as Response);
-        expect((await bundles()).available[0].details).toEqual([{ label: 'Adds', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }]);
+        expect((await bundles()).available[0].details).toEqual([{ label: 'Brings', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }]);
     });
 
     it("adds a project's catalog to the built-in ones, and reads one with no policy as listed only", async () => {

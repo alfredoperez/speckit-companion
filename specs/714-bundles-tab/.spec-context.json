@@ -185,5 +185,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 11.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "d5006133",
+      "tree": "0e1b2dd22c74f6633bf18cefb186deb1430c1ab7"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.7,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "d5006133",
+      "tree": "0e1b2dd22c74f6633bf18cefb186deb1430c1ab7"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 projectSetup specCatalogs ProjectSetup processPaneProvider bugsPane builderPanel",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.6,
+      "result": "Snapshots:   0 total · Time:        9.609 s, estimated 11 s · Ran all test suites matching /projectSetup|specCatalogs|ProjectSetup|processPaneProvider|bugsPane|builderPanel/i.",
+      "commit": "d5006133",
+      "tree": "0e1b2dd22c74f6633bf18cefb186deb1430c1ab7"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:59:53.134Z"
+    }
   ]
 }
