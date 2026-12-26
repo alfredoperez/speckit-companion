@@ -8,6 +8,7 @@
 
 import { useState } from 'preact/hooks';
 import { PipelineStatus, StockStepRow, StockWorkflowView, everyStep } from '../../../src/protocol/pipeline';
+import type { SetupKind } from '../../../src/protocol/setup';
 import { StatusIcon } from './Header';
 import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { StockDocuments, inForceWord } from './StockDocuments';
@@ -36,7 +37,7 @@ interface Props extends HookActions {
     onRunCommand: (command: 'constitution') => void;
     /** Run the product's own install of the Companion extension. */
     onInstallCompanion: () => void;
-    onOpenSetup: () => void;
+    onOpenSetup: (tab?: SetupKind) => void;
     /** Draw with something already open, for a story or a capture. */
     initialOpen?: StockOpen | null;
 }
@@ -120,7 +121,7 @@ export function StockBoard(props: Props) {
                 </div>
                 <div class="builder-facts">
                     <button type="button" class="builder-action builder-action--quiet"
-                        aria-haspopup="dialog" onClick={props.onOpenSetup}>
+                        aria-haspopup="dialog" onClick={() => props.onOpenSetup()}>
                         Project setup
                     </button>
                 </div>
@@ -146,6 +147,21 @@ export function StockBoard(props: Props) {
                     </button>
                 </div>
 
+                {view.workflow?.off && (
+                    <div class="pb-sb-banner pb-sb-banner--warn" role="status">
+                        <p class="pb-sb-banner-text">{`${view.workflow.name} is turned off, so Spec Kit refuses to run it.`}</p>
+                        <button type="button" class="builder-action pb-sb-banner-add"
+                            onClick={() => props.onOpenSetup('workflow')}>Turn it on in Project setup</button>
+                    </div>
+                )}
+                {view.workflow?.problem && (
+                    <div class="pb-sb-banner pb-sb-banner--warn" role="status">
+                        <p class="pb-sb-banner-text">
+                            {`Spec Kit refuses an overlay, so ${view.workflow.name} can't run: ${view.workflow.problem}. This is the workflow without its overlays.`}
+                        </p>
+                    </div>
+                )}
+
                 {lanes.length === 0 ? (
                     <p class="pb-sb-empty">
                         No Spec Kit steps found in this project yet. Install a workflow, or the Spec Kit
@@ -160,7 +176,7 @@ export function StockBoard(props: Props) {
                                     previous={lanes[at - 1]?.step} />
                             ),
                             <StockLane key={lane.step.id} step={lane.step} number={lane.number}
-                                companion={COMPANION_STEPS.includes(lane.step.hookStep ?? '')} open={hookOpen} onOpen={setOpen} onSetHook={onSetHook} />,
+                                companion={lane.step.overlay?.change !== 'removed' && COMPANION_STEPS.includes(lane.step.hookStep ?? '')} open={hookOpen} onOpen={setOpen} onSetHook={onSetHook} />,
                         ])}
                         {tail.length > 0 && (
                             <Join key="join-tail" gates={tail} arrow={false}

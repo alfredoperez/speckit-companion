@@ -293,9 +293,9 @@ describe('the stock workflow read from a project', () => {
         expect(drawn.steps.map(step => step.id)).toEqual(['implement']);
         expect(drawn.workflows.map(choice => [choice.id, choice.drawn]))
             .toEqual([['quick', true], ['speckit', false]]);
-        // Asked for one that is not installed, it draws the first rather than
-        // nothing: a board with no steps says the project has none.
-        expect(readStockWorkflow(root, 'invented').workflow?.id).toBe('quick');
+        // Asked for one that is not installed, it draws Spec Kit's own rather
+        // than nothing: a board with no steps says the project has none.
+        expect(readStockWorkflow(root, 'invented').workflow?.id).toBe('speckit');
     });
 });
 

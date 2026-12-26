@@ -9,6 +9,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
+import { OverlayMark, RawStep, isStep, withOverlays } from './stockOverlays';
 import {
     HookWhen, StockHookRow, StockStepRow, StockTemplate, StockTemplateLayer,
     StockWorkflowChoice, StockWorkflowView, everyStep,
@@ -234,9 +235,6 @@ function commandStep(
     };
 }
 
-type RawStep = Record<string, unknown>;
-
-const isStep = (value: unknown): value is RawStep => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const rawSteps = (value: unknown): RawStep[] => (Array.isArray(value) ? value.filter(isStep) : []);
 /** A field as text. A file can put a mapping where text belongs, and that reads as nothing. */
 const text = (value: unknown): string => (['string', 'number', 'boolean'].includes(typeof value) ? String(value).trim() : '');
@@ -278,7 +276,12 @@ function waysThrough(type: string, raw: RawStep): Array<[string, unknown]> {
 const DEEPEST = 8;
 
 /** What reading a workflow's steps needs, and how many it may still make: a small file can name one list thousands of times. */
-interface Reading { registry: Record<string, unknown> | null; installed: ReadonlySet<string>; left: number }
+interface Reading {
+    registry: Record<string, unknown> | null;
+    installed: ReadonlySet<string>;
+    marks: ReadonlyMap<RawStep, OverlayMark>;
+    left: number;
+}
 
 const MOST_ROWS = 500;
 
@@ -294,6 +297,15 @@ function rowsOf(steps: unknown, reading: Reading, depth: number): StockStepRow[]
 
 /** Any step of a workflow file as its card reads. A step with no `type` is a command, as Spec Kit has it. */
 function stepRow(raw: RawStep, reading: Reading, depth: number): StockStepRow {
+    const overlay = reading.marks.get(raw);
+    const row = plainRow(raw, reading, depth);
+    if (!overlay) { return row; }
+    // A removed step does not run, so nothing can hook it.
+    if (overlay.change === 'removed') { return { ...row, hooks: [], hookStep: undefined, arms: undefined, overlay }; }
+    return { ...row, overlay };
+}
+
+function plainRow(raw: RawStep, reading: Reading, depth: number): StockStepRow {
     const id = text(raw.id);
     const type = text(raw.type ?? 'command');
     const command = text(raw.command);
@@ -498,6 +510,17 @@ function presetLayer(workspaceRoot: string, id: string, name: string): StockTemp
     return fallback ? layer(fallback, 'replace') : null;
 }
 
+/** An extension's file for one template: the one its manifest names, else the conventional one. A name the manifest gets wrong provides nothing. */
+function extensionTemplate(workspaceRoot: string, baseRel: string, name: string): string | null {
+    const provides = loadYaml(path.join(workspaceRoot, baseRel, 'extension.yml'))?.provides;
+    const entry = isStep(provides) ? rawSteps(provides.templates).find(item => item.name === name) : undefined;
+    if (!entry) { return conventional(workspaceRoot, baseRel, name); }
+    const file = text(entry.file);
+    const rel = path.join(baseRel, file);
+    return file && !path.isAbsolute(file) && !file.split(/[\\/]/).includes('..') && fs.existsSync(path.join(workspaceRoot, rel))
+        ? rel : null;
+}
+
 /**
  * Every layer one template can resolve through, top first, in Spec Kit's
  * order: the project's override, then presets, then extensions, then core.
@@ -514,7 +537,7 @@ export function templateLayers(workspaceRoot: string, name: string): StockTempla
         if (layer) { layers.push(layer); }
     }
     for (const id of extensionOrder(workspaceRoot)) {
-        const rel = conventional(workspaceRoot, path.join(EXTENSION_DIRS_REL, id), name);
+        const rel = extensionTemplate(workspaceRoot, path.join(EXTENSION_DIRS_REL, id), name);
         if (rel) { layers.push({ kind: 'extension', source: id, path: rel, strategy: 'replace' }); }
     }
     const core = path.join(TEMPLATES_REL, `${name}.md`);
@@ -575,10 +598,14 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
     const registry = loadYaml(path.join(workspaceRoot, EXTENSIONS_REL));
     const installed = installedExtensions(workspaceRoot, registry);
     const all = installedWorkflows(workspaceRoot);
-    const workflow = all.find(found => found.id === drawing) ?? all[0];
+    // Spec Kit's own workflow is the one a project runs, whatever sorts before it.
+    const workflow = all.find(found => found.id === drawing) ?? all.find(found => found.id === 'speckit') ?? all[0];
+    const composed = workflow && withOverlays(workspaceRoot, workflow.dir, workflow.steps);
+    const listed = readJson(path.join(workspaceRoot, WORKFLOWS_REL, 'workflow-registry.json'))?.workflows;
+    const entry = workflow && isStep(listed) ? listed[workflow.dir] : undefined;
 
     const steps: StockStepRow[] = workflow
-        ? rowsOf(workflow.steps, { registry, installed, left: MOST_ROWS }, 0)
+        ? rowsOf(composed?.steps, { registry, installed, marks: composed!.marks, left: MOST_ROWS }, 0)
         : installedCommands(workspaceRoot).map(step =>
             commandStep(step, `speckit.${step.replace(/_/g, '.')}`, registry, installed));
     const drawn = everyStep(steps).flatMap(step => step.hookStep ?? []);
@@ -594,7 +621,11 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
     return {
         source: workflow ? 'workflow' : 'commands',
         workflow: workflow
-            ? { id: workflow.id, name: workflow.name, description: workflow.description }
+            ? {
+                id: workflow.id, name: workflow.name, description: workflow.description,
+                ...(isStep(entry) && entry.enabled === false ? { off: true } : {}),
+                ...(composed?.problem ? { problem: composed.problem } : {}),
+            }
             : null,
         workflows: choices,
         steps,
