@@ -1,6 +1,7 @@
 ---
 id: resolve-dir-git
 name: Resolve the spec folder, on a branch
+summary: Creates the spec's folder and a git branch named after it, numbered past every branch's specs.
 kind: control
 command: specify
 reads: []

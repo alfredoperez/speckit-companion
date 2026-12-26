@@ -1,6 +1,7 @@
 ---
 id: review-gaps
 name: Review the task list for gaps
+summary: Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap.
 kind: author
 command: tasks
 writes: tasks.md

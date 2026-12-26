@@ -2,23 +2,23 @@
 # then "Start from". Nothing here is final: everything it sets can be changed
 # afterwards, one node or one section at a time.
 preset: More checks
-summary: For a change that needs a careful review. The spec and plan open with what to review first, and a person checks the result by hand before it is called done.
+summary: For a change that needs a careful review. The spec and plan open with what to review first, open choices are asked, claims nobody checked are marked, and a person checks the result by hand before it is called done.
 
 commands:
   specify:
-    nodes: [resolve-dir, classify-size, persist-size, draft-spec, review-first, code-gaps, quality-checklist, branch, finalize, handoff]
+    nodes: [resolve-dir, classify-size, persist-size, draft-spec, review-first, code-gaps, quality-checklist, ask-choice, branch, finalize, handoff]
     phases:
       - name: gather
         nodes: [resolve-dir]
       - name: classify
         nodes: [classify-size, persist-size]
       - name: author
-        nodes: [draft-spec, review-first, code-gaps, quality-checklist]
+        nodes: [draft-spec, review-first, code-gaps, quality-checklist, ask-choice]
       - name: wrap-up
         nodes: [branch, finalize, handoff]
 
   plan:
-    nodes: [size-budget, gather-context, plan-doc, review-first, options, pick-blocks, constitution-check, verify, side-files, handoff]
+    nodes: [size-budget, gather-context, plan-doc, review-first, options, pick-blocks, constitution-check, verify, side-files, mark-claims, ask-choice, handoff]
     phases:
       - name: gather
         nodes: [size-budget, gather-context]
@@ -27,7 +27,7 @@ commands:
       - name: check
         nodes: [constitution-check, verify]
       - name: wrap-up
-        nodes: [side-files, handoff]
+        nodes: [side-files, mark-claims, ask-choice, handoff]
 
   tasks:
     nodes: [size-budget, tasks-doc, tests-in-place, handoff]

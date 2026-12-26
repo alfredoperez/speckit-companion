@@ -62,7 +62,7 @@ To reorder, drag the node by its grip, or press **Move…** in the node's popove
 
 <DocFigure src="builder-move-to-phase.png" caption="The Order row on a node, with the phase list open." />
 
-A node with alternatives has a **Replace** menu, and its hooks move with the replacement. **+ Add to** at the top of each lane opens a modal with **Hook**, **Node** and **Step**. **Node** offers the add-ons that ship switched off and the nodes you removed, and adds the one you pick at the end of a phase.
+A node with alternatives has a **Replace** menu, and its hooks move with the replacement. **+ Add to** at the top of each lane opens a modal with **Hook**, **Node** and **Step**. **Node** offers the [optional nodes](/docs/steps#optional-nodes) that ship switched off and the nodes you removed, and adds the one you pick at the end of a phase.
 
 <DocFigure
   src="builder-replace.png"
@@ -216,7 +216,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
 | Start from | Who it's for | What it changes |
 | --- | --- | --- |
 | **Normal** | Most changes | Nothing. It's the shipped workflow. |
-| **More checks** | A change that needs a careful review | Turns on the six [review sections](/docs/steps#plan) and a list to check by hand before the change counts as done. |
+| **More checks** | A change that needs a careful review | Turns on the [review sections](/docs/steps#optional-nodes), asks you about an open choice, marks claims nobody checked, and adds a list to check by hand before the change counts as done. |
 | **Turbo** | A small change you already understand | Goes from a short spec straight to the code, with no plan step, tasks step, approval stops, self-check or requirements check. A risky change still gets the full pipeline, without the spec's self-check. |
 | **Forward specs** | A change that follows a finished spec | Finds that spec, asks before linking it, and reads its decisions first. [How it works](/docs/steps#starting-from-an-earlier-spec). |
 | **Brownfield** | Changing an existing system | The task list is challenged before it runs, and a person opens the result before it counts as done. |

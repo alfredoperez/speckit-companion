@@ -1,6 +1,7 @@
 ---
 id: quality-checklist-blocking
 name: Quality checklist, blocking
+summary: Holds the spec until every item on the quality checklist passes, and asks you about what it can't settle.
 kind: gate
 command: specify
 writes: checklists/requirements.md

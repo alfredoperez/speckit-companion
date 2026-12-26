@@ -1,6 +1,7 @@
 ---
 id: implement-exec
 name: Execute the tasks
+summary: Builds the tasks phase by phase and ticks each phase the moment its last task is done.
 kind: author
 command: implement
 writes: tasks.md

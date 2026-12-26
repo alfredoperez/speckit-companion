@@ -1,6 +1,7 @@
 ---
 id: check-requirements
 name: Check the requirements against the code
+summary: Has a fresh worker read each requirement against the code and call it met, missing or at risk.
 kind: gate
 command: implement
 reads: [implement-exec]

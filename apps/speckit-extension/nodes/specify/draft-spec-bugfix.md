@@ -1,6 +1,7 @@
 ---
 id: draft-spec-bugfix
 name: Draft the spec as a fix contract
+summary: Writes the spec for a bug as what happens today, what should happen and what must not change.
 kind: author
 command: specify
 writes: spec.md

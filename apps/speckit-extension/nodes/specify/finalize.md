@@ -1,6 +1,7 @@
 ---
 id: finalize
 name: Finalise the spec
+summary: Saves what the step learned and closes it.
 kind: control
 command: specify
 reads: [branch]

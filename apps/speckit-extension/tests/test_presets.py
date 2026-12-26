@@ -220,8 +220,8 @@ class WhatEachPresetChanges(unittest.TestCase):
     def test_more_checks_turns_on_every_review_addition_and_the_check_by_hand(self):
         project = self.build_with("more-checks")
         for command, additions in {
-            "specify": ["review-first", "code-gaps"],
-            "plan": ["review-first", "options", "verify"],
+            "specify": ["review-first", "code-gaps", "ask-choice"],
+            "plan": ["review-first", "options", "verify", "mark-claims", "ask-choice"],
             "tasks": ["tests-in-place"],
             "implement": ["verify-manually"],
         }.items():

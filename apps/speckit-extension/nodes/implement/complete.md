@@ -1,6 +1,7 @@
 ---
 id: complete
 name: Close implement
+summary: Marks the build done once every task is ticked and the project's checks pass.
 kind: control
 command: implement
 reads: []

@@ -1,0 +1,288 @@
+{
+  "workflow": "companion",
+  "specName": "Make every optional step findable",
+  "branch": "1169-optional-steps",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:22:17.008Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:23:00.364Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:23:01.005Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:23:01.006Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:23:01.007Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:23:01.008Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:23:01.531Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:23:39.794Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:23:39.796Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:23:39.797Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:23:39.798Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:23:40.028Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:26:21.356Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:26:21.854Z"
+    }
+  ],
+  "request": "Make every optional step findable\n\n## Context\n\nNine optional steps are in no template, and most are missing from the site. In the Workflow Builder's picker, two steps are described as \"6a\" and \"6b\".\n\n## Goal\n\nSomeone choosing steps can read what each one does.\n\n## Acceptance criteria\n\n- Every step has a one-line summary, and the picker shows it.\n- The site has one table of optional steps: what each does and which templates turn it on.\n- More checks also asks about open choices and marks unchecked claims.\n- A test fails when a step has no summary or is missing from the site's table.\n- \"What each file becomes\" covers Decisions needed, the option cards and `verify.md`.\n\n<details><summary>Technical details</summary>\n\n- `summary:` in `apps/speckit-extension/nodes/*/*.md`; `pipeline-graph.py` falls back to the first sentence.\n- `workflows/presets/more-checks.yml`; `apps/website/src/content/docs/docs/steps/index.mdx`, `customize/workflow-builder.mdx`.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Renaming steps"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Every shipped step MUST have a one-line summary, and the picker MUST show it",
+      "tests": [
+        "apps/speckit-extension/tests/test_pipeline_graph.py"
+      ]
+    },
+    "FR-002": {
+      "title": "The site MUST have one table of optional steps with what each does and its templates",
+      "tests": [
+        "apps/speckit-extension/tests/test_pipeline_graph.py"
+      ]
+    },
+    "FR-003": {
+      "title": "More checks MUST ask about open choices and mark unchecked claims",
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-004": {
+      "title": "The page on what each file becomes MUST cover Decisions needed, the option cards and verify.md",
+      "assumes": "The page is prose, read by hand"
+    }
+  },
+  "classification": {
+    "projectedFiles": 38,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Every step says what it does in one line, and the site lists the optional ones",
+  "size": "simple",
+  "source": "#1169",
+  "approach": "Add `summary:` to the 30 nodes without one, and test that the site table matches",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Every step has a summary, and the site lists the optional ones",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/tests/test_pipeline_graph.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Every step has a summary, and the site lists the optional ones",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/tests/test_pipeline_graph.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Every step has a summary, and the site lists the optional ones",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/tests/test_pipeline_graph.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Every step has a summary, and the site lists the optional ones",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/workflows/presets/more-checks.yml",
+        "apps/speckit-extension/tests/test_pipeline_graph.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx"
+      ],
+      "wave": "T001-T004"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The site table repeats each summary word for word",
+      "why": "A test can then hold the two together",
+      "rejected": "Generating the table at build time",
+      "by": "agent",
+      "at": "2026-12-26T02:25:55.918Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Every step says what it does in one line, and the site lists the optional ones"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether More checks now asks too many questions on a small change",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 21.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "330ed923",
+      "tree": "609a4f682f6823c1f6bbe5a9ef6fa9a243d36cbc"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.7,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "330ed923",
+      "tree": "609a4f682f6823c1f6bbe5a9ef6fa9a243d36cbc"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:26:20.676Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:26:20.676Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:26:20.676Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:26:21.496Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:26:21.574Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:26:22.147Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

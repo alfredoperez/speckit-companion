@@ -1,6 +1,7 @@
 ---
 id: persist-size
 name: Record the size verdict
+summary: Keeps the size with the spec, so later steps don't decide it again.
 kind: control
 command: specify
 reads: [classify-size]

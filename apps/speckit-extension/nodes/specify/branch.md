@@ -1,6 +1,7 @@
 ---
 id: branch
 name: Create the feature branch
+summary: Sends the change down the path its size calls for, short or full.
 kind: control
 command: specify
 reads: [classify-size]

@@ -1,6 +1,7 @@
 ---
 id: handoff
 name: Hand off to the next step
+summary: Closes the step and points to tasks.
 kind: control
 command: plan
 reads: []

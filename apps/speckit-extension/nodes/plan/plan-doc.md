@@ -1,6 +1,7 @@
 ---
 id: plan-doc
 name: Write the plan
+summary: Writes the plan's summary and the files it will change.
 kind: author
 command: plan
 writes: plan.md

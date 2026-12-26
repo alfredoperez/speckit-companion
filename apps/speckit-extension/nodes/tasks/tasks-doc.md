@@ -1,6 +1,7 @@
 ---
 id: tasks-doc
 name: Write the task list
+summary: Writes the task list, one phase per story, in the order the work has to happen.
 kind: author
 command: tasks
 writes: tasks.md

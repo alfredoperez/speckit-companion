@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 EXT = Path(__file__).resolve().parent.parent
 SCRIPTS = EXT / "scripts"
@@ -25,6 +26,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 graph_mod = importlib.import_module("pipeline-graph")
 import assemble_nodes as assemble  # noqa: E402
+import companion_config as cc  # noqa: E402
 hook_render = importlib.import_module("hook_render")
 
 
@@ -298,8 +300,29 @@ class ANodeCanWriteItsOwnDescription(unittest.TestCase):
                          "Ends the plan with up to six checks a person can run by hand.")
 
     def test_a_node_without_one_still_gets_its_first_sentence(self):
-        self.assertEqual(graph_mod._summary("tasks", "review-gaps"),
-                         "Adversarial gap review: attack the artifacts before implementing them")
+        with mock.patch.object(graph_mod, "read_node",
+                               return_value=({}, "2. **Look for gaps** \u2014 every one.\n")):
+            self.assertEqual(graph_mod._summary("tasks", "house-rule"), "Look for gaps")
+
+    def test_every_shipped_node_carries_one(self):
+        for path in sorted((EXT / "nodes").glob("*/[!_]*.md")):
+            with self.subTest(node=f"{path.parent.name}/{path.stem}"):
+                meta, _body = graph_mod.read_node(path.parent.name, path.stem)
+                self.assertTrue(str(meta.get("summary") or "").strip(), "no summary: line")
+
+    def test_the_site_lists_every_optional_node(self):
+        page = EXT.parent / "website/src/content/docs/docs/steps/index.mdx"
+        table = page.read_text(encoding="utf-8").split("## Optional nodes", 1)[1].split("\n## ", 1)[0]
+        presets = {p["label"]: cc.load_yaml((EXT / "workflows/presets" / f"{p['name']}.yml").read_text(encoding="utf-8"))
+                   for p in importlib.import_module("build-pipeline").available_presets()}
+        for command in ("specify", "plan", "tasks", "implement"):
+            for node in assemble.optional_nodes(command):
+                meta, _body = graph_mod.read_node(command, node)
+                on = sorted(label for label, config in presets.items()
+                            if node in ((config.get("commands") or {}).get(command) or {}).get("nodes", []))
+                row = f"| {command.capitalize()} | **{meta['name']}** | {meta['summary']} | {', '.join(on) or 'None'} |"
+                with self.subTest(node=f"{command}/{node}"):
+                    self.assertIn(row, table)
 
 
 if __name__ == "__main__":
