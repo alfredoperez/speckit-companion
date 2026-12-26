@@ -920,7 +920,7 @@ try {
         // The first click after startup can select the row and open nothing; a second one tells that apart from a broken page.
         const opened = await page.locator('.part.editor .tab').first().waitFor({ timeout: 5000 }).then(() => true, () => false);
         if (!opened) await bug.click();
-        const lead = `${await expectText(webview().locator('.rp-lead').first(), /Fixed and verified\./)}${opened ? '' : ' (opened on the second click)'}`;
+        const lead = `${await expectText(webview().locator('.rp-lead'), /Fixed and verified\./)}${opened ? '' : ' (opened on the second click)'}`;
         await capture('bug-story-verified', { target: 'editor', ratio: 3 / 2 });
         await capture('sidebar-and-story', { target: 'window' });
         return lead;
@@ -936,7 +936,7 @@ try {
     await step('bug-test-failed', 'A bug whose test failed says the fix did not hold', async () => {
         await clear();
         await (await row('Bugs', 'promo code discount')).click();
-        const lead = await expectText(webview().locator('.rp-lead').first(), /The fix did not hold\./);
+        const lead = await expectText(webview().locator('.rp-lead'), /The fix did not hold\./);
         await capture('bug-story-failed', { target: 'editor', ratio: 3 / 2 });
         if (SHOTS) {
             await scrollTo(webview().locator('.rp-step', { hasText: 'How it was verified' }));
@@ -953,7 +953,7 @@ try {
     await step('idea-decision', 'A decided idea opens on its decision page', async () => {
         await clear();
         await (await row('Ideas', 'Saved filters')).click();
-        await expectText(webview().locator('.rp-lead').first(), /^Go\./);
+        await expectText(webview().locator('.rp-lead'), /^Go\./);
         await capture('idea-decision', { target: 'editor', ratio: 3 / 2 });
         if (SHOTS) {
             await scrollTo(webview().locator('#markdown-content :is(h2, h3)', { hasText: 'Scorecard' }));
