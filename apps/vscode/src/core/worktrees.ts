@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import type { GitRunner } from './utils/git';
+import type { GitRunner } from 'speckit-viewer/node/git';
 import { getOpenProjects, samePath } from './projectRoot';
 
 export const WORKTREES_TIMEOUT_MS = 1500;

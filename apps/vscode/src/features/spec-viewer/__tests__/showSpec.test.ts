@@ -50,7 +50,7 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { recordReview } from '../../specs/documentReviews';
+import { recordReview } from 'speckit-viewer/node/documentReviews';
 import type { SpecContext } from '../../../core/types/specContext';
 import { scanDocuments } from '../documentScanner';
 import { generateHtml } from '../html';

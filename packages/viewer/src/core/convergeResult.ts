@@ -1,12 +1,5 @@
-import type {
-    ConvergeAddedTask,
-    ConvergeOutcome,
-    ConvergePass,
-    ConvergePassRow,
-    ConvergeResult,
-    SpecContext,
-} from '../../core/types/specContext';
-import { taskEntries } from '../../core/utils/taskCheckboxes';
+import type { ConvergeAddedTask, ConvergeOutcome, ConvergePass, ConvergePassRow, ConvergeResult, SpecContext } from '../contract/specContext';
+import { taskEntries } from './taskCheckboxes';
 
 function pickPasses(raw: unknown): ConvergePass[] {
     if (!Array.isArray(raw)) return [];
@@ -42,7 +35,7 @@ export function deriveConvergeResult(ctx: SpecContext | undefined, tasksContent:
         addedIds: stringIds(pass.added) ?? [],
         durationMs: passDuration(pass),
     }));
-    const latest = rows[rows.length - 1];
+    const latest = rows[rows.length - 1]!;
 
     const tasks = new Map(taskEntries(tasksContent).map(t => [t.id, t]));
     const addedTasks: ConvergeAddedTask[] = latest.addedIds

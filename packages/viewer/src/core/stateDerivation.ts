@@ -186,7 +186,7 @@ function hexSha(v: unknown): string | undefined {
     return typeof v === 'string' && /^[0-9a-f]{7,64}$/.test(v) ? v : undefined;
 }
 
-function pickVerified(ctx: SpecContext): ViewerVerification[] | undefined {
+export function pickVerified(ctx: SpecContext): ViewerVerification[] | undefined {
     const raw = pickEntryList<Record<string, unknown>>(ctx.verified, 'what');
     return raw?.map(e => {
         const warnings = coerceNameList(e.warnings);

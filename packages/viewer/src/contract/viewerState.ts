@@ -62,6 +62,18 @@ export interface SpecLinks {
     earlierDecisions?: EarlierDecisions[];
 }
 
+/** What the record alone cannot say, because it takes the spec's files or git to tell. `factsOf` in `/node` builds it. */
+export interface SpecFacts {
+    /** What converge found; absent when it never ran. */
+    converge?: ConvergeResult;
+    /** Files changed since each check ran, by the snapshot (`tree`) the check names. */
+    changedSinceCheck?: Record<string, number>;
+    /** Documents whose text is not the one last reviewed. */
+    reviewChanges?: Record<string, { reviewedAt: string }>;
+    /** The question the plan stopped at. */
+    planQuestion?: PlanQuestion;
+}
+
 /** What the viewer draws for a spec, derived by the host from `.spec-context.json`. */
 export interface ViewerState extends SpecLinks {
     status: string;

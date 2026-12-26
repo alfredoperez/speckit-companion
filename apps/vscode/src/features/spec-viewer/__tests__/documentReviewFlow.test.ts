@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { createMessageHandlers, MessageHandlerDependencies } from '../messageHandlers';
 import { scanDocuments } from '../documentScanner';
-import { changedSinceReview } from '../../specs/documentReviews';
+import { changedSinceReview } from 'speckit-viewer/node/documentReviews';
 import type { SpecContext } from '../../../core/types/specContext';
 
 const SPEC = ['# Feature Specification: Saved filters', '', '## Decisions needed', '', '- **Check this assumption:** Nobody shares filters today.', ''].join('\n');

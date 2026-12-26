@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { ProcessPaneProvider } from '../../processes/processPaneProvider';
 import { bugActions } from '../../processes/processActions';
-import { textHash } from '../../../core/utils/textHash';
+import { textHash } from 'speckit-viewer/node/textHash';
 import { referenceFreshness, worstFreshness } from '../bugFreshness';
 import { readBugReport, readBugReports, staleReports } from '../bugReports';
 import { bugsPaneConfig } from '../bugsPane';

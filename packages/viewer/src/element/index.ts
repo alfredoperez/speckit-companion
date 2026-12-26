@@ -1,10 +1,11 @@
 import { h, render } from 'preact';
 import type { SpecContext } from '../contract/specContext';
 import type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
-import type { SpecLinks, ViewerState } from '../contract/viewerState';
+import type { SpecFacts, SpecLinks, ViewerState } from '../contract/viewerState';
 import { buildNavState } from '../core/navState';
 import { deriveViewerState } from '../core/stateDerivation';
 import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from '../core/markdown/index';
+import { withFacts } from '../core/specFacts';
 import { specTitleOf } from '../core/specTitle';
 import { App } from '../view/App';
 import { setActionHandler } from '../view/host';
@@ -16,7 +17,7 @@ import { setupDocReview } from '../view/docReview';
 
 export type { SpecContext } from '../contract/specContext';
 export type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
-export type { SpecLinks } from '../contract/viewerState';
+export type { SpecFacts, SpecLinks } from '../contract/viewerState';
 export { specTitleOf } from '../core/specTitle';
 
 /** The event every action of the viewer comes out as. */
@@ -45,6 +46,7 @@ export class SpeckitViewerElement extends HTMLElement {
     #taskCounts: TaskCounts | null = null;
     #specTitle: string | null = null;
     #links: SpecLinks | null = null;
+    #facts: SpecFacts | null = null;
     #shell: HTMLDivElement | null = null;
     #root: HTMLDivElement | null = null;
     #queued = false;
@@ -87,6 +89,10 @@ export class SpeckitViewerElement extends HTMLElement {
     /** The specs linked to this one, from the core's `linksOf`; null shows only what the record names itself. */
     get links(): SpecLinks | null { return this.#links; }
     set links(value: SpecLinks | null) { this.#links = value ?? null; this.#update(); }
+
+    /** What converge found and what is out of date, from `factsOf` in `/node`; null shows neither. */
+    get facts(): SpecFacts | null { return this.#facts; }
+    set facts(value: SpecFacts | null) { this.#facts = value ?? null; this.#update(); }
 
     connectedCallback(): void {
         if (!document.getElementById(STYLE_ID)) {
@@ -152,7 +158,9 @@ export class SpeckitViewerElement extends HTMLElement {
             taskCounts: this.#taskCounts,
             specTitle: this.#specTitle,
         });
-        const vs = this.#record ? (deriveViewerState(this.#record) as ViewerState) : null;
+        let vs = this.#record ? (deriveViewerState(this.#record) as ViewerState) : null;
+        if (vs && this.#facts) vs = withFacts(vs, this.#facts);
+        nav.reviewChanges = this.#facts?.reviewChanges;
         if (vs && this.#links) {
             vs.specChain = this.#links.specChain;
             vs.earlierDecisions = this.#links.earlierDecisions;

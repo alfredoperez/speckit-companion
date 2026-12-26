@@ -20,3 +20,6 @@ export * from './specTitle';
 export * from './navState';
 export * from './staleness';
 export * from './constitution';
+export * from './convergeResult';
+export * from './planQuestion';
+export * from './specFacts';
