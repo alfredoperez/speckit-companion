@@ -25,6 +25,7 @@ Stdlib only. Safe to run anywhere `python3` is available.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
 import re
@@ -174,6 +175,10 @@ def record_side_step(feature_dir: Path, step: str, kind: str, by: str, at: str |
     is_open = bool(own) and _entry_kind(own[-1]) == "start"
     if is_open == (kind == "start") and (own or kind == "start"):
         return target
+    if not ctx.get("status") or not ctx.get("currentStep"):
+        # A spec nobody recorded yet: its files say where it stands, never this side step.
+        ctx["currentStep"], ctx["status"] = (
+            importlib.import_module("derive-from-files")._infer(feature_dir) or ("specify", "draft"))
     log.append({"step": step, "substep": None, "kind": kind, "by": by, "at": at or _now_iso()})
     commit_log(ctx, log)
     atomic_write(target, ctx)

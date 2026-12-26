@@ -55,6 +55,12 @@ class SideSteps(unittest.TestCase):
         self.write("--step", "analyze", "--finish", "--by", "ai")
         self.assertEqual(self.runs(), [("analyze", "start"), ("analyze", "complete")])
 
+    def test_a_spec_with_no_record_takes_its_place_from_its_files(self):
+        (self.spec / "spec.md").write_text("# X\n", encoding="utf-8")
+        (self.spec / "plan.md").write_text("# Plan\n", encoding="utf-8")
+        self.write("--hook", "start", "--step", "checklist")
+        self.assertEqual((self.ctx()["status"], self.ctx()["currentStep"]), ("planned", "plan"))
+
     def test_a_typed_command_opens_the_run_in_both_spellings(self):
         for prompt in ("/speckit.checklist security", "$speckit-checklist security"):
             with self.subTest(prompt=prompt):

@@ -107,6 +107,7 @@ speckit-extension/**
 !apps/speckit-extension/scripts/write-context.py
 !apps/speckit-extension/scripts/spec_context.py
 !apps/speckit-extension/scripts/capture.py
+!apps/speckit-extension/scripts/derive-from-files.py
 !apps/speckit-extension/scripts/lowered_bar.py
 !apps/speckit-extension/scripts/task_sync.py
 !apps/speckit-extension/scripts/run_trace.py

@@ -21,6 +21,7 @@ import {
     SpecContext,
     StepHistoryEntry,
     StepName,
+    isSideStep,
     STEP_NAMES,
 } from '../../core/types/specContext';
 import { SpecStatuses, FooterActionIds } from '../../core/constants';
@@ -150,7 +151,7 @@ function laterStepIsAhead(
     const history = ctx.history ?? [];
     if (history.length === 0) {
         for (let i = idx + 1; i < order.length; i++) {
-            if (stepHistory[order[i]]?.startedAt) return true;
+            if (!isSideStep(order[i]) && stepHistory[order[i]]?.startedAt) return true;
         }
         return false;
     }
@@ -163,6 +164,7 @@ function laterStepIsAhead(
         }
     }
     for (let j = history.length - 1; j > lastOwnIdx; j--) {
+        if (isSideStep(history[j].step)) continue;
         const jIdx = order.indexOf(history[j].step as string);
         if (jIdx > idx) return true;
     }

@@ -164,7 +164,7 @@ def run_checks(spec_dir: Path) -> Report:
     if pipeline:
         last_step = pipeline[-1].get("step")
         same = {last_step, cur} <= {"implement", "converge"} or last_step == cur
-        ok = same or ctx.get("status") in ("completed", "archived")
+        ok = same or cur in SIDE_STEPS or ctx.get("status") in ("completed", "archived")
         r.add(ok, "last-entry-matches-currentStep",
               f"last history step={last_step}, currentStep={cur}")
 

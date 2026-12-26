@@ -115,8 +115,8 @@ export function isStepCompleted(
 ): boolean {
     const entry = stepHistory[step];
     if (entry?.completedAt) return true;
-    // Nothing requires a side step, so one that never ran is not done by the pipeline passing it.
-    if (isSideStep(step) && !entry?.startedAt) return false;
+    // Nothing requires a side step, so the pipeline passing its place does not finish it.
+    if (isSideStep(step)) return false;
     const stepIdx = STEP_NAMES.indexOf(step);
     const currentIdx = STEP_NAMES.indexOf(currentStep);
     if (stepIdx >= 0 && currentIdx >= 0 && stepIdx < currentIdx) return true;
@@ -306,8 +306,11 @@ export interface SideStepRun {
     trusted: boolean;
 }
 
-/** Every recorded run of a side step, oldest first. A run nobody finished ends where the next run or pipeline step starts. */
-export function sideStepRuns(history: readonly HistoryEntry[], step: string): SideStepRun[] {
+/** A side step takes minutes; one open longer was left behind. */
+const SIDE_RUN_MAX_MS = 60 * 60_000;
+
+/** Every recorded run of a side step, oldest first. A run nobody finished ends where the next run or pipeline step starts, or after an hour. */
+export function sideStepRuns(history: readonly HistoryEntry[], step: string, now = Date.now()): SideStepRun[] {
     const runs: SideStepRun[] = [];
     let open: SideStepRun | null = null;
     for (const t of history) {
@@ -331,6 +334,7 @@ export function sideStepRuns(history: readonly HistoryEntry[], step: string): Si
             runs.push({ startedAt: t.at, completedAt: t.at, by: t.by, trusted: false });
         }
     }
+    if (open && now - Date.parse(open.startedAt) > SIDE_RUN_MAX_MS) open.completedAt = open.startedAt;
     return runs;
 }
 

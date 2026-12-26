@@ -68,7 +68,7 @@ function isTerminalStatus(status) {
 function isStepCompleted(step, currentStep, stepHistory) {
   const entry = stepHistory[step];
   if (entry?.completedAt) return true;
-  if (isSideStep(step) && !entry?.startedAt) return false;
+  if (isSideStep(step)) return false;
   const stepIdx = STEP_NAMES.indexOf(step);
   const currentIdx = STEP_NAMES.indexOf(currentStep);
   if (stepIdx >= 0 && currentIdx >= 0 && stepIdx < currentIdx) return true;
@@ -151,7 +151,8 @@ var TRUSTED_BOUNDARY_WRITERS = /* @__PURE__ */ new Set(["extension", "cli", "der
 function isTrustedBoundaryWriter(by) {
   return by !== void 0 && TRUSTED_BOUNDARY_WRITERS.has(by);
 }
-function sideStepRuns(history, step) {
+var SIDE_RUN_MAX_MS = 60 * 6e4;
+function sideStepRuns(history, step, now = Date.now()) {
   const runs = [];
   let open = null;
   for (const t of history) {
@@ -174,6 +175,7 @@ function sideStepRuns(history, step) {
       runs.push({ startedAt: t.at, completedAt: t.at, by: t.by, trusted: false });
     }
   }
+  if (open && now - Date.parse(open.startedAt) > SIDE_RUN_MAX_MS) open.completedAt = open.startedAt;
   return runs;
 }
 function deriveStepHistory(transitions, currentStep, status) {

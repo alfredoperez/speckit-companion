@@ -1,10 +1,12 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { isSideStep } from '../../core/types/specContext';
 import { featureSpecPath } from '../specs/featureSpecPath';
 
 export interface StepHistoryLike {
     startedAt?: string;
     completedAt?: string | null;
+    durationTrusted?: boolean;
 }
 
 export interface NotifierContext {
@@ -62,6 +64,8 @@ export class StepCompletionNotifier {
         const prevHist = historyEntries(prevCtx);
         for (const [step, entry] of Object.entries(nextHist)) {
             if (!entry?.startedAt || !entry?.completedAt) continue;
+            // A side step's run that only ended because something else began was not finished.
+            if (isSideStep(step) && !entry.durationTrusted) continue;
             const prevEntry = prevHist[step];
             const wasIncomplete = !prevEntry?.completedAt;
             if (!wasIncomplete) continue;

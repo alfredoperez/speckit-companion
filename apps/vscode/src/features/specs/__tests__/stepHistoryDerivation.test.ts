@@ -953,6 +953,13 @@ describe('steps beside the pipeline', () => {
             .toEqual([['00', '03', true], ['10', '15', false]]);
     });
 
+    it('stops calling a run open an hour after it started', () => {
+        const history = [e('analyze', 'start', 0)];
+        const at = (minute: number) => Date.parse(e('analyze', 'start', 0).at) + minute * 60_000;
+        expect(sideStepRuns(history, 'analyze', at(30))[0].completedAt).toBeNull();
+        expect(sideStepRuns(history, 'analyze', at(90))[0].completedAt).not.toBeNull();
+    });
+
     it('does not call a step done because the pipeline passed it', () => {
         expect(isStepCompleted('analyze', 'implement', {})).toBe(false);
         expect(isStepCompleted('tasks', 'implement', {})).toBe(true);

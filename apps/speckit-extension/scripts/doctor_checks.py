@@ -32,6 +32,7 @@ from spec_context import (  # noqa: E402
     BUILT_TEMPLATES_REL,
     STEP_COMPLETED_STATUS,
     STEP_TEMPLATES,
+    SIDE_STEPS,
     STEP_ORDER,
     _entry_kind,
     feature_spec_path,
@@ -114,7 +115,7 @@ def _thin_boundary_steps(ctx: dict) -> list:
     counts = {}
     for e in log_entries(ctx):
         step, sub = e.get("step"), e.get("substep")
-        if not isinstance(step, str):
+        if not isinstance(step, str) or step in SIDE_STEPS:
             continue
         counts.setdefault(step, set())
         if isinstance(sub, str) and sub:
@@ -153,12 +154,17 @@ def _dangling_steps(ctx: dict, now: datetime | None = None) -> list:
         if not isinstance(step, str) or not _is_step_level(e):
             continue
         if _entry_kind(e) == "start":
+            if step in SIDE_STEPS:  # each run stands alone, so only the latest can be open
+                started[step] = e.get("at")
+                completed.discard(step)
             started.setdefault(step, e.get("at"))
         else:
             completed.add(step)
     out = []
     for step, at in started.items():
         if step in completed:
+            continue
+        if step in SIDE_STEPS and (ts := parse_time(at)) and (now - ts).total_seconds() < IN_FLIGHT_GRACE_SECONDS:
             continue
         # Converge runs after implement settled, so only a closed spec ends its grace.
         settled = status in ("completed", "archived") or (status == "implemented" and step != "converge")
