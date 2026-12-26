@@ -28,6 +28,25 @@
     text-transform: none;
 }
 
+/* A main section's heading is a plain h2: the count is light, the tail small. */
+#markdown-content .lg-heading { margin: 0 0 var(--sk-space-3); }
+
+.lg-heading-count {
+    margin-left: 6px;
+    font-weight: 400;
+    color: var(--sk-text-body);
+}
+
+.lg-heading-tail {
+    display: inline-block;
+    font-size: var(--sk-text-sm);
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--sk-text-body);
+}
+
+#markdown-content :is(.lg-sp-head, .lg-sp-index, .lg-sp-clars, .pl-section, .lg-strip, .lg-followups, .lg-chain):has(> .lg-heading, > * > .lg-heading, > details > summary > .lg-heading) { margin-top: 40px; }
+
 .lg-chip {
     display: inline-flex;
     align-items: center;

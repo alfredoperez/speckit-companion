@@ -23,6 +23,19 @@
   margin-bottom: var(--sk-space-1);
 }
 
+/* A section's heading and its verdict share a line above the card, whose first row needs no rule of its own. */
+#markdown-content .pl-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--sk-space-3);
+  flex-wrap: wrap;
+}
+#markdown-content .pl-section > .pl-card { margin-top: 0; padding-block: var(--sk-space-2); }
+#markdown-content .pl-section > .pl-card > :first-child { border-top: 0; }
+#markdown-content .pl-section > .pl-card > .tech-grid { clip-path: inset(1px 0 0); }
+#markdown-content .pl-tree-count { padding: 0 4px var(--sk-space-2); font-size: var(--sk-text-sm); color: var(--sk-text-secondary); }
+
 #markdown-content .pl-verdict {
   display: inline-flex;
   align-items: center;

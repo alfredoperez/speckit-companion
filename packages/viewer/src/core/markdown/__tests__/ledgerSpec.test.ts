@@ -120,11 +120,24 @@ describe('Ledger spec document', () => {
             expect(html).toContain('lg-sp-index');
             expect(html.indexOf('class="sk-rf"')).toBeLessThan(html.indexOf('lg-sp-index'));
         });
+        it('opens every main section with a level 2 heading and its count', () => {
+            const heads = [...out.matchAll(/<h2 class="lg-heading">(.*?)<\/h2>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
+            expect(heads).toEqual([
+                'User stories 2 · one is P1', 'Edge cases 2', 'Requirements 3', 'Key entities 1',
+                'Success criteria 2 · 1 withdrawn', 'Assumptions 1', 'Clarifications 2 · session 2026-10-09 · 1 open',
+            ]);
+            expect(out).not.toContain('User Scenarios');
+        });
+        it('leaves out a tail that covers no row or every row', () => {
+            const none = preprocessSpecLedger(SPEC.replace(/^- \*\*SC-008.*$/m, '- **SC-008**: It is clear'));
+            expect(none).not.toContain('withdrawn');
+            expect(none).not.toContain('unconfirmed');
+        });
         it('heads Requirements once', () => {
             expect(out).not.toMatch(/^#+ (?:Functional )?Requirements$/m);
         });
         it('strips (mandatory) and the include-if note from headings', () => {
-            expect(out).toContain('## User Scenarios & Testing\n');
+            expect(preprocessSpecLedger(SPEC.replace('### User Story 1', 'Read this first.\n\n### User Story 1'))).toContain('## User Scenarios & Testing\n');
             expect(out).not.toMatch(/\(mandatory\)|include if/);
         });
     });
@@ -203,22 +216,34 @@ describe('Ledger spec document', () => {
 
     describe('EdgeCaseList and AssumptionList', () => {
         const out = preprocessSpecLedger(SPEC);
-        it('numbers edge cases and splits trigger from outcome', () => {
+        it('splits trigger from outcome and makes up no id', () => {
             const [first] = lines(out, 'lg-sp-edge ');
-            expect(first).toContain('EC-1');
+            expect(out).not.toMatch(/EC-\d|A-\d/);
             expect(first).toContain('A period crosses a daylight-saving change');
             expect(first).toContain('→ times stay in order');
+        });
+        it.each(['**EC-1**: ', '**E7**: ', '**[EDGE-02]:** ', 'EC-3: '])('shows the id an edge case opens with, as in "%s"', (mark) => {
+            const id = mark.replace(/[^\w-]/g, '');
+            const [row] = lines(preprocessSpecLedger(SPEC.replace('- A period', `- ${mark}A period`)), 'lg-sp-edge ');
+            expect(row).toContain(`<span class="lg-sp-id">${id}</span>`);
+            expect(row).toContain('>A period crosses');
+        });
+        it('never gives an edge case the id of a requirement it cites', () => {
+            const cited = preprocessSpecLedger(SPEC.replace('- A period', '- **FR-001**: A period'));
+            expect(cited.match(/id="ref-fr-001"/g)).toHaveLength(1);
+            expect(lines(cited, 'lg-sp-edge ')[0]).toContain('FR-001');
         });
         it('calls an edge case covered only when a scenario names it', () => {
             const alike = SPEC.replace('status is text as well as color', 'a period crossing a daylight-saving change keeps times in order');
             expect(preprocessSpecLedger(alike)).not.toMatch(/Covered by a scenario|No scenario|without a scenario/);
-            const named = SPEC.replace('status is text as well as color', 'times stay in order (EC-1)');
+            const named = SPEC.replace('status is text as well as color', 'times stay in order (EC-1)').replace('- A period', '- **EC-1**: A period');
             expect(lines(preprocessSpecLedger(named), 'lg-sp-edge ')[0]).toContain('Covered by a scenario');
         });
-        it('marks an assumption as assumed unless it names the answer', () => {
-            expect(lines(out, 'lg-sp-assume')[0]).toContain('Assumed');
-            const confirmed = preprocessSpecLedger(SPEC.replace('by default.', 'by default (confirmed in Q1).'));
-            expect(lines(confirmed, 'lg-sp-assume')[0]).toContain('Confirmed');
+        it('marks assumptions only when some are confirmed and some are not', () => {
+            expect(out).not.toContain('Assumed');
+            const mixed = lines(preprocessSpecLedger(SPEC.replace('by default.', 'by default (confirmed in Q1).\n- One user.')), 'lg-sp-assume');
+            expect(mixed[0]).toContain('Confirmed');
+            expect(mixed[1]).toContain('Assumed');
         });
     });
 
@@ -252,7 +277,7 @@ describe('Ledger spec document', () => {
         });
         it('shows answered and open questions in a session fold', () => {
             const fold = lines(out, 'lg-sp-clars')[0];
-            expect(fold).toContain('1 answered · 1 open');
+            expect(fold).toContain('1 open');
             expect(fold).toContain('Q1');
             expect(fold).toContain('Answered');
             expect(fold).toContain('Open');

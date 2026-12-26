@@ -189,7 +189,7 @@
 
 /* ── Dependency chain ── */
 
-#markdown-content .lg-chain { margin: var(--sk-space-5) 0; padding: var(--sk-space-3) 0; border-top: 1px solid var(--sk-border); }
+#markdown-content .lg-chain { margin: var(--sk-space-5) 0; }
 #markdown-content .lg-chain-steps { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sk-space-3); margin-top: var(--sk-space-3); }
 #markdown-content .lg-arrow { color: var(--sk-text-muted); display: inline-flex; }
 #markdown-content .lg-chain-group { display: flex; flex-direction: column; gap: 2px; }
