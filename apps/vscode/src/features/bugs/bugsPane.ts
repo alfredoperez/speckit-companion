@@ -47,5 +47,6 @@ export const bugsPaneConfig: ProcessPaneConfig<BugReportKind, BugReport> = {
     },
     extensionId: 'bug',
     installLabel: "Install Spec Kit's bug extension",
+    bundleLabel: 'Or add the bug fix bundle',
     emptyLabel: root => `No bugs yet. Start one with /${formatCommandForProvider('speckit.bug.assess', undefined, dispatchRoot(root))}.`,
 };

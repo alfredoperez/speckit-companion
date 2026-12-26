@@ -1,0 +1,189 @@
+{
+  "workflow": "companion",
+  "specName": "Install and manage Spec Kit bundles from Project setup",
+  "branch": "1144-bundles-tab",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:54:56.868Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:57:51.394Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:57:52.131Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:57:52.132Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:57:52.133Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:57:52.134Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:57:52.657Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:57:53.269Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:57:53.280Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:57:53.280Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:57:53.281Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:57:53.436Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:57:55.984Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:57:56.905Z"
+    }
+  ],
+  "request": "#1144 Install and manage Spec Kit bundles from Project setup\n\n## Context\n\nA bundle installs an extension, a workflow and presets together. The docs give the command, but Companion has no screen for bundles.\n\nSpec Kit's catalog lists 8 bundles and installs 2 of them by name, the bug-fix and assessment ones. The other 6 are community bundles it only lists.\n\n## Goal\n\nA Bundles tab in Project setup: see what is installed, what can be added, and what the community catalog lists, and add, update or remove a bundle.\n\n**Design:** round D1, approved 2026-12-25. Boards: [Proposal · Project setup](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa17).\n\n## Acceptance criteria\n\n- Installed bundles are listed with their versions.\n- With none installed, the tab says what a bundle is in one line and shows the ones that can be added.\n- Before an add is confirmed, the dialog lists every extension, workflow and preset the bundle brings.\n- Adding the bug-fix bundle from Project setup lights up the Bugs pane.\n- A community bundle is marked as listed only. Its button opens the repository.\n- Where Spec Kit has bundles, the Bugs pane offers the bug-fix bundle and the Ideas pane offers the assessment bundle.\n- A running, failed or offline state looks the same as in the Extensions tab, and one change runs at a time.\n- With a Spec Kit that has no bundles, the tab is one banner with \"Upgrade Spec Kit\", and the other tabs still work.\n\nWaits on #1170.\n\n<details><summary>Technical details</summary>\n\n- CLI: `specify bundle search`, `info`, `list --json`, `install`, `update`, `remove`. `bundle info` prints the components added on install and the source, such as `default (install-allowed)` or community, discovery only.\n- Example: `bugfix` 1.0.3 adds extension `bug` 1.0.2 and workflow `bugfix` 1.0.1.\n- `bundle search`, `info` and `list` all take `--json`. Bundles need Spec Kit 0.11.4. Installed ones are in `.specify/bundle-records.json`.\n- Same row and dialog as every tab (#1170).\n- Catalog text reaches the panel as text, never markup.\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "The dialog MUST list what a bundle adds or removes before it runs."
+    },
+    "FR-002": {
+      "title": "A listed-only bundle MUST offer its repository and no Add."
+    },
+    "FR-003": {
+      "title": "The Bugs and Ideas panes MUST lead to their bundle while the extension is missing."
+    },
+    "FR-004": {
+      "title": "A Spec Kit with no bundles MUST show one banner on this tab only."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Add and manage Spec Kit bundles from Project setup, knowing what each one brings",
+  "size": "simple",
+  "approach": "The shared row, dialog and runner, plus how bundles stack their catalogs",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Bundles tab adds, updates and removes, names every part, and both panes lead to it",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Bundles tab adds, updates and removes, names every part, and both panes lead to it",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Bundles tab adds, updates and removes, names every part, and both panes lead to it",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Bundles tab adds, updates and removes, names every part, and both panes lead to it",
+      "wave": "T001-T004"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Bundles tab adds, updates and removes, names every part, and both panes lead to it"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:57:56.247Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:57:56.438Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:57:57.186Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

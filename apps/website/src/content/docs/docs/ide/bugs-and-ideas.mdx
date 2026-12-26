@@ -12,13 +12,13 @@ import DocFigure from '../../../../components/journey/DocFigure.astro';
 | Reports land in | `.specify/bugs/<slug>/` | `.specify/assessments/<slug>/` |
 | Ends in | A verified fix, or closed as invalid | A go, needs-clarification or kill verdict |
 
-Both are Spec Kit's own extensions, and neither goes through specify, plan and tasks. Where your Spec Kit has bundles, `specify bundle install bugfix` or `specify bundle install assess` adds the extension and a guided workflow together.
+Both are Spec Kit's own extensions, and neither goes through specify, plan and tasks. Where your Spec Kit has bundles, `specify bundle install bugfix` or `specify bundle install assess` adds the extension and a guided workflow together. [Project setup](/docs/customize/project-setup#bundles) adds them without the terminal.
 
 ## What the two share
 
 Each command writes one markdown report into the item's folder. Name the item once with `slug=` and reuse the name on every later command.
 
-The sidebar has a **Bugs** pane and an **Ideas** pane under Specs. They're built from the reports on disk, so an item you handled by typing the commands yourself shows up the same. Before an extension is installed, its pane holds one row that installs it. [The viewer and sidebar](/docs/navigate/viewer-and-sidebar) explains the groups.
+The sidebar has a **Bugs** pane and an **Ideas** pane under Specs. They're built from the reports on disk, so an item you handled by typing the commands yourself shows up the same. Before an extension is installed, its pane holds a row that installs it, and one that opens its bundle in Project setup. [The viewer and sidebar](/docs/navigate/viewer-and-sidebar) explains the groups.
 
 <DocFigure
   src="live-bugs-ideas-panes.png"

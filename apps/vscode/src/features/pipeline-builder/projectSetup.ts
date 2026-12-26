@@ -113,7 +113,8 @@ function bundles(root: string): SetupItem[] {
         return {
             id: text(record.bundle_id), name: text(record.bundle_id), version: text(record.version),
             description: '', author: '', enabled: true,
-            facts: parts.length ? `Added ${parts.join(', ')}` : '', details: [],
+            facts: parts.length ? `Added ${parts.join(', ')}` : '',
+            details: parts.length ? [{ label: 'Adds', value: parts.join(', ') }] : [],
         };
     });
 }
@@ -146,6 +147,13 @@ function newer(catalog: SetupCatalog | undefined, item: { id: string; version: s
         ? entry.version : undefined;
 }
 
+/** Any newer version, for a kind whose failed update leaves the old one in place. */
+function withLatest(item: SetupItem, catalog?: SetupCatalog): SetupItem {
+    const entry = catalog?.available.find(offered => offered.id === item.id);
+    return entry && isNewer(entry.version, item.version)
+        ? { ...item, latest: entry.version, bundled: entry.bundled } : item;
+}
+
 export type SetupCatalogs = Record<SetupKind, SetupCatalog>;
 
 export function unreadCatalogs(): SetupCatalogs {
@@ -155,13 +163,8 @@ export function unreadCatalogs(): SetupCatalogs {
 
 export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
     return {
-        // Spec Kit puts an extension back when its update fails, so any newer version can be offered.
-        extension: extensions(root).map(item => {
-            const entry = catalogs?.extension.available.find(offered => offered.id === item.id);
-            return entry && isNewer(entry.version, item.version)
-                ? { ...item, latest: entry.version, bundled: entry.bundled } : item;
-        }),
-        bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
+        extension: extensions(root).map(item => withLatest(item, catalogs?.extension)),
+        bundle: bundles(root).map(item => withLatest(item, catalogs?.bundle)), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
     };
 }
 

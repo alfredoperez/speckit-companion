@@ -28,6 +28,7 @@ export const ideasPaneConfig: ProcessPaneConfig<IdeaStage, IdeaReport> = {
     },
     extensionId: 'assess',
     installLabel: "Install Spec Kit's assess extension",
+    bundleLabel: 'Or add the assessment bundle',
     settingNote: root => {
         const folder = ideasDir(root).split(path.sep).join('/');
         if (folder === IDEAS_DIR.split(path.sep).join('/')) return undefined;

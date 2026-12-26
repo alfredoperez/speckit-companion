@@ -1,6 +1,6 @@
 // Project setup: what this project has installed, one tab per kind. It opens over either board.
 import { useRef, useState } from 'preact/hooks';
-import { changeRuns } from '../../../src/protocol/setup';
+import { changeRuns, setupCommand } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupVerb } from '../../../src/protocol/setup';
 import { MenuOption } from './Menu';
 import { SetupDialog } from './SetupDialog';
@@ -116,11 +116,11 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
     } else if (group === 'available') {
         action = does('add');
     } else {
-        const verbs: SetupVerb[] = [
-            ...(item.latest ? ['update' as const] : []),
-            ...(item.problem ? [] : [item.enabled ? 'disable' as const : 'enable' as const]),
+        const verbs: SetupVerb[] = ([
+            ...(item.latest ? ['update'] : []),
+            ...(item.problem ? [] : [item.enabled ? 'disable' : 'enable']),
             'remove',
-        ];
+        ] as SetupVerb[]).filter(verb => setupCommand({ kind, id: item.id, verb }));
         const main = item.latest ? 'update' : !item.enabled && !item.problem ? 'enable' : undefined;
         action = main && does(main);
         menu = [...open, ...verbs.filter(verb => verb !== main).map(verb => ({
@@ -159,8 +159,9 @@ function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
             row={(item, group) => <ChangeRow key={item.id} {...props} kind="preset" item={item} group={group} />} />;
     }
     if (tab === 'bundle') {
-        return <SetupList key={tab} items={items} noun="bundles" row={row}
-            empty="No bundles installed. A bundle adds an extension and its workflow together." />;
+        return <SetupList key={tab} items={items} catalog={setup.catalogs.bundle} noun="bundles" onRetry={props.onReadCatalogs}
+            empty="No bundles installed. A bundle adds an extension and its workflow together."
+            row={(item, group) => <ChangeRow key={item.id} {...props} kind="bundle" item={item} group={group} />} />;
     }
     if (tab === 'workflow') {
         return (
