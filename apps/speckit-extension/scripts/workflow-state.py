@@ -53,11 +53,18 @@ def _pointed_at(checkout: Path) -> Path | None:
 
 
 def _checkouts(root: Path) -> list[Path]:
-    """This checkout and every linked worktree; only this one outside git."""
-    listed = subprocess.run(["git", "-C", str(root), "worktree", "list", "--porcelain"],
-                            capture_output=True, text=True, encoding="utf-8")
-    found = [Path(line[len("worktree "):]) for line in listed.stdout.splitlines() if line.startswith("worktree ")]
-    return found or [root]
+    """The project in this checkout and in every linked worktree; only this one outside git."""
+    def git(*args) -> list[str]:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+                              encoding="utf-8").stdout.splitlines()
+
+    top = git("rev-parse", "--show-toplevel")
+    if not top:
+        return [root]
+    # A project in a subfolder of the repository keeps that subfolder in each worktree.
+    inside = root.resolve().relative_to(Path(top[0]).resolve())
+    return [Path(line[len("worktree "):]) / inside for line in git("worktree", "list", "--porcelain")
+            if line.startswith("worktree ")]
 
 
 def find_spec(root: Path, request: str) -> Path:
@@ -69,8 +76,9 @@ def find_spec(root: Path, request: str) -> Path:
             if folder and words(request) and words(_ctx(folder).get("request")) == words(request)]
     if made:
         return max(made, key=lambda f: str((canonical_log(_ctx(f)) or [{}])[0].get("at") or ""))
+    # Without a stored request the pointer is all there is; one that differs is another run's spec.
     here = _pointed_at(root)
-    if here is None or _ctx(here).get("status") in CLOSED:
+    if here is None or _ctx(here).get("status") in CLOSED or _ctx(here).get("request"):
         raise Stop("Specify made no spec folder. Run the specify command, then resume this run.")
     return here
 
@@ -117,8 +125,7 @@ def answered(root: Path, request: str) -> None:
     questions = open_questions(folder)
     if questions:
         raise Stop("The spec still waits for your answer:\n" + "\n".join(f"  - {q}" for q in questions)
-                   + f"\nAnswer in {feature_spec_path(folder)}, or run the specify command with your answers, "
-                     "then resume this run.")
+                   + f"\nRun the specify command naming {folder}, with your answers, then resume this run.")
 
 
 def place(root: Path, request: str) -> dict:

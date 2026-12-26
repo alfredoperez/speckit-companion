@@ -6,7 +6,7 @@ kind: gate
 command: specify
 reads: [review-first]
 ---
-**Stop here before a small change moves on, and ask its open choice.** Only for the `simple` verdict, because that change skips plan. At any other size ask nothing: plan asks. An auto run stops here too: it skips approvals, not a choice nobody made.
+**Stop here before a small change moves on, and ask its open choice.** Only when the verdict skips plan (`simple`, unless this project's routing note says otherwise). When plan runs, ask nothing: plan asks. An auto run stops here too: it skips approvals, not a choice nobody made.
 
 Go through `Check this assumption:`, Assumptions and every default you put in the spec. A choice is open when the request's own words do not settle it and the answer changes what a user sees, what it costs or what can break. A label, an order or a starting value you made up is an open choice: writing it down as an assumption does not settle it. Print the one that matters most, or that there is none:
 
@@ -31,4 +31,4 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Asked choice: <the question>", "step": "specify"}'
 ```
-Then end the whole run here, an auto run too, with the question and its options in the summary. Record no size and leave the marker and the specify step open. When the person answers, go on from here in the same spec folder.
+Then end the whole run here, an auto run too, with the question and its options in the summary. Record no size and leave the marker and the specify step open. When the person answers, go on from here in the same spec folder. Under the workflow engine, say how: run this command naming the folder with the answer, then resume the run.

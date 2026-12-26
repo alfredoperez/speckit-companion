@@ -58,11 +58,12 @@ class TheRunKnowsWhereItStands(unittest.TestCase):
         self._record(self.spec, concerns=[{"note": "Asked first: Which page?"}])
         self.assertIn("Which page?", self._ask("answered").stderr)
 
-    def test_a_pointer_left_on_a_finished_spec_is_not_this_run_s(self):
-        self._record(self.spec, status="completed", request="Something else")
-        r = self._ask("answered")
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("Specify made no spec folder", r.stderr)
+    def test_a_pointer_left_on_another_spec_is_not_this_run_s(self):
+        for status in ("completed", "planned"):
+            self._record(self.spec, status=status, request="Something else")
+            r = self._ask("answered")
+            self.assertEqual(r.returncode, 1, status)
+            self.assertIn("Specify made no spec folder", r.stderr)
 
     def test_the_shipped_routing_and_the_project_s_own(self):
         self.assertEqual([self._json("place")[s] for s in ("plan", "tasks")], [True, True])
@@ -96,6 +97,17 @@ class TheRunKnowsWhereItStands(unittest.TestCase):
         place = self._json("place")
         self.assertEqual(place["dir"], str(made))
         self.assertIn(f"change into {tree} ", place["args"])
+
+    def test_a_project_in_a_subfolder_is_found_in_its_worktree(self):
+        app = self.root / "packages" / "web"
+        self._spec(app, "001-old", status="completed", request="An older thing")
+        self._git("commit", "-q", "--allow-empty", "-m", "x")
+        tree = self.root.parent / "app-002-thing"
+        self._git("worktree", "add", "-q", str(tree))
+        made = self._spec(tree / "packages" / "web", "002-thing", size="normal", request=self.WORDS)
+        r = subprocess.run([sys.executable, str(SCRIPT.with_name("workflow-state.py")), "place"], cwd=app,
+                           capture_output=True, text=True, env={**os.environ, "COMPANION_REQUEST": self.WORDS})
+        self.assertEqual(json.loads(r.stdout)["dir"], str(made), r.stderr)
 
     def test_the_loop_goes_round_while_tasks_are_open(self):
         tasks = self.spec / "tasks.md"

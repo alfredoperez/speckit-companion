@@ -12,11 +12,12 @@ extension:
 
 requires:
   # The floor is the highest minimum among the CLI features this extension uses:
-  #   workflow engine (run/resume, command/gate/switch steps): 0.9.5
+  #   workflow engine (run/resume, command and gate steps): 0.9.5
   #   `specify init --extension`: 0.15.2
   #   template stack and resolver: 0.16.2
   #   `capture`: 1.2.1
   #   top-level `defaults`: 1.2.5
+  # The workflow file asks for more by itself: 1.3.0, for `env:` on its shell steps.
   # `.dev0` keeps a dev build of that line installable; dev builds sort below the final.
   speckit_version: ">=1.2.5.dev0"
   tools:

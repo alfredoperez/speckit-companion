@@ -75,7 +75,7 @@ Companion auto is the usual way to run hands-off. The same pipeline also runs on
 specify workflow add .specify/extensions/companion/workflows/speckit-companion.workflow.yml
 ```
 
-The doctor reports a missing or outdated registration, and `python3 .specify/extensions/companion/scripts/doctor.py --fix` registers it for you.
+Register it again after you update Companion. The doctor reports a missing or outdated registration, and `python3 .specify/extensions/companion/scripts/doctor.py --fix` registers it for you.
 
 Start a run with your request:
 
@@ -92,7 +92,7 @@ specify workflow resume <run id> --input review_plan=approve
 
 `reject` stops the run. Each gate has its own input, so approving the spec never approves the plan. 
 
-A question stops the run until you answer it. When the spec still asks something, the run fails at **spec-answered**, with the questions in the specify step's output above it: answer in the spec, or run the specify command with your answers, then resume. When the plan asks something, approving its gate does not answer it: run the plan command with your answer, then resume.
+A question stops the run until you answer it. When the spec still asks something, the run fails at **spec-answered**, with the questions in the specify step's output above it: run the specify command naming that spec folder, with your answers, then resume. When the plan asks something, approving its gate does not answer it: run the plan command with your answer, then resume.
 
 After the build, converge runs unless implement's own check found nothing. The tasks it adds are built in one more round, as in auto. Tasks still open after that stay on the spec as a concern.
 

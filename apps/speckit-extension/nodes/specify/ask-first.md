@@ -31,4 +31,4 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern '{"note": "Asked first: <the question>", "step": "specify"}'
 ```
-Leave the specify step open: it stays in progress until the person answers and runs specify again.
+Leave the specify step open: it stays in progress until the person answers and runs specify again, naming this folder.

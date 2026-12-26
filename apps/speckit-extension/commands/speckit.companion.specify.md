@@ -49,7 +49,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 <!-- speckit-companion:node resolve-dir -->
 1. **Resolve the feature directory. Mint a fresh dir for new work.** `.specify/feature.json` is an **output** of this step, never an input: it points at the *previous* spec, so reusing it would clobber finished work. On a project's first run it is absent or zero-byte, which means the same thing. Pick the target:
    - If the request names a target path (or `SPECIFY_FEATURE_DIRECTORY` is set), use it.
-   - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run `python3 .specify/extensions/companion/scripts/mint-spec-dir.py --short-name "<short-name>"`. It creates the next folder, numbered the way this project's `feature_numbering` says and safe against a run started at the same time, points `.specify/feature.json` at it, and prints its path. Never pick the number yourself; when the request names a spec number ("spec 671"; a ticket id such as "#931" is not one), add `--number 671` and the script uses it, refusing a number another folder already holds. The spec file is `<feature_directory>/spec.md`. **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one.
+   - Otherwise derive a 2–4 word short-name from the description, in its own language and letters, and run `python3 .specify/extensions/companion/scripts/mint-spec-dir.py --short-name "<short-name>"`. It creates the next folder, numbered the way this project's `feature_numbering` says and safe against a run started at the same time, points `.specify/feature.json` at it, and prints its path. Never pick the number yourself; when the request names a spec number ("spec 671"; a ticket id such as "#931" is not one), add `--number 671` and the script uses it, refusing a number another folder already holds. The spec file is `<feature_directory>/spec.md`. **Never write into a directory that already contains a feature spec (`spec.md`, or an older `*.spec.md`)**: that's a prior spec, not this one. The exception is a folder the request names whose specify step is still open: go on with that spec.
    For a named target, create `<feature_directory>/` and point `.specify/feature.json` at it by writing `{"feature_directory": "<feature_directory>"}`. Later capture calls resolve the spec through that exact key when they run without `--feature-dir`, so any other key silently drops those writes.
    Then stamp the **specify START** as the step-start instruction above directs: the directory exists now, so run it before any other work.
 
@@ -150,7 +150,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
    python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --decision '{"decision": "<the answer, in their terms>", "id": "spec-question-<n>", "by": "you"}'
    ```
 
-   **The input says `workflow engine step`**: never ask and never assume. Leave each marker in the spec, close this step, and list the questions in the summary. The engine stops there until a person answers.
+   **The input says `workflow engine step`**: never ask and never assume. Leave each marker in the spec, stop before the branch step so no plan or tasks rest on a guess, and list the questions in the summary. Say how to go on: run this command naming the spec folder with the answers, then resume the run.
 
    **Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`): never ask. Replace each marker with the most reasonable answer, write it under Assumptions, and record one concern per question:
    ```bash
@@ -173,7 +173,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 
      Do **not** run `speckit.companion.plan` or `speckit.companion.tasks`: the three lean files plus the lifecycle fold below record those steps as satisfied.
    - **It skips only plan.** Do the same, without `tasks.md`: the tasks step writes it.
-   - **It skips neither: full pipeline.** Write `spec.md` only: no appended Approach section, no `plan.md` / `tasks.md` here, no lifecycle fold. Plan and tasks are produced and recorded by their own `speckit.companion.plan` and `speckit.companion.tasks` runs.
+   - **It skips neither, or tasks alone: full pipeline.** Write `spec.md` only: no appended Approach section, no `plan.md` / `tasks.md` here, no lifecycle fold. Plan and tasks are produced and recorded by their own `speckit.companion.plan` and `speckit.companion.tasks` runs.
 <!-- /speckit-companion:node branch -->
 <!-- speckit-companion:node finalize -->
 **Output**: `<feature_directory>/spec.md`. When the verdict skips plan, the spec additionally carries an **Approach** section, and lean files sit alongside it: `plan.md` (a pointer to that Approach) and, when it skips tasks too, `tasks.md` (the real `- [ ] **T001** …` checklist; the task list lives here, not in the spec). Otherwise the spec holds the drafted sections only, and no `plan.md` / `tasks.md` are written here.
