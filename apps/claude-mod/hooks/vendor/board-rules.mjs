@@ -353,6 +353,92 @@ function clarificationsIn(markdown) {
   }
   return questions;
 }
+var PATH_SHOWN = 7;
+var BESIDE_OPEN = 2;
+var folderName = (spec) => spec.folder.split(/[\\/]/).filter(Boolean).pop() ?? "";
+var specNumber = (spec) => /^\d{1,6}(?=[-_]|$)/.exec(folderName(spec))?.[0];
+function byAge(a, b) {
+  const order = (s) => Number(/^\d+(?=[-_]|$)/.exec(folderName(s))?.[0] ?? Infinity);
+  const [x, y] = [order(a), order(b)];
+  return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
+}
+function layoutSpecChain(chain) {
+  const specs = [...chain.specs].sort(byAge);
+  const byFolder = new Map(specs.map((s) => [s.folder, s]));
+  const open = byFolder.get(chain.open);
+  if (!open) return [];
+  const placed = /* @__PURE__ */ new Set([open]);
+  const take = (spec) => {
+    placed.add(spec);
+    return spec;
+  };
+  const free = (spec) => spec && !placed.has(spec) ? spec : void 0;
+  const target = (folder) => folder === void 0 ? void 0 : byFolder.get(folder);
+  const path = [open];
+  for (let at = open, prev; prev = free(target(at.supersedes)) ?? free(target(at.extends)); at = prev) path.unshift(take(prev));
+  for (let at = open, next; next = specs.filter((s) => free(s) && s.supersedes === at.folder).pop() ?? specs.filter((s) => free(s) && s.extends === at.folder).pop(); at = next) path.push(take(next));
+  const collect = (start) => {
+    const found = [take(start)];
+    for (const at of found) {
+      for (const s of specs) {
+        const joined = s.folder === at.extends || s.folder === at.supersedes || s.extends === at.folder || s.supersedes === at.folder;
+        if (joined && free(s)) found.push(take(s));
+      }
+    }
+    return found.sort(byAge);
+  };
+  const ref = (spec) => specNumber(spec) ?? spec.name;
+  const toRow = (spec, folded) => {
+    const [replaces, extended] = [spec.supersedes, spec.extends].map((f) => target(f)).map((to) => to === folded ? void 0 : to);
+    const words = [
+      ...replaces ? [`Replaces ${ref(replaces)}`] : [],
+      ...extended ? [`${replaces ? "extends" : "Extends"} ${ref(extended)}`] : []
+    ];
+    return {
+      kind: "spec",
+      spec,
+      number: spec.isSpec || spec === open ? specNumber(spec) : void 0,
+      links: words.join(", "),
+      replaced: specs.some((s) => s.supersedes === spec.folder),
+      above: target(spec.supersedes) ? "replaces" : target(spec.extends) ? "extends" : void 0
+    };
+  };
+  const steps = path.map((spec, i) => {
+    const parent = free(target(spec.supersedes)) ?? free(target(spec.extends));
+    const earlier = parent ? collect(parent) : [];
+    const later = specs.filter((s) => s.extends === spec.folder || s.supersedes === spec.folder).flatMap((s) => free(s) ? collect(s) : []).sort(byAge);
+    const prev = path[i - 1];
+    const above = prev && (spec.supersedes === prev.folder ? "replaces" : "extends");
+    return { spec, parent, earlier, later, above };
+  });
+  const openAt = path.indexOf(open);
+  const shown = (i) => path.length <= PATH_SHOWN || i === 0 || i === path.length - 1 || Math.abs(i - openAt) <= BESIDE_OPEN;
+  const items = [];
+  for (let i = 0; i < steps.length; i++) {
+    let end = i;
+    while (!shown(end)) end++;
+    if (end - i > 1) {
+      const rows = steps.slice(i, end).flatMap((s) => [...s.earlier, s.spec, ...s.later]).map((s) => toRow(s));
+      items.push({ kind: "fold", text: `${rows.length} specs in between`, rows, line: "gap" });
+      i = end;
+    }
+    const { spec, parent, earlier, later, above } = steps[i];
+    const below = steps[i + 1]?.above;
+    if (parent) {
+      const verb = spec.supersedes === parent.folder ? "replaces" : "extends";
+      const others = earlier.length - 1;
+      const what = others ? `${ref(parent)} and its ${others} linked spec${others === 1 ? "" : "s"}` : "1 earlier spec";
+      items.push({ kind: "fold", text: `${ref(spec)} also ${verb} ${what}`, rows: earlier.map((s) => s === parent ? { ...toRow(s), above: verb } : toRow(s)), line: above });
+    }
+    items.push({ ...toRow(spec, parent), above, below });
+    if (later.length) {
+      const verb = later.every((s) => s.extends === spec.folder) ? "extend" : later.every((s) => s.supersedes === spec.folder) ? "replace" : "branch from";
+      const count = later.length === 1 ? `1 more spec ${verb}s` : `${later.length} more specs ${verb}`;
+      items.push({ kind: "fold", text: `${count} ${ref(spec)}`, rows: later.map((s) => toRow(s)), line: below });
+    }
+  }
+  return items;
+}
 var recordedFolder = (value) => typeof value === "string" && value.trim().replace(/[\\/]+$/, "") || void 0;
 function recordChain(record) {
   const links = { extends: recordedFolder(record.extends), supersedes: recordedFolder(record.supersedes) };
@@ -698,6 +784,157 @@ function planQuestionOf(plan) {
   const open = OPEN_DECIDE.exec(plan);
   return open ? parseQuestion(open[1]) : void 0;
 }
+var CHECK_RAN = {
+  worker: "The run says a fresh worker did it.",
+  session: "The run says the session that wrote the code did it.",
+  skipped: "The run says it was skipped."
+};
+function requirementsCheckLine(check) {
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A worker failed first and left: ${check.worker_left}` : "");
+}
+var ACRONYMS = {
+  cli: "CLI",
+  api: "API",
+  ui: "UI",
+  ux: "UX",
+  id: "ID",
+  url: "URL",
+  uri: "URI",
+  css: "CSS",
+  html: "HTML",
+  json: "JSON",
+  yaml: "YAML",
+  md: "MD",
+  ai: "AI",
+  sdk: "SDK",
+  pr: "PR",
+  db: "DB",
+  ide: "IDE",
+  npm: "npm",
+  ci: "CI",
+  cd: "CD",
+  io: "IO",
+  os: "OS",
+  sql: "SQL",
+  http: "HTTP",
+  https: "HTTPS",
+  vscode: "VS Code"
+};
+function caseWord(word) {
+  const lower = word.toLowerCase();
+  const acronym = Object.prototype.hasOwnProperty.call(ACRONYMS, lower) ? ACRONYMS[lower] : void 0;
+  if (acronym) {
+    return acronym;
+  }
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+function toDisplayCase(name) {
+  const words = name.replace(/[-_]+/g, " ").split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return name.trim();
+  }
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const lower = words[i].toLowerCase();
+    if (lower === "vs" && words[i + 1]?.toLowerCase() === "code") {
+      out.push("VS", "Code");
+      i++;
+      continue;
+    }
+    out.push(caseWord(words[i]));
+  }
+  return out.join(" ");
+}
+function deriveSpecName(specDir) {
+  const slug = specDir.split(/[\\/]/).filter(Boolean).pop() ?? "";
+  const withoutPrefix = slug.replace(/^\d+[-_]/, "");
+  return withoutPrefix.split(/[-_]/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+function resolveSpecDisplayName(specName, specDir, heading) {
+  const recorded = typeof specName === "string" && specName.trim();
+  if (recorded) {
+    return toDisplayCase(recorded);
+  }
+  const docHeading = heading?.trim();
+  if (docHeading) {
+    return docHeading;
+  }
+  return toDisplayCase(deriveSpecName(specDir));
+}
+function indexSpecs(specs, locate) {
+  const index = { locate, byPlace: /* @__PURE__ */ new Map(), byName: /* @__PURE__ */ new Map() };
+  for (const spec of specs) {
+    const place = locate(spec.path);
+    if (place) index.byPlace.set(place, spec);
+    index.byName.set(spec.name, [...index.byName.get(spec.name) ?? [], spec]);
+  }
+  return index;
+}
+function resolveSpecLink(index, value) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || /^[a-z][a-z0-9+.-]+:/i.test(raw)) return void 0;
+  const place = index.locate(raw);
+  const byPath = place ? index.byPlace.get(place) : void 0;
+  if (byPath) return byPath;
+  const named = index.byName.get(raw.replace(/[\\/]+$/, ""));
+  return named?.length === 1 ? named[0] : void 0;
+}
+function buildChainNodes(index, entries) {
+  const nodes = /* @__PURE__ */ new Map();
+  const outside = [];
+  for (const { spec, name, ctx } of entries) {
+    const link = (value) => {
+      const raw = recordedFolder(value);
+      const found = resolveSpecLink(index, raw)?.path;
+      if (raw && !found) outside.push(raw);
+      return found === spec.path ? void 0 : found ?? raw;
+    };
+    nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: typeof ctx?.status === "string" ? ctx.status : void 0, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+  }
+  for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
+  return nodes;
+}
+function chainOf(nodes, open) {
+  const joined = /* @__PURE__ */ new Map();
+  const join = (a, b) => joined.set(a, (joined.get(a) ?? /* @__PURE__ */ new Set()).add(b));
+  for (const node of nodes.values()) {
+    for (const other of [node.extends, node.supersedes]) {
+      if (other === void 0) continue;
+      join(node.folder, other);
+      join(other, node.folder);
+    }
+  }
+  const found = /* @__PURE__ */ new Set([open]);
+  for (const folder of found) joined.get(folder)?.forEach((f) => found.add(f));
+  const specs = [...found].flatMap((f) => nodes.get(f) ?? []);
+  return specs.length > 1 ? { open, specs } : void 0;
+}
+function earlierDecisions(index, self, ctx, read) {
+  const out = [];
+  for (const relation of ["extends", "supersedes"]) {
+    const target = resolveSpecLink(index, ctx[relation]);
+    if (!target || target.path === self || out.some((e) => e.folder === target.path)) continue;
+    try {
+      const earlier = read(target);
+      const decisions = earlier && pickDecisions(earlier);
+      if (decisions) out.push({ folder: target.path, name: resolveSpecDisplayName(earlier.specName, target.name), relation, decisions });
+    } catch {
+    }
+  }
+  return out;
+}
+function linksOf(open, specs, locate) {
+  const index = indexSpecs(specs, locate);
+  const nodes = buildChainNodes(index, specs.map((spec) => ({
+    spec,
+    name: resolveSpecDisplayName(spec.record?.specName, spec.name),
+    ctx: spec.record
+  })));
+  const self = resolveSpecLink(index, open);
+  if (!self) return null;
+  const earlier = earlierDecisions(index, self.path, self.record ?? {}, (spec) => spec.record);
+  return { specChain: chainOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : void 0 };
+}
 
 // apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/tasks.mjs
 var FENCE_PATTERN2 = /^\s*(`{3,}|~{3,})/;
@@ -794,10 +1031,10 @@ function specStatusLabel(status) {
   if (!status) return "No record";
   return (Object.hasOwn(STATUS_LABELS, status) ? STATUS_LABELS[status] : null) ?? status.split("-").filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(" ");
 }
-function pickFeatureSpecName(folderName, fileNames) {
+function pickFeatureSpecName(folderName2, fileNames) {
   const named = fileNames.filter((n) => n.endsWith(NAMED_SPEC_SUFFIX)).sort();
   if (named.length > 0) {
-    const own = folderName.replace(/^\d+-/, "") + NAMED_SPEC_SUFFIX;
+    const own = folderName2.replace(/^\d+-/, "") + NAMED_SPEC_SUFFIX;
     return named.includes(own) ? own : named[0];
   }
   return "spec.md";
@@ -1028,6 +1265,8 @@ export {
   formatElapsed,
   isSpecFolder,
   isWritten,
+  layoutSpecChain,
+  linksOf,
   listTasks,
   parseSpecContext,
   parseSpecDirsSetting,
@@ -1035,6 +1274,7 @@ export {
   phaseTimings,
   pickFeatureSpecName,
   recordLiveIn,
+  requirementsCheckLine,
   sortSpecs,
   specStatusLabel,
   statusFromSteps,

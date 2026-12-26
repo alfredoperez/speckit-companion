@@ -1,6 +1,6 @@
 // What the band, the pane and the text replies say, from rows the shared board rules built. No IO.
 
-import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, listTasks, phaseTimings, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
+import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, phaseTimings, requirementsCheckLine, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
 const SEP = ' · '
 // Optional Spec Kit phases, in the order they run around the pipeline; other history steps are not phases.
@@ -56,6 +56,7 @@ export function bandParts(row, ctx, folder, now, settledAt = null) {
   const done = PIPELINE_STEPS.filter(s => steps[s] === 'completed' && !(s === 'tasks' && counted)).pop()
   const running = PIPELINE_STEPS.find(s => steps[s] === 'in-progress')
   const next = running ? null : PIPELINE_STEPS.find(s => steps[s] === 'not-started')
+  if (row.planQuestion) return [{ text: 'Plan waits for your answer', running: false, next: true }]
   return [fact(done ? `${cap(done)} done` : null), count, live(running), upNext(next)].filter(Boolean)
 }
 
@@ -276,8 +277,19 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 const list = value => (Array.isArray(value) ? value : [])
 const names = value => (Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []).map(v => String(v).trim()).filter(Boolean)
 
-/** What the Overview tab shows, each part only when the record has it; null with no record. */
-export function overviewModel(row, ctx) {
+/** The specs linked to this one, oldest first: a line each, and one line for a branch the chain leaves out. */
+function chainLines(chain) {
+  if (!chain) return []
+  return layoutSpecChain(chain).map(item => {
+    if (item.kind === 'fold') return { text: clip(item.text), note: null, open: false }
+    const open = item.spec.folder === chain.open
+    const state = item.replaced ? 'replaced' : item.spec.status
+    return { text: [item.number, clip(item.spec.name)].filter(Boolean).join(' ') + (open ? ' (this spec)' : ''), note: clip([item.links, state].filter(Boolean).join(SEP)) || null, open }
+  })
+}
+
+/** What the Overview tab shows, each part only when the record has it; null with no record. `chain` is every linked spec, when the caller read them. */
+export function overviewModel(row, ctx, chain = null) {
   if (!ctx) return null
   let vs = {}
   try { vs = deriveViewerState(ctx) } catch { /* a malformed record still shows what it holds */ }
@@ -287,6 +299,7 @@ export function overviewModel(row, ctx) {
     row?.workflow ? `Workflow: ${oneLine(row.workflow)}` : null,
     vs.source ? `Source: ${oneLine(vs.source)}` : null,
     vs.risk ? `Review depth: ${vs.risk.tier}` : null,
+    vs.amendments ? `Amended ${vs.amendments.length} ${vs.amendments.length === 1 ? 'time' : 'times'}, last: ${oneLine(vs.amendments.at(-1).what)}` : null,
   ].filter(Boolean)
   const decided = by => (by && !['ai', 'agent', 'extension'].includes(by) ? ` (decided by ${by})` : '')
   const decisions = (vs.decisions ?? list(ctx.decisions).map(d => (typeof d === 'string' ? { decision: d } : d ?? {})))
@@ -308,14 +321,18 @@ export function overviewModel(row, ctx) {
     approach: typeof ctx.approach === 'string' && ctx.approach.trim() ? clip(ctx.approach) : null,
     facts: facts.length ? facts.join(SEP) : null,
     expectations: list(ctx.expectations).map(clip).filter(Boolean),
+    chain: chainLines(chain ?? vs.specChain),
     decisions,
     verified,
+    checkedBy: vs.requirementsCheck ? `Requirements check: ${clip(requirementsCheckLine(vs.requirementsCheck))}` : null,
+    leastSure: vs.leastSure ? `Least sure about: ${clip(vs.leastSure)}` : null,
     concerns: list(ctx.concerns).map(c => clip(typeof c === 'string' ? c : c?.note)).filter(Boolean),
     requirements: coverage.length
       ? `Requirements: ${coverage.filter(entry => names(entry.tests).length > 0).length} covered by tests of ${coverage.length}`
       : null,
   }
   const empty = !model.intent && !model.approach && !model.facts && !model.requirements
+    && !model.checkedBy && !model.leastSure && !model.chain.length
     && !model.expectations.length && !model.decisions.length && !model.verified.length && !model.concerns.length
   return { ...model, empty }
 }
@@ -635,6 +652,7 @@ export function fileOverview(folder) {
 /** "Next: /speckit-plan", the command for the step that comes next; converge after Implement, and null once the spec is complete or converge runs. */
 export function nextStepLine(row, ctx, companionSkills = false) {
   if (!row || row.done || row.converging) return null
+  if (row.planQuestion) return `The plan waits for your answer: ${oneLine(row.planQuestion.question)}`
   const running = PIPELINE_STEPS.findIndex(s => row.steps[s] === 'in-progress')
   // A recorded step in flight was already started, so the step after it is next; without a record nothing says a step is done but its file.
   const step = ctx && running >= 0
