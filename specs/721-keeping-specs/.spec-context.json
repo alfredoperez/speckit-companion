@@ -172,5 +172,50 @@
       "note": "finished, unverified",
       "step": "implement"
     }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "2b1cff4c",
+      "tree": "143fa1534a579535d356de060b5bd4271361d85c"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "2b1cff4c",
+      "tree": "143fa1534a579535d356de060b5bd4271361d85c"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 keepingSpecs ProjectSetup stockGuard builderPanel",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.5,
+      "result": "Snapshots:   0 total · Time:        7.401 s, estimated 10 s · Ran all test suites matching /keepingSpecs|ProjectSetup|stockGuard|builderPanel/i.",
+      "commit": "2b1cff4c",
+      "tree": "143fa1534a579535d356de060b5bd4271361d85c"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:30:40.394Z"
+    }
   ]
 }

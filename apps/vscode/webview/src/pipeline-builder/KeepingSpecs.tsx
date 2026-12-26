@@ -1,7 +1,7 @@
 // Project setup's last tab: Spec Kit's four ways to keep specs, the one this project uses marked, each with the one step to it.
 import { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import { changeRuns } from '../../../src/protocol/setup';
+import { changeRuns, ignoreLines } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupRequest, SpecKeeping } from '../../../src/protocol/setup';
 import type { ProjectSetupProps } from './ProjectSetup';
 import { changeLine } from './setupChanges';
@@ -38,11 +38,11 @@ export function IgnoreDialog({ keeping, onRun, onCancel }: { keeping: SpecKeepin
                     <ul class="pb-su-points">
                         <li>New specs stay on this machine, so nobody else gets them.</li>
                         <li>No spec is moved or deleted.</li>
-                        {keeping.tracked && <li>Specs already committed stay in git until you untrack them. The tab shows the command after this.</li>}
+                        {keeping.tracked.length > 0 && <li>Specs already committed stay in git until you untrack them. The tab shows the command after this.</li>}
                     </ul>
                     <div class="pb-su-runs">
                         <span class="pb-su-label">Adds to .gitignore</span>
-                        <code class="pb-mono">{keeping.kept.map(folder => `/${folder}/`).join('\n')}</code>
+                        <code class="pb-mono">{ignoreLines(keeping.kept)}</code>
                     </div>
                 </div>
                 <footer class="pb-modal-foot">
@@ -59,7 +59,7 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
 }) {
     const [asking, setAsking] = useState(false);
     const { keeping, change } = setup;
-    const { way, kept, folders } = keeping;
+    const { way, kept, tracked, unread } = keeping;
     const installed = setup.installed.extension.find(item => item.id === RECONCILE);
     const catalog = setup.catalogs.extension;
     const reconcile = [...catalog.listed, ...catalog.available].find(item => item.id === RECONCILE);
@@ -94,25 +94,28 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                 </Card>
                 <Card title="Constitution only" on={way === 'constitution'}
                     says="Specs stay on this machine. Git keeps the code and the constitution.">
-                    {!keeping.git ? <p class="pb-su-empty pb-su-short">This project is not in a git repository.</p>
+                    {!keeping.git ? <p class="pb-su-empty pb-su-short">Git has no repository here, so it keeps no specs.</p>
                         : kept.length > 0 ? (
                             <div class="pb-kp-actions">
                                 <button type="button" class="pb-pop-button" onClick={() => setAsking(true)}>
-                                    {folders.length > 1 ? 'Ignore the specs folders' : 'Ignore the specs folder'}
+                                    {kept.length > 1 ? 'Ignore the specs folders' : 'Ignore the specs folder'}
                                 </button>
                             </div>
-                        ) : keeping.tracked && (
+                        ) : way === 'constitution' && tracked.length > 0 && (
                             <div class="pb-su-runs">
                                 <span class="pb-su-empty pb-su-short">Some specs are already committed. To take them out of git and keep the files, run:</span>
-                                <code class="pb-mono">{untrack(folders)}</code>
+                                <code class="pb-mono">{untrack(tracked)}</code>
                             </div>
                         )}
+                    {keeping.git && unread.length > 0 && (
+                        <p class="pb-su-empty pb-su-short">{`Git can't be asked about ${unread.join(', ')}. Add it to .gitignore yourself.`}</p>
+                    )}
                 </Card>
                 <Card title="Living spec" says="Not supported: Companion tracks one spec per change, not one per product." />
             </ul>
             <p class="pb-pop-empty">Read from git and the extensions here. Companion never moves or deletes a spec from this tab.</p>
             {asking && <IgnoreDialog keeping={keeping} onCancel={() => setAsking(false)}
-                onRun={() => { setAsking(false); props.onIgnoreSpecs(); }} />}
+                onRun={() => { setAsking(false); props.onIgnoreSpecs(kept); }} />}
         </>
     );
 }

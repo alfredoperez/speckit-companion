@@ -456,5 +456,5 @@ export const SETUP: ProjectSetup = {
         },
     },
     change: null,
-    keeping: { way: 'forward', folders: ['specs'], kept: ['specs'], tracked: true, git: true },
+    keeping: { way: 'forward', kept: ['specs'], tracked: ['specs'], unread: [], git: true },
 };

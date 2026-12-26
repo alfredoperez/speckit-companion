@@ -128,6 +128,8 @@ export class PipelineBuilderPanel {
 
     /** Project setup has been open here, so a redraw reads what it lists again. */
     private setupRead = false;
+    /** A write to `.gitignore` is under way. */
+    private ignoring = false;
     /** Whether `specify` is on this machine, asked each time the window opens. */
     private hasCli = true;
     private cliVersion = '';
@@ -318,12 +320,17 @@ export class PipelineBuilderPanel {
         changeSetup: message => this.changeSetup(message),
         showSetupTerminal: () => this.runner.showTerminal(),
         clearSetupChange: () => this.runner.clear(),
-        ignoreSpecs: async () => {
-            const keeping = await this.keeping();
+        ignoreSpecs: async ({ shown }) => {
+            if (this.ignoring) { return; }
+            this.ignoring = true;
             try {
-                if (keeping.git && keeping.kept.length) { ignoreSpecs(this.workspaceRoot, keeping); }
+                const { git, kept } = await this.keeping();
+                if (git && kept.length && kept.join() === shown.join()) { ignoreSpecs(this.workspaceRoot, kept); }
+                else { this.say('The specs folders changed since you were asked. Look at them again.'); }
             } catch (error) {
                 this.say(`The specs folder could not be ignored: ${error instanceof Error ? error.message : String(error)}.`);
+            } finally {
+                this.ignoring = false;
             }
             await this.sendSetup();
         },
@@ -1285,6 +1292,8 @@ export class PipelineBuilderPanel {
     }
 
     private async sendSetup(): Promise<void> {
+        // Asked first, so everything else in the message is as new as the message.
+        const keeping = await this.keeping();
         const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         await this.post({
             type: 'projectSetup',
@@ -1295,7 +1304,7 @@ export class PipelineBuilderPanel {
                 registry: fs.existsSync(path.join(this.workspaceRoot, EXTENSIONS_REL)),
                 catalogs: notInstalled(this.catalogs, installed),
                 change: this.runner.change,
-                keeping: await this.keeping(),
+                keeping,
             },
         });
     }

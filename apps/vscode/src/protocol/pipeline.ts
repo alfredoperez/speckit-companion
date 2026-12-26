@@ -876,7 +876,7 @@ export type BuilderToExtensionMessage =
     /** Open the repository of something a catalog lists. */
     | { type: 'openSetupLink'; kind: SetupKind; id: string }
     /** Add the spec folders to the project's `.gitignore`, after its dialog said yes. */
-    | { type: 'ignoreSpecs' }
+    | { type: 'ignoreSpecs'; shown: string[] }
     /** Ask for the last run's outcome per hook; answered with `hookRuns`. Reads only. */
     | { type: 'readHookRuns' };
 
