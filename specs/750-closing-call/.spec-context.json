@@ -1,0 +1,273 @@
+{
+  "workflow": "companion",
+  "specName": "The closing call is the loudest sentence",
+  "branch": "1223-closing-call",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:41:50.350Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.116Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.442Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.443Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.444Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.445Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:41:53.635Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:41:53.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:41:53.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:41:53.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:41:53.977Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:45:26.195Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:45:26.466Z"
+    }
+  ],
+  "request": "#1223 Make the closing call the loudest sentence\n\nPart of #1218.\n\nThe last section of a bug Test or an idea Concept says what to do: \"Do not close the bug.\" It is drawn as body text, so the one sentence that matters looks like every other paragraph.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Test | \"Recommendation\" is a plain paragraph. | `bug/test-discount-failed-light.png` |\n| Concept | The recommended option and its reason are a plain paragraph. | `idea/concept-light.png` |\n\n## Picked\n\n**K1 · Lead sentence.** The call is set larger and darker than the reason. The reason sits under it. No box, and no second result mark, because the strip at the top already says the result.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 5 · Closing call\". Option picture: `Bug and idea documents design brief - option K1.jpg`.\n\n## Done when\n\n- On Test, Assessment, Concept and Decision the first sentence of the closing section is larger and darker than the text under it.\n- The reason follows in normal body text.\n- There is no box around it.\n- Under about 560px only the reason wraps differently; the order stays.\n- The words are the document's own.\n\n<details><summary>Technical details</summary>\n\n- The call is the first sentence of the closing section (\"Recommendation\", \"Recommended option\", the Decision's rationale). When that section has one sentence, it is the call and there is no reason line.\n- Drawn at about 19px, weight 500, primary ink on the board. Readable text uses `--sk-text-primary` and `--sk-text-body`, never the secondary or muted inks.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The Bug story's own call"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "First sentence leads",
+      "tests": [
+        "drawReport.test.ts::sets the first sentence"
+      ]
+    },
+    "FR-002": {
+      "title": "Reason follows"
+    },
+    "FR-003": {
+      "title": "The document's own words",
+      "tests": [
+        "drawReport.test.ts::keeps every word"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The closing call is the loudest sentence",
+  "size": "simple",
+  "source": "#1223",
+  "approach": "One function splits a closing section at its first sentence",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The closing call is the loudest sentence",
+      "files": [
+        "apps/vscode/src/features/reports/closingCall.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The closing call is the loudest sentence",
+      "files": [
+        "apps/vscode/src/features/reports/closingCall.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The closing call is the loudest sentence",
+      "files": [
+        "apps/vscode/src/features/reports/closingCall.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The Decision page uses the rationale's own opening",
+      "why": "\"Kill, for now.\" was shown as \"Kill.\"",
+      "rejected": "a fixed sentence per verdict",
+      "by": "agent",
+      "at": "2026-12-26T20:44:48.185Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Test, Concept and Decision pages at 1180px and 420px",
+      "result": "no sideways scroll, matches the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "16521cf6",
+      "tree": "581fac11ba1d7d05e7f4a3c1c3a1ddd153520c92"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.7,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "16521cf6",
+      "tree": "581fac11ba1d7d05e7f4a3c1c3a1ddd153520c92"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports report-pages/__tests__ apps/vscode/src/features/processes",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 29.3,
+      "result": "Snapshots:   0 total · Time:        28.153 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|report-pages\\/__tests__|apps\\/vscode\\/src\\/features\\/processes/i.",
+      "commit": "16521cf6",
+      "tree": "581fac11ba1d7d05e7f4a3c1c3a1ddd153520c92"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The closing call is the loudest sentence"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "A closing section under a heading no sample uses",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 21 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:45:25.920Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:45:25.920Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:45:25.920Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:45:26.250Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:45:26.308Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:45:26.591Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

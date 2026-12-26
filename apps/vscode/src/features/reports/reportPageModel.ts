@@ -104,6 +104,8 @@ export interface IdeaDecision {
     /** The document's own facts, already drawn as the strip that opens every report. */
     strip?: string;
     verdict: IdeaVerdict;
+    /** The bold verdict the rationale opens with, as written. */
+    opening?: string;
     lead?: string;
     rationale?: string;
     scorecard: ScoreRow[];

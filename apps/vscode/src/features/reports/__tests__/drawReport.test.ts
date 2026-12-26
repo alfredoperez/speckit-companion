@@ -189,6 +189,50 @@ describe('the proposed fix of an assessment', () => {
     });
 });
 
+describe('the closing call', () => {
+    const closing = (...lines: string[]) => page('test', `# T: x\n\n- **Result**: failed\n\n## Recommendation\n\n${lines.join('\n')}\n`);
+
+    it.each([
+        ['a test', page('test', read('report-pages', '.specify', 'bugs', 'discount-applied-twice', 'test.md')), 'Do not close the bug.', 'Reopen the fix to remove'],
+        ['a concept', page('concept', read('idea-reports', '.specify', 'assessments', 'shared-lists', 'concept.md')), 'Option A: do not build yet.', 'There is no requester'],
+    ])('sets the first sentence of %s apart from its reason', (_name, root, call, reason) => {
+        const lead = root.querySelector('.rp-lead');
+        expect(lead?.textContent).toBe(call);
+        expect(lead?.nextElementSibling?.textContent?.trim().startsWith(reason)).toBe(true);
+    });
+
+    it.each([
+        ['one sentence', ['Close the bug'], 'Close the bug', ''],
+        ['a stop inside code and a question', ['Ask `a. B` and [NEEDS CLARIFICATION: Who? Any one.] first. Then close.'], 'Ask a. B and Who? Any one. Needs an answer Answer first.', 'Then close.'],
+        ['a wrapped sentence and a list', ['Reopen the fix', 'today:', '- one', '- two'], 'Reopen the fix today:', 'onetwo'],
+    ])('keeps every word of %s', (_name, lines, call, reason) => {
+        const root = closing(...lines);
+        const lead = root.querySelector('.rp-lead');
+        expect(texts(root, '.rp-lead')).toEqual([call]);
+        lead?.remove();
+        root.querySelectorAll('.rp-strip, h1, h2').forEach(el => el.remove());
+        expect(root.textContent?.replace(/\s+/g, reason === 'onetwo' ? '' : ' ').trim()).toBe(reason);
+    });
+
+    it.each([
+        ['a sentence that ends inside bold', ['**Proceed with B. It is small** and safe. Ship it.'], 'Proceed with B. It is small and safe.'],
+        ['lines that each hold a label', ['**Option**: B  ', '**Size**: small'], 'Option: B'],
+        ['a divider', ['Option B', '---', 'It is small.'], 'Option B'],
+    ])('reads %s', (_name, lines, call) => {
+        expect(texts(closing(...lines), '.rp-lead')).toEqual([call]);
+    });
+
+    it.each([['a comment', '<!-- Pick one. Explain why. -->'], ['a divider', '---']])('has none when the section opens with %s', (_name, line) => {
+        expect(closing(line, '', 'Close it. It holds.').querySelector('.rp-lead')).toBeNull();
+    });
+
+    it('has none when the section opens with a list', () => {
+        const root = closing('- Close it.', '- Track the rest.');
+        expect(root.querySelector('.rp-lead')).toBeNull();
+        expect(root.querySelectorAll('li')).toHaveLength(2);
+    });
+});
+
 describe('a fix', () => {
     const root = page('fix', read('bug-reports', '.specify', 'bugs', 'cart-total-skips-first', 'fix.md'));
 

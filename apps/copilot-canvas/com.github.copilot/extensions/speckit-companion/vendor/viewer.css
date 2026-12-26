@@ -10796,7 +10796,7 @@
 }
 :where(.sk-viewer) #markdown-content .rp-lead {
   margin: 0 0 var(--sk-space-3);
-  color: var(--sk-text-body);
+  color: var(--sk-text-primary);
   font-size: var(--sk-text-lg);
   font-weight: 500;
   line-height: var(--sk-leading-normal);
@@ -10804,7 +10804,6 @@
   overflow-wrap: anywhere;
 }
 :where(.sk-viewer) #markdown-content .rp-lead strong {
-  color: var(--sk-text-primary);
   font-weight: 650;
 }
 :where(.sk-viewer) #markdown-content .rp-meta {
