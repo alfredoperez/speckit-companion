@@ -231,6 +231,7 @@ body[data-read-only="true"] .spec-header-terminal-btn,
 body[data-read-only="true"] .run-recovery__actions,
 body[data-read-only="true"] .stale-regen-btn,
 body[data-read-only="true"] #markdown-content .sk-rf-btn[aria-pressed="false"],
+body[data-read-only="true"] #markdown-content [data-rf-answer="own"],
 body[data-read-only="true"] #markdown-content .sk-vc-btn[aria-pressed="false"],
 body[data-read-only="true"] #markdown-content .sk-dc-card:not([data-picked]) .sk-dc-pick,
 body[data-read-only="true"] #markdown-content .sk-dc-hint,
@@ -239,6 +240,7 @@ body[data-read-only="true"] #markdown-content .sk-dc-pick input {
 }
 
 body[data-read-only="true"] #markdown-content .sk-rf-btn[aria-pressed],
+body[data-read-only="true"] #markdown-content [data-rf-answer],
 body[data-read-only="true"] #markdown-content .sk-vc-btn,
 body[data-read-only="true"] #markdown-content .sk-dc-pick {
   pointer-events: none;

@@ -67,7 +67,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     const FORWARD_MOTION_IDS = new Set(['approve', 'start', 'implement-gaps']);
     const leftActions = visible.filter((a) => LEFT_IDS.has(a.id));
     const rightActions = visible.filter(
-        (a) => RIGHT_IDS.has(a.id) && !(stepInFlight && FORWARD_MOTION_IDS.has(a.id)),
+        (a) => RIGHT_IDS.has(a.id) && !((stepInFlight || vs.planQuestion) && FORWARD_MOTION_IDS.has(a.id)),
     );
 
     // Once the spec is at the closure gate (Mark complete / Reactivate are
@@ -94,7 +94,8 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     const settled = vs.status === 'completed' || vs.status === 'archived';
     const openAdded = vs.converge?.openAdded ?? 0;
     let context = '';
-    if (stepInFlight) context = 'Step running, actions unlock when it settles';
+    if (vs.planQuestion) context = 'The plan waits for your answer';
+    else if (stepInFlight) context = 'Step running, actions unlock when it settles';
     else if (openAdded > 0) context = `Converge added ${openAdded} task${openAdded === 1 ? '' : 's'}`;
     else if (settled) context = vs.status === 'archived' ? 'Archived, read-only' : 'Run complete';
     else if (forward) context = `Next: ${forward.label}`;

@@ -1,7 +1,7 @@
 // The board's rules with no IO, ported from the VS Code viewer and bundled into apps/claude-mod by its build.
 
 import { countTaskCheckboxes, firstHeading as documentTitle, hasCheckboxLine, listTasks, phaseProgress } from './tasks.mjs';
-import { DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed } from './vendor/viewer-core.mjs';
+import { DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, planQuestionOf } from './vendor/viewer-core.mjs';
 
 export { countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState };
 
@@ -167,7 +167,7 @@ export function statusFromSteps(steps) {
 export function withRunningStep(row, step) {
     const steps = { ...row.steps, [step]: 'in-progress' };
     const status = RUNNING_STATUS[step];
-    return { ...row, steps, status, statusLabel: specStatusLabel(status), done: false };
+    return { ...row, planQuestion: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 
 /** Whether the files show a step finished: its document written, or for implement every task ticked. */
@@ -206,7 +206,7 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
 }
 
 /** The board row for one spec folder; `files` names the documents that exist, `written` says which hold real content (existence when omitted). */
-export function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, updatedAt, recordLive = true }) {
+export function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, planText = null, updatedAt, recordLive = true }) {
     const name = id.split('/').pop();
     const tasks = tasksText != null ? countTaskCheckboxes(tasksText) : null;
     const present = written ?? { spec: Boolean(files.spec), plan: Boolean(files.plan), tasks: Boolean(files.tasks) };
@@ -219,6 +219,8 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
     const history = Array.isArray(ctx?.history) ? ctx.history : [];
     const lastActivity = history.reduce((max, e) => (typeof e?.at === 'string' && e.at > max ? e.at : max), '') || null;
     const done = status ? TERMINAL.has(status) : steps.implement === 'completed';
+    // Read from the plan's own text, and only while the plan is the furthest step: a later one means somebody went on.
+    const planQuestion = planText && !done && steps.tasks === 'not-started' ? planQuestionOf(planText) ?? null : null;
     const pendingReviews = Array.isArray(ctx?.reviewComments)
         ? ctx.reviewComments.filter(c => c?.status !== 'applied').length
         : 0;
@@ -229,12 +231,13 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         number: name.match(/^(\d+)-/)?.[1] ?? null,
         local: name.startsWith('_'),
         title: (typeof ctx?.specName === 'string' && ctx.specName) || firstHeading(specText) || name,
+        planQuestion,
         openQuestions: specText ? clarificationsIn(specText).length : 0,
         workflow: typeof ctx?.workflow === 'string' ? ctx.workflow : null,
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,
         hasContext: ctx != null,
         status,
-        statusLabel: specStatusLabel(status),
+        statusLabel: planQuestion ? 'Waiting for you' : specStatusLabel(status),
         currentStep: typeof ctx?.currentStep === 'string' ? ctx.currentStep : null,
         steps,
         tasks,

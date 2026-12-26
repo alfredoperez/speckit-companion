@@ -28,6 +28,7 @@ import type {
 
 export * from 'speckit-viewer/contract/specContext';
 import type { EarlierDecisions, SpecChain, SpecChainNode } from 'speckit-viewer/contract/viewerState';
+import type { PlanQuestion } from 'speckit-viewer/core/planQuestion';
 export type { EarlierDecisions, SpecChain, SpecChainNode };
 
 /**
@@ -81,6 +82,7 @@ export interface ViewerState {
     stepSummaries?: Record<string, Record<string, unknown>>;
     /** Open `[NEEDS CLARIFICATION]` markers in spec.md. Absent when none. */
     openQuestions?: number;
+    planQuestion?: PlanQuestion;
     /** Reasoning-trail capture, normalized for rendering. */
     intent?: string;
     request?: string;

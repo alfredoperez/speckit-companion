@@ -36,6 +36,18 @@ function onReviewChoice(button: HTMLElement): void {
     });
 }
 
+function onAnswerPlan(button: HTMLElement): void {
+    if (button.dataset.rfAnswer === 'own') return onAction({ type: 'answerPlan' });
+    const answer = textOf(button);
+    const row = button.closest<HTMLElement>('.sk-rf-row');
+    button.classList.add('is-sent');
+    // Own words stay open, for an answer that never reached the plan step.
+    row?.querySelectorAll<HTMLButtonElement>('[data-rf-answer]:not([data-rf-answer="own"])').forEach((b) => { b.disabled = true; });
+    const sent = row?.querySelector('.sk-rf-sent');
+    if (sent) sent.textContent = `Sent: ${answer}. The plan step goes on from here.`;
+    onAction({ type: 'answerPlan', answer });
+}
+
 function closePicture(card: HTMLElement): void {
     const open = card.dataset.dcOpen;
     if (!open) return;
@@ -188,6 +200,9 @@ export function setupDocReview(): void {
 
         const choice = target.closest<HTMLElement>('[data-rf-choice]');
         if (choice) return isReadOnlyPage() ? undefined : onReviewChoice(choice);
+
+        const answer = target.closest<HTMLElement>('[data-rf-answer]');
+        if (answer) return isReadOnlyPage() ? undefined : onAnswerPlan(answer);
 
         const compare = target.closest<HTMLElement>('[data-rf-compare]');
         if (compare) {

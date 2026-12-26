@@ -70,6 +70,7 @@ import { resetMalformedContext } from "../specs/specContextReset";
 import { reconcileAndPersist } from "../specs/specContextReconciler";
 import { resolveInstallPrompt, type InstallPrompt } from "../../speckit/specKitExtensionInstall";
 import { reportInstallPromptShown, reportSpecOpened } from "../../core/telemetry";
+import { openPlanQuestion } from "../specs/planQuestion";
 import { deriveViewerState, openQuestionsOf, isStepCompleted, findRunningStep, markMissingTests, markStaleChecks } from "./stateDerivation";
 import { FRESHNESS_TIMEOUT_MS, staleCounts } from "./checkFreshness";
 import { deriveConvergeResult } from "./convergeResult";
@@ -1306,6 +1307,8 @@ export class SpecViewerProvider {
     };
 
     const viewerState = await this.readViewerState(specDirectory);
+    // A plan that waits for a person is quiet on purpose, so nobody is asked whether it still runs.
+    if (viewerState?.planQuestion && navState.runRecovery) navState.runRecovery = { ...navState.runRecovery, show: false };
     instance.overviewAvailable = hasOverview(viewerState, navState.activityPanelEnabled ?? true);
 
     return { doc, content, navState, viewerState, featureCtx, derived };
@@ -1358,6 +1361,7 @@ export class SpecViewerProvider {
         derivedVs.openQuestions = openQuestionsOf(
           await fs.promises.readFile(path.join(specDirectory, "spec.md"), "utf-8").catch(() => "")
         );
+        derivedVs.planQuestion = openPlanQuestion(specDirectory, specCtx);
         // Coverage is the same shape of enrichment: the derivation cannot open a
         // file, so the table would otherwise present a named test that is not
         // there exactly like one that is.

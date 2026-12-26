@@ -36,7 +36,8 @@ import {
   readSpecContextSyncSafe,
 } from "../specs/specContextReader";
 import { updateSpecContext } from "../specs/specContextWriter";
-import { waitsOnPlan } from "../specs/planQuestion";
+import { planAnswerText } from "speckit-viewer/core/planQuestion";
+import { readPlanQuestion, waitsOnPlan } from "../specs/planQuestion";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { dispatchStep } from "../specs/dispatchStep";
 import { watchStepDispatch, type StepDispatchWatch } from "../specs/dispatchFailure";
@@ -231,6 +232,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     },
     reviewChoice: (msg, dir, deps) => handleReviewChoice(dir, msg, deps),
     pickOption: (msg, dir, deps) => handlePickOption(dir, msg, deps),
+    answerPlan: (msg, dir, deps) => handleAnswerPlan(dir, msg, deps),
     verifyResult: (msg, dir, deps) => handleVerifyResult(dir, msg, deps),
   };
 }
@@ -527,6 +529,7 @@ async function executeStepInTerminal(
   specDirectory: string,
   deps: MessageHandlerDependencies,
   watch: StepDispatchWatch,
+  refinementContext?: string,
 ): Promise<void> {
   const instance = deps.getInstance(specDirectory);
   const targetPath = instance?.state.changeRoot || specDirectory;
@@ -537,6 +540,7 @@ async function executeStepInTerminal(
       targetPath,
       specDirectory,
       promptSpecDir: targetPath,
+      refinementContext,
     },
     {
       outputChannel: deps.outputChannel,
@@ -904,6 +908,27 @@ async function handlePickOption(
   const name = typeof msg.lineContent === "string" ? msg.lineContent : "";
   const entry = { id: "plan-option", decision: pickDecisionText(msg.option, name), by: "you", at: new Date().toISOString() };
   await persistReviewChoice(specDirectory, "plan", (ctx) => recordDecision(ctx, entry), deps);
+}
+
+/** Sends the answer to the question the plan stopped at back to the plan step, which is still open. */
+async function handleAnswerPlan(
+  specDirectory: string,
+  msg: MessageOf<"answerPlan">,
+  deps: MessageHandlerDependencies,
+): Promise<void> {
+  const asked = readPlanQuestion(specDirectory);
+  const step = (await deps.resolveWorkflowSteps()).find((s) => s.name === "plan");
+  if (!deps.getInstance(specDirectory) || !asked || !step) return;
+  const answer = typeof msg.answer === "string" ? msg.answer : await vscode.window.showInputBox({
+    title: "Your answer",
+    prompt: asked.question,
+    ignoreFocusOut: true,
+    validateInput: (value) => (value.trim() ? undefined : "Write it, or press Escape."),
+  });
+  if (!answer?.trim()) return;
+  const watch = watchStepDispatch({ specDir: specDirectory, step: step.name, label: step.label, outputChannel: deps.outputChannel });
+  watch.started();
+  await executeStepInTerminal(step, specDirectory, deps, watch, planAnswerText(answer));
 }
 
 /** Records the text on disk as reviewed; `name` is a step or a document type, and one that is not a spec or a plan is ignored. */

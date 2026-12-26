@@ -574,6 +574,21 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         }
     });
 
+    it('shows a plan that waits for an answer, and sends the answer to the plan step', async () => {
+        const { board, sent, row, write } = await open({ record: SPECIFIED });
+        try {
+            write('plan.md', '# Plan\n\n- **Decide:** [NEEDS CLARIFICATION: Follow the rule or make an exception?]\n');
+            await until(() => row().planQuestion, 'the question');
+            assert.deepEqual(row().planQuestion.answers, ['Follow the rule', 'Make an exception']);
+            assert.equal(row().statusLabel, 'Waiting for you');
+            await board.run(SPEC, 'plan', 'Follow the rule');
+            assert.match(sent.at(-1), /^\/speckit-plan [\s\S]*Decide: line of plan\.md: "Follow the rule"/);
+            assert.equal(row().planQuestion, null, 'the plan runs again');
+        } finally {
+            await board.close();
+        }
+    });
+
     it('keeps trying for a moment when another writer holds the record\'s lock, then writes', async () => {
         const { root, board, context, write } = await open({ record: SPECIFIED });
         const lock = recordLockPath(join(root, SPEC, '.spec-context.json'));

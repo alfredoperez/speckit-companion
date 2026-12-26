@@ -222,6 +222,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'dismissInstallBanner',
     'reviewChoice',
     'pickOption',
+    'answerPlan',
     'verifyResult',
     'markReviewed',
 ] as const;

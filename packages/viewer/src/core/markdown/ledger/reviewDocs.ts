@@ -1,6 +1,7 @@
 /** Turns each review section into one line of component HTML; a document without the section stays as written. */
 
 import { REVIEW_FIELD_LABELS, type ReviewField } from '../../../contract/viewer';
+import { planQuestionOf } from '../../planQuestion';
 import { escapeHtml, parseInline } from '../inline';
 
 /** The opening tag of a line these preprocessors emit, which the renderer passes through as HTML. */
@@ -94,13 +95,19 @@ function button(choice: string, label: string): string {
     return `<button type="button" class="secondary sk-rf-btn" data-rf-choice="${choice}" aria-pressed="false">${label}</button>`;
 }
 
-/** Plan can put a question about a project rule on the Decide line; the options do not answer it. */
-const RULE_QUESTION = /\[NEEDS CLARIFICATION:.*follow the rule or make an exception|^(?:follow the rule|make an exception)\b[^?]*$/i;
+/** An answered question about a project rule; the options do not answer it. */
+const RULE_ANSWER = /^(?:follow the rule|make an exception)\b[^?]*$/i;
+
+function answerButtons(answers: string[]): string {
+    return answers.map((a) => `<button type="button" class="secondary sk-rf-btn" data-rf-answer>${escapeHtml(a)}</button>`).join('')
+        + '<button type="button" class="ghost sk-rf-btn" data-rf-answer="own">Answer in your own words</button>'
+        + '<span class="sk-rf-sent" role="status"></span>';
+}
 
 function rowActions(row: FieldRow, hasOptions: boolean): string {
     if (row.id === 'unknown') return button('answer', 'Answer');
     if (row.id === 'assumption') return button('keep', 'Keep') + button('overrule', 'Overrule');
-    if (row.id === 'decide' && hasOptions && !/^none\b/i.test(row.text) && !RULE_QUESTION.test(row.text)) {
+    if (row.id === 'decide' && hasOptions && !/^none\b/i.test(row.text) && !RULE_ANSWER.test(row.text)) {
         return '<button type="button" class="secondary sk-rf-btn" data-rf-compare="plan-options">Compare options</button>';
     }
     return '';
@@ -110,10 +117,12 @@ function rowActions(row: FieldRow, hasOptions: boolean): string {
 export function renderReviewFirst(rows: FieldRow[], hasOptions: boolean, inPlan: boolean): string {
     const kind = rows.some((r) => FIELDS.find((f) => f.id === r.id)!.kind === 'understand') ? 'understand' : 'solve';
     const body = rows.map((r) => {
-        const actions = rowActions(r, hasOptions);
+        const asked = inPlan && r.id === 'decide' ? planQuestionOf(`Decide: ${r.text}`) : undefined;
+        const compare = rowActions(r, hasOptions);
+        const actions = asked ? answerButtons(asked.answers) + (asked.answers.length ? '' : compare) : compare;
         // A row with a line is a commentable line, so an Overrule or Answer comment mounts under it.
         const line = r.line > 0;
-        return `<div class="sk-rf-row${line ? ' line' : ''}" data-field="${r.id}"${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ''}${line ? '<div class="line-comment-slot"></div>' : ''}</div>`;
+        return `<div class="sk-rf-row${line ? ' line' : ''}" data-field="${r.id}"${asked ? ' data-waiting="true"' : ''}${lineAttr(r.line)}><span class="sk-rf-label">${escapeHtml(r.label)}</span><div class="sk-rf-text line-content">${parseInline(asked?.question ?? r.text)}</div>${actions ? `<div class="sk-rf-actions">${actions}</div>` : ''}${line ? '<div class="line-comment-slot"></div>' : ''}</div>`;
     }).join('');
     return `<section class="sk-rf" data-kind="${kind}" id="decisions-needed" data-toc="Decisions needed"><div class="sk-rf-head"><span class="sk-rf-title">Decisions needed</span><span class="sk-rf-meta">${inPlan ? 'Plan' : 'Spec'}</span></div>${body}</section>`;
 }

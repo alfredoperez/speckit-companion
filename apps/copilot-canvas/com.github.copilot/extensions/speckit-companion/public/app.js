@@ -16,7 +16,7 @@ systemLight.addEventListener('change', applyTheme);
 
 const STEPS = ['specify', 'plan', 'tasks', 'implement'];
 const STEP_LABELS = { specify: 'Specify', plan: 'Plan', tasks: 'Tasks', implement: 'Implement' };
-const BADGE_LABELS = { completed: 'Done', 'in-progress': 'Running', 'not-started': 'Not started' };
+const BADGE_LABELS = { completed: 'Done', 'in-progress': 'Running', 'not-started': 'Not started', waiting: 'Waiting for you' };
 const STEP_WHY = {
     plan: 'Writes plan.md: the approach, research and design for this spec.',
     tasks: 'Breaks the plan into tasks.md, phased by user story.',
@@ -43,6 +43,7 @@ const state = {
     filter: 'active',
     query: '',
     tab: null,
+    answerDrafts: {},
     detailRequest: 0,
     workflow: null,
     install: { dismissed: false, open: false },
@@ -286,13 +287,16 @@ function relativeTime(iso) {
 }
 
 function statusPill(spec) {
-    const tier = spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
+    const tier = spec.planQuestion ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
     return el('span', { class: `pill tier-${tier}`, title: spec.status ? `Status: ${spec.statusLabel}` : 'No .spec-context.json: position read from the files' }, spec.statusLabel);
 }
 
-function miniRail(steps) {
-    return el('span', { class: 'mini-rail', role: 'img', 'aria-label': STEPS.map(s => `${STEP_LABELS[s]} ${BADGE_LABELS[steps[s]].toLowerCase()}`).join(', ') },
-        STEPS.map(s => el('span', { dataset: { state: steps[s] }, title: `${STEP_LABELS[s]}: ${BADGE_LABELS[steps[s]]}` })));
+/** A step's state as the rails draw it: a plan that asks is waiting, not running. */
+const stateOf = ({ steps, planQuestion }, step) => (step === 'plan' && planQuestion ? 'waiting' : steps[step]);
+
+function miniRail(spec) {
+    return el('span', { class: 'mini-rail', role: 'img', 'aria-label': STEPS.map(s => `${STEP_LABELS[s]} ${BADGE_LABELS[stateOf(spec, s)].toLowerCase()}`).join(', ') },
+        STEPS.map(s => el('span', { dataset: { state: stateOf(spec, s) }, title: `${STEP_LABELS[s]}: ${BADGE_LABELS[stateOf(spec, s)]}` })));
 }
 
 function visibleSpecs() {
@@ -456,7 +460,7 @@ function renderBoard() {
             el('span', { class: 'sb-title', title: spec.title }, spec.title)),
         el('span', { class: 'card-meta' },
             statusPill(spec),
-            miniRail(spec.steps),
+            miniRail(spec),
             spec.tasks && spec.tasks.total > 0 ? el('span', { class: 'card-tasks', title: 'Tasks done' }, `${spec.tasks.checked}/${spec.tasks.total}`) : null,
             el('span', { class: 'card-time', title: cardTime(spec) ?? '' }, relativeTime(cardTime(spec))))))));
 }
@@ -474,6 +478,7 @@ function specCommands() {
 
 function nextAction(spec) {
     const { commands } = specCommands();
+    if (spec.planQuestion) return { title: 'The plan waits for your answer', why: spec.planQuestion.question, command: null };
     const running = STEPS.find(s => spec.steps[s] === 'in-progress');
     if (running && running !== 'specify') {
         return { title: `${STEP_LABELS[running]} is running`, why: 'Watch the pipeline move here, or pick the run back up if it stopped.', command: commands.includes('resume') ? 'resume' : running, label: commands.includes('resume') ? 'Resume' : `Run ${running}` };
@@ -488,12 +493,12 @@ function nextAction(spec) {
     return { title: 'This spec is finished', why: 'Every step ran. Ask the doctor if anything looks off.', command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
 }
 
-async function run(command, button) {
+async function run(command, button, answer) {
     const spec = state.detail?.spec;
     if (!spec) return;
     button.disabled = true;
     try {
-        const result = await api('/api/run', { spec: spec.id, command });
+        const result = await api('/api/run', { spec: spec.id, command, answer });
         if (result.sent) {
             button.classList.add('sent');
             setTimeout(() => button.classList.remove('sent'), 2400);
@@ -506,12 +511,30 @@ async function run(command, button) {
     }
 }
 
-function renderRail(steps) {
-    return el('ol', { class: 'rail', 'aria-label': 'Pipeline' }, STEPS.map((step, i) => el('li', { dataset: { state: steps[step] } },
-        el('span', { class: 'rail-node', 'aria-hidden': 'true' }, steps[step] === 'completed' ? '✓' : String(i + 1)),
+function renderRail(spec) {
+    const mark = (step, i) => ({ completed: '✓', waiting: '?' })[stateOf(spec, step)] ?? String(i + 1);
+    return el('ol', { class: 'rail', 'aria-label': 'Pipeline' }, STEPS.map((step, i) => el('li', { dataset: { state: stateOf(spec, step) } },
+        el('span', { class: 'rail-node', 'aria-hidden': 'true' }, mark(step, i)),
         el('span', { class: 'sb-rail-label' }, STEP_LABELS[step]),
-        el('span', { class: 'rail-state' }, BADGE_LABELS[steps[step]]),
-        el('span', { class: 'sr-only' }, `: ${BADGE_LABELS[steps[step]]}`))));
+        el('span', { class: 'rail-state' }, BADGE_LABELS[stateOf(spec, step)]),
+        el('span', { class: 'sr-only' }, `: ${BADGE_LABELS[stateOf(spec, step)]}`))));
+}
+
+/** One button per answer the plan offers, and a line for the person's own words. */
+function answerForm({ id, planQuestion }) {
+    const own = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: planQuestion.answers.length ? 'Or answer in your own words' : 'Your answer', autocomplete: 'off', oninput: () => { state.answerDrafts[id] = own.value; } });
+    // Every redraw builds the form again, so what was typed so far is put back.
+    own.value = state.answerDrafts[id] ?? '';
+    return el('form', {
+        class: 'next-answer',
+        onsubmit: (e) => {
+            e.preventDefault();
+            if (own.value.trim()) run('plan', e.currentTarget.querySelector('[type=submit]'), own.value);
+        },
+    },
+    planQuestion.answers.map(answer => el('button', { class: 'btn', type: 'button', onclick: (e) => run('plan', e.currentTarget, answer) }, answer)),
+    own,
+    el('button', { class: 'btn btn-quiet', type: 'submit' }, 'Send'));
 }
 
 function renderNext(spec) {
@@ -538,6 +561,7 @@ function renderNext(spec) {
         el('div', { class: 'next-main' },
             el('div', { class: 'next-copy' }, el('p', { class: 'next-title' }, next.title), el('p', { class: 'next-why' }, next.why)),
             primary),
+        spec.planQuestion ? answerForm(spec) : null,
         el('div', { class: 'next-more' }, more),
         el('p', { class: 'command-hint' }, 'Buttons send ', el('code', {}, `${pattern} ${spec.id}`), ' to the chat.',
             stockNote ? el('span', { class: 'command-hint__stock' }, stockNote) : null),
@@ -660,7 +684,7 @@ function renderDetail() {
 
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },
         head,
-        renderRail(spec.steps),
+        renderRail(spec),
         renderNext(spec),
         (detail.staleNotes ?? []).length ? el('div', { class: 'stale-notes', role: 'status' }, detail.staleNotes.map(note => el('p', { class: 'stale-note' }, note))) : null,
         tabBar,

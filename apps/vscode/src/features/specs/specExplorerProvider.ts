@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
 import { resolveSpecAssistant } from './specAssistant';
+import { openPlanQuestion } from './planQuestion';
 import { resolveSpecBranch } from './specBranch';
 import { getSpecTerminal } from './specTerminals';
 import { BaseTreeDataProvider } from '../../core/providers';
@@ -377,7 +378,8 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
                     undefined,
                     undefined,
                     isActive,
-                    specContext
+                    specContext,
+                    !spec.worktree && openPlanQuestion(specFullPath, specContext) !== undefined
                 );
                 if (spec.worktree) {
                     item.description = [spec.worktree, item.description].filter(Boolean).join(' · ');
@@ -737,7 +739,8 @@ class SpecItem extends vscode.TreeItem {
         public readonly relatedDocs?: string[],
         private readonly iconName?: string,
         private readonly isActive?: boolean,
-        private readonly specContext?: SpecContext
+        private readonly specContext?: SpecContext,
+        waitsForYou = false
     ) {
         super(label, collapsibleState);
 
@@ -764,7 +767,9 @@ class SpecItem extends vscode.TreeItem {
             this.iconPath = groupIcons[baseLabel] ?? new vscode.ThemeIcon('pulse');
             this.tooltip = groupTooltips[baseLabel] || label;
         } else if (isSpecLifecycleItem(contextValue)) {
-            if (isActive) {
+            if (waitsForYou) {
+                this.iconPath = new vscode.ThemeIcon('question', new vscode.ThemeColor('charts.yellow'));
+            } else if (isActive) {
                 this.iconPath = new vscode.ThemeIcon('sync~spin');
             } else if (specContext?.status === SpecStatuses.COMPLETED) {
                 this.iconPath = new vscode.ThemeIcon('beaker', new vscode.ThemeColor('testing.iconPassed'));
@@ -780,7 +785,7 @@ class SpecItem extends vscode.TreeItem {
             // last-active relative time and the assistant it was sent to.
             const lastTransition = deriveLastTransition(specContext);
             const assistant = resolveSpecAssistant(specContext);
-            const kept: string[] = [];
+            const kept: string[] = waitsForYou ? ['waits for your answer'] : [];
             if (lastTransition?.task) {
                 kept.push(lastTransition.task);
             }
@@ -811,7 +816,9 @@ class SpecItem extends vscode.TreeItem {
             if (branch) {
                 tooltipLines.push(`Branch: ${branch}`);
             }
-            if (isActive) {
+            if (waitsForYou) {
+                tooltipLines.push('The plan asks a question only you can answer');
+            } else if (isActive) {
                 tooltipLines.push('A workflow step is running now');
             }
             this.tooltip = tooltipLines.join('\n');

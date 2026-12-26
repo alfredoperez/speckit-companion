@@ -44,6 +44,23 @@ var CANONICAL_SUBSTEPS = {
   implement: ["run-tests"]
 };
 
+// packages/viewer/src/core/planQuestion.ts
+var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
+var RULE = /follow the rule or make an exception/i;
+var LETTER = /(?:^|\s)([A-F])[.)]\s+/;
+function parseQuestion(raw) {
+  const text = raw.replace(/\s+/g, " ").trim();
+  if (RULE.test(text)) return { question: text, answers: ["Follow the rule", "Make an exception"] };
+  const parts = text.split(LETTER);
+  const inOrder = parts.length >= 5 && parts.every((part, i) => i % 2 === 0 || part === String.fromCharCode(65 + (i - 1) / 2));
+  if (!inOrder) return { question: text, answers: [] };
+  return { question: parts[0].trim(), answers: parts.filter((_, i) => i > 0 && i % 2 === 0).map((a) => a.replace(/[\s·;,.]+$/, "")) };
+}
+function planQuestionOf(plan) {
+  const open = OPEN_DECIDE.exec(plan);
+  return open ? parseQuestion(open[1]) : void 0;
+}
+
 // apps/vscode/src/ai-providers/promptPreamble.ts
 var MARKER_OPEN = "<!-- speckit-companion:context-update -->";
 var MARKER_CLOSE = "<!-- /speckit-companion:context-update -->";
@@ -51,7 +68,7 @@ function isKnownStep(step) {
   return !!step && Object.prototype.hasOwnProperty.call(CANONICAL_SUBSTEPS, step);
 }
 function planAsks(plan) {
-  return /\bDecide\W.*?\[NEEDS CLARIFICATION/i.test(plan);
+  return planQuestionOf(plan) !== void 0;
 }
 var PLAN_WAITS = " The Decide: line of plan.md still asks a question. Write no tasks and no code. Repeat that question, say the plan command takes the answer, and stop.";
 function jsonEnum(values) {

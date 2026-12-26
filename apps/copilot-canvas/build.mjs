@@ -52,6 +52,7 @@ await build({
             "export { clarificationsIn } from './packages/viewer/src/core/clarificationsIn';",
             "export { STATUSES, STEP_STATUS, DEFAULT_PIPELINE_STEPS } from './packages/viewer/src/contract/specContext';",
             "export { deriveViewerState, markMissingTests } from './packages/viewer/src/core/stateDerivation';",
+            "export { planAnswerText, planQuestionOf } from './packages/viewer/src/core/planQuestion';",
             "export { linksOf } from './packages/viewer/src/core/specLineage';",
             "export { stalenessFrom, isStalenessRelevant } from './packages/viewer/src/core/staleness';",
             "export { constitutionNeedsSetup } from './packages/viewer/src/core/constitution';",

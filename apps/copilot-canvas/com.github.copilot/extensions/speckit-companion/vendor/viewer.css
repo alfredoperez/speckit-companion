@@ -2529,6 +2529,11 @@
 :where(.sk-viewer) .step-tab.done .step-label {
   color: var(--sk-text-primary);
 }
+:where(.sk-viewer) .step-tab.waiting .step-status {
+  border-color: var(--sk-warning);
+  background: var(--sk-warning-subtle);
+  color: var(--sk-warning);
+}
 :where(.sk-viewer) .step-tab.in-flight .step-status {
   background: var(--sk-accent-subtle);
   border-color: var(--sk-accent);
@@ -5761,6 +5766,30 @@
 :where(.sk-viewer) #markdown-content .sk-rf-row[data-field=unknown]:hover {
   background: var(--sk-warning-subtle);
 }
+:where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting],
+:where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting]:hover {
+  grid-template-columns: 144px minmax(0, 1fr);
+  background: var(--sk-warning-subtle);
+}
+:where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting] .sk-rf-label {
+  color: var(--sk-warning);
+}
+:where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting] .sk-rf-actions {
+  grid-column: 2;
+  flex-wrap: wrap;
+  align-items: center;
+}
+:where(.sk-viewer) #markdown-content .sk-rf-btn.is-sent {
+  border-color: var(--sk-accent);
+}
+:where(.sk-viewer) #markdown-content .sk-rf-sent {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) #markdown-content .sk-rf-sent:empty {
+  display: none;
+}
 :where(.sk-viewer) #markdown-content .sk-rf-label {
   padding-top: 3px;
   font-family: var(--sk-font-mono);
@@ -5791,6 +5820,12 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--sk-space-2);
     padding: 12px 14px;
+  }
+  :where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.sk-viewer) #markdown-content .sk-rf-row[data-waiting] .sk-rf-actions {
+    grid-column: 1;
   }
   :where(.sk-viewer) #markdown-content .sk-rf-head {
     padding: 10px 14px;
@@ -6467,6 +6502,7 @@
 :where(.sk-viewer)[data-read-only=true] .run-recovery__actions,
 :where(.sk-viewer)[data-read-only=true] .stale-regen-btn,
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-rf-btn[aria-pressed=false],
+:where(.sk-viewer)[data-read-only=true] #markdown-content [data-rf-answer=own],
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-vc-btn[aria-pressed=false],
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-card:not([data-picked]) .sk-dc-pick,
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-hint,
@@ -6474,6 +6510,7 @@
   display: none;
 }
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-rf-btn[aria-pressed],
+:where(.sk-viewer)[data-read-only=true] #markdown-content [data-rf-answer],
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-vc-btn,
 :where(.sk-viewer)[data-read-only=true] #markdown-content .sk-dc-pick {
   pointer-events: none;

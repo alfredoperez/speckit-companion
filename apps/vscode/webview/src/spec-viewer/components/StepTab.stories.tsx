@@ -54,6 +54,14 @@ export const InFlight: Story = {
     args: { ...base, doc: mockDoc('tasks', true, 'Tasks'), index: 2, currentStep: 'implement', isPercentHost: true, taskCompletionPercent: 72 },
 };
 
+// The plan stopped at a question: its step is open, and nothing runs.
+export const WaitingForAnswer: Story = {
+    render: () => {
+        viewerState.value = { status: 'planning', highlights: ['specify'], activeSubstep: null, planQuestion: { question: 'Follow the rule or make an exception?', answers: [] } } as unknown as ViewerState;
+        return <StepTab {...base} index={1} doc={mockDoc('plan', 'Plan')} currentDoc="plan" activeStep="plan" />;
+    },
+};
+
 // #229: the in-flight indicator is a spinning `sync` codicon — looping arrows
 // that read as "actively working". The glyph disappears the moment the step
 // completes (activeStep moves off / completedAt set).

@@ -48,6 +48,19 @@ beforeEach(() => {
 });
 afterEach(() => setActionHandler(null));
 
+describe('a plan that waits for an answer', () => {
+    it('sends the answer pressed and says so, and asks the host for other words', () => {
+        const root = mount(PLAN.replace('URL or local storage.', '[NEEDS CLARIFICATION: "No new dependency." Follow the rule or make an exception?] No code before the answer.'));
+        const row = root.querySelector('[data-field="decide"]')!;
+        expect(row.querySelector('.sk-rf-text')!.textContent).toBe('"No new dependency." Follow the rule or make an exception?');
+        const [follow, , own] = Array.from(row.querySelectorAll('[data-rf-answer]'));
+        click(follow!);
+        click(own!);
+        expect(seen).toEqual([{ type: 'answerPlan', answer: 'Follow the rule' }, { type: 'answerPlan' }]);
+        expect(row.querySelector('.sk-rf-sent')!.textContent).toContain('Sent: Follow the rule');
+    });
+});
+
 describe('the review parts on the page', () => {
     it('presses Keep and sends the choice with its line', () => {
         const root = mount(SPEC);
