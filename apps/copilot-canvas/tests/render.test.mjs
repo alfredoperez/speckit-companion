@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSpecDetail } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
-import { coverageRows, renderOverview, stepTiming } from '../com.github.copilot/extensions/speckit-companion/overview.mjs';
+import { coverageRows, pullRequestOf, renderOverview, stepTiming } from '../com.github.copilot/extensions/speckit-companion/overview.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const TEAMBOARD = join(REPO, 'apps/vscode/webview/src/spec-viewer/__fixtures__/teamboard/041-profile-photo-upload');
@@ -90,6 +90,15 @@ describe('overview dossier', () => {
         const html = renderOverview({ intent: 'x', concerns: [{ note: 'Flaky on Windows', step: 'implement' }, 'A plain concern'] }, null);
         assert.match(html, /Flaky on Windows/);
         assert.match(html, /A plain concern/);
+    });
+
+    it('lists the files the tasks recorded and reads the pull request', () => {
+        const record = { intent: 'x', task_summaries: { T001: { files: ['src/a.ts'] }, T002: { files: ['src/a.ts', 'src/b.ts'] } }, prUrl: 'https://github.com/acme/app/pull/42' };
+        const html = renderOverview(record, null);
+        assert.equal(html.match(/src\/a\.ts/g).length, 1);
+        assert.match(html, /src\/b\.ts/);
+        assert.deepEqual(pullRequestOf(record), { url: 'https://github.com/acme/app/pull/42', number: 42 });
+        assert.equal(pullRequestOf({ prUrl: 'javascript:alert(1)' }), null);
     });
 
     it('is empty for a record with nothing to say', () => {

@@ -437,6 +437,19 @@ function pickDecisions(ctx) {
     };
   });
 }
+function pickFilesModified(ctx) {
+  const files = new Set(coerceNameList(ctx.files_modified));
+  for (const task of Object.values(pickRecord(ctx.task_summaries) ?? {})) {
+    for (const file of coerceNameList(task?.files)) files.add(file);
+  }
+  return files.size > 0 ? [...files] : void 0;
+}
+function pickPullRequest(ctx) {
+  const url = optString(ctx.prUrl)?.trim();
+  if (!url || !/^https?:\/\/\S+$/i.test(url)) return {};
+  const number = asNumber(ctx.prNumber) ?? Number(/\/(?:pull|merge_requests)\/(\d+)/.exec(url)?.[1]);
+  return { prUrl: url, prNumber: number || void 0 };
+}
 function hexSha(v) {
   return typeof v === "string" && /^[0-9a-f]{7,64}$/.test(v) ? v : void 0;
 }
@@ -620,7 +633,6 @@ function deriveActiveSubstep(ctx, stepHistory = deriveStepHistory(ctx.history ??
     const active = entry?.substeps?.find((s) => !s.completedAt);
     if (active) return { step, name: active.name };
   }
-  if (ctx.progress) return { step: ctx.currentStep, name: ctx.progress };
   return null;
 }
 function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, converge, buildFooter) {
@@ -642,9 +654,8 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     taskSummaries: pickRecord(ctx.task_summaries),
     decisions: pickDecisions(ctx),
     concerns: pickConcerns(ctx),
-    filesModified: asStringArray(ctx.files_modified),
-    prUrl: asString(ctx.prUrl),
-    prNumber: asNumber(ctx.prNumber),
+    filesModified: pickFilesModified(ctx),
+    ...pickPullRequest(ctx),
     checkpointStatus: pickCheckpointStatus(ctx),
     stepSummaries: pickRecord(ctx.step_summaries),
     reviewComments: pickReviewComments(ctx),

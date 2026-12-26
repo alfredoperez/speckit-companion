@@ -421,13 +421,11 @@ export interface SpecContext {
     // Skill-authored fields, viewer-relevant — declared optional; preserving an undeclared field on write is the writer's job, not this type's.
     /** Last action one-liner written by the implement skill. */
     last_action?: string;
-    /** In-progress indicator for the active step (e.g. "exploring", "phase1"). */
-    progress?: string | null;
-    /** Paths touched by the run, skill-authored. */
+    /** Paths touched by the run, kept by older records; newer ones hold them per task in `task_summaries`. */
     files_modified?: string[];
-    /** PR URL recorded at a commit/PR checkpoint. */
+    /** Address of the pull request the run opened. */
     prUrl?: string;
-    /** PR number recorded at a commit/PR checkpoint. */
+    /** Read from the address when it is not recorded. */
     prNumber?: number;
     /** Commit/PR checkpoint completion, written by the workflow checkpoint handler. */
     /** As a file can hold it: the panel reads booleans, the checkpoint writer records a word. */

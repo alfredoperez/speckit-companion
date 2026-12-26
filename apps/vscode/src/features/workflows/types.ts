@@ -128,8 +128,7 @@ export interface WorkflowCommandConfig {
  * Previous step/substep state before a transition
  */
 export interface TransitionFrom {
-    step: string | null;
-    substep: string | null;
+    step: string |    substep: string | null;
 }
 
 /**

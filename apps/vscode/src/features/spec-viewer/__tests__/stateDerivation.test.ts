@@ -140,21 +140,12 @@ describe('deriveHighlights', () => {
 });
 
 describe('deriveActiveSubstep', () => {
-    it('falls back to top-level `progress` when no substeps are in flight', () => {
-        const ctx = makeContext({
-            currentStep: 'specify',
-            // top-level `progress` is a tolerated extra field on .spec-context.json
-            progress: 'exploring',
-        } as Partial<SpecContext> as SpecContext);
-        expect(deriveActiveSubstep(ctx)).toEqual({ step: 'specify', name: 'exploring' });
-    });
-
-    it('returns null when neither substeps nor progress is present', () => {
+    it('returns null when no substep is in flight', () => {
         const ctx = makeContext({ currentStep: 'plan' });
         expect(deriveActiveSubstep(ctx)).toBeNull();
     });
 
-    it('prefers in-flight substep over top-level progress', () => {
+    it('names the substep in flight', () => {
         const ctx = makeContext({
             currentStep: 'specify',
             status: 'specifying',
@@ -162,13 +153,26 @@ describe('deriveActiveSubstep', () => {
                 { step: 'specify', substep: null,              kind: 'start', from: { step: null, substep: null },    by: 'extension', at: '2026-01-01T00:00:00Z' },
                 { step: 'specify', substep: 'writing-spec', kind: 'start', from: { step: 'specify', substep: null }, by: 'extension', at: '2026-01-01T01:00:00Z' },
             ],
-            progress: 'exploring',
         } as Partial<SpecContext> as SpecContext);
         expect(deriveActiveSubstep(ctx)).toEqual({ step: 'specify', name: 'writing-spec' });
     });
 });
 
 describe('deriveViewerState', () => {
+    it('lists each file the tasks recorded once, beside what an older record kept', () => {
+        const state = deriveViewerState(makeContext({
+            files_modified: ['old.ts'],
+            task_summaries: { T001: { files: ['a.ts', 'b.ts'] }, T002: { files: ['b.ts'] }, T003: null, T004: { files: 'c.ts' } },
+        } as never));
+        expect(state.filesModified).toEqual(['old.ts', 'a.ts', 'b.ts']);
+        expect(deriveViewerState(makeContext()).filesModified).toBeUndefined();
+    });
+
+    it('reads the pull request number from its address, and drops an address that is not a web page', () => {
+        const state = deriveViewerState(makeContext({ prUrl: 'https://github.com/acme/app/pull/42' } as never));
+        expect(state).toMatchObject({ prUrl: 'https://github.com/acme/app/pull/42', prNumber: 42 });
+        expect(deriveViewerState(makeContext({ prUrl: 'javascript:alert(1)', prNumber: 4 } as never)).prUrl).toBeUndefined();
+    });
 
     it('reads a checkpoint the writer recorded as a word, not only as a flag', () => {
         // The checkpoint writer stores 'completed'; the panel wants a yes or no.

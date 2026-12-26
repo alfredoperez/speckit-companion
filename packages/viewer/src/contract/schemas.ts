@@ -77,7 +77,6 @@ export const SpecContextSchema = z.looseObject({
         .optional(),
     reviews: z.record(z.string(), z.looseObject({ fingerprint: z.string(), at: z.string() })).optional(),
     last_action: z.string().optional(),
-    progress: z.string().nullable().optional(),
     files_modified: z.array(z.string()).optional(),
     prUrl: z.string().optional(),
     prNumber: z.number().optional(),

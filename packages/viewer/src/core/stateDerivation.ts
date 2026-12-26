@@ -165,6 +165,23 @@ export function pickDecisions(ctx: Pick<SpecContext, 'decisions'>): ViewerDecisi
     });
 }
 
+/** The files the run touched: what each task recorded, plus any list an older record kept. */
+function pickFilesModified(ctx: SpecContext): string[] | undefined {
+    const files = new Set(coerceNameList(ctx.files_modified));
+    for (const task of Object.values(pickRecord<{ files?: unknown } | null>(ctx.task_summaries) ?? {})) {
+        for (const file of coerceNameList(task?.files)) files.add(file);
+    }
+    return files.size > 0 ? [...files] : undefined;
+}
+
+/** The pull request, only when the recorded address is a web page; its number comes from the address when none was recorded. */
+function pickPullRequest(ctx: SpecContext): { prUrl?: string; prNumber?: number } {
+    const url = optString(ctx.prUrl)?.trim();
+    if (!url || !/^https?:\/\/\S+$/i.test(url)) return {};
+    const number = asNumber(ctx.prNumber) ?? Number(/\/(?:pull|merge_requests)\/(\d+)/.exec(url)?.[1]);
+    return { prUrl: url, prNumber: number || undefined };
+}
+
 function hexSha(v: unknown): string | undefined {
     return typeof v === 'string' && /^[0-9a-f]{7,64}$/.test(v) ? v : undefined;
 }
@@ -459,7 +476,6 @@ export function deriveActiveSubstep(
         const active = entry?.substeps?.find(s => !s.completedAt);
         if (active) return { step, name: active.name };
     }
-    if (ctx.progress) return { step: ctx.currentStep, name: ctx.progress };
     return null;
 }
 
@@ -493,9 +509,8 @@ export function deriveViewerState<Footer = never, Step extends StepConfigLike = 
         taskSummaries: pickRecord<TaskSummary>(ctx.task_summaries),
         decisions: pickDecisions(ctx),
         concerns: pickConcerns(ctx),
-        filesModified: asStringArray(ctx.files_modified),
-        prUrl: asString(ctx.prUrl),
-        prNumber: asNumber(ctx.prNumber),
+        filesModified: pickFilesModified(ctx),
+        ...pickPullRequest(ctx),
         checkpointStatus: pickCheckpointStatus(ctx),
         stepSummaries: pickRecord<Record<string, unknown>>(ctx.step_summaries),
         reviewComments: pickReviewComments(ctx),
