@@ -88,13 +88,10 @@
 
 .dossier-timing__phase.is-in-flight .dossier-timing__dot {
     background: var(--sk-accent);
-    animation: activity-dot-pulse 2s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .dossier-timing__phase.is-in-flight .dossier-timing__dot {
-        animation: none;
-    }
+.dossier-timing__phase.is-live .dossier-timing__dot {
+    animation: activity-dot-pulse 2s ease-in-out infinite;
 }
 
 .dossier-timing__name {
@@ -682,10 +679,6 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-}
-
-.dossier-decision__rejected {
-    opacity: 0.82;
 }
 
 /* ── Coverage: requirement → task → test traceability ── */

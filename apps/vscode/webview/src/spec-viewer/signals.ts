@@ -22,6 +22,7 @@ export const {
     specMoved,
     overviewAvailable,
     showingOverview,
+    runIsLive,
     historyEntries,
 } = viewer;
 

@@ -186,7 +186,7 @@ body[data-read-only="true"] #markdown-content li.task-item input[type="checkbox"
   cursor: pointer;
   flex-shrink: 0;
   position: relative;
-  transition: all var(--sk-transition-fast);
+  transition: background var(--sk-transition-fast), border-color var(--sk-transition-fast);
 }
 
 #markdown-content li.task-item input[type="checkbox"]:hover {

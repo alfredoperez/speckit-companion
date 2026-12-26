@@ -12,7 +12,7 @@
   padding: 2px 0; /* Minimal vertical padding */
   margin-left: 0; /* No left margin - button now on right */
   border-radius: var(--sk-radius-sm);
-  transition: all var(--sk-transition-fast);
+  transition: background var(--sk-transition-fast);
   min-height: 24px;
   padding-right: 32px;
 }
@@ -84,7 +84,7 @@
   background: var(--sk-bg-secondary);
   color: var(--sk-text-secondary);
   opacity: 0;
-  transition: all var(--sk-transition-fast);
+  transition: opacity var(--sk-transition-fast), background var(--sk-transition-fast), color var(--sk-transition-fast), border-color var(--sk-transition-fast);
   cursor: pointer;
   display: flex;
   align-items: center;

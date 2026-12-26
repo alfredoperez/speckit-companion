@@ -1,6 +1,7 @@
 import { effect } from '@preact/signals';
-import { markdownHtml, navState, viewerMode, viewerState } from '../signals';
+import { markdownHtml, navState, runIsLive, viewerMode, viewerState } from '../signals';
 import { onAction } from '../host';
+import { isInFlightStatus } from '../../contract/specContext';
 import { TITLE_PREFIX } from '../../core/specTitle';
 import { formatStatusLabel } from '../../core/statuses';
 
@@ -42,6 +43,8 @@ export function SpecHeader() {
     const badgeText = planWaits ? 'Waiting for you' : vs ? formatStatusLabel(vs.status) : ns.badgeText;
     const statusClass = ns.report?.badgeTone ? `report-${ns.report.badgeTone}` : vs?.status ?? ns.specStatus ?? null;
 
+    const working = runIsLive.value && isInFlightStatus(vs?.status) && Object.values(vs?.stepHistory ?? {}).some(entry => entry.completedAt === null);
+
     const assistantName = ns.assistantName;
     const hasTerminal = !!ns.hasTerminal;
     const openQuestions = vs?.openQuestions ?? 0;
@@ -69,7 +72,7 @@ export function SpecHeader() {
                         <div class="spec-header-badges">
                             {badgeText && (
                                 <span
-                                    class={`spec-badge${statusClass ? ` spec-badge--${statusClass}` : ''}`}
+                                    class={`spec-badge${statusClass ? ` spec-badge--${statusClass}` : ''}${working ? ' is-working' : ''}`}
                                     title={ns.createdDate ? `${badgeText} · ${ns.createdDate}` : undefined}
                                 >
                                     {badgeText}

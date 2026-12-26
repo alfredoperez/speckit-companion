@@ -76,7 +76,9 @@ const first = await tab.evaluate(() => ({
     slotUnstyled: !document.getElementById('host-actions').closest('.sk-viewer'),
     tabs: [...document.querySelectorAll('.step-tab')].map((t) => t.dataset.phase),
     title: document.querySelector('.spec-header-title')?.textContent,
+    icon: (() => { const e = document.querySelector('.codicon'); return [getComputedStyle(e).fontFamily, e.getBoundingClientRect().width > 0]; })(),
 }));
+assert.deepEqual(first.icon, ['codicon', true], 'the icons draw with no icon font on the page');
 assert.ok(first.slotFirst, 'the actions slot shows above the rail and document');
 assert.ok(first.slotUnstyled, 'the slotted host content sits outside the viewer styles');
 assert.deepEqual(first.tabs.slice(0, 3), ['spec', 'plan', 'tasks'], 'the rail lists the documents');

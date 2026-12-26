@@ -5,12 +5,11 @@
 
 import { navState } from './signals';
 import { openDocumentAtFragment } from './documentLinks';
-import { prefersReducedMotion } from './toc';
+import { landOn } from 'speckit-viewer/view/land';
 import { slugForId } from 'speckit-viewer/core/markdown/ledger/primitives';
 
 const HOVER_DELAY_MS = 300;
 const HIDE_DELAY_MS = 120;
-const FLASH_MS = 1400;
 const MAX_CHARS = 220;
 const CHIP = 'a.lg-chip[data-ref]';
 
@@ -32,7 +31,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 interface Origin {
-    el: Element;
+    el: HTMLElement;
     label: string;
 }
 
@@ -42,8 +41,6 @@ let origin: Origin | null = null;
 let showTimer: number | undefined;
 let hideTimer: number | undefined;
 let cardChip: HTMLElement | null = null;
-
-const behavior = (): ScrollBehavior => (prefersReducedMotion() ? 'auto' : 'smooth');
 
 function targetFor(chip: Element): HTMLElement | null {
     const id = chip.getAttribute('data-ref');
@@ -137,13 +134,6 @@ function scheduleHide(): void {
     hideTimer = window.setTimeout(hideRefCard, HIDE_DELAY_MS);
 }
 
-export function flash(el: Element): void {
-    el.classList.remove('lg-flash');
-    void (el as HTMLElement).offsetWidth;
-    el.classList.add('lg-flash');
-    window.setTimeout(() => el.classList.remove('lg-flash'), FLASH_MS);
-}
-
 export function hideBackPill(): void {
     pill?.remove();
     pill = null;
@@ -169,8 +159,7 @@ export function goBack(): void {
     const from = origin;
     hideBackPill();
     if (!from || !from.el.isConnected) return;
-    from.el.scrollIntoView({ behavior: behavior(), block: 'center' });
-    flash(from.el);
+    landOn(from.el, 'center');
 }
 
 /** Scrolls to the chip's target and flashes it; a chip for another document switches to it first. */
@@ -191,8 +180,7 @@ export function jumpToRef(chip: HTMLElement): void {
     const row = chip.closest<HTMLElement>('[data-ref-target]');
     if (row === target) return;
     showBackPill({ el: row ?? chip, label: row?.dataset.refTarget ?? 'where you were' });
-    target.scrollIntoView({ behavior: behavior(), block: 'center' });
-    flash(target);
+    landOn(target, 'center');
 }
 
 let installed = false;

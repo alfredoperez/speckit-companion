@@ -7,6 +7,7 @@ import { coverageState, isTraced } from '../../core/coverageState';
 import { STEP_NAMES } from '../../contract/specContext';
 import { safeUrl } from '../../core/markdown/inline';
 import { onAction } from '../host';
+import { runIsLive } from '../signals';
 
 
 /**
@@ -89,7 +90,7 @@ export function OverviewTiming({ state }: { state: ViewerState }) {
                         <div
                             key={phase}
                             role="listitem"
-                            class={`dossier-timing__phase${inFlight ? ' is-in-flight' : ''}${folded ? ' is-folded' : ''}`}
+                            class={`dossier-timing__phase${inFlight ? ' is-in-flight' : ''}${inFlight && runIsLive.value ? ' is-live' : ''}${folded ? ' is-folded' : ''}`}
                         >
                             {index > 0 && <span class="dossier-timing__connector" aria-hidden="true" />}
                             <span class="dossier-timing__dot" aria-hidden="true" />

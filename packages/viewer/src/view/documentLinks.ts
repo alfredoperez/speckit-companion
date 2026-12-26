@@ -6,7 +6,7 @@
 import type { NavState, SpecDocument } from '../contract';
 import { navState, viewerMode } from './signals';
 import { slugify } from '../core/markdown/index';
-import { prefersReducedMotion } from './toc';
+import { landOn } from './land';
 import { onAction } from './host';
 
 
@@ -70,7 +70,7 @@ export function scrollToFragment(fragment: string): boolean {
     const byId = (id: string) => (id ? root.querySelector<HTMLElement>(`#${CSS.escape(id)}`) : null);
     const el = byId(fragment) ?? byId(slugify(fragment));
     if (!el) return false;
-    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    landOn(el, 'start');
     return true;
 }
 

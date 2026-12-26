@@ -118,7 +118,7 @@
 }
 
 .activity-actor-badge.is-extension {
-    color: var(--sk-accent);
+    color: color-mix(in srgb, var(--sk-accent) 75%, var(--sk-text-primary));
     border-color: color-mix(in srgb, var(--sk-accent) 60%, transparent);
     background: color-mix(in srgb, var(--sk-accent) 15%, transparent);
 }
@@ -184,7 +184,7 @@
 }
 
 .task-row__status.is-done {
-    color: var(--sk-success);
+    color: color-mix(in srgb, var(--sk-success) 80%, var(--sk-text-primary));
     border-color: color-mix(in srgb, var(--sk-success) 50%, transparent);
     background: color-mix(in srgb, var(--sk-success) 12%, transparent);
 }

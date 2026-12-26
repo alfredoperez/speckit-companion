@@ -6,6 +6,7 @@ import { render } from 'preact';
 import { SpecHeader } from '../SpecHeader';
 import { markdownHtml, navState, viewerState } from '../../signals';
 import { mockNavState } from '../__stories__/mockData';
+import type { NavState, ViewerState } from '../../types';
 
 function renderInto(): HTMLDivElement {
     const container = document.createElement('div');
@@ -51,6 +52,27 @@ describe('the status badge tooltip', () => {
             .toBe('COMPLETED · Apr 4, 2026');
 
         cleanup(container);
+    });
+});
+
+describe('the pulse of the status badge', () => {
+    const state = (completedAt: string | null) => ({ status: 'implementing', stepHistory: { implement: { startedAt: '2026-12-01T10:00:00Z', completedAt } } }) as unknown as ViewerState;
+    const pulses = (vs: ViewerState, nav: Partial<NavState> = {}) => {
+        viewerState.value = vs;
+        navState.value = mockNavState(nav);
+        const container = renderInto();
+        const on = container.querySelector('.spec-badge')!.classList.contains('is-working');
+        cleanup(container);
+        return on;
+    };
+
+    it('runs only while a run is going', () => {
+        expect(pulses(state(null))).toBe(true);
+        expect(pulses(state('2026-12-01T10:05:00Z'))).toBe(false);
+        expect(pulses(state(null), { live: false })).toBe(false);
+        expect(pulses(state(null), { runRecovery: { show: true, mode: 'stalled', message: '', minutesQuiet: 40 } })).toBe(false);
+        expect(pulses({ ...state(null), planQuestion: { question: 'Which?', answers: [] } } as unknown as ViewerState)).toBe(false);
+        expect(pulses({ ...state(null), status: 'implemented' } as unknown as ViewerState)).toBe(false);
     });
 });
 

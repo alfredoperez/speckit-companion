@@ -106,6 +106,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@vscode/codicons": "^0.0.45",
     "postcss": "^8.5.26",
     "esbuild": "^0.28.2"
   }

@@ -14,6 +14,11 @@ describe('reading column', () => {
         expect(rule(read('_tables.css'), '#markdown-content .table-scroll')).toContain('overflow-x: auto');
     });
 
+    it('glides only for a reader who allows motion', () => {
+        expect(rule(read('_base.css'), '.content-area')).not.toContain('scroll-behavior');
+        expect(read('_base.css')).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.content-area \{ scroll-behavior: smooth; \}/);
+    });
+
     it('fills its grid track so a long code line cannot push prose under the outline', () => {
         expect(rule(read('_base.css'), '.content-area > #markdown-content')).toContain('width: 100%');
     });

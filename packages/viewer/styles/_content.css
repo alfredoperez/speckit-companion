@@ -449,21 +449,24 @@ body[data-spec-status="tasks-done"] .spec-badge {
 }
 
 /* In-progress statuses — specifying / planning / tasking / implementing.
-   Warm working tint (the warning hue marks live runs) + gentle border
-   breath via the spec-badge-working keyframe. */
+   Warm working tint; the border breathes only while a run is going. */
 .spec-badge--specifying,
 .spec-badge--planning,
 .spec-badge--tasking,
 .spec-badge--implementing {
     background: var(--sk-warning-subtle);
     color: var(--sk-warning);
+}
+
+.spec-badge.is-working {
     animation: spec-badge-working 2.5s ease-in-out infinite;
 }
 
 /* Intermediate-done statuses — a phase finished, workflow continues. */
 .spec-badge--specified,
 .spec-badge--planned,
-.spec-badge--ready-to-implement {
+.spec-badge--ready-to-implement,
+.spec-badge--implemented {
     background: var(--sk-success-subtle);
     color: var(--sk-success);
 }

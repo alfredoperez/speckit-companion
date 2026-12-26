@@ -1,0 +1,242 @@
+{
+  "workflow": "companion",
+  "specName": "Moving through a spec",
+  "branch": "1236-moving-through-a-spec",
+  "coverage": {
+    "FR-001": {
+      "title": "The outline marks the pressed and the last entry",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/tocActiveSection.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "A jump shows where it landed",
+      "tasks": [
+        "T002"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/tocActiveSection.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "Entities and phases in the outline",
+      "tasks": [
+        "T001"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/tocDataToc.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "One selected row, in view, page at its top",
+      "tasks": [
+        "T003"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/NavigationBar.test.tsx",
+        "apps/vscode/webview/src/spec-viewer/__tests__/openAtTop.test.tsx"
+      ]
+    },
+    "FR-005": {
+      "title": "The badge pulses only while a run is live",
+      "tasks": [
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/SpecHeader.test.tsx"
+      ]
+    },
+    "FR-006": {
+      "title": "Reduced motion is honoured",
+      "tasks": [
+        "T002",
+        "T004"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/__tests__/readingCss.test.ts"
+      ]
+    },
+    "FR-007": {
+      "title": "The element brings its icons",
+      "tasks": [
+        "T005"
+      ],
+      "tests": [
+        "packages/viewer/tests/element/element.check.mjs"
+      ]
+    },
+    "FR-008": {
+      "title": "Small text is readable",
+      "tasks": [
+        "T004"
+      ]
+    }
+  },
+  "intent": "Always know where you are in a spec",
+  "size": "simple",
+  "source": "#1236",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:17:57.070Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:17:57.622Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:17:57.623Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:17:57.624Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:17:57.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "ai",
+      "at": "2026-12-26T20:17:57.933Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.350Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.350Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.350Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.350Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.350Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:17:58.422Z"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/toc.ts",
+        "packages/viewer/src/view/land.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/toc.ts",
+        "packages/viewer/src/view/land.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/toc.ts",
+        "packages/viewer/src/view/land.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/toc.ts",
+        "packages/viewer/src/view/land.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Built as the spec says",
+      "files": [
+        "packages/viewer/src/view/toc.ts",
+        "packages/viewer/src/view/land.ts"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "verified": [
+    {
+      "what": "Contrast of small text on 10 pages, light and dark",
+      "result": "none under 4.5 to 1"
+    },
+    {
+      "what": "Outline, jump, header, rail and page tests",
+      "command": "npx jest apps/vscode/webview/src/spec-viewer/__tests__ apps/vscode/webview/src/spec-viewer/components/__tests__ --silent",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 29.3,
+      "result": "Tests:       272 passed, 272 total · Snapshots:   0 total · Time:        24.257 s",
+      "commit": "466523a4",
+      "tree": "cefd5db2dc4069a333c065e85afa16e1c6cdde4c"
+    }
+  ],
+  "requirements_check": {
+    "ran": "worker",
+    "found": 5
+  }
+}
