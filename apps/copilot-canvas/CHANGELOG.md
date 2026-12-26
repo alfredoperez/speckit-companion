@@ -16,6 +16,7 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 ### Fixed
 
 - **Pages match their files.** Totals ==count every task and hand check==, and a story keeps the priority its spec gives it. <!-- area: copilot-app -->
+- **Icons on every page.** File links show ==a file icon==, and phases have the arrow that opens them. <!-- area: copilot-app -->
 
 ## [0.3.1] - 2026-12-09
 

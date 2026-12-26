@@ -26,6 +26,11 @@ export function shouldShowCharCount(count: number, max: number = MAX_CHARS): boo
     return count >= Math.floor(max * CHAR_COUNT_REVEAL_RATIO);
 }
 
+/** Which workflow the project is on: a saved one's name, `shipped`, or '' for its own configuration. */
+export function projectWorkflowLine(name: string): string {
+    return name === '' ? 'This project runs its own workflow.' : `This project runs the ${name} workflow.`;
+}
+
 /** Mac detection from the webview's navigator fields (platform preferred, userAgent fallback). */
 export function isMacPlatform(platform: string, userAgent: string): boolean {
     const p = (platform || '').toLowerCase();

@@ -150,6 +150,7 @@ export class SpecEditorProvider {
             installed: choice.installed,
             stepSpecify: `/${formatCommandForProvider(choice.entryCommand, undefined, dispatchRoot(root))}`,
             ...(choice.supportsAuto ? { supportsAuto: true } : {}),
+            ...(choice.projectWorkflow !== undefined ? { projectWorkflow: choice.projectWorkflow } : {}),
             ...(choice.specifyCommands?.length ? { specifyCommands: choice.specifyCommands } : {}),
         }));
 
@@ -355,6 +356,10 @@ export class SpecEditorProvider {
 
             case 'openReadme':
                 void vscode.commands.executeCommand('speckit.companion.openReadme');
+                break;
+
+            case 'openWorkflowBuilder':
+                void vscode.commands.executeCommand('speckit.companion.openPipelineBuilder', { projectRoot: this.project() });
                 break;
 
             case 'dismissInstallBanner':

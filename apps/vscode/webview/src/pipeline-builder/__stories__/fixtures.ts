@@ -131,7 +131,7 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'turbo',
             label: 'Turbo',
-            summary: 'For a small change you already understand. One short spec with its approach and task list, then the code. No plan step, no tasks step, no stops.',
+            summary: 'For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step, no stops.',
             size: 'smaller',
             folds: ['plan', 'tasks'],
             alsoWrites: [],
