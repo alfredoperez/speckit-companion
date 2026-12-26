@@ -1,0 +1,246 @@
+{
+  "workflow": "companion",
+  "specName": "A repository offers the projects in its folders",
+  "branch": "1168-nested-projects",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:07:33.215Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.164Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.407Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.408Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.409Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.410Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:07:34.560Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:07:34.718Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:07:34.719Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:07:34.743Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:09:01.022Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:09:01.278Z"
+    }
+  ],
+  "request": "Several projects: bugs, ideas and nested projects (slice 2: nested projects)\n\n## Context\n\nThe Specs list groups specs by project when several are open. Bugs, Ideas and Steering show only one project and don't say which. A repository opened at its root doesn't find projects in its folders. Rows for bugs and ideas have no menu.\n\n## Goal\n\nSeveral projects work the same in every pane.\n\n## Acceptance criteria\n\n- Bugs and Ideas group by project when more than one is open.\n- New Bug and New Idea ask which project, as New Spec does.\n- Steering shows the files of the project you pick, `project.md` included.\n- A repository with projects in its folders offers to open them, instead of offering to create one at the root.\n- Bug and idea rows have Copy path, Reveal and Delete. Delete asks first.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. the panes. 2. nested projects. 3. the row menu.\n- `apps/vscode/src/features/processes/processPaneProvider.ts`, `processCreateCommands.ts`; `core/projectRoot.ts`; `steeringExplorerProvider.ts`. Reuse the grouping the Specs list has.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Reading nested projects without opening them as folders"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The Specs view MUST offer to open projects found in the repository's folders",
+      "assumes": "assumption"
+    },
+    "FR-002": {
+      "title": "The search MUST skip installed packages and hidden folders",
+      "tests": [
+        "apps/vscode/src/core/__tests__/nestedProjects.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "Open Projects MUST add the picked folders beside the open one",
+      "tests": [
+        "apps/vscode/src/core/__tests__/nestedProjects.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Setting up the root MUST stay possible",
+      "assumes": "assumption"
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 2,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Opening a repository at its root leads to the projects inside it",
+  "size": "simple",
+  "source": "#1168",
+  "approach": "Search the folders once when the window checks for Spec Kit",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The Specs view offers the projects in a repository's folders",
+      "files": [
+        "apps/vscode/src/core/nestedProjects.ts",
+        "apps/vscode/src/speckit/detector.ts",
+        "package.json"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The Specs view offers the projects in a repository's folders",
+      "files": [
+        "apps/vscode/src/core/nestedProjects.ts",
+        "apps/vscode/src/speckit/detector.ts",
+        "package.json"
+      ],
+      "wave": "T001-T002"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Add the projects as folders of the window",
+      "why": "Every pane already works with several folders",
+      "rejected": "A second way to track projects inside one folder",
+      "by": "agent",
+      "at": "2026-12-26T03:08:54.162Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Opening a repository at its root leads to the projects inside it"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "VS Code reloads the window when a second folder is added",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.3,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "cdb4ca24",
+      "tree": "40f8ed1f682d07a3b34795f9f541536816406925"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "cdb4ca24",
+      "tree": "40f8ed1f682d07a3b34795f9f541536816406925"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 3 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:09:00.701Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:09:00.701Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:09:00.701Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:09:01.071Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:09:01.125Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:09:01.367Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

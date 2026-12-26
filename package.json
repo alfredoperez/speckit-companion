@@ -110,7 +110,17 @@
       {
         "view": "speckit.views.explorer",
         "contents": "SpecKit CLI detected. Initialize this workspace to start building with specs.\n\n[$(gear) Initialize Workspace](command:speckit.initWorkspace)",
-        "when": "speckit.cliInstalled && !speckit.detected"
+        "when": "speckit.cliInstalled && !speckit.detected && !speckit.nestedProjects"
+      },
+      {
+        "view": "speckit.views.explorer",
+        "contents": "This repository has Spec Kit projects in its folders. Open them to see their specs, one row for each project.\n\n[$(root-folder) Open Projects](command:speckit.openNestedProjects)",
+        "when": "speckit.nestedProjects && !speckit.detected"
+      },
+      {
+        "view": "speckit.views.explorer",
+        "contents": "[Set up this folder instead](command:speckit.initWorkspace)",
+        "when": "speckit.nestedProjects && !speckit.detected && speckit.cliInstalled"
       },
       {
         "view": "speckit.views.explorer",
@@ -146,6 +156,12 @@
         "category": "SpecKit",
         "enablement": "isWorkspaceTrusted",
         "icon": "$(rocket)"
+      },
+      {
+        "command": "speckit.openNestedProjects",
+        "title": "Open Projects in This Repository",
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
       },
       {
         "command": "speckit.create",
@@ -888,6 +904,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "speckit.openNestedProjects",
+          "when": "speckit.nestedProjects"
+        },
         {
           "command": "speckit.create"
         },

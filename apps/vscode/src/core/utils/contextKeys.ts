@@ -26,6 +26,8 @@ import * as vscode from 'vscode';
 export const CONTEXT_KEYS = {
     cliInstalled: 'speckit.cliInstalled',
     detected: 'speckit.detected',
+    /** The open repository has no Spec Kit files of its own, and folders inside it do. */
+    nestedProjects: 'speckit.nestedProjects',
     constitutionNeedsSetup: 'speckit.constitutionNeedsSetup',
     specsAllCollapsed: 'speckit.specs.allCollapsed',
     specsFilterActive: 'speckit.specs.filterActive',
@@ -93,6 +95,7 @@ export async function resetAllContextKeys(logger?: ContextKeyLogger): Promise<vo
     await Promise.all([
         setContextKey(CONTEXT_KEYS.cliInstalled, false, logger),
         setContextKey(CONTEXT_KEYS.detected, false, logger),
+        setContextKey(CONTEXT_KEYS.nestedProjects, false, logger),
         setContextKey(CONTEXT_KEYS.constitutionNeedsSetup, false, logger),
         setContextKey(CONTEXT_KEYS.specsAllCollapsed, true, logger),
         setContextKey(CONTEXT_KEYS.specsFilterActive, false, logger),

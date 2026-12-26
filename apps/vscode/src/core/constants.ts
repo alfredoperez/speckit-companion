@@ -23,6 +23,7 @@ export const Commands = {
     delete: 'speckit.delete',
     installCli: 'speckit.installCli',
     initWorkspace: 'speckit.initWorkspace',
+    openNestedProjects: 'speckit.openNestedProjects',
     upgradeCli: 'speckit.upgradeCli',
     upgradeProject: 'speckit.upgradeProject',
     upgradeAll: 'speckit.upgradeAll',
