@@ -28,7 +28,7 @@ import { createDispatcher, DispatcherMap } from '../../core/utils/dispatcher';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
-import { cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from './specPresets';
+import { BUNDLED_PRESETS, cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from './specPresets';
 import { runSpecifyPreset } from '../../speckit/processExtensions';
 import { stockRefusal } from './stockGuard';
 import { makeOverride, removeOverride } from './stockOverride';
@@ -1176,6 +1176,9 @@ export class PipelineBuilderPanel {
                 : `It replaces or changes: ${what}.`);
             if (verb === 'update') {
                 lines.push('Changes you made to its files here are lost.');
+                lines.push(BUNDLED_PRESETS.includes(id)
+                    ? `This installs Spec Kit's own ${id}, in place of the one here.`
+                    : 'Spec Kit removes it before it downloads the new one, so a failed download leaves it removed.');
                 lines.push(`It keeps priority ${installed.priority}.${installed.enabled ? '' : ' It is off here, and the update turns it on.'}`);
             }
             if (installed.clashes.length) {

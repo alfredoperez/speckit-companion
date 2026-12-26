@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { activeCatalogs } from './specCatalogs';
+import { installableCatalogs } from './specCatalogs';
 import { PRESET_ID_PATTERN, PRESET_QUERY_PATTERN, SpecPreset, SpecPresetItem } from '../../protocol/pipeline';
 
 const PRESETS_REL = path.join('.specify', 'presets');
@@ -12,7 +12,7 @@ const COMPANION_TEMPLATES = [
     'checklist-template', 'agent-file-template',
 ];
 /** Shipped inside Spec Kit, which adds them by name and records them as `local`. */
-const BUNDLED_PRESETS = ['lean', 'constitution-sync'];
+export const BUNDLED_PRESETS = ['lean', 'constitution-sync'];
 const STRATEGIES = ['replace', 'prepend', 'append', 'wrap', 'replace-section'];
 
 export type PresetVerb = 'search' | 'add' | 'update' | 'remove';
@@ -117,7 +117,7 @@ export function readSpecPresets(root: string): SpecPreset[] {
     const listed = loadJson(path.join(dir, '.registry'))?.presets;
     const registry = (listed && typeof listed === 'object' && !Array.isArray(listed) ? listed : {}) as Record<string, Record<string, unknown>>;
     const commands = companionCommands(root);
-    const installable = new Set(activeCatalogs(root, 'preset').filter(c => c.installAllowed).map(c => c.name));
+    const installable = new Set(installableCatalogs(root, 'preset').map(catalog => catalog.name));
     const priorityOf = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value >= 1 ? value : 10;
     const gone = Object.keys(registry).filter(id => PRESET_ID_PATTERN.test(id) && !ids.includes(id)).sort()
         .map((id): SpecPreset => ({

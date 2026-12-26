@@ -168,24 +168,34 @@
   },
   "verified": [
     {
-      "what": "related tests",
-      "command": "npx jest -c /tmp/sp-vscode/jest.fast.js --maxWorkers=3 specPresets PresetsPanel builderPanel.spec",
-      "source": "derived",
-      "exitCode": 0,
-      "durationSeconds": 6.1,
-      "result": "Snapshots:   0 total · Time:        2.913 s, estimated 6 s · Ran all test suites matching /specPresets|PresetsPanel|builderPanel.spec/i.",
-      "commit": "15b5823c",
-      "tree": "6665446a27515b4884b0a828504eeadfcb8d3fe4"
-    },
-    {
       "what": "type check",
       "command": "npx tsc --noEmit -p ./",
       "source": "derived",
       "exitCode": 0,
-      "durationSeconds": 8.1,
+      "durationSeconds": 6.9,
       "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
-      "commit": "15b5823c",
-      "tree": "13074cbb4c2353994a1d4704f8e6a2c9fdfad1c7"
+      "commit": "49389caf",
+      "tree": "7a9f8bb340b36f696a01db7670071732adbc0c04"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "49389caf",
+      "tree": "7a9f8bb340b36f696a01db7670071732adbc0c04"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 specPresets PresetsPanel builderPanel.spec",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 15.7,
+      "result": "Snapshots:   0 total · Time:        14.104 s, estimated 64 s · Ran all test suites matching /specPresets|PresetsPanel|builderPanel.spec/i.",
+      "commit": "49389caf",
+      "tree": "7a9f8bb340b36f696a01db7670071732adbc0c04"
     }
   ],
   "risk": {
@@ -203,6 +213,19 @@
       "finishedAt": "2026-12-26T02:21:08.094Z",
       "added": [],
       "completed": true
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:23:26.567Z"
     }
   ]
 }

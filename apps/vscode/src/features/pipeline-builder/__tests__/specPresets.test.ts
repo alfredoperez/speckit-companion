@@ -148,6 +148,21 @@ describe('which presets an update can put back', () => {
         expect(byName()).toEqual({ lean: true, mine: false, listed: false, official: true });
     });
 
+    it.each([
+        ['broken YAML', 'catalogs: ['], ['a list that is not one', 'catalogs: 5'],
+        ['an address that is not https', 'catalogs:\n  - { name: default, url: "http://a.test/c.json", install_allowed: true }'],
+    ])('trusts only the bundled ones when the file has %s, which Spec Kit refuses', (_, text) => {
+        write(root, '.specify/preset-catalogs.yml', text);
+        expect(byName()).toEqual({ lean: true, mine: false, listed: false, official: false });
+    });
+
+    it('does not trust a catalog behind one that only lists', () => {
+        write(root, '.specify/preset-catalogs.yml', [
+            'catalogs:', '  - { name: default, url: "https://a.test/c.json", install_allowed: true, priority: 2 }',
+            '  - { name: community, url: "https://b.test/c.json", priority: 1 }', ''].join('\n'));
+        expect(byName().official).toBe(false);
+    });
+
     it("follows the project's own catalog file", () => {
         write(root, '.specify/preset-catalogs.yml',
             'catalogs:\n  - { name: community, url: "https://b.test/c.json", install_allowed: true }\n');

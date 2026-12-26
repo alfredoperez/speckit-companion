@@ -12,36 +12,56 @@ export interface SpecCatalog {
     installAllowed: boolean;
 }
 
-/** The catalogs one `<kind>-catalogs.yml` names, or null when it names none. */
+const HTTPS = /^https:\/\/[^\s/]+/i;
+
+/** The catalogs one `<kind>-catalogs.yml` names; null when it names none, empty when Spec Kit would refuse the file. */
 function configured(file: string): SpecCatalog[] | null {
-    let rows: unknown;
-    try {
-        rows = (yaml.load(fs.readFileSync(file, 'utf8')) as { catalogs?: unknown } | null)?.catalogs;
-    } catch { return null; }
-    if (!Array.isArray(rows)) { return null; }
-    const found = rows
-        .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object' && Boolean(String((row as Record<string, unknown>).url ?? '').trim()))
-        .map((row, index) => ({
-            name: String(row.name ?? '').trim() || `catalog-${index + 1}`,
-            url: String(row.url).trim(),
+    let text: string;
+    try { text = fs.readFileSync(file, 'utf8'); } catch (error) {
+        return (error as NodeJS.ErrnoException).code === 'ENOENT' ? null : [];
+    }
+    let doc: unknown;
+    try { doc = yaml.load(text); } catch { return []; }
+    if (doc === undefined || doc === null) { return null; }
+    if (typeof doc !== 'object' || Array.isArray(doc)) { return []; }
+    const rows = (doc as { catalogs?: unknown }).catalogs;
+    if (rows === undefined || rows === null) { return null; }
+    if (!Array.isArray(rows)) { return []; }
+    const found: Array<SpecCatalog & { priority: number }> = [];
+    for (const [index, row] of rows.entries()) {
+        if (!row || typeof row !== 'object' || Array.isArray(row)) { return []; }
+        const url = String(row.url ?? '').trim();
+        if (!url) { continue; }
+        const priority = row.priority === undefined ? index + 1 : Number(row.priority);
+        if (!HTTPS.test(url) || typeof row.priority === 'boolean' || row.priority === null || !Number.isFinite(priority)) { return []; }
+        found.push({
+            url, priority: Math.trunc(priority),
+            name: String(row.name ?? '').trim() || `catalog-${found.length + 1}`,
             installAllowed: typeof row.install_allowed === 'string'
                 ? ['true', 'yes', '1'].includes(row.install_allowed.trim().toLowerCase())
                 : Boolean(row.install_allowed),
-            priority: Number.isInteger(Number(row.priority)) && row.priority != null ? Number(row.priority) : index + 1,
-        }))
-        .sort((a, b) => a.priority - b.priority)
+        });
+    }
+    if (!found.length) { return null; }
+    return found.sort((one, two) => one.priority - two.priority)
         .map(({ name, url, installAllowed }) => ({ name, url, installAllowed }));
-    return found.length ? found : null;
 }
 
 /** Spec Kit's own order: the environment, the project's file, the user's file, then its two public catalogs. */
 export function activeCatalogs(root: string, kind: CatalogKind, home = os.homedir()): SpecCatalog[] {
     const fromEnv = process.env[`SPECKIT_${kind.toUpperCase()}_CATALOG_URL`]?.trim();
-    if (fromEnv) { return [{ name: 'custom', url: fromEnv, installAllowed: true }]; }
+    if (fromEnv) { return HTTPS.test(fromEnv) ? [{ name: 'custom', url: fromEnv, installAllowed: true }] : []; }
     const file = path.join('.specify', `${kind}-catalogs.yml`);
     const base = `https://raw.githubusercontent.com/github/spec-kit/main/${kind}s`;
     return configured(path.join(root, file)) ?? configured(path.join(home, file)) ?? [
         { name: 'default', url: `${base}/catalog.json`, installAllowed: true },
         { name: 'community', url: `${base}/catalog.community.json`, installAllowed: false },
     ];
+}
+
+/** The catalogs an add by name is sure to work from: Spec Kit takes the first catalog that lists an id, so one it only lists hides those after it. */
+export function installableCatalogs(root: string, kind: CatalogKind): SpecCatalog[] {
+    const all = activeCatalogs(root, kind);
+    const stop = all.findIndex(catalog => !catalog.installAllowed);
+    return stop < 0 ? all : all.slice(0, stop);
 }
