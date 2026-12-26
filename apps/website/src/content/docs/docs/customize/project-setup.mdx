@@ -39,6 +39,19 @@ A bundle adds an extension and its workflow in one step. Before you add one, the
 
 Add, update, turn off or remove a workflow from its row. Spec Kit refuses to run one that is off. A workflow whose file you put there yourself has no such changes, since Spec Kit has no record of it; edit or delete its file instead.
 
+### Run a workflow
+
+**Run…** on a workflow opens a form with what that workflow asks for, and shows the command. Press **Run** and it starts in a terminal.
+
+The run stops at each review. Open the spec it is working on: the footer shows the review's message and its own answers as buttons.
+
+- **Approve** goes on to the next step. It never answers a later review.
+- **Reject** keeps the run at the same review when the workflow allows another try, which Companion's own does. Change the document, then answer again. In a workflow that ends on a rejection, the run ends.
+- **Resume** shows when a step failed. It runs that step again and goes on.
+- **Leave this run** puts the normal buttons back, so you can go on by hand. The run stays where it is.
+
+A run you start in a terminal shows the same buttons. In a terminal Spec Kit asks right there; if that terminal is in this window, the button answers it for you, and if not, the footer says to answer it where it runs. A run that fails before it has a spec shows only in its terminal.
+
 ## Draw a workflow on the board
 
 In a stock Spec Kit project, **Draw** on the Workflows tab shows that workflow on the board. It changes no file: a run picks its workflow when it starts, with `specify workflow run <id>`.

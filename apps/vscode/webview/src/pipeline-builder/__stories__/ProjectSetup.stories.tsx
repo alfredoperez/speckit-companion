@@ -6,6 +6,7 @@ import type { Meta, StoryObj } from '@storybook/preact';
 import type { ProjectSetup as Setup, SetupChange, SetupItem, SetupTab, SetupVerb, SpecKeeping } from '../../../../src/protocol/setup';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
 import { IgnoreDialog } from '../KeepingSpecs';
+import { RunDialog } from '../RunDialog';
 import { SetupDialog } from '../SetupDialog';
 import { SETUP } from './fixtures';
 
@@ -29,7 +30,7 @@ function show(tab: SetupTab, over: Partial<ProjectSetupProps> = {}, width?: stri
     return (
         <div class="builder" style={{ minHeight: '640px', width }}>
             <ProjectSetup setup={SETUP} tab={tab} onTab={noop}
-                onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onOpenLink={noop}
+                onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onRunWorkflow={noop} onOpenLink={noop}
                 onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />
         </div>
     );
@@ -166,6 +167,15 @@ export const SetupKeepingAsk: Story = {
         <>
             {show('keeping')}
             <div class="builder pb-su-over"><IgnoreDialog keeping={SETUP.keeping} onRun={noop} onCancel={noop} /></div>
+        </>
+    ),
+};
+export const SetupRunWorkflow: Story = {
+    name: '34 · Runs a workflow with what it asks for',
+    render: () => (
+        <>
+            {show('workflow')}
+            <div class="builder pb-su-over"><RunDialog item={SETUP.installed.workflow[0]} onRun={noop} onCancel={noop} /></div>
         </>
     ),
 };

@@ -1,0 +1,5 @@
+/* A workflow run's footer says why it waits, so a narrow panel gives the words a line of their own. */
+@media (max-width: 700px) {
+    .actions.run-footer { flex-wrap: wrap; }
+    .actions.run-footer .footer-context { flex: 1 0 100%; max-width: none; overflow: visible; white-space: normal; }
+}

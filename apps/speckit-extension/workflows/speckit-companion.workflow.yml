@@ -79,7 +79,7 @@ steps:
         message: "{{ steps.place.output.data.review }}"
         show_file: "{{ steps.place.output.data.spec_file }}"
         options: [approve, reject]
-        on_reject: abort
+        on_reject: retry
         verdict_input: review_spec
       - id: plan
         command: speckit.companion.plan
@@ -91,7 +91,7 @@ steps:
         message: "Review the plan before the next step."
         show_file: "{{ steps.place.output.data.plan_file }}"
         options: [approve, reject]
-        on_reject: abort
+        on_reject: retry
         verdict_input: review_plan
       # Approving the gate above never answers a question the plan left open; resume re-checks.
       - id: plan-answered

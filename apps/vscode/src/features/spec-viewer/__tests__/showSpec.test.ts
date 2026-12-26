@@ -130,7 +130,7 @@ describe('SpecViewerProvider.showSpec', () => {
         const lastArg = () => {
             const calls = (generateHtml as jest.Mock).mock.calls;
             const call = calls[calls.length - 1];
-            return call[call.length - 5];
+            return call[call.length - 6];
         };
         const fileBytes = (files: Record<string, string>) => (uri: vscode.Uri) =>
             files[uri.fsPath] === undefined
@@ -247,7 +247,7 @@ describe('SpecViewerProvider.showSpec', () => {
 
             expect(navState.reviewChanges).toEqual({ spec: { reviewedAt: reviewed.reviews!.spec!.at } });
             const calls = (generateHtml as jest.Mock).mock.calls;
-            expect(calls[calls.length - 1].at(-1)).toEqual(navState.reviewChanges);
+            expect(calls[calls.length - 1].at(-2)).toEqual(navState.reviewChanges);
             expect(navState.stalenessMap.plan.isStale).toBe(true);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });

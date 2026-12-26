@@ -90,7 +90,7 @@ specify workflow resume <run id> --input review_spec=approve
 specify workflow resume <run id> --input review_plan=approve
 ```
 
-`reject` stops the run. Each gate has its own input, so approving the spec never approves the plan. 
+`reject` keeps the run at that gate, so you can change the document and answer again. In VS Code the same answers are [buttons in the spec's footer](/docs/customize/project-setup#run-a-workflow). Each gate has its own input, so approving the spec never approves the plan. 
 
 A question stops the run until you answer it. When the spec still asks something, the run fails at **spec-answered**, with the questions in the specify step's output above it: run the specify command naming that spec folder, with your answers, then resume. When the plan asks something, approving its gate does not answer it: run the plan command with your answer, then resume.
 

@@ -37,6 +37,7 @@ import { missingCommands, setupRunner } from './setupRunner';
 import { followIntegration } from '../../speckit/integrationProvider';
 import { inSequence, resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
 import { detectShell } from '../../core/utils/shellDetection';
+import { startRun } from '../workflow-runs/runCommands';
 import { ignoreSpecs, readKeeping } from './keepingSpecs';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
@@ -320,6 +321,15 @@ export class PipelineBuilderPanel {
         changeSetup: message => this.changeSetup(message),
         showSetupTerminal: () => this.runner.showTerminal(),
         clearSetupChange: () => this.runner.clear(),
+        runWorkflow: async ({ id, values }) => {
+            const item = readInstalled(this.workspaceRoot).workflow.find(entry => entry.id === id);
+            if (!item?.inputs || !item.enabled) { this.say('That workflow is not here to run any more.'); return; }
+            try {
+                await startRun(this.context, this.workspaceRoot, id, values);
+            } catch (error) {
+                void vscode.window.showWarningMessage(error instanceof Error ? error.message : String(error));
+            }
+        },
         ignoreSpecs: async ({ shown }) => {
             if (this.ignoring) { return; }
             this.ignoring = true;

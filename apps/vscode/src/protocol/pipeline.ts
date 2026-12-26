@@ -884,6 +884,8 @@ export type BuilderToExtensionMessage =
     | { type: 'readSetupCatalogs' }
     /** Open the repository of something a catalog lists. */
     | { type: 'openSetupLink'; kind: SetupKind; id: string }
+    /** Start an installed workflow with what its form holds. */
+    | { type: 'runWorkflow'; id: string; values: Record<string, string> }
     /** Add the spec folders to the project's `.gitignore`, after its dialog said yes. */
     | { type: 'ignoreSpecs'; shown: string[] }
     /** Ask for the last run's outcome per hook; answered with `hookRuns`. Reads only. */

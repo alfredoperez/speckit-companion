@@ -76,6 +76,7 @@ import type { ReviewedDoc } from "speckit-viewer/contract";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
 import { readBugReport } from "../bugs/bugReports";
 import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
+import { answerRun, leaveRun } from "../workflow-runs/runCommands";
 import { clarificationsIn } from "../reports/clarifications";
 import { buildAnswerPrompt, stageReportAnswer } from "../reports/reportAnswers";
 import type { ReviewComment, ReviewCommentDoc } from "../../core/types/specContext";
@@ -207,6 +208,15 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     },
     reportAction: (msg, dir, deps) => handleReportAction(dir, msg.id, deps),
     reportAnswer: (msg, dir, deps) => handleReportAnswer(dir, msg, deps),
+    workflowRunAction: async (msg, dir, deps) => {
+      const root = getProjectRootForPath(dir);
+      if (!root) return;
+      if (msg.leave) await leaveRun(deps.context, msg.runId);
+      else if (!(await answerRun(root, dir, msg))) {
+        void vscode.window.showInformationMessage("That run has moved on. The footer shows where it is now.");
+      }
+      await deps.refreshContextIfDisplaying(path.join(dir, SPEC_CONTEXT_FILENAME));
+    },
     openFile: (msg, dir, deps) => handleOpenFile(dir, msg.filename, deps, validLine(msg.line)),
     openIdea: (msg, dir) => handleOpenIdea(dir, msg.folder),
     openSpecFolder: (msg, dir) => handleOpenSpecFolder(dir, msg.folder),

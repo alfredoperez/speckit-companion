@@ -61,6 +61,25 @@ describe('FooterActions — single source (viewerState)', () => {
         viewerState.value = null;
     });
 
+    it("shows a waiting run's own answers instead of its buttons, and sends the one pressed", () => {
+        const sent: unknown[] = [];
+        const post = jest.spyOn((globalThis as unknown as { vscode: { postMessage: (m: unknown) => void } }).vscode, 'postMessage')
+            .mockImplementation(message => { sent.push(message); });
+        viewerState.value = vs({ footer: [{ id: 'approve', label: 'Plan', scope: 'step', tooltip: 'continue' }] });
+        const run = { runId: 'a1', workflow: 'Mini', step: 'review-spec', state: 'review' as const, message: 'Look.', choices: ['approve', 'reject'] };
+        navState.value = { ...mockNavState(), workflowRun: run };
+        const c = renderInto();
+        expect(labels(c)).toEqual(['Leave this run', 'Reject', 'Approve']);
+        Array.from(c.querySelectorAll('button')).at(-1)!.click();
+        expect(sent).toEqual([{ type: 'workflowRunAction', runId: 'a1', step: 'review-spec', choice: 'approve' }]);
+        cleanup(c);
+        navState.value = { ...mockNavState(), workflowRun: { ...run, elsewhere: true } };
+        const away = renderInto();
+        expect(labels(away)).toEqual(['Leave this run']);
+        cleanup(away);
+        post.mockRestore();
+    });
+
     it('never renders a Generating footer pill (consolidated onto the step tab)', () => {
         viewerState.value = vs({
             status: 'planning',

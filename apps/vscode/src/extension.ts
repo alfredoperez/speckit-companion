@@ -43,6 +43,7 @@ import { startWhenTrusted } from './core/workspaceTrust';
 import { BUG_SET } from './features/bugs/bugReports';
 import { bugsPaneConfig } from './features/bugs/bugsPane';
 import { WORKFLOW_RUNS_DIR } from './features/bugs/engineRuns';
+import { watchRunTerminals } from './features/workflow-runs/runCommands';
 import { ideaSetOf } from './features/ideas/ideaReports';
 import { ideasPaneConfig, ideasViewDescription } from './features/ideas/ideasPane';
 import { ProcessPaneProvider } from './features/processes/processPaneProvider';
@@ -250,6 +251,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
 
     context.subscriptions.push(
         settingsView,
+        ...watchRunTerminals(),
         // Command files can go while the view is hidden, and nothing watches every assistant's folder.
         settingsView.onDidChangeVisibility(({ visible }) => { if (visible) { overviewProvider.refreshHealth(); } }),
         specsTreeView,
@@ -399,13 +401,14 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
         processExtensionsWatcher.onDidDelete(refreshPanes.call);
         watching.push(processExtensionsWatcher, refreshPanes);
 
-        // A bug run moving past its review gate rewrites its state.json.
+        // A run that stops at a review or moves past it rewrites its state.json.
         const workflowRunsWatcher = vscode.workspace.createFileSystemWatcher(
             new vscode.RelativePattern(root, `${WORKFLOW_RUNS_DIR}/*/state.json`)
         );
         const refreshBugs = trailing(() => {
             bugsPane.refresh();
             void specViewer.refreshReportPanels('bugs');
+            void specViewer.refreshOpenPanels();
         }, 300);
         workflowRunsWatcher.onDidCreate(refreshBugs.call);
         workflowRunsWatcher.onDidChange(refreshBugs.call);

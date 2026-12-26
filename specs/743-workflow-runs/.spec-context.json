@@ -1,0 +1,215 @@
+{
+  "workflow": "companion",
+  "specName": "Start a workflow run and pass its reviews with buttons",
+  "branch": "1147-workflow-runs",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:33:01.771Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:33:02.775Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:33:02.924Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:33:02.925Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:33:02.926Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:33:02.927Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:33:03.045Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.208Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.209Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:37:33.242Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:37:34.209Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:37:34.430Z"
+    }
+  ],
+  "request": "#1147 Start and approve a workflow run without the terminal\n\n## Context\n\nCompanion's pipeline runs on Spec Kit's workflow engine, but a run starts in the terminal and stops at each review gate until you type a resume command.\n\n## Goal\n\nStart a workflow run from Companion and pass its review gates with buttons.\n\n## Acceptance criteria\n\n- A Run button on a workflow asks what that workflow asks for, and starts the run.\n- A run paused at a review gate shows that gate's own answers as buttons in the spec viewer's footer.\n- Rejecting a gate can go back and try again, instead of ending the run.\n- A run that failed shows as failed, with Resume.\n- Approving the spec's gate never approves the plan's gate.\n- A full Companion run goes from request to done with both gates passed by button.\n- A run started in the terminal shows the same state and the same buttons.\n\nWaits on #1145, #1174 and design round D3 (the request box, a run in progress, a paused gate).\n\n<details><summary>Technical details</summary>\n\n- CLI: `specify workflow run <id> --input spec=\"...\"`, `specify workflow resume <run id> --input review_spec=approve` (and `review_plan`), `specify workflow status`.\n- Run state: `apps/vscode/src/features/bugs/engineRuns.ts` already reads `.specify/workflows/runs` for the bug pages.\n- Build the form from the workflow's `inputs`. `specify workflow status --json` gives the paused gate's message and options.\n- `engineRuns.ts` reads only the `bugfix` workflow today.\n- The viewer asks through `onAction`; the host sends the command.\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "The form MUST be built from the workflow file's own inputs, and MUST leave out the ones a review reads its answer from."
+    },
+    "FR-002": {
+      "title": "Text a person typed MUST reach the command through a file or a checked pattern, never spliced into the shell line."
+    },
+    "FR-003": {
+      "title": "An answer MUST be checked against the run's files again before it is given."
+    },
+    "FR-004": {
+      "title": "An answer MUST NOT pass more than the review it was pressed for."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Start a workflow run and pass its reviews with buttons",
+  "size": "simple",
+  "approach": "Read the run's folder, answer through each review's own input",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Run form, review buttons and resume",
+      "wave": "T001-T006"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Run form, review buttons and resume"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:37:34.248Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:37:34.290Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:37:34.504Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}
