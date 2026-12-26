@@ -113,14 +113,18 @@ describe('the stock workflow read from a project', () => {
             '  - { id: again, type: do-while, condition: "{{ inputs.more }}", max_iterations: 5, steps: [{ id: c, command: speckit.converge }] }',
             '  - { id: check, type: gate, message: Look, options: [Yes, Reject], on_reject: retry, show_file: spec.md }',
             '  - { id: many, type: fan-out }',
+            '  - { id: odd, type: shell, run: { toString: x }, message: { toString: x } }',
+            '  - { id: script, type: shell, run: "set -e\\nrm -rf build" }',
             '  - { id: broken }', ''].join('\n'));
         expect(readStockWorkflow(root).steps.map(({ kind, label, runs, holds, gate }) => ({ kind, label, runs, holds, gate }))).toEqual([
-            { kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize it' },
+            { kind: 'prompt', label: 'Ask your assistant', runs: 'Summarize it …' },
             { kind: 'shell', label: 'Run in the shell', runs: 'npm test' },
             { kind: 'branch', label: 'Pick one way', runs: 'steps.checks.output.ok', holds: 2 },
             { kind: 'loop', label: 'Repeat, up to 5 times', runs: 'while inputs.more', holds: 1 },
             { kind: 'gate', label: 'Look', gate: { answers: ['Yes', 'Reject'], onReject: 'Reject asks you again', file: 'spec.md' } },
             { kind: 'other', label: 'Another kind of step', runs: 'fan-out' },
+            { kind: 'shell', label: 'Run in the shell', runs: '' },
+            { kind: 'shell', label: 'Run in the shell', runs: 'set -e …' },
             { kind: 'other', label: 'A step that names no command', runs: 'Spec Kit refuses this workflow' },
         ]);
     });

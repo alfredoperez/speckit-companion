@@ -43,6 +43,9 @@ export interface StockHook {
     enabled?: boolean;
 }
 
+/** `other` is a kind this board has no card of its own for; its `runs` names it. */
+export type StockStepKind = 'command' | 'prompt' | 'shell' | 'gate' | 'branch' | 'loop' | 'other';
+
 /**
  * A project running stock Spec Kit, drawn by the same panel.
  *
@@ -50,9 +53,6 @@ export interface StockHook {
  * no `companion.yml`, so the board is read from the project's own stock files
  * and the only thing it can change is what stock Spec Kit itself offers.
  */
-/** `other` is a kind this board has no card of its own for; its `runs` names it. */
-export type StockStepKind = 'command' | 'prompt' | 'shell' | 'gate' | 'branch' | 'loop' | 'other';
-
 export interface StockStepRow {
     id: string;
     /** The command it dispatches. Empty for every other kind. */
