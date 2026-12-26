@@ -316,7 +316,8 @@ def _end_run(log: list, step: str, by: str) -> None:
 
 def _built_in_parts(log: list) -> bool:
     """Whether one implement run followed another with no converge between them."""
-    steps = [(e.get("step"), _entry_kind(e)) for e in log if isinstance(e, dict) and _is_step_level(e)]
+    steps = [(e.get("step"), _entry_kind(e)) for e in log
+             if isinstance(e, dict) and e.get("step") in ("implement", "converge") and _is_step_level(e)]
     return any(pair == (("implement", "complete"), ("implement", "start")) for pair in zip(steps, steps[1:]))
 
 
