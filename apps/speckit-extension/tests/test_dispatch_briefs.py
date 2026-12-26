@@ -156,6 +156,11 @@ class DispatchBriefs(unittest.TestCase):
                 "## Functional Requirements\n\nFR-001: rename a stage.\n")
         self.assertEqual(dispatch_briefs.design_docs(self._feature(spec)), [])
 
+    def test_a_pinned_endpoint_calls_for_contracts_under_the_new_and_the_old_heading(self):
+        for heading in ("Exact values to keep", "Verbatim Constraints"):
+            spec = f"# spec\n\n## Functional Requirements\n\nFR-001: rename a stage.\n\n## {heading}\n\n- endpoint `/things`\n"
+            self.assertEqual(dispatch_briefs.design_docs(self._feature(spec)), ["contracts/"], heading)
+
     def test_any_interface_others_build_against_calls_for_contracts(self):
         def docs(rule):
             return dispatch_briefs.design_docs(self._feature(f"# spec\n\n## Functional Requirements\n\nFR-001: {rule}\n"))

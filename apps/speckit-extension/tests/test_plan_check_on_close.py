@@ -40,7 +40,7 @@ class ClosingThePlanStep(unittest.TestCase):
         return json.loads((self.fd / ".spec-context.json").read_text(encoding="utf-8"))
 
     def _checks(self):
-        return [v for v in self._ctx().get("verified", []) if v["what"] == "plan blocks check out"]
+        return [v for v in self._ctx().get("verified", []) if v["what"] == "The plan's diagrams and code references"]
 
     def test_a_valid_block_is_recorded_with_exit_zero(self):
         self._plan(GOOD)
@@ -80,6 +80,14 @@ class ClosingThePlanStep(unittest.TestCase):
         self._plan(GOOD)
         self._run("--step", "plan", "--substep", "research", "--finish")
         self.assertEqual(self._checks(), [])
+
+    def test_a_record_under_the_old_title_is_replaced(self):
+        (self.fd / ".spec-context.json").write_text(json.dumps({"verified": [
+            {"what": "plan blocks check out", "exitCode": 1}, {"what": "tests", "exitCode": 0}]}), encoding="utf-8")
+        self._plan(GOOD)
+        self._run("--step", "plan", "--advance")
+        self.assertEqual([v["what"] for v in self._ctx()["verified"]], ["tests", "The plan's diagrams and code references"])
+
 
     def test_another_step_writes_nothing(self):
         self._plan(GOOD)

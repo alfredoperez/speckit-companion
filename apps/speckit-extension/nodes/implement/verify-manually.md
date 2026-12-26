@@ -15,8 +15,8 @@ Write `<feature_directory>/verify.md`, one check per acceptance scenario and Ver
 ```markdown
 # Verify by hand: [FEATURE NAME]
 
-Each line is something to do and what should happen. Tick what you see, not what
-you expect. A line you cannot do is a skip with a reason, never a pass.
+Each step is something to do and what should happen. Press Pass or Fail for what you
+see, not what you expect. Press Skip when you cannot do a step, and say why.
 
 - [ ] **Do:** open the todo list with three items, one starred
       **See:** the starred one shows a filled star; the others are outlines

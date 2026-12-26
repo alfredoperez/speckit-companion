@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every new spec states its non-goals, change-level rules and verification plan."""
+"""Every new spec states its non-goals, rules for this change and verification plan."""
 from __future__ import annotations
 
 import unittest
@@ -18,7 +18,7 @@ def node(body: str, node_id: str) -> str:
 class SpecSectionsTests(unittest.TestCase):
     def test_the_draft_asks_for_the_three_sections_and_allows_none(self) -> None:
         draft = node(SPECIFY, "draft-spec")
-        for section in ("**Non-goals**", "**Change-level rules**", "**Verification plan**"):
+        for section in ("**Non-goals**", "**Rules for this change**", "**Verification plan**"):
             with self.subTest(section=section):
                 self.assertIn(section, draft)
         self.assertIn('"None"', draft)

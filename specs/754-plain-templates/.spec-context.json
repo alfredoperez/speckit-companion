@@ -1,0 +1,172 @@
+{
+  "workflow": "companion",
+  "specName": "Companion's templates say it plainly",
+  "branch": "1237-templates-say-it-plainly",
+  "coverage": {
+    "FR-001": {
+      "title": "A new spec opens with two sentences on what changes",
+      "tasks": [
+        "T001"
+      ]
+    },
+    "FR-002": {
+      "title": "Terms are explained where they first appear",
+      "tasks": [
+        "T001"
+      ]
+    },
+    "FR-003": {
+      "title": "Two headings renamed, old specs still work",
+      "tasks": [
+        "T001"
+      ]
+    },
+    "FR-004": {
+      "title": "The plan check accepts files the build made",
+      "tasks": [
+        "T002"
+      ]
+    },
+    "FR-005": {
+      "title": "The check title reads right on pass and fail",
+      "tasks": [
+        "T002"
+      ]
+    },
+    "FR-006": {
+      "title": "The checklist uses the button words",
+      "tasks": [
+        "T003"
+      ]
+    }
+  },
+  "intent": "New specs and checks read plainly",
+  "size": "simple",
+  "source": "#1237",
+  "currentStep": "implement",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:55:57.436Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:55:59.030Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:55:59.031Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T19:55:59.032Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T19:55:59.033Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "ai",
+      "at": "2026-12-26T19:56:00.196Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:56:01.478Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:56:01.479Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:56:01.479Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T19:56:01.554Z"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Template parts, the plan check and its title",
+      "files": [
+        "apps/speckit-extension/nodes/specify/draft-spec.md",
+        "apps/speckit-extension/scripts/check_plan.py",
+        "apps/speckit-extension/scripts/capture.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Template parts, the plan check and its title",
+      "files": [
+        "apps/speckit-extension/nodes/specify/draft-spec.md",
+        "apps/speckit-extension/scripts/check_plan.py",
+        "apps/speckit-extension/scripts/capture.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Template parts, the plan check and its title",
+      "files": [
+        "apps/speckit-extension/nodes/specify/draft-spec.md",
+        "apps/speckit-extension/scripts/check_plan.py",
+        "apps/speckit-extension/scripts/capture.py"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "Plan check, plan close, brief and spec section tests",
+      "command": "cd apps/speckit-extension/tests && python3 -m unittest test_check_plan test_plan_check_on_close test_spec_sections test_dispatch_briefs",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 35.6,
+      "result": "Ran 180 tests in 35.252s · OK · [companion] Advanced plan in /var/folders/kl/wv5n_qp95k52p6fz00jb0r3c0000gn/T/plan-close-f5kjn2cb/specs/001-x/.spec-context.json (by=ai)",
+      "commit": "99af874d",
+      "tree": "234779bfcfa7c34574cac4a7398e4c65c77cfbff"
+    }
+  ],
+  "requirements_check": {
+    "ran": "worker",
+    "found": 2
+  }
+}

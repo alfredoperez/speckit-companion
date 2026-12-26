@@ -40,8 +40,8 @@ DOCS = {
                      "validation rules drawn from the requirements, and any state transitions",
     "contracts/": "what others build against (an API, a CLI, events, a library's exports, a file format, a "
                   "plugin's hooks, or a UI contract listing routes and the identifiers a consumer or test "
-                  "codes against), copying every identifier from "
-                  "the spec's Verbatim Constraints exactly. If the feature exposes no interface, write nothing "
+                  "codes against), copying every identifier exactly from "
+                  "the spec's 'Exact values to keep' section. If the feature exposes no interface, write nothing "
                   "and say so",
 }
 
@@ -64,11 +64,11 @@ _API = re.compile(r"\b(?:API|REST|GraphQL|gRPC|RPC|CLI)\b|(?i:\bapis?\b|\bendpoi
                   r"|\bplug-?ins?\b|\bextension points?\b)")
 
 
-_INTERFACE_HEADING = re.compile(r"^#{2,4}\s+(?:Functional Requirements|Verbatim Constraints)\b", re.IGNORECASE)
+_INTERFACE_HEADING = re.compile(r"^#{2,4}\s+(?:Functional Requirements|Exact values to keep|Verbatim Constraints)\b", re.IGNORECASE)
 
 
 def _interface_text(text: str) -> str:
-    """The body of the Functional Requirements and Verbatim Constraints sections."""
+    """The body of the Functional Requirements and Exact values to keep sections (once Verbatim Constraints)."""
     out, inside = [], False
     for line in text.splitlines():
         if line.startswith("#"):

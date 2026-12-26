@@ -240,7 +240,8 @@ def record_lowered_bar(feature_dir: Path) -> Path | None:
     return target
 
 
-PLAN_CHECK_WHAT = "plan blocks check out"
+PLAN_CHECK_WHAT = "The plan's diagrams and code references"
+OLD_PLAN_CHECK_WHAT = "plan blocks check out"
 
 
 PLAN_KINDS = (("calls", "blocks"), ("code", "code_blocks"), ("states", "state_blocks"), ("screens", "screens"))
@@ -282,6 +283,11 @@ def record_plan_report(feature_dir: Path, report: dict, started: float | None = 
         entry["warnings"] = ["exited 1"]
         print(f"[companion] Plan blocks: {errors} error(s). Run check_plan.py --feature-dir {shown} to see them.",
               file=sys.stderr)
+    checks = ctx.get("verified")
+    if isinstance(checks, list) and any(_entry_identity(v, "what") == OLD_PLAN_CHECK_WHAT for v in checks):
+        # Recorded under the old title: this result replaces it.
+        ctx["verified"] = [v for v in checks if _entry_identity(v, "what") != OLD_PLAN_CHECK_WHAT]
+        atomic_write(feature_dir / ".spec-context.json", ctx)
     path = append_capture_entries(feature_dir, "verified", "what", [json.dumps(entry)], replace=True)
     _set_plan_blocks(feature_dir, held)
     return path
