@@ -47,6 +47,21 @@ export function checkRowsHtml(checks: CheckEvidence[]): string {
     return `<div><ul class="rp-ev">${rows.join('')}</ul></div>`;
 }
 
+/** A Fix's `Commands run: `npm test` → ok (note)` lines as check rows. Nothing when no line says what a command gave. */
+export function verificationRowsHtml(items: string[]): string | undefined {
+    const checks = items.map((item): CheckEvidence | undefined => {
+        const line = /^([^`:]+):\s+(.*)$/.exec(item);
+        if (!line) return undefined;
+        const ran = /^(`[^`]+`)\s*(?:→|->|=>)\s*(.+?)\.?$/.exec(line[2]);
+        if (!ran) return { name: line[1], notes: [line[2]] };
+        const gave = /^(\S{1,12})\s+\((.*)\)$/.exec(ran[2]);
+        const result = (gave ? gave[1] : ran[2]).replace(/^`([^`]*)`$/, '$1');
+        return result.length > 12 ? { name: line[1], command: ran[1], notes: [ran[2]] } : { name: line[1], command: ran[1], result, notes: gave ? [gave[2]] : [] };
+    });
+    if (!checks.some(check => check?.command) || checks.some(check => !check)) return undefined;
+    return checkRowsHtml(checks as CheckEvidence[]);
+}
+
 interface Finding {
     text: string;
     source?: string;
@@ -76,8 +91,8 @@ function findingOf(item: string): Finding {
 const ASSUMPTION = /\bassumption\b/i;
 
 /** Research findings as rows, each with where it comes from and how sure it is. Nothing when no item names a source, or when the items are numbered. */
-export function findingRowsHtml(items: string[], numbered: boolean): string | undefined {
-    if (numbered) return undefined;
+export function findingRowsHtml(items: string[], first?: number): string | undefined {
+    if (first !== undefined) return undefined;
     const findings = items.map(findingOf);
     if (!findings.some(finding => finding.source)) return undefined;
     const rows = findings.map(({ text, source = '', confidence }) => {

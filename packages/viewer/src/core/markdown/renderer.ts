@@ -276,7 +276,8 @@ export function renderMarkdown(markdown: string): string {
     markdown = preprocessEntities(markdown);
     markdown = preprocessChecklist(markdown, source);
     // Artifacts read a section up to the next heading, so they run while the plan's headings still stand.
-    markdown = preprocessLedgerArtifacts(markdown);
+    // A bug or idea report has none: drawn as a plan, its follow-ups would gain ids and a status it never wrote.
+    if (!reportMode) markdown = preprocessLedgerArtifacts(markdown);
     markdown = preprocessPlan(markdown);
     markdown = preprocessDecisions(markdown);
     markdown = parseAcceptanceScenarios(markdown);

@@ -49,8 +49,8 @@ describe('headerStrip', () => {
     });
 
     it('shows a value that is not on the list as written, with no mark', () => {
-        expect(strip('assessment', '- **Verdict**: valid | invalid', '- **Severity**: <img src=x onerror=1>')).toBe('Valid | invalid &lt;img src=x onerror=1&gt;');
-        expect(strip('fix', '- **Status**: shipped')).toBe('Shipped');
+        expect(strip('assessment', '- **Verdict**: valid | invalid', '- **Severity**: <img src=x onerror=1>')).toBe('valid | invalid &lt;img src=x onerror=1&gt;');
+        expect(strip('fix', '- **Status**: shipped')).toBe('shipped');
     });
 
     it('keeps what a line says after its value, and a line it does not know', () => {

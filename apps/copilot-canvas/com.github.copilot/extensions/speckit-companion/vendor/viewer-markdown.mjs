@@ -4053,7 +4053,7 @@ function renderMarkdown(markdown) {
   markdown = preprocessRequirements(markdown);
   markdown = preprocessEntities(markdown);
   markdown = preprocessChecklist(markdown, source);
-  markdown = preprocessLedgerArtifacts(markdown);
+  if (!reportMode) markdown = preprocessLedgerArtifacts(markdown);
   markdown = preprocessPlan(markdown);
   markdown = preprocessDecisions(markdown);
   markdown = parseAcceptanceScenarios(markdown);
