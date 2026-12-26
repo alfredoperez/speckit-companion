@@ -3,7 +3,7 @@
 It opens a terminal and runs the upstream installer for you:
 
 ```bash
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git
+uv tool install --force specify-cli
 ```
 
 Reload the window when it finishes so the extension picks it up.

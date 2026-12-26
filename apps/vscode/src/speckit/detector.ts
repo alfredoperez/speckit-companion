@@ -5,11 +5,11 @@ import * as fs from 'fs';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import { CONTEXT_KEYS, setContextKey } from '../core/utils/contextKeys';
-import { getConfiguredSpecKitAgent, specKitInitAgentArgs, SpecKitAgentFlag } from './specKitAgent';
+import { getConfiguredSpecKitAgent, runsInEditorPanel, specKitInitAgentArgs, SpecKitAgentFlag } from './specKitAgent';
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { isCompanionInstalled } from '../features/settings/companionPresetReconciler';
 import { buildInstallCommand } from './specKitExtensionInstall';
-import { cliUpgradeCommand, inSequence, installedAgents, projectUpgradeCommands, specifyVersion } from './specKitUpgrade';
+import { CLI_INSTALL_COMMAND, cliUpgradeCommand, inSequence, installedAgents, projectUpgradeCommands, specifyVersion } from './specKitUpgrade';
 import { detectShell } from '../core/utils/shellDetection';
 import { constitutionNeedsSetup as templatePlaceholdersIn } from 'speckit-viewer/core/constitution';
 
@@ -17,7 +17,9 @@ const execAsync = promisify(exec);
 
 function initCommand(base: string, flag: SpecKitAgentFlag): string {
     const agentArgs = specKitInitAgentArgs(getConfiguredSpecKitAgent(), flag);
-    return agentArgs ? `${base} ${agentArgs}` : base;
+    // Without it init stops when the assistant's CLI is missing, which an editor panel does not need.
+    const skipCliCheck = runsInEditorPanel() ? '--ignore-agent-tools' : '';
+    return [base, agentArgs, skipCliCheck].filter(Boolean).join(' ');
 }
 
 /**
@@ -151,7 +153,7 @@ export class SpecKitDetector {
     async installCli(): Promise<void> {
         const terminal = vscode.window.createTerminal('Install SpecKit CLI');
         terminal.show();
-        await runInTerminal(terminal, 'uv tool install specify-cli --from git+https://github.com/github/spec-kit.git');
+        await runInTerminal(terminal, CLI_INSTALL_COMMAND);
 
         const selection = await vscode.window.showInformationMessage(
             'Installing SpecKit CLI... Once complete, reload the window to detect it.',

@@ -6,9 +6,9 @@ export const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=
 export const OPEN_IN_VSCODE = 'vscode:extension/alfredoperez.speckit-companion';
 
 // The full --from URL form, verbatim. The short catalog form does not work,
-// because the extension is not listed in the Spec Kit catalog.
+// because Spec Kit does not install a community extension by name.
 export const COMPANION_COMMAND =
   'specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/companion-latest/companion.zip --force';
 
-// The GitHub build of specify-cli; PyPI is an official channel too.
-export const SOURCE_CLI = 'uv tool install specify-cli --from git+https://github.com/github/spec-kit.git --force';
+// The latest released specify-cli.
+export const SOURCE_CLI = 'uv tool install --force specify-cli';

@@ -25,7 +25,7 @@ This extension runs inside [Spec Kit](https://github.com/github/spec-kit) and re
 - `python3` is optional. Without it the recording is skipped and your Spec Kit command still runs.
 
 ```bash
-uv tool install specify-cli --from git+https://github.com/github/spec-kit.git --force
+uv tool install --force specify-cli
 ```
 
 ## Install, update and verify

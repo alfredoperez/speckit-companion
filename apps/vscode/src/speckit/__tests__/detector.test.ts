@@ -125,6 +125,12 @@ describe('SpecKitDetector', () => {
                 expect(lastSentText()).toBe('specify init . --integration codex');
             });
 
+            it.each([['claude-vscode', 'claude'], ['ide-chat', 'copilot']])('skips the CLI check for %s, a panel with no CLI of its own', async (provider, agent) => {
+                mockProvider(provider);
+                await SpecKitDetector.getInstance().initializeWorkspace();
+                expect(lastSentText()).toBe(`specify init . --integration ${agent} --ignore-agent-tools`);
+            });
+
             it('falls back to --ai for a CLI that only lists --ai', async () => {
                 mockProvider('codex');
                 mockExecAsync.mockResolvedValue({ stdout: LEGACY_HELP, stderr: '' });
@@ -175,29 +181,29 @@ describe('SpecKitDetector', () => {
                 mockExecAsync.mockResolvedValue({ stdout: LEGACY_HELP, stderr: '' });
                 const detector = SpecKitDetector.getInstance();
                 await detector.initializeWorkspace();
-                expect(lastSentText()).toBe('specify init . --ai windsurf');
+                expect(lastSentText()).toBe('specify init . --ai windsurf --ignore-agent-tools');
                 await detector.upgradeProject();
-                expect(lastSentText()).toBe('specify init --here --force --ai windsurf');
+                expect(lastSentText()).toBe('specify init --here --force --ai windsurf --ignore-agent-tools');
             });
 
             it('runs init with no agent flag on a CLI that lists both flags', async () => {
                 mockExecAsync.mockResolvedValue({ stdout: `${INTEGRATION_HELP}\n${LEGACY_HELP}`, stderr: '' });
                 await SpecKitDetector.getInstance().initializeWorkspace();
-                expect(lastSentText()).toBe('specify init .');
+                expect(lastSentText()).toBe('specify init . --ignore-agent-tools');
             });
 
             it('runs init with no agent flag on a CLI that only takes --integration', async () => {
                 const detector = SpecKitDetector.getInstance();
                 await detector.initializeWorkspace();
-                expect(lastSentText()).toBe('specify init .');
+                expect(lastSentText()).toBe('specify init . --ignore-agent-tools');
                 await detector.upgradeProject();
-                expect(lastSentText()).toBe('specify init --here --force');
+                expect(lastSentText()).toBe('specify init --here --force --ignore-agent-tools');
             });
 
             it('runs Upgrade All with no agent flag after reinstalling the CLI', async () => {
                 await SpecKitDetector.getInstance().upgradeAll();
                 const sent = lastSentText();
-                expect(sent.endsWith('; specify init --here --force')).toBe(true);
+                expect(sent.endsWith('; specify init --here --force --ignore-agent-tools')).toBe(true);
                 expect(sent).not.toContain('windsurf');
             });
         });
@@ -275,7 +281,7 @@ describe('SpecKitDetector', () => {
             it('runs Upgrade All as self upgrade, the uv fallback, then each agent', async () => {
                 await SpecKitDetector.getInstance().upgradeAll();
                 expect(lastSentText()).toBe(
-                    'specify self upgrade || uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git' +
+                    'specify self upgrade || uv tool install --force specify-cli' +
                     '; specify integration upgrade claude; specify integration upgrade copilot'
                 );
             });
@@ -300,7 +306,7 @@ describe('SpecKitDetector', () => {
                         stderr: '',
                     }));
                     await SpecKitDetector.getInstance().upgradeCli();
-                    expect(lastSentText()).toBe('uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git');
+                    expect(lastSentText()).toBe('uv tool install --force specify-cli');
                 });
 
                 it('keeps self upgrade for a CLI uv did not install', async () => {

@@ -1,0 +1,246 @@
+{
+  "workflow": "companion",
+  "specName": "Install a released Spec Kit",
+  "branch": "1155-released-spec-kit",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:19:10.417Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:19.216Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:19.939Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:19.940Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:19.941Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:19.942Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:20.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.953Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.954Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:21:20.990Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:40.365Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:21:41.030Z"
+    }
+  ],
+  "request": "#1155 Install a released Spec Kit, not the unreleased code\n\n## Context\n\nCompanion installs and upgrades Spec Kit from the source repository with no version, so people get code nobody has released. The install page also says the official package has no `extension` command, which stopped being true. The Copilot CLI hint installs an archived tool.\n\n## Goal\n\nA new user gets the latest released Spec Kit, and the install page is right.\n\n## Acceptance criteria\n\n- Install, the upgrade fallback and the prerequisite line all use the latest release.\n- The install page and its copies no longer say the PyPI package lacks `extension`.\n- The Copilot CLI hint installs the CLI that Companion runs.\n- Initialize no longer stops for someone who uses an editor panel and has no assistant CLI.\n\n<details><summary>Technical details</summary>\n\n- Three copies of the install line: `apps/vscode/src/speckit/detector.ts`, `specKitUpgrade.ts`, `specKitExtensionInstall.ts`. Make it one.\n- `apps/speckit-extension/docs/install.md`; the hint in `ai-providers/copilotCliProvider.ts`.\n- `specify init --ignore-agent-tools` skips the CLI check. Pass it only for editor providers.\n- Drop the `TODO(catalog)` note: a community entry can't be installed by name.\n\n</details>\n\nPart of #1151.",
+  "unattended": true,
+  "expectations": [
+    "Installing Companion by name"
+  ],
+  "context": [
+    "area: apps/vscode/src/speckit"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "One command that installs the latest release",
+      "tests": [
+        "apps/vscode/src/speckit/__tests__/detector.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "No doc says PyPI lacks extension",
+      "assumes": "a search of the repo"
+    },
+    "FR-003": {
+      "title": "The Copilot hint installs the right CLI",
+      "assumes": "the npm package's own bin name"
+    },
+    "FR-004": {
+      "title": "Initialize skips the CLI check for a panel",
+      "tests": [
+        "apps/vscode/src/speckit/__tests__/detector.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "New users get the released Spec Kit",
+  "size": "simple",
+  "source": "#1155",
+  "approach": "One install command for the released CLI, and a flag for editor panels",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "One install line for the released Spec Kit",
+      "files": [
+        "apps/vscode/src/speckit/specKitUpgrade.ts",
+        "apps/vscode/src/speckit/detector.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "One install line for the released Spec Kit",
+      "files": [
+        "apps/vscode/src/speckit/specKitUpgrade.ts",
+        "apps/vscode/src/speckit/detector.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "One install line for the released Spec Kit",
+      "files": [
+        "apps/vscode/src/speckit/specKitUpgrade.ts",
+        "apps/vscode/src/speckit/detector.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "One install line for the released Spec Kit",
+      "files": [
+        "apps/vscode/src/speckit/specKitUpgrade.ts",
+        "apps/vscode/src/speckit/detector.ts"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "One install line for the released Spec Kit",
+      "files": [
+        "apps/vscode/src/speckit/specKitUpgrade.ts",
+        "apps/vscode/src/speckit/detector.ts"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "verified": [
+    {
+      "what": "Install and init commands",
+      "command": "npx jest apps/vscode/src/speckit/__tests__/detector apps/vscode/src/speckit/__tests__/specKitExtensionInstall",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.3,
+      "result": "Snapshots:   0 total · Time:        8.419 s, estimated 14 s · Ran all test suites matching /apps\\/vscode\\/src\\/speckit\\/__tests__\\/detector|apps\\/vscode\\/src\\/speckit\\/__tests__\\/specKitExtensionInstall/i.",
+      "commit": "15b5823c",
+      "tree": "d78420124eaa402790d5bb536ceee22919ec914a"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "15b5823c",
+      "tree": "d78420124eaa402790d5bb536ceee22919ec914a"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:21:40.489Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:21:40.647Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:21:41.265Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

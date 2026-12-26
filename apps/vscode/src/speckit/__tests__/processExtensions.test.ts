@@ -9,7 +9,7 @@ import {
     runSpecifyExtensionAdd,
     _resetForTests as resetInstalls,
 } from '../processExtensions';
-import { CLI_PREREQ_COMMAND } from '../specKitExtensionInstall';
+import { CLI_INSTALL_COMMAND } from '../specKitUpgrade';
 
 const fs: typeof import('fs') = jest.requireActual('fs');
 
@@ -178,7 +178,7 @@ describe('processExtensions', () => {
 
             const sent = createTerminal.mock.results[0].value.__commands() as string[];
             expect(sent).toEqual([
-                `echo "Prerequisite (github-source spec-kit CLI): ${CLI_PREREQ_COMMAND}"`,
+                `echo "Prerequisite (Spec Kit CLI): ${CLI_INSTALL_COMMAND}"`,
                 `specify extension add ${id} --force`,
             ]);
         });
