@@ -27,3 +27,6 @@ export * from './toc';
 export * from './highlighting';
 export * from './documentLinks';
 export { setupDocReview } from './docReview';
+export * from './docControls';
+export * from './ledgerRefs';
+export { setupFileRefClickHandler } from './fileRefs';

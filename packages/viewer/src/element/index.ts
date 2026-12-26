@@ -13,7 +13,10 @@ import { historyEntries, markdownHtml, navState, viewerMode, viewerState } from 
 import { applyHighlighting, initializeMermaid } from '../view/highlighting';
 import { buildToc } from '../view/toc';
 import { applyPendingFragment, setupDocumentLinkClickHandler } from '../view/documentLinks';
+import { setupDocControls } from '../view/docControls';
 import { setupDocReview } from '../view/docReview';
+import { setupFileRefClickHandler } from '../view/fileRefs';
+import { resolveLedgerRefs, setupLedgerRefs } from '../view/ledgerRefs';
 
 export type { SpecContext } from '../contract/specContext';
 export type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
@@ -117,6 +120,9 @@ export class SpeckitViewerElement extends HTMLElement {
         if (!linksWired) {
             setupDocumentLinkClickHandler();
             setupDocReview();
+            setupDocControls();
+            setupFileRefClickHandler();
+            setupLedgerRefs();
             linksWired = true;
         }
         setActionHandler((action) => this.#handle(action));
@@ -184,11 +190,16 @@ export class SpeckitViewerElement extends HTMLElement {
             : `<div class="empty-state">${escapeHtml(doc && !doc.exists ? `${doc.fileName || doc.label} is not written yet.` : 'Reading the document.')}</div>`;
 
         render(h(App, null), root);
+        const page = root.querySelector<HTMLElement>('#markdown-content');
+        // The element is for reading: a tick here would be saved nowhere.
+        page?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((box) => { box.disabled = true; });
+        if (page) resolveLedgerRefs(page, nav.currentDoc);
         requestAnimationFrame(() => {
             applyHighlighting();
             initializeMermaid();
             buildToc(document.getElementById('content-area'), document.getElementById('markdown-content'), document.getElementById('spec-toc'));
-            applyPendingFragment();
+            // A link into another document lands once the host has given its text.
+            if (this.#content !== null) applyPendingFragment();
         });
     }
 }

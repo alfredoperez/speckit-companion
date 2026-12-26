@@ -80,7 +80,7 @@ function tasksHeader(model: LgTasksModel): string {
     const groups = c.total > PROPORTIONAL_ABOVE
         ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>`
         : barGroups(model).map((group) => `<span class="lg-bar-group">${segments(group)}</span>`).join('');
-    const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s): s is string => !!s))];
+    const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s): s is string => !!s))].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
     const filters = storyIds.length > 1
         ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span>` +
           `<button type="button" class="lg-filter" data-lg-story="" aria-pressed="true">All <span>${c.total}</span></button>` +
@@ -168,11 +168,11 @@ function waveOpen(p: LgPhase, w: LgWave, sourceLine: string): string {
     const at = lineMark(sourceLine);
     const c = counts(w.tasks);
     const done = w.tasks.length > 0 && c.done === c.total;
-    const note = w.note.replace(/\s*\(.*?\)\s*/g, ' ').replace(/^independent\s*/i, '').trim();
     const gate = w.after ? `after Wave ${w.after}` : w.after === null ? 'starts first' : '';
-    const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : '', done ? 'all done' : gate, !done && note ? note : ''].filter(Boolean).join(' · ');
+    const what = w.note ? parseInline(w.note, false) : w.tasks.length > 1 ? `${w.tasks.length} together` : '';
+    const meta = [what, done ? 'all done' : gate].filter(Boolean).join(' · ');
     return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? 'done' : 'open'}"${done ? '' : ' open'}>` +
-        `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span>` +
+        `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span>` +
         `<span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary>` +
         `<div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }

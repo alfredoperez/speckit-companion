@@ -47,6 +47,8 @@
 
 #markdown-content :is(.lg-sp-head, .lg-sp-index, .lg-sp-clars, .pl-section, .lg-strip, .lg-followups, .lg-chain):has(> .lg-heading, > * > .lg-heading, > details > summary > .lg-heading) { margin-top: 40px; }
 
+.lg-keep { white-space: nowrap; }
+
 .lg-chip {
     display: inline-flex;
     align-items: center;

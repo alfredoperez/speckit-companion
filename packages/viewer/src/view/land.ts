@@ -1,3 +1,5 @@
+import { reveal } from './docControls';
+
 const FLASH_MS = 1400;
 const flashing = new WeakMap<Element, number>();
 
@@ -14,8 +16,9 @@ export function prefersReducedMotion(): boolean {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Jumps to an element: it scrolls into view, shows where it is, and the keyboard goes on from it. */
+/** Jumps to an element: what hides it opens, it scrolls into view, shows where it is, and the keyboard goes on from it. */
 export function landOn(el: HTMLElement, block: ScrollLogicalPosition): void {
+    reveal(el);
     el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block });
     if (!el.matches('a[href], button, summary, [tabindex]')) el.tabIndex = -1;
     el.focus({ preventScroll: true });

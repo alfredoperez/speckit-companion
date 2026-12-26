@@ -165,7 +165,6 @@
     border-top: 1px solid var(--sk-border);
     color: var(--sk-text-primary);
     text-decoration: none;
-    border-radius: var(--sk-radius-sm);
 }
 
 #markdown-content .lg-strip__row:hover { background: var(--sk-bg-inset); color: var(--sk-info); }

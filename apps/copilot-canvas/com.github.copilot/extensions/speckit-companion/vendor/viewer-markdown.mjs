@@ -63,10 +63,13 @@ function priorityMark(priority) {
 }
 
 // packages/viewer/src/core/markdown/ledger/refs.ts
-var ID_IN_PROSE = /(?<![\w./#-])(?:(spec|plan|tasks|research|data-model|quickstart)\.md\s+)?\b(FR-\d{3}|SC-\d{3}|US-?\d{1,3}|T\d{3,4}|R\d{1,3}|D\d{1,3})\b(?![\w-])/g;
+var ID_IN_PROSE = /(?<![\w./#-])(\(?)(?:(spec|plan|tasks|research|data-model|quickstart)\.md\s+)?\b(FR-\d{3}|SC-\d{3}|US-?\d{1,3}|T\d{3,4}|R\d{1,3}|D\d{1,3})\b(?![\w-])([).,;:]*)/g;
 var PROTECTED = /(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|\x00CODE\d+\x00)/;
 function linkifyIds(html) {
-  return html.split(PROTECTED).map((part, i) => i % 2 === 1 ? part : part.replace(ID_IN_PROSE, (_m, doc, id) => idChip(id, { doc }))).join("");
+  return html.split(PROTECTED).map((part, i) => i % 2 === 1 ? part : part.replace(ID_IN_PROSE, (_m, before, doc, id, after) => {
+    const chip = idChip(id, { doc });
+    return before || after ? `<span class="lg-keep">${before}${chip}${after}</span>` : chip;
+  })).join("");
 }
 
 // packages/viewer/src/core/markdown/inline.ts
@@ -2037,7 +2040,7 @@ function tasksHeader(model) {
     c.blocked ? `<span class="lg-live lg-live--blocked">${stateIcon("blocked")}${c.blocked} blocked</span>` : ""
   ].join("");
   const groups = c.total > PROPORTIONAL_ABOVE ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>` : barGroups(model).map((group2) => `<span class="lg-bar-group">${segments(group2)}</span>`).join("");
-  const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s) => !!s))];
+  const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s) => !!s))].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
   const filters = storyIds.length > 1 ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span><button type="button" class="lg-filter" data-lg-story="" aria-pressed="true">All <span>${c.total}</span></button>` + storyIds.map((id) => {
     const title = model.stories.get(id);
     return `<button type="button" class="lg-filter" data-lg-story="${attr(id)}" aria-pressed="false"><code>${escapeHtml(id)}</code>${title ? ` ${escapeHtml(title)}` : ""}</button>`;
@@ -2099,10 +2102,10 @@ function waveOpen(p, w, sourceLine) {
   const at = lineMark(sourceLine);
   const c = counts(w.tasks);
   const done = w.tasks.length > 0 && c.done === c.total;
-  const note2 = w.note.replace(/\s*\(.*?\)\s*/g, " ").replace(/^independent\s*/i, "").trim();
   const gate = w.after ? `after Wave ${w.after}` : w.after === null ? "starts first" : "";
-  const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : "", done ? "all done" : gate, !done && note2 ? note2 : ""].filter(Boolean).join(" \xB7 ");
-  return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span><span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary><div class="lg-wave-body"><div class="line-comment-slot"></div>`;
+  const what = w.note ? parseInline(w.note, false) : w.tasks.length > 1 ? `${w.tasks.length} together` : "";
+  const meta = [what, done ? "all done" : gate].filter(Boolean).join(" \xB7 ");
+  return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span><span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary><div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
 function checkpoint(p, text) {
   const done = phaseDone(p);

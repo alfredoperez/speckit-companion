@@ -1,6 +1,6 @@
 /**
  * SpecKit Companion - Delegated Actions
- * Handles checkbox toggle and file reference clicks (delegated handlers).
+ * Handles checkbox toggles (delegated handler).
  * Footer actions are now handled by FooterActions component.
  */
 
@@ -8,23 +8,6 @@ import type { VSCodeApi } from './types';
 import { isReadOnlyPage } from './editor/readOnly';
 
 declare const vscode: VSCodeApi;
-
-/**
- * Setup delegated click handler for file reference buttons
- */
-export function setupFileRefClickHandler(): void {
-    document.addEventListener('click', (e) => {
-        const el = (e.target as HTMLElement).closest('.file-ref') as HTMLElement | null;
-        if (!el) return;
-        const filename = el.dataset.filename;
-        if (filename) {
-            const line = Number(el.dataset.line);
-            vscode.postMessage(Number.isInteger(line) && line > 0
-                ? { type: 'openFile', filename, line }
-                : { type: 'openFile', filename });
-        }
-    });
-}
 
 /**
  * Setup checkbox toggle handler for task items

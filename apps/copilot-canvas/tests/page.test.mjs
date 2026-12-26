@@ -431,6 +431,39 @@ describe('board page', { concurrency: false }, async () => {
         }
     });
 
+    it('filters tasks, keeps an opened phase over a redraw, and follows an id to the spec', async (t) => {
+        if (skipWithoutChrome(t)) return;
+        const root = temp('canvas-page-tasks-');
+        const folder = join(root, 'specs/001-star');
+        mkdirSync(folder, { recursive: true });
+        writeFileSync(join(folder, 'spec.md'), '# Feature Specification: Star\n\n## Requirements\n\n- **FR-001**: A todo MUST have a star.\n');
+        const tasks = '# Tasks: Star\n\n## Phase 1: Data\n\n- [x] T001 [US1] Add the field\n\n## Phase 2: Screen\n\n- [ ] T002 [US2] Show it for FR-001\n';
+        writeFileSync(join(folder, 'tasks.md'), tasks);
+        const server = await createSpecServer({ root, send: async () => true });
+        const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
+        const tab = await context.newPage();
+        try {
+            await tab.goto(server.url);
+            await tab.click('.tab:has-text("Tasks")');
+            await tab.click('.lg-filter[data-lg-story="US2"]');
+            assert.equal(await tab.locator('li.task-item:visible').count(), 1);
+            await tab.click('.lg-filter[data-lg-story=""]');
+
+            await tab.click('.lg-phase[data-phase="1"] > summary');
+            await tab.waitForFunction(() => document.querySelector('.lg-phase[data-phase="1"]').open);
+            writeFileSync(join(folder, 'tasks.md'), tasks.replace('Show it', 'Show the star'));
+            await tab.waitForFunction(() => document.querySelector('#markdown-content')?.textContent.includes('Show the star'));
+            assert.ok(await tab.evaluate(() => document.querySelector('.lg-phase[data-phase="1"]').open), 'the opened phase stays open');
+
+            await tab.click('#markdown-content a.lg-chip[data-ref="FR-001"]');
+            await tab.waitForSelector('#ref-fr-001');
+            assert.equal(await tab.locator('.tab[aria-selected="true"]').textContent(), 'Spec');
+        } finally {
+            await context.close();
+            await server.close();
+        }
+    });
+
     it('reads in light mode', async (t) => {
         if (skipWithoutChrome(t)) return;
         await page.emulateMedia({ colorScheme: 'light' });
