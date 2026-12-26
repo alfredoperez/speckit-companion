@@ -6,33 +6,33 @@ All notable changes to this project will be documented in this file.
 
 ### Highlights
 
+#### Set up a project in one window
+**Project setup** lists a project's extensions, bundles, workflows, presets and assistants. Add, update or remove one, and see ==the exact command first==.
+<!-- area: pipeline-builder; pr: 1187, 1191, 1193, 1213 -->
+
+#### Answer on the page
+A plan that waits for you says so, with ==a button for each answer==. Pick a plan option, overrule an assumption, and mark verify steps Pass, Fail or Skip.
+<!-- area: spec-viewer; pr: 1113, 1124, 1184, 1196 -->
+
 #### Several projects in one window
-Open a few projects together and the Specs list ==groups specs by project==. New Spec, the Workflow Builder and every step work in the project you choose.
-<!-- area: sidebar; pr: 1128, 1129, 1130, 1131 -->
-
-#### Answer the review on the page
-Pick a plan option from its drawing, keep or overrule an assumption, and mark verify steps ==Pass, Fail or Skip==. **Refine** sends the assistant what you overruled or answered.
-<!-- area: spec-viewer; pr: 1113, 1124 -->
-
-#### See a spec's whole chain
-The Overview draws ==every spec before and after== this one, and a click opens it. It also lists what you decided in the spec it extends or replaces.
-<!-- area: overview; pr: 1118, 1122 -->
+The Specs, Bugs and Ideas lists ==group by project== when several are open. New Spec, New Bug and every step work in the project you choose.
+<!-- area: sidebar; pr: 1128, 1129, 1130, 1131, 1197, 1199 -->
 
 ### Added
+- **Run a workflow with buttons.** Start a Spec Kit workflow from Project setup, and ==approve, reject or resume it== from the spec's footer. ([#1213](https://github.com/alfredoperez/speckit-companion/pull/1213)) <!-- area: pipeline-builder -->
+- **Say more with a step's button.** The arrow beside it ==adds guidance or builds one phase==, and **Change this spec** amends a finished plan. ([#1210](https://github.com/alfredoperez/speckit-companion/pull/1210)) <!-- area: spec-viewer -->
+- **Tick your checklists.** Check items off in the viewer, and implement ==asks before it builds== while some are open. ([#1188](https://github.com/alfredoperez/speckit-companion/pull/1188)) <!-- area: spec-viewer -->
+- **Compare templates before you pick one.** New workflow shows what each one is for, its steps and ==a picture of a real run==. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120), [#1206](https://github.com/alfredoperez/speckit-companion/pull/1206)) <!-- area: pipeline-builder -->
+- **A fuller Overview.** It draws ==the chain of linked specs==, links the pull request, lists the files and says who checked the requirements. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118), [#1122](https://github.com/alfredoperez/speckit-companion/pull/1122), [#1177](https://github.com/alfredoperez/speckit-companion/pull/1177), [#1212](https://github.com/alfredoperez/speckit-companion/pull/1212)) <!-- area: overview -->
 - **Know when a review is out of date.** A spec or plan edited after you approved it says ==Changed since review== in the viewer and the sidebar. ([#1127](https://github.com/alfredoperez/speckit-companion/pull/1127)) <!-- area: spec-viewer -->
 - **Find text in Companion panels.** Press ==Ctrl+F / Cmd+F== to search the spec viewer, spec editor, Workflow Builder and create panels with VS Code's find box. ([#1126](https://github.com/alfredoperez/speckit-companion/pull/1126)) <!-- area: spec-viewer -->
-- **Know who checked the requirements.** The Overview says ==who compared the code with the spec==, and what the assistant is least sure about. ([#1118](https://github.com/alfredoperez/speckit-companion/pull/1118)) <!-- area: overview -->
-- **More ways to start a workflow.** New workflow offers ==Normal, More checks and Turbo== beside Brownfield and Classic. ([#1120](https://github.com/alfredoperez/speckit-companion/pull/1120)) <!-- area: pipeline-builder -->
 
 ### Fixed
-- **Read-only specs say why.** A spec from another worktree ==names the worktree to open==, and hides Refine and every button that could not work there. ([#1125](https://github.com/alfredoperez/speckit-companion/pull/1125)) <!-- area: spec-viewer -->
-- **Refine sends one comment.** **Refine** on a comment sends ==only that comment==, and a narrow panel keeps Archive and Regenerate under Other actions. ([#1124](https://github.com/alfredoperez/speckit-companion/pull/1124)) <!-- area: spec-viewer -->
-- **SpecKit stays visible in Restricted Mode.** The Specs view says what is off ==until you trust the folder==, with a button to trust it. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111)) <!-- area: sidebar -->
-- **A fuller, clearer Spec tab.** It shows ==each story's tasks and Clarify==, scenario labels are readable in light themes, and files show one icon. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103), [#1133](https://github.com/alfredoperez/speckit-companion/pull/1133)) <!-- area: spec-viewer -->
-- **Upgrade Spec Kit on Windows.** The upgrade command ==runs uv for you== when Spec Kit was installed with it. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: install -->
-- **A bug review keeps your answer.** Approve and Reject send ==the answer you clicked==, even when your project reorders the gate's options. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112)) <!-- area: sidebar -->
-- **Cancel works in New Spec.** Cancel and Escape ask ==before they drop what you typed==, then close the panel. ([#1141](https://github.com/alfredoperez/speckit-companion/pull/1141)) <!-- area: create-spec -->
-- **A short spec's Overview has no empty band.** The run strip ==ends on one line== when the spec has nothing else to show. ([#1141](https://github.com/alfredoperez/speckit-companion/pull/1141)) <!-- area: overview -->
+- **The Workflow Builder draws what runs.** Every kind of step, branch and overlay has its own card, and ==a hook on a bug step runs==. ([#1182](https://github.com/alfredoperez/speckit-companion/pull/1182), [#1213](https://github.com/alfredoperez/speckit-companion/pull/1213)) <!-- area: pipeline-builder -->
+- **An update never loses your preset.** It keeps the preset's priority, and **Update** shows only when ==Spec Kit can add it back==. ([#1179](https://github.com/alfredoperez/speckit-companion/pull/1179)) <!-- area: pipeline-builder -->
+- **Install and health you can trust.** You get ==the latest released Spec Kit==, and Project health warns about missing files or an old version. ([#1112](https://github.com/alfredoperez/speckit-companion/pull/1112), [#1178](https://github.com/alfredoperez/speckit-companion/pull/1178), [#1213](https://github.com/alfredoperez/speckit-companion/pull/1213)) <!-- area: install -->
+- **Companion says what is off, and why.** Read-only specs ==name the worktree to open==, and Restricted Mode has a button to trust the folder. ([#1111](https://github.com/alfredoperez/speckit-companion/pull/1111), [#1125](https://github.com/alfredoperez/speckit-companion/pull/1125)) <!-- area: sidebar -->
+- **Smaller fixes around a spec.** **Refine** sends only its comment, **Cancel** asks before dropping text, and bug and idea rows ==have a menu==. ([#1103](https://github.com/alfredoperez/speckit-companion/pull/1103), [#1112](https://github.com/alfredoperez/speckit-companion/pull/1112), [#1124](https://github.com/alfredoperez/speckit-companion/pull/1124), [#1133](https://github.com/alfredoperez/speckit-companion/pull/1133), [#1141](https://github.com/alfredoperez/speckit-companion/pull/1141), [#1201](https://github.com/alfredoperez/speckit-companion/pull/1201)) <!-- area: spec-viewer -->
 
 ## [0.43.0] - 2026-12-19
 

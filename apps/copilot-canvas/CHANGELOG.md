@@ -9,6 +9,9 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 - **Review parts on the board.** Specs and plans show ==what to review first==, the plan options and the steps to check by hand, to read only. <!-- area: copilot-app -->
 - **Who checked the requirements.** The Overview says ==who compared the code with the spec==, and what the assistant is least sure about. <!-- area: copilot-app -->
 - **A card for linked specs.** The Overview links ==every spec before and after==, and lists the decisions of the one it extends or replaces. <!-- area: copilot-app -->
+- **Answer a waiting plan.** A plan that stopped to ask shows its question, with ==a button for each answer==. <!-- area: copilot-app -->
+- **Converge and contracts.** After Implement the board offers ==converge as the next step==, and a spec's contracts open as tabs. <!-- area: copilot-app -->
+- **What converge found.** The Overview shows ==what is out of date==, the pull request, the files and the slices of a split change. <!-- area: copilot-app -->
 
 ## [0.3.1] - 2026-12-09
 
