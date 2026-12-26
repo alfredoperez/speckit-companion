@@ -6,6 +6,7 @@ import type { AIProviderType } from '../ai-providers/aiProvider';
 import { detectHostIde } from '../ai-providers/ideChatProvider';
 import { providerForAgent, resolveIntegrationProvider, resolveSpecKitAgent } from './specKitAgent';
 import { parseIntegrationAgent } from './specKitUpgrade';
+import { SETUP_ID_PATTERN } from '../protocol/setup';
 import { getProjectRoot } from '../core/projectRoot';
 
 const KEPT_KEY = 'speckit.integrationProviderKept';
@@ -52,6 +53,16 @@ function keptPairs(context: vscode.ExtensionContext): string[] {
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
+/** Says once that Companion has no way to send to the project's own agent, and where it sends instead. */
+async function sayItCannotSend(context: vscode.ExtensionContext, configured: AIProviderType, agent: string): Promise<void> {
+    const pair = `${agent}|none`;
+    // A message draws links, and the name comes from a file of the project.
+    if (agent === 'none' || !SETUP_ID_PATTERN.test(agent) || providerForAgent(agent) || resolveSpecKitAgent(configured, detectHostIde()) === agent || keptPairs(context).includes(pair)) { return; }
+    await context.workspaceState.update(KEPT_KEY, [...keptPairs(context), pair]);
+    void vscode.window.showInformationMessage(
+        `This project is set up for "${agent}", and SpecKit Companion can't send to it. It keeps sending to ${getProviderDisplayName(configured)}.`);
+}
+
 /** Suggests the provider the project's Spec Kit integration names; only a Switch click changes the setting. */
 export async function suggestIntegrationProvider(context: vscode.ExtensionContext, outputChannel: vscode.OutputChannel): Promise<void> {
     const log = (message: string) => outputChannel.appendLine(message);
@@ -63,7 +74,10 @@ export async function suggestIntegrationProvider(context: vscode.ExtensionContex
 
     const configured = getConfiguredProviderType();
     const target = resolveIntegrationProvider(configured, detectHostIde(), agent);
-    if (!target) { return; }
+    if (!target) {
+        await sayItCannotSend(context, configured, agent);
+        return;
+    }
 
     const pair = `${agent}|${configured}`;
     if (keptPairs(context).includes(pair)) { return; }
