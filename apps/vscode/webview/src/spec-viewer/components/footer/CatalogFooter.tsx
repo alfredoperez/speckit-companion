@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Button, type ButtonVariant } from '../../../shared/components/Button';
+import { SayMore } from './SayMore';
 import { Toast } from '../../../shared/components/Toast';
 import type {
     EnhancementButton,
@@ -57,6 +58,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     const send = (msg: ViewerToExtensionMessage) => () => vscode.postMessage(msg);
     const sendFooter = (id: string) => () => vscode.postMessage({ type: 'footerAction', id });
     const [menuOpen, setMenuOpen] = useState(false);
+    const [sayingId, setSayingId] = useState<string | null>(null);
 
     const visible = vs.footer;
     const LEFT_IDS = new Set(['regenerate', 'converge', 'open-tasks']);
@@ -75,15 +77,44 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     // on the footer's actual closure actions rather than the status string.
     const specClosureReady = visible.some((a) => a.id === 'complete' || a.id === 'reactivate');
 
-    const renderAction = (a: SerializedFooterAction) => (
-        <Button
-            key={a.id}
-            label={a.label}
-            variant={actionVariant(a.id)}
-            title={withScopeSuffix(a)}
-            onClick={sendFooter(a.id)}
-        />
-    );
+    // Changing the spec needs words first, so it lives in the menu and opens the form.
+    const amend = stepInFlight || vs.planQuestion ? undefined : visible.find((a) => a.id === 'amend');
+    const saying = [...leftActions, ...rightActions, ...(amend ? [amend] : [])].find((a) => a.id === sayingId);
+    const openForm = (id: string) => {
+        setMenuOpen(false);
+        setSayingId(id);
+    };
+
+    const renderAction = (a: SerializedFooterAction) => {
+        const button = (
+            <Button
+                key={a.id}
+                label={a.label}
+                variant={actionVariant(a.id)}
+                title={withScopeSuffix(a)}
+                onClick={sendFooter(a.id)}
+            />
+        );
+        if (a.words !== 'optional') return button;
+        return (
+            <span key={a.id} class="action-split">
+                {button}
+                <button
+                    type="button"
+                    class={`${actionVariant(a.id)} action-split__more`}
+                    aria-label={`Say more to ${a.label}`}
+                    title={a.parts ? 'Add guidance, or build one part' : 'Add guidance'}
+                    aria-haspopup="dialog"
+                    aria-expanded={sayingId === a.id}
+                    onClick={() => (sayingId === a.id ? setSayingId(null) : openForm(a.id))}
+                >
+                    <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true">
+                        <path d="M1 1l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.4" />
+                    </svg>
+                </button>
+            </span>
+        );
+    };
 
     // Context line: one sentence naming the forward motion, derived from the
     // same catalog the buttons render from. Reactivate is NOT forward motion —
@@ -108,17 +139,18 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     return (
         <footer class="actions">
             <Toast id="action-toast" />
+            {saying && <SayMore key={saying.id} action={saying} onClose={() => setSayingId(null)} />}
             {context && <span class="footer-context">{context}</span>}
             <div class="actions-left">
                 {leftActions.map(renderAction)}
-                {(enhancements.length > 0 || narrowActions.length > 0) && (
-                    <div class={`action-wrap${enhancements.length > 0 ? '' : ' action-wrap--narrow'}`}>
+                {(enhancements.length > 0 || amend || narrowActions.length > 0) && (
+                    <div class={`action-wrap${enhancements.length > 0 || amend ? '' : ' action-wrap--narrow'}`}>
                         <button
                             type="button"
                             class="secondary"
                             aria-expanded={menuOpen}
                             aria-haspopup="menu"
-                            onClick={() => setMenuOpen(!menuOpen)}
+                            onClick={() => { setSayingId(null); setMenuOpen(!menuOpen); }}
                         >
                             Other actions
                         </button>
@@ -139,6 +171,12 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                                         <small>{a.tooltip}</small>
                                     </button>
                                 ))}
+                                {amend && (
+                                    <button role="menuitem" title={withScopeSuffix(amend)} onClick={() => openForm(amend.id)}>
+                                        {amend.label}
+                                        <small>{amend.tooltip}</small>
+                                    </button>
+                                )}
                                 {enhancements.map((btn) => (
                                     <button
                                         key={btn.command}

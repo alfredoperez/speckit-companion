@@ -1,0 +1,278 @@
+{
+  "workflow": "companion",
+  "specName": "Say more when you press a step's button",
+  "branch": "1164-say-more",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:25:41.268Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.158Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.317Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.318Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.319Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.320Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:25:42.458Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:25:42.660Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:25:42.660Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:25:42.660Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:25:42.682Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:29:53.712Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:29:53.902Z"
+    }
+  ],
+  "request": "Say more when you press a step's button\n\n## Context\n\nA step's button sends only its name and the spec. To say \"use Postgres\" to Plan, to build only one phase, or to change a finished plan, you have to type the command yourself.\n\n## Goal\n\nThe buttons can say what the command line can.\n\n## Acceptance criteria\n\n- Each step's button offers an optional line of guidance, and it reaches the assistant.\n- Implement can build one phase or one user story.\n- A partial build leaves the spec in progress, with the open tasks counted.\n- \"Change this spec\" is in Other actions and runs amend.\n- Pressing a button without typing works as it does today.\n\n<details><summary>Technical details</summary>\n\n- `apps/vscode/src/features/specs/dispatchStep.ts`, `specCommands.ts`; the footer in the viewer.\n- `implement-exec.md` says to build every phase. `journal_advance` in `scripts/write-context.py` marks the step done without looking at open tasks.\n- `/speckit.companion.amend` exists and has no button.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "The same form on the Copilot board"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Each step's button MUST offer an optional line of guidance that reaches the assistant",
+      "tests": [
+        "apps/vscode/webview/src/spec-viewer/components/__tests__/FooterActions.test.tsx"
+      ]
+    },
+    "FR-002": {
+      "title": "Implement MUST offer the parts of tasks.md that have open tasks",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/sayMore.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "A partial build MUST leave the spec in progress with the open tasks counted",
+      "tests": [
+        "apps/speckit-extension/tests/test_context.py"
+      ]
+    },
+    "FR-004": {
+      "title": "Change this spec MUST run the amend command",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/sayMore.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "A press without words MUST send what it sends today",
+      "tests": [
+        "apps/vscode/src/features/spec-viewer/__tests__/sayMore.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The step buttons can carry guidance, build one part, and change a spec",
+  "size": "simple",
+  "source": "#1164",
+  "approach": "Send the words after the spec folder, which every Companion command already reads",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Words, parts, the form and the partial build",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/sayMore.ts",
+        "apps/speckit-extension/scripts/write-context.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Words, parts, the form and the partial build",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/sayMore.ts",
+        "apps/speckit-extension/scripts/write-context.py"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Words, parts, the form and the partial build",
+      "files": [
+        "apps/vscode/src/features/spec-viewer/sayMore.ts",
+        "apps/speckit-extension/scripts/write-context.py"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "An arrow beside the button opens a small form",
+      "why": "One press still runs the step",
+      "rejected": "A field always in the footer, which has no room in a narrow panel",
+      "by": "agent",
+      "at": "2026-12-26T03:29:48.565Z"
+    },
+    {
+      "decision": "A partial build closes its run and keeps the status implementing",
+      "why": "The step stops spinning and the rest stays buildable",
+      "rejected": "Going back to the tasks step, which the recorder refuses",
+      "by": "agent",
+      "at": "2026-12-26T03:29:48.565Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The step buttons can carry guidance, build one part, and change a spec"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "How well an assistant keeps to one part",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "8b4b95c8",
+      "tree": "a6d088ee5875691518152e41467963c10265ad40"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "8b4b95c8",
+      "tree": "a6d088ee5875691518152e41467963c10265ad40"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 5 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:29:53.348Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:29:53.348Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:29:53.348Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:29:53.750Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:29:53.792Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:29:54.042Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

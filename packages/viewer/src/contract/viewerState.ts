@@ -26,6 +26,10 @@ export interface SerializedFooterAction {
     label: string;
     scope: FooterScope;
     tooltip: string;
+    /** The button takes a line of the person's own words: optional beside a press, or required to run at all. */
+    words?: 'optional' | 'required';
+    /** What the button can build one of, instead of everything. */
+    parts?: Array<{ id: string; label: string }>;
 }
 
 /** One spec in a chain. `extends` and `supersedes` name other entries by folder. */

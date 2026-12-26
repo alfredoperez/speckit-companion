@@ -738,7 +738,8 @@ function deriveStepBadges(ctx, stepHistory = deriveStepHistory(ctx.history ?? []
   const out = {};
   const names = /* @__PURE__ */ new Set([...STEP_NAMES, ...(workflowSteps ?? []).map((s) => s.name)]);
   for (const step of names) {
-    if (isStepCompleted(step, ctx.currentStep, stepHistory)) {
+    const partBuilt = step === "implement" && ctx.currentStep === "implement" && ctx.status === "implementing";
+    if (!partBuilt && isStepCompleted(step, ctx.currentStep, stepHistory)) {
       out[step] = "completed";
     } else {
       const entry = stepHistory[step];
@@ -1119,7 +1120,7 @@ function deriveStepBadges2(ctx) {
   const badges = {};
   PIPELINE_STEPS.forEach((step, idx) => {
     const entries = history.filter((e) => e?.step === step);
-    const finished = entries.some((e) => e.kind === "complete" && isStepLevel(e));
+    const finished = !(step === "implement" && ctx?.status === "implementing") && entries.some((e) => e.kind === "complete" && isStepLevel(e));
     if (finished || idx < reached || currentIdx >= 0 && idx < currentIdx) {
       badges[step] = "completed";
     } else if (inFlight === step || step === ctx?.currentStep && entries.length > 0 && !TERMINAL.has(ctx?.status)) {

@@ -25,7 +25,7 @@ import {
     StepName,
 } from '../../core/types/specContext';
 import { SPEC_CONTEXT_FILENAME, normalizeSpecContext } from './specContextReader';
-import { entryKind, hasStepStart, isStepLevelEntry } from './historyHelpers';
+import { entryKind, hasStepStart, isStepLevelEntry, lastEntryIsCompletionFor } from './historyHelpers';
 
 /**
  * The cross-process write lock the capture scripts also take (#629). The lock is
@@ -451,7 +451,9 @@ export function setStepStarted(
         status: inFlightStatusForStep(step) ?? ctx.status,
     };
     // Idempotent per (step, substep=null) like the Python writer: skip a redundant start but still realign currentStep/status; forceStatus opts out via dedupe=false to re-stamp a recovery boundary.
-    if (dedupe && hasStepStart(ctx.history, step, null)) {
+    // After a build of one part, the next one is a run of its own (`_part_built` in the Python writer).
+    const nextPart = step === 'implement' && ctx.status === 'implementing' && lastEntryIsCompletionFor(ctx.history, step);
+    if (dedupe && !nextPart && hasStepStart(ctx.history, step, null)) {
         return advanced;
     }
     const entry: HistoryEntry = { step, substep: null, kind: 'start', by, at };

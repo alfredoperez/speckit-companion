@@ -93,7 +93,8 @@ export function deriveStepBadges(ctx) {
     const badges = {};
     PIPELINE_STEPS.forEach((step, idx) => {
         const entries = history.filter(e => e?.step === step);
-        const finished = entries.some(e => e.kind === 'complete' && isStepLevel(e));
+        // A build of one part ends its run and leaves the status, so implement is not done.
+        const finished = !(step === 'implement' && ctx?.status === 'implementing') && entries.some(e => e.kind === 'complete' && isStepLevel(e));
         if (finished || idx < reached || (currentIdx >= 0 && idx < currentIdx)) {
             badges[step] = 'completed';
         } else if (inFlight === step || (step === ctx?.currentStep && entries.length > 0 && !TERMINAL.has(ctx?.status))) {

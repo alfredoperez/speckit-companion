@@ -60,7 +60,9 @@ Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as
 
    **On a new project, or when the change adds a tool that makes files, leave the ignore files right.** In a git repository, `.gitignore` covers what this stack makes: dependencies, build output, logs, coverage and `.env*` secrets. Do the same for a tool the change sets up that has its own ignore list (Docker, Prettier, Terraform, Helm, an ESLint config's `ignores`). Add only missing lines, never remove one, and never create an `.npmignore`: npm would stop reading `.gitignore`.
 
-3. **Build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
+3. **One part, when the input names one.** When the input asks for one phase or one user story, build only that part's open tasks and leave the rest unticked. When a task it depends on is still open, build that one first and say so. The checks after this step then judge only the requirements those tasks name.
+
+   **Otherwise build every phase yourself, in this one session.** Do not hand a phase or a wave to a worker: each one starts cold and reads the documents again, for the same result.
 
 4. **Close each phase with one call the moment its last task is done**, listing that phase's tasks and no others:
    ```bash
@@ -141,7 +143,7 @@ Anything you still disagree with after that goes in your summary as an open conc
 <!-- /speckit-companion:phase execute -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node complete -->
-10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
+10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. After a build of one part, make the same call with `--part` added: it ends this run, counts what is open and leaves the spec in progress. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
 
    **"Validates" means the project's own checks ran and passed.** A spec MUST NOT be marked complete over a failing suite the run introduced: fix it, or leave the work open and say why. Where the checks genuinely could not be run, record that as a concern before closing, so the state reads "finished, unverified" instead of implying "finished, verified". Run from the repository root; the feature directory resolves on its own:
    ```bash
@@ -181,6 +183,8 @@ Record every boundary by **running the writer script**, never by editing `.spec-
 
 - **Never write the next step's start.** The next command owns it.
 <!-- /speckit-companion:part timing -->
+
+**When tasks are still open because this run built one part, dispatch nothing**: say which parts are left, and stop.
 
 **When the close printed that the spec is completed, the run is done**: dispatch no converge, and follow "Offers held until the build is finished" in `.specify/extensions/companion/commands/reference/speckit-hooks.md` when `.specify/extensions.yml` has hooks under `after_implement`. When it printed that the spec waits for a person's check, dispatch no converge either: the person marks the spec complete after the steps in `verify.md`. **Otherwise the next step is `converge`.** Read `.specify/extensions/companion/commands/reference/converge-findings.md`, then dispatch `speckit.converge <feature_dir>`.
 

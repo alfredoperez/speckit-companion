@@ -45,7 +45,8 @@ export interface ImplementCloseProgress {
  *     `ready-to-implement`: a parked spec has no implement step yet, so even a
  *     fully-checked `tasks.md` is NOT auto-closed).
  *   - The implement step is not already closed: no step-level implement
- *     completion in `history[]` (FR-005 — idempotent re-saves add nothing).
+ *     completion in `history[]` (FR-005 — idempotent re-saves add nothing),
+ *     unless the status is still `implementing`, which is a build of one part.
  */
 export function shouldCloseImplement(
     ctx: ImplementCloseContext | null | undefined,
@@ -80,7 +81,8 @@ export function shouldCloseImplement(
     // completion entry, don't append a second one. (Per-task implement finishes
     // are skipped by `lastEntryIsCompletionFor` via `isStepLevelEntry`, so a
     // trailing task finish can't hide a missing real close.)
-    if (lastEntryIsCompletionFor(history as Parameters<typeof lastEntryIsCompletionFor>[0], 'implement')) {
+    // A build of one part ends its run and stays `implementing`, so its finish does not close the step.
+    if (status !== 'implementing' && lastEntryIsCompletionFor(history as Parameters<typeof lastEntryIsCompletionFor>[0], 'implement')) {
         return false;
     }
 

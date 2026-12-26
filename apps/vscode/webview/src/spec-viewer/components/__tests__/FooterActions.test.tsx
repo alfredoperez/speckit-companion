@@ -328,3 +328,60 @@ describe('FooterActions with pending comments', () => {
         expect(refineIn('feat/700-x')).toEqual([]);
     });
 });
+
+describe('saying more with a step button', () => {
+    const posted: unknown[] = [];
+    let container: HTMLDivElement;
+    const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+    const approve = {
+        id: 'approve', label: 'Implement', scope: 'step' as const, tooltip: '', words: 'optional' as const,
+        parts: [{ id: 'Phase 1', label: 'Phase 1, 2 open' }, { id: 'Phase 2', label: 'Phase 2, 1 open' }],
+    };
+    const amend = { id: 'amend', label: 'Change this spec', scope: 'spec' as const, tooltip: '', words: 'required' as const };
+
+    beforeEach(() => {
+        posted.length = 0;
+        (globalThis as { vscode?: unknown }).vscode = { postMessage: (m: unknown) => posted.push(m) };
+        navState.value = mockNavState({});
+        viewerState.value = vs({ status: 'ready-to-implement', activeStep: 'tasks', footer: [approve, amend] });
+        container = renderInto();
+    });
+    afterEach(() => cleanup(container));
+
+    const press = async (text: string) => {
+        Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.trim().startsWith(text)).pop()!.click();
+        await flush();
+    };
+    const type = async (text: string) => {
+        const input = container.querySelector<HTMLInputElement>('.say-more input')!;
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+    };
+
+    it('sends only the step when the button is pressed', async () => {
+        await press('Implement');
+        expect(posted).toEqual([{ type: 'footerAction', id: 'approve' }]);
+    });
+
+    it('sends the part and the guidance from the form', async () => {
+        container.querySelector<HTMLButtonElement>('.action-split__more')!.click();
+        await flush();
+        const select = container.querySelector<HTMLSelectElement>('.say-more select')!;
+        select.value = 'Phase 2';
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        await type('use Postgres');
+        container.querySelector<HTMLButtonElement>('.say-more button[type="submit"]')!.click();
+        expect(posted).toEqual([{ type: 'footerAction', id: 'approve', guidance: 'use Postgres', part: 'Phase 2' }]);
+    });
+
+    it('asks what should change before it runs Change this spec', async () => {
+        await press('Other actions');
+        await press('Change this spec');
+        const run = container.querySelector<HTMLButtonElement>('.say-more button[type="submit"]')!;
+        expect(run.disabled).toBe(true);
+        await type('drop the export');
+        run.click();
+        expect(posted).toEqual([{ type: 'footerAction', id: 'amend', guidance: 'drop the export' }]);
+    });
+});

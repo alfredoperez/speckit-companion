@@ -1424,6 +1424,28 @@ class AdvanceTests(unittest.TestCase):
                 # No start entry added by --advance (the only start is the prior setup one).
                 self.assertEqual(len(self._starts(step)), 1)
 
+    def test_a_build_of_one_part_leaves_implement_in_progress(self) -> None:
+        tasks = self.fd / "tasks.md"
+        tasks.write_text("## Phase 1\n- [x] T001 a\n\n## Phase 2\n- [ ] T002 b\n", encoding="utf-8")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.journal_advance(self.fd, "implement", "ai", part=True)
+        self.assertEqual(_ctx(self.fd)["status"], "implementing")
+        self.assertEqual(len(self._completes("implement")), 1, "the run ended")
+
+        for _ in range(2):  # the button and the command body each record the start
+            wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        self.assertEqual(len(self._starts("implement")), 2, "the next part is a run of its own")
+        tasks.write_text(tasks.read_text(encoding="utf-8").replace("[ ]", "[x]"), encoding="utf-8")
+        wc.journal_advance(self.fd, "implement", "ai")
+        self.assertEqual(_ctx(self.fd)["status"], "implemented")
+        self.assertEqual(len(self._completes("implement")), 2, "each run has its own finish")
+
+    def test_a_full_build_closes_with_a_task_left_open(self) -> None:
+        (self.fd / "tasks.md").write_text("- [x] T001 a\n- [ ] T002 by hand\n", encoding="utf-8")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.journal_advance(self.fd, "implement", "ai")
+        self.assertEqual(_ctx(self.fd)["status"], "implemented")
+
     def test_advance_is_idempotent(self) -> None:
         wc.update_context(self.fd, "plan", "planning", "extension", "start")
         wc.journal_advance(self.fd, "plan", "ai")

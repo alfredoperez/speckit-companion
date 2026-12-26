@@ -416,7 +416,9 @@ export function deriveStepBadges(
     // A project's added step is in the pipeline but not in STEP_NAMES, so its rail mark would stay blank.
     const names = new Set<string>([...STEP_NAMES, ...(workflowSteps ?? []).map(s => s.name)]);
     for (const step of names) {
-        if (isStepCompleted(step as StepName, ctx.currentStep, stepHistory)) {
+        // A build of one part ends its run and leaves the status, so the step is not done.
+        const partBuilt = step === 'implement' && ctx.currentStep === 'implement' && ctx.status === 'implementing';
+        if (!partBuilt && isStepCompleted(step as StepName, ctx.currentStep, stepHistory)) {
             out[step] = 'completed';
         } else {
             const entry = stepHistory[step];

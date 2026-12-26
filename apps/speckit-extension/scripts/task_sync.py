@@ -21,6 +21,7 @@ from spec_context import (
     _git_branch,
     _has_complete,
     _journaled_tasks,
+    _latest_run_ended,
     _now_iso,
     _open_ctx_or_none,
     _repo_root_for,
@@ -226,8 +227,8 @@ def _maybe_close_implement(
         and _tasks_at_100(markers)
         and set(distinct) <= _journaled_tasks(log)
     )
-    if all_done and not _has_complete(log, "implement", None):
-        append_complete(log, "implement", by=by, at=_now_iso())
+    if all_done and not _latest_run_ended(log, "implement"):
+        log.append({"step": "implement", "substep": None, "kind": "complete", "by": by, "at": _now_iso()})
         # Keep status consistent with the closed step. The fold that ran before
         # the script checked the boxes may have left status at `implementing`
         # (tasks.md wasn't 100% yet); now that the step is closing, it's implemented.
