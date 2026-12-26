@@ -16,15 +16,13 @@
     align-items: baseline;
 }
 
-#markdown-content .lg-sp-grid > .lg-sp-meta,
-#markdown-content .lg-sp-grid > .lg-sp-titlerow,
-#markdown-content .lg-sp-grid > .lg-sp-sub,
 #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
 #markdown-content .lg-sp-grid > .lg-sp-quote {
     grid-column: 2 / -1;
 }
 
-#markdown-content .lg-sp-grid > .lg-sp-index-row { grid-column: 1 / -1; }
+#markdown-content .lg-sp-grid > .lg-sp-index-row,
+#markdown-content .lg-sp-header > .lg-sp-grid > * { grid-column: 1 / -1; }
 
 /* The line around a section heading already leaves room below it. */
 #markdown-content .lg-sp-head > .lg-heading { margin-bottom: 0; }
@@ -41,8 +39,7 @@
 /* The page header above already names the spec, its branch, its date and its status. */
 body[data-has-spec-context="true"] #markdown-content :is(.lg-sp-header .lg-sp-meta, .lg-sp-title, .lg-sp-statuschip) { display: none; }
 body[data-has-spec-context="true"] #markdown-content .lg-sp-header { margin-bottom: var(--sk-space-3); }
-body[data-has-spec-context="true"] #markdown-content .lg-sp-header .lg-sp-sub { grid-column: 1 / -1; }
-#markdown-content .lg-sp-title { margin: var(--sk-space-1) 0; font-size: 1.9em; line-height: 1.15; color: var(--sk-text-primary); border: 0; padding: 0; }
+#markdown-content .lg-sp-title { margin: var(--sk-space-1) 0; font-size: 30px; line-height: 1.15; color: var(--sk-text-primary); border: 0; padding: 0; }
 #markdown-content .lg-sp-sub { color: var(--sk-text-muted); font-size: var(--sk-text-sm); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sk-space-2); }
 #markdown-content .lg-sp-statuschip { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border-radius: 999px; background: var(--sk-bg-inset); color: var(--sk-text-primary); font-size: var(--sk-text-xs); }
 #markdown-content .lg-sp-headtrail { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
@@ -125,9 +122,6 @@ body[data-has-spec-context="true"] #markdown-content .lg-sp-header .lg-sp-sub { 
 /* narrow container: id and trail share a line above the content */
 @container lgsp (max-width: 520px) {
     #markdown-content .lg-sp-grid { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--sk-space-3); row-gap: var(--sk-space-1); }
-    #markdown-content .lg-sp-grid > .lg-sp-meta,
-    #markdown-content .lg-sp-grid > .lg-sp-titlerow,
-    #markdown-content .lg-sp-grid > .lg-sp-sub,
     #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
     #markdown-content .lg-sp-grid > .lg-sp-quote,
     #markdown-content .lg-sp-grid > .lg-sp-body { grid-column: 1 / -1; }
@@ -140,5 +134,4 @@ body[data-has-spec-context="true"] #markdown-content .lg-sp-header .lg-sp-sub { 
     #markdown-content .lg-sp-index-row .lg-sp-id { grid-column: 1; grid-row: 1; }
     #markdown-content .lg-sp-index-row .lg-sp-trail { grid-column: 2; grid-row: 1; flex-direction: row; gap: var(--sk-space-2); }
     #markdown-content .lg-sp-index-row .lg-sp-main { grid-column: 1 / -1; grid-row: 2; }
-    #markdown-content .lg-sp-title { font-size: 1.5em; }
 }

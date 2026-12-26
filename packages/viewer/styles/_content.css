@@ -194,6 +194,9 @@ body[data-has-spec-context="true"] .meta-branch {
    narrows; identity never does.
    ============================================ */
 
+/* A spec with no record has nothing to say up here. */
+.page-chrome:empty { display: none; }
+
 .page-chrome {
     display: flex;
     align-items: flex-start;

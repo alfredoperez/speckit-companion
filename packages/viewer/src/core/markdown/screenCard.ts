@@ -128,14 +128,15 @@ export function buildScreen(rawTitle: string, body: string, noteLines: string[])
     return { ...header, parts: parsed.parts, notes: list };
 }
 
-const dotHtml = (part: ScreenPart, notes: Map<number, ScreenNote>): string => {
-    if (part.dot === null) return '';
+/** `notes` is null when the notes are not on show, and then no marker points at one. */
+const dotHtml = (part: ScreenPart, notes: Map<number, ScreenNote> | null): string => {
+    if (part.dot === null || !notes) return '';
     const note = notes.get(part.dot);
     const label = escapeHtml(`Note ${part.dot}: ${(note?.lead ?? '').replace(/\*\*|`/g, '')}`);
     return `<button type="button" class="screen-dot" data-n="${part.dot}" aria-label="${label}">${part.dot}</button>`;
 };
 
-function renderPart(part: ScreenPart, notes: Map<number, ScreenNote>, inRow = false): string {
+function renderPart(part: ScreenPart, notes: Map<number, ScreenNote> | null, inRow = false): string {
     const mark = part.mark ? ` screen-part--${part.mark}` : '';
     const hint = part.mark ? `<span class="screen-sr"> (${part.mark})</span>` : '';
     const dot = dotHtml(part, notes);
@@ -176,15 +177,13 @@ function countHtml(def: ScreenDef): { html: string; label: string } {
     return { html: bits.map((b) => b.html).join(' · '), label: bits.map((b) => b.label).join(', ') };
 }
 
-/** Just the wireframe, parts and dots: no header and no notes list. */
-export function renderScreenFrame(def: ScreenDef): string {
-    const notes = new Map(def.notes.map((note) => [note.n, note] as const));
+/** Just the wireframe: no header and no notes list. */
+function renderScreenFrame(def: ScreenDef, notes: Map<number, ScreenNote> | null): string {
     return `<div class="screen-frame">${def.parts.map((part) => renderPart(part, notes)).join('')}</div>`;
 }
 
 /** The card for a built screen. `hidden` is the text a line comment on the whole block quotes. */
 export function renderScreenCard(def: ScreenDef, hidden = ''): string {
-    const notes = new Map(def.notes.map((note) => [note.n, note] as const));
     const summary = countHtml(def);
     const count = summary.html
         ? `<span class="screen-count" title="${escapeHtml(summary.label)}" aria-label="${escapeHtml(summary.label)}">${summary.html}</span>`
@@ -193,7 +192,7 @@ export function renderScreenCard(def: ScreenDef, hidden = ''): string {
     const list = def.notes.length
         ? `<ol class="screen-notes">${def.notes.map((note) => `<li class="screen-note" value="${note.n}" data-n="${note.n}" tabindex="0"><span class="screen-note-n" aria-hidden="true">${note.n}</span><span class="screen-note-text">${noteHtml(note)}</span></li>`).join('')}</ol>`
         : '';
-    const frame = renderScreenFrame(def);
+    const frame = renderScreenFrame(def, new Map(def.notes.map((note) => [note.n, note] as const)));
     return `<div class="screen-card" data-screen="${escapeHtml(def.name)}"><div class="screen-head"><span class="screen-badge">screen</span><span class="screen-title">${escapeHtml(def.title || def.name)}</span>${count}</div>${quote}<div class="screen-body">${frame}${list}</div></div>`;
 }
 
@@ -233,5 +232,5 @@ export function renderScreenByName(name: string): string | null {
 /** The wireframe of the screen with this name in the document being rendered, or null when there is none. */
 export function renderScreenFrameByName(name: string): string | null {
     const def = index.get(name);
-    return def ? renderScreenFrame(def) : null;
+    return def ? renderScreenFrame(def, null) : null;
 }

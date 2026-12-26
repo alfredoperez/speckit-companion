@@ -4004,14 +4004,12 @@
   column-gap: var(--sk-space-4);
   align-items: baseline;
 }
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-meta,
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-titlerow,
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-sub,
 :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
 :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-quote {
   grid-column: 2 / -1;
 }
-:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-index-row {
+:where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-index-row,
+:where(.sk-viewer) #markdown-content .lg-sp-header > .lg-sp-grid > * {
   grid-column: 1 / -1;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-head > .lg-heading {
@@ -4050,12 +4048,9 @@
 :where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header {
   margin-bottom: var(--sk-space-3);
 }
-:where(.sk-viewer)[data-has-spec-context=true] #markdown-content .lg-sp-header .lg-sp-sub {
-  grid-column: 1 / -1;
-}
 :where(.sk-viewer) #markdown-content .lg-sp-title {
   margin: var(--sk-space-1) 0;
-  font-size: 1.9em;
+  font-size: 30px;
   line-height: 1.15;
   color: var(--sk-text-primary);
   border: 0;
@@ -4382,9 +4377,6 @@
     column-gap: var(--sk-space-3);
     row-gap: var(--sk-space-1);
   }
-  :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-meta,
-  :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-titlerow,
-  :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-sub,
   :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-eyebrow-line,
   :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-quote,
   :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-body {
@@ -4427,9 +4419,6 @@
   :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-main {
     grid-column: 1 / -1;
     grid-row: 2;
-  }
-  :where(.sk-viewer) #markdown-content .lg-sp-title {
-    font-size: 1.5em;
   }
 }
 :where(.sk-viewer) .compact-nav {
@@ -4890,6 +4879,9 @@
 :where(.sk-viewer)[data-has-spec-context=true] .meta-branch {
   display: none;
 }
+:where(.sk-viewer) .page-chrome:empty {
+  display: none;
+}
 :where(.sk-viewer) .page-chrome {
   display: flex;
   align-items: flex-start;
@@ -5283,9 +5275,9 @@
   white-space: nowrap;
 }
 :where(.sk-viewer) #markdown-content h1 {
-  font-size: clamp(30px, 5vw, 40px);
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.15;
   letter-spacing: -0.04em;
   margin: 0 0 30px 0;
   color: var(--sk-header-title);
@@ -5661,9 +5653,7 @@
 }
 :where(.sk-viewer) #markdown-content .calls-title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--sk-text-primary);
   font-weight: 600;
 }
@@ -5740,10 +5730,9 @@
   white-space: pre;
 }
 :where(.sk-viewer) #markdown-content .calls-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: none;
+  max-width: 60%;
+  overflow-wrap: anywhere;
   color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .calls-row--add .calls-name {
@@ -5764,11 +5753,13 @@
 :where(.sk-viewer) #markdown-content .calls-where {
   margin-left: auto;
   min-width: 0;
-  max-width: 55%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--sk-text-secondary);
+}
+:where(.sk-viewer) #markdown-content .calls-where .file-ref,
+:where(.sk-viewer) #markdown-content .calls-where .file-ref code {
+  white-space: normal;
+  text-align: left;
 }
 :where(.sk-viewer) #markdown-content .calls-where .file-ref,
 :where(.sk-viewer) #markdown-content .calls-where .file-ref code {
@@ -5831,15 +5822,15 @@
   }
   :where(.sk-viewer) #markdown-content .calls-title {
     flex: 1 1 60%;
-    white-space: normal;
   }
   :where(.sk-viewer) #markdown-content .calls-row {
     flex-wrap: wrap;
   }
-  :where(.sk-viewer) #markdown-content .calls-where {
+  :where(.sk-viewer) #markdown-content .calls-name {
     max-width: 100%;
+  }
+  :where(.sk-viewer) #markdown-content .calls-where {
     flex-basis: 100%;
-    text-align: right;
     order: 3;
   }
 }
@@ -6176,10 +6167,6 @@
   border-radius: 999px;
   padding: 0 var(--sk-space-2);
 }
-:where(.sk-viewer) #markdown-content .code-kind--sketch {
-  color: var(--sk-success);
-  border-color: var(--sk-success);
-}
 :where(.sk-viewer) #markdown-content .code-lines {
   --code-num-w: 36px;
   display: grid;
@@ -6314,9 +6301,6 @@
   white-space: nowrap;
   color: var(--sk-text-secondary);
 }
-:where(.sk-viewer) #markdown-content .states-legend-new {
-  color: var(--sk-success);
-}
 :where(.sk-viewer) #markdown-content .states-hint {
   padding: var(--sk-space-2) var(--sk-space-3) 0;
   font-size: var(--sk-text-xs);
@@ -6342,14 +6326,14 @@
   stroke-width: 1.5;
 }
 :where(.sk-viewer) #markdown-content .states-arrow--proposed {
-  stroke: var(--sk-success);
+  stroke: var(--sk-text-body);
   stroke-dasharray: 5 4;
 }
 :where(.sk-viewer) #markdown-content .states-tip {
   fill: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .states-tip--proposed {
-  fill: var(--sk-success);
+  fill: var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .states-label {
   fill: var(--sk-text-secondary);
@@ -6387,7 +6371,7 @@
   outline-offset: 2px;
 }
 :where(.sk-viewer) #markdown-content .states-state--proposed {
-  border: 1.5px dashed var(--sk-success);
+  border: 1.5px dashed var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .states-name {
   white-space: nowrap;
@@ -6459,7 +6443,7 @@
   display: block;
 }
 :where(.sk-viewer) #markdown-content .states-move--proposed {
-  color: var(--sk-success);
+  color: var(--sk-text-body);
 }
 :where(.sk-viewer) #markdown-content .table-scroll {
   max-width: 100%;
@@ -7738,6 +7722,9 @@
     display: none;
   }
 }
+:where(.sk-viewer) #markdown-content > :is(.pl-section, .pl-card, .calls-card, .code-card, .lg-strip, .lg-decision, .lg-followups, .lg-entity, .lg-contract, .lg-trans, .lg-rel, .table-scroll, pre) {
+  margin-right: 32px;
+}
 :where(.sk-viewer) #markdown-content .calls-card,
 :where(.sk-viewer) #markdown-content .screen-card,
 :where(.sk-viewer) #markdown-content .states-card,
@@ -7751,8 +7738,6 @@
   background: transparent;
   border-radius: 0;
   font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .calls-badge,
@@ -7764,20 +7749,17 @@
   color: var(--sk-fam-data);
   font-weight: 500;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 :where(.sk-viewer) #markdown-content .calls-title,
 :where(.sk-viewer) #markdown-content .screen-title,
 :where(.sk-viewer) #markdown-content .states-title,
 :where(.sk-viewer) #markdown-content .code-file {
-  text-transform: none;
-  letter-spacing: normal;
   font-size: var(--sk-text-sm);
 }
 :where(.sk-viewer) #markdown-content .calls-counts,
 :where(.sk-viewer) #markdown-content .screen-count {
   color: var(--sk-text-muted);
-  text-transform: none;
-  letter-spacing: normal;
 }
 :where(.sk-viewer) #markdown-content .sk-unverified {
   display: inline-flex;

@@ -81,8 +81,9 @@ export function preprocessTechnicalContext(markdown: string): string {
         lastIsOpen = false;
         if (!facts.length) return;
         const open = facts.filter((f) => OPEN_VALUE.test(f.val)).length;
-        const shown = facts.slice(0, 6).map(cell).join('');
-        const rest = facts.slice(6);
+        const visible = facts.length === 7 ? 7 : 6;
+        const shown = facts.slice(0, visible).map(cell).join('');
+        const rest = facts.slice(visible);
         const more = rest.length
             ? `<details class="pl-more"><summary>${rest.length} more facts · ${escapeHtml(rest.map((f) => f.key.replace(/[*`]/g, '')).join(', '))}</summary><div class="tech-grid">${rest.map(cell).join('')}</div></details>`
             : '';
@@ -252,11 +253,33 @@ export function preprocessComplexity(markdown: string): string {
 type Change = 'new' | 'modified' | '';
 interface TreeEntry { depth: number; name: string; dir: boolean; path: string; change: Change; note: string }
 
-const NEW_WORD = /^(?:already\s+)?(?:NEW|ADD(?:ED)?|CREATE[D]?)\b[\s:—–-]*/i;
-const MOD_WORD = /^(?:already\s+)?(?:MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?)\b[\s:—–-]*/i;
+const NEW = 'NEW|ADD(?:ED)?|CREATE[D]?';
+const MODIFIED = 'MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?';
+const MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+// A mark opens the note plain ("NEW: x", never "created by x"), opens it wrapped on its own ("[NEW] x", "**new**: x"), or closes it ("x (new)").
+const CHANGE_MARKS = [
+    new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:—–-]*`, 'i'),
+    new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:—–-]*`, 'i'),
+    new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, 'i'),
+];
+const SAYS_OTHERWISE = /^\(?(?:unchanged|untouched|existing|as is|no change|keep|kept|delete[ds]?|remove[ds]?)\b/i;
+const FILE_NAME = /^[\w.@\-/*{}]+$/;
+
+/** Where a tree line's note starts: a comment sign, or a bracketed mark right after the name. */
+const NOTE_START = new RegExp(`\\s+(?:(?:#|//|←|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, 'i');
+
+function readChange(note: string): { change: Change; note: string } {
+    for (const mark of CHANGE_MARKS) {
+        const m = note.match(mark);
+        if (m) return { change: m[1] ? 'new' : 'modified', note: note.replace(m[0], '').replace(/^(?:#|\/\/)\s*/, '') };
+    }
+    return { change: '', note };
+}
 
 export function parseTree(codeLines: string[]): TreeEntry[] | null {
     const entries: TreeEntry[] = [];
+    /** What each open folder says about the files in it. */
+    const covers: Change[] = [];
     const indents: number[] = [];
     const parents: string[] = [];
     let marks = 0;
@@ -266,9 +289,9 @@ export function parseTree(codeLines: string[]): TreeEntry[] | null {
         const rest = raw.slice(pre.length);
         if (!rest.trim()) continue;
         if (/[├└│]|^\s*[|+\\]--/.test(raw)) marks++;
-        const hash = rest.search(/\s+[#+~](?:\s|$)/);
+        const hash = rest.search(NOTE_START);
         const name = (hash >= 0 ? rest.slice(0, hash) : rest).trim();
-        let comment = hash >= 0 ? rest.slice(hash).replace(/^\s*#?\s*/, '').trim() : '';
+        let comment = hash >= 0 ? rest.slice(hash).replace(/^\s*(?:#|\/\/|←|<--?)?\s*/, '').trim() : '';
         const mark = comment.match(/^([+~])(?:\s+|$)/);
         if (mark) comment = `${mark[1] === '+' ? 'new' : 'modified'}: ${comment.slice(mark[0].length)}`;
         if (!name) continue;
@@ -279,11 +302,11 @@ export function parseTree(codeLines: string[]): TreeEntry[] | null {
         const dir = name.endsWith('/');
         const path = parents.join('') + name;
         if (dir) parents[depth] = name;
-        let change: Change = '';
-        let note = comment;
-        if (NEW_WORD.test(comment)) { change = 'new'; note = comment.replace(NEW_WORD, ''); }
-        else if (MOD_WORD.test(comment)) { change = 'modified'; note = comment.replace(MOD_WORD, ''); }
-        entries.push({ depth, name, dir, path, change, note });
+        const own = readChange(comment);
+        const covered = depth > 0 && FILE_NAME.test(name) && !SAYS_OTHERWISE.test(comment);
+        const change = own.change || (covered ? covers[depth - 1]! : '');
+        covers[depth] = dir ? change : '';
+        entries.push({ depth, name, dir, path, change, note: own.note });
     }
     const looksLikeTree = entries.length >= 2 && (marks > 0 || entries.some((e) => e.dir) || entries.some((e) => e.depth > 0));
     return looksLikeTree ? entries : null;
@@ -304,7 +327,7 @@ function treeName(e: TreeEntry): string {
     const cut = e.name.replace(/\/$/, '').lastIndexOf('/') + 1;
     const pre = cut ? `<span class="pl-tree-pre">${escapeHtml(e.name.slice(0, cut))}</span>` : '';
     const base = escapeHtml(e.name.slice(cut));
-    if (e.dir || !/^[\w.@\-/*{}]+$/.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
+    if (e.dir || !FILE_NAME.test(e.name)) return `<span class="pl-tree-name pl-tree-dir">${pre}${base}</span>`;
     return `<span class="pl-tree-name lg-file" data-file="${escapeHtml(e.path).replace(/"/g, '&quot;')}">${pre}${base}</span>`;
 }
 

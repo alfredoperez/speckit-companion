@@ -38,6 +38,22 @@ describe('reading column', () => {
         expect(rule(css, '#markdown-content .lg-sp-kw')).not.toContain('font-size');
     });
 
+    it('shows a call name and its path in full', () => {
+        const css = read('_calls.css');
+        for (const part of ['.calls-name', '.calls-where', '.calls-title']) expect(rule(css, `#markdown-content ${part}`)).not.toMatch(/ellipsis|nowrap/);
+    });
+
+    it('prints what a plan card says in the case it was written', () => {
+        const css = read('_ledger-plan.css');
+        const head = css.slice(css.indexOf('#markdown-content .calls-head,'));
+        expect(head.slice(0, head.indexOf('}'))).not.toContain('uppercase');
+    });
+
+    it('keeps green off a sketch and a proposed state', () => {
+        expect(read('_code-card.css')).not.toContain('--sk-success');
+        expect(read('_states.css')).not.toContain('--sk-success');
+    });
+
     it('draws links no dimmer than body text by leaning the accent toward primary ink', () => {
         expect(rule(read('_content.css'), '#markdown-content a')).toContain('color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary))');
     });

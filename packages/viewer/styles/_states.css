@@ -51,8 +51,6 @@
   color: var(--sk-text-secondary);
 }
 
-#markdown-content .states-legend-new { color: var(--sk-success); }
-
 #markdown-content .states-hint {
   padding: var(--sk-space-2) var(--sk-space-3) 0;
   font-size: var(--sk-text-xs);
@@ -82,12 +80,12 @@
 }
 
 #markdown-content .states-arrow--proposed {
-  stroke: var(--sk-success);
+  stroke: var(--sk-text-body);
   stroke-dasharray: 5 4;
 }
 
 #markdown-content .states-tip { fill: var(--sk-text-muted); }
-#markdown-content .states-tip--proposed { fill: var(--sk-success); }
+#markdown-content .states-tip--proposed { fill: var(--sk-text-body); }
 
 #markdown-content .states-label {
   fill: var(--sk-text-secondary);
@@ -127,7 +125,7 @@
 }
 
 #markdown-content .states-state--proposed {
-  border: 1.5px dashed var(--sk-success);
+  border: 1.5px dashed var(--sk-text-body);
 }
 
 #markdown-content .states-name {
@@ -201,4 +199,4 @@
 }
 
 #markdown-content .states-move { display: block; }
-#markdown-content .states-move--proposed { color: var(--sk-success); }
+#markdown-content .states-move--proposed { color: var(--sk-text-body); }

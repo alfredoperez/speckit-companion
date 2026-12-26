@@ -243,6 +243,9 @@
   #markdown-content .pl-tree-note { display: none; }
 }
 
+/* A line keeps 32px on its right for the comment button; a card that is no line leaves the same room, so every block ends on one edge. */
+#markdown-content > :is(.pl-section, .pl-card, .calls-card, .code-card, .lg-strip, .lg-decision, .lg-followups, .lg-entity, .lg-contract, .lg-trans, .lg-rel, .table-scroll, pre) { margin-right: 32px; }
+
 /* ── Ledger skin for the plan cards ── */
 #markdown-content .calls-card,
 #markdown-content .screen-card,
@@ -257,8 +260,6 @@
   background: transparent;
   border-radius: 0;
   font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--sk-text-muted);
 }
 #markdown-content .calls-badge,
@@ -270,14 +271,13 @@
   color: var(--sk-fam-data);
   font-weight: 500;
   letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 #markdown-content .calls-title,
 #markdown-content .screen-title,
 #markdown-content .states-title,
 #markdown-content .code-file {
-  text-transform: none;
-  letter-spacing: normal;
   font-size: var(--sk-text-sm);
 }
 #markdown-content .calls-counts,
-#markdown-content .screen-count { color: var(--sk-text-muted); text-transform: none; letter-spacing: normal; }
+#markdown-content .screen-count { color: var(--sk-text-muted); }
