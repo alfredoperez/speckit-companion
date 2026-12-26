@@ -392,7 +392,6 @@
 
 #markdown-content :where(.rp-rows > li > :first-child) { color: var(--sk-text-primary); }
 #markdown-content :where(.rp-rows > li > :nth-child(2)) { color: var(--sk-text-body); }
-#markdown-content .rp-rows > li > [class*="rp-tone--"] { font-weight: 600; }
 
 #markdown-content .rp-rows code { white-space: normal; }
 
@@ -425,10 +424,14 @@
     grid-column: 1 / -1;
 }
 
-#markdown-content .rp-tone--favourable { color: var(--sk-success); }
-#markdown-content .rp-tone--unfavourable { color: var(--sk-error); }
 
-#markdown-content .rp-tone--skipped { color: var(--sk-text-body); font-style: italic; }
+
+/* A diff in the story: the sign keeps its column, the text wraps beside it. */
+#markdown-content pre.code-block code.rp-diff { padding-inline: 0; white-space: normal; }
+#markdown-content .rp-diff__line { display: block; min-height: 1lh; padding: 0 var(--sk-space-4) 0 calc(var(--sk-space-4) + 4ch); text-indent: -4ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+#markdown-content .rp-diff__sign { display: inline-block; width: 1ch; margin-right: 1ch; text-indent: 0; }
+#markdown-content .rp-diff__line--add { background: color-mix(in srgb, var(--sk-success) 28%, transparent); }
+#markdown-content .rp-diff__line--del { background: color-mix(in srgb, var(--sk-error) 28%, transparent); }
 
 #markdown-content .rp-step--old > :not(.rp-step__when):not(h2) { opacity: 0.7; }
 

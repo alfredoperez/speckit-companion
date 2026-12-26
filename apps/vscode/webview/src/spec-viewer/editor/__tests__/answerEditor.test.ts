@@ -160,6 +160,16 @@ describe('answering an open question on a read-only report', () => {
         expect(answerButton(0)).not.toBeNull();
     });
 
+    it('answers a question shown on the Story in the test it comes from', async () => {
+        navState.value = { currentDoc: 'story', report: { kind: 'bug' } } as never;
+        showReport();
+        answerButton(0).click();
+        await typeAnswer('Never.');
+        (document.querySelector('.editor-add') as HTMLButtonElement).click();
+
+        expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ document: 'test' }));
+    });
+
     it('closes on Escape without sending anything', async () => {
         showReport();
         answerButton(0).click();

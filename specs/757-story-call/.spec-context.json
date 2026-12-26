@@ -1,0 +1,276 @@
+{
+  "workflow": "companion",
+  "specName": "The Bug story shows the Test's call and wraps long diff lines",
+  "branch": "1226-story-call",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:54:15.807Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.553Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.762Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.763Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.764Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.765Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:54:18.894Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:54:19.081Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:54:19.081Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:54:19.082Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:54:19.108Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:57:58.077Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:57:58.434Z"
+    }
+  ],
+  "request": "#1226 The Bug story shows the Test's call and wraps long diff lines\n\nPart of #1218.\n\nThe Bug story sums up a bug's Assessment, Fix and Test on one page. It leaves out the Test's recommendation, and it cuts long diff lines at the card's edge.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Bug story | \"How it was verified\" ends on the checks and never says what to do. The Test says \"Do not close the bug. Reopen the fix…\". | `bug/story-test-failed-light.png` |\n| Bug story | A long diff line is cut at the card's edge, with no sign that there is more. | `bug/story-test-failed-light.png` |\n\n## Picked\n\nAs drawn, no options. After the checks the story shows the Test's call as a lead sentence with its reason. Diff lines wrap inside the card with a hanging indent, and the plus and minus signs keep their own column.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 7 · The rail and the two summary pages\", section \"The Bug story: three fixes\". Picture: `Bug and idea documents design brief - summary page fixes.jpg`.\n\n## Done when\n\n- The story shows the Test's recommendation after its checks, in the Test's own words.\n- The story's checks read result first, with a failed check first.\n- A long diff line wraps inside its card and no text is cut.\n- The plus and minus signs stay in their own column when a line wraps.\n- A bug with no Test yet shows no call.\n- The footer's next step is unchanged.\n\n<details><summary>Technical details</summary>\n\n- `apps/vscode/webview/src/spec-viewer/report-pages/BugStoryPage.tsx`, texts built in `apps/vscode/src/features/reports/bugStory.ts`.\n- The call uses the closing call part and the checks use the evidence rows, both tickets under the same parent. The timeline's marks are in the rail ticket.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The diffs on the Fix tab"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The Test's call",
+      "tests": [
+        "BugStoryPage.test.tsx::then what the test says to do"
+      ]
+    },
+    "FR-002": {
+      "title": "Same rows",
+      "tests": [
+        "BugStoryPage.test.tsx::shows the checks as in the test"
+      ]
+    },
+    "FR-003": {
+      "title": "Diff wraps",
+      "tests": [
+        "BugStoryPage.test.tsx::keeps the signs of a diff apart"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The Bug story shows the Test's call and wraps long diff lines",
+  "size": "simple",
+  "source": "#1226",
+  "approach": "The Story reuses the Test's check rows and the closing call",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The Bug story shows the Test's call and wraps long diff lines",
+      "files": [
+        "apps/vscode/src/features/reports/bugStory.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The Bug story shows the Test's call and wraps long diff lines",
+      "files": [
+        "apps/vscode/src/features/reports/bugStory.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The Bug story shows the Test's call and wraps long diff lines",
+      "files": [
+        "apps/vscode/src/features/reports/bugStory.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The Story leaves the commands out",
+      "why": "the drawing has none, and the Test tab holds them",
+      "rejected": "a Command fold on each check",
+      "by": "agent",
+      "at": "2026-12-26T20:57:32.973Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "The Story of a failed bug at 1180px and 420px",
+      "result": "no sideways scroll, matches the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.9,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "fe9a2d70",
+      "tree": "e79b132886e3036628428def003b300c6f113f6f"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.7,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "fe9a2d70",
+      "tree": "e79b132886e3036628428def003b300c6f113f6f"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports apps/vscode/src/features/bugs answerEditor report-pages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 16.2,
+      "result": "Snapshots:   0 total · Time:        14.894 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|apps\\/vscode\\/src\\/features\\/bugs|answerEditor|report-pages/i.",
+      "commit": "fe9a2d70",
+      "tree": "e79b132886e3036628428def003b300c6f113f6f"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Bug story shows the Test's call and wraps long diff lines"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "A diff with an unusual header line",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 25 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:57:57.790Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:57:57.790Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:57:57.790Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:57:58.162Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:57:58.248Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:57:58.586Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

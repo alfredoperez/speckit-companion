@@ -1,6 +1,7 @@
+import { splitCall } from './closingCall';
+import { COMMAND, checkRowsHtml, checksOf } from './evidenceRows';
 import { formatReportDate } from './reportMeta';
 import {
-    BUG_CHECK_RESULTS,
     BUG_FIX_STATUSES,
     BUG_SEVERITIES,
     BUG_TEST_RESULTS,
@@ -13,7 +14,7 @@ import { ReportDoc, fencedBlocks, findSection, parseItems, parseReportDoc, parse
 import { EngineRun, formatSeconds, gateChoice, gateLabel, resumeCommand } from '../bugs/engineFormat';
 import type { RecordStage } from '../bugs/bugRecord';
 import type { Freshness } from '../bugs/bugFreshness';
-import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStory, ChangedFile, CheckRow, DiffBlock, EngineStepView } from './reportPageModel';
+import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStory, ChangedFile, DiffBlock, EngineStepView } from './reportPageModel';
 import { bugPageResults } from './pageResults';
 import { knownValue, parseReportHeader } from './reportValues';
 
@@ -82,19 +83,12 @@ function diffBlocks(fix: Report | undefined): DiffBlock[] {
     return diffs;
 }
 
-function checkRows(test: Report | undefined): CheckRow[] {
-    const checks: CheckRow[] = [];
-    for (const row of parseTable(sectionBody(test, 'Checks Performed'))) {
-        const name = text(row.check);
-        if (!name) continue;
-        const check: CheckRow = { name };
-        const result = knownValue(BUG_CHECK_RESULTS, row.result);
-        const note = text(row.notes);
-        if (result) check.result = result;
-        if (note) check.note = note;
-        checks.push(check);
-    }
-    return checks;
+/** The test's checks drawn as in the test itself, without their commands: the Test tab holds those. */
+function checksHtml(test: Report | undefined): string | undefined {
+    const rows = parseTable(sectionBody(test, 'Checks Performed')).filter(row => Object.values(row).some(text));
+    if (!rows.length) return undefined;
+    const checks = checksOf(rows) ?? rows.map(({ check = '', ...cells }) => ({ name: check, notes: Object.entries(cells).filter(([header, cell]) => cell && !COMMAND.test(header)).map(([, cell]) => cell) }));
+    return checkRowsHtml(checks.map(check => ({ ...check, command: undefined })));
 }
 
 function riskItems(sources: [Report | undefined, string][]): string[] {
@@ -237,9 +231,12 @@ function build(texts: BugReportTexts, nextAction?: string, extras?: BugStoryExtr
     if (diffs.length) changed.diffs = diffs;
 
     const verifiedBody = prose(test, 'Summary');
-    const checks = checkRows(test);
+    const checks = checksHtml(test);
+    const { call, reason } = splitCall(sectionBody(test, 'Recommendation'));
     if (verifiedBody) verified.body = verifiedBody;
-    if (checks.length) verified.checks = checks;
+    if (checks) verified.checksHtml = checks;
+    if (call) verified.call = call;
+    if (reason) verified.reason = reason;
 
     // What is left after testing replaces what was feared before it, which the test report restates.
     const residual = riskItems([[test, 'Residual Risks']]);

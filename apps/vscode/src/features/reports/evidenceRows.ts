@@ -15,7 +15,8 @@ export interface CheckEvidence {
 
 const NOTHING = /^(?:n\/a|none|-|—|–)?$/i;
 const NOTE = /^notes?$/;
-const COMMAND = /^(?:command|action)/;
+/** A table column that holds what was run. */
+export const COMMAND = /^(?:command|action)/;
 
 const commandHtml = (command: string): string =>
     `<details class="rp-ev__cmd"><summary>Command</summary><div class="rp-ev__code">${commandText(command)}</div></details>`;

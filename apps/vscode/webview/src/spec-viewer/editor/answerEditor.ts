@@ -54,7 +54,9 @@ export function showSentAnswers(): void {
 /** Open the answer box under an open question. A report is read-only, and this is the one thing it lets a reader send. */
 export function showAnswerEditor(button: HTMLElement): void {
     const question = button.closest<HTMLElement>('.rp-question');
-    const reportDocument = navState.value?.currentDoc;
+    const shown = navState.value?.currentDoc;
+    // The Story draws the Test's checks, so a question there is the Test's.
+    const reportDocument = shown === 'story' ? 'test' : shown;
     if (!question || !reportDocument) return;
     const asked = askedBy(question);
     if (!asked) return;

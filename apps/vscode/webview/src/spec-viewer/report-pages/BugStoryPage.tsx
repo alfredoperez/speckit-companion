@@ -1,4 +1,4 @@
-import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStepId, BugStory } from '../../../../src/features/reports/reportPageModel';
+import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStepId, BugStory, ChangedFile } from '../../../../src/features/reports/reportPageModel';
 import { Inline, Prose } from './fragments';
 import { safeUrl } from 'speckit-viewer/core/markdown/inline';
 import type { VSCodeApi } from '../types';
@@ -31,7 +31,6 @@ const MARKS: Record<'done' | 'next' | 'failed' | 'partial', { word: string; icon
 };
 
 const FIX_STATUS = { applied: 'fix applied', partial: 'fix partly applied', 'not-applied': 'fix not applied' } as const;
-const CHECK_RESULT = { pass: 'pass', fail: 'fail', 'not-run': 'not run', skipped: 'skipped' } as const;
 
 /** A Source that is a tracker URL, safe to link. */
 function trackerUrl(source: string | undefined): string | undefined {
@@ -52,7 +51,7 @@ function metaFacts(meta: BugMeta): string[] {
 }
 
 function isEmpty(step: BugStep): boolean {
-    return !step.body?.trim() && !step.files?.length && !step.diffs?.length && !step.checks?.length;
+    return !step.body?.trim() && !step.files?.length && !step.diffs?.length && !step.checksHtml && !step.call && !step.reason;
 }
 
 function FilePath({ path }: { path: string }) {
@@ -60,19 +59,34 @@ function FilePath({ path }: { path: string }) {
     return quoted ? <code>{quoted[1]}</code> : <span>{path}</span>;
 }
 
-const CHECK_TONE: Record<string, string | undefined> = {
-    pass: 'rp-tone--favourable',
-    fail: 'rp-tone--unfavourable',
-    skipped: 'rp-tone--skipped',
-};
-
-function Row({ name, path, word, tone, note }: { name?: string; path?: string; word?: string; tone?: string; note?: string }) {
+function FileRow({ file }: { file: ChangedFile }) {
     return (
         <li>
-            {path ? <FilePath path={path} /> : <Inline md={name ?? ''} />}
-            {word ? <span class={tone}><Inline md={word} /></span> : note ? <span /> : null}
-            {note ? <Inline md={note} /> : null}
+            <FilePath path={file.path} />
+            {file.change ? <Inline md={file.change} /> : file.note ? <span /> : null}
+            {file.note ? <Inline md={file.note} /> : null}
         </li>
+    );
+}
+
+/** A diff with its signs in a column of their own, so a long line wraps under its text. */
+function Diff({ code }: { code: string }) {
+    const lines = code.split('\n');
+    return (
+        <pre class="code-block" data-language="diff">
+            <code class="rp-diff">
+                {lines.map((line, index) => {
+                    const names = (/^--- /.test(line) && /^\+\+\+ /.test(lines[index + 1] ?? '')) || (/^\+\+\+ /.test(line) && /^--- /.test(lines[index - 1] ?? ''));
+                    const sign = !names && /^[+\- ]/.test(line) ? line[0] : '';
+                    const tone = sign === '+' ? ' rp-diff__line--add' : sign === '-' ? ' rp-diff__line--del' : '';
+                    return (
+                        <span key={index} class={`rp-diff__line${tone}`}>
+                            <span class="rp-diff__sign">{sign}</span>{line.slice(sign.length)}
+                        </span>
+                    );
+                })}
+            </code>
+        </pre>
     );
 }
 
@@ -103,23 +117,17 @@ function Step({ step, nextAction }: { step: BugStep; nextAction?: string }) {
             <Prose md={step.body} />
             {step.files?.length ? (
                 <ul class="rp-rows">
-                    {step.files.map((file, index) => (
-                        <Row key={index} path={file.path} word={file.change} note={file.note} />
-                    ))}
+                    {step.files.map((file, index) => <FileRow key={index} file={file} />)}
                 </ul>
             ) : null}
-            {step.diffs?.map((diff, index) => (
+            {step.diffs?.map((diff, index) => /^(?:diff|patch)$/i.test(diff.language ?? '') ? <Diff key={index} code={diff.code} /> : (
                 <pre key={index} class="code-block" data-language={diff.language || undefined}>
                     <code class={diff.language ? `language-${diff.language}` : undefined}>{diff.code}</code>
                 </pre>
             ))}
-            {step.checks?.length ? (
-                <ul class="rp-rows">
-                    {step.checks.map((check, index) => (
-                        <Row key={index} name={check.name} word={check.result && CHECK_RESULT[check.result]} tone={check.result && CHECK_TONE[check.result]} note={check.note} />
-                    ))}
-                </ul>
-            ) : null}
+            {step.checksHtml ? <div dangerouslySetInnerHTML={{ __html: step.checksHtml }} /> : null}
+            {step.call ? <p class="rp-lead"><Inline md={step.call} /></p> : null}
+            <Prose md={step.reason} />
         </li>
     );
 }

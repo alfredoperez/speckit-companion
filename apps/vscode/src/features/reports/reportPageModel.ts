@@ -1,5 +1,5 @@
 import type { ReportBadgeTone, ReportPageResult } from 'speckit-viewer/contract/viewer';
-import type { BugCheckResult, BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
+import type { BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
 import type { IdeaRating, IdeaStage, IdeaVerdict } from '../ideas/ideaValues';
 
 export type BugLead =
@@ -32,12 +32,6 @@ export interface DiffBlock {
     code: string;
 }
 
-export interface CheckRow {
-    name: string;
-    result?: BugCheckResult;
-    note?: string;
-}
-
 export type BugStepId = 'wrong' | 'changed' | 'verified';
 
 export interface BugStep {
@@ -51,7 +45,11 @@ export interface BugStep {
     body?: string;
     files?: ChangedFile[];
     diffs?: DiffBlock[];
-    checks?: CheckRow[];
+    /** The test's checks, already drawn as evidence rows. */
+    checksHtml?: string;
+    /** What the test says to do, and why. */
+    call?: string;
+    reason?: string;
 }
 
 export interface EngineStepView {

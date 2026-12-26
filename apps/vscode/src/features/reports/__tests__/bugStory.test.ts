@@ -181,20 +181,18 @@ describe('buildBugStory', () => {
             expect(verified?.state).toBe('next');
             expect(verified?.when).toBe('Oct 2, 2026');
             expect(verified?.body).toMatch(/^The reported percent-code case is fixed/);
-            expect(verified?.checks?.map(check => [check.name, check.result])).toEqual([
-                ['Reproduction (post-fix)', 'pass'],
-                ['Fixed-amount code', 'fail'],
-                ['Lint / type-check', 'not-run'],
-            ]);
-            expect(verified?.checks?.[2].note).toBe('No linter and no TypeScript config in the project');
+            expect(verified?.checksHtml).toContain('No linter and no TypeScript config in the project');
+            expect(verified?.call).toBe('Do not close the bug.');
+            expect(verified?.reason).toMatch(/^Reopen the fix/);
         });
 
-        it('leaves an unrecognised check result out', () => {
+        it('keeps a table with no result column, and code inside the recommendation', () => {
             const discount = texts(DISCOUNT);
-            const test = discount.test.replace('| fail |', '| <b>exploded</b> |');
-            const check = buildBugStory({ ...discount, test })?.steps[2].checks?.[1];
-            expect(check?.name).toBe('Fixed-amount code');
-            expect(check && 'result' in check).toBe(false);
+            const test = discount.test.replace('| Result |', '| Outcome |').replace('Do not close the bug.', 'Wait for this:\n\n```\nnpm test\n```\n\nThen');
+            const verified = buildBugStory({ ...discount, test })?.steps[2];
+            expect(verified?.checksHtml).toContain('fail');
+            expect(verified?.call).toBe('Wait for this:');
+            expect(verified?.reason).toContain('npm test');
         });
 
         it('leaves a missing section out instead of emptying it', () => {
@@ -209,7 +207,7 @@ describe('buildBugStory', () => {
             const verified = story?.steps[2];
             expect(verified && 'body' in verified).toBe(false);
             expect(verified && 'when' in verified).toBe(false);
-            expect(verified?.checks).toHaveLength(5);
+            expect(verified?.checksHtml?.match(/<li /g)).toHaveLength(5);
         });
 
         it('keeps one half of what was wrong when the other section is missing', () => {
@@ -398,11 +396,6 @@ describe('buildBugStory with a spec-kit run and report freshness', () => {
     it('says a partial test is unconfirmed, and keeps the failed wording for a failed one', () => {
         expect(buildBugStory(texts(SEARCH))?.lead).toBe('test-partial');
         expect(buildBugStory(texts(DISCOUNT))?.lead).toBe('test-failed');
-    });
-
-    it('reads a skipped check as its own result', () => {
-        const checks = buildBugStory(texts(SEARCH))?.steps[2].checks;
-        expect(checks?.map(check => check.result)).toEqual(['pass', 'skipped', 'not-run']);
     });
 });
 
