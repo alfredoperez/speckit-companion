@@ -590,7 +590,7 @@ async function answerWarning(text, button) {
 }
 
 await ownWindow(['restricted-notice', 'restricted-trust'], { trust: true }, () => undefined, async () => {
-    await step('restricted-notice', 'An untrusted folder keeps the SpecKit icon, says what is off, and offers no SpecKit command', async () => {
+    await step('restricted-notice', 'An untrusted folder keeps the SpecKit icon, says what is off, and offers only Project Setup, which asks for trust', async () => {
         const text = await expectText(page.locator('.part.sidebar .welcome-view-content'), /This folder is in Restricted Mode, so SpecKit is off/);
         await page.locator('.part.sidebar .welcome-view-content .monaco-button', { hasText: 'Manage Workspace Trust' }).waitFor({ timeout: 5000 });
         for (const title of ['Bugs', 'Ideas', 'Steering']) {
@@ -601,9 +601,11 @@ await ownWindow(['restricted-notice', 'restricted-trust'], { trust: true }, () =
         await page.locator('.quick-input-widget input').fill('>SpecKit');
         await page.waitForTimeout(1200);
         // VS Code itself adds "Focus on Specs View" for every view that shows.
-        const offered = (await page.locator('.quick-input-list .monaco-list-row').allInnerTexts()).filter(label => /^SpecKit( Companion)?:/.test(label.trim()) && !/^SpecKit: Focus on /.test(label.trim()));
+        const offered = (await page.locator('.quick-input-list .monaco-list-row').allInnerTexts()).filter(label => /^SpecKit( Companion)?:/.test(label.trim()) && !/^SpecKit: (Focus on |Project Setup)/.test(label.trim()));
         await page.keyboard.press('Escape');
         if (offered.length) throw new Error(`the palette offers ${offered.map(label => label.split('\n')[0]).join(', ')}`);
+        await command('SpecKit: Project Setup');
+        await page.locator('.notifications-toasts .notification-list-item', { hasText: 'Project setup needs a trusted folder' }).first().waitFor({ timeout: 10000 });
         return text.replace(/\s+/g, ' ').slice(0, 160);
     }, { needs: 'fixtures', check: true });
 
@@ -3112,6 +3114,25 @@ try {
         return `${count} entries`;
     }, { needs: 'fixtures', check: true });
 
+    await step('project-setup', 'Project setup opens from the palette, every tab opens, and Escape closes it', async () => {
+        await command('SpecKit: Project Setup');
+        const box = webview().locator('.pb-ss[role="dialog"]');
+        await box.waitFor({ timeout: 20000 });
+        await page.waitForTimeout(2500);
+        await shot('project-setup');
+        const tabs = box.locator('[role="tab"]');
+        const names = (await tabs.allInnerTexts()).map(text => text.replace(/\s+/g, ' ').trim());
+        for (let i = 0; i < names.length; i++) {
+            await tabs.nth(i).click();
+            await page.waitForTimeout(700);
+            await shot(`project-setup-${i + 1}`);
+        }
+        const said = (await box.innerText()).replace(/\s+/g, ' ').slice(0, 120);
+        await page.keyboard.press('Escape');
+        await box.waitFor({ state: 'detached', timeout: 5000 });
+        return names.length ? names.join(', ') : said;
+    }, { needs: 'fixtures', check: true });
+
     await step('builder-add-step', 'Add step opens the new-step form, and Cancel leaves the board as it was', async () => {
         const before = await webview().locator('.pb-step').count();
         await webview().locator('.pb-add-step').last().click();
@@ -3862,7 +3883,7 @@ try {
         return (await expectText(webview().locator('.sk-vc [data-vc-counts]'), /1 pass.*1 fail.*1 skipped/s)).replace(/\s+/g, ' ');
     }, { needs: 'fixtures', check: true });
 
-    await step('rule-question-holds-tasks', 'With a rule question open on the plan, Tasks in the footer leaves the plan open and tasks not started', async () => {
+    await step('rule-question-holds-tasks', 'With a rule question open on the plan, the footer never offers Tasks, and an answer goes to the plan step', async () => {
         const folder = '005-rule-question';
         cpSync(join(EXTENSION, 'apps', 'vscode', 'tests', 'fixtures', 'plan-blocks', REVIEWED), join(built.project, 'specs', folder), { recursive: true });
         const { history } = recordOf(folder);
@@ -3875,16 +3896,18 @@ try {
         const tasksButton = webview().locator('footer.actions button', { hasText: /^Tasks$/ });
         if (await tasksButton.count()) throw new Error('the footer offers Tasks while the plan waits');
         await shot('rule-question');
-        // Closing the assistant's terminal closes the plan step, and then the footer does offer Tasks.
+        // Closing the assistant's terminal closes the plan step. The question still holds the plan.
         editRecord(folder, { status: 'planned', history: [...recordOf(folder).history, { step: 'plan', substep: null, kind: 'complete', by: 'extension', at: new Date().toISOString() }] });
-        await tasksButton.waitFor({ timeout: 15000 });
+        await page.waitForTimeout(3000);
+        if (await tasksButton.count()) throw new Error('the footer offers Tasks once the plan step is closed');
         const before = sentLog(built).length;
-        await tasksButton.click();
-        await nextSent(built, before);
+        await webview().locator('#decisions-needed button', { hasText: 'Follow the rule' }).click();
+        const { prompt } = await nextSent(built, before);
+        if (!/plan/.test(prompt) || !/follow the rule/i.test(prompt)) throw new Error(`the answer went out as: ${prompt.slice(0, 160)}`);
         await page.waitForTimeout(2000);
         const now = recordOf(folder);
         if (now.history.some(({ step: name }) => name === 'tasks')) throw new Error(`the record says tasks started, status ${now.status}`);
-        return `no Tasks button while the plan is open; once it is closed the command goes out and the status stays ${now.status}`;
+        return `no Tasks button, open or closed; the answer went out as: ${prompt.replace(/\s+/g, ' ').slice(0, 120)}`;
     }, { needs: 'fixtures', check: true });
 
     await step('approve-saves-review', 'The footer\'s next step saves the document as reviewed, on the spec and on the plan', async () => {
