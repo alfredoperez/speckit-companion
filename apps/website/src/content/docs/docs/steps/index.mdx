@@ -236,7 +236,7 @@ In the stock workflow a spec stays at **Implemented**, with a yellow beaker in t
 
 ## How Companion keeps specs
 
-Specs flow forward. Each change gets its own spec folder, and a completed spec is final. When a later change builds on or replaces an earlier one, it starts a new folder and links back, so the history reads as a chain.
+Specs flow forward. [Project setup](/docs/customize/project-setup#keeping-specs) shows the other ways and which one your project uses. Each change gets its own spec folder, and a completed spec is final. When a later change builds on or replaces an earlier one, it starts a new folder and links back, so the history reads as a chain.
 
 When you change your mind after work has started, **Change this spec** under **Other actions**, or `/speckit.companion.amend`, edits the spec in place and records the change. If a requirement was added or removed, it re-plans and adds the new tasks. It never moves the spec's status: on a completed spec the new tasks wait until you reopen it with **Set status** in VS Code.
 

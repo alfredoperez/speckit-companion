@@ -10,7 +10,7 @@ const noop = () => undefined;
 function show(over: Partial<ProjectSetupProps> = {}) {
     return mount(
         <ProjectSetup setup={SETUP} tab="extension" onTab={noop}
-            onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
+            onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onOpenLink={noop}
             onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />);
 }
 const tabs = (host: HTMLElement) => Array.from(host.querySelectorAll('[role="tab"]')).map(tab => tab.textContent);
@@ -21,9 +21,9 @@ describe('Project setup', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
     it('counts what is installed on each tab, and leaves the counts out while it reads', () => {
-        expect(tabs(show())).toEqual(['Extensions3', 'Bundles1', 'Workflows2', 'Presets2', 'Assistants3']);
+        expect(tabs(show())).toEqual(['Extensions3', 'Bundles1', 'Workflows2', 'Presets2', 'Assistants3', 'Keeping specs']);
         const reading = show({ setup: null });
-        expect(tabs(reading)).toEqual(['Extensions', 'Bundles', 'Workflows', 'Presets', 'Assistants']);
+        expect(tabs(reading)).toEqual(['Extensions', 'Bundles', 'Workflows', 'Presets', 'Assistants', 'Keeping specs']);
         expect(reading.textContent).toContain('Reading the project');
     });
 
@@ -167,5 +167,5 @@ it('is one banner on a tab this Spec Kit has no command for', () => {
     const host = show({ setup: { ...SETUP, unsupported: ['extension'] } });
     expect(button(host, 'Upgrade Spec Kit')).toBeDefined();
     expect(host.querySelectorAll('.pb-su-row')).toHaveLength(0);
-    expect(tabs(host)).toHaveLength(5);
+    expect(tabs(host)).toHaveLength(6);
 });

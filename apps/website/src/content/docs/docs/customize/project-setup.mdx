@@ -1,6 +1,6 @@
 ---
 title: Project setup
-description: See the Spec Kit extensions, bundles, workflows, presets and assistants a project has, and change them.
+description: See the Spec Kit extensions, bundles, workflows, presets and assistants a project has, change them, and choose how it keeps its specs.
 ---
 
 Project setup lists what Spec Kit has installed in a project, in one window. Open it from **Project setup** in the sidebar's Settings & Feedback view, from the Workflow Builder's **⋯** menu, or run **SpecKit: Project Setup**. It opens the same way in a stock Spec Kit project and in a Companion one.
@@ -14,6 +14,7 @@ Each kind has a tab with a count of what is installed:
 | **Workflows** | The run plans under `.specify/workflows/` |
 | **Presets** | Replacements for Spec Kit's commands and templates |
 | **Assistants** | The AI assistants Spec Kit wrote its commands for |
+| **Keeping specs** | What happens to a spec once it is built |
 
 Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
 
@@ -60,6 +61,19 @@ Spec Kit writes its commands into the project once for each assistant. This tab 
 - **Remove** deletes the command files of that assistant. It keeps the Spec Kit ones you edited.
 
 Spec Kit gives an extension's commands only to the default assistant. So **Add** and **Refresh** make the new one the default for a moment, then give the default its place back. **Upgrade Project Files** does the same for every assistant, so Companion's commands are there for each of them. Each of these writes the extensions' commands again, so a change you made to one in an assistant's folder is lost. Change it in the extension instead.
+
+## Keeping specs
+
+Spec Kit names four ways to keep specs and has no setting for them. This tab marks the one your project uses, read from git and the installed extensions each time.
+
+| Way | Marked when | What the card does |
+| --- | --- | --- |
+| **Forward** | Neither of the next two is true | Links to the Forward specs template |
+| **Back into the spec** | The `reconcile` extension is installed and on | Opens its repository, or adds it from an address you paste |
+| **Constitution only** | Git ignores the specs folder | Adds the folder to `.gitignore`, after it asks |
+| **Living spec** | Never | Says why Companion doesn't support it |
+
+Ignoring the folder changes `.gitignore` and nothing else. Specs you already committed stay in git; the card then shows the command that takes them out and keeps the files. To go back, delete the line from `.gitignore`. Companion never moves or deletes a spec from this tab.
 
 ## Make a change
 
