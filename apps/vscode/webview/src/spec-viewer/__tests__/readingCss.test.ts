@@ -27,6 +27,12 @@ describe('reading column', () => {
         expect(code).toContain('white-space: nowrap');
     });
 
+    it('gives a status the width its words need and a scenario label the size of its text', () => {
+        const css = read('_ledger-spec.css');
+        expect(rule(css, '#markdown-content .lg-sp-grid')).toContain('minmax(0, 1fr) auto');
+        expect(rule(css, '#markdown-content .lg-sp-kw')).not.toContain('font-size');
+    });
+
     it('draws links no dimmer than body text by leaning the accent toward primary ink', () => {
         expect(rule(read('_content.css'), '#markdown-content a')).toContain('color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary))');
     });

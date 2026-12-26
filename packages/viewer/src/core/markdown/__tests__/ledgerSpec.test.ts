@@ -155,7 +155,12 @@ describe('Ledger spec document', () => {
         it('splits scenarios into Given / When / Then rows and folds the rest', () => {
             expect(card).toContain('lg-sp-kw--given');
             expect(card).toContain('lg-sp-kw--then');
-            expect(card).toContain('1 more scenario');
+            const four = SPEC.replace('3. **Given** the Overview', '3. **Given** a, **When** b, **Then** c.\n4. **Given** the Overview');
+            expect(lines(preprocessSpecLedger(four), 'lg-sp-story')[0]).toContain('2 more scenarios');
+        });
+        it('never folds a single scenario away', () => {
+            expect(card).toContain('figures update');
+            expect(card).not.toContain('<details');
         });
         it('chips the requirements the story names and flags an unresolved one', () => {
             expect(card).toContain('data-ref="FR-001"');
@@ -193,6 +198,17 @@ describe('Ledger spec document', () => {
             const rows = lines(preprocessSpecLedger(SPEC), 'lg-sp-req ');
             expect(rows[0]).toContain('Covered');
             expect(rows[1]).toContain('Untested');
+        });
+        it('says Covered only once the tasks that name the requirement are done', () => {
+            setSpecLedgerTasks('- [ ] T001 [US1] build FR-001\n- [x] T002 test FR-002\n- [ ] T003 wire FR-002');
+            const rows = lines(preprocessSpecLedger(SPEC), 'lg-sp-req ');
+            expect(rows[0]).not.toContain('Covered');
+            expect(rows[0]).toContain('0/1 task');
+            expect(rows[1]).not.toContain('Covered');
+            expect(rows[1]).toContain('1/2 tasks');
+        });
+        it('keeps no status lane on a row with no status', () => {
+            expect(lines(out, 'lg-sp-req ')[1]).not.toContain('lg-sp-trail');
         });
         it('adds a row for a requirement id the spec names but never defines', () => {
             const md = SPEC.replace('(FR-001).', '(FR-031).');
@@ -288,6 +304,7 @@ describe('Ledger spec document', () => {
             const fold = lines(preprocessSpecLedger(md), 'lg-sp-clars')[0] ?? '';
             expect(fold).toContain('How long may it block?');
             expect(fold).toContain('Immediate miss.');
+            expect(fold).toContain('<details class="lg-sp-clarfold" open>');
             expect(fold).not.toContain('**');
         });
     });

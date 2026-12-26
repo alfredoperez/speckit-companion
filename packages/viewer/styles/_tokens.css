@@ -30,7 +30,6 @@
     --sk-header-height: 48px;
     --sk-content-padding: 24px;
     --sk-ledger-lane-id: 92px;
-    --sk-ledger-lane-trail: 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -2111,7 +2111,6 @@
   --sk-header-height: 48px;
   --sk-content-padding: 24px;
   --sk-ledger-lane-id: 92px;
-  --sk-ledger-lane-trail: 96px;
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.sk-viewer),
@@ -3967,7 +3966,7 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-grid {
   display: grid;
-  grid-template-columns: var(--sk-ledger-lane-id) minmax(0, 1fr) var(--sk-ledger-lane-trail);
+  grid-template-columns: var(--sk-ledger-lane-id) minmax(0, 1fr) auto;
   column-gap: var(--sk-space-4);
   align-items: baseline;
 }
@@ -3980,6 +3979,9 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-grid > .lg-sp-index-row {
   grid-column: 1 / -1;
+}
+:where(.sk-viewer) #markdown-content .lg-sp-head > .lg-heading {
+  margin-bottom: 0;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-eyebrow-line {
   margin-bottom: var(--sk-space-2);
@@ -4077,7 +4079,7 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-index-row {
   display: grid;
-  grid-template-columns: var(--sk-ledger-lane-id) minmax(0, 1fr) var(--sk-ledger-lane-trail);
+  grid-template-columns: var(--sk-ledger-lane-id) minmax(0, 1fr) auto;
   column-gap: var(--sk-space-4);
   padding: var(--sk-space-3) 0;
   border-top: 1px solid var(--sk-border);
@@ -4149,6 +4151,9 @@
   gap: 2px;
   min-width: 0;
 }
+:where(.sk-viewer) #markdown-content .lg-sp-row .lg-sp-main:last-child {
+  grid-column: 2 / -1;
+}
 :where(.sk-viewer) #markdown-content .lg-sp-text {
   color: var(--sk-text-body);
   overflow-wrap: anywhere;
@@ -4168,6 +4173,9 @@
   display: block;
   font-size: var(--sk-text-sm);
   color: var(--sk-text-body);
+}
+:where(.sk-viewer) #markdown-content .lg-sp-clar .lg-sp-trail > .lg-sp-note {
+  max-width: 96px;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-status {
   display: inline-flex;
@@ -4259,15 +4267,12 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-step {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 3.5em minmax(0, 1fr);
   gap: var(--sk-space-2);
   align-items: baseline;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-kw {
-  font-family: var(--sk-font-mono);
-  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
   color: var(--sk-scenario);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-steptext {
@@ -4362,7 +4367,8 @@
     align-items: baseline;
     gap: var(--sk-space-2);
   }
-  :where(.sk-viewer) #markdown-content .lg-sp-row .lg-sp-main {
+  :where(.sk-viewer) #markdown-content .lg-sp-row .lg-sp-main,
+  :where(.sk-viewer) #markdown-content .lg-sp-row .lg-sp-main:last-child {
     grid-column: 1 / -1;
     grid-row: 2;
   }
@@ -4387,9 +4393,6 @@
   :where(.sk-viewer) #markdown-content .lg-sp-index-row .lg-sp-main {
     grid-column: 1 / -1;
     grid-row: 2;
-  }
-  :where(.sk-viewer) #markdown-content .lg-sp-step {
-    grid-template-columns: 44px minmax(0, 1fr);
   }
   :where(.sk-viewer) #markdown-content .lg-sp-title {
     font-size: 1.5em;
