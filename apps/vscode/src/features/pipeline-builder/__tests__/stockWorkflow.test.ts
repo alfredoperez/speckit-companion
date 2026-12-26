@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { StockWorkflowView } from '../../../protocol/pipeline';
 import { projectKind } from '../projectKind';
-import { formatStockCommands, readStockWorkflow, stockFileToOpen } from '../stockWorkflow';
+import { extraSteps, formatStockCommands, hookableSteps, readStockWorkflow, stockFileToOpen } from '../stockWorkflow';
 
 function project(): string {
     return fs.mkdtempSync(path.join(os.tmpdir(), 'stock-workflow-'));
@@ -111,6 +111,49 @@ describe('the stock workflow read from a project', () => {
 
         expect(specify.hookStep).toBe('specify');
         expect(gate.hookStep).toBeUndefined();
+    });
+
+    it('keys the bug steps on the events Spec Kit fires for them', () => {
+        const root = project();
+        write(root, '.specify/workflows/bugfix/workflow.yml', [
+            'workflow: { id: bugfix }', 'steps:', '  - { id: assess, command: speckit.bug.assess }',
+            '  - { id: fix, command: speckit.bug.fix }', '  - { id: test, command: speckit.bug.test }', ''].join('\n'));
+        write(root, '.specify/extensions.yml', 'hooks:\n  before_bug_fix:\n  - command: house-note\n');
+        write(root, '.claude/skills/speckit-clarify/SKILL.md', '');
+
+        const view = readStockWorkflow(root);
+
+        expect(view.steps.map(step => step.hookStep)).toEqual(['bug_assess', 'bug_fix', 'bug_test']);
+        expect(view.steps[1].hooks[0]).toMatchObject({ step: 'bug_fix', command: 'house-note' });
+        expect(view.extra).toEqual([]);
+    });
+
+    it('reads the GitHub extension\'s command as the step it fires', () => {
+        const root = project();
+        write(root, '.claude/skills/speckit-github-taskstoissues/SKILL.md', '');
+        write(root, '.specify/extensions.yml', 'hooks:\n  before_taskstoissues:\n  - command: house-note\n');
+        expect(extraSteps(root, []).map(step => [step.id, step.hooks.length])).toEqual([['taskstoissues', 1]]);
+    });
+
+    it('takes no hook on a step whose command fires none', () => {
+        const root = project();
+        write(root, '.specify/workflows/assess/workflow.yml',
+            'workflow: { id: assess }\nsteps:\n  - { id: intake, command: speckit.assess.intake }\n');
+        expect(readStockWorkflow(root).steps[0].hookStep).toBeUndefined();
+        expect(hookableSteps(root)).toEqual([]);
+    });
+
+    it('offers clarify, converge and any hooked step beside a run that leaves them out', () => {
+        const root = project();
+        write(root, '.specify/workflows/speckit/workflow.yml', WORKFLOW);
+        for (const name of ['specify', 'clarify', 'converge', 'analyze', 'checklist', 'companion-plan']) {
+            write(root, `.claude/skills/speckit-${name}/SKILL.md`, '');
+        }
+        write(root, '.specify/extensions.yml', 'hooks:\n  after_analyze:\n  - command: house-note\n');
+
+        expect(readStockWorkflow(root).extra!.map(step => step.id)).toEqual(['clarify', 'analyze', 'converge']);
+        expect(hookableSteps(root)).toContain('converge');
+        expect(extraSteps(root, ['specify', 'converge']).map(step => step.id)).toEqual(['clarify', 'analyze']);
     });
 
     it('attaches the registry hooks to their step, keeping a disabled one', () => {

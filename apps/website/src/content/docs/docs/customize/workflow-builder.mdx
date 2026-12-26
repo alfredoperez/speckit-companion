@@ -160,7 +160,7 @@ Nothing executes `companion.yml`. Your assistant reads it at run time, so a chec
 | An extension's hook marked `asks first` | It doesn't run unless you ask |
 | An unattended run under [Auto](/docs/steps#auto) | A hook that would stop for a person records the checkpoint and carries on |
 
-Spec Kit's own lifecycle hooks (`before_plan`, `after_specify`) live in `.specify/extensions.yml`, and a Companion run fires those too.
+Spec Kit's own lifecycle hooks (`before_plan`, `after_specify`) live in `.specify/extensions.yml`, and a Companion run fires those too. The board shows them on their step, the ones that are off included: open the node to turn one on. Clarify and converge sit under the run as **Steps you run yourself**, where **+ before** and **+ after** add a hook of your own. Spec Kit's commands skip a hook that has a condition, and the board says so.
 
 ## Where a verdict routes
 

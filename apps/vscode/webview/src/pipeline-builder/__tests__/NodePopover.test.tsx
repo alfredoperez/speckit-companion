@@ -172,6 +172,32 @@ describe("a node's popover", () => {
         expect(hooks[0].querySelectorAll('button')).toHaveLength(0);
     });
 
+    it('keeps an extension hook that is off, with the switch that turns it on', async () => {
+        await deliver({ type: 'graph', graph: graph({ steps: [{
+            ...HOOKED,
+            stockHooks: [{
+                extension: 'git', command: 'speckit.git.commit', description: '', index: 1, enabled: false,
+                when: 'before', optional: false, conditional: false,
+            }],
+        }] }), buildState: 'built' });
+        await open('Resolve');
+        popover()!.querySelector<HTMLButtonElement>('.pb-pop-hook--stock [role="switch"][aria-checked="false"]')!.click();
+        expect(posted.at(-1)).toEqual({
+            type: 'setStockHook', step: 'specify', when: 'before', index: 1, enabled: true,
+        });
+    });
+
+    it('draws the steps Spec Kit runs on its own under the run, and adds a hook to one', async () => {
+        await deliver({ type: 'graph', graph: graph(), buildState: 'built' });
+        await deliver({ type: 'extraSteps', steps: [{
+            id: 'converge', command: 'speckit-converge', kind: 'command', hookStep: 'converge',
+            label: 'Check the code against the spec', writes: [], hooks: [],
+        }] });
+        document.querySelector<HTMLButtonElement>('[data-step="converge"] .pb-edge-add--after')!.click();
+        await flush();
+        expect(document.querySelector('[role="dialog"]')!.textContent).toContain('Check the code against the spec');
+    });
+
     it('lists its hooks, before first, each with whose it is and Edit and Remove', async () => {
         await open();
         const hooks = Array.from(popover()!.querySelectorAll('.pb-pop-hook'));

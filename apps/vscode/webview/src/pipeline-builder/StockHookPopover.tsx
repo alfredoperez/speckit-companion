@@ -1,7 +1,7 @@
 // One registry hook's details beside its row, or a sheet when narrow: what it runs, who owns it, and what can be done to it here.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { StockHookRow } from '../../../src/protocol/pipeline';
-import { HookSwitch, PlugIcon, hookKey, hookTitle } from './stockParts';
+import { CONDITION_SKIPS, HookSwitch, PlugIcon, hookKey, hookTitle } from './stockParts';
 import { HookIcon } from './HookIcon';
 import { useModal } from './useModal';
 
@@ -60,13 +60,8 @@ function Facts({ hook, command }: { hook: StockHookRow; command: string }) {
             )}
             {hook.conditional && (
                 <>
-                    <dt>Only if</dt>
-                    <dd>
-                        A condition the run checks.
-                        <span class="pb-shp-warn" role="note">
-                            The stock commands skip any hook with a condition, so this one has not run here.
-                        </span>
-                    </dd>
+                    <dt>Skipped</dt>
+                    <dd><span class="pb-shp-warn" role="note">{CONDITION_SKIPS}</span></dd>
                 </>
             )}
         </dl>

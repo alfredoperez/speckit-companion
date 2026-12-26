@@ -23,12 +23,14 @@ import {
     PipelineNode,
     PipelineStatus,
     SpecPreset,
+    StockStepRow,
     StockWorkflowView,
     isGraphError,
     needsBuild,
 } from '../../../src/protocol/pipeline';
 import { BuildBar } from './BuildBar';
 import { StockBoard } from './StockBoard';
+import { ExtraLanes, HookActions, HookOpen, StockHookDialogs } from './StockLanes';
 import { PresetsPanel } from './PresetsPanel';
 import { SidePanel } from './SidePanel';
 import { BrokenPipeline } from './BrokenPipeline';
@@ -153,6 +155,8 @@ function App() {
     const [graph, setGraph] = useState<PipelineGraphResult | null>(null);
     // A stock project is a different board, not a graph with things missing.
     const [stock, setStock] = useState<StockWorkflowView | null>(null);
+    const [extraSteps, setExtraSteps] = useState<StockStepRow[]>([]);
+    const [extraOpen, setExtraOpen] = useState<HookOpen | null>(null);
     const [specPresets, setSpecPresets] = useState<SpecPreset[]>([]);
     const [buildState, setBuildState] = useState<PipelineBuildKind>('unconfigured');
     const [busy, setBusy] = useState(false);
@@ -203,6 +207,8 @@ function App() {
             } else if (message.type === 'stock') {
                 setStock(message.view);
                 setGraph(null);
+            } else if (message.type === 'extraSteps') {
+                setExtraSteps(message.steps);
             } else if (message.type === 'specPresets') {
                 setSpecPresets(message.presets);
             } else if (message.type === 'projects') {
@@ -277,32 +283,36 @@ function App() {
         onPresetRemove: (id: string) => vscode.postMessage({ type: 'presetRemove', id }),
     };
 
+    const registryActions: HookActions = {
+        answer: { refusal: notice, written: wrote },
+        narrow,
+        onDraft,
+        onSetHook: flip => {
+            setNotice(null);
+            vscode.postMessage({ type: 'setStockHook', ...flip });
+        },
+        onAddHook: add => {
+            setNotice(null);
+            setWrote(false);
+            vscode.postMessage({ type: 'addStockHook', ...add });
+        },
+        onUpdateHook: update => {
+            setNotice(null);
+            vscode.postMessage({ type: 'updateStockHook', ...update });
+        },
+        onRemoveHook: address => {
+            setNotice(null);
+            vscode.postMessage({ type: 'removeStockHook', ...address });
+        },
+    };
+
     if (stock) {
         return (
             <StockBoard
                 view={stock}
                 projectMenu={projectMenu}
-                onDraft={onDraft}
                 status={status ?? (notice ? { tone: 'warning', text: notice } : null)}
-                answer={{ refusal: notice, written: wrote }}
-                narrow={narrow}
-                onSetHook={flip => {
-                    setNotice(null);
-                    vscode.postMessage({ type: 'setStockHook', ...flip });
-                }}
-                onAddHook={add => {
-                    setNotice(null);
-                    setWrote(false);
-                    vscode.postMessage({ type: 'addStockHook', ...add });
-                }}
-                onUpdateHook={update => {
-                    setNotice(null);
-                    vscode.postMessage({ type: 'updateStockHook', ...update });
-                }}
-                onRemoveHook={address => {
-                    setNotice(null);
-                    vscode.postMessage({ type: 'removeStockHook', ...address });
-                }}
+                {...registryActions}
                 onInstallCompanion={() => vscode.postMessage({ type: 'installCompanion' })}
                 onOpenFile={path => vscode.postMessage({ type: 'openStockFile', path })}
                 onViewFile={path => vscode.postMessage({ type: 'viewStockFile', path })}
@@ -572,7 +582,10 @@ function App() {
                         setNotice(null);
                         setSide({ kind: 'decision', command, node });
                     }}
-                />
+                >
+                    <ExtraLanes steps={extraSteps} open={extraOpen} onOpen={setExtraOpen}
+                        onSetHook={registryActions.onSetHook} />
+                </Canvas>
 
                 {attachStep && attaching && (
                     <HookModal
@@ -789,6 +802,8 @@ function App() {
                     />
                 )}
             </div>
+            {/* Outside the canvas, which is a container a fixed dialog would be placed in. */}
+            <StockHookDialogs {...registryActions} steps={extraSteps} open={extraOpen} onOpen={setExtraOpen} />
             {pop && popNode && popStep && (
                 <NodePopover
                     key={`${pop.command}/${pop.nodeId}`}
@@ -797,6 +812,7 @@ function App() {
                     runs={runs}
                     hooksIn={hookHome(graph.workflows.active).name}
                     stock={stockAt(popStep, pop.nodeId)}
+                    onSwitchStock={registryActions.onSetHook}
                     anchorKey={`${pop.command}/${pop.nodeId}`}
                     narrow={narrow}
                     moves={movePlaces(popStep, pop.nodeId)}

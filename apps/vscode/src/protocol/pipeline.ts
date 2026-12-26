@@ -33,8 +33,12 @@ export interface StockHook {
     description: string;
     /** Optional hooks prompt before running; mandatory ones just run. */
     optional: boolean;
-    /** Guarded by a condition the run evaluates, so it may not fire. */
+    /** It has a condition, so Spec Kit's commands skip it. */
     conditional: boolean;
+    /** Its place under the registry key, which addresses its switch. Absent from an older extension. */
+    index?: number;
+    /** Absent means on. */
+    enabled?: boolean;
 }
 
 /**
@@ -53,7 +57,7 @@ export interface StockStepRow {
     /** The documents a run of it writes. */
     writes: string[];
     hooks: StockHookRow[];
-    /** The lifecycle step its registry hooks key on, where a new one is added. Absent on a gate. */
+    /** The lifecycle step its registry hooks key on, where a new one is added. Absent when it fires none. */
     hookStep?: string;
 }
 
@@ -150,6 +154,8 @@ export interface StockWorkflowView {
     /** Every installed workflow, so the board can draw another one. */
     workflows: StockWorkflowChoice[];
     steps: StockStepRow[];
+    /** Installed steps outside the run that fire hooks, such as clarify and converge. */
+    extra?: StockStepRow[];
     /** The document shapes this project writes from, each opening in an editor. */
     templates: StockTemplate[];
     /**
@@ -782,7 +788,7 @@ export type BuilderToExtensionMessage =
     | { type: 'restoreDecision'; command: string; node: string; verdict: string }
     /** The first-run line is read once; this is the person saying so. */
     | { type: 'dismissFirstRun' }
-    /** Switch one `.specify/extensions.yml` hook on or off. Stock projects only. */
+    /** Switch one `.specify/extensions.yml` hook on or off. */
     | {
         type: 'setStockHook';
         step: string;
@@ -790,7 +796,7 @@ export type BuilderToExtensionMessage =
         index: number;
         enabled: boolean;
     }
-    /** Attach the person's own hook to a stock step. Stock projects only. */
+    /** Attach the person's own hook to a step Spec Kit runs. */
     | { type: 'addStockHook'; step: string; when: HookWhen; hook: StockHookDraft }
     /** Change a hook the person added, addressed as `setStockHook` addresses one. */
     | {
@@ -874,6 +880,8 @@ export type ExtensionToBuilderMessage =
     | { type: 'graph'; graph: PipelineGraphResult; buildState: PipelineBuildKind }
     /** This project runs stock Spec Kit, so the board draws that instead. */
     | { type: 'stock'; view: StockWorkflowView }
+    /** A Companion project's steps that Spec Kit runs on its own, with their hooks. Sent after `graph`. */
+    | { type: 'extraSteps'; steps: StockStepRow[] }
     /** The Spec Kit presets installed here, sent after `stock` or `graph`. */
     | { type: 'specPresets'; presets: SpecPreset[] }
     | { type: 'busy'; busy: boolean }
