@@ -3258,7 +3258,7 @@ function renderStoryCard(story, model) {
   if (requires.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Requires</span> ${chips(requires, model)}</span>`);
   if (proves.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Proved by</span> ${chips(proves, model)}</span>`);
   if (mine.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by</span> ${taskChip(mine)}</span>`);
-  else if (tasks.length) links.push('<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by no tasks yet</span></span>');
+  else if (tasks.some((t) => t.story)) links.push('<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by no tasks yet</span></span>');
   return root(
     "lg-sp-story lg-fam-story",
     `<div class="lg-sp-lane"><span class="lg-chip lg-sp-own">${escapeHtml(story.id)}</span>${story.priority ? priorityMark(story.priority) : ""}</div><div class="lg-sp-body"><div class="lg-sp-titlerow"><h3 class="lg-sp-storytitle">${inl(story.title)}</h3>${trail}</div>${story.desc ? `<div class="lg-sp-desc">${inl(story.desc)}</div>` : ""}${why}${test}${shown}${fold}${links.length ? `<div class="lg-sp-links">${links.join("")}</div>` : ""}</div>`,
@@ -3276,12 +3276,13 @@ function referencedBy(id, model) {
 function renderRequirement(id, text, model) {
   const t = tasks.filter((task) => task.refs.includes(id));
   const done = t.filter((task) => task.done).length;
+  const missing = t.length === 0 && tasks.some((task) => task.refs.some((ref) => !/^(?:SC|US)-/.test(ref)));
   let trail = "";
   if (t.length && done === t.length) trail = `${status("done", "Covered")}<span class="lg-sp-note">${plural2(t.length, "task")}</span>`;
   else if (t.length) trail = `${status("todo", "Planned")}<span class="lg-sp-note">${done}/${plural2(t.length, "task")}</span>`;
-  else if (tasks.length) trail = status("warn", "Untested");
+  else if (missing) trail = status("warn", "Untested");
   const by = referencedBy(id, model);
-  const gap = tasks.length && t.length === 0 ? ' <span class="lg-sp-note">\xB7 no task builds it</span>' : "";
+  const gap = missing ? ' <span class="lg-sp-note">\xB7 no task builds it</span>' : "";
   return root(
     "lg-sp-row lg-sp-req lg-fam-req",
     `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ""}</span>` + trailLane(trail),

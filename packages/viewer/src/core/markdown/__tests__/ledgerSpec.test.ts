@@ -198,6 +198,17 @@ describe('Ledger spec document', () => {
             expect(rows[0]).toContain('Covered');
             expect(rows[1]).toContain('Untested');
         });
+        it('says nothing about coverage when the tasks file names no requirement or story', () => {
+            setSpecLedgerTasks('- [x] T001 build it\n- [x] T002 test it');
+            const html = preprocessSpecLedger(SPEC);
+            expect(html).not.toMatch(/untested/i);
+            expect(html).not.toContain('no task builds it');
+            expect(html).not.toContain('Built by no tasks yet');
+        });
+        it('still marks the gap when the tasks name only a requirement the spec no longer has', () => {
+            setSpecLedgerTasks('- [x] T001 build FR-101');
+            expect(lines(preprocessSpecLedger(SPEC), 'lg-sp-req ')[0]).toContain('Untested');
+        });
         it('says Covered only once the tasks that name the requirement are done', () => {
             setSpecLedgerTasks('- [ ] T001 [US1] build FR-001\n- [x] T002 test FR-002\n- [ ] T003 wire FR-002');
             const rows = lines(preprocessSpecLedger(SPEC), 'lg-sp-req ');
