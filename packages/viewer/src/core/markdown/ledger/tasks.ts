@@ -11,6 +11,7 @@ import {
     type LgPhase,
     type LgTask,
     type LgTasksModel,
+    type LgWave,
     TASK_LINE,
     type TaskState,
     isTasksDocument,
@@ -163,14 +164,13 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
 
 const PHASE_CLOSE = '</div></details>';
 
-function waveOpen(p: LgPhase, num: number, sourceLine: string): string {
-    const w = p.waves.find((x) => x.num === num);
-    if (!w) return '';
+function waveOpen(p: LgPhase, w: LgWave, sourceLine: string): string {
+    const num = w.num;
     const at = lineMark(sourceLine);
     const c = counts(w.tasks);
     const done = w.tasks.length > 0 && c.done === c.total;
     const note = w.note.replace(/\s*\(.*?\)\s*/g, ' ').replace(/^independent\s*/i, '').trim();
-    const gate = w.after ? `after Wave ${w.after}` : num === 1 && w.after === null ? 'starts first' : '';
+    const gate = w.after ? `after Wave ${w.after}` : w.after === null ? 'starts first' : '';
     const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : '', done ? 'all done' : gate, !done && note ? note : ''].filter(Boolean).join(' · ');
     return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? 'done' : 'open'}"${done ? '' : ' open'}>` +
         `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span>` +
@@ -256,6 +256,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
     const out: string[] = [];
     let phase: LgPhase | null = null;
     let phaseIdx = -1;
+    let waveIdx = 0;
     let inWave = false;
     let inLanes = false;
     let inFence = false;
@@ -289,6 +290,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
         if (ph) {
             closePhase();
             phase = model.phases[++phaseIdx]!;
+            waveIdx = 0;
             out.push(phaseOpen(phase, line));
             continue;
         }
@@ -327,7 +329,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
         const w = line.match(lineKinds.WAVE_LINE);
         if (w) {
             if (inWave) out.push(PHASE_CLOSE);
-            out.push(`${inLanes ? '' : '<div class="lg-lanes">'}${waveOpen(phase, Number(w[1]), line)}`);
+            out.push(`${inLanes ? '' : '<div class="lg-lanes">'}${waveOpen(phase, phase.waves[waveIdx++]!, line)}`);
             inLanes = true;
             inWave = true;
             continue;

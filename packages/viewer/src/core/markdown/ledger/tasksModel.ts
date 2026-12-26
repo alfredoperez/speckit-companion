@@ -22,6 +22,7 @@ export interface LgTask {
 export interface LgWave {
     num: number;
     note: string;
+    /** The wave it waits for; 0 when it follows something else, null when it opens the phase. */
     after: number | null;
     tasks: LgTask[];
 }
@@ -112,7 +113,7 @@ function parsePhaseTitle(raw: string): Pick<LgPhase, 'title' | 'story' | 'storyT
     const marked = /✅/.test(title);
     title = title.replace(DONE_MARK, ' ');
     const mvp = /🎯|\bMVP\b/.test(title);
-    title = title.replace(/🎯/g, '').replace(/\bMVP\b/g, '');
+    title = title.replace(/🎯/g, '').replace(/,?\s*\bMVP\b/g, '');
     let priority: number | null = null;
     const p = title.match(PRIORITY_TAG);
     if (p) {
@@ -184,6 +185,7 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
             cur?.tasks.push(task);
             tasks.push(task);
             wave?.tasks.push(task);
+            waitSeen = false;
             continue;
         }
         if (!cur) continue;
@@ -191,7 +193,7 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
         const w = line.match(WAVE_LINE);
         if (w) {
             const num = Number(w[1]);
-            wave = { num, note: w[2]!.trim(), after: waitSeen ? num - 1 : null, tasks: [] };
+            wave = { num, note: w[2]!.trim(), after: waitSeen ? num - 1 : cur.tasks.length ? 0 : null, tasks: [] };
             cur.waves.push(wave);
             waitSeen = false;
             continue;

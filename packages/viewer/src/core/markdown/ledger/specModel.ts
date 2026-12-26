@@ -12,6 +12,7 @@ export interface SpecStory {
     n: number;
     id: string;
     title: string;
+    /** 0 when the heading gives none. */
     priority: number;
     desc: string;
     why: string;
@@ -145,7 +146,7 @@ export function inputEnd(lines: string[], at: number, value: string): number {
         const text = i === at ? value : lines[i]!;
         depth += open === '"' ? count(text, '"') : count(text, '“') - count(text, '”');
         const closed = open === '"' ? depth % 2 === 0 : depth === 0;
-        if (closed && /["”]\s*$/.test(text)) return i;
+        if (closed) return i;
     }
     return at;
 }

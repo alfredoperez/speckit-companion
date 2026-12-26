@@ -287,6 +287,12 @@ describe('the verify checklist', () => {
         expect(html).not.toMatch(/Do:|\*\*See/);
     });
 
+    it('keeps a step written under What did not work', () => {
+        const html = renderMarkdown(verifyDoc([' '], '- [ ] **Do:** Try again.\n\n## More\n\n- [ ] **Do:** Close.'));
+        expect(html.match(/class="sk-vc-row"/g)).toHaveLength(3);
+        expect(html).toContain('Close.');
+    });
+
     it('draws a summary row for a folded run', () => {
         const html = renderMarkdown(verifyDoc(['x', 'x', 'x', ' ', ' ', ' ']));
         expect(html).toContain('02 to 03 passed');

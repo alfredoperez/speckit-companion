@@ -1842,7 +1842,7 @@ function parsePhaseTitle(raw) {
   const marked2 = /✅/.test(title);
   title = title.replace(DONE_MARK, " ");
   const mvp = /🎯|\bMVP\b/.test(title);
-  title = title.replace(/🎯/g, "").replace(/\bMVP\b/g, "");
+  title = title.replace(/🎯/g, "").replace(/,?\s*\bMVP\b/g, "");
   let priority = null;
   const p = title.match(PRIORITY_TAG);
   if (p) {
@@ -1918,13 +1918,14 @@ function parseTasksModel(lines) {
       cur?.tasks.push(task);
       tasks2.push(task);
       wave?.tasks.push(task);
+      waitSeen = false;
       continue;
     }
     if (!cur) continue;
     const w = line.match(WAVE_LINE);
     if (w) {
       const num = Number(w[1]);
-      wave = { num, note: w[2].trim(), after: waitSeen ? num - 1 : null, tasks: [] };
+      wave = { num, note: w[2].trim(), after: waitSeen ? num - 1 : cur.tasks.length ? 0 : null, tasks: [] };
       cur.waves.push(wave);
       waitSeen = false;
       continue;
@@ -2067,14 +2068,13 @@ function phaseOpen(p, sourceLine) {
   return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ""}${done ? "" : "open"}><summary class="lg-phase-head"><span class="lg-phase-lane">${lane}</span><span class="lg-phase-title">${codicon("chevron-right")}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress2}${addButton(at, `phase ${p.key}: ${p.title}`)}</summary><div class="lg-phase-body"><div class="line-comment-slot"></div>${bits ? `<p class="lg-phase-meta">${bits}</p>` : ""}${goal}`;
 }
 var PHASE_CLOSE = "</div></details>";
-function waveOpen(p, num, sourceLine) {
-  const w = p.waves.find((x) => x.num === num);
-  if (!w) return "";
+function waveOpen(p, w, sourceLine) {
+  const num = w.num;
   const at = lineMark(sourceLine);
   const c = counts(w.tasks);
   const done = w.tasks.length > 0 && c.done === c.total;
   const note2 = w.note.replace(/\s*\(.*?\)\s*/g, " ").replace(/^independent\s*/i, "").trim();
-  const gate = w.after ? `after Wave ${w.after}` : num === 1 && w.after === null ? "starts first" : "";
+  const gate = w.after ? `after Wave ${w.after}` : w.after === null ? "starts first" : "";
   const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : "", done ? "all done" : gate, !done && note2 ? note2 : ""].filter(Boolean).join(" \xB7 ");
   return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span><span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary><div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
@@ -2146,6 +2146,7 @@ function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
   const out = [];
   let phase = null;
   let phaseIdx = -1;
+  let waveIdx = 0;
   let inWave = false;
   let inLanes = false;
   let inFence = false;
@@ -2182,6 +2183,7 @@ function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
     if (ph) {
       closePhase();
       phase = model.phases[++phaseIdx];
+      waveIdx = 0;
       out.push(phaseOpen(phase, line));
       continue;
     }
@@ -2221,7 +2223,7 @@ function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
     const w = line.match(lineKinds.WAVE_LINE);
     if (w) {
       if (inWave) out.push(PHASE_CLOSE);
-      out.push(`${inLanes ? "" : '<div class="lg-lanes">'}${waveOpen(phase, Number(w[1]), line)}`);
+      out.push(`${inLanes ? "" : '<div class="lg-lanes">'}${waveOpen(phase, phase.waves[waveIdx++], line)}`);
       inLanes = true;
       inWave = true;
       continue;
@@ -2985,7 +2987,7 @@ function inputEnd(lines, at, value) {
     const text = i === at ? value : lines[i];
     depth += open === '"' ? count(text, '"') : count(text, "\u201C") - count(text, "\u201D");
     const closed = open === '"' ? depth % 2 === 0 : depth === 0;
-    if (closed && /["”]\s*$/.test(text)) return i;
+    if (closed) return i;
   }
   return at;
 }
@@ -3091,7 +3093,7 @@ function renderStoryIndex(model) {
   const tail = p1 ? ` \xB7 ${p1 === 1 ? "one is" : `${p1} are`} P1` : "";
   const rows = model.stories.map((s) => {
     const pr = storyProgress(s);
-    const trail = `<span class="lg-sp-trail">${priorityMark(s.priority)}${pr ? `<span class="lg-sp-note">${pr.done}/${pr.total} tasks</span>` : ""}</span>`;
+    const trail = `<span class="lg-sp-trail">${s.priority ? priorityMark(s.priority) : ""}${pr ? `<span class="lg-sp-note">${pr.done}/${pr.total} tasks</span>` : ""}</span>`;
     return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-sp-id lg-fam-story">${escapeHtml(s.id)}</span><span class="lg-sp-main"><span class="lg-sp-rowtitle">${inl(s.title)}</span>${s.desc ? `<span class="lg-sp-sub">${inl(firstSentence(s.desc))}</span>` : ""}</span>${trail}</a>`;
   }).join("");
   return root("lg-sp-index", `<div class="lg-sp-eyebrow-line">${eyebrow("story", "User stories", model.stories.length)}${note(tail.replace(/^ · /, "\xB7 "))}</div>${rows}`).replace('<div class="lg-sp ', '<div data-toc="User stories" class="lg-sp ');
@@ -3106,7 +3108,7 @@ function scenarioHtml(scenario) {
 function renderStoryCard(story, model) {
   const pr = storyProgress(story);
   const trail = pr ? `<div class="lg-sp-headtrail"><span class="lg-sp-prog">${progress(pr.done, pr.total)}</span></div>` : "";
-  const why = story.why ? `<div class="lg-sp-why"><span class="lg-sp-whylabel">WHY P${story.priority}</span> ${inl(story.why)}</div>` : "";
+  const why = story.why ? `<div class="lg-sp-why"><span class="lg-sp-whylabel">WHY${story.priority ? ` P${story.priority}` : ""}</span> ${inl(story.why)}</div>` : "";
   const test = story.test ? `<div class="lg-sp-test lg-fam-story lg-wash"><div class="lg-sp-testlabel">Test it alone</div><div>${inl(story.test)}</div></div>` : `<div class="lg-sp-notest">${statusDot("warn")}No independent test written.</div>`;
   const shown = story.scenarios.slice(0, FOLD_AFTER).map(scenarioHtml).join("");
   const hidden = story.scenarios.slice(FOLD_AFTER);
@@ -3121,7 +3123,7 @@ function renderStoryCard(story, model) {
   else if (tasks.length) links.push('<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by no tasks yet</span></span>');
   return root(
     "lg-sp-story lg-fam-story",
-    `<div class="lg-sp-lane"><span class="lg-chip lg-sp-own">${escapeHtml(story.id)}</span>${priorityMark(story.priority)}</div><div class="lg-sp-body"><div class="lg-sp-titlerow"><h3 class="lg-sp-storytitle">${inl(story.title)}</h3>${trail}</div>${story.desc ? `<div class="lg-sp-desc">${inl(story.desc)}</div>` : ""}${why}${test}${shown}${fold}${links.length ? `<div class="lg-sp-links">${links.join("")}</div>` : ""}</div>`,
+    `<div class="lg-sp-lane"><span class="lg-chip lg-sp-own">${escapeHtml(story.id)}</span>${story.priority ? priorityMark(story.priority) : ""}</div><div class="lg-sp-body"><div class="lg-sp-titlerow"><h3 class="lg-sp-storytitle">${inl(story.title)}</h3>${trail}</div>${story.desc ? `<div class="lg-sp-desc">${inl(story.desc)}</div>` : ""}${why}${test}${shown}${fold}${links.length ? `<div class="lg-sp-links">${links.join("")}</div>` : ""}</div>`,
     story.id
   );
 }
@@ -3230,7 +3232,7 @@ function continuation(lines, from) {
 }
 function parseStory(lines, start, head) {
   const n = Number(head[1]);
-  const story = { n, id: `US${n}`, title: head[2].trim(), priority: head[3] ? Number(head[3]) : 2, desc: "", why: "", test: "", scenarios: [], raw: "" };
+  const story = { n, id: `US${n}`, title: head[2].trim(), priority: Number(head[3] ?? 0), desc: "", why: "", test: "", scenarios: [], raw: "" };
   let mode = "desc";
   let j = start + 1;
   const raw = [];
@@ -3858,7 +3860,7 @@ function readVerifyDoc(markdown, source = markdown) {
         }
         const text = l.replace(/^\s*[-*][ \t]+/, "").trim();
         if (!text || /^_?\(leave empty/i.test(text)) continue;
-        if (state === "fail") looseNotes.push(text);
+        if (state === "fail" && l !== CHECKLIST) looseNotes.push(text);
         else unmatched.push(l);
       }
       const kept = unmatched.length ? [out[at], "", ...unmatched, ""] : [];

@@ -111,6 +111,8 @@ describe('Ledger spec document', () => {
         it('prints a story priority as written', () => {
             const out = preprocessSpecLedger(SPEC.replace('(Priority: P2)', '(P4)'));
             expect(lines(out, 'lg-sp-index')[0]).toContain('<span>P4</span>');
+            const none = preprocessSpecLedger(SPEC.replace(' (Priority: P2)', ''));
+            expect(lines(none, 'lg-sp-index')[0]).not.toContain('<span>P2</span>');
         });
 
         it('keeps the story list when no User Scenarios heading holds it', () => {
@@ -238,6 +240,11 @@ describe('Ledger spec document', () => {
             expect(lines(got, 'lg-sp-verbatim')[0]).toContain('“Keep drafts.<br><br>- The editor shows &quot;Discard draft&quot;<br>- Uses `localStorage`<br><br>The rest stays.”');
             expect(got.match(/The rest stays/g)).toHaveLength(1);
             expect(got).toContain('\n**Source**: TICKET-1\n');
+        });
+        it('ends an input at its closing quote even when words follow it', () => {
+            const got = preprocessSpecLedger(SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: "Add a button" (from TICKET-1)\n\n**Source**: "the board"'));
+            expect(lines(got, 'lg-sp-verbatim')[0]).not.toContain('the board');
+            expect(got).toContain('\n**Source**: "the board"\n');
         });
         it('leaves the text after an input that never closes its quote on the page', () => {
             const got = preprocessSpecLedger(SPEC.replace(/^\*\*Input\*\*.*$/m, '**Input**: "Keep drafts.\n\nA note.'));

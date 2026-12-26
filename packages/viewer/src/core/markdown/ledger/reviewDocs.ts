@@ -466,7 +466,7 @@ export function readVerifyDoc(markdown: string, source = markdown): VerifyDoc | 
                 if (f && step) { step.state = state; step.note = f[2]!.trim(); continue; }
                 const text = l.replace(/^\s*[-*][ \t]+/, '').trim();
                 if (!text || /^_?\(leave empty/i.test(text)) continue;
-                if (state === 'fail') looseNotes.push(text);
+                if (state === 'fail' && l !== CHECKLIST) looseNotes.push(text);
                 else unmatched.push(l);
             }
             // A skip line that names no step stays on the page as written.
