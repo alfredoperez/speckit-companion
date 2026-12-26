@@ -1185,6 +1185,7 @@ function byAge(a3, b3) {
   const [x3, y3] = [order(a3), order(b3)];
   return x3 === y3 ? folderName(a3).localeCompare(folderName(b3)) : x3 - y3;
 }
+var slicesDone = (statuses) => statuses.filter((status) => status === "completed" || status === "archived").length;
 function layoutSpecChain(chain) {
   const specs = [...chain.specs].sort(byAge);
   const byFolder = new Map(specs.map((s3) => [s3.folder, s3]));
@@ -1272,6 +1273,51 @@ function formatStatusLabel(status) {
   return STATUS_LABEL_OVERRIDES.get(status) ?? status.split("-").map((w3) => w3.charAt(0).toUpperCase() + w3.slice(1)).join(" ");
 }
 
+// packages/viewer/src/view/components/RoadmapSection.tsx
+function SpecLink({ spec }) {
+  return /* @__PURE__ */ u3(
+    "button",
+    {
+      type: "button",
+      class: "dossier-intent__source-link",
+      "data-folder": spec.folder,
+      onClick: () => onAction({ type: "openSpecFolder", folder: spec.folder }),
+      children: spec.name
+    }
+  );
+}
+function RoadmapSection({ state }) {
+  const roadmap = state.roadmap;
+  if (!roadmap) return null;
+  const { open, parent, slices } = roadmap;
+  const onParent = open === parent.folder;
+  return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Roadmap", children: [
+    /* @__PURE__ */ u3(
+      SectionHead,
+      {
+        kicker: "Roadmap",
+        title: onParent ? "The slices of this change" : "One slice of a bigger change",
+        count: `${slicesDone(slices.map((s3) => s3.folder === open ? state.status : s3.status))} of ${slices.length} done`
+      }
+    ),
+    !onParent && /* @__PURE__ */ u3("p", { class: "spec-chain__part-of", children: [
+      "Part of ",
+      /* @__PURE__ */ u3(SpecLink, { spec: parent })
+    ] }),
+    /* @__PURE__ */ u3("ol", { class: "spec-chain", children: slices.map((slice) => {
+      const isOpen = slice.folder === open;
+      const number = specNumber(slice);
+      const status = isOpen ? state.status : slice.status;
+      return /* @__PURE__ */ u3("li", { class: `spec-chain__row${isOpen ? " is-open" : ""}${number ? "" : " is-unnumbered"}`, "aria-current": isOpen ? "true" : void 0, children: [
+        /* @__PURE__ */ u3("span", { class: "spec-chain__dot", "aria-hidden": "true" }),
+        number && /* @__PURE__ */ u3("span", { class: "spec-chain__number", children: number }),
+        /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isOpen ? slice.name : /* @__PURE__ */ u3(SpecLink, { spec: slice }) }),
+        /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: formatStatusLabel(status) }) })
+      ] }, slice.folder);
+    }) })
+  ] });
+}
+
 // packages/viewer/src/view/components/SpecChainSection.tsx
 function Row({ row, open, status }) {
   const { folder, name, isSpec } = row.spec;
@@ -1313,6 +1359,7 @@ function renderDossier(state) {
   return q2(
     /* @__PURE__ */ u3(S, { children: [
       /* @__PURE__ */ u3(IntentSection, { state }),
+      /* @__PURE__ */ u3(RoadmapSection, { state }),
       /* @__PURE__ */ u3(SpecChainSection, { state }),
       /* @__PURE__ */ u3(ExpectationsSection, { state }),
       /* @__PURE__ */ u3(VerifiedSection, { state }),

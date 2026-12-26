@@ -27,9 +27,9 @@ import type {
 } from 'speckit-viewer/contract/specContext';
 
 export * from 'speckit-viewer/contract/specContext';
-import type { EarlierDecisions, SpecChain, SpecChainNode } from 'speckit-viewer/contract/viewerState';
+import type { EarlierDecisions, Roadmap, SpecChain, SpecChainNode } from 'speckit-viewer/contract/viewerState';
 import type { PlanQuestion } from 'speckit-viewer/core/planQuestion';
-export type { EarlierDecisions, SpecChain, SpecChainNode };
+export type { EarlierDecisions, Roadmap, SpecChain, SpecChainNode };
 
 /**
  * Visibility predicate for a footer action.
@@ -96,6 +96,8 @@ export interface ViewerState {
     supersedes?: string;
     /** Every spec linked to this one by extends or replaces, itself included. Absent when it has no links. */
     specChain?: SpecChain;
+    /** The slices this spec was split into, or the ones it sits among. */
+    roadmap?: Roadmap;
     /** Decisions recorded by the specs this one extends or replaces, read from their own records. */
     earlierDecisions?: EarlierDecisions[];
     amendments?: AmendmentEntry[];

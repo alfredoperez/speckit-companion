@@ -52,6 +52,7 @@ jest.mock('../../workflows', () => ({
 }));
 
 jest.mock('../specLineage', () => ({
+    ...jest.requireActual('../specLineage'),
     lineageFor: jest.fn().mockResolvedValue({ index: undefined, nodes: new Map() }),
     invalidateLineage: jest.fn(),
 }));
@@ -294,6 +295,33 @@ describe('SpecExplorerProvider', () => {
             expect(children[2].label).toBe('Archived (1)');
         });
 
+        it('nests slices under their parent, in build order, beside the least finished of them', async () => {
+            const status: Record<string, string> = { '010-checkout': 'draft', '011-pay': 'completed', '012-refund': 'planned', '013-alone': 'completed' };
+            const names = Object.keys(status).reverse();
+            (resolveSpecDirectories as jest.Mock).mockResolvedValue(names.map(name => ({ name, path: `specs/${name}` })));
+            (readSpecContextSyncSafe as jest.Mock).mockImplementation((dir: string) => ({
+                status: status[path.basename(dir)], history: [], ...(/01[12]-/.test(dir) ? { parent: '010-checkout' } : {}),
+            }));
+            try {
+                const groups = await provider.getChildren();
+                expect(groups.map(g => g.label)).toEqual(['Active (3)', 'Completed (1)']);
+                const [parent, ...rest] = await provider.getChildren(groups[0]);
+                expect(rest).toEqual([]);
+                expect(parent.description).toContain('1 of 2 slices done');
+                const inside = (await provider.getChildren(parent)).filter(row => isSpecLifecycleItem(row.contextValue));
+                expect(inside.map(row => row.specName)).toEqual(['011-pay', '012-refund']);
+
+                status['012-refund'] = 'archived';
+                expect((await provider.getChildren()).map(g => g.label)).toEqual(['Completed (4)']);
+
+                const filter = { getQuery: () => 'checkout' } as unknown as SpecsFilterState;
+                const filtered = new SpecExplorerProvider(createMockContext(), createMockOutputChannel(), filter);
+                expect((await filtered.getChildren()).map(g => g.label)).toEqual(['Completed (3)']);
+            } finally {
+                (readSpecContextSyncSafe as jest.Mock).mockReset();
+            }
+        });
+
         it('should omit empty groups', async () => {
             (resolveSpecDirectories as jest.Mock).mockResolvedValue([
                 { name: 'done-feature', path: 'specs/done-feature' },
@@ -490,7 +518,8 @@ describe('SpecExplorerProvider', () => {
         });
 
         describe('a spec another spec replaces', () => {
-            const replaced = (newer: string[]) => (lineageFor as jest.Mock).mockResolvedValueOnce({
+            afterEach(() => (lineageFor as jest.Mock).mockResolvedValue({ index: undefined, nodes: new Map() }));
+            const replaced = (newer: string[]) => (lineageFor as jest.Mock).mockResolvedValue({
                 index: undefined,
                 nodes: new Map(newer.map((name, i) => [`specs/90${i}-new`, { folder: `specs/90${i}-new`, name, supersedes: 'specs/a/my-feature' }])),
             });

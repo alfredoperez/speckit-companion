@@ -53,7 +53,7 @@ await build({
             "export { STATUSES, STEP_STATUS, DEFAULT_PIPELINE_STEPS } from './packages/viewer/src/contract/specContext';",
             "export { deriveViewerState, markMissingTests } from './packages/viewer/src/core/stateDerivation';",
             "export { planAnswerText, planQuestionOf } from './packages/viewer/src/core/planQuestion';",
-            "export { layoutSpecChain } from './packages/viewer/src/core/specChain';",
+            "export { layoutSpecChain, slicesDone, specNumber } from './packages/viewer/src/core/specChain';",
             "export { requirementsCheckLine } from './packages/viewer/src/core/requirementsCheck';",
             "export { withFacts } from './packages/viewer/src/core/specFacts';",
             "export { linksOf } from './packages/viewer/src/core/specLineage';",

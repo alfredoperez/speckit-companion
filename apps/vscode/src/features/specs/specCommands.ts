@@ -469,7 +469,9 @@ export function registerSpecKitCommands(
         skipIf: (status: string | undefined) => boolean
     ): Promise<void> {
         if (!item) return;
-        const groupSpecs = (item as { groupSpecs?: SpecInfo[] }).groupSpecs ?? [];
+        const { groupSpecs: rows = [], projectSlices } = item as { groupSpecs?: SpecInfo[]; projectSlices?: Map<string, SpecInfo[]> };
+        // The group counts the slices under a parent, so the action reaches them too.
+        const groupSpecs = rows.flatMap(spec => [spec, ...(projectSlices?.get(spec.path) ?? [])]);
         if (groupSpecs.length === 0) return;
         const specDirs = groupSpecs.map(s => rowPath(item, s.path)).filter((dir): dir is string => dir !== undefined);
         const eligible = specDirs.filter(d => !skipIf(readSpecContextSyncSafe(d)?.status));

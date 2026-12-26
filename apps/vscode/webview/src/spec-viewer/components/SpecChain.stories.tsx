@@ -101,3 +101,19 @@ export const NoNumbers: Story = {
 export const NarrowPane: Story = { render: () => <div style="max-width: 346px;">{show('006-drafts', nine)}</div> };
 
 export const NarrowPaneNoNumbers: Story = { render: () => <div style="max-width: 346px;">{NoNumbers.render?.({}, {} as never)}</div> };
+
+const checkout = spec('010-checkout', 'Checkout', { status: 'draft' });
+const slices = [
+    spec('011-pay', 'Pay by card', { parent: '010-checkout' }),
+    spec('012-refund', 'Refund a payment', { parent: '010-checkout', status: 'implementing' }),
+    spec('013-invoice', 'Send the monthly invoice', { parent: '010-checkout', status: 'draft' }),
+];
+const roadmap = (open: string, rest: Partial<ViewerState> = {}) => show(open, [checkout, ...slices], {
+    specChain: undefined, roadmap: { open, parent: checkout, slices }, intent: 'Let a customer pay, get a refund and read an invoice', ...rest,
+});
+
+export const RoadmapOnTheParent: Story = { render: () => roadmap('010-checkout') };
+
+export const RoadmapOnASlice: Story = { render: () => roadmap('012-refund') };
+
+export const RoadmapNarrow: Story = { render: () => <div style="max-width: 346px;">{roadmap('012-refund')}</div> };

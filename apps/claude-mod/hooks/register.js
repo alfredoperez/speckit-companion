@@ -58,6 +58,7 @@ const HEADING = {
   verified: C.done,
   concerns: C.accent,
   'spec chain': C.steps,
+  roadmap: C.steps,
   'success criteria': C.done,
   'plan summary': C.title,
 }
@@ -191,11 +192,11 @@ async function readSpec($, id, full) {
   return { row, ctx, tasksText, ctxText, folder: read?.folder ?? null }
 }
 
-/** Every spec linked to this one, from the last scan; the record's own links when none of them is a spec here. */
-function chainFor({ row, ctx }) {
+/** What links this spec to the others of the last scan: its chain and its roadmap; null when it is not among them. */
+function linksFor({ row, ctx }) {
   const slashed = path => path.replace(/\\/g, '/')
   const locate = folder => slashed(folder).replace(slashed(root) + '/', '').replace(/^\.\//, '').replace(/\/+$/, '')
-  return linksOf(row.id, records.map(r => (r.path === row.id ? { ...r, record: ctx } : r)), locate)?.specChain ?? null
+  return linksOf(row.id, records.map(r => (r.path === row.id ? { ...r, record: ctx } : r)), locate)
 }
 
 let knownFolders = ''
@@ -565,7 +566,7 @@ export function register(on) {
     } else if (!followed) {
       body.push(line('No specs found in this project yet. Run /speckit-specify or /speckit-companion-specify to start one.'))
     } else if (view === 'overview') {
-      const o = overviewModel(followed.row, followed.ctx, chainFor(followed))
+      const o = overviewModel(followed.row, followed.ctx, linksFor(followed))
       const f = fileOverview(followed.folder)
       const item = text => para('- ' + text)
       const titled = title => (body.length ? section(title) : [heading(title)])
@@ -592,6 +593,7 @@ export function register(on) {
         if (o.approach) body.push(...titled('Approach'), para(o.approach))
         if (o.facts) body.push(...(body.length ? [gap()] : []), line(o.facts, { dimColor: true }))
         stories()
+        if (o.roadmap) body.push(...titled('Roadmap'), para(o.roadmap.count, { dimColor: true }), ...o.roadmap.lines.map(l => para('- ' + l.text, l.open ? { bold: true } : {})))
         if (o.chain.length) body.push(...titled('Spec chain'), ...o.chain.flatMap(c => [para('- ' + c.text, c.open ? { bold: true } : {}), ...(c.note ? [para('  ' + c.note, { dimColor: true })] : [])]))
         if (o.expectations.length) body.push(...section('Expectations'), line('Out of scope', { dimColor: true }), ...o.expectations.map(item))
         if (o.decisions.length) {

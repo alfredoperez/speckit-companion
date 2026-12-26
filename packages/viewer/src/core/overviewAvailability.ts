@@ -17,6 +17,7 @@ export interface RecordedActivity {
     filesModified?: readonly unknown[];
     livingSpecs?: unknown;
     specChain?: unknown;
+    roadmap?: unknown;
     history?: readonly unknown[];
     stepHistory?: object;
 }
@@ -34,7 +35,7 @@ export function hasAnyData(state: RecordedActivity): boolean {
     if (state.filesModified && state.filesModified.length > 0) return true;
     if (state.requirementsCheck || state.leastSure) return true;
     if (state.earlierDecisions && state.earlierDecisions.length > 0) return true;
-    if (state.livingSpecs || state.specChain) return true;
+    if (state.livingSpecs || state.specChain || state.roadmap) return true;
     if (state.history && state.history.length > 0) return true;
     if (state.stepHistory && Object.keys(state.stepHistory).length > 0) return true;
     return false;

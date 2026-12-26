@@ -28,14 +28,18 @@ const BESIDE_OPEN = 2;
 const folderName = (spec: SpecChainNode) => spec.folder.split(/[\\/]/).filter(Boolean).pop() ?? '';
 
 /** The folder's number as written. A date stamp is longer than six digits, and two folders can share one. */
-const specNumber = (spec: SpecChainNode) => /^\d{1,6}(?=[-_]|$)/.exec(folderName(spec))?.[0];
+export const specNumber = (spec: SpecChainNode) => /^\d{1,6}(?=[-_]|$)/.exec(folderName(spec))?.[0];
 
 /** Oldest first: by number, then by name, with unnumbered folders last. */
-function byAge(a: SpecChainNode, b: SpecChainNode): number {
+export function byAge(a: SpecChainNode, b: SpecChainNode): number {
     const order = (s: SpecChainNode) => Number(/^\d+(?=[-_]|$)/.exec(folderName(s))?.[0] ?? Infinity);
     const [x, y] = [order(a), order(b)];
     return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
 }
+
+/** How many of these statuses end a spec. */
+export const slicesDone = (statuses: Array<string | undefined>): number =>
+    statuses.filter(status => status === 'completed' || status === 'archived').length;
 
 /** The card's rows and folds, oldest first. Every spec in the chain lands in exactly one of them. */
 export function layoutSpecChain(chain: SpecChain): ChainItem[] {

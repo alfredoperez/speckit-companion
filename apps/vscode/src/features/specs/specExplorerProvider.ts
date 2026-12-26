@@ -29,6 +29,7 @@ import { fuzzyMatch, normalize } from './fuzzyMatch';
 import { SpecsSortState } from './specsSortState';
 import { comparators, DEFAULT_SORT_MODE } from './specsSortMode';
 import { fileNameToDisplayName } from '../../core/utils/fileNaming';
+import { slicesDone } from 'speckit-viewer/core/specChain';
 import { resolveSpecDisplayName } from 'speckit-viewer/core/specDisplayName';
 import { CONTEXT_KEYS, setContextKey } from '../../core/utils/contextKeys';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
@@ -110,10 +111,13 @@ interface SpecGroups {
     active: SpecInfo[];
     completed: SpecInfo[];
     archived: SpecInfo[];
+    /** The slices each parent was split into, by the parent's path. They show under it and not in a group. */
+    slices: Map<string, SpecInfo[]>;
 }
 
 function countSpecs(groups: SpecGroups): number {
-    return groups.active.length + groups.completed.length + groups.archived.length;
+    const nested = [...groups.slices.values()].reduce((sum, slices) => sum + slices.length, 0);
+    return groups.active.length + groups.completed.length + groups.archived.length + nested;
 }
 
 export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
@@ -195,7 +199,9 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
     }
 
     private groupSpecs(basePath: string, specs: SpecInfo[], query: string): SpecGroups {
-        const groups: SpecGroups = { active: [], completed: [], archived: [] };
+        const groups: SpecGroups = { active: [], completed: [], archived: [], slices: new Map() };
+        const rows: Array<{ spec: SpecInfo; status?: string; matches: boolean }> = [];
+        const parents = new Map<string, string>();
         const specNameByPath = new Map<string, string | undefined>();
         const statusByPath = new Map<string, string | undefined>();
 
@@ -204,16 +210,37 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
             const source = typeof context?.source === 'string' ? context.source : undefined;
             specNameByPath.set(spec.path, context?.specName);
             statusByPath.set(spec.path, context?.currentStep);
-            if (query.length > 0 && !fuzzyMatch(query, spec.name, context?.specName) && !fuzzyMatch(query, source)) {
-                continue;
+            // A slice's folder sits beside its parent's, also in another worktree.
+            if (typeof context?.parent === 'string' && context.parent.trim()) {
+                parents.set(spec.path, path.posix.join(path.posix.dirname(spec.path), context.parent.trim()));
             }
-            if (context?.status === SpecStatuses.COMPLETED) {
-                groups.completed.push(spec);
-            } else if (context?.status === SpecStatuses.ARCHIVED) {
-                groups.archived.push(spec);
-            } else {
-                groups.active.push(spec);
+            const matches = query.length === 0 || fuzzyMatch(query, spec.name, context?.specName) || fuzzyMatch(query, source);
+            rows.push({ spec, status: context?.status, matches });
+        }
+
+        const families = new Map(rows.map(row => [row, [row]]));
+        for (const row of rows) {
+            // A slice is never split again, so two specs that name each other both stay in the list.
+            const parent = rows.find(other => other.spec.path === parents.get(row.spec.path) && !parents.has(other.spec.path));
+            if (!parent) continue;
+            families.delete(row);
+            families.get(parent)!.push(row);
+        }
+        const ended = (status?: string) => status === SpecStatuses.COMPLETED || status === SpecStatuses.ARCHIVED;
+        for (const [{ spec, status }, family] of families) {
+            // A filter that finds one of them keeps the whole family.
+            if (!family.some(row => row.matches)) continue;
+            const slices = family.slice(1);
+            // Slices read in the order they are built, whatever the list is sorted by.
+            if (slices.length > 0) {
+                groups.slices.set(spec.path, slices.map(slice => slice.spec)
+                    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })));
             }
+            // Work in progress is never folded away. A parent is never built, so its own status counts only once it ends.
+            const shownAs = slices.length === 0 || ended(status) ? status : SpecStatuses.COMPLETED;
+            if (!slices.every(slice => ended(slice.status)) || !ended(shownAs)) groups.active.push(spec);
+            else if (shownAs === SpecStatuses.ARCHIVED) groups.archived.push(spec);
+            else groups.completed.push(spec);
         }
 
         // Dispatch on the active sort mode. Default ('number') preserves
@@ -236,13 +263,15 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
         const add = (name: 'Active' | 'Completed' | 'Archived', specs: SpecInfo[], state: vscode.TreeItemCollapsibleState) => {
             if (specs.length === 0) return;
             const key = name.toLowerCase();
-            const row = new SpecItem(`${name} (${specs.length})`, state, `spec-group-${key}`, this.context);
+            const count = specs.reduce((sum, spec) => sum + 1 + (groups.slices.get(spec.path)?.length ?? 0), 0);
+            const row = new SpecItem(`${name} (${count})`, state, `spec-group-${key}`, this.context);
             // Group items get stable ids so VS Code preserves the user's
             // manual expand/collapse state across refreshes — the toggle
             // button only affects spec items, never groups.
             row.id = `spec-group:${this.idPrefix(basePath)}${key}`;
             row.projectRoot = basePath;
             row.groupSpecs = specs;
+            row.projectSlices = groups.slices;
             rows.push(row);
         };
         add('Active', groups.active, vscode.TreeItemCollapsibleState.Expanded);
@@ -340,76 +369,86 @@ export class SpecExplorerProvider extends BaseTreeDataProvider<SpecItem> {
         } else if (element.projectGroups) {
             return this.groupRows(basePath, element.projectGroups);
         } else if (isSpecGroupItem(element.contextValue)) {
-            // Show specs within a group
-            const specs = element.groupSpecs || [];
-            const allSpecs = this.lastSpecs.get(basePath) ?? await this.getSpecs(basePath);
-            const duplicateNames = hasDuplicateNames(allSpecs.filter(s => !s.worktree));
-            const replacedBy = new Map<string, string[]>();
-            try {
-                for (const { supersedes, name } of (await lineageFor(basePath)).nodes.values()) {
-                    if (supersedes) replacedBy.set(supersedes, [...(replacedBy.get(supersedes) ?? []), name]);
-                }
-            } catch { /* rows show without replaced-by */ }
-
-            return specs.map(spec => {
-                const isActive = !spec.worktree && this.activeSpecName === spec.name && this.activeSpecRoot === basePath;
-                const specFullPath = path.join(basePath, spec.path);
-                const specContext = readSpecContextSyncSafe(specFullPath) ?? undefined;
-                const displayName = resolveSpecDisplayName(specContext?.specName, spec.name);
-                const item = new SpecItem(
-                    displayName,
-                    this.expandAllSpecs
-                        ? vscode.TreeItemCollapsibleState.Expanded
-                        : vscode.TreeItemCollapsibleState.Collapsed,
-                    lifecycleContextValue(specContext)
-                        + (getSpecTerminal(specFullPath) ? SPEC_TERMINAL_SUFFIX : '')
-                        + (spec.worktree ? SPEC_WORKTREE_SUFFIX : ''),
-                    this.context,
-                    spec.name,
-                    undefined,
-                    {
-                        command: 'speckit.openSpec',
-                        title: `Open ${spec.name}`,
-                        arguments: [specFullPath]
-                    },
-                    undefined,
-                    spec.path,
-                    undefined,
-                    undefined,
-                    undefined,
-                    isActive,
-                    specContext,
-                    !spec.worktree && openPlanQuestion(specFullPath, specContext) !== undefined
-                );
-                if (spec.worktree) {
-                    item.description = [spec.worktree, item.description].filter(Boolean).join(' · ');
-                } else if (duplicateNames.has(spec.name)) {
-                    const parentDir = spec.path.substring(0, spec.path.lastIndexOf('/'));
-                    const assistant = resolveSpecAssistant(specContext);
-                    item.description = assistant ? `${parentDir} · ${assistant}` : parentDir;
-                }
-                const newer = spec.worktree ? undefined : replacedBy.get(spec.path);
-                if (newer?.length) {
-                    item.description = [item.description, `replaced by ${newer.join(', ')}`].filter(Boolean).join(' · ');
-                }
-                // Encode the toggle flag into the item id so VS Code treats
-                // the item as fresh on each toggle and honors the emitted
-                // collapsibleState (otherwise VS Code preserves the user's
-                // last-known expansion state and ignores re-emits).
-                item.projectRoot = basePath;
-                item.id = `spec:${this.idPrefix(basePath)}${spec.path}:${this.expandAllSpecs ? 'e' : 'c'}`;
-                return item;
-            });
+            return this.specRows(basePath, element.groupSpecs ?? [], element.projectSlices);
         } else if (isSpecLifecycleItem(element.contextValue)) {
             // Show spec documents based on active workflow steps
             const specPath = element.specPath || `specs/${element.specName}`;
-            return await this.getSpecDocuments(basePath, element.specName!, specPath);
+            const documents = await this.getSpecDocuments(basePath, element.specName!, specPath);
+            return element.slices ? [...await this.specRows(basePath, element.slices), ...documents] : documents;
         } else if (element.contextValue?.startsWith('spec-document-') && element.relatedDocs && element.relatedDocs.length > 0) {
             // Show related documents as children
             return this.getRelatedDocItems(basePath, element);
         }
 
         return [];
+    }
+
+    /** A row per spec; a parent's row holds its slices above its documents. */
+    private async specRows(basePath: string, specs: SpecInfo[], slicesOf?: Map<string, SpecInfo[]>): Promise<SpecItem[]> {
+        const allSpecs = this.lastSpecs.get(basePath) ?? await this.getSpecs(basePath);
+        const duplicateNames = hasDuplicateNames(allSpecs.filter(s => !s.worktree));
+        const replacedBy = new Map<string, string[]>();
+        try {
+            for (const { supersedes, name } of (await lineageFor(basePath)).nodes.values()) {
+                if (supersedes) replacedBy.set(supersedes, [...(replacedBy.get(supersedes) ?? []), name]);
+            }
+        } catch { /* rows show without replaced-by */ }
+
+        return specs.map(spec => {
+            const isActive = !spec.worktree && this.activeSpecName === spec.name && this.activeSpecRoot === basePath;
+            const specFullPath = path.join(basePath, spec.path);
+            const specContext = readSpecContextSyncSafe(specFullPath) ?? undefined;
+            const displayName = resolveSpecDisplayName(specContext?.specName, spec.name);
+            const slices = slicesOf?.get(spec.path);
+            const item = new SpecItem(
+                displayName,
+                this.expandAllSpecs || slices
+                    ? vscode.TreeItemCollapsibleState.Expanded
+                    : vscode.TreeItemCollapsibleState.Collapsed,
+                lifecycleContextValue(specContext)
+                    + (getSpecTerminal(specFullPath) ? SPEC_TERMINAL_SUFFIX : '')
+                    + (spec.worktree ? SPEC_WORKTREE_SUFFIX : ''),
+                this.context,
+                spec.name,
+                undefined,
+                {
+                    command: 'speckit.openSpec',
+                    title: `Open ${spec.name}`,
+                    arguments: [specFullPath]
+                },
+                undefined,
+                spec.path,
+                undefined,
+                undefined,
+                undefined,
+                isActive,
+                specContext,
+                !spec.worktree && openPlanQuestion(specFullPath, specContext) !== undefined
+            );
+            if (spec.worktree) {
+                item.description = [spec.worktree, item.description].filter(Boolean).join(' · ');
+            } else if (duplicateNames.has(spec.name)) {
+                const parentDir = spec.path.substring(0, spec.path.lastIndexOf('/'));
+                const assistant = resolveSpecAssistant(specContext);
+                item.description = assistant ? `${parentDir} · ${assistant}` : parentDir;
+            }
+            if (slices) {
+                item.slices = slices;
+                const done = slicesDone(slices.map(slice => readSpecContextSyncSafe(path.join(basePath, slice.path))?.status));
+                item.description = [`${done} of ${slices.length} slices done`, item.description].filter(Boolean).join(' · ');
+            }
+            const newer = spec.worktree ? undefined : replacedBy.get(spec.path);
+            if (newer?.length) {
+                item.description = [item.description, `replaced by ${newer.join(', ')}`].filter(Boolean).join(' · ');
+            }
+            // Encode the toggle flag into the item id so VS Code treats
+            // the item as fresh on each toggle and honors the emitted
+            // collapsibleState (otherwise VS Code preserves the user's
+            // last-known expansion state and ignores re-emits).
+            item.projectRoot = basePath;
+            item.id = `spec:${this.idPrefix(basePath)}${spec.path}:${this.expandAllSpecs ? 'e' : 'c'}`;
+            return item;
+        });
     }
 
     /**
@@ -724,6 +763,9 @@ class SpecItem extends vscode.TreeItem {
     /** The open project the row belongs to; its paths are relative to it. */
     public projectRoot?: string;
     public projectGroups?: SpecGroups;
+    public projectSlices?: SpecGroups['slices'];
+    /** The slices this spec was split into. */
+    public slices?: SpecInfo[];
 
     constructor(
         public readonly label: string,

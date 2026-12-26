@@ -163,6 +163,7 @@ export class SpeckitViewerElement extends HTMLElement {
         nav.reviewChanges = this.#facts?.reviewChanges;
         if (vs && this.#links) {
             vs.specChain = this.#links.specChain;
+            vs.roadmap = this.#links.roadmap;
             vs.earlierDecisions = this.#links.earlierDecisions;
         }
         navState.value = nav;

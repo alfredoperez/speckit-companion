@@ -1,6 +1,6 @@
 import type { SpecContext } from '../contract/specContext';
-import type { EarlierDecisions, SpecChain, SpecChainNode, SpecLinks } from '../contract/viewerState';
-import { recordedFolder } from './specChain';
+import type { EarlierDecisions, Roadmap, SpecChain, SpecChainNode, SpecLinks } from '../contract/viewerState';
+import { byAge, recordedFolder } from './specChain';
 import { resolveSpecDisplayName } from './specDisplayName';
 import { pickDecisions } from './stateDerivation';
 
@@ -21,7 +21,7 @@ export interface SpecIndex<S extends SpecFolder = SpecFolder> {
 export interface LineageEntry<S extends SpecFolder = SpecFolder> {
     spec: S;
     name: string;
-    ctx: { extends?: unknown; supersedes?: unknown; status?: unknown } | null | undefined;
+    ctx: { extends?: unknown; supersedes?: unknown; parent?: unknown; status?: unknown } | null | undefined;
 }
 
 export function indexSpecs<S extends SpecFolder>(specs: S[], locate: SpecIndex['locate']): SpecIndex<S> {
@@ -57,7 +57,10 @@ export function buildChainNodes(index: SpecIndex, entries: LineageEntry[]): Map<
             if (raw && !found) outside.push(raw);
             return found === spec.path ? undefined : found ?? raw;
         };
-        nodes.set(spec.path, { folder: spec.path, name, isSpec: true, status: typeof ctx?.status === 'string' ? ctx.status : undefined, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
+        // Two spec folders can hold the same name, so the one beside this spec wins.
+        const beside = typeof ctx?.parent === 'string' ? `${spec.path.slice(0, -spec.name.length)}${ctx.parent.trim()}` : undefined;
+        const parent = (resolveSpecLink(index, beside) ?? resolveSpecLink(index, ctx?.parent))?.path;
+        nodes.set(spec.path, { folder: spec.path, name, isSpec: true, ...(parent && parent !== spec.path ? { parent } : {}), status: typeof ctx?.status === 'string' ? ctx.status : undefined, extends: link(ctx?.extends), supersedes: link(ctx?.supersedes) });
     }
     for (const folder of outside) if (!nodes.has(folder)) nodes.set(folder, { folder, name: folder });
     return nodes;
@@ -78,6 +81,15 @@ export function chainOf(nodes: Map<string, SpecChainNode>, open: string): SpecCh
     for (const folder of found) joined.get(folder)?.forEach(f => found.add(f));
     const specs = [...found].flatMap(f => nodes.get(f) ?? []);
     return specs.length > 1 ? { open, specs } : undefined;
+}
+
+/** The slices of the change this spec is the parent or one slice of, or undefined when it is neither. */
+export function roadmapOf(nodes: Map<string, SpecChainNode>, open: string): Roadmap | undefined {
+    const parent = nodes.get(nodes.get(open)?.parent ?? open);
+    // A slice is never split again, so two specs that name each other make no roadmap.
+    if (!parent || parent.parent) return undefined;
+    const slices = [...nodes.values()].filter(node => node.parent === parent.folder).sort(byAge);
+    return slices.length > 0 ? { open, parent, slices } : undefined;
 }
 
 /** The decisions of each spec this one extends or replaces, read from that spec's own record. */
@@ -115,5 +127,5 @@ export function linksOf(
     const self = resolveSpecLink(index, open);
     if (!self) return null;
     const earlier = earlierDecisions(index, self.path, self.record ?? {}, spec => spec.record);
-    return { specChain: chainOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : undefined };
+    return { specChain: chainOf(nodes, self.path), roadmap: roadmapOf(nodes, self.path), earlierDecisions: earlier.length > 0 ? earlier : undefined };
 }

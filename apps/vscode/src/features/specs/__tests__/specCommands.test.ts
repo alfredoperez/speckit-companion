@@ -381,6 +381,23 @@ describe('bulk status command handlers', () => {
         expect(setStatus).toHaveBeenCalledTimes(3);
         expect(NotificationUtils.showAutoDismissNotification).toHaveBeenCalledWith('3 specs archived');
     });
+
+    it('a group action reaches the slices under a parent', async () => {
+        const handlers = captureCommandHandlers(createMockContext(), { selection: [] });
+        (readSpecContextSyncSafe as jest.Mock)
+            .mockReturnValueOnce({ status: 'draft' })
+            .mockReturnValueOnce({ status: 'completed' })
+            .mockReturnValueOnce({ status: 'completed' });
+        (vscode.window.showWarningMessage as jest.Mock).mockImplementationOnce((_text, _options, action) => Promise.resolve(action));
+
+        await handlers.get('speckit.group.reactivateAll')!({
+            contextValue: 'spec-group-completed',
+            groupSpecs: [{ name: 'a', path: 'specs/a' }],
+            projectSlices: new Map([['specs/a', [{ name: 'b', path: 'specs/b' }, { name: 'c', path: 'specs/c' }]]]),
+        });
+
+        expect((reactivate as jest.Mock).mock.calls.map(([dir]) => dir.split('/').pop())).toEqual(['b', 'c']);
+    });
 });
 
 describe('speckit.specs.setStatus command handler', () => {

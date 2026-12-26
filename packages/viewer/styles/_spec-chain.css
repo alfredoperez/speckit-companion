@@ -11,6 +11,12 @@
     line-height: 20px;
 }
 
+.spec-chain__part-of {
+    margin: 0 0 8px;
+    color: var(--sk-text-secondary);
+    font-size: 13px;
+}
+
 .spec-chain__row {
     position: relative;
     display: grid;

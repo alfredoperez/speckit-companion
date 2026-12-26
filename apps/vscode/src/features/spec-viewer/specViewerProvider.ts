@@ -78,7 +78,7 @@ import { bugDirectoryOf } from "../bugs/bugReports";
 import { ideaDirectoryOf, ideaPageFile, ideaSetOf } from "../ideas/ideaReports";
 import { isCompanionInstalled } from "../settings/companionPresetReconciler";
 import { sayMoreActions } from "./sayMore";
-import { chainOf, earlierDecisions, lineageFor, resolveSpecLink } from "../specs/specLineage";
+import { chainOf, earlierDecisions, lineageFor, resolveSpecLink, roadmapOf } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
 import { withHeaderLine } from "../reports/reportMeta";
@@ -445,6 +445,16 @@ export class SpecViewerProvider {
       this.outputChannel.appendLine(
         `[SpecViewer] refreshContextIfDisplaying failed: ${error}`,
       );
+    }
+  }
+
+  /** A slice changed, so the open pages of its parent and of the other slices show its new status. */
+  public refreshRoadmap(specDir: string, parent: string): void {
+    for (const [dir] of this.panels) {
+      if (dir === specDir || path.dirname(dir) !== path.dirname(specDir)) continue;
+      if (path.basename(dir) === parent || readSpecContextSyncSafe(dir)?.parent?.trim() === parent) {
+        void this.refreshContextIfDisplaying(path.join(dir, SPEC_CONTEXT_FILENAME));
+      }
     }
   }
 
@@ -1386,7 +1396,10 @@ export class SpecViewerProvider {
             if (wsRoot) {
               const { index, nodes } = await lineageFor(wsRoot);
               const self = resolveSpecLink(index, specDirectory);
-              if (self) derivedVs.specChain = chainOf(nodes, self.path);
+              if (self) {
+                derivedVs.specChain = chainOf(nodes, self.path);
+                derivedVs.roadmap = roadmapOf(nodes, self.path);
+              }
               const earlier = earlierDecisions(index, specDirectory, specCtx);
               if (earlier.length) derivedVs.earlierDecisions = earlier;
             }
