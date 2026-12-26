@@ -351,7 +351,7 @@ function App() {
                 onOverride={path => vscode.postMessage({ type: 'overrideStockTemplate', path })}
                 onRemoveOverride={path => vscode.postMessage({ type: 'removeStockOverride', path })}
                 onRunCommand={command => vscode.postMessage({ type: 'runStockCommand', command })}
-                onOpenSetup={() => openSetup('extension')}
+                onOpenSetup={tab => openSetup(tab ?? 'extension')}
             />{setupWindow}</>
         );
     }

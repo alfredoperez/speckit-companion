@@ -93,15 +93,23 @@ interface LaneProps {
     onSetHook: HookActions['onSetHook'];
 }
 
+/** Which of the project's overlays put the step there, changed it or took it away. */
+function OverlayLine({ step }: { step: StockStepRow }) {
+    if (!step.overlay) { return null; }
+    const { by, change } = step.overlay;
+    return <span class="pb-overlay">{`${change[0].toUpperCase()}${change.slice(1)} by ${by}`}</span>;
+}
+
 /** A review: its message, its answers and what a rejection does. */
 export function GateCard({ gate, name }: { gate: StockStepRow; name: string }) {
     return (
-        <div class="pb-sj-gate" data-step={gate.id}>
+        <div class={`pb-sj-gate${gate.overlay?.change === 'removed' ? ' pb-step-gone' : ''}`} data-step={gate.id}>
             <span class="pb-sj-gate-name"><GateIcon />{name}</span>
             <span class="pb-sj-gate-says">{gate.label}</span>
             {gate.gate && <span class="pb-sc-meta">{gate.gate.answers.join(' · ')}</span>}
             {gate.gate?.file && <span class="pb-sc-meta">{`shows ${gate.gate.file}`}</span>}
             <span class="pb-sj-gate-wait">{['Waits for you', gate.gate?.onReject].filter(Boolean).join(' · ')}</span>
+            <OverlayLine step={gate} />
         </div>
     );
 }
@@ -135,7 +143,7 @@ function StepCard({ step, at, open, onOpen, onSetHook }: LaneProps & {
         <>
             <div class="pb-node-group pb-sc-group">
                 {add('before')}
-                <div class={`pb-sc${step.hooks.length ? ' pb-sc--hooked' : ''}`}>
+                <div class={`pb-sc${step.hooks.length ? ' pb-sc--hooked' : ''}${step.overlay?.change === 'removed' ? ' pb-step-gone' : ''}`}>
                     {slot('before')}
                     <div class="pb-sc-command">
                         <span class="pb-sc-name">{step.label}</span>
@@ -147,6 +155,7 @@ function StepCard({ step, at, open, onOpen, onSetHook }: LaneProps & {
                 </div>
                 {add('after')}
             </div>
+            <OverlayLine step={step} />
             {step.arms?.map((arm, way) => (
                 <div key={way} class="pb-sa" role="group" aria-label={arm.label}>
                     <span class="pb-sa-label">{arm.label}</span>

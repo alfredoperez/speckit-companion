@@ -1,0 +1,186 @@
+{
+  "workflow": "companion",
+  "specName": "Draw every kind of workflow step, slice 3: overlays and layers",
+  "branch": "1173-overlays",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:08:04.269Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:10:19.790Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:10:20.000Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:10:20.001Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:10:20.002Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:10:20.003Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:10:20.164Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:10:20.348Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:10:20.348Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:10:20.348Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:10:20.349Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:10:20.377Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:10:21.223Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:10:21.486Z"
+    }
+  ],
+  "request": "#1173 Draw every kind of workflow step\n\n## Context\n\nIn a stock project the Workflow Builder draws any step that isn't a command as a review that waits for you. Shell commands, branches and loops all look like that, and the steps inside a branch are hidden. Changes made with overlays don't show, and a turned-off workflow looks normal.\n\n## Goal\n\nThe board shows what the workflow really does.\n\n## Acceptance criteria\n\n- Each kind of step has its own card: command, prompt, shell, review gate, branch, loop, and the rest under one plain card.\n- Steps inside a branch or a loop show, with their hooks.\n- A review gate shows its message, its answers and what a rejection does.\n- Steps an overlay adds or removes are drawn that way, and say which layer they come from.\n- A turned-off workflow says so.\n- The board opens on the project's main workflow, not on the first by name.\n- Template layers match what Spec Kit uses.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. step kinds. 2. branches and loops. 3. overlays, turned-off workflows and layers.\n- `readStockWorkflow` in `stockWorkflow.ts` treats a step without a command as a gate and reads the top level only.\n- `specify workflow resolve` and `specify artifact list --json` give the layers.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "Overlays MUST merge in Spec Kit's order, the lowest priority number winning."
+    },
+    "FR-002": {
+      "title": "A removed step MUST take no hook."
+    },
+    "FR-003": {
+      "title": "A template an extension's manifest names MUST be the layer drawn for it."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Show the workflow a run would take, overlays and all",
+  "size": "simple",
+  "approach": "Merge the overlay files into the raw steps, remembering which overlay touched which step",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Overlays are merged in Spec Kit's order and named on the steps they touch; a turned-off or refused workflow says so",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Overlays are merged in Spec Kit's order and named on the steps they touch; a turned-off or refused workflow says so",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Overlays are merged in Spec Kit's order and named on the steps they touch; a turned-off or refused workflow says so",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Overlays are merged in Spec Kit's order and named on the steps they touch; a turned-off or refused workflow says so",
+      "wave": "T001-T004"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Overlays are merged in Spec Kit's order and named on the steps they touch; a turned-off or refused workflow says so"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T03:10:21.272Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:10:21.324Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:10:21.576Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}

@@ -1322,7 +1322,8 @@ describe('what the stock board can change', () => {
     });
 
     describe('a hook of your own', () => {
-        // The board draws the first installed workflow, `quick`, whose one step is implement.
+        // On the workflow `quick`, whose one step is implement.
+        beforeEach(async () => { await panel.__receive({ type: 'selectStockWorkflow', id: 'quick' }); });
         const registry = () => path.join(workspace, '.specify', 'extensions.yml');
         const NOTE = { command: 'house-note', description: 'Log a house note', optional: false };
 
