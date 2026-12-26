@@ -4,8 +4,10 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
+import { getProviderDisplayName } from '../../ai-providers/aiProvider';
+import { providerForAgent } from '../../speckit/specKitAgent';
 import { RELEASE_URL } from '../../speckit/specKitExtensionInstall';
-import { SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind, cleanUrl } from '../../protocol/setup';
+import { CLI_WORD, SETUP_ID_PATTERN, SetupCatalog, SetupItem, SetupKind, cleanUrl } from '../../protocol/setup';
 
 export interface SpecCatalog {
     name: string;
@@ -82,10 +84,10 @@ function bundleCatalogs(root: string, home: string): SpecCatalog[] {
 /** Spec Kit's own order: the environment, the project's file, the user's file, then its two public catalogs. */
 export function activeCatalogs(root: string, kind: SetupKind, home = os.homedir()): SpecCatalog[] {
     if (kind === 'bundle') { return bundleCatalogs(root, home); }
-    const fromEnv = process.env[`SPECKIT_${kind.toUpperCase()}_CATALOG_URL`]?.trim();
+    const fromEnv = process.env[`SPECKIT_${CLI_WORD[kind].toUpperCase()}_CATALOG_URL`]?.trim();
     if (fromEnv) { return HTTPS.test(fromEnv) ? [{ name: 'custom', url: fromEnv, installAllowed: true }] : []; }
-    const file = path.join('.specify', `${kind}-catalogs.yml`);
-    const base = `https://raw.githubusercontent.com/github/spec-kit/main/${kind}s`;
+    const file = path.join('.specify', `${CLI_WORD[kind]}-catalogs.yml`);
+    const base = `https://raw.githubusercontent.com/github/spec-kit/main/${CLI_WORD[kind]}s`;
     return configured(path.join(root, file)) ?? configured(path.join(home, file)) ?? [
         { name: 'default', url: `${base}/catalog.json`, installAllowed: true },
         { name: 'community', url: `${base}/catalog.community.json`, installAllowed: false },
@@ -129,8 +131,8 @@ async function fetchKept<T>(url: string, cacheDir: string, again: boolean, parse
 
 function entriesOf(url: string, kind: SetupKind, cacheDir: string, again: boolean): Promise<Entries> {
     return fetchKept(url, cacheDir, again, body => {
-        const listed = (JSON.parse(body) as Record<string, unknown> | null)?.[`${kind}s`];
-        if (!listed || typeof listed !== 'object' || Array.isArray(listed)) { throw new Error(`no ${kind}s in the catalog`); }
+        const listed = (JSON.parse(body) as Record<string, unknown> | null)?.[`${CLI_WORD[kind]}s`];
+        if (!listed || typeof listed !== 'object' || Array.isArray(listed)) { throw new Error(`no ${CLI_WORD[kind]}s in the catalog`); }
         return listed as Entries;
     });
 }
@@ -147,6 +149,15 @@ async function bundleParts(url: string, cacheDir: string, again: boolean): Promi
 
 const word = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
+/** Spec Kit's own stand-ins: files for no assistant, and one that only works with a folder typed by hand. */
+const NO_ASSISTANT = new Set(['none', 'generic']);
+
+/** What Companion calls the assistant it can send to; undefined for one it can't. */
+export function sendsTo(id: string): string | undefined {
+    const provider = providerForAgent(id);
+    return provider && getProviderDisplayName(provider);
+}
+
 function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>): SetupItem {
     const repository = word(entry.repository);
     const requires = word((entry.requires as Record<string, unknown> | undefined)?.speckit_version);
@@ -157,6 +168,14 @@ function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>
         const count = Number(brings[`${noun}s`]);
         return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
     });
+    if (kind === 'assistant') {
+        const sends = sendsTo(id);
+        return {
+            id, name: word(entry.name) || id, version: '', description: word(entry.description), author: '', enabled: true,
+            facts: sends ? 'Companion can send to it' : "Companion can't send to it", details: [], ...(sends && { sends }),
+            ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
+        };
+    }
     return {
         id, name: word(entry.name) || id, version: word(entry.version), description: word(entry.description),
         author: word(entry.author), enabled: true, facts: counts.join(' · '), details: [],
@@ -178,7 +197,7 @@ export async function readCatalog(root: string, kind: SetupKind, cacheDir: strin
         // An unread catalog may list an id first, so nothing after it is sure to be addable.
         const sure = catalogs[index].installAllowed && read.slice(0, index).every(earlier => earlier.status === 'fulfilled');
         for (const [id, entry] of answer.status === 'fulfilled' ? Object.entries(answer.value) : []) {
-            if (seen.has(id) || !SETUP_ID_PATTERN.test(id)) { continue; }
+            if (seen.has(id) || !SETUP_ID_PATTERN.test(id) || (kind === 'assistant' && NO_ASSISTANT.has(id))) { continue; }
             seen.add(id);
             if (!entry || typeof entry !== 'object') { continue; }
             (sure ? result.available : result.listed).push(catalogItem(kind, id, entry));

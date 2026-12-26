@@ -378,6 +378,20 @@ export const SETUP: ProjectSetup = {
                 file: '.specify/presets/acme-house-style/preset.yml',
             }),
         ],
+        assistant: [
+            setupItem({
+                id: 'claude', name: 'Claude Code', version: '', facts: 'Skills in .claude/skills · every file in place', isDefault: true, sends: 'Claude Code',
+            }),
+            setupItem({
+                id: 'gemini', name: 'Gemini CLI', version: '', facts: 'Commands in .gemini/commands', sends: 'Gemini CLI', stale: true, edited: true,
+                warning: '2 command files are missing. 1 command file is edited.',
+                details: [
+                    { label: 'Missing', value: '.gemini/commands/speckit.plan.toml, .gemini/commands/speckit.tasks.toml' },
+                    { label: 'Edited', value: '.gemini/commands/speckit.specify.toml' },
+                ],
+            }),
+            setupItem({ id: 'kimi', name: 'Kimi Code', version: '', facts: 'Skills in .kimi-code/skills · every file in place' }),
+        ],
     },
     catalogs: {
         extension: {
@@ -429,6 +443,15 @@ export const SETUP: ProjectSetup = {
             ].map(([id, name, version, author]) => setupItem({
                 id, name, version, author, repository: `https://github.com/example/${id}`,
             })),
+        },
+        assistant: {
+            state: 'ready', failed: false,
+            available: [
+                setupItem({ id: 'codex', name: 'Codex CLI', version: '', facts: 'Companion can send to it', sends: 'Codex CLI' }),
+                setupItem({ id: 'copilot', name: 'GitHub Copilot', version: '', facts: 'Companion can send to it', sends: 'GitHub Copilot CLI' }),
+                setupItem({ id: 'goose', name: 'Goose', version: '', facts: "Companion can't send to it" }),
+            ],
+            listed: [],
         },
     },
     change: null,

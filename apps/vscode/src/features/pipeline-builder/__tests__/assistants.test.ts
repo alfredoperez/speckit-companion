@@ -1,0 +1,78 @@
+import { createHash } from 'crypto';
+import * as fs from 'fs';
+import * as os from 'os';
+import * as path from 'path';
+import { setupCommand } from '../../../protocol/setup';
+import { readAssistants } from '../assistants';
+import { changeCheck } from '../projectSetup';
+
+let root: string;
+const write = (rel: string, body: string | object) => {
+    const file = path.join(root, rel);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+};
+const hash = (body: string) => createHash('sha256').update(body).digest('hex');
+const PLAN = '.claude/skills/speckit-plan/SKILL.md';
+const TASKS = '.claude/skills/speckit-tasks/SKILL.md';
+
+beforeEach(() => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'assistants-'));
+    write('.specify/integration.json', { installed_integrations: ['claude', 'kimi', 'x; id'], default_integration: 'claude' });
+    write('.specify/integrations/claude.manifest.json', { version: '1.5.1', files: { [PLAN]: hash('plan'), [TASKS]: hash('tasks') } });
+    write('.specify/integrations/kimi.manifest.json', { version: '1.5.1', files: {} });
+    write(PLAN, 'plan');
+    write(TASKS, 'tasks');
+});
+afterEach(() => fs.rmSync(root, { recursive: true, force: true }));
+
+describe('the assistants of a project', () => {
+    it('lists them with the default, and leaves out an id no shell should see', () => {
+        const [claude, kimi, ...rest] = readAssistants(root);
+        expect(claude).toMatchObject({ id: 'claude', isDefault: true, facts: 'Skills in .claude/skills · every file in place' });
+        expect(claude.sends).toBeTruthy();
+        expect(kimi.isDefault ?? kimi.sends).toBeUndefined();
+        expect(rest).toEqual([]);
+    });
+
+    it('says what is missing, edited or old, and is done once none is', () => {
+        fs.rmSync(path.join(root, PLAN));
+        write(TASKS, 'mine');
+        const done = changeCheck(root, { kind: 'assistant', id: 'claude', verb: 'update' }, '1.6.0');
+        const [claude] = readAssistants(root, undefined, '1.6.0');
+        expect(claude).toMatchObject({ stale: true, edited: true });
+        expect(claude.warning).toBe('1 command file is missing. 1 command file is edited. Its files come from Spec Kit 1.5.1.');
+        write(PLAN, 'plan');
+        write(TASKS, 'tasks');
+        expect(done()).toBe(false);
+        write('.specify/integrations/claude.manifest.json', { version: '1.6.0', files: { [PLAN]: hash('plan') } });
+        expect(done()).toBe(true);
+    });
+
+    it("sees an extension's commands only the active one was given", () => {
+        write('.specify/extensions/.registry', { extensions: {
+            companion: { registered_commands: { claude: ['speckit.companion.plan'] } },
+            off: { enabled: false, registered_commands: { claude: ['speckit.off'] } },
+        } });
+        expect(readAssistants(root).map(item => item.warning)).toEqual([undefined, 'No commands from companion.']);
+    });
+});
+
+describe('what an assistant change runs', () => {
+    const run = (verb: 'add' | 'update' | 'default', active?: string, edited?: boolean) =>
+        setupCommand({ kind: 'assistant', id: 'gemini', verb }, { edited }, active)?.split('\n');
+
+    it('gives a second one its turn as the active one, then the default its place back', () => {
+        expect(run('add', 'claude')).toEqual([
+            'specify integration install gemini --force', 'specify integration use gemini', 'specify integration use claude',
+        ]);
+        expect(run('update', 'claude', true)![0]).toBe('specify integration upgrade gemini --force');
+    });
+
+    it('is one command for the first one, for the default itself, and for a new default', () => {
+        expect(run('add')).toEqual(['specify integration install gemini']);
+        expect(run('update', 'gemini')).toEqual(['specify integration upgrade gemini']);
+        expect(run('default', 'claude')).toEqual(['specify integration use gemini']);
+        expect(run('add', 'x; id')).toEqual(['specify integration install gemini']);
+    });
+});

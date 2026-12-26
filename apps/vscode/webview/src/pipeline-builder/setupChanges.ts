@@ -1,16 +1,21 @@
 // The words of a Project setup change: on its row while it runs, and in the dialog that asks first.
 import { SetupChange, SetupItem, SetupKind, SetupRequest, SetupVerb, asksInTerminal } from '../../../src/protocol/setup';
 
-export const VERB: Record<SetupVerb, { does: string; doing: string }> = {
+const VERB: Record<SetupVerb, { does: string; doing: string }> = {
     add: { does: 'Add', doing: 'Adding' },
     update: { does: 'Update', doing: 'Updating' },
     remove: { does: 'Remove', doing: 'Removing' },
     enable: { does: 'Turn on', doing: 'Turning on' },
     disable: { does: 'Turn off', doing: 'Turning off' },
+    default: { does: 'Make default', doing: 'Making it the default' },
 };
 
+export function wordsOf(kind: SetupKind, verb: SetupVerb): { does: string; doing: string } {
+    return kind === 'assistant' && verb === 'update' ? { does: 'Refresh', doing: 'Refreshing' } : VERB[verb];
+}
+
 export function changeLine(change: SetupChange): string {
-    const { does, doing } = VERB[change.verb];
+    const { does, doing } = wordsOf(change.kind, change.verb);
     switch (change.state) {
         case 'running': return asksInTerminal(change)
             ? `${doing} · Spec Kit asks once more in the terminal`
@@ -25,7 +30,10 @@ export interface Question { lead: string; points: string[] }
 
 const detail = (item: SetupItem, label: string) => item.details.find(entry => entry.label === label)?.value;
 
-function presetPoints(verb: SetupVerb, item: SetupItem): string[] {
+/** Every change but the one only an assistant has. */
+type PartVerb = Exclude<SetupVerb, 'default'>;
+
+function presetPoints(verb: PartVerb, item: SetupItem): string[] {
     const replaces = detail(item, 'Replaces');
     const clash = item.warning ? [item.warning] : [];
     switch (verb) {
@@ -54,7 +62,7 @@ const LOSES: Record<string, string> = {
     [GIT]: 'Spec Kit stops making a branch for each feature, and stops its own commits.',
 };
 
-function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[] {
+function extensionPoints(verb: PartVerb, url: string | undefined, item: SetupItem): string[] {
     const commands = detail(item, 'Commands');
     const stops = [
         ...(LOSES[item.id] ? [LOSES[item.id]] : []),
@@ -78,7 +86,7 @@ function extensionPoints({ verb, url }: SetupRequest, item: SetupItem): string[]
     }
 }
 
-function bundlePoints(verb: SetupVerb, item: SetupItem): string[] {
+function bundlePoints(verb: PartVerb, item: SetupItem): string[] {
     const brings = detail(item, 'Brings');
     const added = detail(item, 'Added');
     if (verb === 'add') { return [brings ? `Adds: ${brings}.` : `Adds ${item.facts || 'what its repository lists'}.`]; }
@@ -95,7 +103,7 @@ function bundlePoints(verb: SetupVerb, item: SetupItem): string[] {
     ];
 }
 
-function workflowPoints(verb: SetupVerb, item: SetupItem): string[] {
+function workflowPoints(verb: PartVerb, item: SetupItem): string[] {
     const run = `specify workflow run ${item.id}`;
     switch (verb) {
         case 'add': return ['It shows on the board of a stock Spec Kit project once it is installed.'];
@@ -108,16 +116,55 @@ function workflowPoints(verb: SetupVerb, item: SetupItem): string[] {
     }
 }
 
-const NOUN: Record<SetupKind, string> = { extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset' };
+function assistantPoints(verb: SetupVerb, item: SetupItem, active?: SetupItem): string[] {
+    const beside = active && active.id !== item.id ? active : undefined;
+    const turn = beside ? [`It is the default for a moment, so it gets the extensions' commands. ${beside.name} is the default again after.`] : [];
+    const edited = detail(item, 'Edited');
+    switch (verb) {
+        case 'add': return [
+            'Spec Kit writes its commands for it in this project.',
+            ...(beside ? [`${beside.name} stays. If both keep commands in the same folder, one can write over the other's.`] : []), ...turn,
+        ];
+        case 'update': return [
+            'Spec Kit writes its command files again.', ...turn,
+            ...(edited ? [`Your changes are lost in: ${edited}.`, "Changes to Spec Kit's own scripts and templates in .specify can be lost too."] : []),
+        ];
+        case 'remove': return [
+            'Its command files are deleted. The ones you edited stay.',
+            beside ? `${beside.name} stays the default.`
+                : 'It is the default, so Spec Kit takes the next assistant here. With none left, no assistant has its commands.',
+        ];
+        case 'default': return [
+            'Spec Kit writes its commands and templates for it first.', 'The others stay installed.',
+            item.sends ? `Companion sends to ${item.sends} from now on. This changes its AI provider setting.`
+                : "Companion can't send to it, so its AI provider setting stays as it is.",
+        ];
+        default: return [];
+    }
+}
+
+const NOUN: Record<SetupKind, string> = {
+    extension: 'extension', bundle: 'bundle', workflow: 'workflow', preset: 'preset', assistant: 'assistant',
+};
+
+function pointsOf({ kind, verb, url }: SetupRequest, item: SetupItem, active?: SetupItem): string[] {
+    if (kind === 'assistant') { return assistantPoints(verb, item, active); }
+    if (verb === 'default') { return []; }
+    switch (kind) {
+        case 'preset': return presetPoints(verb, item);
+        case 'extension': return extensionPoints(verb, url, item);
+        case 'bundle': return bundlePoints(verb, item);
+        case 'workflow': return workflowPoints(verb, item);
+    }
+}
 
 /** What the dialog says before a change. */
-export function question(request: SetupRequest, item: SetupItem): Question {
+export function question(request: SetupRequest, item: SetupItem, active?: SetupItem): Question {
     const { kind, verb } = request;
-    const version = verb === 'update' ? `${item.version} → ${item.latest}` : item.version;
+    const version = verb === 'update' && item.latest ? `${item.version} → ${item.latest}` : item.version;
     const by = verb === 'add' && item.author ? `by ${item.author}` : '';
     return {
         lead: [`Spec Kit ${NOUN[kind]}`, version, by].filter(Boolean).join(' · '),
-        points: kind === 'preset' ? presetPoints(verb, item) : kind === 'extension' ? extensionPoints(request, item)
-            : kind === 'bundle' ? bundlePoints(verb, item) : workflowPoints(verb, item),
+        points: pointsOf(request, item, active),
     };
 }

@@ -5091,7 +5091,7 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 .pb-su-ask .pb-modal-foot { justify-content: flex-end; }
 .pb-su-points { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 18px; font-size: var(--text-sm); color: var(--text-body); overflow-wrap: anywhere; }
 .pb-su-runs { display: flex; flex-direction: column; gap: 6px; }
-.pb-su-runs code { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--text-primary); background: var(--bg-hover); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.pb-su-runs code { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--text-primary); background: var(--bg-hover); border-radius: var(--radius-sm); overflow-wrap: anywhere; white-space: pre-line; }
 
 .pb-su-keep { display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--text-sm); color: var(--text-body); }
 .pb-ss-body > .pb-su-missing { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }

@@ -30,6 +30,23 @@ export function inSequence(commands: string[], shell: Shell): string {
     return commands.join(shell === 'cmd' ? ' & ' : '; ');
 }
 
+/** The agent Spec Kit records as this project's default, or undefined when the file does not name one. */
+export function parseIntegrationAgent(text: string): string | undefined {
+    let data: unknown;
+    try {
+        data = JSON.parse(text);
+    } catch {
+        return undefined;
+    }
+    if (typeof data !== 'object' || data === null) { return undefined; }
+    const record = data as Record<string, unknown>;
+    for (const key of ['default_integration', 'integration']) {
+        const value = record[key];
+        if (typeof value === 'string' && value.trim()) { return value.trim(); }
+    }
+    return undefined;
+}
+
 // The keys come from a file the repository controls and end up in a shell command.
 const AGENT_KEY = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -47,8 +64,24 @@ export function installedAgents(root: string): string[] {
     return keys.filter((key: unknown): key is string => typeof key === 'string' && AGENT_KEY.test(key));
 }
 
+/** The agent spec-kit writes for first, or undefined when the file names none it could run with. */
+export function defaultAgent(root: string): string | undefined {
+    try {
+        const agent = parseIntegrationAgent(fs.readFileSync(path.join(root, '.specify', 'integration.json'), 'utf-8'));
+        return agent && AGENT_KEY.test(agent) ? agent : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 export function projectUpgradeCommands(agents: string[]): string[] {
     return agents.map(agent => `specify integration upgrade ${agent}`);
+}
+
+/** Spec Kit gives an extension's commands only to the active agent, so each one takes a turn and the default goes last. */
+export function shareExtensionCommands(agents: string[], active: string | undefined): string[] {
+    if (!active || agents.length < 2 || !agents.includes(active)) { return []; }
+    return [...agents.filter(agent => agent !== active), active].map(agent => `specify integration use ${agent}`);
 }
 
 export interface SpecifyVersion {
