@@ -1,6 +1,6 @@
 import { useEffect } from 'preact/hooks';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from 'speckit-viewer/core/markdown/index';
-import { setupLedgerTasks } from './ledger/tasksInteractions';
+import { setupDocControls } from 'speckit-viewer/view/docControls';
 import { applyHighlighting, initializeMermaid } from '../highlighting';
 import { resolveLedgerRefs } from './ledger/refs';
 import { setupLedgerRefs } from '../ledgerRefs';
@@ -30,7 +30,7 @@ export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOpti
     // Apply syntax highlighting after paint, exactly as index.tsx does at runtime.
     useEffect(() => {
         setupLedgerRefs();
-        setupLedgerTasks();
+        setupDocControls();
         setupDocReview();
         const id = requestAnimationFrame(() => {
             applyHighlighting();

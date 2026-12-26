@@ -4,6 +4,7 @@ import { NavigationBar } from './components/NavigationBar';
 import { PageChrome } from './components/PageChrome';
 import { ActivityPanel } from './components/ActivityPanel';
 import { ActivityErrorBoundary } from './components/ActivityErrorBoundary';
+import { restoreDocControls } from './docControls';
 import { markdownHtml, navState, showingOverview, specMoved, viewerState } from './signals';
 import { useViewerSlots } from './slots';
 
@@ -37,6 +38,11 @@ export function App() {
         scroller.scrollTop = 0;
         scroller.style.scrollBehavior = '';
     }, [page]);
+
+    // Before paint, so a live update never shows a fold jump.
+    useLayoutEffect(() => {
+        if (html && contentRef.current) restoreDocControls(contentRef.current, `${ns?.specContextName ?? ns?.specTitle ?? ''}/${ns?.currentDoc ?? ''}`);
+    }, [html]);
 
     // After Preact sets innerHTML, fire a custom event so highlighting can run.
     useEffect(() => {

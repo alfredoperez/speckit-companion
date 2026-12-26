@@ -1,3 +1,4 @@
+import { homeOf, restoreDocControls, reveal, setupDocControls, slugForId } from '/doc-controls.mjs';
 import { selectState, setupStatesSelect } from '/states-select.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -625,7 +626,24 @@ function renderPanel(detail, tabId) {
     body.innerHTML = doc?.html ?? '';
     // The board saves no tick, so the keyboard must not make one either.
     body.querySelectorAll('input[type="checkbox"]').forEach(box => { box.disabled = true; });
+    restoreDocControls(body, `${detail.spec.id}/${doc?.type}`);
     return viewerScope(body);
+}
+
+/** An id in a document goes to the row that defines it, in this document or in another of the spec's. */
+function openRef(chip) {
+    const rowOf = () => document.getElementById(slugForId(chip.dataset.ref));
+    const doc = chip.dataset.doc ?? (rowOf() ? null : homeOf(chip.dataset.ref));
+    const tab = `doc:${doc}`;
+    if (doc && tab !== state.tab && state.detail.documents.some(d => d.type === doc)) {
+        state.tab = tab;
+        renderDetail();
+    }
+    const row = rowOf();
+    if (row) {
+        reveal(row);
+        row.scrollIntoView({ block: 'center' });
+    } else if (doc) chip.classList.add('lg-chip--unresolved');
 }
 
 function historyLine(entry) {
@@ -925,4 +943,11 @@ els.newSpec.addEventListener('submit', async (event) => {
 });
 
 setupStatesSelect();
+setupDocControls();
+document.addEventListener('click', (e) => {
+    const chip = e.target.closest?.('#markdown-content a.lg-chip[data-ref]');
+    if (!chip) return;
+    e.preventDefault();
+    openRef(chip);
+});
 connect();

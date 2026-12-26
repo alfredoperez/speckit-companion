@@ -26,7 +26,7 @@ const documents = [doc('spec', 'Specification', 'spec.md'), doc('plan', 'Plan', 
 const texts = {
     spec: '# Feature Specification: Starred todos\n\n## User Scenarios\n\nA person stars a todo.\n\n```ts\nconst starred: boolean = true;\n```\n',
     plan: '# Implementation Plan: Starred todos\n\n## Summary\n\nAdd a field.\n',
-    tasks: '# Tasks\n\n- [x] **T001** Add the field\n',
+    tasks: '# Tasks\n\n## Phase 1: Data\n\n- [x] **T001** [US1] Add the field · in `src/field.ts`\n\n## Phase 2: Screen\n\n- [ ] **T002** [US2] Show it once T001 is done\n',
 };
 
 const page = `<!doctype html><html><head><meta charset="utf-8">
@@ -38,7 +38,7 @@ const page = `<!doctype html><html><head><meta charset="utf-8">
 <script type="module">
 import '/element/index.js';
 const v = document.getElementById('v');
-const texts = ${JSON.stringify(texts)};
+const texts = window.texts = ${JSON.stringify(texts)};
 window.events = [];
 v.addEventListener('speckit-action', (e) => { window.events.push(e.detail); if (e.detail.type === 'stepperClick') v.content = texts[e.detail.phase] ?? null; });
 v.record = ${JSON.stringify(record)};
@@ -93,6 +93,22 @@ assert.deepEqual(after.events[0], { type: 'stepperClick', phase: 'plan' }, 'the 
 assert.equal(after.current, 'plan', 'the element switched document itself');
 assert.equal(after.title, 'Starred todos', 'the title stays on another tab');
 
+await tab.click('.step-tab[data-phase="tasks"]');
+await tab.click('.lg-filter[data-lg-story="US2"]');
+assert.equal(await tab.locator('li.task-item:visible').count(), 1, 'the story filter works in the element');
+await tab.click('.lg-filter[data-lg-story=""]');
+await tab.click('[data-phase="1"] > summary');
+await tab.waitForFunction(() => document.querySelector('[data-phase="1"].lg-phase').open);
+await tab.evaluate(() => { document.getElementById('v').content = texts.tasks.replace('Show it', 'Show the star'); });
+await tab.waitForFunction(() => document.querySelector('#markdown-content').textContent.includes('Show the star'));
+assert.ok(await tab.evaluate(() => document.querySelector('[data-phase="1"].lg-phase').open), 'an opened phase stays open when the file changes');
+await tab.hover('#markdown-content a.lg-chip[data-ref="T001"]');
+await tab.waitForSelector('.lg-refcard');
+assert.equal(await tab.evaluate(() => getComputedStyle(document.querySelector('.lg-refcard')).position), 'fixed', 'the hover card is styled in the element');
+await tab.click('#markdown-content .file-ref');
+assert.deepEqual(await tab.evaluate(() => window.events.at(-1)), { type: 'openFile', filename: 'src/field.ts' }, 'a pressed file asks the host to open it');
+assert.ok(await tab.evaluate(() => [...document.querySelectorAll('#markdown-content input')].every((box) => box.disabled)), 'a tick that nothing would save cannot be made');
+
 await tab.click('.rail-overview');
 await tab.click('[aria-label="Spec chain"] button');
 assert.deepEqual(await tab.evaluate(() => window.events.at(-1)), { type: 'openSpecFolder', folder: 'specs/001-queue' }, 'a linked spec opens through a speckit-action event');
@@ -102,4 +118,4 @@ assert.deepEqual(errors, []);
 
 await browser.close();
 server.close();
-console.log('speckit-viewer element: rail, slot, highlighting, navigation, linked specs, events and no CDN all check out.');
+console.log('speckit-viewer element: rail, slot, highlighting, navigation, the task controls, linked specs, events and no CDN all check out.');

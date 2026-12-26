@@ -3,7 +3,7 @@
  */
 import { parseTaskText, parseTasksModel, isTasksDocument, phaseDone } from 'speckit-viewer/core/markdown/ledger/tasksModel';
 import { preprocessLedgerTasks } from 'speckit-viewer/core/markdown/ledger/tasks';
-import { applyTaskFilters } from '../tasksInteractions';
+import { applyTaskFilters } from 'speckit-viewer/view/docControls';
 import { renderMarkdown, setCurrentTask } from 'speckit-viewer/core/markdown/renderer';
 import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';

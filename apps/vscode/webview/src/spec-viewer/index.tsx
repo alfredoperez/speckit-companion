@@ -10,8 +10,9 @@ import { renderMarkdown, setCurrentTask, setHasSpecContext, setReportMode, setSp
 import { applyHighlighting, initializeMermaid } from './highlighting';
 import { setupCallsStrike, setupLineActions, setupStatesSelect } from './editor';
 import { setupAnswerActions } from './editor/answerEditor';
-import { setupLedgerTasks } from './markdown/ledger/tasksInteractions';
-import { setupCheckboxToggle, setupFileRefClickHandler } from './actions';
+import { setupDocControls } from 'speckit-viewer/view/docControls';
+import { setupFileRefClickHandler } from 'speckit-viewer/view/fileRefs';
+import { setupCheckboxToggle } from './actions';
 import { applyPendingFragment, setupDocumentLinkClickHandler } from './documentLinks';
 import { setupDocReview } from 'speckit-viewer/view/docReview';
 import { applyViewerState, createMessageRouter } from './messageHandlers';
@@ -132,7 +133,7 @@ function init(): void {
     setupAnswerActions();
     setupCheckboxToggle();
     setupFileRefClickHandler();
-    setupLedgerTasks();
+    setupDocControls();
     setupLedgerRefs();
     setupDocumentLinkClickHandler();
     setupDocReview();

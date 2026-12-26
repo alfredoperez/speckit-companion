@@ -1,0 +1,392 @@
+{
+  "workflow": "companion",
+  "specName": "Tasks page faults",
+  "branch": "1234-tasks-page-faults",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:26:44.253Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:26:46.887Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:26:47.253Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:26:47.254Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:26:47.255Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:26:47.256Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:26:47.485Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.803Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.804Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:32:08.834Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:32:22.979Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:32:23.702Z"
+    }
+  ],
+  "request": "The Tasks page: five faults still on next\n\nPart of #1229.\n\nA read-through of nine real task lists found faults on the Tasks page that are still on `next` after #1215.\n\n## Still wrong\n\n| What is wrong | Today's picture |\n|---|---|\n| The story filter, \"Hide done\", the file buttons and the chips work only inside VS Code. On the Copilot board and in the viewer element they do nothing. | `normal/tasks-light.png`, `normal/plan-light.png` |\n| A wave's note loses anything in brackets, so \"(T002 only)\" is dropped without a sign. | seen in code |\n| A live update puts every fold back to its starting state, so a phase you opened closes. | measured live |\n| The story filter lists stories in file order, \"US1 US4 US2 US3\". | `stock/tasks-light.png` |\n| A phase title grows when its phase opens. | `normal/tasks-light.png` |\n\n## Seen in the 25 December pictures, confirm on `next` first\n\n| What was seen | Picture |\n|---|---|\n| A file name shows as a chip inside a chip. | `stock/tasks-light.png` |\n| A lone \")\" follows a chip. | `normal/tasks-light.png` |\n| Divider lines curl at their ends. | `normal/research-light.png` |\n\n## Done when\n\n- Every control on the Tasks page works wherever the page is shown, or is not shown there.\n- A wave's note prints as the file wrote it.\n- A fold you opened stays open when the file changes.\n- The story filter lists stories in number order.\n- A phase title keeps its size when it opens.\n- One test per fault in the first table fails before the fix.\n\n<details><summary>Technical details</summary>\n\n- Handlers live only in `apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts`. Nothing under `packages/viewer/src/view` wires them. The package view never talks to VS Code, so these go through `onAction`.\n- `packages/viewer/src/core/markdown/ledger/tasks.ts`: line 132 (wave note), 136 to 142 (fold state), 83 to 90 (filter order).\n- `packages/viewer/styles/_ledger-tasks.css:96-97` and `:155-157`.\n- The progress bar and \"Hide done\" are not here. They wait for their drawing (part 5, open-work strip). Reference chips wait for part 7.\n- Critique findings 10, 26, 51, 68, 69, 71 and 76.\n\n</details>",
+  "unattended": true,
+  "classification": {
+    "projectedFiles": 16,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Make the Tasks page's controls work everywhere and keep the reader's place",
+  "approach": "Move the controls into the package view; restore folds and filters before paint",
+  "size": "simple",
+  "source": "#1234",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/actions.ts",
+        "apps/vscode/webview/src/spec-viewer/index.tsx",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/refs.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/ledger/tasksInteractions.ts",
+        "apps/vscode/webview/src/spec-viewer/markdown/storyDoc.tsx",
+        "apps/website/src/content/docs/docs/navigate/viewer-and-sidebar.mdx",
+        "packages/viewer/src/core/markdown/__tests__/reviewDocs.test.ts",
+        "packages/viewer/src/core/markdown/ledger/refs.ts",
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/element/index.ts",
+        "packages/viewer/src/view/App.tsx",
+        "packages/viewer/src/view/docControls.ts",
+        "packages/viewer/src/view/documentLinks.ts",
+        "packages/viewer/src/view/index.ts",
+        "packages/viewer/src/view/ledgerRefs.ts",
+        "packages/viewer/styles/_ledger-research.css",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "packages/viewer/styles/_ledger.css",
+        "packages/viewer/tests/element/element.check.mjs"
+      ],
+      "wave": "T001-T006"
+    }
+  },
+  "verified": [
+    {
+      "what": "Real documents drawn in light, dark and narrow",
+      "result": "looked at"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "bed4a951",
+      "tree": "5e69f0ae6284b77c4403e6473a124165deac33ab"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest packages/viewer/src/view packages/viewer/src/core/markdown",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.4,
+      "result": "Snapshots:   0 total · Time:        8.517 s, estimated 11 s · Ran all test suites matching /packages\\/viewer\\/src\\/view|packages\\/viewer\\/src\\/core\\/markdown/i.",
+      "commit": "bed4a951",
+      "tree": "5e69f0ae6284b77c4403e6473a124165deac33ab"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Tasks page's controls live in the viewer package and work everywhere, and folds survive a live update"
+    }
+  },
+  "last_action": "Reviewed once and fixed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "The board's click on a chip that opens another document was tested in its page test, not by hand",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 25 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:32:22.794Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:32:22.794Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:32:22.794Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:32:23.032Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:32:23.085Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:32:23.798Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

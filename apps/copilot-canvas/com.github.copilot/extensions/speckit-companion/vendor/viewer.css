@@ -2629,6 +2629,9 @@
 :where(.sk-viewer) #markdown-content :is(.lg-sp-head, .lg-sp-index, .lg-sp-clars, .pl-section, .lg-strip, .lg-followups, .lg-chain):has(> .lg-heading, > * > .lg-heading, > details > summary > .lg-heading) {
   margin-top: 40px;
 }
+:where(.sk-viewer) .lg-keep {
+  white-space: nowrap;
+}
 :where(.sk-viewer) .lg-chip {
   display: inline-flex;
   align-items: center;
@@ -2969,7 +2972,6 @@
   border-top: 1px solid var(--sk-border);
   color: var(--sk-text-primary);
   text-decoration: none;
-  border-radius: var(--sk-radius-sm);
 }
 :where(.sk-viewer) #markdown-content .lg-strip__row:hover {
   background: var(--sk-bg-inset);
@@ -3546,6 +3548,7 @@
 }
 :where(.sk-viewer) #markdown-content .lg-phase {
   border-top: 1px solid var(--sk-border);
+  border-radius: 0;
   margin: 0;
 }
 :where(.sk-viewer) #markdown-content .lg-phase-body > hr,
@@ -3610,9 +3613,6 @@
   font-weight: 600;
   color: var(--sk-text-primary);
   font-size: 1.05em;
-}
-:where(.sk-viewer) #markdown-content .lg-phase[open] .lg-phase-name {
-  font-size: 1.2em;
 }
 :where(.sk-viewer) #markdown-content .lg-phase-chip {
   font-family: var(--sk-font-mono);
@@ -3714,6 +3714,7 @@
   padding: 8px 24px 8px 0;
   margin: 0;
   border-top: 1px solid var(--sk-border);
+  border-radius: 0;
   cursor: default;
 }
 :where(.sk-viewer) #markdown-content li.lg-task.task-item:first-child {
@@ -3723,7 +3724,6 @@
   margin: 0;
   padding: 8px 24px 8px 0;
   background: var(--sk-bg-hover);
-  border-radius: 0;
 }
 :where(.sk-viewer) #markdown-content li.lg-task.task-item[data-state=running] {
   background: color-mix(in srgb, var(--sk-info) 8%, transparent);
@@ -3773,6 +3773,11 @@
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-title code:not(pre code) {
   font-size: 0.88em;
+}
+:where(.sk-viewer) #markdown-content li.lg-task .lg-task-title .file-ref code:not(pre code) {
+  padding: 0;
+  background: none;
+  font-size: inherit;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-meta {
   display: flex;
