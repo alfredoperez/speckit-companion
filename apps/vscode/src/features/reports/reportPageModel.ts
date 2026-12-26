@@ -1,6 +1,6 @@
 import type { ReportBadgeTone, ReportPageResult } from 'speckit-viewer/contract/viewer';
 import type { BugCheckResult, BugFixStatus, BugSeverity, BugVerdict } from '../bugs/bugValues';
-import type { IdeaRating, IdeaStage, IdeaTone, IdeaVerdict } from '../ideas/ideaValues';
+import type { IdeaRating, IdeaStage, IdeaVerdict } from '../ideas/ideaValues';
 
 export type BugLead =
     | 'closed'
@@ -87,7 +87,6 @@ export interface BugStory {
 export interface ScoreRow {
     criterion: string;
     rating?: IdeaRating;
-    tone?: IdeaTone;
     reason?: string;
 }
 
@@ -102,6 +101,8 @@ export type IdeaClosing =
     | { verdict: 'kill'; trigger: string; fromRationale?: boolean };
 
 export interface IdeaDecision {
+    /** The document's own facts, already drawn as the strip that opens every report. */
+    strip?: string;
     verdict: IdeaVerdict;
     lead?: string;
     rationale?: string;

@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { formatReportDate, reportHeaderFacts, withHeaderLine } from '../reportMeta';
+import { formatReportDate, headerStrip, withHeaderLine } from '../reportMeta';
 
 const FIXTURES = path.resolve(__dirname, '../../../../tests/fixtures');
 const CART = path.join(FIXTURES, 'bug-reports', '.specify', 'bugs', 'cart-total-skips-first');
@@ -17,62 +17,80 @@ describe('formatReportDate', () => {
     });
 });
 
-describe('reportHeaderFacts', () => {
+/** The strip as a reader sees it: `[dot]` or `[bars on/of]` before a word, the rest as text. */
+const seen = (html: string | undefined) => (html ?? '')
+    .replace(/<span class="lg-dot lg-dot--(\w+)"[^>]*><\/span>/g, '[$1]')
+    .replace(/<span class="lg-bars( lg-bars--alarm)?"[^>]*>(.*?)<\/span>/g, (_m, alarm, bars) =>
+        `[${(bars.match(/class="on"/g) ?? []).length}/${(bars.match(/<i/g) ?? []).length}${alarm ? '!' : ''}]`)
+    .replace(/<\/span>(?=<span class="(?:rp-scale|rp-strip))/g, ' ')
+    .replace(/<[^>]+>/g, '').trim();
+
+const ideas = path.join(FIXTURES, 'idea-reports', '.specify', 'assessments', 'shared-lists');
+
+describe('headerStrip', () => {
     it.each([
-        ['assessment', ['Reported Oct 1, 2026 from pasted text', 'valid', 'high severity']],
-        ['fix', ['Fixed Oct 1, 2026', 'fix applied']],
-        ['test', ['Tested Oct 1, 2026', 'verified']],
-    ])('reads the facts of a bug %s', (kind, facts) => {
-        expect(reportHeaderFacts(kind, read(CART, `${kind}.md`))).toEqual(facts);
+        ['assessment', CART, '[neutral]Valid [3/4]High severity 2026-10-01 · pasted text · cart-total-skips-first'],
+        ['fix', CART, '[done]Applied 2026-10-01 · cart-total-skips-first'],
+        ['test', CART, '[done]Verified 2026-10-01 · cart-total-skips-first'],
+        ['intake', ideas, 'New capability 2026-10-03 · pasted text (repo: this tiny browser todo app) · shared-lists'],
+        ['research', ideas, '[1/3]Low confidence repo evidence is high; demand and market evidence is absent 2026-10-03 · shared-lists'],
+        ['problem', ideas, '2026-10-03 · shared-lists · from intake.md, research.md'],
+        ['concept', ideas, 'Recommended A — Do nothing for now not proceeding; revisit as Option B if a real requester appears 2026-10-03 · shared-lists'],
+        ['decision', ideas, '[neutral]Kill 2026-10-03 · shared-lists · reviewed intake.md, research.md, problem.md, concept.md'],
+    ])('opens a %s with its own facts', (kind, dir, expected) => {
+        expect(seen(headerStrip(kind, read(dir, `${kind}.md`)))).toBe(expected);
     });
 
-    it('reads a decision', () => {
-        const decision = read(FIXTURES, 'idea-reports', '.specify', 'assessments', 'shared-lists', 'decision.md');
-        expect(reportHeaderFacts('decision', decision)[1]).toBe('kill');
+    const strip = (kind: string, ...lines: string[]) => seen(headerStrip(kind, `# Bug Assessment: x\n\n${lines.join('\n')}\n\n## Symptom\n`));
+
+    it('reddens only a critical severity', () => {
+        expect(strip('assessment', '- **Severity**: critical')).toBe('[4/4!]Critical severity');
+        expect(strip('assessment', '- **Severity**: low')).toBe('[1/4]Low severity');
     });
 
-    it('keeps every field of another stage but the slug', () => {
-        const md = '# Idea Research: x\n\n- **Slug**: x\n- **Created**: 2026-09-30\n- **Evidence confidence (overall)**: medium\n';
-        expect(reportHeaderFacts('research', md)).toEqual(['Created Sep 30, 2026', 'Evidence confidence (overall): medium']);
+    it('shows a value that is not on the list as written, with no mark', () => {
+        expect(strip('assessment', '- **Verdict**: valid | invalid', '- **Severity**: <img src=x onerror=1>')).toBe('Valid | invalid &lt;img src=x onerror=1&gt;');
+        expect(strip('fix', '- **Status**: shipped')).toBe('Shipped');
     });
 
-    it('leaves out a value it does not recognise, a placeholder and the slug', () => {
-        const md = '# Bug Assessment: x\n\n- **Slug**: x\n- **Created**: soon\n- **Source**: [NEEDS CLARIFICATION: where?]\n- **Verdict**: <img src=x onerror=1>\n- **Severity**: low\n';
-        expect(reportHeaderFacts('assessment', md)).toEqual(['low severity']);
+    it('keeps what a line says after its value, and a line it does not know', () => {
+        expect(strip('test', '- **Result**: verified (3/3 checks)', '- **Tester**: Ana')).toBe('[done]Verified 3/3 checks Tester: Ana');
+    });
+
+    it('leaves the words of a free value alone', () => {
+        expect(strip('concept', '- **Recommended option**: B-tree index, read-only')).toBe('Recommended B-tree index, read-only');
+        expect(strip('test', '- **Result**: verified?', '- **Constructor**: x')).toBe('[done]Verified ? Constructor: x');
+        expect(strip('fix', '- **Assessment**: none, fixed without one', '- **Note**: a', '- **Note**: b')).toBe('Assessment: none, fixed without one · Note: a · Note: b');
+    });
+
+    it('reads a value wrapped onto the next line', () => {
+        expect(strip('assessment', '- **Source**: pasted from the', '  support channel', '- **Verdict**: valid')).toBe('[neutral]Valid pasted from the support channel');
+    });
+
+    it('invents nothing for a missing line, and leaves an open question out', () => {
+        expect(strip('assessment', '- **Created**: 2026-10-01', '- **Severity**: [NEEDS CLARIFICATION: how bad?]')).toBe('2026-10-01');
     });
 });
 
 describe('withHeaderLine', () => {
-    it('replaces the bullets under the title with one line and keeps the rest', () => {
+    it('replaces the bullets under the title with the strip and keeps the rest', () => {
         const out = withHeaderLine('assessment', read(CART, 'assessment.md'));
-        expect(out).toContain('<p class="rp-meta">Reported Oct 1, 2026 from pasted text · valid · high severity</p>');
+        expect(out).toContain(headerStrip('assessment', read(CART, 'assessment.md'))!);
         expect(out).not.toContain('**Slug**');
         expect(out).toContain('## Symptom');
         expect(out.startsWith('# Bug Assessment:')).toBe(true);
     });
 
-    it('escapes free text from the report', () => {
-        const out = withHeaderLine('assessment', '# Bug Assessment: x\n\n- **Created**: 2026-10-01\n- **Source**: a <b>ticket</b> & more\n\n## Symptom\n');
-        expect(out).toContain('from a &lt;b&gt;ticket&lt;/b&gt; &amp; more');
-    });
-
-    it('keeps a field that is still an open question, under the line', () => {
+    it('keeps a field that is still an open question, under the strip', () => {
         const out = withHeaderLine('assessment', '# Bug Assessment: x\n\n- **Created**: 2026-10-01\n- **Severity**: [NEEDS CLARIFICATION: how bad?]\n\n## Symptom\n');
-        expect(out).toContain('<p class="rp-meta">Reported Oct 1, 2026</p>');
         expect(out).toContain('- **Severity**: [NEEDS CLARIFICATION: how bad?]');
     });
 
-    it('does not read a plain number as a date', () => {
-        expect(reportHeaderFacts('research', '# Idea Research: x\n\n- **Priority**: 3\n- **Stage**: Option 2\n')).toEqual(['Priority: 3', 'Stage: Option 2']);
-    });
-
-    it('leaves a report alone when its bullets state nothing it recognises', () => {
-        const md = '# Bug Assessment: x\n\n- **Slug**: x\n\n## Symptom\n';
+    it.each([
+        ['no bullets', '# Idea Intake: x\n\nSome prose.\n'],
+        ['its bullets above the title', '- **Verdict**: valid\n\n# Bug Assessment: x\n'],
+        ['no title', '- **Verdict**: valid\n\n```\n# run\n```\n'],
+    ])('leaves a report with %s alone', (_name, md) => {
         expect(withHeaderLine('assessment', md)).toBe(md);
-    });
-
-    it('leaves a report with no bullets alone', () => {
-        const md = '# Idea Intake: x\n\nSome prose.\n';
-        expect(withHeaderLine('intake', md)).toBe(md);
     });
 });

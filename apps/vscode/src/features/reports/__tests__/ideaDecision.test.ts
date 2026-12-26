@@ -38,14 +38,14 @@ describe('buildIdeaDecision', () => {
             expect(built?.rationale).not.toContain('The problem is confirmed');
         });
 
-        it('reads every scorecard row with its rating and tone', () => {
-            expect(built?.scorecard.map(row => [row.criterion, row.rating, row.tone])).toEqual([
-                ['Problem validity', 'strong', 'favourable'],
-                ['Evidence strength', 'adequate', 'mixed'],
-                ['Value vs. inaction', 'adequate', 'mixed'],
-                ['Feasibility / appetite', 'strong', 'favourable'],
-                ['Strategic fit', 'strong', 'favourable'],
-                ['Risk posture', 'adequate', 'mixed'],
+        it('reads every scorecard row with its rating', () => {
+            expect(built?.scorecard.map(row => [row.criterion, row.rating])).toEqual([
+                ['Problem validity', 'strong'],
+                ['Evidence strength', 'adequate'],
+                ['Value vs. inaction', 'adequate'],
+                ['Feasibility / appetite', 'strong'],
+                ['Strategic fit', 'strong'],
+                ['Risk posture', 'adequate'],
             ]);
             expect(built?.scorecard[3].reason).toContain('`src/prefs.js`');
         });
@@ -75,13 +75,6 @@ describe('buildIdeaDecision', () => {
             expect(built?.rationale).not.toContain('Needs clarification.');
         });
 
-        it('gives weak an unfavourable tone and unknown no tone', () => {
-            const byName = new Map(built?.scorecard.map(row => [row.criterion, row]));
-            expect(byName.get('Evidence strength')).toMatchObject({ rating: 'weak', tone: 'unfavourable' });
-            expect(byName.get('Value vs. inaction')?.rating).toBe('unknown');
-            expect(byName.get('Value vs. inaction')?.tone).toBeUndefined();
-        });
-
         it('splits the blocking questions and unwraps each marker', () => {
             expect(built?.closing).toEqual({
                 verdict: 'needs-clarification',
@@ -97,6 +90,7 @@ describe('buildIdeaDecision', () => {
         it('recognises a verdict written with capitals', () => {
             const guest = buildIdeaDecision(fixture('idea-reports', 'guest-links'));
             expect(guest).toEqual({
+                strip: expect.any(String),
                 verdict: 'needs-clarification',
                 lead: 'Who the guests are is not known yet.',
                 scorecard: [],
@@ -189,6 +183,7 @@ describe('buildIdeaDecision', () => {
         it('is empty when the decision has none', () => {
             const built = buildIdeaDecision(fixture('idea-reports', 'member-badges'));
             expect(built).toEqual({
+                strip: expect.any(String),
                 verdict: 'go',
                 lead: 'Three requesters, a small change, and no constitution conflict.',
                 scorecard: [],
@@ -213,14 +208,14 @@ describe('buildIdeaDecision', () => {
 
         it('drops a row with no criterion', () => {
             const built = buildIdeaDecision(decision('go', scorecard('|  | strong | Orphan. |', '| Fit | Strong | Kept. |')));
-            expect(built?.scorecard).toEqual([{ criterion: 'Fit', rating: 'strong', tone: 'favourable', reason: 'Kept.' }]);
+            expect(built?.scorecard).toEqual([{ criterion: 'Fit', rating: 'strong', reason: 'Kept.' }]);
         });
 
         it('reads the columns by header name', () => {
             const built = buildIdeaDecision(
                 decision('go', '## Scorecard\n\n| Rating | Justification | Criterion |\n|---|---|---|\n| weak | Thin. | Evidence |')
             );
-            expect(built?.scorecard).toEqual([{ criterion: 'Evidence', rating: 'weak', tone: 'unfavourable', reason: 'Thin.' }]);
+            expect(built?.scorecard).toEqual([{ criterion: 'Evidence', rating: 'weak', reason: 'Thin.' }]);
         });
     });
 
@@ -255,7 +250,7 @@ describe('buildIdeaDecision', () => {
 
         it('has no lead when only the verdict is written', () => {
             const built = lead('**Go.**');
-            expect(built).toEqual({ verdict: 'go', scorecard: [] });
+            expect(built).toEqual({ strip: expect.any(String), verdict: 'go', scorecard: [] });
         });
 
         it('keeps a bold opening that is not a sentence', () => {

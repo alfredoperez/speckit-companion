@@ -90,6 +90,7 @@ a.lg-chip:focus-visible {
 .lg-dot--running { background: var(--sk-info); }
 .lg-dot--warn { background: var(--sk-warning); }
 .lg-dot--fail { background: var(--sk-error); }
+.lg-dot--neutral { background: var(--sk-text-primary); }
 .lg-dot--todo { background: transparent; box-shadow: inset 0 0 0 1.5px var(--sk-text-muted); }
 
 .lg-priority {
@@ -113,6 +114,21 @@ a.lg-chip:focus-visible {
 .lg-priority i:nth-child(3) { height: 10px; }
 .lg-priority i.on { background: var(--sk-text-body); }
 .lg-priority span { margin-left: 4px; }
+
+.lg-bars {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    gap: 2px;
+    height: 10px;
+}
+
+.lg-bars i { width: 3px; height: 4px; background: var(--sk-border); }
+.lg-bars i:nth-child(2) { height: 6px; }
+.lg-bars i:nth-child(3) { height: 8px; }
+.lg-bars i:nth-child(4) { height: 10px; }
+.lg-bars i.on { background: var(--sk-text-primary); }
+.lg-bars--alarm i.on { background: var(--sk-error); }
 
 .lg-wash {
     background: color-mix(in srgb, var(--fam, var(--sk-text-muted)) var(--sk-ledger-wash), transparent);

@@ -1,11 +1,9 @@
-import { BUG_FIX_STATUSES, BUG_SEVERITIES, BUG_TEST_RESULTS, BUG_VERDICTS } from '../bugs/bugValues';
-import { IDEA_VERDICTS } from '../ideas/ideaValues';
-import { knownValue, parseReportHeader } from './reportValues';
+import { parseInline } from 'speckit-viewer/core/markdown/inline';
+import { plainWord, scaleWord, type ScaleName } from './scale';
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?![\d])/;
 const PLACEHOLDER = '[NEEDS CLARIFICATION';
-const HEADER_FIELD = /^\s*[-*]\s+\*\*[^*]+\*\*\s*:/;
-const FIX_WORDS = { applied: 'fix applied', partial: 'fix partly applied', 'not-applied': 'fix not applied' } as const;
+const FIELD = /^\s*[-*]\s+\*\*([^*]+)\*\*\s*:(.*)$/;
 
 /** "Oct 1, 2026" for anything that parses as a date, at noon UTC so the day never shifts. */
 export function formatReportDate(raw: string | undefined): string | undefined {
@@ -22,65 +20,90 @@ export function formatReportDate(raw: string | undefined): string | undefined {
     return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(noon);
 }
 
-type Fields = Map<string, string>;
+/** The labels drawn as a mark and a word, and the noun a bare size needs beside it. */
+const MARKS: Array<{ label: RegExp; scale: ScaleName; kind?: RegExp; noun?: string }> = [
+    { label: /^verdict$/, scale: 'ideaVerdict', kind: /^decision$/ },
+    { label: /^verdict$/, scale: 'bugVerdict' },
+    { label: /^severity$/, scale: 'severity', noun: ' severity' },
+    { label: /^status$/, scale: 'fixStatus' },
+    { label: /^result$/, scale: 'testResult' },
+    { label: /^(evidence|overall) confidence\b/, scale: 'confidence', noun: ' confidence' },
+    { label: /^appetite$/, scale: 'appetite', noun: ' appetite' },
+];
+const DATE = /^(created|fixed|tested|decided)$/;
+/** A line that only points at another report, which the rail already holds. */
+const isPointer = (label: string, value: string): boolean => /^(assessment|fix|test)$/.test(label) && /^\S+\.md(\s+\(created [^)]*\))?$/.test(value);
+const LEAD_IN = new Map([['inputs used', 'from '], ['artifacts reviewed', 'reviewed ']]);
 
-function dated(word: string, fields: Fields, label: string): string | undefined {
-    const date = formatReportDate(fields.get(label));
-    return date && `${word} ${date}`;
+interface Header {
+    /** The bullets' lines, `start` up to but not including `end`. */
+    start: number;
+    end: number;
+    fields: Array<{ label: string; value: string }>;
 }
 
-const FACTS: Record<string, (fields: Fields) => Array<string | undefined>> = {
-    assessment: fields => {
-        const source = fields.get('source')?.trim();
-        const from = source && !source.includes(PLACEHOLDER) ? source : undefined;
-        const reported = dated('Reported', fields, 'created');
-        const severity = knownValue(BUG_SEVERITIES, fields.get('severity'));
-        return [
-            reported && from ? `${reported} from ${from}` : reported ?? (from && `Reported from ${from}`),
-            knownValue(BUG_VERDICTS, fields.get('verdict')),
-            severity && `${severity} severity`,
-        ];
-    },
-    fix: fields => {
-        const status = knownValue(BUG_FIX_STATUSES, fields.get('status'));
-        return [dated('Fixed', fields, 'fixed'), status && FIX_WORDS[status]];
-    },
-    test: fields => [dated('Tested', fields, 'tested'), knownValue(BUG_TEST_RESULTS, fields.get('result'))],
-    decision: fields => [dated('Decided', fields, 'decided'), knownValue(IDEA_VERDICTS, fields.get('verdict'))],
-};
-
-/** Any other report: every field but the slug, a date read as a date. */
-function everyField(fields: Fields): Array<string | undefined> {
-    return [...fields].map(([label, value]) => {
-        if (label === 'slug' || value.includes(PLACEHOLDER)) return undefined;
-        const name = `${label.charAt(0).toUpperCase()}${label.slice(1)}`;
-        const date = formatReportDate(value);
-        return date ? `${name} ${date}` : `${name}: ${value}`;
-    });
-}
-
-/** The facts a report's header bullets state, as the short phrases of one line. Unrecognised values are left out. */
-export function reportHeaderFacts(kind: string, markdown: string): string[] {
-    const { fields } = parseReportHeader(markdown);
-    const facts = (Object.prototype.hasOwnProperty.call(FACTS, kind) ? FACTS[kind] : everyField)(fields);
-    return facts.filter((fact): fact is string => !!fact);
-}
-
-const escapeText = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-/** The report with its header bullets replaced by one line of facts. Unchanged when the bullets state nothing recognisable. */
-export function withHeaderLine(kind: string, markdown: string): string {
-    const facts = reportHeaderFacts(kind, markdown);
-    if (facts.length === 0) return markdown;
-    const lines = markdown.split(/\r?\n/);
-    const title = lines.findIndex(line => /^#\s+/.test(line.trim()));
-    let start = title + 1;
+/** The bullets right under the title, a value wrapped onto the next line included. */
+function headerOf(lines: string[]): Header | undefined {
+    const first = lines.findIndex(line => line.trim() !== '' && !/^(---|\w[\w-]*:.*)$/.test(line.trim()));
+    if (first < 0 || !/^#\s+/.test(lines[first].trim())) return undefined;
+    let start = first + 1;
     while (start < lines.length && lines[start].trim() === '') start++;
+    const fields: Header['fields'] = [];
     let end = start;
-    while (end < lines.length && HEADER_FIELD.test(lines[end])) end++;
-    if (end === start) return markdown;
-    const line = `<p class="rp-meta">${facts.map(escapeText).join(' · ')}</p>`;
+    for (; end < lines.length; end++) {
+        const field = FIELD.exec(lines[end]);
+        if (field) fields.push({ label: field[1].trim(), value: field[2].trim() });
+        else if (fields.length && /^\s+[^\s*-]/.test(lines[end])) fields[fields.length - 1].value += ` ${lines[end].trim()}`;
+        else break;
+    }
+    return fields.length ? { start, end, fields } : undefined;
+}
+
+/** A report's own facts on one line, read from the bullets under its title. Undefined when it has none to show. */
+export function headerStrip(kind: string, markdown: string): string | undefined {
+    const marks: string[] = [];
+    const notes: string[] = [];
+    const meta: Array<{ rank: number; text: string }> = [];
+    for (const { label: written, value } of headerOf(markdown.split(/\r?\n/))?.fields ?? []) {
+        const label = written.toLowerCase();
+        if (!value || value.includes(PLACEHOLDER) || isPointer(label, value)) continue;
+        const mark = MARKS.find(entry => entry.label.test(label) && (!entry.kind || entry.kind.test(kind)));
+        if (mark) {
+            const { html, rest } = scaleWord(mark.scale, value, mark.noun);
+            marks.push(html);
+            if (rest) notes.push(rest);
+        } else if (label === 'type') {
+            marks.push(plainWord(value.replace(/-/g, ' ')));
+        } else if (label === 'recommended option') {
+            const aside = /^(.*\S)\s+\(([^()]*)\)$/.exec(value);
+            marks.push(`<span class="rp-strip__label">Recommended</span>${plainWord(aside ? aside[1] : value)}`);
+            if (aside) notes.push(aside[2]);
+        } else if (DATE.test(label)) {
+            meta.push({ rank: 0, text: value });
+        } else if (label === 'source') {
+            meta.push({ rank: 1, text: value });
+        } else if (label === 'slug') {
+            meta.push({ rank: 2, text: value });
+        } else {
+            meta.push({ rank: 3, text: (LEAD_IN.get(label) ?? `${written}: `) + value });
+        }
+    }
+    const small = meta.sort((a, b) => a.rank - b.rank).map(fact => parseInline(fact.text, false)).join(' · ');
+    const parts = [
+        marks.length && `<span class="rp-strip__marks">${marks.join('')}</span>`,
+        ...notes.map(note => `<span class="rp-strip__note">${parseInline(note, false)}</span>`),
+        small && `<span class="rp-strip__meta">${small}</span>`,
+    ].filter(Boolean);
+    return parts.length ? `<div class="rp-strip">${parts.join('')}</div>` : undefined;
+}
+
+/** The report with its header bullets replaced by the strip of its facts. */
+export function withHeaderLine(kind: string, markdown: string): string {
+    const strip = headerStrip(kind, markdown);
+    const lines = markdown.split(/\r?\n/);
+    const header = headerOf(lines);
+    if (!strip || !header) return markdown;
     // A field still waiting on an answer stays as written, so its question keeps its place and its button.
-    const open = lines.slice(start, end).filter(field => field.includes(PLACEHOLDER));
-    return [...lines.slice(0, title + 1), '', line, ...(open.length ? ['', ...open] : []), ...lines.slice(end)].join('\n');
+    const open = header.fields.filter(field => field.value.includes(PLACEHOLDER)).map(field => `- **${field.label}**: ${field.value}`);
+    return [...lines.slice(0, header.start), strip, ...(open.length ? ['', ...open] : []), ...lines.slice(header.end)].join('\n');
 }

@@ -23,6 +23,62 @@
     overflow-wrap: anywhere;
 }
 
+/* A report's own facts on one line. */
+#markdown-content .rp-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sk-space-1) var(--sk-space-4);
+    margin: 0 0 var(--sk-space-5);
+    padding-bottom: var(--sk-space-3);
+    border-bottom: 1px solid var(--sk-border);
+    font-size: var(--sk-text-sm);
+    line-height: var(--sk-leading-relaxed);
+    overflow-wrap: anywhere;
+}
+
+#markdown-content .rp-strip__marks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sk-space-1) var(--sk-space-4);
+}
+
+#markdown-content .rp-strip__label {
+    margin-right: calc(-1 * var(--sk-space-2));
+    color: var(--sk-text-muted);
+    font-family: var(--sk-font-mono);
+    font-size: var(--sk-text-xs);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#markdown-content .rp-strip__note { color: var(--sk-text-body); }
+
+#markdown-content .rp-strip__meta {
+    min-width: 0;
+    color: var(--sk-text-muted);
+    font-family: var(--sk-font-mono);
+    font-size: 0.75rem;
+}
+
+/* A value from a fixed list: its mark and its word. */
+#markdown-content .rp-scale {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--sk-text-primary);
+    font-size: var(--sk-text-sm);
+    font-weight: 600;
+}
+
+#markdown-content .rp-scale > .lg-dot { transform: translateY(-1px); }
+
+@container viewer (max-width: 560px) {
+    #markdown-content .rp-strip__marks,
+    #markdown-content .rp-strip__meta { flex-basis: 100%; }
+}
+
 #markdown-content h2 + .rp-meta {
     margin: calc(-1 * var(--sk-space-2)) 0 var(--sk-space-3);
 }
@@ -164,14 +220,7 @@
     grid-column: 1 / -1;
 }
 
-#markdown-content .rp-score__rating {
-    color: var(--sk-text-body);
-    font-size: var(--sk-text-sm);
-    font-weight: 600;
-}
-
 #markdown-content .rp-tone--favourable { color: var(--sk-success); }
-#markdown-content .rp-tone--mixed { color: var(--sk-warning); }
 #markdown-content .rp-tone--unfavourable { color: var(--sk-error); }
 
 #markdown-content .rp-tone--skipped { color: var(--sk-text-body); font-style: italic; }
