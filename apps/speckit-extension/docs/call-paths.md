@@ -68,14 +68,14 @@ It reads `plan.md` (and `call-paths.md` beside it, if a project moved the sectio
 |---|---|
 | ERROR | A cited file that does not exist, which covers a `-` line too |
 | ERROR | A line number past the end of the file |
-| ERROR | A `**new**` file that already exists |
+| ERROR | A `**new**` file that already exists before the build starts. Once implement has begun it passes: the build made it. |
 | ERROR | A line it cannot parse: no mark column, no `@ path`, an odd or skipped indent, a tab, a second entry point, a path outside the repo, an empty or unclosed block |
 | WARNING | The name is not within 8 lines of the cited line. Not checked on a `+` line, whose function is not there yet. |
 | WARNING | An existing file cited with no `:line`, which is how the plan says "not verified" |
 | WARNING | Over budget: more than 3 blocks, more than 12 lines, more than one `note:` line, or a block with no title |
 | WARNING | A block in a spec sized `simple` |
 
-It proves the files and lines are real. It cannot prove that one function calls another, and line numbers go stale once implement edits the files, so it belongs to the plan step. The result is recorded when the plan step closes, as a `plan blocks check out` verification with its exit code, and a later close replaces it, so it is still there after implement has moved the lines.
+It proves the files and lines are real. It cannot prove that one function calls another, and line numbers go stale once implement edits the files, so it belongs to the plan step. The result is recorded when the plan step closes, as a check titled "The plan's diagrams and code references", with its exit code, and a later close replaces it, so it is still there after implement has moved the lines.
 
 `--json` prints the same findings plus every declared path, for a bench or a script. `--plan <file>` checks one file, and `--root <dir>` says where cited paths resolve from.
 

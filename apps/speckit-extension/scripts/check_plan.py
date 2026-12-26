@@ -564,7 +564,8 @@ def _check_code(block: dict, root: Path, cache: dict, add) -> None:
             break
 
 
-def check_text(text: str, label: str, root: Path, size: str | None = None, calls: bool = True) -> dict:
+def check_text(text: str, label: str, root: Path, size: str | None = None, calls: bool = True,
+               built: bool = False) -> dict:
     findings = []
     declared = []
 
@@ -618,11 +619,12 @@ def check_text(text: str, label: str, root: Path, size: str | None = None, calls
 
             target = root / path
             if new:
-                if target.exists():
+                # Once the build has begun, the file is there because the plan was followed.
+                if target.exists() and not built:
                     add("ERROR", "new-exists", lineno,
                         f"`{path}` already exists: drop `**new**` and cite the line")
                 continue
-            if path in planned and not target.exists():
+            if path in planned and (not target.exists() or (built and line is None)):
                 if line is not None:
                     add("ERROR", "malformed", lineno,
                         f"`{path}` is created by this plan, so it has no line yet: write `@ {path}` alone")
@@ -687,12 +689,17 @@ def check_text(text: str, label: str, root: Path, size: str | None = None, calls
     }
 
 
-def _size(feature_dir: Path) -> str | None:
+def _size_and_built(feature_dir: Path | None) -> tuple[str | None, bool]:
+    """The spec's recorded size, and whether its implement step has begun."""
     try:
-        ctx = json.loads((feature_dir / ".spec-context.json").read_text(encoding="utf-8"))
+        ctx = json.loads((feature_dir / ".spec-context.json").read_text(encoding="utf-8")) if feature_dir else {}
     except (OSError, ValueError):
-        return None
-    return ctx.get("size") if isinstance(ctx, dict) else None
+        ctx = {}
+    if not isinstance(ctx, dict):
+        return None, False
+    history = ctx.get("history")
+    built = isinstance(history, list) and any(isinstance(h, dict) and h.get("step") == "implement" for h in history)
+    return ctx.get("size"), built
 
 
 def _merge(reports: list) -> dict:
@@ -732,14 +739,14 @@ def render_human(report: dict) -> str:
 
 
 def _check_files(files: list, root: Path, feature_dir: Path | None) -> dict:
-    size = _size(feature_dir) if feature_dir else None
+    size, built = _size_and_built(feature_dir)
     reports = []
     for path in files:
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
-        reports.append(check_text(text, path.name, root, size))
+        reports.append(check_text(text, path.name, root, size, built=built))
     if feature_dir:
         try:
             tasks = check_text((feature_dir / CODE_FILE).read_text(encoding="utf-8", errors="replace"),

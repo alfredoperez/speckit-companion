@@ -133,6 +133,14 @@ class Errors(Repo):
         self.assertIn(("ERROR", "new-exists"),
                       self.rules(calls("+ settle() **new** @ src/server.mjs")))
 
+    def test_a_new_file_that_exists_because_the_build_made_it(self):
+        (self.spec / ".spec-context.json").write_text(
+            json.dumps({"history": [{"step": "implement", "kind": "start"}]}), encoding="utf-8")
+        plan = calls("+ settle() **new** @ src/server.mjs", "~   reviewRuns() @ src/server.mjs",
+                     "~   reviewRuns() @ src/server.mjs:14")
+        self.assertEqual(json.loads(self.run_main(plan, "--json")[1])["findings"], [])
+
+
     def test_new_on_a_changed_line(self):
         self.assertIn(("ERROR", "malformed"), self.rules(calls("~ settle() **new** @ src/a.mjs")))
 

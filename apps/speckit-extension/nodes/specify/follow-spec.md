@@ -63,4 +63,4 @@ On A or B, write the link now, with `supersedes` in place of `extends` when this
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set extends=<folder>
 ```
-When you draft `spec.md`, put a **Builds on** section before the first section, after the `**Source**` line if there is one: one line naming the earlier spec, then one bullet per decision that bears on this change, each starting **Keeps** or **Changes** and ending with the reason. On C, write neither. Never edit the earlier spec's folder.
+When you draft `spec.md`, put a **Builds on** section right after `## What changes`, and before `## Decisions needed` when the spec has one: one line naming the earlier spec, then one bullet per decision that bears on this change, each starting **Keeps** or **Changes** and ending with the reason. On C, write neither. Never edit the earlier spec's folder.

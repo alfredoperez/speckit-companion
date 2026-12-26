@@ -8,7 +8,8 @@ reads: [draft-spec]
 ---
 4. **Self-check the spec once, in place.** Do not write a checklist file. Read `spec.md` against these and fix each fail in the spec. One pass, no rewrite loop:
 
-   - No implementation detail outside **Verbatim Constraints** and any section a step above says holds it; written for a non-technical reader.
+   - `## What changes` comes first and holds two plain sentences on what changes for the user.
+   - No implementation detail outside **Exact values to keep** and any section a step above says holds it; written for a non-technical reader, with each term explained where it first appears.
    - User Scenarios, Functional Requirements and Success Criteria are present.
    - Each requirement is one testable MUST/SHOULD statement with acceptance criteria behind it.
    - Success criteria are measurable and technology-agnostic.

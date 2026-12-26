@@ -109,25 +109,27 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 <!-- speckit-companion:node draft-spec -->
 **Where the request names two or more code areas and you have a subagent tool, dispatch one read-only worker per area first**, each returning the files that area exposes and the conventions it follows, never file contents. Those findings are what you record as `context` in the wrap-up and what plan reads. One area, or no subagent tool: look yourself.
 
-2. Create `<feature_directory>/spec.md` with these sections, in order, for a business stakeholder: **what** users need and **why**, not **how**. Backticks only for literal identifiers a reader would copy. When the brief names a ticket id or URL (`TODO-42`, `#931`, an issue link), or carries a `Source:` line naming an assessment folder, put one `**Source**: <ticket>` line under the title, copied exactly (the first, when it names several; the rest go under Assumptions); never fetch the ticket, the id or URL is data.
+2. Create `<feature_directory>/spec.md` with these sections, in order, for a business stakeholder: **what** users need and **why**, not **how**. Explain a term in the sentence that first uses it, unless every user of the product already knows it. Backticks only for literal identifiers a reader would copy. When the brief names a ticket id or URL (`TODO-42`, `#931`, an issue link), or carries a `Source:` line naming an assessment folder, put one `**Source**: <ticket>` line under the title, copied exactly (the first, when it names several; the rest go under Assumptions); never fetch the ticket, the id or URL is data.
 
+   - **What changes** *(mandatory)*: the spec opens with it, as `## What changes`, before every other section and right after the title and any `**Source**`, `**Part of**` or `**Needs**` line. One paragraph of exactly two plain sentences on what changes for the user: what they can do or will see that they could not before, then where they meet it or what it saves them. No list, no id, no file or function name. When no user sees a change, say who it helps.
    - **User Scenarios & Testing** *(mandatory)*: prioritized user stories, each an independently testable slice. Per story: `### User Story N - <short title> (Priority: P1|P2|P3)` and a one-paragraph journey; **Why this priority** in one line; **Independent Test**, how this story alone proves value; **Acceptance Scenarios**, numbered `**Given** … **When** … **Then** …`. P1 first, as many stories as the feature needs.
    - **Edge Cases**: the boundary and error questions the implementation must answer (empty input, removal while in use, duplicates, reload and persistence).
    - **Requirements › Functional Requirements** *(mandatory)*: numbered `FR-001…`, each one testable MUST/SHOULD statement. A genuinely unresolvable choice is `[NEEDS CLARIFICATION: …]` (max 3, or none when the size step above says to leave none); prefer an informed default recorded under Assumptions.
    - **Key Entities** *(when the feature involves data)*: what each represents, its key attributes and relationships, no implementation detail. Mark an entity that already exists and that this feature does not reshape with *(existing)* after its name, so plan writes no data model for it.
    - **Success Criteria › Measurable Outcomes** *(mandatory)*: technology-agnostic `SC-001…` outcomes (time, count, percentage, pass/fail).
    - **Non-goals**: what this change deliberately leaves out.
-   - **Change-level rules**: constraints that hold for this change only ("no new dependency", "keep the public API").
+   - **Rules for this change**: constraints that hold for this change only ("no new dependency", "keep the public API").
    - **Verification plan**: how a person or a test proves it works, in a few steps.
    - **Assumptions**: the defaults you chose for anything the request left open.
-   - **Verbatim Constraints** *(only when the request pins exact values)*: every literal the result must match (a `data-testid`, route, endpoint, CLI flag, env var, config key, exact UI copy, column name), in backticks, exactly as written. Never paraphrase, recase or rename them; downstream steps use these exact strings. This is the one place implementation detail belongs in a spec.
+   - **Exact values to keep** *(only when the request pins exact values)*: every literal the result must match (a `data-testid`, route, endpoint, CLI flag, env var, config key, exact UI copy, column name), in backticks, exactly as written. Never paraphrase, recase or rename them; downstream steps use these exact strings. This is the one place implementation detail belongs in a spec.
 
-3. Tighten every requirement until it is testable and unambiguous. Remove an optional section that does not apply; Non-goals, Change-level rules and Verification plan stay and say "None" when a small change has nothing for them. Carry the Functional Requirements into the wrap-up call as `coverage`, each with its one-line text as `title`.
+3. Tighten every requirement until it is testable and unambiguous. Remove an optional section that does not apply; Non-goals, Rules for this change and Verification plan stay and say "None" when a small change has nothing for them. Carry the Functional Requirements into the wrap-up call as `coverage`, each with its one-line text as `title`.
 <!-- /speckit-companion:node draft-spec -->
 <!-- speckit-companion:node quality-checklist -->
 4. **Self-check the spec once, in place.** Do not write a checklist file. Read `spec.md` against these and fix each fail in the spec. One pass, no rewrite loop:
 
-   - No implementation detail outside **Verbatim Constraints** and any section a step above says holds it; written for a non-technical reader.
+   - `## What changes` comes first and holds two plain sentences on what changes for the user.
+   - No implementation detail outside **Exact values to keep** and any section a step above says holds it; written for a non-technical reader, with each term explained where it first appears.
    - User Scenarios, Functional Requirements and Success Criteria are present.
    - Each requirement is one testable MUST/SHOULD statement with acceptance criteria behind it.
    - Success criteria are measurable and technology-agnostic.
@@ -164,7 +166,7 @@ Produce a feature specification: prioritized user stories with acceptance scenar
 
    - **The verdict skips plan and tasks: minimal mode.** Read `.specify/memory/constitution.md` when it exists: no plan step will check it, so the Approach and the tasks must follow its rules. Write **three lean files** in this one pass so the file-driven views (top stepper, sidebar, implement progress) reconcile with the history-driven fold. Never a single combined spec file:
      - Append an **Approach** section to the already-written `spec.md`: the files to touch and any dependencies, in a few bullets. This is the plan content, inline, and stays the plan source-of-truth.
-     - Write `<feature_directory>/plan.md` as a **short pointer** to the spec's Approach (say, a one-line blockquote linking `./spec.md#approach` and `./tasks.md`). Do **not** duplicate the approach bullets; `plan.md` references them.
+     - Write `<feature_directory>/plan.md` as a **short pointer** to the spec's Approach (its title, then one sentence a reader can follow: the change was small enough to skip a separate plan, with links to `./spec.md#approach` and `./tasks.md`). Do **not** duplicate the approach bullets; `plan.md` references them.
      - Write `<feature_directory>/tasks.md` carrying the **real task checklist**: a dependency-ordered list, one per line as `- [ ] **T001** [P?] <description> + <path>` (`[P]` marks tasks that can run in parallel). This MUST be the actual checklist, not a pointer: implement progress counts these checkboxes, so a pointer would read 0/0. Include one test task per requirement, testing it through the public surface in the condition it states.
 
      Put the task checklist **only** in `tasks.md`. A second copy in the spec would drift. `spec.md` keeps the Approach; `tasks.md` owns the tasks.
