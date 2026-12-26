@@ -55,6 +55,8 @@ export class ProcessRow extends vscode.TreeItem {
         collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly contextValue: ProcessRowKind,
         public readonly children: ProcessRow[] = [],
+        /** A bug or idea row's own folder, which its menu copies, reveals and deletes. */
+        public readonly resourcePath?: string,
     ) {
         super(label, collapsibleState);
     }
@@ -188,6 +190,7 @@ export class ProcessPaneProvider<K extends string, T extends ProcessItem<K>> ext
             vscode.TreeItemCollapsibleState.Collapsed,
             'process-item',
             reports.map(report => this.reportRow(prefix, item, report)),
+            item.directory,
         );
         row.id = `${prefix}${this.config.set.id}:${item.slug}`;
         row.iconPath = this.config.icon(item);

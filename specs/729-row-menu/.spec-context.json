@@ -1,0 +1,222 @@
+{
+  "workflow": "companion",
+  "specName": "Bug and idea rows have a menu",
+  "branch": "1168-row-menu",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:09:39.902Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:09:40.921Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:09:41.182Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:09:41.183Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:09:41.184Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:09:41.185Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:09:41.330Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:09:41.548Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:09:41.579Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:11:16.173Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:11:16.508Z"
+    }
+  ],
+  "request": "Several projects: bugs, ideas and nested projects (slice 3: the row menu)\n\n## Context\n\nThe Specs list groups specs by project when several are open. Bugs, Ideas and Steering show only one project and don't say which. A repository opened at its root doesn't find projects in its folders. Rows for bugs and ideas have no menu.\n\n## Goal\n\nSeveral projects work the same in every pane.\n\n## Acceptance criteria\n\n- Bugs and Ideas group by project when more than one is open.\n- New Bug and New Idea ask which project, as New Spec does.\n- Steering shows the files of the project you pick, `project.md` included.\n- A repository with projects in its folders offers to open them, instead of offering to create one at the root.\n- Bug and idea rows have Copy path, Reveal and Delete. Delete asks first.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. the panes. 2. nested projects. 3. the row menu.\n- `apps/vscode/src/features/processes/processPaneProvider.ts`, `processCreateCommands.ts`; `core/projectRoot.ts`; `steeringExplorerProvider.ts`. Reuse the grouping the Specs list has.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "Deleting several rows at once"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Bug and idea rows MUST offer Copy Path",
+      "tests": [
+        "apps/vscode/src/features/processes/__tests__/processCommands.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "Bug and idea rows MUST offer Reveal",
+      "assumes": "assumption"
+    },
+    "FR-003": {
+      "title": "Delete MUST ask before it removes anything",
+      "tests": [
+        "apps/vscode/src/features/processes/__tests__/processCommands.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 1,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A bug or an idea can be copied, found and removed from its row",
+  "size": "simple",
+  "source": "#1168",
+  "approach": "Give the row its folder, and reuse the reveal commands",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Bug and idea rows have Copy Path, Reveal and Delete",
+      "files": [
+        "apps/vscode/src/features/processes/processCommands.ts",
+        "package.json"
+      ]
+    }
+  },
+  "decisions": [
+    {
+      "decision": "Delete asks in a dialog that blocks the window",
+      "why": "It removes every report in the folder",
+      "rejected": "The small notice Specs uses, which is easy to miss",
+      "by": "agent",
+      "at": "2026-12-26T03:11:07.440Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A bug or an idea can be copied, found and removed from its row"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether people expect a deleted bug in the Trash",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "366a6ec2",
+      "tree": "7f18cf718ff233be50b80b17caf8d013fea79127"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "366a6ec2",
+      "tree": "7f18cf718ff233be50b80b17caf8d013fea79127"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.648Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.648Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:11:15.648Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:11:16.227Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:11:16.298Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:11:16.625Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

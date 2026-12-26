@@ -575,6 +575,18 @@
         "icon": "$(terminal)"
       },
       {
+        "command": "speckit.processes.copyPath",
+        "title": "Copy Path",
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
+        "command": "speckit.processes.delete",
+        "title": "Delete",
+        "category": "SpecKit",
+        "enablement": "isWorkspaceTrusted"
+      },
+      {
         "command": "speckit.bugs.refresh",
         "title": "Refresh Bugs",
         "category": "SpecKit",
@@ -791,6 +803,26 @@
           "group": "5_danger@1"
         },
         {
+          "command": "speckit.processes.copyPath",
+          "when": "view =~ /^speckit\\.views\\.(bugs|ideas)$/ && viewItem == process-item",
+          "group": "3_copy@1"
+        },
+        {
+          "command": "speckit.revealItemInExplorer",
+          "when": "view =~ /^speckit\\.views\\.(bugs|ideas)$/ && viewItem == process-item",
+          "group": "4_reveal@1"
+        },
+        {
+          "command": "speckit.revealItemInOS",
+          "when": "view =~ /^speckit\\.views\\.(bugs|ideas)$/ && viewItem == process-item",
+          "group": "4_reveal@2"
+        },
+        {
+          "command": "speckit.processes.delete",
+          "when": "view =~ /^speckit\\.views\\.(bugs|ideas)$/ && viewItem == process-item",
+          "group": "5_danger@1"
+        },
+        {
           "command": "speckit.group.markAllCompleted",
           "when": "view == speckit.views.explorer && viewItem == spec-group-active",
           "group": "2_lifecycle@1"
@@ -965,6 +997,14 @@
         {
           "command": "speckit.upgradeAll",
           "when": "speckit.detected"
+        },
+        {
+          "command": "speckit.processes.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "speckit.processes.delete",
+          "when": "false"
         },
         {
           "command": "speckit.openSpec",
