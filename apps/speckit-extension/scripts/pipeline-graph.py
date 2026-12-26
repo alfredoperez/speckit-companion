@@ -470,7 +470,7 @@ def build_graph(project_root: str, home: str = None) -> dict:
             "phases": sum(len(s["phases"]) for s in steps),
             "nodes": sum(len(p["nodes"]) for s in steps for p in s["phases"]),
             "hooks": sum(s["changes"]["hooks"] for s in steps),
-            "stockHooks": sum(len(s["stockHooks"]) for s in steps),
+            "stockHooks": sum(h["enabled"] for s in steps for h in s["stockHooks"]),
         },
     }
 

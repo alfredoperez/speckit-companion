@@ -5,7 +5,8 @@
  * cards as a Companion board, its hooks inside the cards, the gates on the
  * joins, and every stock-owned thing still reachable. Build is not.
  */
-import { StockBoard, lanesOf, laneCounts } from '../StockBoard';
+import { StockBoard, lanesOf } from '../StockBoard';
+import { laneCounts } from '../StockLanes';
 import type { StockHookRow, StockWorkflowView } from '../../../../src/protocol/pipeline';
 import { flush, mount } from './support';
 

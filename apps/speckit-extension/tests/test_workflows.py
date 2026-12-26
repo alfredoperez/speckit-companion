@@ -367,10 +367,11 @@ class TheOtherHookSystemIsVisibleToo(unittest.TestCase):
         self.assertIn(("before", "speckit.git.feature"), commands)
         self.assertIn(("after", "speckit.companion.after-specify"), commands)
 
-    def test_a_disabled_hook_is_left_out(self):
+    def test_a_disabled_hook_is_listed_as_off_at_its_place(self):
         with self.with_registry(self.REGISTRY) as root:
-            hooks = build.stock_hooks(root, "specify")
-        self.assertNotIn("speckit.git.commit", [h["command"] for h in hooks])
+            after = [h for h in build.stock_hooks(root, "specify") if h["when"] == "after"]
+        self.assertEqual([(h["command"], h["index"], h["enabled"]) for h in after], [
+            ("speckit.git.commit", 0, False), ("speckit.companion.after-specify", 1, True)])
 
     def test_a_wrapped_description_arrives_whole(self):
         with self.with_registry(self.REGISTRY) as root:
@@ -399,7 +400,8 @@ class TheOtherHookSystemIsVisibleToo(unittest.TestCase):
         with self.with_registry(self.REGISTRY) as root:
             graph = graph_mod.build_graph(root)
         specify = next(s for s in graph["steps"] if s["name"] == "specify")
-        self.assertEqual(len(specify["stockHooks"]), 2)
+        self.assertEqual(len(specify["stockHooks"]), 3)
+        # One is off, so two run.
         self.assertEqual(graph["counts"]["stockHooks"], 2)
         # They are not the project's own hooks and must not be counted as them.
         self.assertEqual(graph["counts"]["hooks"], 0)

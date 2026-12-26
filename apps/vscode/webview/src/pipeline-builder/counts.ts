@@ -53,7 +53,7 @@ export function totals(graph: PipelineGraph): PipelineTotals {
         const counted = hooksIn(step);
         hooks += counted.running;
         parked += counted.parked;
-        stockHooks += step.stockHooks.length;
+        stockHooks += step.stockHooks.filter(hook => hook.enabled !== false).length;
         for (const phase of step.phases) { nodes += phase.nodes.length; }
     }
     return { steps: graph.steps.length, phases, nodes, hooks, parked, stockHooks };

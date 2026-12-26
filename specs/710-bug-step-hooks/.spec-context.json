@@ -1,0 +1,205 @@
+{
+  "workflow": "companion",
+  "specName": "A hook added to a bug step never runs",
+  "branch": "1153-bug-step-hooks",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:21:42.478Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:26.336Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:26.932Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:26.933Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:26.934Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:26.935Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:27.363Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.888Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.889Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:28:27.973Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:28:30.098Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:28:30.602Z"
+    }
+  ],
+  "request": "#1153 A hook added to a bug step never runs\n\n## Context\n\nThe Workflow Builder can draw Spec Kit's bug-fix workflow. It shortens `speckit.bug.assess`, `speckit.bug.fix` and `speckit.bug.test` to `bug`, so all three lanes have the same name. A hook added to one of them is saved as `before_bug`, which nothing runs.\n\n## Goal\n\nHooks on every step are real: what you add runs, and what is installed shows.\n\n## Acceptance criteria\n\n- The three bug lanes are named Assess, Fix and Test.\n- A hook added to a bug step is saved under the event Spec Kit fires, such as `before_bug_fix`.\n- Hooks already installed on the bug steps are listed.\n- Hooks for converge and clarify can be seen and added in a stock project and in a Companion project.\n- A turned-off hook stays visible in a Companion project, with a way to turn it on.\n- A hook with a condition reads the same in both boards: Spec Kit's commands skip it.\n\n<details><summary>Technical details</summary>\n\n- `stepName` in `apps/vscode/src/features/pipeline-builder/stockWorkflow.ts` cuts the command at the first dot. `registryHooks` reads `<when>_<step>`.\n- Companion board: `apps/speckit-extension/scripts/build-pipeline.py` drops disabled hooks; `NodePopover.tsx` and `Canvas.tsx` word the condition.\n- Tests: `stockWorkflow.test.ts`, `StockHooks.test.tsx`.\n\n</details>\n\nPart of #1151.",
+  "coverage": {
+    "FR-001": {
+      "title": "The bug lanes MUST read Assess, Fix and Test."
+    },
+    "FR-002": {
+      "title": "A hook on a bug step MUST be saved and read under the event Spec Kit fires."
+    },
+    "FR-003": {
+      "title": "Clarify and converge MUST show with their hooks, and take new ones, on both boards."
+    },
+    "FR-004": {
+      "title": "A hook that is off MUST stay visible on the Companion board with a switch."
+    },
+    "FR-005": {
+      "title": "Both boards MUST say the same thing about a hook with a condition."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Every hook the board shows or adds is one Spec Kit runs",
+  "size": "simple",
+  "approach": "Key bug steps on their events, share the lanes, show hooks that are off",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Bug-step hooks run, and clarify, converge and off hooks show on both boards",
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Bug-step hooks run, and clarify, converge and off hooks show on both boards",
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Bug-step hooks run, and clarify, converge and off hooks show on both boards",
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Bug-step hooks run, and clarify, converge and off hooks show on both boards",
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Bug-step hooks run, and clarify, converge and off hooks show on both boards",
+      "wave": "T001-T005"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Bug-step hooks run, and clarify, converge and off hooks show on both boards"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:28:30.234Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:28:30.372Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:28:30.825Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ]
+}
