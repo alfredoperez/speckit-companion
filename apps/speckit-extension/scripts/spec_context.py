@@ -136,7 +136,7 @@ def _repo_root() -> Path:
     try:
         out = subprocess.run(
             ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, check=True,
+            capture_output=True, encoding="utf-8", errors="replace", check=True,
         ).stdout.strip()
         if out:
             git_top = Path(out).resolve()
@@ -160,7 +160,7 @@ def _repo_root_for(path: Path) -> Path:
     try:
         out = subprocess.run(
             ["git", "-C", str(path), "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, check=True,
+            capture_output=True, encoding="utf-8", errors="replace", check=True,
         ).stdout.strip()
         if out:
             return Path(out)
@@ -195,7 +195,7 @@ def _git_branch(root: Path) -> str | None:
     try:
         out = subprocess.run(
             ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"],
-            capture_output=True, text=True, check=True,
+            capture_output=True, encoding="utf-8", errors="replace", check=True,
         ).stdout.strip()
         return out or None
     except (subprocess.CalledProcessError, FileNotFoundError):

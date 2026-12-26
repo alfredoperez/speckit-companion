@@ -37,6 +37,13 @@ class MintSpecDir(unittest.TestCase):
         pointer = json.loads((self.root / ".specify" / "feature.json").read_text(encoding="utf-8"))
         self.assertEqual(pointer, {"feature_directory": "specs/008-saved-filters"})
 
+    def test_a_name_keeps_the_letters_it_was_written_in(self):
+        names = {"Añadir sesión": "añadir-sesión", "An\u0303adir": "añadir", "添加 登录 页面": "添加-登录-页面",
+                 "تسجيل الدخول": "تسجيل-الدخول", "Ship v2.1, NOW!": "ship-v2-1-now", "🎉": "feature"}
+        for title, slug in names.items():
+            self.assertEqual(mint_mod._slug(title), slug)
+        self.assertEqual(self.run_mint("Añadir sesión"), "specs/008-añadir-sesión")
+
     def test_runs_started_together_never_share_a_number(self):
         with ThreadPoolExecutor(max_workers=6) as pool:
             made = list(pool.map(self.run_mint, [f"race {i}" for i in range(6)]))

@@ -1714,4 +1714,7 @@ def _trace_call(argv: list, out: str, err: str, ms: int) -> None:
 
 
 if __name__ == "__main__":
+    # A Windows console's own code page cannot print every spec folder's name.
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(errors="backslashreplace")
     sys.exit(main())
