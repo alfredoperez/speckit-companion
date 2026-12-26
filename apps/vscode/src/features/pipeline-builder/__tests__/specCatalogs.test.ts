@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { isNewer, readCatalog } from '../specCatalogs';
+import { isNewer, readCatalog, worksWith } from '../specCatalogs';
 
 let root: string;
 const answer = (byUrl: (url: string) => object | null) => jest.spyOn(globalThis, 'fetch').mockImplementation(async url => {
@@ -55,4 +55,11 @@ it('compares versions by number', () => {
     expect(isNewer('1.10.0', '1.9.3')).toBe(true);
     expect(isNewer('1.0', '1.0.0')).toBe(false);
     expect(isNewer('main', '1.0.0')).toBe(false);
+});
+
+it('knows which Spec Kit an entry works with, and says no when unsure', () => {
+    expect(worksWith('>=1.2.5.dev0,<2', '1.5.2.dev0')).toBe(true);
+    expect(worksWith('>=1.5.2', '1.5.2.dev0')).toBe(false);
+    expect(worksWith('>=1.0', '')).toBe(false);
+    expect(worksWith('~=1.0', '1.5.2')).toBe(false);
 });

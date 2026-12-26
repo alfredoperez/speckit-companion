@@ -86,11 +86,15 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
     let menu: Array<MenuOption & { run: () => void }> = [];
     if (mine && changeRuns(mine)) {
         action = terminal;
-        menu = mine.state === 'slow' ? [{ id: 'clear', label: 'Stop waiting', run: props.onClearChange }] : [];
+        menu = mine.state === 'slow' && mine.blind ? [{ id: 'clear', label: 'Stop waiting', run: props.onClearChange }] : [];
     } else if (mine) {
         // An update that failed after Spec Kit removed the old copy leaves something to add.
-        const verb = mine.verb === 'update' && group === 'available' ? 'add' : mine.verb;
-        action = { label: 'Retry', says: `Retry ${item.name}`, run: () => props.onChange({ kind, id: item.id, verb }) };
+        const gone = mine.verb === 'update' && group === 'available';
+        action = {
+            label: 'Retry', says: `Retry ${item.name}`, run: () => (gone
+                ? ask({ kind, id: item.id, verb: 'add' }, { ...item, priority: mine.priority })
+                : props.onChange({ kind, id: item.id, verb: mine.verb })),
+        };
         menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];
     } else if (group === 'listed') {
         action = item.repository ? {

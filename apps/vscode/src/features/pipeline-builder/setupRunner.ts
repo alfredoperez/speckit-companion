@@ -11,6 +11,7 @@ export class SetupRunner {
     onChange: () => void = () => undefined;
     private terminal: vscode.Terminal | undefined;
     private took: () => boolean = () => false;
+    private turn = 0;
     private slow: ReturnType<typeof setTimeout> | undefined;
 
     constructor(private readonly root: string) {}
@@ -18,14 +19,18 @@ export class SetupRunner {
     get busy(): boolean { return changeRuns(this.change); }
 
     /** `took` answers from the project's files whether the change is there. */
-    async run(request: SetupRequest, name: string, command: string, took: () => boolean): Promise<void> {
+    async run(
+        request: SetupRequest, name: string, command: string, took: () => boolean, priority?: number,
+    ): Promise<void> {
         if (this.busy) { return; }
-        const change: SetupChange = { ...request, name, state: 'running' };
+        const change: SetupChange = { ...request, name, state: 'running', ...(priority && { priority }) };
+        const turn = ++this.turn;
+        const finish = (state: 'failed' | 'unchanged' | null) => { if (turn === this.turn) { this.finish(state); } };
         this.took = took;
         this.set(change);
         clearTimeout(this.slow);
         this.slow = setTimeout(() => {
-            if (this.change === change) { this.set({ ...change, state: 'slow' }); }
+            if (turn === this.turn && this.change?.state === 'running') { this.set({ ...this.change, state: 'slow' }); }
         }, SLOW_MS);
         try {
             if (!this.terminal || this.terminal.exitStatus) {
@@ -34,22 +39,31 @@ export class SetupRunner {
             this.terminal.show(!asksInTerminal(request));
             const run = await runInTerminal(this.terminal, command);
             // Without shell integration nothing says when it ends, so `settle` answers from the files.
-            if (!run.ended) { return; }
+            if (!run.ended) {
+                if (turn === this.turn && this.change) { this.set({ ...this.change, blind: true }); }
+                return;
+            }
             const code = await run.ended;
             // An answer of No in the terminal ends well and changes nothing.
-            this.finish(code ? 'failed' : took() ? null : code === 0 ? 'unchanged' : 'failed');
+            finish(code ? 'failed' : took() ? null : code === 0 ? 'unchanged' : 'failed');
         } catch {
-            this.finish(took() ? null : 'failed');
+            finish(took() ? null : 'failed');
         }
     }
 
     /** The project's files moved: a change whose terminal reports nothing is over once it is there. */
     settle(): void {
-        if (this.busy && !this.terminal?.shellIntegration && this.took()) { this.finish(null); }
+        if (this.busy && this.change?.blind && this.took()) { this.finish(null); }
     }
 
-    /** Stops waiting for a change nothing reports on, and puts away one that failed. */
+    /** Puts away a change that failed, or stops waiting for one nothing reports on. A command known to run keeps its turn. */
     clear(): void {
+        if (this.busy) {
+            if (!this.change?.blind) { return; }
+            // It may still be at work or asking there, so the next change gets a terminal of its own.
+            this.terminal = undefined;
+        }
+        this.turn += 1;
         clearTimeout(this.slow);
         this.set(null);
     }

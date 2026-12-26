@@ -38,17 +38,29 @@ describe('one Project setup change at a time', () => {
         expect(refused.runner.change?.state).toBe('unchanged');
     });
 
+    it('keeps the turn of a command that still runs, whatever is pressed', async () => {
+        const { runner, terminal, end } = await start();
+        for (let i = 0; i < 5; i++) { await Promise.resolve(); }
+        runner.clear();
+        await runner.run({ ...request, id: 'other' }, 'Other', 'specify preset add other', () => true);
+        expect(terminal.__commands()).toEqual(['specify preset add lean']);
+        await end(0, true);
+        expect(runner.busy).toBe(false);
+    });
+
     it('reads the files when the terminal reports nothing', async () => {
         jest.useFakeTimers();
+        const shell = vscode.env.shell;
+        Object.assign(vscode.env, { shell: '/bin/sh' });
         try {
             const { runner, land } = await start({ shellIntegration: false });
             runner.settle();
             expect(runner.busy).toBe(true);
             await jest.advanceTimersByTimeAsync(2 * 60 * 1000);
-            expect(runner.change?.state).toBe('slow');
+            expect(runner.change).toMatchObject({ state: 'slow', blind: true });
             land();
             runner.settle();
             expect(runner.change).toBeNull();
-        } finally { jest.useRealTimers(); }
+        } finally { Object.assign(vscode.env, { shell }); jest.useRealTimers(); }
     });
 });

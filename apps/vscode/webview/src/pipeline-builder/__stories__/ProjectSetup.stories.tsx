@@ -52,7 +52,7 @@ export const SetupNoSpecKit: Story = {
 };
 export const SetupNarrow: Story = { name: '10 · A narrow panel', render: () => show('extension', { narrow: true }) };
 export const SetupRunning: Story = { name: '11 · A change running', render: () => show('preset', { setup: changing({}) }) };
-export const SetupSlow: Story = { name: '12 · Still running after 2 minutes', render: () => show('preset', { setup: changing({ state: 'slow' }) }) };
+export const SetupSlow: Story = { name: '12 · Still running after 2 minutes', render: () => show('preset', { setup: changing({ state: 'slow', blind: true }) }) };
 export const SetupFailed: Story = { name: '13 · A change that failed', render: () => show('preset', { setup: changing({ state: 'failed' }) }) };
 export const SetupCatalogLoading: Story = {
     name: '14 · Reading the catalogs', render: () => show('preset', { setup: catalog({ state: 'loading' }) }),
