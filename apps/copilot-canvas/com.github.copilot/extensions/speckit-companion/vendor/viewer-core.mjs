@@ -718,6 +718,14 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     converge
   };
 }
+function markStaleChecks(verified, counts) {
+  if (!verified) {
+    return verified;
+  }
+  return verified.map(
+    (v) => v.source === "derived" && v.tree ? { ...v, changedSince: counts.get(v.tree) } : v
+  );
+}
 
 // packages/viewer/src/core/planQuestion.ts
 var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
@@ -737,6 +745,16 @@ function planQuestionOf(plan) {
 }
 function planAnswerText(answer) {
   return ` My answer to the question on the Decide: line of plan.md: ${JSON.stringify(answer.replace(/\s+/g, " ").trim())}`;
+}
+
+// packages/viewer/src/core/specFacts.ts
+function withFacts(state, facts) {
+  return {
+    ...state,
+    converge: facts.converge,
+    planQuestion: facts.planQuestion,
+    verified: markStaleChecks(state.verified, new Map(Object.entries(facts.changedSinceCheck ?? {})))
+  };
 }
 
 // packages/viewer/src/core/specDisplayName.ts
@@ -943,5 +961,6 @@ export {
   markMissingTests,
   planAnswerText,
   planQuestionOf,
-  stalenessFrom
+  stalenessFrom,
+  withFacts
 };

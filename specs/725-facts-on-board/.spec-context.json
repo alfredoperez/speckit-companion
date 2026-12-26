@@ -1,0 +1,242 @@
+{
+  "workflow": "companion",
+  "specName": "The Copilot board shows what converge found and what is out of date",
+  "branch": "1167-facts-on-board",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:51:49.275Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.237Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.438Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.439Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.440Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.441Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:51:50.565Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:51:50.730Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:51:50.730Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:51:50.755Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:52:33.409Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:52:33.725Z"
+    }
+  ],
+  "request": "Every viewer shows the same facts about a spec (slice 2: the Copilot board)\n\n## Context\n\nWhat converge found, and which checks are out of date, show only in VS Code. The Claude Code mod also lacks the spec chain, the changes made after planning, and who checked the requirements.\n\n## Goal\n\nThe same spec reads the same in VS Code, on the Copilot board, in the mod and in any app that uses the viewer.\n\n## Acceptance criteria\n\n- The Copilot board and the viewer package show the converge result.\n- They show which checks are out of date, and that a document changed since its review.\n- The mod's Overview shows the spec chain, the amendment count, who checked, and what is in doubt.\n- The viewer's README lists the events it sends.\n- VS Code looks as it does today.\n\n<details><summary>Technical details</summary>\n\n- Slices: 1. move the logic of `convergeResult.ts` and `checkFreshness.ts` from `apps/vscode/src/features/spec-viewer/` into `packages/viewer`. 2. The Copilot board. 3. The mod.\n- Needs a changeset, `npm run canvas:build` and `npm run mod:build`.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "The Claude Code mod, which is the next slice"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The board MUST show the converge result",
+      "tests": [
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ]
+    },
+    "FR-002": {
+      "title": "The board MUST show which checks are out of date",
+      "tests": [
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ]
+    },
+    "FR-003": {
+      "title": "The board MUST say that a document changed since its review",
+      "tests": [
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 7,
+    "projectedTasks": 2,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "A spec reads the same on the Copilot board as in VS Code",
+  "size": "simple",
+  "source": "#1167",
+  "approach": "Bundle `factsOf` from the viewer package for the board's server",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The board shows the converge result, the checks out of date and the documents changed since review",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The board shows the converge result, the checks out of date and the documents changed since review",
+      "files": [
+        "apps/copilot-canvas/build.mjs",
+        "apps/copilot-canvas/tests/render.test.mjs"
+      ],
+      "wave": "T001-T002"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "A changed document shows in the line that already names out-of-date documents",
+      "why": "The board has one place for that",
+      "rejected": "A mark on the document's tab",
+      "by": "agent",
+      "at": "2026-12-26T02:52:26.506Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A spec reads the same on the Copilot board as in VS Code"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Code edited while the board is open marks a check only at the next look",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "cebba2d9",
+      "tree": "3df2156cb0a90a2143f381e06483f0f89805cfa0"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "cebba2d9",
+      "tree": "3df2156cb0a90a2143f381e06483f0f89805cfa0"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/vscode/webview/src/spec-viewer/markdown/ReviewComponents.stories.tsx, packages/viewer/src/core/markdown/ledger/reviewDocs.ts"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:52:33.011Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:52:33.011Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:52:33.011Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T02:52:33.467Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:52:33.528Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:52:33.824Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

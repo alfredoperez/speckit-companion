@@ -1,10 +1,12 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readSpecDetail } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
+import { readSpecDetail, readSpecFacts } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
 import { coverageRows, pullRequestOf, renderOverview, stepTiming } from '../com.github.copilot/extensions/speckit-companion/overview.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -67,6 +69,31 @@ describe('overview dossier', () => {
         assert.match(html, /data-folder="specs\/001-queue"[^>]*>Offline Queue/);
         assert.match(html, /data-folder="specs\/003-retry"[^>]*>Retry/);
         assert.match(html, /Earlier decisions from Offline Queue[\s\S]*Keep it in the browser/);
+    });
+
+    it('shows what converge found, a check that is out of date, and a plan changed since its review', async () => {
+        const root = mkdtempSync(join(tmpdir(), 'canvas-facts-'));
+        const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+        const write = (path, text) => writeFileSync(join(root, path), text);
+        git('init', '-q');
+        mkdirSync(join(root, 'specs/001-export'), { recursive: true });
+        write('app.js', 'one\n');
+        git('add', '-A');
+        const tree = git('write-tree');
+        write('app.js', 'two\n');
+        write('specs/001-export/spec.md', '# Spec\n');
+        write('specs/001-export/plan.md', '# Plan, edited\n');
+        write('specs/001-export/tasks.md', '- [x] **T001** One\n- [ ] **T002** Names must be unique\n');
+        write('specs/001-export/.spec-context.json', JSON.stringify({
+            specName: 'export', intent: 'Export a list', status: 'implemented', currentStep: 'implement', history: [],
+            convergePasses: [{ startedAt: '2026-12-20T10:00:00Z', finishedAt: '2026-12-20T10:01:00Z', added: ['T002'] }],
+            verified: [{ what: 'Tests', command: 'npm test', exitCode: 0, tree, source: 'derived' }],
+            reviews: { plan: { fingerprint: createHash('sha256').update('# Plan').digest('hex'), at: '2026-12-19T10:00:00Z' } },
+        }));
+        const detail = readSpecDetail(root, 'specs/001-export', { facts: await readSpecFacts(root, 'specs/001-export') });
+        assert.match(detail.overviewHtml, /Converge found 1 gap[\s\S]*Names must be unique/i);
+        assert.match(detail.overviewHtml, /out of date/i);
+        assert.ok(detail.staleNotes.includes('The plan changed since you reviewed it.'));
     });
 
     it('says how the board timed the run under the timing card', () => {

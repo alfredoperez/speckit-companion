@@ -6,6 +6,7 @@ import { listTasks, phaseProgress } from './tasks.mjs';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setTaskSummaries } from './vendor/viewer-markdown.mjs';
 import { pullRequestOf, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
+import { factsOf } from './vendor/viewer-node.mjs';
 import {
     DEFAULT_SPEC_DIRS,
     buildSpecRow,
@@ -95,6 +96,13 @@ function staleNotes(dir, specFile, status) {
     });
     const map = stalenessFrom(docs);
     return docs.filter(d => map[d.type].isStale).map(d => `The ${d.label.toLowerCase()} is older than the ${map[d.type].newerUpstream.toLowerCase()}; run ${d.type} again to catch up.`);
+}
+
+/** What the record alone cannot say, read from the spec's files and from git; null for a spec with no record. */
+export async function readSpecFacts(root, id) {
+    const dir = join(root, id);
+    const ctx = readSpecContext(dir);
+    return ctx ? factsOf(root, dir, ctx, { specFile: featureSpecName(dir) }).catch(() => null) : null;
 }
 
 function latestMtime(dir) {
@@ -206,7 +214,7 @@ function readLinks(root, id) {
 }
 
 /** Everything the detail pane shows for one spec: rendered documents, tasks, history, and the record's narrative. */
-export function readSpecDetail(root, id, { html = true } = {}) {
+export function readSpecDetail(root, id, { html = true, facts = null } = {}) {
     const spec = scanSpec(root, id);
     const dir = join(root, id);
     const ctx = readSpecContext(dir) ?? {};
@@ -218,7 +226,7 @@ export function readSpecDetail(root, id, { html = true } = {}) {
         const raw = readText(join(dir, doc.fileName));
         return html ? { ...doc, html: renderMarkdown(asMarkdown(doc.fileName, raw ?? '')) } : doc;
     });
-    const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id) }) : undefined;
+    const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id), facts }) : undefined;
     const tasksText = spec.files.tasks ? readText(join(dir, 'tasks.md')) ?? '' : '';
     const history = (Array.isArray(ctx.history) ? ctx.history : [])
         .filter(e => e && typeof e.step === 'string' && typeof e.at === 'string')
@@ -228,7 +236,7 @@ export function readSpecDetail(root, id, { html = true } = {}) {
     return {
         spec,
         documents,
-        staleNotes: staleNotes(dir, featureSpecName(dir), spec.status),
+        staleNotes: [...staleNotes(dir, featureSpecName(dir), spec.status), ...Object.keys(facts?.reviewChanges ?? {}).map(doc => `The ${doc} changed since you reviewed it.`)],
         taskList: listTasks(tasksText),
         phases: phaseProgress(tasksText),
         overviewHtml,
