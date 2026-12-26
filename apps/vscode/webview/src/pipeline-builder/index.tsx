@@ -275,7 +275,7 @@ function App() {
     }, []);
 
     // The install runs in a terminal, so the window looks again when the person comes back.
-    const waitsForCli = setupTab !== null && setup?.cli === false;
+    const waitsForCli = setupTab !== null && Boolean(setup && (!setup.cli || setup.unsupported.length));
     useEffect(() => {
         if (!waitsForCli) { return undefined; }
         const again = () => vscode.postMessage({ type: 'readSetup' });
@@ -311,6 +311,7 @@ function App() {
             onOpenFile={(kind, id) => vscode.postMessage({ type: 'openSetupFile', kind, id })}
             onOpenRegistry={() => vscode.postMessage({ type: 'openStockFile', path: REGISTRY_PATH })}
             onInstallSpecKit={() => vscode.postMessage({ type: 'installSpecKit' })}
+            onUpgradeSpecKit={() => vscode.postMessage({ type: 'upgradeSpecKit' })}
             onClose={() => setSetupTab(null)} />
     );
 

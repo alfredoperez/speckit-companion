@@ -30,10 +30,10 @@ import { PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
 import { nodeFile, readableNode } from './readableNode';
 import { projectKind } from './projectKind';
-import { SETUP_KINDS, SetupRequest, setupCommand } from '../../protocol/setup';
+import { SETUP_KINDS, SetupKind, SetupRequest, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
-import { setupRunner } from './setupRunner';
-import { specifyVersion } from '../../speckit/specKitUpgrade';
+import { missingCommands, setupRunner } from './setupRunner';
+import { resetSpecifyVersion, specifyVersion } from '../../speckit/specKitUpgrade';
 import { changeCheck, notInstalled, readInstalled, setupFile, unreadCatalogs } from './projectSetup';
 import { SpecKitDetector } from '../../speckit/detector';
 import { stockRefusal } from './stockGuard';
@@ -127,6 +127,7 @@ export class PipelineBuilderPanel {
     /** Whether `specify` is on this machine, asked each time the window opens. */
     private hasCli = true;
     private cliVersion = '';
+    private unsupported: SetupKind[] = [];
 
     private catalogs = unreadCatalogs();
     private get runner() { return setupRunner(this.workspaceRoot); }
@@ -280,7 +281,10 @@ export class PipelineBuilderPanel {
             this.setupRead = true;
             this.runner.onChange = () => void this.sendSetup();
             this.hasCli = await SpecKitDetector.getInstance().checkCliInstalled();
-            this.cliVersion = (await specifyVersion())?.cli ?? '';
+            resetSpecifyVersion();
+            const [version, unsupported] = await Promise.all([specifyVersion(), this.hasCli ? missingCommands() : []]);
+            this.cliVersion = version?.cli ?? '';
+            this.unsupported = unsupported;
             await this.sendSetup();
             await this.readCatalogs();
         },
@@ -289,6 +293,7 @@ export class PipelineBuilderPanel {
             if (!file) { this.say('That is not installed in this project any more.'); return; }
             await vscode.window.showTextDocument(vscode.Uri.file(file));
         },
+        upgradeSpecKit: async () => { await vscode.commands.executeCommand('speckit.upgradeCli'); },
         installSpecKit: async () => { await vscode.commands.executeCommand('speckit.installCli'); },
         selectProject: async message => {
             if (message.root !== this.workspaceRoot && getOpenProjects().includes(message.root)) {
@@ -1207,21 +1212,24 @@ export class PipelineBuilderPanel {
         }
     }
 
-    private changeSetup({ kind, id, verb }: SetupRequest): void {
+    private changeSetup({ kind, id, verb, url, keep }: SetupRequest): void {
+        const request = { kind, id, verb, ...(url !== undefined && { url }), ...(keep === true && { keep }) };
         const installed = readInstalled(this.workspaceRoot, this.catalogs, this.cliVersion);
         const item = installed[kind]?.find(entry => entry.id === id);
-        const offered = notInstalled(this.catalogs, installed)[kind]?.available.find(entry => entry.id === id);
+        const left = notInstalled(this.catalogs, installed)[kind];
+        // Something only listed is added from an address the person confirmed, never by name.
+        const offered = (url === undefined ? left?.available : left?.listed)?.find(entry => entry.id === id);
         const last = this.runner.change;
         // Adding again after a failed update gives back the priority it had.
         const priority = item?.priority ?? (last?.kind === kind && last.id === id ? last.priority : undefined);
-        const command = setupCommand({ kind, id, verb }, priority);
+        const command = setupCommand(request, priority);
         const target = verb === 'add' ? offered : item;
         if (!command || !target || (verb === 'update' && !item?.latest)) {
             this.say(verb === 'add' ? 'Spec Kit does not add that one by name.' : 'Spec Kit has no such change to make here.');
             return;
         }
         if (this.runner.busy) { this.say(`Wait for ${this.runner.change?.name} to finish.`); return; }
-        void this.runner.run({ kind, id, verb }, target.name, command, changeCheck(this.workspaceRoot, { kind, id, verb }), priority);
+        void this.runner.run(request, target.name, command, changeCheck(this.workspaceRoot, request), priority);
     }
 
     private async readCatalogs(again = false): Promise<void> {
@@ -1254,6 +1262,7 @@ export class PipelineBuilderPanel {
             type: 'projectSetup',
             setup: {
                 cli: this.hasCli,
+                unsupported: this.unsupported,
                 installed,
                 registry: fs.existsSync(path.join(this.workspaceRoot, EXTENSIONS_REL)),
                 catalogs: notInstalled(this.catalogs, installed),

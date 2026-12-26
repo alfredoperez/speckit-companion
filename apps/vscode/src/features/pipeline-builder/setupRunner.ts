@@ -1,7 +1,18 @@
 // Runs one Project setup change at a time in a terminal, and says how it went.
+import { exec } from 'child_process';
+import { promisify } from 'util';
 import * as vscode from 'vscode';
-import { SetupChange, SetupRequest, asksInTerminal, changeRuns } from '../../protocol/setup';
+import { SETUP_KINDS, SetupChange, SetupKind, SetupRequest, asksInTerminal, changeRuns } from '../../protocol/setup';
 import { runInTerminal } from '../../core/utils/terminalUtils';
+
+const execAsync = promisify(exec);
+
+/** The kinds this `specify` has no command for. One that does not answer in time counts as there. */
+export async function missingCommands(): Promise<SetupKind[]> {
+    const answers = await Promise.all(SETUP_KINDS.map(kind => execAsync(`specify ${kind} --help`, { timeout: 8000 })
+        .then(() => [], (error: { code?: unknown; killed?: boolean }) => (error.code === 2 && !error.killed ? [kind] : []))));
+    return answers.flat();
+}
 
 const SLOW_MS = 2 * 60 * 1000;
 

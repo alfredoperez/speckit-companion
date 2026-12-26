@@ -30,6 +30,8 @@ export interface SetupItem {
     requires?: string;
     /** Spec Kit adds its own copy, whatever version the catalog names. */
     bundled?: boolean;
+    /** The archive a catalog names for it. */
+    archive?: string;
 }
 
 /** What the project's catalogs hold and it does not have yet. */
@@ -45,10 +47,15 @@ export interface SetupCatalog {
 
 export type SetupVerb = 'add' | 'update' | 'remove' | 'enable' | 'disable';
 
+/** What `specify` changes, one at a time. */
 export interface SetupRequest {
     kind: SetupKind;
     id: string;
     verb: SetupVerb;
+    /** Add from this address, past the catalogs. */
+    url?: string;
+    /** Remove it and keep its settings files. */
+    keep?: boolean;
 }
 
 /** The change in flight, or the last one when it did not work. */
@@ -66,6 +73,17 @@ export function changeRuns(change: SetupChange | null): change is SetupChange & 
     return change?.state === 'running' || change?.state === 'slow';
 }
 
+/** The address in a form no shell reads into, or null: https, no sign-in, only the characters an archive link uses. No `%`: cmd fills in %NAME% even inside quotes. */
+export function cleanUrl(value: unknown): string | null {
+    if (typeof value !== 'string') { return null; }
+    const url = value.trim();
+    if (!/^https:\/\/[A-Za-z0-9][A-Za-z0-9._~:/?#@=&+,-]+$/.test(url)) { return null; }
+    try {
+        const { username, password, hostname } = new URL(url);
+        return hostname && !username && !password ? url : null;
+    } catch { return null; }
+}
+
 export const SETUP_ID_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 const COMMANDS: Record<SetupKind, Partial<Record<SetupVerb, string>>> = {
@@ -76,23 +94,29 @@ const COMMANDS: Record<SetupKind, Partial<Record<SetupVerb, string>>> = {
 };
 
 /** The line a change runs, the one its dialog shows; null for anything Spec Kit has no command for. */
-export function setupCommand({ kind, id, verb }: SetupRequest, priority?: number): string | null {
+export function setupCommand({ kind, id, verb, url, keep }: SetupRequest, priority?: number): string | null {
     const word = COMMANDS[kind]?.[verb];
     if (!word || typeof id !== 'string' || !SETUP_ID_PATTERN.test(id)) { return null; }
-    const flags = kind === 'extension' && verb === 'remove' ? ' --force'
+    if (url !== undefined) {
+        const from = kind === 'extension' && verb === 'add' ? cleanUrl(url) : null;
+        return from && `specify ${kind} add ${id} --from "${from}"`;
+    }
+    const flags = kind === 'extension' && verb === 'remove' ? `${keep ? ' --keep-config' : ''} --force`
         : kind === 'preset' && (verb === 'update' || (verb === 'add' && priority)) ? ` --priority ${priority ?? 10}` : '';
     return `specify ${kind} ${word} ${id}${flags}`;
 }
 
 /** Whether Spec Kit asks its own question in the terminal, after the window's dialog. */
-export function asksInTerminal({ kind, verb }: SetupRequest): boolean {
-    return verb === 'update' && (kind === 'extension' || kind === 'workflow');
+export function asksInTerminal({ kind, verb, url }: SetupRequest): boolean {
+    return url !== undefined || verb === 'update' && (kind === 'extension' || kind === 'workflow');
 }
 
 export interface ProjectSetup {
     /** Whether the `specify` command is on this machine. */
     cli: boolean;
     installed: Record<SetupKind, SetupItem[]>;
+    /** The kinds this Spec Kit is too old to have a command for. */
+    unsupported: SetupKind[];
     /** Whether the project has a `.specify/extensions.yml` to open. */
     registry: boolean;
     catalogs: Record<SetupKind, SetupCatalog>;

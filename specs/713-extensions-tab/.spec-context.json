@@ -1,0 +1,237 @@
+{
+  "workflow": "companion",
+  "specName": "Manage Spec Kit extensions from Project setup",
+  "branch": "1143-extensions-tab",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:50:38.679Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.004Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.205Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.206Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.207Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.208Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:47.352Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:47.566Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:47.566Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:47.566Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:47.567Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T02:53:47.594Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T02:53:48.572Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T02:53:48.826Z"
+    }
+  ],
+  "request": "#1143 Manage Spec Kit extensions from Project setup\n\n## Context\n\nCompanion installs only three extensions: its own, bug and assess. Any other extension has to be found, installed and managed from the terminal.\n\nSpec Kit's catalog lists 224 extensions, but it installs only 5 of them by name. The other 219 are community entries it lists as \"discovery only\": it shows them and will not add them by name.\n\n## Goal\n\nAn Extensions tab in Project setup that lists what is installed, what can be added, and what the community catalog lists, and lets you add, update, remove, and turn an extension on or off.\n\n**Design:** round D1, approved 2026-12-25. Boards: [Proposal · Project setup](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa17).\n\n## Acceptance criteria\n\n- Installed extensions come first, each with its version and how many commands and hooks it brings.\n- An extension Spec Kit can add by name sits in an Available group with one Add button.\n- A community extension sits in its own group, marked as listed only. Its button opens the repository, and \"Add from a URL\" is in its menu.\n- Each row has at most one button, named for the next step: Add, Update or Turn on. A row that needs nothing has only the menu.\n- The menu holds Turn off, Remove and the link to the extension's file. Remove is last.\n- Every change asks first and says what stops working. Removing Companion's own extension, or the git extension, says so in plain words.\n- Adding from a URL says that Spec Kit has not checked the extension and shows the full address.\n- While a change runs, that row says so and offers the terminal. Other rows' buttons wait and say why.\n- A change that ends with an error shows on its row, with Retry.\n- When Spec Kit asks its own question in the terminal, the row says it waits for an answer there.\n- A project's own catalog shows its extensions, and Add appears for the ones it allows to be installed.\n- The update dialog says that turned-off hooks come back on.\n- Remove can keep the extension's settings.\n- One search filters every group. With no match, it repeats the words typed and offers to clear them.\n- With the catalog out of reach, the installed list stays and only the catalog groups say they failed.\n- With a Spec Kit too old to list extensions, the tab is one banner with \"Upgrade Spec Kit\", and the other tabs still work.\n- No regression for the install rows in the Bugs and Ideas panes.\n\nWaits on #1170.\n\n<details><summary>Technical details</summary>\n\n- CLI: `specify extension list --json`, `search`, `info`, `add`, `remove`, `update`, `enable`, `disable`. `search` prints `Catalog: default` or `Catalog: community (discovery only — not installable)`; a listed-only one installs with `specify extension add <id> --from <archive-url>`.\n- Never flip a discovery-only catalog to install-allowed from Companion.\n- Copy the list pattern of `apps/vscode/webview/src/pipeline-builder/PresetsPanel.tsx`.\n- Widen `presetCommandLine`, `isPresetId` and `cleanQuery` in `apps/vscode/src/features/pipeline-builder/specPresets.ts` to cover extensions, bundles and workflows instead of writing three more. A URL needs its own validation.\n- Reuse `runSpecifyExtensionAdd` / `runSpecifyExtensionEnable` in `apps/vscode/src/speckit/processExtensions.ts`, which today accept only bug and assess, and the CLI probe in `apps/vscode/src/speckit/specKitExtensionInstall.ts`.\n- `extension remove` asks again unless it gets `--force`. `extension update` and `add --from` always ask. `remove` takes `--keep-config`.\n- `extension list --json` carries the version, on or off, and the command and hook counts.\n- \"Failed\" is known only if the terminal reports how the command ended (shell integration). Without it, the row falls back to \"still running\" with a link to the terminal.\n- Catalog names and descriptions reach the panel as text, never markup.\n\n</details>\n\nPart of #1150.",
+  "coverage": {
+    "FR-001": {
+      "title": "Rows MUST have at most one button, named for the next step; Remove MUST be last in the menu."
+    },
+    "FR-002": {
+      "title": "A listed-only extension MUST never be added by name."
+    },
+    "FR-003": {
+      "title": "Adding from a URL MUST say Spec Kit has not checked it and show the full address."
+    },
+    "FR-004": {
+      "title": "The update dialog MUST say that turned-off hooks come back on."
+    },
+    "FR-005": {
+      "title": "Remove MUST be able to keep the settings files."
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Manage any Spec Kit extension from Project setup",
+  "size": "simple",
+  "approach": "The shared row, dialog and runner, with a checked address for community extensions",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Extensions tab adds, updates, turns off and removes, and adds a community extension from its address",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Extensions tab adds, updates, turns off and removes, and adds a community extension from its address",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Extensions tab adds, updates, turns off and removes, and adds a community extension from its address",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Extensions tab adds, updates, turns off and removes, and adds a community extension from its address",
+      "wave": "T001-T004"
+    }
+  },
+  "step_summaries": {
+    "implement": {
+      "summary": "Extensions tab adds, updates, turns off and removes, and adds a community extension from its address"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml"
+    ]
+  },
+  "convergeStartedAt": "2026-12-26T02:53:48.620Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T02:53:48.688Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T02:53:48.918Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "concerns": [
+    {
+      "note": "finished, unverified",
+      "step": "implement"
+    }
+  ],
+  "verified": [
+    {
+      "what": "type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "a90374bd",
+      "tree": "df009c9802bad803e41be33f50caeab3ddbe80b3"
+    },
+    {
+      "what": "lint",
+      "command": "npx oxlint apps packages",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'oxlint' apps packages",
+      "commit": "a90374bd",
+      "tree": "df009c9802bad803e41be33f50caeab3ddbe80b3"
+    },
+    {
+      "what": "related tests",
+      "command": "npx jest --maxWorkers=3 setupCommand ProjectSetup projectSetup specCatalogs builderPanel stockGuard",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 20.7,
+      "result": "Snapshots:   0 total · Time:        18.634 s · Ran all test suites matching /setupCommand|ProjectSetup|projectSetup|specCatalogs|builderPanel|stockGuard/i.",
+      "commit": "a90374bd",
+      "tree": "df009c9802bad803e41be33f50caeab3ddbe80b3"
+    }
+  ],
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T02:56:49.660Z"
+    }
+  ]
+}

@@ -5125,6 +5125,9 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 .pb-su-runs { display: flex; flex-direction: column; gap: 6px; }
 .pb-su-runs code { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--text-primary); background: var(--bg-hover); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 
+.pb-su-keep { display: flex; gap: var(--space-2); align-items: baseline; font-size: var(--text-sm); color: var(--text-body); }
+.pb-ss-body > .pb-su-missing { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+
 .pb-modal-foot .pb-su-danger { font-weight: 600; color: var(--bg-primary); background: var(--error); border-color: var(--error); }
 .pb-su-note { flex: none; font-size: var(--text-xs); color: var(--text-label); }
 .pb-su-main .pb-pop-button { flex: none; }

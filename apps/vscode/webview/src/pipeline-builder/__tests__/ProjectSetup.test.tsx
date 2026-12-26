@@ -1,6 +1,7 @@
 /** @jest-environment jsdom */
 import { NewWorkflowModal } from '../NewWorkflowModal';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
+import { SetupDialog } from '../SetupDialog';
 import { SETUP } from '../__stories__/fixtures';
 import { flush, mount } from './support';
 
@@ -10,7 +11,7 @@ function show(over: Partial<ProjectSetupProps> = {}) {
     return mount(
         <ProjectSetup setup={SETUP} tab="extension" onTab={noop}
             onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
-            onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onClose={noop} {...over} />);
+            onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} {...over} />);
 }
 const tabs = (host: HTMLElement) => Array.from(host.querySelectorAll('[role="tab"]')).map(tab => tab.textContent);
 const button = (host: ParentNode, label: string) => Array.from(host.querySelectorAll('button'))
@@ -47,6 +48,7 @@ describe('Project setup', () => {
 
     it('filters the rows, and gives the words back when nothing matches', async () => {
         const host = show();
+        const all = host.querySelectorAll('.pb-su-row').length;
         const search = host.querySelector<HTMLInputElement>('.pb-su-search')!;
         const type = async (value: string) => {
             search.value = value;
@@ -59,7 +61,7 @@ describe('Project setup', () => {
         expect(host.textContent).toContain('Nothing matches "kubernetes"');
         button(host, 'Clear search')!.click();
         await flush();
-        expect(host.querySelectorAll('.pb-su-row')).toHaveLength(3);
+        expect(host.querySelectorAll('.pb-su-row')).toHaveLength(all);
     });
 
     it('takes Escape for itself, so a form under it keeps what was typed', () => {
@@ -128,4 +130,31 @@ describe('a change in Project setup', () => {
         expect(button(host, 'Open the repository of Pirate Speak')).toBeDefined();
         expect(button(host, 'Add Pirate Speak')).toBeUndefined();
     });
+});
+
+describe('an extension from a URL', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+
+    it('runs only once the address is one Spec Kit can take, and shows it in full', async () => {
+        const seen: unknown[] = [];
+        const ado = SETUP.catalogs.extension.listed[0];
+        const host = mount(<SetupDialog item={ado} request={{ kind: 'extension', id: 'ado', verb: 'add', url: '' }}
+            onRun={request => seen.push(request)} onCancel={noop} />);
+        const run = Array.from(host.querySelectorAll('button')).at(-1)!;
+        expect(run.disabled).toBe(true);
+        const input = host.querySelector<HTMLInputElement>('input[type="url"]')!;
+        input.value = ' https://a.test/x.zip ';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        expect(host.querySelector('code')!.textContent).toBe('specify extension add ado --from "https://a.test/x.zip"');
+        run.click();
+        expect(seen).toEqual([{ kind: 'extension', id: 'ado', verb: 'add', url: 'https://a.test/x.zip' }]);
+    });
+});
+
+it('is one banner on a tab this Spec Kit has no command for', () => {
+    const host = show({ setup: { ...SETUP, unsupported: ['extension'] } });
+    expect(button(host, 'Upgrade Spec Kit')).toBeDefined();
+    expect(host.querySelectorAll('.pb-su-row')).toHaveLength(0);
+    expect(tabs(host)).toHaveLength(4);
 });

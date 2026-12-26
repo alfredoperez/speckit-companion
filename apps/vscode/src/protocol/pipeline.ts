@@ -852,6 +852,8 @@ export type BuilderToExtensionMessage =
     | { type: 'installCompanion' }
     /** Run one change from Project setup, after its dialog said yes. */
     | ({ type: 'changeSetup' } & SetupRequest)
+    /** Run Spec Kit's own upgrade in a terminal. */
+    | { type: 'upgradeSpecKit' }
     /** Bring the terminal that runs it to the front. */
     | { type: 'showSetupTerminal' }
     /** Stop waiting for a change, or put away one that failed. */

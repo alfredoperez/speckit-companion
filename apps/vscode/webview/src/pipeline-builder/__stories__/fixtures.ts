@@ -365,11 +365,11 @@ export function setupItem(over: Partial<SetupItem> & { id: string; name: string 
 const NO_CATALOG: SetupCatalog = { state: 'ready', failed: false, available: [], listed: [] };
 
 export const SETUP: ProjectSetup = {
-    cli: true, registry: true,
+    cli: true, unsupported: [], registry: true,
     installed: {
         extension: [
             setupItem({
-                id: 'git', name: 'Git Branching Workflow', version: '1.0.11', author: 'spec-kit-core',
+                id: 'git', name: 'Git Branching Workflow', version: '1.0.11', latest: '1.1.0', author: 'spec-kit-core',
                 facts: '5 commands · 18 hooks', file: '.specify/extensions/git/extension.yml',
                 description: 'Feature branch creation, numbering (sequential/timestamp), templating, validation, and Git remote detection',
                 details: [
@@ -420,7 +420,18 @@ export const SETUP: ProjectSetup = {
         ],
     },
     catalogs: {
-        extension: NO_CATALOG, bundle: NO_CATALOG, workflow: NO_CATALOG,
+        extension: {
+            state: 'ready', failed: false,
+            available: [
+                setupItem({ id: 'assess', name: 'Product Assessment Workflow', version: '1.0.0', author: 'spec-kit-core', facts: '', description: 'Decide whether a proposed solution is worth building' }),
+                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', facts: '' }),
+            ],
+            listed: [
+                setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: '6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
+                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
+            ],
+        },
+        bundle: NO_CATALOG, workflow: NO_CATALOG,
         preset: {
             state: 'ready', failed: false,
             available: [setupItem({
