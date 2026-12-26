@@ -10964,6 +10964,124 @@
     align-items: baseline;
   }
 }
+:where(.sk-viewer) #markdown-content .rp-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: var(--sk-space-3) 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-sm);
+  background: var(--sk-border);
+  list-style: none;
+}
+:where(.sk-viewer) #markdown-content .rp-compare > li {
+  display: flex;
+  flex: 1 1 9rem;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sk-space-1) var(--sk-space-2);
+  margin: 0;
+  padding: var(--sk-space-3);
+  background: var(--sk-bg-elevated);
+  font-size: var(--sk-text-sm);
+  line-height: var(--sk-leading-normal);
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) #markdown-content .rp-compare strong {
+  flex-basis: 100%;
+  color: var(--sk-text-primary);
+  font-weight: 600;
+}
+:where(.sk-viewer) #markdown-content .rp-pill {
+  padding: 1px var(--sk-space-2);
+  border-radius: 999px;
+  background: var(--sk-accent-subtle);
+  color: var(--sk-text-primary);
+  font-size: var(--sk-text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+:where(.sk-viewer) #markdown-content .rp-compare .rp-pill {
+  margin-block: -2px;
+}
+:where(.sk-viewer) #markdown-content .rp-option {
+  margin: var(--sk-space-3) 0;
+  padding: var(--sk-space-4);
+  border: 1px solid var(--sk-border);
+  border-radius: var(--sk-radius-sm);
+  background: var(--sk-bg-elevated);
+  color: var(--sk-text-body);
+  line-height: var(--sk-leading-relaxed);
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) #markdown-content .rp-option > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1) var(--sk-space-2);
+  margin: 0 0 var(--sk-space-2);
+  font-size: var(--sk-text-base);
+}
+:where(.sk-viewer) #markdown-content .rp-option p,
+:where(.sk-viewer) #markdown-content .rp-option ul {
+  margin-top: 0;
+  margin-bottom: var(--sk-space-2);
+}
+:where(.sk-viewer) #markdown-content .rp-option > :last-child,
+:where(.sk-viewer) #markdown-content .rp-option__part > :last-child {
+  margin-bottom: 0;
+}
+:where(.sk-viewer) #markdown-content .rp-option__size {
+  margin-bottom: var(--sk-space-3);
+  font-size: var(--sk-text-sm);
+}
+:where(.sk-viewer) #markdown-content .rp-option__size > .rp-scale {
+  margin-right: var(--sk-space-2);
+}
+:where(.sk-viewer) #markdown-content .rp-option__part {
+  margin-top: var(--sk-space-3);
+}
+:where(.sk-viewer) #markdown-content .rp-option__label {
+  color: var(--sk-text-muted);
+  font-family: var(--sk-font-mono);
+  font-size: var(--sk-text-xs);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:where(.sk-viewer) #markdown-content .rp-option__sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--sk-space-4);
+}
+:where(.sk-viewer) #markdown-content .rp-option__sides > :last-child {
+  padding-left: var(--sk-space-4);
+  border-left: 1px solid var(--sk-border);
+}
+:where(.sk-viewer) #markdown-content .rp-option code {
+  white-space: pre-wrap;
+}
+@container viewer (max-width: 560px) {
+  :where(.sk-viewer) #markdown-content .rp-compare > li {
+    flex-basis: 100%;
+  }
+  :where(.sk-viewer) #markdown-content .rp-compare strong {
+    flex: 1 1 60%;
+  }
+  :where(.sk-viewer) #markdown-content .rp-compare .rp-option__label {
+    flex-basis: 60%;
+  }
+  :where(.sk-viewer) #markdown-content .rp-option__sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.sk-viewer) #markdown-content .rp-option__sides > :last-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
 :where(.sk-viewer) #markdown-content .rp-strip ~ :is(ul, ol, p, .line) code {
   overflow-wrap: anywhere;
 }

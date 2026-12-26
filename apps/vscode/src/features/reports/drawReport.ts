@@ -1,13 +1,18 @@
 import { checkRowsHtml, checksOf, findingRowsHtml, verificationRowsHtml } from './evidenceRows';
+import { conceptOptionsHtml, remediationHtml } from './optionCards';
 import { ranRowsHtml } from './ranRows';
 import { mapSections, replaceLists, replaceTable } from './reportDoc';
 import { withHeaderLine } from './reportMeta';
 
-type DrawSection = (heading: string, body: string) => string | undefined;
+type DrawSection = (heading: string, body: string, markdown: string) => string | undefined;
 
 /** How each kind of report draws the sections that have a part of their own. Anything it cannot read stays as written. */
 const SECTIONS: Record<string, DrawSection | undefined> = {
-    assessment: (heading, body) => /^reproduction\b/i.test(heading) ? replaceLists(body, ranRowsHtml) : undefined,
+    assessment: (heading, body) => {
+        if (/^reproduction\b/i.test(heading)) return replaceLists(body, ranRowsHtml);
+        return /^proposed (?:remediation|fix)\b/i.test(heading) ? remediationHtml(body) : undefined;
+    },
+    concept: (heading, body, markdown) => /^options\b/i.test(heading) ? conceptOptionsHtml(body, markdown) : undefined,
     fix: (heading, body) => /^local verification\b/i.test(heading)
         ? replaceLists(body, (items, first) => ranRowsHtml(items, first) ?? verificationRowsHtml(items))
         : undefined,
@@ -22,5 +27,5 @@ const SECTIONS: Record<string, DrawSection | undefined> = {
 export function drawReport(kind: string, markdown: string): string {
     const drawn = withHeaderLine(kind, markdown);
     const section = Object.prototype.hasOwnProperty.call(SECTIONS, kind) ? SECTIONS[kind] : undefined;
-    return section ? mapSections(drawn, section) : drawn;
+    return section ? mapSections(drawn, (heading, body) => section(heading, body, markdown)) : drawn;
 }

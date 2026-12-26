@@ -59,6 +59,11 @@ function headerOf(lines: string[]): Header | undefined {
     return fields.length ? { start, end, fields } : undefined;
 }
 
+/** A field of the header, as the document wrote it. */
+export function headerField(markdown: string, label: string): string | undefined {
+    return headerOf(markdown.split(/\r?\n/))?.fields.find(field => field.label.toLowerCase() === label)?.value;
+}
+
 /** A report's own facts on one line, read from the bullets under its title. Undefined when it has none to show. */
 export function headerStrip(kind: string, markdown: string): string | undefined {
     const marks: string[] = [];

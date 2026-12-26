@@ -1,0 +1,285 @@
+{
+  "workflow": "companion",
+  "specName": "Compare an idea's options before reading each one",
+  "branch": "1222-option-comparison",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:36:30.361Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:36:33.405Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:36:33.854Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:36:33.855Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:36:33.856Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:36:33.857Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:36:34.175Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:36:34.599Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:36:34.600Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:36:34.601Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:36:34.653Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:41:25.196Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:41:25.704Z"
+    }
+  ],
+  "request": "#1222 Compare an idea's options before reading each one\n\nPart of #1218.\n\nAn idea's Concept describes two or three options one after another, each as nested bullets. To compare them the reader scrolls up and down and holds each option in their head.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Concept | Options are stacked bullet lists. Which one is recommended is said only at the end. | `idea/concept-light.png` |\n| Concept | \"Wins\" and \"Sacrifices\" share one bullet. | `idea/concept-light.png` |\n| Assessment | The preferred fix and its alternatives read as plain paragraphs. | `bug/assessment-light.png` |\n\n## Picked\n\n**P1 · Compare strip, then cards.** A short strip lists every option on one row each: its name, its appetite, and a mark on the recommended one. Under it, one card per option, with what it wins beside what it gives up.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 4 · Option comparison\". Option picture: `Bug and idea documents design brief - option P1.jpg`.\n\n## Done when\n\n- A Concept with two or three options opens its options with the compare strip, the recommended one marked.\n- Each option then has its own card, with wins beside sacrifices.\n- When the document names no recommended option, no option is marked.\n- The same layout holds at every width. Narrow stacks wins above sacrifices.\n- The Assessment's preferred fix and alternatives use the same part.\n- Option text is the document's own, word for word.\n\n<details><summary>Technical details</summary>\n\n- Appetite is a size, so it uses the level bars from the header strip ticket.\n- \"Wins … Sacrifices …\" in one bullet is how the stock template writes it. The viewer splits it at the two labels and keeps each sentence whole. Changing the template is an upstream ask.\n- Depends on nested lists keeping their levels (its own ticket under the same parent).\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The recommendation under the options"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Compare strip",
+      "tests": [
+        "drawReport.test.ts::opens with one strip to compare them"
+      ]
+    },
+    "FR-002": {
+      "title": "Only the named option is marked",
+      "tests": [
+        "drawReport.test.ts::marks only the option the header names"
+      ]
+    },
+    "FR-003": {
+      "title": "Wins beside sacrifices"
+    },
+    "FR-004": {
+      "title": "Same cards on the Assessment",
+      "tests": [
+        "drawReport.test.ts::puts the preferred change and its alternative on cards"
+      ]
+    },
+    "FR-005": {
+      "title": "No word is lost",
+      "tests": [
+        "drawReport.test.ts::leaves the section as written"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Compare an idea's options before reading each one",
+  "size": "simple",
+  "source": "#1222",
+  "approach": "Read the options from their headings and bullets, or leave the section as written",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Compare strip, cards, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/optionCards.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Compare strip, cards, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/optionCards.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Compare strip, cards, tests and docs",
+      "files": [
+        "apps/vscode/src/features/reports/optionCards.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "An option with code or a table leaves the whole section as written",
+      "why": "a card would lose it",
+      "rejected": "dropping what does not fit",
+      "by": "agent",
+      "at": "2026-12-26T20:40:59.977Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Concept and Assessment pages at 1180px and 420px",
+      "result": "no sideways scroll, strip and cards match the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 6.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "9e9d1c56",
+      "tree": "bd5d0c635dc96ba87a7be6f80ba3211837f5e9e7"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "9e9d1c56",
+      "tree": "bd5d0c635dc96ba87a7be6f80ba3211837f5e9e7"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 15.9,
+      "result": "Snapshots:   0 total · Time:        14.605 s, estimated 33 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports/i.",
+      "commit": "9e9d1c56",
+      "tree": "bd5d0c635dc96ba87a7be6f80ba3211837f5e9e7"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Options open with a compare strip, then a card each"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Options written in a shape no sample shows stay a list",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 21 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:41:24.817Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:41:24.817Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:41:24.817Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:41:25.298Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:41:25.431Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:41:25.921Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
