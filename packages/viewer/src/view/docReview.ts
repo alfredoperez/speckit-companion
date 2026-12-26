@@ -107,14 +107,15 @@ function count(kind: string, label: string): HTMLSpanElement {
 }
 
 function refreshCounts(list: HTMLElement): void {
-    const rows = Array.from(list.querySelectorAll<HTMLElement>('.sk-vc-row'));
+    const page = list.closest<HTMLElement>('#markdown-content') ?? list.parentElement!;
+    const rows = Array.from(page.querySelectorAll<HTMLElement>('.sk-vc-row'));
     const pass = rows.filter((r) => r.dataset.state === 'pass').length;
     const fail = rows.filter((r) => r.dataset.state === 'fail').length;
     const skip = rows.filter((r) => r.dataset.state === 'skip').length;
     const open = rows.length - pass - fail - skip;
     const started = pass + fail + skip > 0;
-    list.dataset.started = String(started);
-    const counts = list.querySelector<HTMLElement>('[data-vc-counts]');
+    page.querySelectorAll<HTMLElement>('.sk-vc').forEach((l) => { l.dataset.started = String(started); });
+    const counts = page.querySelector<HTMLElement>('[data-vc-counts]');
     if (!counts) return;
     if (!started) {
         counts.textContent = `${rows.length} steps · 0 checked`;

@@ -11,6 +11,7 @@ import {
     type LgPhase,
     type LgTask,
     type LgTasksModel,
+    type LgWave,
     TASK_LINE,
     type TaskState,
     isTasksDocument,
@@ -58,6 +59,17 @@ function counts(tasks: LgTask[]): { done: number; running: number; blocked: numb
     return { done, running, blocked, total: tasks.length };
 }
 
+/** Neighbouring tasks of one phase, in file order; tasks above or between phases make their own group. */
+function barGroups(model: LgTasksModel): LgTask[][] {
+    const phaseOf = new Map(model.phases.flatMap((p) => p.tasks.map((t) => [t, p] as const)));
+    const groups: LgTask[][] = [];
+    model.tasks.forEach((t, i) => {
+        if (i && phaseOf.get(t) === phaseOf.get(model.tasks[i - 1]!)) groups[groups.length - 1]!.push(t);
+        else groups.push([t]);
+    });
+    return groups;
+}
+
 function tasksHeader(model: LgTasksModel): string {
     const c = counts(model.tasks);
     const label = `${c.done} of ${c.total} tasks done${c.running ? `, ${c.running} running` : ''}${c.blocked ? `, ${c.blocked} blocked` : ''}`;
@@ -67,7 +79,7 @@ function tasksHeader(model: LgTasksModel): string {
     ].join('');
     const groups = c.total > PROPORTIONAL_ABOVE
         ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>`
-        : model.phases.filter((p) => p.tasks.length).map((p) => `<span class="lg-bar-group">${segments(p.tasks)}</span>`).join('');
+        : barGroups(model).map((group) => `<span class="lg-bar-group">${segments(group)}</span>`).join('');
     const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s): s is string => !!s))];
     const filters = storyIds.length > 1
         ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span>` +
@@ -152,15 +164,14 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
 
 const PHASE_CLOSE = '</div></details>';
 
-function waveOpen(p: LgPhase, num: number, sourceLine: string): string {
-    const w = p.waves.find((x) => x.num === num);
-    if (!w) return '';
+function waveOpen(p: LgPhase, w: LgWave, sourceLine: string): string {
+    const num = w.num;
     const at = lineMark(sourceLine);
     const c = counts(w.tasks);
     const done = w.tasks.length > 0 && c.done === c.total;
     const note = w.note.replace(/\s*\(.*?\)\s*/g, ' ').replace(/^independent\s*/i, '').trim();
-    const gate = w.after ? `after Wave ${w.after}` : num === 1 ? 'starts first' : '';
-    const meta = [`${w.tasks.length} together`, done ? 'all done' : gate, !done && note ? note : ''].filter(Boolean).join(' · ');
+    const gate = w.after ? `after Wave ${w.after}` : w.after === null ? 'starts first' : '';
+    const meta = [w.tasks.length > 1 ? `${w.tasks.length} together` : '', done ? 'all done' : gate, !done && note ? note : ''].filter(Boolean).join(' · ');
     return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? 'done' : 'open'}"${done ? '' : ' open'}>` +
         `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${escapeHtml(meta)}</span>` +
         `<span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary>` +
@@ -245,6 +256,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
     const out: string[] = [];
     let phase: LgPhase | null = null;
     let phaseIdx = -1;
+    let waveIdx = 0;
     let inWave = false;
     let inLanes = false;
     let inFence = false;
@@ -278,6 +290,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
         if (ph) {
             closePhase();
             phase = model.phases[++phaseIdx]!;
+            waveIdx = 0;
             out.push(phaseOpen(phase, line));
             continue;
         }
@@ -302,12 +315,21 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
             continue;
         }
 
-        if (lineKinds.GOAL_LINE.test(line) || lineKinds.FILES_LINE.test(line) || lineKinds.WAIT_LINE.test(line)) continue;
+        if (lineKinds.GOAL_LINE.test(line) || lineKinds.FILES_LINE.test(line)) continue;
+
+        if (lineKinds.WAIT_LINE.test(line)) {
+            // The next wave's own header says what it waits for; tasks outside a wave have only this line.
+            const next = lines.slice(i + 1).find((l) => l.trim())?.match(lineKinds.WAVE_LINE);
+            if (next && Number(next[1]) > 1) continue;
+            closeWaves();
+            out.push('', line, '');
+            continue;
+        }
 
         const w = line.match(lineKinds.WAVE_LINE);
         if (w) {
             if (inWave) out.push(PHASE_CLOSE);
-            out.push(`${inLanes ? '' : '<div class="lg-lanes">'}${waveOpen(phase, Number(w[1]), line)}`);
+            out.push(`${inLanes ? '' : '<div class="lg-lanes">'}${waveOpen(phase, phase.waves[waveIdx++]!, line)}`);
             inLanes = true;
             inWave = true;
             continue;

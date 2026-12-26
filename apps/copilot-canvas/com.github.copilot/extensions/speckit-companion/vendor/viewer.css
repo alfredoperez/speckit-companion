@@ -1764,16 +1764,8 @@
   min-width: 0;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
   line-height: 1.5;
   color: var(--sk-text-primary);
-}
-:where(.sk-viewer) #markdown-content li.lg-task .lg-task-title.is-expanded {
-  -webkit-line-clamp: unset;
-  overflow: visible;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-title code:not(pre code) {
   font-size: 0.88em;

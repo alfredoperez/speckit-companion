@@ -13,6 +13,10 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 - **Converge and contracts.** After Implement the board offers ==converge as the next step==, and a spec's contracts open as tabs. <!-- area: copilot-app -->
 - **What converge found.** The Overview shows ==what is out of date==, the pull request, the files and the slices of a split change. <!-- area: copilot-app -->
 
+### Fixed
+
+- **Pages match their files.** Totals ==count every task and hand check==, and a story keeps the priority its spec gives it. <!-- area: copilot-app -->
+
 ## [0.3.1] - 2026-12-09
 
 ### Changed

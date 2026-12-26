@@ -1,5 +1,5 @@
 /**
- * Webview-local task controls: story filter, Hide done and long-title expand.
+ * Webview-local task controls: story filter and Hide done.
  * The state lives here and is never sent to the extension or written to disk.
  */
 
@@ -42,10 +42,6 @@ export function setupLedgerTasks(container: HTMLElement = document.getElementByI
             filters.hideDone = !filters.hideDone;
             apply();
             return;
-        }
-        const title = target.closest<HTMLElement>('.lg-task-title');
-        if (title && !target.closest('a, button') && (title.classList.contains('is-expanded') || title.scrollHeight > title.clientHeight + 1)) {
-            title.classList.toggle('is-expanded');
         }
     });
 

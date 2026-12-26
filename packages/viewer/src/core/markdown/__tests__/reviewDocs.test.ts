@@ -275,6 +275,24 @@ describe('the verify checklist', () => {
         expect([...foldedSteps(started)]).toEqual([2, 3]);
     });
 
+    it('reads the steps under every heading, with one total and one numbering', () => {
+        const more = ['', '## Existing item', '', '- [x] **Do:** Edit it.', '  **See:** It holds.', '', '- [ ] **Do:** Undo it.', '', '## What did not work', '', '- **Step 4:** Stuck.'].join('\n');
+        const html = renderMarkdown(verifyDoc([' ', ' ']) + more);
+        expect(html.match(/<section class="sk-vc"/g)).toHaveLength(2);
+        expect(html.match(/data-vc-counts/g)).toHaveLength(1);
+        expect(html).toContain('1 pass</span>');
+        expect(html).toContain('2 not run</span>');
+        expect(html).toMatch(/data-step="4" data-state="fail"/);
+        expect(html.match(/data-vc-fix/g)).toHaveLength(1);
+        expect(html).not.toMatch(/Do:|\*\*See/);
+    });
+
+    it('keeps a step written under What did not work', () => {
+        const html = renderMarkdown(verifyDoc([' '], '- [ ] **Do:** Try again.\n\n## More\n\n- [ ] **Do:** Close.'));
+        expect(html.match(/class="sk-vc-row"/g)).toHaveLength(3);
+        expect(html).toContain('Close.');
+    });
+
     it('draws a summary row for a folded run', () => {
         const html = renderMarkdown(verifyDoc(['x', 'x', 'x', ' ', ' ', ' ']));
         expect(html).toContain('02 to 03 passed');

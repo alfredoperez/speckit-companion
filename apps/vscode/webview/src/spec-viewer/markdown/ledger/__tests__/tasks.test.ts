@@ -154,6 +154,32 @@ describe('preprocessLedgerTasks', () => {
         expect((out.match(/<details/g) ?? []).length).toBe((out.match(/<\/details>/g) ?? []).length);
     });
 
+    it('ends a wave at its wait line and shows the line when no wave follows it', () => {
+        const md = ['# Tasks: x', '', '## Phase 1: S', '', '**Wave 1:**', '', '- [ ] T001 [P] a', '- [ ] T002 [P] b', '', '**⟶ Wait for Wave 1 to finish, then:**', '', '- [ ] T003 c'].join('\n');
+        const out = preprocessLedgerTasks(md);
+        expect(out).toContain('2 together · starts first');
+        expect(out).toMatch(/<\/details>\n<\/div>\n\n\*\*⟶ Wait for Wave 1 to finish, then:\*\*/);
+    });
+
+    it('says what a wave waits for only when the file does, also when its number repeats', () => {
+        const md = ['# Tasks: x', '', '## Phase 1: S (P1, MVP)', '**Wave 1:**', '- [x] T001 a', '**⟶ Wait for T001, then:**', '- [x] T002 b', '**Wave 1:**', '- [ ] T003 c', '**Wave 2:**', '- [ ] T004 d'].join('\n');
+        const model = parseTasksModel(md.split('\n'));
+        expect(model.phases[0].waves.map((w) => w.after)).toEqual([null, 0, 0]);
+        expect(model.phases[0]).toMatchObject({ title: 'S', priority: 1, mvp: true });
+        const waves = preprocessLedgerTasks(md).match(/data-wave="\d" data-state="\w+"/g);
+        expect(waves).toEqual(['data-wave="1" data-state="done"', 'data-wave="1" data-state="open"', 'data-wave="2" data-state="open"']);
+    });
+
+    it('counts the tasks above and between the phases too', () => {
+        const out = preprocessLedgerTasks(['# Tasks: x', '', '- [x] **T001** a', '- [ ] No id, not a task', '', '## Phase 1: S', '- [ ] T002 b', '', '## Final Phase: Polish', '- [ ] T003 c'].join('\n'));
+        expect(out).toContain('<strong>1 of 3</strong>');
+        expect(out.match(/class="lg-bar-group"/g)).toHaveLength(3);
+    });
+
+    it('prints a phase priority as written', () => {
+        expect(preprocessLedgerTasks('# Tasks: x\n\n## Phase 6: User Story 4 - Discard (P4)\n- [ ] T001 a')).toContain('<span>P4</span>');
+    });
+
     it('closes every phase, wave and lane block', () => {
         const out = preprocessLedgerTasks(OURS);
         expect((out.match(/<div/g) ?? []).length).toBe((out.match(/<\/div>/g) ?? []).length);
