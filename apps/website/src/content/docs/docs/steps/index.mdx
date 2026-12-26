@@ -81,7 +81,7 @@ When specify settles, **Specification** is checked in the rail, the badge reads 
 
 Plan always writes `plan.md`: a summary, a check against the constitution, and the project structure. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
 
-[Optional nodes](#optional-nodes) add more: a **Decisions needed** card at the top, the approach with the ones it skipped, and a do-this, see-that list to check by hand. **Verify it by hand**, in Implement, writes that list to its own `verify.md`, where you mark each step **Pass**, **Fail** or **Skip** and a skip keeps your reason. The viewer draws each section when it is there and shows nothing when it is not.
+[Optional nodes](#optional-nodes) add more: a **Decisions needed** card at the top, the approach with the ones it skipped, and a do-this, see-that list to check by hand. **Verify it by hand**, in Implement, writes that list to its own `verify.md`, where [you mark each step](#checking-by-hand). The viewer draws each section when it is there and shows nothing when it is not.
 
 When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Next: Tasks**.
 
@@ -136,6 +136,12 @@ The Companion command builds every phase in one session and records a phase's ta
 Before it records what it verified, a change sized normal or oversized gets its requirements checked by a worker that never saw the plan. It reads each requirement against the diff and calls it met, missing or at risk. A missing requirement gets built and an at-risk one gets a test. When the spec extends or replaces another, the worker also gets the decisions that spec recorded and names any the diff goes against: the code changes, or the new spec records why the decision did. A simple change skips this check.
 
 For a run that stopped, [Overview and progress](/docs/results/the-overview) has Resume, status and doctor.
+
+### Checking by hand
+
+The **More checks** and **Brownfield** templates turn on **Verify it by hand**. Implement then writes `verify.md`, a list of things to do and what you should see. Open it in the viewer and mark each step **Pass**, **Fail** or **Skip**. Pass is recorded as a check, and Fail and Skip ask for a line on why. When a step failed, **Fix failed steps** sends the failed ones to your assistant with what you saw.
+
+The spec stays at **Implemented** while a step is open or failed, in Auto too. When every step is passed or skipped, press **Mark complete** or run converge.
 
 ## Converge
 
@@ -207,6 +213,7 @@ Four things differ from running the steps yourself:
 - A change sized simple goes from specify straight to implement.
 - The run is marked unattended, so a [hook](/docs/customize/workflow-builder) that would stop and ask a person records the checkpoint and carries on.
 - Specify doesn't ask its open questions. It picks the most reasonable answer, writes it under Assumptions and records a concern for each, so you can check every guess afterwards.
+- A spec that needs a [check by hand](#checking-by-hand) ends at **Implemented** and says it waits for one.
 - You can't pause it from the editor. To stop it, stop your assistant.
 
 To read the spec before it becomes code, run the steps one at a time and [review with comments](/docs/steps/review-with-comments).
@@ -219,6 +226,8 @@ To read the spec before it becomes code, run the steps one at a time and [review
 </Actions>
 
 Converge is the Companion workflow's last step, so you rarely need this command. Use it to mark a spec complete by hand. It writes the `completed` status to the spec's `.spec-context.json`, and the spec moves to **Completed** in the sidebar.
+
+A spec with a [check by hand](#checking-by-hand) stays at **Implemented** until a person has passed or skipped each step.
 
 In the stock workflow a spec stays at **Implemented**, with a yellow beaker in the sidebar, until a clean converge pass completes it or you press **Mark complete**. A completed spec's footer reads **Run complete** and offers **Converge**, **Archive** and **Reactivate**.
 

@@ -389,8 +389,11 @@ export function renderVerifyChecklist(steps: VerifyStep[], interactive: boolean,
     const more = folded.size
         ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>`
         : '';
+    const fix = interactive && steps.some((s) => s.state === 'fail')
+        ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>'
+        : '';
     const counts = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(steps)}</span>` : `<span class="sk-vc-counts">${steps.length} steps</span>`;
-    return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}</section>`;
+    return `<section class="sk-vc" id="check-by-hand" data-toc="Check by hand" data-interactive="${interactive}" data-started="${started}"><div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}${fix}</section>`;
 }
 
 export function preprocessVerifyChecklist(markdown: string, source = markdown): string {

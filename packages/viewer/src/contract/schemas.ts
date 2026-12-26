@@ -223,6 +223,7 @@ export const VIEWER_MESSAGE_TYPES = [
     'reviewChoice',
     'pickOption',
     'verifyResult',
+    'fixFailedSteps',
     'markReviewed',
 ] as const;
 

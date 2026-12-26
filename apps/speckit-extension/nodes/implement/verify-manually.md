@@ -37,10 +37,12 @@ Rules for writing it:
 - **Start every path from a state the reader can reach**, not from where the implementation happened to be.
 - **Include the boring ones.** The dead button is always on the path somebody assumed was fine.
 
-Then **stop and ask the person to run it.** Do not mark the spec complete on your own reading of the code. When they report back, record what they found:
+Then **stop and ask the person to run it**, and never tick a step yourself: a tick says a person saw it. In the viewer they press **Pass**, **Fail** or **Skip** on each step of `verify.md`. When they tell you here instead, write what they said into the file, a tick for a pass and one `- **Step N:** …` line under `## What did not work` or `## Skipped` for the rest, and record each passed step as a check:
 
 ```bash
-python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --concern "<what failed the click-through, or 'verified by hand'>"
+python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --verified '{"what": "<the step's Do text>", "result": "passed by hand"}'
 ```
 
-Anything that failed is work in this spec, not a follow-up: it is a requirement that was reported done and is not.
+Anything that failed is work in this spec, not a follow-up: it is a requirement that was reported done and is not. Fix it, then ask the person to check that step again.
+
+**Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`, or the input says `workflow engine step`): write `verify.md`, leave every step open and go on with the rest of the run. While a step is open, converge leaves the spec at `implemented`. Say in your summary: `Waits for a person's check: <n> steps in <feature_directory>/verify.md`.

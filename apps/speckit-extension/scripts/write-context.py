@@ -627,6 +627,43 @@ def fold_plan_tasks(feature_dir: Path, by: str) -> Path | None:
     return target
 
 
+_HAND_STEP = re.compile(r"^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*")
+_HAND_ENTRY = re.compile(r"^\s*[-*][ \t]+(?:\*{0,2}Step\s+(\d+))?")
+HAND_CHECK_WAITS = "Waits for a person's check"
+
+
+def open_hand_checks(feature_dir: Path) -> tuple[int, int]:
+    """How many steps of verify.md nobody has passed or skipped, and how many it has; (0, 0) without that document.
+
+    The same reading as the viewer's `preprocessVerifyChecklist`: a tick passes a step, and a step
+    named under "Skipped" counts as answered. An entry under "What did not work" is still open."""
+    try:
+        text = (feature_dir / "verify.md").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return 0, 0
+    if not re.search(r"^#[ \t]+Verify by hand\b", text, re.I | re.M):
+        return 0, 0
+    passed: list[bool] = []
+    skipped: set[int] = set()
+    failed: set[int] = set()
+    section, fenced = "", False
+    for line in text.splitlines():
+        if re.match(r"\s*(```|~~~)", line):
+            fenced = not fenced
+        elif fenced:
+            continue
+        elif line.startswith("#"):
+            section = line.lstrip("#").strip().lower()
+        elif step := _HAND_STEP.match(line):
+            passed.append(step.group(1) != " ")
+        elif (entry := _HAND_ENTRY.match(line)) and section == "skipped" and entry.group(1):
+            skipped.add(int(entry.group(1)))
+        elif entry and section.startswith("what did not work"):
+            failed.add(int(entry.group(1) or 0))
+    waiting = {n for n, ok in enumerate(passed, 1) if not ok and n not in skipped} | failed
+    return len(waiting), len(passed)
+
+
 def _complete_after_clean_converge(feature_dir: Path, by: str) -> Path | None:
     """Complete a spec once converge leaves every task checked, including any task it added and built.
 
@@ -634,6 +671,13 @@ def _complete_after_clean_converge(feature_dir: Path, by: str) -> Path | None:
     waiting for a second clean pass would strand the spec at `implemented`. An appended task left
     open still blocks, because then the spec is not 100%."""
     if not _feature_tasks_at_100(feature_dir):
+        return None
+    waiting, steps = open_hand_checks(feature_dir)
+    if waiting:
+        note = f"{HAND_CHECK_WAITS}: {waiting} of {steps} steps in verify.md are open"
+        set_fields(feature_dir, [f"last_action={note}"])
+        print(f"[companion] {note}. The spec stays at implemented until a person passes or skips each one, "
+              f"then marks it completed.")
         return None
     return mark_spec_complete(feature_dir, by)
 

@@ -525,6 +525,12 @@
   font-size: 13px;
 }
 
+#markdown-content .sk-vc-fix {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+
 #markdown-content .sk-vc-more { color: var(--sk-text-muted); }
 
 #markdown-content .sk-vc-showall {
