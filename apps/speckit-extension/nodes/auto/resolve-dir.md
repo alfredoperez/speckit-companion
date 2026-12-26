@@ -1,6 +1,7 @@
 ---
 id: resolve-dir
 name: Resolve the spec folder
+summary: Creates the numbered folder the new spec lives in and stores your request.
 kind: control
 command: auto
 reads: []

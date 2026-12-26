@@ -1,6 +1,7 @@
 ---
 id: quality-checklist
 name: Self-check the spec
+summary: Checks the spec once against a short quality list, fixes what fails and asks about open questions.
 kind: author
 command: specify
 reads: [draft-spec]

@@ -1,6 +1,7 @@
 ---
 id: verify-manually
 name: Verify it by hand
+summary: Writes a list of things to click and what should happen, then waits for a person to try them.
 kind: gate
 command: implement
 reads: [implement-exec]

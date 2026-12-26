@@ -1,6 +1,7 @@
 ---
 id: record-verified
 name: Record what was verified
+summary: Runs the project's checks and records the results, the decisions made and how deep a review the change needs.
 kind: control
 command: implement
 reads: [implement-exec]

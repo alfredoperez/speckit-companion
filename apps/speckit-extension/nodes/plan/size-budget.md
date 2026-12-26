@@ -1,6 +1,7 @@
 ---
 id: size-budget
 name: Apply the size budget
+summary: Reads the size of the change and decides how much plan it gets.
 kind: control
 command: plan
 reads: []

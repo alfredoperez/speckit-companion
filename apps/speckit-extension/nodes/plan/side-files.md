@@ -1,6 +1,7 @@
 ---
 id: side-files
 name: Write the design side files
+summary: Writes the research, data model and contracts when the change is big enough to need them.
 kind: author
 command: plan
 # The size budget can fold these into plan.md, so a run without them is not a

@@ -1,6 +1,7 @@
 ---
 id: orchestrate
 name: Run every step in order
+summary: Runs every step in order without stopping for approval, and stops only at a question nobody answered.
 kind: control
 command: auto
 reads: []

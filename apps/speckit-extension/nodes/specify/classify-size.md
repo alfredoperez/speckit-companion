@@ -1,6 +1,7 @@
 ---
 id: classify-size
 name: Classify the change size
+summary: Sizes the change as simple, normal or oversized, which decides the steps that follow.
 kind: control
 command: specify
 reads: [resolve-dir]

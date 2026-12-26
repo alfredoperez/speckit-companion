@@ -1,6 +1,7 @@
 ---
 id: gather-context
 name: Gather context
+summary: Reads the spec and the code it touches before planning.
 kind: investigate
 command: plan
 reads: []

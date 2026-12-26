@@ -1,6 +1,7 @@
 ---
 id: pick-blocks
 name: Pick the plan's blocks
+summary: Adds call paths, code, states or a screen sketch to the plan where the change needs one.
 kind: author
 command: plan
 reads: [plan-doc]

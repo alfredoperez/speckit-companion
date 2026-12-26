@@ -1,6 +1,7 @@
 ---
 id: draft-spec
 name: Draft the spec
+summary: Writes the spec, with stories, requirements and how you will know it works.
 kind: author
 command: specify
 writes: spec.md

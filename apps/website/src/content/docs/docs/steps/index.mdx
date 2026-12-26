@@ -81,7 +81,7 @@ When specify settles, **Specification** is checked in the rail, the badge reads 
 
 Plan always writes `plan.md`: a summary, a check against the constitution, and the project structure. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
 
-Six optional nodes add review sections, and you turn each one on in the [Workflow Builder](/docs/customize/workflow-builder), or all six with its More checks template. Specify gets **Decisions needed** (the problem, the biggest unknown, the assumption to check) and **Open questions**. Plan gets its own **Decisions needed** (the decision, the riskiest file, what must not break), the approach with the ones it skipped, and a do-this, see-that list to check by hand, where each step is marked **Pass**, **Fail** or **Skip** and a skip keeps your reason. Tasks can put each story's tests in the files the area already tests in. The viewer draws each section when it is there and shows nothing when it is not.
+[Optional nodes](#optional-nodes) add more: a **Decisions needed** card at the top, the approach with the ones it skipped, and a do-this, see-that list to check by hand. **Verify it by hand**, in Implement, writes that list to its own `verify.md`, where you mark each step **Pass**, **Fail** or **Skip** and a skip keeps your reason. The viewer draws each section when it is there and shows nothing when it is not.
 
 When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Next: Tasks**.
 
@@ -157,6 +157,33 @@ Spec Kit works on the feature of your current branch. Companion names the spec i
 With the Companion Spec Kit extension installed, [the Overview](/docs/results/the-overview) lists **Converge** after Implement with how long it took. Only the first pass is timed.
 
 Converge compares the code with one feature's own documents.
+
+## Optional nodes
+
+These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/workflow-builder), swap it in with **Replace** when it stands in for a shipped node, or start from a template that has it.
+
+| Step | Node | What it does | Templates that turn it on |
+| --- | --- | --- | --- |
+| Specify | **Treat the change as small** | Runs the change as small, with one short spec and then the code. A high-risk change still runs the full pipeline. | Turbo |
+| Specify | **Draft the spec as a fix contract** | Writes the spec for a bug as what happens today, what should happen and what must not change. | None |
+| Specify | **Quality checklist, blocking** | Holds the spec until every item on the quality checklist passes, and asks you about what it can't settle. | None |
+| Specify | **Resolve the spec folder, on a branch** | Creates the spec's folder and a git branch named after it, numbered past every branch's specs. | Brownfield |
+| Specify | **Resolve the spec folder, in its own worktree** | Starts the spec in a new git worktree beside the project, on a branch named after the spec, so two specs never edit the same files. | None |
+| Specify | **Open with what to review** | Opens the spec with the problem, the biggest unknown and one assumption for you to confirm. | More checks |
+| Specify | **List the open questions** | Lists what the code could not answer, and the tests and shared code this change touches. | More checks |
+| Specify | **Ask first when unclear** | Asks up to three questions before drafting when the request is unclear, instead of writing on a guess. | None |
+| Specify | **Ask about an open choice** | On a small change, asks the one choice your request left open and waits for your answer. Larger changes ask it in the plan. | More checks |
+| Specify | **Read the project file** | Reads the project's mission, non-goals and stack before drafting, and flags a spec that contradicts a non-goal. | None |
+| Specify | **Find the spec this change follows** | Finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting. | Forward specs |
+| Plan | **Open with what to review** | Opens the plan with the one choice to make, the riskiest file and what must not break. | More checks |
+| Plan | **Name the approach and the ones not taken** | Names the chosen approach and why each obvious alternative lost. | More checks |
+| Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | More checks |
+| Plan | **Mark claims nobody checked** | Makes every claim in the plan about today's code cite a file and line, or say it is unverified. | More checks |
+| Plan | **Ask about an open choice** | Asks the plan's one open choice at the review stop, waits for your answer, and corrects the plan if you pick another option. | More checks |
+| Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | Brownfield |
+| Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | More checks |
+| Tasks | **Cite constrained fields** | Points the task that builds a field with a rule to that field in the data model. | None |
+| Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Brownfield, More checks |
 
 ## Auto
 
