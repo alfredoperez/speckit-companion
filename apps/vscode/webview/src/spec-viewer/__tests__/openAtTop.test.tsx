@@ -3,7 +3,7 @@
  */
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { App } from 'speckit-viewer/view/App';
+import { App } from 'speckit-viewer/view';
 import { mockNavState } from '../components/__stories__/mockData';
 import { navState } from '../signals';
 
