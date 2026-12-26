@@ -7,6 +7,8 @@ import { inFront, useModal } from './useModal';
 
 interface Props {
     hook: StockHookRow;
+    /** The card it was opened from, when its command stands on more than one. */
+    at?: string;
     /** The step's command, in this project's spelling, which the hook runs around. */
     command: string;
     narrow?: boolean;
@@ -69,7 +71,9 @@ function Facts({ hook, command }: { hook: StockHookRow; command: string }) {
 }
 
 /** The wide popover: floats beside the row, Escape or a click away closes it, focus goes back. */
-function useBeside(box: { current: HTMLDivElement | null }, hook: StockHookRow, active: boolean, onClose: () => void) {
+function useBeside(
+    box: { current: HTMLDivElement | null }, hook: StockHookRow, at: string | undefined, active: boolean, onClose: () => void,
+) {
     const [place, setPlace] = useState<{ top: number; left: number } | null>(null);
     const close = useRef(onClose);
     close.current = onClose;
@@ -79,17 +83,17 @@ function useBeside(box: { current: HTMLDivElement | null }, hook: StockHookRow, 
         const opener = document.activeElement as HTMLElement | null;
         box.current?.focus();
         const row = () => Array.from(document.querySelectorAll<HTMLElement>('[data-stock-hook]'))
-            .find(el => el.dataset.stockHook === hookKey(hook)) ?? null;
+            .find(el => el.dataset.stockHook === hookKey(hook) && (at === undefined || el.dataset.at === at)) ?? null;
         const position = () => {
-            const at = row()?.getBoundingClientRect();
+            const beside = row()?.getBoundingClientRect();
             const el = box.current;
-            if (!at || !el) { return; }
+            if (!beside || !el) { return; }
             const vw = document.documentElement.clientWidth || window.innerWidth;
             const vh = document.documentElement.clientHeight || window.innerHeight;
             const width = Math.min(WIDTH, vw - EDGE * 2);
-            const right = at.right + GAP + width <= vw - EDGE;
-            const left = right ? at.right + GAP : Math.max(EDGE, at.left - GAP - width);
-            const top = Math.min(Math.max(at.top, EDGE), Math.max(EDGE, vh - el.offsetHeight - EDGE));
+            const right = beside.right + GAP + width <= vw - EDGE;
+            const left = right ? beside.right + GAP : Math.max(EDGE, beside.left - GAP - width);
+            const top = Math.min(Math.max(beside.top, EDGE), Math.max(EDGE, vh - el.offsetHeight - EDGE));
             setPlace({ top, left });
         };
         const onKey = (event: KeyboardEvent) => {
@@ -114,7 +118,7 @@ function useBeside(box: { current: HTMLDivElement | null }, hook: StockHookRow, 
             const lost = !now || now === document.body || Boolean(box.current?.contains(now));
             if (lost && opener?.isConnected) { opener.focus(); }
         };
-    }, [active, hookKey(hook)]);
+    }, [active, hookKey(hook), at]);
     return place;
 }
 
@@ -126,7 +130,7 @@ function Sheet({ box, onClose }: { box: { current: HTMLDivElement | null }; onCl
 export function StockHookPopover(props: Props) {
     const { hook, narrow, inline } = props;
     const box = useRef<HTMLDivElement>(null);
-    const place = useBeside(box, hook, !narrow && !inline, props.onClose);
+    const place = useBeside(box, hook, props.at, !narrow && !inline, props.onClose);
     const own = Boolean(hook.own);
     const name = hookTitle(hook);
     const titleId = `pb-shp-${hookKey(hook)}`.replace(/[^\w-]/g, '-');
