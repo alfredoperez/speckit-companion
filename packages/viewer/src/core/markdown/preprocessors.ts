@@ -167,15 +167,17 @@ export function preprocessEntities(markdown: string): string {
 }
 
 /**
- * Render a spec quality checklist (`# … Checklist`) as grouped pass/fail report
+ * Render a spec quality checklist (`# … Checklist`) as grouped cards a person ticks
  * cards — one per `## Section`, each with a pass count. Gated on the H1 naming a
  * checklist so tasks.md (whose checkboxes live under `## Phase`) is untouched.
  */
-export function preprocessChecklist(markdown: string): string {
+export function preprocessChecklist(markdown: string, source = markdown): string {
     const h1 = markdown.match(/^#[ \t]+(.+)$/m);
     if (!h1 || !/checklist/i.test(h1[1]!)) return markdown;
 
     const lines = markdown.split('\n');
+    const sourceLines = source.split('\n');
+    let searchFrom = 0;
     const out: string[] = [];
     let group: { name: string; items: string[]; pass: number; total: number } | null = null;
     const flush = () => {
@@ -195,7 +197,10 @@ export function preprocessChecklist(markdown: string): string {
         if (group && (m = line.match(/^-[ \t]+\[([ xX])\][ \t]+(.+)$/))) {
             const ok = m[1]!.toLowerCase() === 'x';
             group.total++; if (ok) group.pass++;
-            group.items.push(`<div class="ck-item${ok ? ' ok' : ''}"><span class="ck-box">${ok ? CHECK_SVG : ''}</span><span class="ck-text">${parseInline(m[2]!)}</span></div>`);
+            const at = sourceLines.indexOf(line, searchFrom);
+            if (at >= 0) searchFrom = at + 1;
+            const tick = at >= 0 ? `data-line="${at + 1}"` : 'disabled';
+            group.items.push(`<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? ' checked' : ''}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(m[2]!)}</span></label>`);
             continue;
         }
         if (group && line.trim()) { flush(); }

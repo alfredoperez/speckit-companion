@@ -5049,7 +5049,9 @@
   border-radius: 999px;
 }
 :where(.sk-viewer) #markdown-content .ck-item {
+  position: relative;
   display: grid;
+  cursor: pointer;
   grid-template-columns: max-content 1fr;
   gap: var(--sk-space-3);
   align-items: start;
@@ -5060,6 +5062,19 @@
 }
 :where(.sk-viewer) #markdown-content .ck-item + .ck-item {
   border-top: 1px solid var(--sk-border);
+}
+:where(.sk-viewer) #markdown-content .ck-tick {
+  position: absolute;
+  inset: var(--sk-space-2) auto auto var(--sk-space-4);
+  width: 16px;
+  height: 16px;
+  margin: 1px 0 0;
+  opacity: 0;
+  cursor: inherit;
+}
+:where(.sk-viewer) #markdown-content .ck-tick:focus-visible + .ck-box {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
 }
 :where(.sk-viewer) #markdown-content .ck-box {
   width: 16px;
@@ -5076,7 +5091,7 @@
   width: 10px;
   height: 10px;
 }
-:where(.sk-viewer) #markdown-content .ck-item:not(.ok) .ck-box {
+:where(.sk-viewer) #markdown-content .ck-tick:not(:checked) + .ck-box {
   border-color: var(--sk-text-muted);
   color: transparent;
   background: none;

@@ -1510,10 +1510,12 @@ function preprocessEntities(markdown) {
   }
   return out.join("\n");
 }
-function preprocessChecklist(markdown) {
+function preprocessChecklist(markdown, source = markdown) {
   const h1 = markdown.match(/^#[ \t]+(.+)$/m);
   if (!h1 || !/checklist/i.test(h1[1])) return markdown;
   const lines = markdown.split("\n");
+  const sourceLines = source.split("\n");
+  let searchFrom = 0;
   const out = [];
   let group2 = null;
   const flush = () => {
@@ -1537,7 +1539,10 @@ function preprocessChecklist(markdown) {
       const ok = m[1].toLowerCase() === "x";
       group2.total++;
       if (ok) group2.pass++;
-      group2.items.push(`<div class="ck-item${ok ? " ok" : ""}"><span class="ck-box">${ok ? CHECK_SVG : ""}</span><span class="ck-text">${parseInline(m[2])}</span></div>`);
+      const at = sourceLines.indexOf(line, searchFrom);
+      if (at >= 0) searchFrom = at + 1;
+      const tick = at >= 0 ? `data-line="${at + 1}"` : "disabled";
+      group2.items.push(`<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? " checked" : ""}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(m[2])}</span></label>`);
       continue;
     }
     if (group2 && line.trim()) {
@@ -3948,7 +3953,7 @@ function renderMarkdown(markdown) {
   markdown = preprocessTaskPhases(markdown);
   markdown = preprocessRequirements(markdown);
   markdown = preprocessEntities(markdown);
-  markdown = preprocessChecklist(markdown);
+  markdown = preprocessChecklist(markdown, source);
   markdown = preprocessPlan(markdown);
   markdown = preprocessLedgerArtifacts(markdown);
   markdown = preprocessDecisions(markdown);
