@@ -46,4 +46,4 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 
 Anything that failed is work in this spec, not a follow-up: it is a requirement that was reported done and is not. Fix it, then ask the person to check that step again.
 
-**Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`, or the input says `workflow engine step`): write `verify.md`, leave every step open and go on with the rest of the run. While a step is open, converge leaves the spec at `implemented`. Say in your summary: `Waits for a person's check: <n> steps in <feature_directory>/verify.md`.
+**Unattended** (the dispatched prompt or `.spec-context.json` says `unattended: true`, or the input says `workflow engine step`): write `verify.md`, leave every step open and go on with the rest of the run. While a step is open, the spec stays at `implemented`. Say in your summary: `Waits for a person's check: <n> steps in <feature_directory>/verify.md`.

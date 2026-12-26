@@ -61,6 +61,13 @@ class ConvergeCompletes(unittest.TestCase):
         self.write("--step", "implement", "--advance", "--by", "ai")
         self.assertNotEqual(self.status()[0], "completed")
 
+    def test_a_clean_check_from_an_earlier_build_does_not_complete_the_next(self):
+        self.implemented("- [x] **T001** done")
+        self.write("--batch", json.dumps({"requirements_check": {"ran": "worker", "found": 0}}))
+        self.write("--step", "implement", "--kind", "start", "--status", "implementing")
+        self.write("--step", "implement", "--advance")
+        self.assertEqual(self.status()[0], "implemented")
+
     def test_a_hand_check_nobody_finished_holds_the_spec_open(self):
         page = "# Verify by hand: X\n\n- [{}] **Do:** open it\n      **See:** a list\n- [ ] **Do:** reload\n      **See:** the list\n"
         self.implemented("- [x] **T001** done")

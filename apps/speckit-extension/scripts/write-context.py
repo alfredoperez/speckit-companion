@@ -174,6 +174,10 @@ def update_context(
 
     ctx = read_ctx(target)
 
+    # The check belongs to one build: an old clean answer must not complete the next one.
+    new_build = kind == "start" and step == "implement" and substep is None and ctx.get("status") not in ("completed", "archived")
+    dropped = ctx.pop("requirements_check", None) if new_build else None
+
     # Never drag a more-advanced (e.g. shipped) spec backward. Leave it fully
     # intact — this is the bug the schema reconciliation exists to prevent.
     converge_on_completed = (
@@ -186,13 +190,14 @@ def update_context(
             f"status={ctx.get('status')}; not regressing to {step}/{status}.",
             file=sys.stderr,
         )
+        if dropped is not None:
+            atomic_write(target, ctx)
         return None
 
     log = canonical_log(ctx)
     fill_required(ctx, feature_dir, branch)
     if kind == "start" and not converge_on_completed:
         _note_working_branch(ctx, feature_dir)
-
     # A start that lands after its step already finished is late, not a re-open.
     late_start = kind == "start" and substep is None and _has_complete(log, step)
     if converge_on_completed:

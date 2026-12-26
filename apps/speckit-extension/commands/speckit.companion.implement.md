@@ -1,5 +1,5 @@
 ---
-description: "Companion implement — execute tasks.md in dependency order, then converge"
+description: "Companion implement — execute tasks.md in dependency order, then converge when the check found something"
 ---
 
 ## User Input
@@ -46,7 +46,7 @@ Only if `.specify/extensions.yml` lists entries under `hooks.before_<step>` or `
 
 ## Outline
 
-Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; implement then ends at `implemented` and `converge` completes the spec.
+Execute `tasks.md` phase by phase in dependency order. Each phase is laid out as ordered **waves** split by `⟶ Wait …` join lines: a dependency map where tasks within a wave are independent and a `⟶ Wait` marks where the next tasks depend on what came before. You build every phase yourself, wave by wave, stopping at each `⟶ Wait` line until the wave above is done. Each phase is closed the moment its last task is done; a clean requirements check then completes the spec, and otherwise implement ends at `implemented` and `converge` takes the last look.
 <!-- speckit-companion:phase execute -->
 <!-- speckit-companion:node implement-exec -->
 1. Work in the `<feature_directory>` you stamped the start in, above. Load `<feature_directory>/tasks.md`, `plan.md`, and the feature spec (`spec.md`, or `<short-name>.spec.md` in a project written before this), plus `data-model.md`, `contracts/` and `research.md` if present: an option `research.md` rejected stays rejected. Read `.specify/memory/constitution.md` when it exists and follow it in the code and the tests. An exception the person granted, a `by: you` decision that names the rule, is part of the rules. A task that breaks any other rule is a problem to report, not to build.
@@ -141,7 +141,7 @@ Anything you still disagree with after that goes in your summary as an open conc
 <!-- /speckit-companion:phase execute -->
 <!-- speckit-companion:phase wrap-up -->
 <!-- speckit-companion:node complete -->
-10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off and the work validates, close the step. Implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build. When the requirements check ran and its first answer found nothing, the call below completes the spec by itself.
+10. **Close implement at `implemented`.** Once every task in `tasks.md` is checked off, the work validates and the mandatory `after_implement` hooks ran and passed, close the step. When the requirements check ran and its first answer found nothing, the call below completes the spec. Otherwise implement ends at `implemented`, and `converge` completes the spec when it finds nothing left to build.
 
    **"Validates" means the project's own checks ran and passed.** A spec MUST NOT be marked complete over a failing suite the run introduced: fix it, or leave the work open and say why. Where the checks genuinely could not be run, record that as a concern before closing, so the state reads "finished, unverified" instead of implying "finished, verified". Run from the repository root; the feature directory resolves on its own:
    ```bash
@@ -182,7 +182,7 @@ Record every boundary by **running the writer script**, never by editing `.spec-
 - **Never write the next step's start.** The next command owns it.
 <!-- /speckit-companion:part timing -->
 
-**When the close printed that the spec is completed, the run is done**: dispatch no converge, and follow "Offers held until the build is finished" in `.specify/extensions/companion/commands/reference/speckit-hooks.md` when `.specify/extensions.yml` has hooks under `after_implement`. **Otherwise the next step is `converge`.** Read `.specify/extensions/companion/commands/reference/converge-findings.md`, then dispatch `speckit.converge <feature_dir>`.
+**When the close printed that the spec is completed, the run is done**: dispatch no converge, and follow "Offers held until the build is finished" in `.specify/extensions/companion/commands/reference/speckit-hooks.md` when `.specify/extensions.yml` has hooks under `after_implement`. When it printed that the spec waits for a person's check, dispatch no converge either: the person marks the spec complete after the steps in `verify.md`. **Otherwise the next step is `converge`.** Read `.specify/extensions/companion/commands/reference/converge-findings.md`, then dispatch `speckit.converge <feature_dir>`.
 
 <!-- speckit-companion:part self-advance -->
 ## After this step
