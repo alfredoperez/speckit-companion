@@ -1,4 +1,4 @@
-import { withHeaderLine } from '../../reports/reportMeta';
+import { drawReport } from '../../reports/drawReport';
 import * as os from 'os';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -435,7 +435,7 @@ describe('Bug report panel', () => {
             await provider.show(path.join(dir, 'assessment.md'), { report: 'bugs', landing: true });
 
             expect(lastRender()[ARG.docType]).toBe('assessment');
-            expect(lastRender()[2]).toBe(withHeaderLine('assessment', ASSESSMENT));
+            expect(lastRender()[2]).toBe(drawReport('assessment', ASSESSMENT));
             expect(reportNav().kind).toBe('bug');
             expect(reportNav().page).toBeUndefined();
         });
@@ -456,7 +456,7 @@ describe('Bug report panel', () => {
             await switchTo(lastPanel(), 'story');
 
             expect(lastRender()[ARG.docType]).toBe('assessment');
-            expect(lastRender()[2]).toBe(withHeaderLine('assessment', ASSESSMENT));
+            expect(lastRender()[2]).toBe(drawReport('assessment', ASSESSMENT));
             expect(reportNav().page).toBeUndefined();
             expect(droppedMessages()).toHaveLength(0);
         });
@@ -479,7 +479,7 @@ describe('Bug report panel', () => {
 
             await switchTo(panel, 'fix');
             expect(lastRender()[ARG.docType]).toBe('fix');
-            expect(lastRender()[2]).toBe(withHeaderLine('fix', fs.readFileSync(path.join(CART, 'fix.md'), 'utf-8')));
+            expect(lastRender()[2]).toBe(drawReport('fix', fs.readFileSync(path.join(CART, 'fix.md'), 'utf-8')));
             expect(reportNav().page).toBeUndefined();
 
             await switchTo(panel, 'story');
@@ -611,7 +611,7 @@ describe('Bug report panel', () => {
             await provider.refreshIfDisplaying(path.join(dir, 'assessment.md'));
 
             expect(lastRender()[ARG.docType]).toBe('assessment');
-            expect(lastRender()[2]).toBe(withHeaderLine('assessment', ASSESSMENT));
+            expect(lastRender()[2]).toBe(drawReport('assessment', ASSESSMENT));
             expect(reportNav().page).toBeUndefined();
         });
 

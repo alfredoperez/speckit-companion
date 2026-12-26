@@ -43,7 +43,7 @@ export function showAnswerEditor(button: HTMLElement): void {
     const reportDocument = navState.value?.currentDoc;
     if (!question || !reportDocument) return;
     const index = parseInt(question.dataset.question ?? '', 10);
-    const asked = writtenQuestion(index) ?? question.querySelector('.rp-question__text')?.textContent?.trim() ?? '';
+    const asked = question.dataset.asked ?? writtenQuestion(index) ?? question.querySelector('.rp-question__text')?.textContent?.trim() ?? '';
     if (!asked) return;
 
     closeInlineEditor();

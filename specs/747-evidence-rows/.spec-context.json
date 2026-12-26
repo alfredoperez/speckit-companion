@@ -1,0 +1,295 @@
+{
+  "workflow": "companion",
+  "specName": "Checks and findings are rows, the failed one first",
+  "branch": "1221-evidence-rows",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:20:04.896Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.500Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.702Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.703Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.704Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.705Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:20:07.829Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:20:07.997Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:20:07.998Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:20:07.998Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T20:20:08.025Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T20:28:31.625Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T20:28:31.859Z"
+    }
+  ],
+  "request": "#1221 Draw checks and findings as rows, the failed one first\n\nPart of #1218.\n\nA bug Test lists its checks in a table with the command in the second column. A long command pushes the result and the note out of view, so the one thing the reader came for needs a sideways scroll.\n\n## Today\n\n| Page | What is wrong | Today's picture |\n|---|---|---|\n| Test, 1180px | In \"Checks Performed\" a long one-line command pushes Result and Notes out of view. | `bug/test-light.png` |\n| Test | A failed check sits wherever the document listed it, between passed ones. | `bug/test-discount-failed-light.png` |\n| Research | Findings are bullets that end in raw source and confidence text. | `idea/research-light.png` |\n\n## Picked\n\n**E2 · Result first, command folded.** Each check is a row: its result, then its name, then its note. The command is folded behind the word \"Command\". A failed check comes first with its note open. Research findings use the same rows.\n\nDesign: [Proposal · Bug and idea documents](https://app.paper.design/file/01M6Z00NZ71K1KY96EH2WA663J/Pa1I), board \"Part 3 · Evidence rows\". Option picture: `Bug and idea documents design brief - option E2.jpg`. The board's states still draw the command open; the pick is folded.\n\n## Done when\n\n- Each check shows its result first, then its name and note.\n- The command opens when you press \"Command\" and is hidden until then.\n- A failed check is the first row. Then passed, then skipped and not run.\n- Nothing on the Test page scrolls sideways at 1180px or at 420px.\n- A finding marked as an assumption looks different from a finding with a source.\n- A Test with no checks table shows its summary alone.\n- The rest of the page is unchanged.\n\n<details><summary>Technical details</summary>\n\n- Reuse the rows the Overview's \"Verified\" list already ships. Limit found while drawing: that row has a fixed width and only three kinds (check, warn, quote).\n- Results come from `BUG_CHECK_RESULTS` (pass, fail, not-run, skipped).\n- The raw \"[source: x] (confidence: y)\" text on findings is written by the stock template. The viewer can read it into the row; changing the template is an upstream ask and is not part of this ticket.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The Bug story's checks and the Decision's scorecard"
+  ],
+  "context": [
+    "area: apps/vscode reports",
+    "area: packages/viewer report styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Result, name, note, folded command",
+      "tests": [
+        "drawReport.test.ts::folds the whole command"
+      ]
+    },
+    "FR-002": {
+      "title": "Failed first",
+      "tests": [
+        "drawReport.test.ts::puts the failed check first"
+      ]
+    },
+    "FR-003": {
+      "title": "No sideways scroll"
+    },
+    "FR-004": {
+      "title": "Assumptions look different",
+      "tests": [
+        "drawReport.test.ts::shows each finding with its source"
+      ]
+    },
+    "FR-005": {
+      "title": "No word is lost",
+      "tests": [
+        "drawReport.test.ts::loses no cell"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Checks and findings are rows, the failed one first",
+  "size": "simple",
+  "source": "#1221",
+  "approach": "Draw a report section by section before the renderer sees it",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Checks and findings are rows",
+      "files": [
+        "apps/vscode/src/features/reports/evidenceRows.ts",
+        "apps/vscode/src/features/reports/drawReport.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Checks and findings are rows",
+      "files": [
+        "apps/vscode/src/features/reports/evidenceRows.ts",
+        "apps/vscode/src/features/reports/drawReport.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Checks and findings are rows",
+      "files": [
+        "apps/vscode/src/features/reports/evidenceRows.ts",
+        "apps/vscode/src/features/reports/drawReport.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "A question inside a row carries the file's exact words",
+      "why": "the answer is checked against the file",
+      "rejected": "reading it back from the page",
+      "by": "agent",
+      "at": "2026-12-26T20:28:09.179Z"
+    },
+    {
+      "decision": "Numbered findings and lists with levels stay lists",
+      "why": "their numbers and levels mean something",
+      "rejected": "rows for every list",
+      "by": "agent",
+      "at": "2026-12-26T20:28:09.179Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Test and Research pages at 1180px and 420px",
+      "result": "no sideways scroll, rows match the drawing"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "8dcc5d32",
+      "tree": "1cc8af9a75ad7593d1efe09fa915821196713bc8"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "8dcc5d32",
+      "tree": "1cc8af9a75ad7593d1efe09fa915821196713bc8"
+    },
+    {
+      "what": "Related tests",
+      "command": "npx jest apps/vscode/src/features/reports apps/vscode/src/features/spec-viewer/__tests__/bugPanel apps/vscode/src/features/spec-viewer/__tests__/ideaPanel apps/vscode/webview/src/spec-viewer/report-pages apps/vscode/webview/src/spec-viewer/editor/__tests__/answerEditor",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 17.1,
+      "result": "Snapshots:   0 total · Time:        16.235 s · Ran all test suites matching /apps\\/vscode\\/src\\/features\\/reports|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/bugPanel|apps\\/vscode\\/src\\/features\\/spec-viewer\\/__tests__\\/ideaPanel|apps\\/vscode\\/webview\\/src\\/spec-viewer\\/report-pages|apps\\/vscode\\/webview\\/src\\/spec-viewer\\/editor\\/__tests__\\/answerEditor/i.",
+      "commit": "8dcc5d32",
+      "tree": "1cc8af9a75ad7593d1efe09fa915821196713bc8"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Checks and findings are rows, the failed one first"
+    }
+  },
+  "last_action": "pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Checks tables with columns no sample shows",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/spec_context.py and 21 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:28:31.445Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:28:31.445Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T20:28:31.445Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T20:28:31.674Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T20:28:31.729Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T20:28:31.948Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

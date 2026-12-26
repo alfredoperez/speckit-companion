@@ -83,7 +83,7 @@ import { sayMoreActions } from "./sayMore";
 import { chainOf, earlierDecisions, lineageFor, resolveSpecLink, roadmapOf } from "../specs/specLineage";
 import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from "../reports/reportSet";
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
-import { withHeaderLine } from "../reports/reportMeta";
+import { drawReport } from "../reports/drawReport";
 import { featureSpecPath } from "../specs/featureSpecPath";
 import { noteSpecDispatch, resolveSpecAssistant } from "../specs/specAssistant";
 import { getSpecTerminal } from "../specs/specTerminals";
@@ -728,7 +728,7 @@ export class SpecViewerProvider {
     let emptyMessage = "This report has not been created yet.";
     if (doc.exists && doc.filePath) {
       try {
-        content = withHeaderLine(doc.type, await fs.promises.readFile(doc.filePath, "utf-8"));
+        content = drawReport(doc.type, await fs.promises.readFile(doc.filePath, "utf-8"));
       } catch (error) {
         emptyMessage = `Error reading file: ${error}`;
       }
