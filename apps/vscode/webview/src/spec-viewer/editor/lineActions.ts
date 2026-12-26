@@ -26,9 +26,10 @@ export function detectLineType(element: HTMLElement): LineType {
     }
 
     // Check if inside acceptance scenarios (numbered list with Given/When/Then)
-    const parentList = element.closest('ol');
-    if (parentList) {
-        const listText = parentList.textContent || '';
+    const parentList = element.closest('ul, ol');
+    if (parentList?.tagName === 'OL') {
+        // The items' own words: a nested list under one is not part of the scenario.
+        const listText = Array.from(parentList.children, (li) => li.querySelector('.line-content')?.textContent ?? '').join(' ');
         if (listText.includes('Given') || listText.includes('When') || listText.includes('Then')) {
             return 'acceptance';
         }
