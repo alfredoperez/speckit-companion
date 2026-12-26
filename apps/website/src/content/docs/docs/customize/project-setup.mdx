@@ -26,6 +26,20 @@ In a stock Spec Kit project, **Draw** on the Workflows tab shows that workflow o
 
 A Spec Kit preset is not one of the [Workflow Builder](/docs/customize/workflow-builder)'s presets. Those are starting points for your own Companion workflow. A Spec Kit preset replaces or wraps Spec Kit's commands and templates for the whole project.
 
-The Presets tab lists each one installed: its version, where it came from, whether it is on, its priority, and every command, template or script it provides with what it replaces. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
+The Presets tab lists each one installed: its version, whether it is on, its priority, and, once you press the row, what it replaces and where it came from. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
 
-You can search the catalog and add, update or remove a preset. Each runs `specify preset` in a terminal you can see, and asks first, naming the files it replaces and any clash. A clash warns; it never blocks. **Update** shows only for a preset Spec Kit can add again by name, since an update removes it first.
+Search looks through what is installed and what Spec Kit's catalogs hold. You can add, update, turn off or remove a preset. **Update** shows when a catalog has a newer version of one Spec Kit can add again by name, since an update removes it first. The presets Spec Kit ships come with Spec Kit itself, so upgrade Spec Kit, then remove and add them again. A clash warns; it never blocks.
+
+## Make a change
+
+Every change asks first, in the window's own dialog, with what it does and the exact command. Then it runs in the **Spec Kit setup** terminal, and the row says how it goes. One change runs at a time, so the other rows wait for it.
+
+- **It failed:** the row says so, with **Retry**. **Show terminal** in its **⋯** menu has Spec Kit's own words.
+- **Spec Kit asks again in the terminal:** the row says so. Answer it there.
+- **Nothing after 2 minutes:** the row says the terminal may be waiting for you. If VS Code can't tell when that terminal is done, **Stop waiting** in the **⋯** menu frees the other rows.
+
+## Available, or listed only
+
+**Available** holds what Spec Kit adds by name. **Listed only** holds what its community catalog shows and Spec Kit refuses to add by name. Those have **Open repository**, so you can read the source first. A project's own `.specify/preset-catalogs.yml` decides which catalogs are read and which of them can be added from.
+
+Companion reads the catalogs itself and keeps its copy outside the project, so opening the window adds no files to it.

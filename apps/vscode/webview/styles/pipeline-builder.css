@@ -2623,84 +2623,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     line-height: var(--leading-normal);
 }
 
-.pb-stock-presets {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pb-stock-preset {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    min-width: 0;
-}
-
-.pb-stock-preset-name { color: var(--text-primary); }
-
-.pb-stock-preset-note {
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
-}
-
-/* Spec Kit presets: a search row, an add row, then one block per preset. */
-.pb-spec-presets {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    min-width: 0;
-}
-
-.pb-spec-preset-find {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.pb-spec-preset-find .pb-input { flex: 1; min-width: 0; }
-
-.pb-spec-preset {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 0;
-}
-
-.pb-spec-preset-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-}
-
-.pb-spec-preset-items {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--text-xs);
-    color: var(--text-body);
-    overflow-wrap: anywhere;
-}
-
-.pb-spec-preset-problem,
-.pb-spec-preset-clash {
-    margin: 0;
-    font-size: var(--text-xs);
-    color: var(--warning);
-}
-
-.pb-spec-preset-actions {
-    display: flex;
-    gap: var(--space-2);
-}
-
-
 /* ── The card ─────────────────────────────────────────────────
    A node and the hooks that run around it are one outlined block: the before
    rows inside its top, the node, the after rows inside its bottom. Last in the
@@ -5094,6 +5016,9 @@ button.pb-sb-doc:hover .pb-sb-doc-file { text-decoration: underline; }
 
 .pb-ss-registry { align-self: flex-start; }
 
+/* Its own panel frame, so it looks the same over a stock board, a broken one and none. */
+.builder.pb-su-over { position: fixed; inset: 0; z-index: 40; background: transparent; }
+
 .pb-modal-head.pb-su-head { border-bottom: 0; }
 
 .pb-su-tabs {
@@ -5180,6 +5105,27 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 }
 
 .pb-su-facts--warn { color: var(--warning); white-space: normal; }
+.pb-su-facts--status { white-space: normal; }
+.pb-su-main .pb-pop-button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+.pb-su-group,
+.pb-su-fold { margin-top: var(--space-3); }
+
+.pb-su-fold { align-self: flex-start; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.pb-su-fold::after { content: '▾'; margin-left: 6px; }
+.pb-su-fold[aria-expanded="false"]::after { content: '▸'; }
+.pb-su-fold:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+.pb-su-short { font-size: var(--text-xs); color: var(--text-label); }
+
+/* The question before a change: over the window, as wide as its words. */
+.pb-modal.pb-su-ask { width: 480px; }
+.pb-su-ask-body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); overflow-y: auto; }
+.pb-su-ask .pb-modal-foot { justify-content: flex-end; }
+.pb-su-points { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 18px; font-size: var(--text-sm); color: var(--text-body); overflow-wrap: anywhere; }
+.pb-su-runs { display: flex; flex-direction: column; gap: 6px; }
+.pb-su-runs code { padding: var(--space-2) var(--space-3); font-size: var(--text-xs); color: var(--text-primary); background: var(--bg-hover); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+
+.pb-modal-foot .pb-su-danger { font-weight: 600; color: var(--bg-primary); background: var(--error); border-color: var(--error); }
 .pb-su-note { flex: none; font-size: var(--text-xs); color: var(--text-label); }
 .pb-su-main .pb-pop-button { flex: none; }
 
@@ -5246,7 +5192,9 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 
     .pb-modal.pb-sh,
     .pb-modal.pb-sd,
-    .pb-modal.pb-ss { width: 100%; }
+    .pb-modal.pb-ss,
+    .pb-modal.pb-su-ask { width: 100%; }
+    .pb-modal.pb-su-ask { align-self: flex-end; }
 
     .pb-sd-body { flex-direction: column; overflow-y: auto; }
     .pb-sd-list { width: auto; overflow: visible; border-right: 0; border-bottom: 1px solid var(--border); }

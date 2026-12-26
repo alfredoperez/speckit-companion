@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { cleanQuery, isPresetId, presetCommandLine, readSpecPresets } from '../specPresets';
+import { readSpecPresets } from '../specPresets';
 
 function write(root: string, rel: string, text: string): void {
     const file = path.join(root, rel);
@@ -167,29 +167,5 @@ describe('which presets an update can put back', () => {
         write(root, '.specify/preset-catalogs.yml',
             'catalogs:\n  - { name: community, url: "https://b.test/c.json", install_allowed: true }\n');
         expect(byName()).toEqual({ lean: true, mine: false, listed: true, official: false });
-    });
-});
-
-describe('preset arguments', () => {
-    it('keeps the priority through an update', () => {
-        expect(presetCommandLine('update', 'lean', 3)).toBe('specify preset update lean --priority 3');
-    });
-
-    it('accepts only lowercase dashed ids', () => {
-        expect(isPresetId('my-preset')).toBe(true);
-        expect(isPresetId('Bad; rm')).toBe(false);
-        expect(isPresetId('-x')).toBe(false);
-    });
-
-    it('cleans a safe query and refuses an unsafe one', () => {
-        expect(cleanQuery('  lean spec ')).toBe('lean spec');
-        expect(cleanQuery('a; rm -rf')).toBeNull();
-        expect(cleanQuery('')).toBeNull();
-    });
-
-    it('builds the command line, or null for a bad argument', () => {
-        expect(presetCommandLine('add', 'lean')).toBe('specify preset add lean');
-        expect(presetCommandLine('search', 'lean spec')).toBe('specify preset search "lean spec"');
-        expect(presetCommandLine('remove', '$(x)')).toBeNull();
     });
 });

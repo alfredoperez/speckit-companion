@@ -2,7 +2,8 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
-import { SetupItem, SetupKind } from '../../protocol/setup';
+import { SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
+import { isNewer, worksWith } from './specCatalogs';
 import { readSpecPresets } from './specPresets';
 
 type Doc = Record<string, unknown>;
@@ -117,16 +118,68 @@ function bundles(root: string): SetupItem[] {
     });
 }
 
-function presets(root: string): SetupItem[] {
-    return readSpecPresets(root).map(preset => ({
-        id: preset.id, name: preset.name, version: preset.version, description: preset.description, author: '',
-        enabled: preset.enabled, facts: tally(preset.items.length, 'file'), details: [],
-        file: path.join(SPECIFY, 'presets', preset.id, 'preset.yml'), problem: preset.problem,
-    }));
+function presets(root: string, catalog: SetupCatalog | undefined, cli: string): SetupItem[] {
+    return readSpecPresets(root).map(preset => {
+        const replaces = preset.items
+            .map(item => (item.strategy === 'replace' ? item.replaces : `${item.replaces} (${item.strategy})`)).join(', ');
+        return {
+            id: preset.id, name: preset.name || preset.id, version: preset.version, description: preset.description, author: '',
+            enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${preset.priority}`),
+            details: [
+                ...(replaces ? [{ label: 'Replaces', value: replaces }] : []),
+                { label: 'From', value: preset.source === 'local' && !preset.byName ? 'a folder or an address' : preset.source === 'local' ? 'Spec Kit' : `the ${preset.source} catalog` },
+            ],
+            priority: preset.priority,
+            // An update removes it first, so one that can't be added again by name never gets the offer.
+            latest: preset.byName ? newer(catalog, preset, cli) : undefined,
+            warning: preset.clashes.length
+                ? `Overlaps ${preset.clashes.join(', ')}: Companion's hooks or templates may be bypassed.` : undefined,
+            file: preset.problem ? undefined : path.join(SPECIFY, 'presets', preset.id, 'preset.yml'), problem: preset.problem,
+        };
+    });
 }
 
-export function readInstalled(root: string): Record<SetupKind, SetupItem[]> {
-    return { extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root) };
+/** The version an update would put in place of a preset; none when Spec Kit would remove it and then refuse, or add back the copy it ships. */
+function newer(catalog: SetupCatalog | undefined, item: { id: string; version: string }, cli: string): string | undefined {
+    const entry = catalog?.available.find(offered => offered.id === item.id);
+    return entry && !entry.bundled && isNewer(entry.version, item.version) && worksWith(entry.requires, cli)
+        ? entry.version : undefined;
+}
+
+export type SetupCatalogs = Record<SetupKind, SetupCatalog>;
+
+export function unreadCatalogs(): SetupCatalogs {
+    const unread: SetupCatalog = { state: 'loading', failed: false, available: [], listed: [] };
+    return { extension: unread, bundle: unread, workflow: unread, preset: unread };
+}
+
+export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
+    return {
+        extension: extensions(root), bundle: bundles(root), workflow: workflows(root), preset: presets(root, catalogs?.preset, cli),
+    };
+}
+
+/** What the catalogs hold that the project does not have. */
+export function notInstalled(catalogs: SetupCatalogs, installed: Record<SetupKind, SetupItem[]>): SetupCatalogs {
+    const left = (kind: SetupKind): SetupCatalog => {
+        const has = new Set(installed[kind].map(item => item.id));
+        const rest = (items: SetupItem[]) => items.filter(item => !has.has(item.id));
+        return { ...catalogs[kind], available: rest(catalogs[kind].available), listed: rest(catalogs[kind].listed) };
+    };
+    return { extension: left('extension'), bundle: left('bundle'), workflow: left('workflow'), preset: left('preset') };
+}
+
+/** Answers from the project's files whether a change is there. */
+export function changeCheck(root: string, { kind, id, verb }: SetupRequest): () => boolean {
+    const now = () => readInstalled(root)[kind].find(item => item.id === id);
+    const before = now()?.version;
+    return () => {
+        const item = now();
+        if (verb === 'remove') { return !item; }
+        if (!item) { return false; }
+        if (verb === 'update') { return item.version !== before; }
+        return verb === 'add' || item.enabled === (verb === 'enable');
+    };
 }
 
 /** The manifest of something this project really has, so no other path can be opened. */

@@ -5,7 +5,7 @@
  * names and hook text — so a story shows the widths and the wrapping the panel
  * actually has to survive rather than the ones a short placeholder would.
  */
-import type { ProjectSetup, SetupItem } from '../../../../src/protocol/setup';
+import type { ProjectSetup, SetupItem, SetupCatalog } from '../../../../src/protocol/setup';
 import type {
     PipelineChoices,
     PipelineGraph,
@@ -13,7 +13,6 @@ import type {
     PipelineNode,
     PipelinePhase,
     PipelineStep,
-    SpecPreset,
     StockHook,
 } from '../../../../src/protocol/pipeline';
 
@@ -358,34 +357,12 @@ export const WHOLE = graph([AUTO, SPECIFY, PLAN, TASKS, IMPLEMENT], {
     workflows: { available: ['shipped', 'bugfix'], active: '' },
 });
 
-/** Spec Kit presets as the host sends them, one of which overlaps a command the Companion hooks. */
-export const SPEC_PRESETS: SpecPreset[] = [
-    {
-        id: 'acme-house-style', name: 'Acme House Style', version: '1.2.0',
-        description: 'The team\'s own spec and plan templates.', source: 'catalog',
-        enabled: true, priority: 10, byName: true, clashes: ['speckit.specify', 'spec-template'],
-        items: [
-            {
-                type: 'command', name: 'speckit.specify', replaces: 'speckit.specify',
-                strategy: 'replace', file: 'commands/speckit.specify.md',
-            },
-            {
-                type: 'template', name: 'spec-template', replaces: 'spec-template',
-                strategy: 'wrap', file: 'templates/spec-template.md',
-            },
-        ],
-    },
-    {
-        id: 'strict-plans', name: '', version: '0.3.0', description: '', source: 'local',
-        enabled: false, priority: 20, byName: false, clashes: [], problem: 'manifest has no items list',
-        items: [],
-    },
-];
-
 /** One row of Project setup. */
 export function setupItem(over: Partial<SetupItem> & { id: string; name: string }): SetupItem {
     return { version: '1.0.0', description: '', author: '', enabled: true, facts: '', details: [], ...over };
 }
+
+const NO_CATALOG: SetupCatalog = { state: 'ready', failed: false, available: [], listed: [] };
 
 export const SETUP: ProjectSetup = {
     cli: true, registry: true,
@@ -424,6 +401,44 @@ export const SETUP: ProjectSetup = {
                 file: '.specify/workflows/bugfix/workflow.yml',
             }),
         ],
-        preset: SPEC_PRESETS.map(preset => setupItem({ id: preset.id, name: preset.name || preset.id, version: preset.version })),
+        preset: [
+            setupItem({
+                id: 'lean', name: 'Lean Workflow', version: '1.0.0', latest: '1.1.0', priority: 10, facts: '5 files · priority 10',
+                description: 'Minimal core workflow commands - just the prompt, just the artifact',
+                details: [
+                    { label: 'Replaces', value: 'speckit.specify, speckit.plan, speckit.tasks' }, { label: 'From', value: 'Spec Kit' },
+                ],
+                warning: "Overlaps speckit.specify, speckit.plan: Companion's hooks or templates may be bypassed.",
+                file: '.specify/presets/lean/preset.yml',
+            }),
+            setupItem({
+                id: 'acme-house-style', name: 'Acme House Style', version: '1.2.0', enabled: false, priority: 20,
+                facts: '1 file · priority 20', description: "The team's own spec template.",
+                details: [{ label: 'Replaces', value: 'spec-template (wrap)' }, { label: 'From', value: 'a folder or an address' }],
+                file: '.specify/presets/acme-house-style/preset.yml',
+            }),
+        ],
     },
+    catalogs: {
+        extension: NO_CATALOG, bundle: NO_CATALOG, workflow: NO_CATALOG,
+        preset: {
+            state: 'ready', failed: false,
+            available: [setupItem({
+                id: 'constitution-sync', name: 'Constitution Sync', version: '1.0.0', author: 'github',
+                description: 'Keeps the templates in step with the constitution',
+            })],
+            listed: [
+                ['a11y-governance', 'A11Y Governance', '0.4.7', 'Thorsten Hindermann'],
+                ['canon-core', 'Canon Core', '0.2.0', 'Maxim Stupakov'],
+                ['fiction-book', 'Fiction Book Writing', '1.9.0', 'Andreas Daumann'],
+                ['pirate', 'Pirate Speak', '1.0.0', 'arunt14'],
+                ['screenwriting', 'Screenwriting', '1.1.0', 'Andreas Daumann'],
+                ['toc-navigation', 'Table of Contents Navigation', '1.0.0', 'Quratulain-bilal'],
+                ['vscode-ask', 'VS Code Ask Questions', '1.0.0', 'fdcastel'],
+            ].map(([id, name, version, author]) => setupItem({
+                id, name, version, author, repository: `https://github.com/example/${id}`,
+            })),
+        },
+    },
+    change: null,
 };

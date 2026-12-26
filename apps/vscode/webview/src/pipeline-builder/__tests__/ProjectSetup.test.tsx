@@ -8,8 +8,8 @@ const noop = () => undefined;
 
 function show(over: Partial<ProjectSetupProps> = {}) {
     return mount(
-        <ProjectSetup setup={SETUP} tab="extension" onTab={noop} presets={[]}
-            presetActions={{ onSearch: noop, onAdd: noop, onUpdate: noop, onRemove: noop }}
+        <ProjectSetup setup={SETUP} tab="extension" onTab={noop}
+            onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onOpenLink={noop}
             onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onClose={noop} {...over} />);
 }
 const tabs = (host: HTMLElement) => Array.from(host.querySelectorAll('[role="tab"]')).map(tab => tab.textContent);
@@ -73,5 +73,59 @@ describe('Project setup', () => {
 
     it('names the project when several are open', () => {
         expect(show({ project: 'payments-api' }).textContent).toContain('What payments-api has installed');
+    });
+});
+
+describe('a change in Project setup', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+    const lean = { kind: 'preset' as const, id: 'lean', name: 'Lean Workflow', verb: 'update' as const };
+
+    it('asks in its own dialog, shows the command, and Escape leaves the window open', async () => {
+        const seen: string[] = [];
+        const host = show({
+            tab: 'preset', onClose: () => seen.push('closed'),
+            onChange: ({ kind, id, verb }) => seen.push(`${verb} ${kind} ${id}`),
+        });
+        button(host, 'Update Lean Workflow')!.click();
+        await flush();
+        expect(host.querySelector('code')!.textContent).toBe('specify preset update lean --priority 10');
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await flush();
+        expect(host.querySelector('.pb-su-ask')).toBeNull();
+        expect(seen).toEqual([]);
+        button(host, 'Update Lean Workflow')!.click();
+        await flush();
+        Array.from(host.querySelectorAll<HTMLElement>('.pb-su-ask button')).at(-1)!.click();
+        expect(seen).toEqual(['update preset lean']);
+    });
+
+    it('holds every other row while one runs, and says what for', async () => {
+        const host = show({ tab: 'preset', setup: { ...SETUP, change: { ...lean, state: 'running' } } });
+        const add = button(host, 'Add Constitution Sync. Wait for Lean Workflow to finish')!;
+        add.click();
+        await flush();
+        expect(host.querySelector('.pb-su-ask')).toBeNull();
+        expect(button(host, 'Show terminal')).toBeDefined();
+    });
+
+    it('asks to add again, with its old priority, when a failed update left nothing installed', async () => {
+        const { installed, catalogs } = SETUP;
+        const host = show({
+            tab: 'preset',
+            setup: {
+                ...SETUP, installed: { ...installed, preset: [] },
+                catalogs: { ...catalogs, preset: { ...catalogs.preset, available: [installed.preset[0]] } },
+                change: { ...lean, state: 'failed', priority: 3 },
+            },
+        });
+        button(host, 'Retry Lean Workflow')!.click();
+        await flush();
+        expect(host.querySelector('code')!.textContent).toBe('specify preset add lean --priority 3');
+    });
+
+    it('offers only the repository for something a catalog lists but does not install', () => {
+        const host = show({ tab: 'preset' });
+        expect(button(host, 'Open the repository of Pirate Speak')).toBeDefined();
+        expect(button(host, 'Add Pirate Speak')).toBeUndefined();
     });
 });

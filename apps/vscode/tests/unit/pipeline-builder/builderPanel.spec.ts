@@ -65,7 +65,7 @@ function openPanel(): Panel {
         { uri: vscode.Uri.file(workspace) },
     ];
     PipelineBuilderPanel.show(
-        { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+        { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
         vscode.window.createOutputChannel('test') as vscode.OutputChannel,
     );
     return (vscode.window.createWebviewPanel as jest.Mock).mock.results.at(-1)!.value as Panel;
@@ -904,7 +904,7 @@ describe('the panel is one panel', () => {
         (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = undefined;
         const before = (vscode.window.createWebviewPanel as jest.Mock).mock.calls.length;
         PipelineBuilderPanel.show(
-            { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+            { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
             vscode.window.createOutputChannel('test') as vscode.OutputChannel,
         );
         expect((vscode.window.createWebviewPanel as jest.Mock).mock.calls.length).toBe(before);
@@ -929,7 +929,7 @@ describe('reaching the panel from the palette', () => {
     it('opens the panel when the command runs', () => {
         panel.__fireDispose();
         registerPipelineBuilderCommands(
-            { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+            { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
             vscode.window.createOutputChannel('test') as vscode.OutputChannel,
         );
         const [, run] = (vscode.commands.registerCommand as jest.Mock).mock.calls[0];
@@ -1443,20 +1443,47 @@ describe('updating a Spec Kit preset', () => {
         fs.writeFileSync(path.join(dir, '.registry'), JSON.stringify({ presets: { [id]: entry } }));
     };
 
-    it('is refused for one Spec Kit cannot add again, whatever the page asks', async () => {
+    const catalogs = (listed: string) => {
+        jest.spyOn(globalThis, 'fetch').mockImplementation(async url => {
+            const kind = /main\/(\w+)\//.exec(String(url))![1];
+            const row = (id: string, more = {}) => ({ [id]: { id, name: id, version: '9.0.0', ...more } });
+            const rows = kind !== 'presets' ? {} : String(url).includes('community') ? row(listed)
+                : { ...row('lean', { bundled: true }), ...row('house'), ...row('future', { requires: { speckit_version: '>=99' } }) };
+            return { ok: true, url: String(url), text: async () => JSON.stringify({ [kind]: rows }) } as Response;
+        });
+        fs.mkdirSync(path.join(workspace, '.storage'), { recursive: true });
+    };
+    const commands = () => (vscode.window.createTerminal as jest.Mock).mock.results
+        .flatMap(made => made.value.__commands?.() ?? []);
+
+    afterEach(() => { jest.restoreAllMocks(); });
+
+    it('runs only what this window offers: never a listed-only preset, nor an update that would only remove one', async () => {
         install('mine', { source: 'local' });
-        await panel.__receive({ type: 'presetUpdate', id: 'mine' });
-        expect(vscode.window.showWarningMessage).not.toHaveBeenCalled();
-        expect(panel.__lastPosted('notice').text).toContain('would only remove it');
+        catalogs('listed');
+        await panel.__receive({ type: 'readSetup' });
+        for (const [verb, id] of [['add', 'listed'], ['update', 'mine'], ['add', 'x; touch y'], ['remove', 'gone']]) {
+            await panel.__receive({ type: 'changeSetup', kind: 'preset', verb, id });
+        }
+        expect(commands()).toEqual([]);
+        expect(panel.__lastPosted('projectSetup').setup.catalogs.preset.listed[0].id).toBe('listed');
     });
 
-    it('asks first, naming the lost edits, the priority and the switch', async () => {
-        install('lean', { source: 'local', enabled: false, priority: 3 });
-        await panel.__receive({ type: 'presetUpdate', id: 'lean' });
-        const { detail } = (vscode.window.showWarningMessage as jest.Mock).mock.calls[0][1];
-        expect(detail).toContain('are lost');
-        expect(detail).toContain('priority 3');
-        expect(detail).toContain('turns it on');
+    it.each(['lean', 'future'])('offers no update of %s, which Spec Kit would remove and not bring up to date', async id => {
+        install(id, { source: { catalog: 'default' } });
+        catalogs('listed');
+        await panel.__receive({ type: 'readSetup' });
+        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id });
+        expect(commands()).toEqual([]);
+    });
+
+    it('updates one it can add again, and keeps its priority', async () => {
+        install('house', { source: { catalog: 'default' }, priority: 3 });
+        catalogs('listed');
+        await panel.__receive({ type: 'readSetup' });
+        await panel.__receive({ type: 'changeSetup', kind: 'preset', verb: 'update', id: 'house' });
+        await new Promise(resolve => setImmediate(resolve));
+        expect(commands()).toEqual(['specify preset update house --priority 3']);
     });
 });
 
@@ -1488,13 +1515,16 @@ describe('hooks on the steps Spec Kit runs', () => {
 });
 
 describe('Project setup', () => {
+    beforeEach(() => { jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline')); });
+    afterEach(() => { jest.restoreAllMocks(); });
+
     it('opens over the board when its command opened the panel, and lists the project once asked', async () => {
         panel.__fireDispose();
         fs.mkdirSync(path.join(workspace, '.specify', 'workflows', 'speckit'), { recursive: true });
         fs.writeFileSync(path.join(workspace, '.specify', 'workflows', 'speckit', 'workflow.yml'),
             'workflow: { id: speckit }\nsteps: [{ id: plan }]\n');
         PipelineBuilderPanel.show(
-            { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+            { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
             vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, true);
         panel = (vscode.window.createWebviewPanel as jest.Mock).mock.results.at(-1)!.value as Panel;
         await panel.__receive({ type: 'ready' });
@@ -1505,7 +1535,7 @@ describe('Project setup', () => {
 
     it('waits for a page that is still loading, instead of asking nobody', async () => {
         PipelineBuilderPanel.show(
-            { extensionPath, subscriptions: [] } as unknown as vscode.ExtensionContext,
+            { extensionPath, subscriptions: [], globalStorageUri: { fsPath: path.join(workspace, '.storage') } } as unknown as vscode.ExtensionContext,
             vscode.window.createOutputChannel('test') as vscode.OutputChannel, undefined, true);
         expect(panel.__lastPosted('openSetup')).toBeUndefined();
         await panel.__receive({ type: 'ready' });

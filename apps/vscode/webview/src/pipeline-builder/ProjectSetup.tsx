@@ -1,9 +1,11 @@
 // Project setup: what this project has installed, one tab per kind. It opens over either board.
-import { useRef } from 'preact/hooks';
-import type { SpecPreset } from '../../../src/protocol/pipeline';
-import type { ProjectSetup as Setup, SetupItem, SetupKind } from '../../../src/protocol/setup';
-import { PresetsPanel, PresetsPanelProps } from './PresetsPanel';
-import { SetupList, SetupRow } from './SetupList';
+import { useRef, useState } from 'preact/hooks';
+import { changeRuns } from '../../../src/protocol/setup';
+import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupVerb } from '../../../src/protocol/setup';
+import { MenuOption } from './Menu';
+import { SetupDialog } from './SetupDialog';
+import { RowAction, SetupGroup, SetupList, SetupRow } from './SetupList';
+import { VERB, changeLine } from './setupChanges';
 import { useModal } from './useModal';
 
 const TABS: Array<{ kind: SetupKind; label: string }> = [
@@ -23,8 +25,13 @@ export interface ProjectSetupProps {
     narrow?: boolean;
     /** On a stock board: the workflow it draws, and how to draw another. */
     board?: { drawn?: string; drawable: string[]; onDraw: (id: string) => void };
-    presets: SpecPreset[];
-    presetActions: Omit<PresetsPanelProps, 'presets'>;
+    /** Run a change the dialog said yes to. */
+    onChange: (request: SetupRequest) => void;
+    onShowTerminal: () => void;
+    /** Stop waiting for a change, or put away one that failed. */
+    onClearChange: () => void;
+    onReadCatalogs: () => void;
+    onOpenLink: (kind: SetupKind, id: string) => void;
     onOpenFile: (kind: SetupKind, id: string) => void;
     onOpenRegistry: () => void;
     onInstallSpecKit: () => void;
@@ -57,7 +64,64 @@ function Tabs({ setup, tab, onTab }: Pick<ProjectSetupProps, 'setup' | 'tab' | '
     );
 }
 
-function Panel(props: ProjectSetupProps & { setup: Setup }) {
+type Ask = (request: SetupRequest, item: SetupItem) => void;
+
+/** One row of a kind that can be changed here: what it offers follows its group and the change in flight. */
+function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
+    setup: Setup; item: SetupItem; group: SetupGroup; kind: SetupKind; ask: Ask;
+}) {
+    const change = props.setup.change;
+    const mine = change?.kind === kind && change.id === item.id ? change : null;
+    const waits = !mine && changeRuns(change) ? `Wait for ${change.name} to finish` : undefined;
+    const does = (verb: SetupVerb): RowAction & { id: string } => ({
+        id: verb, label: VERB[verb].does, says: `${VERB[verb].does} ${item.name}`, waits,
+        run: () => ask({ kind, id: item.id, verb }, item),
+    });
+    const terminal = { id: 'terminal', label: 'Show terminal', run: props.onShowTerminal };
+    const open = item.file ? [{
+        id: 'open', label: `Open ${item.file.split(/[\\/]/).pop()}`, run: () => props.onOpenFile(kind, item.id),
+    }] : [];
+
+    let action: RowAction | undefined;
+    let menu: Array<MenuOption & { run: () => void }> = [];
+    if (mine && changeRuns(mine)) {
+        action = terminal;
+        menu = mine.state === 'slow' && mine.blind ? [{ id: 'clear', label: 'Stop waiting', run: props.onClearChange }] : [];
+    } else if (mine) {
+        // An update that failed after Spec Kit removed the old copy leaves something to add.
+        const gone = mine.verb === 'update' && group === 'available';
+        action = {
+            label: 'Retry', says: `Retry ${item.name}`, run: () => (gone
+                ? ask({ kind, id: item.id, verb: 'add' }, { ...item, priority: mine.priority })
+                : props.onChange({ kind, id: item.id, verb: mine.verb })),
+        };
+        menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];
+    } else if (group === 'listed') {
+        action = item.repository ? {
+            label: 'Open repository', says: `Open the repository of ${item.name}`, run: () => props.onOpenLink(kind, item.id),
+        } : undefined;
+    } else if (group === 'available') {
+        action = does('add');
+    } else {
+        const verbs: SetupVerb[] = [
+            ...(item.latest ? ['update' as const] : []),
+            ...(item.problem ? [] : [item.enabled ? 'disable' as const : 'enable' as const]),
+            'remove',
+        ];
+        const main = item.latest ? 'update' : !item.enabled && !item.problem ? 'enable' : undefined;
+        action = main && does(main);
+        menu = [...open, ...verbs.filter(verb => verb !== main).map(verb => ({
+            ...does(verb), disabled: Boolean(waits), note: waits,
+        }))];
+    }
+    return (
+        <SetupRow item={group === 'installed' ? item : { ...item, facts: item.author && `by ${item.author}` }}
+            narrow={props.narrow} action={action} menu={menu}
+            status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
+    );
+}
+
+function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
     const { setup, tab, narrow, board, onOpenFile } = props;
     const items = setup.installed[tab];
     const open = (item: SetupItem) => (item.file ? [{
@@ -65,7 +129,11 @@ function Panel(props: ProjectSetupProps & { setup: Setup }) {
     }] : []);
     const row = (item: SetupItem) => <SetupRow key={item.id} item={item} narrow={narrow} menu={open(item)} />;
 
-    if (tab === 'preset') { return <PresetsPanel presets={props.presets} {...props.presetActions} />; }
+    if (tab === 'preset') {
+        return <SetupList key={tab} items={items} catalog={setup.catalogs.preset} noun="presets" onRetry={props.onReadCatalogs}
+            empty="No presets installed. A preset replaces Spec Kit's own commands and templates."
+            row={(item, group) => <ChangeRow key={item.id} {...props} kind="preset" item={item} group={group} />} />;
+    }
     if (tab === 'bundle') {
         return <SetupList key={tab} items={items} noun="bundles" row={row}
             empty="No bundles installed. A bundle adds an extension and its workflow together." />;
@@ -106,10 +174,11 @@ export function ProjectSetup(props: ProjectSetupProps) {
     const { setup, tab, project, onClose } = props;
     const box = useRef<HTMLDivElement>(null);
     useModal(box, onClose);
+    const [asking, setAsking] = useState<{ request: SetupRequest; item: SetupItem } | null>(null);
     const missing = setup !== null && !setup.cli;
 
     return (
-        <div class="pb-modal-layer">
+        <div class="builder pb-su-over"><div class="pb-modal-layer">
             <div class="pb-modal-scrim" aria-hidden="true" onClick={onClose} />
             <div ref={box} class="pb-modal pb-ss" role="dialog" aria-modal="true" aria-labelledby="pb-ss-title">
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
@@ -137,7 +206,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
                     <>
                         <Tabs setup={setup} tab={tab} onTab={props.onTab} />
                         <div class="pb-ss-body" role="tabpanel" id="pb-su-panel" aria-labelledby={`pb-su-tab-${tab}`}>
-                            {setup ? <Panel {...props} setup={setup} />
+                            {setup ? <Panel {...props} setup={setup} ask={(request, item) => setAsking({ request, item })} />
                                 : <p class="pb-su-empty" role="status">Reading the project…</p>}
                         </div>
                     </>
@@ -148,5 +217,9 @@ export function ProjectSetup(props: ProjectSetupProps) {
                 </footer>
             </div>
         </div>
+        {asking && (
+            <SetupDialog {...asking} onCancel={() => setAsking(null)}
+                onRun={() => { setAsking(null); props.onChange(asking.request); }} />
+        )}</div>
     );
 }
