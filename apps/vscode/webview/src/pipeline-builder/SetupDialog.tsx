@@ -1,13 +1,15 @@
 // Asks before a Project setup change: what it does, and the exact command.
 import { useRef, useState } from 'preact/hooks';
 import { SetupItem, SetupRequest, setupCommand } from '../../../src/protocol/setup';
-import { VERB, question } from './setupChanges';
+import { question, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
-export function SetupDialog({ request: asked, item, onRun, onCancel }: {
+export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
     /** With a `url`, even an empty one, the dialog asks for the address. */
     request: SetupRequest;
     item: SetupItem;
+    /** The project's default assistant. */
+    active?: SetupItem;
     onRun: (request: SetupRequest) => void;
     onCancel: () => void;
 }) {
@@ -16,16 +18,16 @@ export function SetupDialog({ request: asked, item, onRun, onCancel }: {
     const [url, setUrl] = useState(asked.url);
     const [keep, setKeep] = useState(false);
     const request: SetupRequest = { ...asked, ...(url !== undefined && { url: url.trim() }), ...(keep && { keep }) };
-    const command = setupCommand(request, item.priority);
-    const { does } = VERB[request.verb];
-    const { lead, points } = question(request, item);
+    const command = setupCommand(request, item, active?.id);
+    const { does } = wordsOf(request.kind, request.verb);
+    const { lead, points } = question(request, item, active);
     return (
         <div class="pb-modal-layer">
             <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
             <div ref={box} class="pb-modal pb-su-ask" role="dialog" aria-modal="true"
                 aria-labelledby="pb-su-ask-title" aria-describedby="pb-su-ask-body">
                 <div class="pb-su-ask-body" id="pb-su-ask-body">
-                    <h2 class="pb-modal-title" id="pb-su-ask-title">{url === undefined ? `${does} ${item.name}?` : `Add ${item.name} from a URL?`}</h2>
+                    <h2 class="pb-modal-title" id="pb-su-ask-title">{request.verb === 'default' ? `Make ${item.name} the default?` : url === undefined ? `${does} ${item.name}?` : `Add ${item.name} from a URL?`}</h2>
                     <p class="pb-su-empty">{lead}</p>
                     {points.length > 0 && (
                         <ul class="pb-su-points">{points.map(point => <li key={point}>{point}</li>)}</ul>

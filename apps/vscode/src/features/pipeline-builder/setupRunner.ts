@@ -2,14 +2,14 @@
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import * as vscode from 'vscode';
-import { SETUP_KINDS, SetupChange, SetupKind, SetupRequest, asksInTerminal, changeRuns } from '../../protocol/setup';
+import { CLI_WORD, SETUP_KINDS, SetupChange, SetupKind, SetupRequest, asksInTerminal, changeRuns } from '../../protocol/setup';
 import { runInTerminal } from '../../core/utils/terminalUtils';
 
 const execAsync = promisify(exec);
 
 /** The kinds this `specify` has no command for. One that does not answer in time counts as there. */
 export async function missingCommands(): Promise<SetupKind[]> {
-    const answers = await Promise.all(SETUP_KINDS.map(kind => execAsync(`specify ${kind} --help`, { timeout: 8000 })
+    const answers = await Promise.all(SETUP_KINDS.map(kind => execAsync(`specify ${CLI_WORD[kind]} --help`, { timeout: 8000 })
         .then(() => [], (error: { code?: unknown; killed?: boolean }) => (error.code === 2 && !error.killed ? [kind] : []))));
     return answers.flat();
 }
@@ -22,6 +22,7 @@ export class SetupRunner {
     onChange: () => void = () => undefined;
     private terminal: vscode.Terminal | undefined;
     private took: () => boolean = () => false;
+    private done: () => void = () => undefined;
     private turn = 0;
     private slow: ReturnType<typeof setTimeout> | undefined;
 
@@ -29,15 +30,17 @@ export class SetupRunner {
 
     get busy(): boolean { return changeRuns(this.change); }
 
-    /** `took` answers from the project's files whether the change is there. */
+    /** `took` answers from the project's files whether the change is there; `done` runs once it is. */
     async run(
         request: SetupRequest, name: string, command: string, took: () => boolean, priority?: number,
+        done: () => void = () => undefined,
     ): Promise<void> {
         if (this.busy) { return; }
         const change: SetupChange = { ...request, name, state: 'running', ...(priority && { priority }) };
         const turn = ++this.turn;
         const finish = (state: 'failed' | 'unchanged' | null) => { if (turn === this.turn) { this.finish(state); } };
         this.took = took;
+        this.done = done;
         this.set(change);
         clearTimeout(this.slow);
         this.slow = setTimeout(() => {
@@ -84,6 +87,7 @@ export class SetupRunner {
     private finish(state: 'failed' | 'unchanged' | null): void {
         if (!this.busy) { return; }
         clearTimeout(this.slow);
+        if (!state) { this.done(); }
         this.set(state && this.change ? { ...this.change, state } : null);
     }
 

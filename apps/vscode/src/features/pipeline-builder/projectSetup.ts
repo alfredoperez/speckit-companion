@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
 import { SetupCatalog, SetupItem, SetupKind, SetupRequest } from '../../protocol/setup';
+import { readAssistants } from './assistants';
 import { isNewer, worksWith } from './specCatalogs';
 import { readSpecPresets } from './specPresets';
 
@@ -163,7 +164,7 @@ export type SetupCatalogs = Record<SetupKind, SetupCatalog>;
 
 export function unreadCatalogs(): SetupCatalogs {
     const unread: SetupCatalog = { state: 'loading', failed: false, available: [], listed: [] };
-    return { extension: unread, bundle: unread, workflow: unread, preset: unread };
+    return { extension: unread, bundle: unread, workflow: unread, preset: unread, assistant: unread };
 }
 
 export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''): Record<SetupKind, SetupItem[]> {
@@ -175,6 +176,7 @@ export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''):
         }),
         workflow: workflows(root, catalogs?.workflow),
         preset: presets(root, catalogs?.preset, cli),
+        assistant: readAssistants(root, catalogs?.assistant, cli),
     };
 }
 
@@ -185,12 +187,14 @@ export function notInstalled(catalogs: SetupCatalogs, installed: Record<SetupKin
         const rest = (items: SetupItem[]) => items.filter(item => !has.has(item.id));
         return { ...catalogs[kind], available: rest(catalogs[kind].available), listed: rest(catalogs[kind].listed) };
     };
-    return { extension: left('extension'), bundle: left('bundle'), workflow: left('workflow'), preset: left('preset') };
+    return {
+        extension: left('extension'), bundle: left('bundle'), workflow: left('workflow'), preset: left('preset'), assistant: left('assistant'),
+    };
 }
 
 /** Answers from the project's files whether a change is there. */
-export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest): () => boolean {
-    const now = () => readInstalled(root)[kind].find(item => item.id === id);
+export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest, cli = ''): () => boolean {
+    const now = () => readInstalled(root, undefined, cli)[kind].find(item => item.id === id);
     const before = now()?.version;
     const count = readInstalled(root)[kind].length;
     return () => {
@@ -199,7 +203,8 @@ export function changeCheck(root: string, { kind, id, verb, url }: SetupRequest)
         if (url !== undefined) { return Boolean(item) || readInstalled(root)[kind].length > count; }
         if (verb === 'remove') { return !item; }
         if (!item) { return false; }
-        if (verb === 'update') { return item.version !== before; }
+        if (verb === 'default') { return Boolean(item.isDefault); }
+        if (verb === 'update') { return kind === 'assistant' ? !item.stale : item.version !== before; }
         return verb === 'add' || item.enabled === (verb === 'enable');
     };
 }

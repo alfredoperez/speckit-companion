@@ -1,11 +1,11 @@
 // Project setup: what this project has installed, one tab per kind. It opens over either board.
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { changeRuns, setupCommand } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupVerb } from '../../../src/protocol/setup';
 import { MenuOption } from './Menu';
 import { SetupDialog } from './SetupDialog';
 import { RowAction, SetupGroup, SetupList, SetupRow } from './SetupList';
-import { VERB, changeLine } from './setupChanges';
+import { changeLine, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
 const TABS: Array<{ kind: SetupKind; label: string }> = [
@@ -13,6 +13,7 @@ const TABS: Array<{ kind: SetupKind; label: string }> = [
     { kind: 'bundle', label: 'Bundles' },
     { kind: 'workflow', label: 'Workflows' },
     { kind: 'preset', label: 'Presets' },
+    { kind: 'assistant', label: 'Assistants' },
 ];
 
 export interface ProjectSetupProps {
@@ -41,15 +42,17 @@ export interface ProjectSetupProps {
 
 function Tabs({ setup, tab, onTab }: Pick<ProjectSetupProps, 'setup' | 'tab' | 'onTab'>) {
     const strip = useRef<HTMLDivElement>(null);
+    // A narrow panel holds only some of the tabs, and the window can open on one of the others.
+    useEffect(() => {
+        strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    }, [tab]);
     const step = (event: KeyboardEvent) => {
         const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
         if (!by) { return; }
         event.preventDefault();
         const next = (TABS.findIndex(entry => entry.kind === tab) + by + TABS.length) % TABS.length;
         onTab(TABS[next].kind);
-        const button = strip.current?.children[next] as HTMLElement | undefined;
-        button?.focus();
-        button?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+        (strip.current?.children[next] as HTMLElement | undefined)?.focus();
     };
     return (
         <div ref={strip} class="pb-su-tabs" role="tablist" aria-label="What is installed" onKeyDown={step}>
@@ -75,7 +78,7 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
     const mine = change?.kind === kind && change.id === item.id ? change : null;
     const waits = !mine && changeRuns(change) ? `Wait for ${change.name} to finish` : undefined;
     const does = (verb: SetupVerb): RowAction & { id: string } => ({
-        id: verb, label: VERB[verb].does, says: `${VERB[verb].does} ${item.name}`, waits,
+        id: verb, label: wordsOf(kind, verb).does, says: `${wordsOf(kind, verb).does} ${item.name}`, waits,
         run: () => ask({ kind, id: item.id, verb }, item),
     });
     const terminal = { id: 'terminal', label: 'Show terminal', run: props.onShowTerminal };
@@ -118,16 +121,17 @@ function ChangeRow({ item, group, kind, ask, ...props }: ProjectSetupProps & {
         action = does('add');
     } else {
         const verbs: SetupVerb[] = ([
-            ...(item.latest ? ['update'] : []),
+            ...(item.latest || item.stale ? ['update'] : []),
+            ...(item.isDefault ? [] : ['default']),
             ...(item.problem ? [] : [item.enabled ? 'disable' : 'enable']),
             'remove',
         ] as SetupVerb[]).filter(verb => !item.byHand && setupCommand({ kind, id: item.id, verb }));
-        const main = verbs.find(verb => verb === 'update') ?? verbs.find(verb => verb === 'enable');
+        const main = verbs.find(verb => verb === 'update') ?? verbs.find(verb => verb === 'enable' || verb === 'default');
         const drawn = kind === 'workflow' && props.board?.drawn === item.id;
         const draw = kind === 'workflow' && !drawn && props.board?.drawable.includes(item.id) ? [{
             id: 'draw', label: 'Draw', says: `Draw ${item.name} on the board`, run: () => props.board?.onDraw(item.id),
         }] : [];
-        note = drawn ? 'On the board' : undefined;
+        note = drawn ? 'On the board' : item.isDefault ? 'Default' : undefined;
         action = main ? does(main) : draw[0];
         menu = [...open, ...(main ? draw : []), ...verbs.filter(verb => verb !== main).map(verb => ({
             ...does(verb), disabled: Boolean(waits), note: waits,
@@ -146,6 +150,7 @@ const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
     bundle: { noun: 'bundles', empty: 'No bundles installed. A bundle adds an extension and its workflow together.' },
     workflow: { noun: 'workflows', empty: 'No workflow file here, so the board draws the installed commands.' },
     preset: { noun: 'presets', empty: "No presets installed. A preset replaces Spec Kit's own commands and templates." },
+    assistant: { noun: 'assistants', empty: "No assistant set up. Add one, and Spec Kit writes its commands for it." },
 };
 
 function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
@@ -169,6 +174,9 @@ function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask }) {
                 <p class="pb-pop-empty">
                     A run picks its workflow when it starts, with <span class="pb-mono">specify workflow run &lt;id&gt;</span>, so drawing one here changes no file.
                 </p>
+            )}
+            {tab === 'assistant' && setup.installed.assistant.length > 0 && (
+                <p class="pb-pop-empty">The default is the one Spec Kit writes for first, and the one Companion sends to when it can.</p>
             )}
             {tab === 'extension' && setup.registry && (
                 <button type="button" class="pb-pop-button pb-ss-registry" onClick={props.onOpenRegistry}>
@@ -227,7 +235,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
             </div>
         </div>
         {asking && (
-            <SetupDialog {...asking} onCancel={() => setAsking(null)}
+            <SetupDialog {...asking} active={setup?.installed.assistant.find(item => item.isDefault)} onCancel={() => setAsking(null)}
                 onRun={request => { setAsking(null); props.onChange(request); }} />
         )}</div>
     );

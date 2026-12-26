@@ -21,9 +21,9 @@ describe('Project setup', () => {
     afterEach(() => { document.body.innerHTML = ''; });
 
     it('counts what is installed on each tab, and leaves the counts out while it reads', () => {
-        expect(tabs(show())).toEqual(['Extensions3', 'Bundles1', 'Workflows2', 'Presets2']);
+        expect(tabs(show())).toEqual(['Extensions3', 'Bundles1', 'Workflows2', 'Presets2', 'Assistants3']);
         const reading = show({ setup: null });
-        expect(tabs(reading)).toEqual(['Extensions', 'Bundles', 'Workflows', 'Presets']);
+        expect(tabs(reading)).toEqual(['Extensions', 'Bundles', 'Workflows', 'Presets', 'Assistants']);
         expect(reading.textContent).toContain('Reading the project');
     });
 
@@ -164,5 +164,5 @@ it('is one banner on a tab this Spec Kit has no command for', () => {
     const host = show({ setup: { ...SETUP, unsupported: ['extension'] } });
     expect(button(host, 'Upgrade Spec Kit')).toBeDefined();
     expect(host.querySelectorAll('.pb-su-row')).toHaveLength(0);
-    expect(tabs(host)).toHaveLength(4);
+    expect(tabs(host)).toHaveLength(5);
 });

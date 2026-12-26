@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as fs from 'fs';
-import { parseIntegrationAgent, suggestIntegrationProvider } from '../integrationProvider';
+import { suggestIntegrationProvider } from '../integrationProvider';
+import { parseIntegrationAgent } from '../specKitUpgrade';
 import { getConfiguredProviderType } from '../../ai-providers/aiProvider';
 
 jest.mock('fs', () => ({
