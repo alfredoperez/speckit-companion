@@ -23,6 +23,7 @@ const config: StorybookConfig = {
     staticDirs: [
         { from: '../content/media/web', to: '/stills' },
         { from: '../assets/mascot', to: '/mascot' },
+        { from: '../assets/templates', to: '/templates' },
     ],
     // The same Mermaid build the VS Code webview loads, so diagrams draw here too.
     previewHead: (head) => `${head}<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>`,

@@ -10,7 +10,8 @@ afterEach(() => { document.body.innerHTML = ''; });
 const PRESETS: PipelinePreset[] = [
     { name: 'brownfield', label: 'Brownfield', summary: 'For a system that already exists.' },
     { name: 'more-checks', label: 'More checks', summary: 'For a careful review.' },
-    { name: 'turbo', label: 'Turbo', summary: 'For a small change.' },
+    { name: 'turbo', label: 'Turbo', summary: 'For a small change.',
+        size: 'smaller', folds: ['plan', 'tasks'], alsoWrites: [], adds: [] },
 ];
 
 function open(more: { hasProject?: boolean; active?: string } = {}) {
@@ -63,6 +64,22 @@ describe('a new workflow (FR-010)', () => {
         expect(host.querySelector('.pb-field-problem')?.textContent).toBe('There is already a workflow called bugfix.');
         await type('tight');
         expect(create().disabled).toBe(false);
+    });
+
+    it('says which steps the picked template runs and what it writes', async () => {
+        const { host } = open();
+        host.querySelector<HTMLInputElement>('input[value="preset:turbo"]')!.click();
+        await flush();
+        expect(Array.from(host.querySelectorAll('.pb-nw-facts dd')).map(el => el.textContent)).toEqual([
+            'Specify, Implement', 'spec.md, with the plan and tasks inside it', 'A smaller run than Normal']);
+    });
+
+    it('claims no facts for a preset an older installed extension sent without them', async () => {
+        const { host } = open();
+        host.querySelector<HTMLInputElement>('input[value="preset:brownfield"]')!.click();
+        await flush();
+        expect(host.querySelector('.pb-nw-details')!.textContent).toContain('For a system that already exists.');
+        expect(host.querySelector('.pb-nw-facts')).toBeNull();
     });
 
     it('asks the host to create it from the start picked', async () => {

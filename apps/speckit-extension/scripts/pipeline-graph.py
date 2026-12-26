@@ -280,6 +280,18 @@ def _parked_hooks(project_root: str) -> dict:
     return {command: entry["hooks"] for command, entry in plan.items()}
 
 
+def _preset(preset: dict) -> dict:
+    """A preset as the picker shows it: its nodes become the names of what it adds."""
+    shown = {key: value for key, value in preset.items() if key != "nodes"}
+    adds = [
+        _shipped_name(command, node) or node
+        for command, nodes in preset["nodes"].items()
+        for node in nodes if node not in assemble.default_order(command)
+    ]
+    # `review-first` runs in two steps and is one thing to a reader.
+    return {**shown, "adds": list(dict.fromkeys(adds))}
+
+
 def build_graph(project_root: str, home: str = None) -> dict:
     global _SKILLS
     _SKILLS = build.skill_catalog(project_root, home)
@@ -436,7 +448,7 @@ def build_graph(project_root: str, home: str = None) -> dict:
         "fragments": template_render.shipped_fragments(),
         # Whole configurations to start a new workflow from, so the first
         # question is "which of these is closest?" rather than a blank file.
-        "presets": build.available_presets(),
+        "presets": [_preset(p) for p in build.available_presets()],
     }
     return {
         "steps": steps,

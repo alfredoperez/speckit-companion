@@ -16,7 +16,70 @@ interface Props {
     onCreate: (name: string, from: string) => void;
 }
 
+const SHIPPED: PipelinePreset = {
+    name: 'normal', label: 'Normal', summary: 'For most changes. The shipped workflow, nothing changed.',
+};
+
+const STEPS = ['specify', 'plan', 'tasks', 'implement'];
+
+/** What each picture shows, from a real run of that template. */
+const PICTURES: Record<string, string> = {
+    normal: 'the user stories in its spec',
+    turbo: 'the approach, inside the one short spec',
+    'more-checks': 'the decisions it asks you to make',
+    'forward-specs': 'the spec that follows an earlier one',
+    classic: 'the Technical Context block in its plan',
+    brownfield: 'the list you check by hand',
+};
+
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+interface Start {
+    id: string;
+    label: string;
+    trail: string;
+    note: string;
+    /** Absent for a copy of the project's own workflow, which has no picture and no fixed facts. */
+    preset?: PipelinePreset;
+}
+
+const titled = (step: string) => step[0].toUpperCase() + step.slice(1);
+
+function Details({ start }: { start: Start }) {
+    const { preset } = start;
+    // An older installed extension sends a preset with no facts, so none are claimed for it.
+    const known = preset === SHIPPED || preset?.folds;
+    const folds = preset?.folds ?? [];
+    const runs = STEPS.filter(step => !folds.includes(step)).map(titled).join(', ');
+    const writes = ['spec.md', ...['plan', 'tasks'].filter(step => !folds.includes(step)).map(step => `${step}.md`),
+        ...(preset?.alsoWrites ?? [])].join(', ');
+    const base = document.body.dataset.pictures;
+    const shows = preset && PICTURES[preset.name];
+    const theme = document.body.classList;
+    const dark = theme.contains('vscode-dark')
+        || (theme.contains('vscode-high-contrast') && !theme.contains('vscode-high-contrast-light'));
+    return (
+        <section class="pb-nw-details" tabIndex={0} aria-label="What this template does">
+            <h3 class="pb-nw-details-title">{start.label}</h3>
+            <p class="pb-nw-details-note" aria-live="polite">{start.note}</p>
+            {preset && known && (
+                <dl class="pb-nw-facts">
+                    <dt>Runs</dt><dd>{runs}</dd>
+                    {Boolean(preset.adds?.length) && <><dt>Adds</dt><dd>{preset.adds!.join(', ')}</dd></>}
+                    <dt>Writes</dt><dd>{writes}{folds.length > 0 && `, with the ${folds.join(' and ')} inside it`}</dd>
+                    {preset.size && <><dt>Size</dt><dd>A {preset.size} run than Normal</dd></>}
+                </dl>
+            )}
+            {base && preset && shows && (
+                <figure class="pb-nw-figure">
+                    <img class="pb-nw-picture" key={preset.name} width="720" height="494" alt=""
+                        src={`${base}/${preset.name}-${dark ? 'dark' : 'light'}.webp`} />
+                    <figcaption class="pb-nw-caption">From a real run: {shows}.</figcaption>
+                </figure>
+            )}
+        </section>
+    );
+}
 
 export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel, onCreate }: Props) {
     const box = useRef<HTMLDivElement>(null);
@@ -29,12 +92,13 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
     const problem = !clean ? ''
         : !NAME.test(clean) ? 'Lowercase letters, digits and dashes: it becomes a filename.'
             : taken.includes(clean) ? `There is already a workflow called ${clean}.` : '';
-    const starts = [
-        { id: 'shipped', label: 'Normal', trail: 'as shipped', note: 'For most changes. The shipped workflow, nothing changed.' },
-        ...(hasProject ? [{ id: 'this', label: 'This project', trail: 'a copy of yours', note: '' }] : []),
-        ...(saved ? [{ id: saved, label: saved, trail: 'a copy of it', note: 'The workflow in force' }] : []),
-        ...presets.map(p => ({ id: `preset:${p.name}`, label: p.label, trail: 'preset', note: p.summary })),
+    const starts: Start[] = [
+        { id: 'shipped', label: SHIPPED.label, trail: '', note: SHIPPED.summary, preset: SHIPPED },
+        ...(hasProject ? [{ id: 'this', label: 'This project', trail: 'your copy', note: 'Copies what this project runs today, with your own changes.' }] : []),
+        ...(saved ? [{ id: saved, label: saved, trail: 'your copy', note: 'Copies the workflow in force.' }] : []),
+        ...presets.map(p => ({ id: `preset:${p.name}`, label: p.label, trail: p.size ?? '', note: p.summary, preset: p })),
     ];
+    const picked = starts.find(start => start.id === from) ?? starts[0];
 
     const submit = (event: Event) => {
         event.preventDefault();
@@ -69,22 +133,24 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
                                 onInput={e => setName((e.target as HTMLInputElement).value)} />
                             {problem && <span class="pb-field-problem" id="pb-nw-problem">{problem}</span>}
                         </label>
-                        <fieldset class="pb-nw-starts">
-                            <legend class="pb-nw-label">Start from</legend>
-                            {starts.map(start => (
-                                <label key={start.id} title={start.note || undefined}
-                                    class={`pb-nw-start${from === start.id ? ' pb-nw-start--on' : ''}`}>
-                                    <input class="pb-nw-radio" type="radio" name="pb-nw-from"
-                                        value={start.id} checked={from === start.id}
-                                        onChange={() => setFrom(start.id)} />
-                                    <span class="pb-nw-start-text">
-                                        <span class="pb-nw-start-label">{start.label}</span>
-                                        {start.note && <span class="sr-only">{`, ${start.note}`}</span>}
-                                    </span>
-                                    <span class="pb-nw-start-trail">{start.trail}</span>
-                                </label>
-                            ))}
-                        </fieldset>
+                        <div class="pb-nw-pick">
+                            <fieldset class="pb-nw-starts">
+                                <legend class="pb-nw-label">Start from</legend>
+                                {starts.map(start => (
+                                    <label key={start.id}
+                                        class={`pb-nw-start${from === start.id ? ' pb-nw-start--on' : ''}`}>
+                                        <input class="pb-nw-radio" type="radio" name="pb-nw-from"
+                                            value={start.id} checked={from === start.id}
+                                            onChange={() => setFrom(start.id)} />
+                                        <span class="pb-nw-start-text">
+                                            <span class="pb-nw-start-label">{start.label}</span>
+                                        </span>
+                                        {start.trail && <span class="pb-nw-start-trail">{start.trail}</span>}
+                                    </label>
+                                ))}
+                            </fieldset>
+                            <Details start={picked} />
+                        </div>
                     </div>
                     <footer class="pb-modal-foot">
                         <p class="pb-dm-foot-note">Nothing builds until Build</p>

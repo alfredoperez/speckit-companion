@@ -546,10 +546,10 @@ export const MovingAHookFromTheKeyboard: Story = {
 // ── Whole configurations ────────────────────────────────
 
 export const StartingFromAPreset: Story = {
-    parameters: { capture: { width: 720, height: 600 } },
+    parameters: { capture: { width: 880, height: 760 } },
     name: 'Starting from a preset',
     render: () => (
-        <div class="builder" style="width: 720px; height: 600px; transform: translateZ(0)">
+        <div class="builder" style="width: 880px; height: 760px; transform: translateZ(0)">
             <NewWorkflowModal taken={['shipped', '']} hasProject active=""
                 presets={CHOICES.presets} onCancel={noop} onCreate={noop} />
         </div>

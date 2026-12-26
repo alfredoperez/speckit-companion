@@ -4371,10 +4371,12 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-dm-tab:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 
 /* A new workflow: a name and where it starts. */
-.pb-modal.pb-nw { width: 420px; }
+.pb-modal.pb-nw { width: 800px; height: 720px; }
 
 .pb-nw-body {
     display: flex;
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
     gap: var(--space-4);
     padding: 0 var(--space-3) var(--space-4);
@@ -4441,14 +4443,56 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-nw-start-label { font-size: var(--text-sm); color: var(--text-primary); }
 .pb-nw-start--on .pb-nw-start-label { font-weight: 500; }
 
-.pb-nw-start-note { font-size: var(--text-xs); color: var(--text-label); }
-
 .pb-nw-start-trail { flex: none; font-size: var(--text-xs); color: var(--text-label); }
+
+/* The name and the list stay put; only the details scroll. */
+.pb-nw-pick { display: flex; flex: 1; gap: var(--space-4); min-height: 0; }
+.pb-nw-pick > .pb-nw-starts { flex: 0 0 232px; overflow-y: auto; }
+
+.pb-nw-details {
+    flex: 1;
+    min-width: 0;
+    padding: 0 var(--space-3) 0 var(--space-4);
+    overflow-y: auto;
+    border-left: 1px solid var(--border);
+}
+
+.pb-nw-details:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
+
+.pb-nw-details-title { margin: 0; font-size: var(--text-base); font-weight: 600; color: var(--text-primary); }
+.pb-nw-details-note { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--text-body); }
+
+.pb-nw-figure { margin: var(--space-3) 0 0; }
+
+.pb-nw-picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.pb-nw-caption { margin-top: 6px; font-size: var(--text-xs); color: var(--text-label); }
+
+.pb-nw-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px var(--space-4);
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-sm);
+}
+
+.pb-nw-facts dt { color: var(--text-label); }
+.pb-nw-facts dd { margin: 0; color: var(--text-primary); }
 
 /* Narrow: both modals are sheets; the document shows one pane at a time. */
 @container builder (max-width: 640px) {
     .pb-modal.pb-dm,
-    .pb-modal.pb-nw { width: 100%; }
+    .pb-modal.pb-nw { width: 100%; height: auto; }
+
+    .pb-nw-pick { flex: none; flex-direction: column; }
+    .pb-nw-pick > .pb-nw-starts { flex: none; overflow: visible; }
+    .pb-nw-details { padding: var(--space-4) var(--space-3) 0; overflow: visible; border-left: 0; border-top: 1px solid var(--border); }
 
     .pb-dm-head { border-bottom: 0; }
 

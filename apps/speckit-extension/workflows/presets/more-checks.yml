@@ -3,6 +3,8 @@
 # afterwards, one node or one section at a time.
 preset: More checks
 summary: For a change that needs a careful review. The spec and plan open with what to review first, open choices are asked, claims nobody checked are marked, and a person checks the result by hand before it is called done.
+size: larger
+also-writes: [verify.md]
 
 commands:
   specify:

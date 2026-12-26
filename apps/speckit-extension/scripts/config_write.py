@@ -559,7 +559,7 @@ PRESET_PREFIX = "preset:"
 
 #: A preset's own description keys. They document the preset in its own file and
 #: are not configuration, so a seeded copy does not carry them.
-_PRESET_META = ("preset:", "summary:")
+_PRESET_META = ("preset:", "summary:", "size:", "folds:", "also-writes:")
 
 
 def _preset_source(name: str) -> str:

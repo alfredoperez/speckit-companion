@@ -1,0 +1,253 @@
+{
+  "workflow": "companion",
+  "specName": "Compare templates before you pick one",
+  "branch": "1175-template-picker",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:18:33.769Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.114Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.412Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.413Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.414Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.415Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:18:35.635Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:19:43.606Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:19:43.606Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-26T03:19:43.635Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-26T03:19:59.258Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-26T03:19:59.564Z"
+    }
+  ],
+  "request": "Show what each workflow template does before you pick it\n\n## Context\n\nThe New workflow window lists the templates by name. What each one is for shows only when you hover, so choosing between Normal, Turbo and More checks is a guess.\n\n## Goal\n\nYou can compare templates before you pick one.\n\n## Acceptance criteria\n\n- The window is wide enough for a list and the details of the picked template.\n- The details say what it is for, which steps it runs, and which documents it writes.\n- A picture shows the result of a real run, in light and dark.\n- Everything works from the keyboard and in a narrow panel.\n- Creating a workflow works as it does today.\n\n<details><summary>Technical details</summary>\n\n- `apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx`; `.pb-modal.pb-nw` is 420px wide.\n- The steps come from the preset files, so they can't go stale. Pictures ship with the extension: keep them small.\n- Say \"smaller\" or \"larger\" run, not a price.\n\n</details>\n\nPart of #1151.",
+  "expectations": [
+    "A price for a run"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The window MUST say which steps the picked template runs and what it writes",
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/NewWorkflowModal.test.tsx"
+      ]
+    },
+    "FR-002": {
+      "title": "The facts MUST come from the preset files",
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-003": {
+      "title": "Creating a workflow MUST work as before, with none of the new keys in the copy",
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py"
+      ]
+    },
+    "FR-004": {
+      "title": "A picture of a real run MUST show in light and dark",
+      "assumes": "assumption"
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 2,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The New workflow window says what the picked template does and shows a real result",
+  "size": "simple",
+  "source": "#1175",
+  "approach": "Put the facts in the preset files, send them with the presets, and show them beside the list",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Preset facts, the details pane and the pictures",
+      "files": [
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Preset facts, the details pane and the pictures",
+      "files": [
+        "apps/vscode/webview/src/pipeline-builder/NewWorkflowModal.tsx",
+        "apps/speckit-extension/scripts/build-pipeline.py"
+      ],
+      "wave": "T001-T002"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "The list stays on the left and the details change on the right",
+      "why": "Two templates compare in one key press",
+      "rejected": "A grid of cards with pictures, too tall for a panel",
+      "by": "agent",
+      "at": "2026-12-26T03:19:53.222Z"
+    },
+    {
+      "decision": "The facts sit above the picture",
+      "why": "A short window would hide them under it",
+      "rejected": "The picture first",
+      "by": "agent",
+      "at": "2026-12-26T03:19:53.222Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The New workflow window says what the picked template does and shows a real result"
+    }
+  },
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether one picture says enough about a template",
+  "verified": [
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.4,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "999b8fef",
+      "tree": "d5af6c232a58e6c58e240816193a22cf19cefbd2"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "999b8fef",
+      "tree": "d5af6c232a58e6c58e240816193a22cf19cefbd2"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, apps/speckit-extension/scripts/spec_context.py, apps/speckit-extension/scripts/write-context.py and 5 more"
+    ]
+  },
+  "hookRuns": [
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 0,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:19:58.917Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 1,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:19:58.917Z"
+    },
+    {
+      "step": "implement",
+      "when": "after",
+      "anchor": "handoff",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-26T03:19:58.917Z"
+    }
+  ],
+  "convergeStartedAt": "2026-12-26T03:19:59.312Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-26T03:19:59.371Z",
+      "by": "extension",
+      "finishedAt": "2026-12-26T03:19:59.661Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

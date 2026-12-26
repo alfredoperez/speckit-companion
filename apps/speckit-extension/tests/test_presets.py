@@ -67,6 +67,16 @@ class PresetCatalog(unittest.TestCase):
                 self.assertTrue(preset["summary"].strip(),
                                 "a preset with no summary — the picker cannot explain it")
 
+    def test_the_picker_reads_what_a_preset_does(self):
+        graph = importlib.import_module("pipeline-graph")
+        shown = {p["name"]: graph._preset(p) for p in build.available_presets()}
+        self.assertEqual(shown["turbo"]["folds"], ["plan", "tasks"])
+        self.assertEqual(shown["turbo"]["size"], "smaller")
+        self.assertEqual(shown["brownfield"]["alsoWrites"], ["verify.md"])
+        self.assertIn("Verify it by hand", shown["brownfield"]["adds"])
+        self.assertEqual(shown["more-checks"]["adds"].count("Open with what to review"), 1)
+        self.assertEqual(shown["classic"]["adds"], [])
+
     def test_each_parses(self):
         for name in preset_names():
             with self.subTest(preset=name):
@@ -141,7 +151,7 @@ class SeedingAPreset(unittest.TestCase):
         written = (self.project.root / ".specify" / "companion" / "workflows"
                    / "mine.yml").read_text(encoding="utf-8")
         for line in written.splitlines():
-            self.assertFalse(line.startswith(("preset:", "summary:")), line)
+            self.assertFalse(line.startswith(config_write._PRESET_META), line)
 
     def test_the_copy_says_where_it_came_from(self):
         self.seed("classic")
