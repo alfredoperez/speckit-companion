@@ -93,10 +93,12 @@ function Join({ gates, arrow, next, previous }: {
     return (
         <div class="pb-sj" role="group" aria-label={next ? `Then ${next}` : 'At the end'}>
             {gates.map(gate => (
-                <div key={gate.id} class="pb-sj-gate" data-step={gate.id} title={gate.label}>
-                    <GateIcon />
-                    <span class="pb-sj-gate-name">{gateName(previous)}</span>
-                    <span class="pb-sj-gate-wait">waits for you</span>
+                <div key={gate.id} class="pb-sj-gate" data-step={gate.id}>
+                    <span class="pb-sj-gate-name"><GateIcon />{gateName(previous)}</span>
+                    <span class="pb-sj-gate-says">{gate.label}</span>
+                    {gate.gate && <span class="pb-sc-meta">{gate.gate.answers.join(' · ')}</span>}
+                    {gate.gate?.file && <span class="pb-sc-meta">{`shows ${gate.gate.file}`}</span>}
+                    <span class="pb-sj-gate-wait">{['Waits for you', gate.gate?.onReject].filter(Boolean).join(' · ')}</span>
                 </div>
             ))}
             {arrow && <Arrow />}

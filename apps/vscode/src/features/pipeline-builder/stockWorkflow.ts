@@ -191,7 +191,7 @@ function installedWorkflows(workspaceRoot: string): InstalledWorkflow[] {
             id: String(meta.id ?? name),
             name: String(meta.name ?? name),
             description: String(meta.description ?? '').trim(),
-            steps: steps.filter(step => step && typeof step === 'object') as Array<Record<string, unknown>>,
+            steps: rawSteps(steps),
         });
     }
     return found;
@@ -232,6 +232,58 @@ function commandStep(
         id, command, kind: 'command', label: known?.label ?? command, writes: known?.writes ?? [], hooks,
         ...(known || hooks.length ? { hookStep: step } : {}),
     };
+}
+
+type RawStep = Record<string, unknown>;
+
+const isStep = (value: unknown): value is RawStep => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const rawSteps = (value: unknown): RawStep[] => (Array.isArray(value) ? value.filter(isStep) : []);
+/** One line of a field, without the braces of a lone expression. */
+const line = (value: unknown): string => String(value ?? '').trim().split('\n')[0].replace(/^\{\{\s*([^{}]*?)\s*\}\}$/, '$1');
+
+const REJECTED: Record<string, string> = {
+    abort: 'Reject ends the run', retry: 'Reject asks you again', skip: 'Reject carries on to the next step',
+};
+
+/** The steps directly inside a branch or a loop. */
+function inside(raw: RawStep): RawStep[] {
+    const cases = isStep(raw.cases) ? Object.values(raw.cases) : [];
+    return [raw.then, raw.else, raw.steps, ...cases, raw.default].flatMap(rawSteps);
+}
+
+/** Any step of a workflow file as its card reads. A step with no `type` is a command, as Spec Kit has it. */
+function stepRow(
+    raw: RawStep, registry: Record<string, unknown> | null, installed: ReadonlySet<string>,
+): StockStepRow {
+    const id = String(raw.id ?? '');
+    const type = String(raw.type ?? 'command');
+    const command = String(raw.command ?? '');
+    const row = (kind: StockStepRow['kind'], label: string, more: Partial<StockStepRow> = {}): StockStepRow =>
+        ({ id, command: '', kind, label, writes: [], hooks: [], ...more });
+    switch (type) {
+        case 'command': return command ? commandStep(id, command, registry, installed)
+            : row('other', 'A step that names no command', { runs: 'Spec Kit refuses this workflow' });
+        case 'prompt': return row('prompt', 'Ask your assistant', { runs: line(raw.prompt) });
+        case 'shell': return row('shell', 'Run in the shell', { runs: line(raw.run) });
+        case 'gate': return row('gate', String(raw.message ?? 'Review required.').trim(), {
+            gate: {
+                answers: (Array.isArray(raw.options) ? raw.options : ['approve', 'reject']).map(String),
+                onReject: REJECTED[String(raw.on_reject ?? 'abort')] ?? '',
+                ...(raw.show_file ? { file: String(raw.show_file) } : {}),
+            },
+        });
+        case 'if':
+        case 'switch':
+            return row('branch', 'Pick one way', { runs: line(raw.condition ?? raw.expression), holds: inside(raw).length });
+        case 'while':
+        case 'do-while': {
+            const most = Number(raw.max_iterations);
+            return row('loop', most > 0 ? `Repeat, up to ${most} times` : 'Repeat', {
+                runs: `while ${line(raw.condition)}`, holds: inside(raw).length,
+            });
+        }
+        default: return row('other', 'Another kind of step', { runs: type });
+    }
 }
 
 /** The installed Spec Kit steps the board does not draw in its run: clarify, converge, and any with a hook. */
@@ -485,15 +537,7 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
     const workflow = all.find(found => found.id === drawing) ?? all[0];
 
     const steps: StockStepRow[] = workflow
-        ? workflow.steps.map(raw => {
-            const id = String(raw.id ?? '');
-            const command = String(raw.command ?? '');
-            if (raw.type !== 'gate' && command) { return commandStep(id, command, registry, installed); }
-            return {
-                id, command, kind: 'gate' as const, writes: [], hooks: [],
-                label: String(raw.message ?? 'Wait for a person').trim(),
-            };
-        })
+        ? workflow.steps.map(raw => stepRow(raw, registry, installed))
         : installedCommands(workspaceRoot).map(step =>
             commandStep(step, `speckit.${step.replace(/_/g, '.')}`, registry, installed));
     const drawn = steps.flatMap(step => step.hookStep ?? []);

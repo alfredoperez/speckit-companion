@@ -4529,6 +4529,7 @@ span.pb-sb-workflow {
 }
 
 .pb-sc-meta {
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     line-height: 16px;
@@ -4650,31 +4651,29 @@ span.pb-sb-workflow {
 .pb-sj-gate {
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: var(--space-1);
-    width: 92px;
+    width: 180px;
+    margin: 0 var(--space-3);
     box-sizing: border-box;
-    padding: var(--space-2) 6px;
-    text-align: center;
+    padding: var(--space-3);
     background: var(--bg-primary);
-    border: 1px solid var(--border);
+    border: 1px dashed var(--border-hover);
     border-radius: var(--radius-md);
 }
 
-.pb-sj-gate .pb-gate-mark { color: var(--warning); }
+.pb-sj-gate .pb-gate-mark { flex: none; color: var(--warning); }
 
 .pb-sj-gate-name {
-    font-size: var(--text-xs);
-    font-weight: 500;
-    line-height: 16px;
-    color: var(--text-primary);
-}
-
-.pb-sj-gate-wait {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     font-size: var(--text-xs);
     line-height: 16px;
     color: var(--text-label);
 }
+
+.pb-sj-gate-says { font-size: var(--text-sm); font-weight: 500; line-height: 18px; color: var(--text-primary); overflow-wrap: anywhere; }
+.pb-sj-gate-wait { font-size: var(--text-xs); line-height: 16px; color: var(--text-label); }
 
 .pb-sj-arrow { flex-shrink: 0; }
 .pb-sj-arrow--down { display: none; }
@@ -5138,13 +5137,7 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
     .pb-sj-arrow--across { display: none; }
     .pb-sj-arrow--down { display: block; order: -1; }
 
-    .pb-sj-gate {
-        flex-direction: row;
-        width: auto;
-        gap: var(--space-2);
-        padding: 6px var(--space-3);
-        border-radius: 999px;
-    }
+    .pb-sj-gate { width: 100%; margin: 0; }
 
     .pb-sb-docs { flex-direction: column; align-items: flex-start; }
     .pb-sb-docs-list { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
@@ -5626,8 +5619,6 @@ body.vscode-high-contrast {
 
 .pb-sj { flex-basis: 84px; }
 
-.pb-sj-gate { width: 76px; }
-
 .pb-sh-name {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
@@ -5639,12 +5630,6 @@ body.vscode-high-contrast {
 .pb-sh-row--yours .pb-sh-name { font-family: inherit; font-size: var(--text-sm); }
 
 @container builder (width <= 640px) {
-    .pb-sj-gate {
-        width: auto;
-        border-radius: var(--radius-md);
-    }
-
-    .pb-sj-gate-name { white-space: nowrap; }
 }
 
 .pb-sh-mark .pb-hook-icon,

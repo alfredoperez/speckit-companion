@@ -50,12 +50,21 @@ export interface StockHook {
  * no `companion.yml`, so the board is read from the project's own stock files
  * and the only thing it can change is what stock Spec Kit itself offers.
  */
+/** `other` is a kind this board has no card of its own for; its `runs` names it. */
+export type StockStepKind = 'command' | 'prompt' | 'shell' | 'gate' | 'branch' | 'loop' | 'other';
+
 export interface StockStepRow {
     id: string;
-    /** The command it dispatches. Empty for a gate, which waits for a person. */
+    /** The command it dispatches. Empty for every other kind. */
     command: string;
     label: string;
-    kind: 'command' | 'gate';
+    kind: StockStepKind;
+    /** What a step that is no command does: the prompt it sends, the line it runs, the test it makes. */
+    runs?: string;
+    /** On a gate: its answers, what a rejection does, and the file it shows. */
+    gate?: { answers: string[]; onReject: string; file?: string };
+    /** How many steps a branch or a loop holds. */
+    holds?: number;
     /** The documents a run of it writes. */
     writes: string[];
     hooks: StockHookRow[];
