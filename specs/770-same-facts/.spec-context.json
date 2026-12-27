@@ -1,0 +1,261 @@
+{
+  "workflow": "companion",
+  "specName": "The same facts on the Copilot board and in the viewer package",
+  "branch": "1265-ids-land",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:21.622Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:55.943Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:56.128Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:56.129Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:56.130Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:56.131Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:56.276Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:09:28.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:09:28.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:09:28.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:09:28.123Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:09:28.146Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:09:35.777Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:09:35.975Z"
+    }
+  ],
+  "request": "#1266 The same facts on the Copilot board and in the viewer package\n\nPart of #1261.\n\nTwo things work in VS Code and not in the places that share its viewer.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| \"Pick a state to read what it means\" does nothing in the viewer package | handler only in `apps/vscode/webview/src/spec-viewer/editor/statesSelect.ts`; not called from `packages/viewer/src/element/index.ts:120-127` |\n| Requirements never say Covered, Planned or Untested on the Copilot board or in the viewer package | `setSpecLedgerTasks` is called only under `apps/vscode/webview/src/spec-viewer/` |\n\n## Done when\n\n- Picking a state works in every viewer.\n- The same spec shows the same requirement states in VS Code, on the board and in the package.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Move `statesSelect.ts` to `packages/viewer/src/view` and call it once. Update the VS Code import and `apps/copilot-canvas/build.mjs:109`.\n- Tests: `statesSelect.test.ts`, `packages/viewer/tests/element/element.check.mjs`.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "How the board looks and moves between tabs"
+  ],
+  "context": [
+    "area: packages/viewer/src/element/index.ts",
+    "constraint: the board and the Claude Code mod belong to another lane, so the change there stays small"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The board and the package show the same requirement states",
+      "tests": [
+        "page.test.mjs::filters tasks",
+        "keeps an opened phase over a redraw",
+        "and follows an id to the spec",
+        "element.check.mjs"
+      ]
+    },
+    "FR-002": {
+      "title": "Pressing a state works in every viewer",
+      "tests": [
+        "element.check.mjs"
+      ]
+    },
+    "FR-003": {
+      "title": "A solved concern never reads as open",
+      "tests": [
+        "render.test.mjs::folds a solved concern away from the open ones",
+        "overview.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "Ids on the board follow the viewer's rule",
+      "tests": [
+        "page.test.mjs::filters tasks",
+        "keeps an opened phase over a redraw",
+        "and follows an id to the spec"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 9,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "One spec says the same in VS Code, on the board and in the package.",
+  "size": "simple",
+  "source": "#1266",
+  "approach": "Move the click code into the package and give each host the tasks text.",
+  "workingBranch": "1266-same-facts",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The board and the package show what VS Code shows",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The board and the package show what VS Code shows",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The board and the package show what VS Code shows",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The board and the package show what VS Code shows",
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest states refs ledgerSpec --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "Snapshots:   0 total · Time:        1.947 s, estimated 5 s · Ran all test suites matching /states|refs|ledgerSpec/i.",
+      "commit": "963d39d3",
+      "tree": "1bd24df300d2854e1bfb683acaae13aed8745d1b"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "963d39d3",
+      "tree": "1bd24df300d2854e1bfb683acaae13aed8745d1b"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "963d39d3",
+      "tree": "1bd24df300d2854e1bfb683acaae13aed8745d1b"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "A host of the package gives the text of tasks.md",
+      "why": "the element reads no files, and the states must show before a reader opens Tasks",
+      "rejected": "remembering the tasks when a reader opens them",
+      "by": "agent",
+      "at": "2026-12-27T03:09:34.966Z"
+    },
+    {
+      "decision": "The board uses the viewer's id code in its page",
+      "why": "one rule for where an id goes",
+      "rejected": "its own copy, which knew no decisions",
+      "by": "agent",
+      "at": "2026-12-27T03:09:34.966Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "One spec says the same in VS Code, on the board and in the package."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether the Copilot app draws the board's page as Chrome does.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 43 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:09:35.820Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:09:35.868Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:09:36.058Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

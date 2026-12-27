@@ -101,7 +101,7 @@ describe('the review parts on the page', () => {
         click(root.querySelector('[data-step="1"] [data-vc-result="fail"]'));
         expect(root.querySelector<HTMLElement>('[data-step="1"]')!.dataset.state).toBe('fail');
         expect(list.dataset.started).toBe('true');
-        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 pass1 fail1 not run');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 passed1 failed1 not run');
         click(root.querySelector('[data-step="1"] [data-vc-result="fail"]'));
         expect(list.dataset.started).toBe('false');
         expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('2 steps · 0 checked');
@@ -114,7 +114,7 @@ describe('the review parts on the page', () => {
     it('counts a step marked under a second heading in the one total', () => {
         const root = mount(`${VERIFY}\n\n## More\n\n- [ ] **Do:** Close.`);
         click(root.querySelector('[data-step="3"] [data-vc-result="pass"]'));
-        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 pass0 fail2 not run');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 passed0 failed2 not run');
         expect(Array.from(root.querySelectorAll<HTMLElement>('.sk-vc'), (l) => l.dataset.started)).toEqual(['true', 'true']);
     });
 
@@ -122,7 +122,7 @@ describe('the review parts on the page', () => {
         const root = mount(VERIFY);
         click(root.querySelector('[data-step="2"] [data-vc-result="skip"]'));
         expect(root.querySelector<HTMLElement>('[data-step="2"]')!.dataset.state).toBe('skip');
-        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 pass0 fail1 skipped1 not run');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 passed0 failed1 skipped1 not run');
         click(root.querySelector('[data-step="2"] [data-vc-result="skip"]'));
         expect(seen).toEqual([
             { type: 'verifyResult', step: 2, result: 'skip', lineNum: 5 },
@@ -143,10 +143,11 @@ describe('the review parts on the page', () => {
     });
 
     it('shows every step on Show all', () => {
-        const md = ['# Verify by hand', '', ...[1, 2, 3, 4, 5, 6].map((n) => `- [ ] **Do:** Step ${n}.`)].join('\n');
+        const list = [1, 2, 3, 4, 5, 6].map((n) => `- [ ] **Do:** Step ${n}.`).join('\n');
+        const md = `# Verify by hand\n\n${list}\n\n## More\n\n${list}`;
         const root = mount(md);
         click(root.querySelector('[data-vc-showall]'));
-        expect(root.querySelector<HTMLElement>('.sk-vc')!.dataset.all).toBe('true');
+        expect(Array.from(root.querySelectorAll<HTMLElement>('.sk-vc')).map((l) => l.dataset.all)).toEqual(['true', 'true']);
     });
 });
 
@@ -220,7 +221,7 @@ describe('the saved choices', () => {
         expect(root.querySelector<HTMLElement>('[data-step="1"]')!.dataset.state).toBe('pass');
         expect(root.querySelector<HTMLElement>('[data-step="2"]')!.dataset.state).toBe('');
         expect(root.querySelector('[data-step="2"] [data-vc-result="fail"]')!.getAttribute('aria-pressed')).toBe('false');
-        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 pass0 fail1 not run');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('1 passed0 failed1 not run');
     });
 
     it('makes each review row a commentable line', () => {

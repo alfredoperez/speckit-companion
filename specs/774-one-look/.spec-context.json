@@ -1,0 +1,231 @@
+{
+  "workflow": "companion",
+  "specName": "One look for the reading pages",
+  "branch": "1268-one-look",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:34:03.977Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.055Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.212Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.213Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.214Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.215Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:38:02.314Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:42:12.621Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:42:12.622Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:42:12.673Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:42:32.365Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:42:32.539Z"
+    }
+  ],
+  "request": "#1268 One look for running, folds and labels\n\nPart of #1261.\n\nThe same thing is drawn several ways, so a reader looks for a difference that isn't there.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| \"Running\" has three colours: amber badge, accent rail, blue tasks | `packages/viewer/styles/_content.css:448`, `_navigation.css:190`, `_ledger-tasks.css:22` |\n| Labels that mean nothing are green or purple | `_overview-dossier.css:46, 247, 281-285, 342` |\n| Folds use four different marks | `_ledger-spec.css:101-105`, `_ledger-plan.css:106` |\n| The outline is last in the tab order | `packages/viewer/src/view/App.tsx` |\n| The narrow tab strip gives no sign that there are more tabs | `packages/viewer/styles/_navigation.css` |\n\n## Done when\n\n- One colour for running on every page, in light and dark.\n- Colour only where it says a state.\n- One fold mark.\n- The keyboard reaches the outline before the document's text.\n- A cut tab strip shows there is more.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Colours come from the theme tokens.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Section colours, which are a decided design"
+  ],
+  "context": [
+    "area: packages/viewer/styles"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Running has one colour"
+    },
+    "FR-002": {
+      "title": "Labels are neutral"
+    },
+    "FR-003": {
+      "title": "One fold mark"
+    },
+    "FR-004": {
+      "title": "The outline comes first for the keyboard",
+      "tests": [
+        "openAtTop.test.tsx::puts the outline before the document in the tab order"
+      ]
+    },
+    "FR-005": {
+      "title": "A cut strip fades",
+      "tests": [
+        "NavigationBar.test.tsx::says which ends of a narrow rail hold tabs out of view"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 2,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The reading pages share one look.",
+  "size": "simple",
+  "source": "#1268",
+  "approach": "One role for running, one rule for folds.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "One running colour and fold mark, neutral labels, outline first, a fade on cut tabs",
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "One running colour and fold mark, neutral labels, outline first, a fade on cut tabs",
+      "wave": "T001-T002"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest NavigationBar openAtTop tokensScope StepTab ledgerPlan FooterActions --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 11.7,
+      "result": "Snapshots:   0 total · Time:        9.192 s · Ran all test suites matching /NavigationBar|openAtTop|tokensScope|StepTab|ledgerPlan|FooterActions/i.",
+      "commit": "93136131",
+      "tree": "b7080f401b3aa2633b596d2ac9e8017f17d8f3ce"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.7,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "93136131",
+      "tree": "b7080f401b3aa2633b596d2ac9e8017f17d8f3ce"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "93136131",
+      "tree": "b7080f401b3aa2633b596d2ac9e8017f17d8f3ce"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Running is the info colour",
+      "why": "the tasks already used it, and amber means waiting or a problem",
+      "rejected": "amber, which every other page uses for a warning",
+      "by": "agent",
+      "at": "2026-12-27T03:42:31.637Z"
+    },
+    {
+      "decision": "One rule draws a chevron on every fold",
+      "why": "new folds get it with no style of their own",
+      "rejected": "words such as Show and Hide, which name the press but look like a link",
+      "by": "agent",
+      "at": "2026-12-27T03:42:31.637Z"
+    },
+    {
+      "decision": "Section kinds keep their quiet label colours",
+      "why": "the docs describe them as a decided design",
+      "rejected": "making them neutral too",
+      "by": "agent",
+      "at": "2026-12-27T03:42:31.637Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The reading pages share one running colour and one fold mark."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "How the fade looks in a VS Code window with a theme of its own.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 48 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:42:32.403Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:42:32.442Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:42:32.610Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

@@ -30,6 +30,7 @@ viewer.record = specContext;          // the .spec-context.json, or null
 viewer.documents = documents;          // SpecDocument[]: core and action steps, related documents
 viewer.currentDoc = 'spec';
 viewer.content = specMarkdown;         // the open document's text; null while you read it
+viewer.tasksMarkdown = tasksMarkdown;  // tasks.md, for Covered, Planned or Untested beside each requirement; null without one
 viewer.addEventListener('speckit-action', (event) => {
     if (event.detail.type === 'stepperClick') viewer.content = read(event.detail.phase);
 });

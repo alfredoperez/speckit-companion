@@ -317,6 +317,23 @@ describe('NavigationBar — artifacts nested under their step', () => {
         }
     });
 
+    it('says which ends of a narrow rail hold tabs out of view', () => {
+        const c = renderBar(baseNav({ coreDocs: [doc('spec', true, 'Specification')], currentDoc: 'spec' }));
+        try {
+            const rail = c.querySelector<HTMLElement>('.doc-rail')!;
+            expect(rail.dataset.cut).toBe('');
+            Object.defineProperty(rail, 'scrollWidth', { value: 900 });
+            Object.defineProperty(rail, 'clientWidth', { value: 400 });
+            rail.dispatchEvent(new Event('scroll'));
+            expect(rail.dataset.cut).toBe('end');
+            rail.scrollLeft = 200;
+            rail.dispatchEvent(new Event('scroll'));
+            expect(rail.dataset.cut).toBe('start end');
+        } finally {
+            cleanup(c);
+        }
+    });
+
     it('keeps the step tab opening its own document even with nested children', () => {
         const c = renderBar(baseNav({
             coreDocs: [doc('plan', true, 'Plan')],

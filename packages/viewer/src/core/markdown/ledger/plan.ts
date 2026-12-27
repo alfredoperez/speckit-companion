@@ -6,6 +6,9 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
+import { parseCalls } from '../callsCard';
+import { parseScreen } from '../screenCard';
+import { parseStates } from '../statesCard';
 import { codicon, sectionHeading, statusDot } from './primitives';
 
 const H2 = /^##[ \t]+(.+?)[ \t]*$/;
@@ -31,13 +34,26 @@ function section(cls: string, id: string | null, label: string, head: string, bo
     return `<div class="pl-section"${id ? ` id="${id}"` : ''} data-toc="${escapeHtml(label)}"><div class="pl-section-head">${head}</div><div class="pl-card ${cls}">${body}</div></div>`;
 }
 
+/** The lines inside a code fence, its two marks included: a `#` there is a comment, not a heading. */
+function fencedLines(lines: string[]): Set<number> {
+    const inside = new Set<number>();
+    let open = false;
+    lines.forEach((line, at) => {
+        const mark = line.trim().startsWith('```');
+        if (open || mark) inside.add(at);
+        if (mark) open = !open;
+    });
+    return inside;
+}
+
 /** The section body under `## <title>` up to the next heading, as line indexes. */
 function sectionRange(lines: string[], title: RegExp, from = 0): { start: number; end: number } | null {
+    const fenced = fencedLines(lines);
     for (let i = from; i < lines.length; i++) {
         const m = lines[i]!.match(H2);
         if (!m || !title.test(m[1]!)) continue;
         let end = i + 1;
-        while (end < lines.length && !ANY_HEADING.test(lines[end]!)) end++;
+        while (end < lines.length && (fenced.has(end) || !ANY_HEADING.test(lines[end]!))) end++;
         return { start: i, end };
     }
     return null;
@@ -116,7 +132,8 @@ export function preprocessTechnicalContext(markdown: string): string {
 
 interface GateRow { numeral: string; name: string; verdict: Verdict; note: string }
 
-function classify(text: string): Verdict | null {
+function classify(cell: string): Verdict | null {
+    const text = cell.replace(/\*/g, '').trim();
     const t = text.replace(/^[\s✅❌⚠️✔✓☑✗✘-]+/u, '').toLowerCase();
     const raw = text.toLowerCase();
     if (/^justif/.test(t)) return 'justified';
@@ -129,7 +146,7 @@ function classify(text: string): Verdict | null {
 }
 
 function stripVerdictWord(text: string): string {
-    return text.replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s.:—–-]*/iu, '').trim();
+    return text.replace(/^(\W*)\*\*(.+?)\*\*/u, '$1$2').replace(/^[\s✅❌⚠️✔✓☑✗✘]*(pass(?:ed)?|fail(?:s|ed)?|violation|justified|n\/a|ok|compliant)\b[\s.:—–-]*/iu, '').trim();
 }
 
 function splitPrinciple(raw: string): { numeral: string; name: string } {
@@ -145,7 +162,7 @@ function readGateRows(body: string[]): GateRow[] {
     const table = readTable(body);
     if (table) {
         const col = (re: RegExp, fallback: number) => {
-            const i = table.head.findIndex((h) => re.test(h));
+            const i = table.head.findIndex((h, at) => at > 0 && re.test(h));
             return i >= 0 ? i : fallback;
         };
         const statusAt = col(/status|result|verdict|assessment|check|pass/i, 1);
@@ -175,12 +192,18 @@ function readGateRows(body: string[]): GateRow[] {
     return rows;
 }
 
-function gateOf(rows: GateRow[]): { word: string; verdict: Verdict; fails: number } {
-    const fails = rows.filter((r) => r.verdict === 'fail').length;
-    if (!fails && rows.every((r) => r.verdict === 'pending')) return { word: 'Gate pending', verdict: 'pending', fails };
-    return fails
-        ? { word: 'Gate blocked', verdict: 'fail', fails }
-        : { word: 'Gate passed', verdict: 'pass', fails };
+/** What needs a look comes first. */
+const GATE_ORDER: Verdict[] = ['fail', 'justified', 'pending', 'pass', 'na'];
+
+/** The check in a few words, and its worst verdict. */
+function gateOf(rows: GateRow[]): { word: string; verdict: Verdict } {
+    const count = (v: Verdict): number => rows.filter((r) => r.verdict === v).length;
+    const [fail, justified, pending, pass, na] = GATE_ORDER.map(count) as [number, number, number, number, number];
+    const words = [
+        fail ? `${fail} of ${rows.length} ${fail === 1 ? 'fails' : 'fail'}` : '', justified ? `${justified} justified` : '', pending ? `${pending} pending` : '',
+    ].filter(Boolean);
+    if (words.length) return { word: words.join(' · '), verdict: fail ? 'fail' : justified ? 'justified' : 'pending' };
+    return na ? { word: `${pass ? `${pass} pass · ` : ''}${na} not applicable`, verdict: 'pass' } : { word: pass === 1 ? 'Pass' : `All ${pass} pass`, verdict: 'pass' };
 }
 
 function gateRowHtml(r: GateRow): string {
@@ -191,23 +214,26 @@ function gateRowHtml(r: GateRow): string {
 
 export function preprocessConstitution(markdown: string): string {
     const lines = markdown.split('\n');
+    const fenced = fencedLines(lines);
     const out: string[] = [];
     let i = 0;
     while (i < lines.length) {
         const m = lines[i]!.match(H2);
         if (!m || !/^Constitution Check\b/i.test(m[1]!)) { out.push(lines[i++]!); continue; }
         let end = i + 1;
-        while (end < lines.length && !ANY_HEADING.test(lines[end]!)) end++;
+        while (end < lines.length && (fenced.has(end) || !ANY_HEADING.test(lines[end]!))) end++;
         const body = lines.slice(i + 1, end);
         const rows = readGateRows(body);
         if (!rows.length) { out.push(...lines.slice(i, end)); i = end; continue; }
         const gate = gateOf(rows);
-        const justified = rows.filter((r) => r.verdict === 'justified').length;
-        const news = [gate.fails ? `${gate.fails} fails` : '', justified ? `${justified} justified` : ''].filter(Boolean).join(' · ');
-        out.push(section('lg-fam-guard', 'plan-gate', 'Constitution check', sectionHeading('Constitution check', rows.length, news) + verdictMark(gate.verdict, gate.word), rows.map(gateRowHtml).join('')));
-        // Prose that is not the gate banner, a table or a verdict bullet stays below the component.
-        const keep = body.filter((l) => l.trim() && !isTableLine(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, '')));
+        const sorted = [...rows].sort((a, b) => GATE_ORDER.indexOf(a.verdict) - GATE_ORDER.indexOf(b.verdict));
+        out.push(`<details class="pl-section pl-gate" id="plan-gate" data-toc="Constitution check"${gate.verdict === 'pass' ? '' : ' open'}>` +
+            `<summary class="pl-section-head">${sectionHeading('Constitution check', rows.length)}${verdictMark(gate.verdict, gate.word)}</summary>` +
+            `<div class="pl-card lg-fam-guard">${sorted.map(gateRowHtml).join('')}</div>`);
+        // Prose that is not the gate banner, a table or a verdict bullet stays under the rows.
+        const keep = body.filter((l, k) => fenced.has(i + 1 + k) || (l.trim() && !isTableLine(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, ''))));
         if (keep.length) out.push('', ...keep, '');
+        out.push('</details>');
         i = end;
     }
     return out.join('\n');
@@ -217,13 +243,14 @@ export function preprocessConstitution(markdown: string): string {
 
 export function preprocessComplexity(markdown: string): string {
     const lines = markdown.split('\n');
+    const fenced = fencedLines(lines);
     const out: string[] = [];
     let i = 0;
     while (i < lines.length) {
         const m = lines[i]!.match(H2);
         if (!m || !/^Complexity Tracking\b/i.test(m[1]!)) { out.push(lines[i++]!); continue; }
         let end = i + 1;
-        while (end < lines.length && !ANY_HEADING.test(lines[end]!)) end++;
+        while (end < lines.length && (fenced.has(end) || !ANY_HEADING.test(lines[end]!))) end++;
         const body = lines.slice(i + 1, end);
         const table = readTable(body);
         const real = table ? table.rows.filter((r) => r[0] && !/^[[<{]/.test(r[0])) : [];
@@ -401,6 +428,9 @@ function treeStats(lines: string[]): { files: number; added: number } | null {
 
 const SUMMARY_SIGNALS = /^##[ \t]+(Technical Context|Constitution Check|Project Structure)\b/im;
 
+/** How many sentences follow the first before the rest folds. */
+const SUMMARY_SHOWN = 6;
+
 /** A plan opens with its lede: the first sentence in weight, the rest quieter, and a strip of what can be counted. */
 export function preprocessPlanSummary(markdown: string): string {
     if (!SUMMARY_SIGNALS.test(markdown)) return markdown;
@@ -415,7 +445,7 @@ export function preprocessPlanSummary(markdown: string): string {
     const first = `<strong>${parseInline(sentences[0]!)}</strong>`;
     const rest = sentences.slice(1);
     let restHtml = '';
-    if (rest.length > 2) {
+    if (rest.length > SUMMARY_SHOWN) {
         restHtml = `<details class="pl-more"><summary>Read the rest · ${rest.length} more sentences</summary><span class="pl-lede-rest">${parseInline(rest.join(' '))}</span></details>`;
     } else if (rest.length) {
         restHtml = ` ${parseInline(rest.join(' '))}`;
@@ -431,10 +461,9 @@ export function preprocessPlanSummary(markdown: string): string {
     const gateRange = sectionRange(lines, /^Constitution Check\b/i);
     const gateRows = gateRange ? readGateRows(lines.slice(gateRange.start + 1, gateRange.end)) : [];
     if (gateRows.length) {
+        // A passed check says so on its own line below.
         const g = gateOf(gateRows);
-        const word = g.fails ? 'Blocked' : g.verdict === 'pending' ? 'Pending' : 'Passed';
-        const sub = g.fails ? ` <span class="pl-stat-sub">· ${g.fails} fails</span>` : '';
-        stats.push(cellOf('Gate', `<a href="#plan-gate">${verdictMark(g.verdict, word)}</a>${sub}`));
+        if (g.verdict !== 'pass') stats.push(cellOf('Constitution check', `<a href="#plan-gate">${verdictMark(g.verdict, g.word)}</a>`));
     }
     const strip = stats.length ? `<div class="pl-stats">${stats.join('')}</div>` : '';
     const head = `<span class="lg-eyebrow">${codicon('dash')}Summary</span>`;
@@ -451,5 +480,33 @@ export function preprocessPlan(markdown: string): string {
     md = preprocessConstitution(md);
     md = preprocessComplexity(md);
     md = preprocessProjectTree(md);
-    return md;
+    return preprocessBlockHeadings(md);
+}
+
+/** How much a fence draws; 0 when it cannot be read and stays code. */
+const BLOCK_COUNTS: Record<string, { fence: RegExp; count: (body: string) => number }> = {
+    'call paths': { fence: /^```calls\b/, count: (body) => (parseCalls(body, 0).ok ? 1 : 0) },
+    states: { fence: /^```states\b/, count: (body) => { const s = parseStates(body); return s.ok ? s.states.length : 0; } },
+    screens: { fence: /^```screen\b/, count: (body) => (parseScreen(body).ok ? 1 : 0) },
+};
+
+/** The headings of call paths, states and screens carry their count, as every other section heading does. */
+function preprocessBlockHeadings(markdown: string): string {
+    const lines = markdown.split('\n');
+    const fenced = fencedLines(lines);
+    return lines.map((line, at) => {
+        const title = line.match(H2)?.[1];
+        const block = title && BLOCK_COUNTS[title.toLowerCase()];
+        if (!block || fenced.has(at)) return line;
+        let total = 0;
+        for (let i = at + 1; i < lines.length && (fenced.has(i) || !H2.test(lines[i]!)); i++) {
+            if (!block.fence.test(lines[i]!)) continue;
+            let end = i + 1;
+            while (end < lines.length && !lines[end]!.trim().startsWith('```')) end++;
+            total += block.count(lines.slice(i + 1, end).join('\n'));
+            i = end;
+        }
+        if (!total) return line;
+        return `<div class="pl-section" id="${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}" data-toc="${escapeHtml(title)}"><div class="pl-section-head">${sectionHeading(title, total)}</div></div>`;
+    }).join('\n');
 }

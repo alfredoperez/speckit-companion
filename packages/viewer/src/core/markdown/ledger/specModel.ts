@@ -101,12 +101,6 @@ export function parseTasks(markdown: string): SpecTask[] {
     return tasks;
 }
 
-export function taskRange(tasks: SpecTask[]): string {
-    const ids = tasks.map((t) => t.id).sort();
-    if (ids.length <= 2) return ids.join(', ');
-    return `${ids[0]} – ${ids[ids.length - 1]}`;
-}
-
 /** Split a scenario sentence into Given / When / Then / And steps. */
 export function splitScenario(line: string): SpecScenarioStep[] {
     const text = line.replace(/\s+/g, ' ').trim();

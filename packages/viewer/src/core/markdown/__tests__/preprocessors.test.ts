@@ -168,7 +168,30 @@ describe('preprocessChecklist', () => {
     it('gives each box the line of its item in the file, repeated items included', () => {
         const source = ['---', 'x: 1', '---', '# UX Checklist', '- [ ] Same', '## A', '- [ ] Same', '## B', '- [ ] Same'].join('\n');
         const out = preprocessChecklist(source.split('\n').slice(3).join('\n'), source);
-        expect([...out.matchAll(/data-line="(\d+)"/g)].map((m) => m[1])).toEqual(['7', '9']);
+        expect([...out.matchAll(/data-line="(\d+)"/g)].map((m) => m[1])).toEqual(['5', '7', '9']);
+    });
+
+    it('draws a checklist with no second-level heading, and keeps a wrapped item whole', () => {
+        const out = preprocessChecklist('# UX Checklist\n\n- [x] One\n- [ ] Two that\n  goes on\n- [ ] Three\n\n### Layout\n\nLook at each page.\n\n- [x] Four');
+        expect(out).toContain('>Checklist</span><span class="ck-count">1/3<');
+        expect(out).toContain('Two that goes on');
+        expect(out).toContain('>Layout</span><span class="ck-count">1/1<');
+        expect(out).toContain('Look at each page.');
+        expect(out).not.toMatch(/^- \[/m);
+    });
+
+    it('leaves a tasks page that names a checklist, and boxes inside a fence', () => {
+        const tasks = '# Tasks: Checklist tab\n\n- [ ] T001 Do';
+        expect(preprocessChecklist(tasks)).toBe(tasks);
+        const sample = '# API Checklist\n\n## Format\n\n```\n- [ ] CHK001 sample\n```';
+        expect(preprocessChecklist(sample)).toBe(sample);
+    });
+
+    it('keeps a section in one card when an item has a detail or an item under it', () => {
+        const out = preprocessChecklist('# A Checklist\n\n## A\n- [x] One\n  - detail\n  - [ ] Inner\n- [ ] Two\n\n## B\n1. Open\n2. Look\n\n- [ ] Three');
+        expect(out).toContain('>A</span><span class="ck-count">1/3<');
+        expect(out).toContain('data-line="6"');
+        expect(out).toContain('1. Open\n2. Look');
     });
 
     it('leaves the Notes section as plain markdown', () => {
@@ -277,7 +300,7 @@ describe('preprocessConstitution', () => {
         expect((out.match(/class="pl-gate-row /g) ?? []).length).toBe(2);
         expect(out).toContain('pl-gate-row--pass');
         expect(out).toContain('pl-gate-row--fail');
-        expect(out).toContain('Gate blocked');
+        expect(out).toContain('1 of 2 fails');
         expect(out).toContain('schema accepts unknown fields');
     });
 
@@ -293,7 +316,7 @@ describe('preprocessConstitution', () => {
 
         expect(html).toContain('class="tech-grid"');
         expect(html).toContain('class="pl-gate-row pl-gate-row--pass"');
-        expect(html).toContain('Gate passed');
+        expect(html).toMatch(/All \d+ pass</);
     });
 
 });

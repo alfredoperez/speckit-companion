@@ -43,10 +43,6 @@
     gap: var(--sk-space-3);
 }
 
-.dossier-timing__head .dossier-kicker {
-    color: var(--sk-accent);
-}
-
 .dossier-timing__head strong {
     color: var(--sk-text-body);
     font-family: var(--sk-font-mono);
@@ -88,7 +84,7 @@
 }
 
 .dossier-timing__phase.is-in-flight .dossier-timing__dot {
-    background: var(--sk-accent);
+    background: var(--sk-info);
 }
 
 .dossier-timing__phase.is-live .dossier-timing__dot {
@@ -149,7 +145,7 @@
 
 .dossier-timing__phase.is-waiting .dossier-timing__dot {
     background: transparent;
-    box-shadow: inset 0 0 0 2px var(--sk-accent);
+    box-shadow: inset 0 0 0 2px var(--sk-warning);
 }
 
 /* ── Converge result — what the latest pass found ── */
@@ -244,10 +240,6 @@
     border-bottom: 0;
 }
 
-.dossier-intent > .dossier-kicker {
-    color: var(--sk-purple);
-}
-
 .dossier-intent__request {
     max-width: 72ch;
     margin: 0 0 var(--sk-space-4);
@@ -276,14 +268,6 @@
 .dossier-intent__meta > div {
     padding: var(--sk-space-4) var(--sk-space-5);
     background: var(--sk-bg-secondary);
-}
-
-.dossier-intent__approach .dossier-meta-label {
-    color: var(--sk-accent);
-}
-
-.dossier-intent__context .dossier-meta-label {
-    color: var(--sk-accent);
 }
 
 .dossier-intent__context p {
@@ -340,7 +324,6 @@
 
 .dossier-intent__living-specs .dossier-meta-label {
     margin-bottom: 7px;
-    color: var(--sk-purple);
 }
 
 .dossier-intent__living-specs .living-specs-chip {
@@ -661,7 +644,7 @@
 }
 
 .dossier-decision__num {
-    color: var(--sk-accent);
+    color: var(--sk-text-label);
     font-family: var(--sk-font-mono);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
@@ -771,9 +754,15 @@
     gap: 4px;
 }
 
-.dossier-coverage__tasks > span:not(.lg-chip) {
+.dossier-coverage__tasks > span {
     color: var(--sk-text-body);
     font-size: 12px;
+}
+
+.dossier-section .lg-id {
+    color: var(--sk-text-primary);
+    font-family: var(--sk-font-mono);
+    font-size: 0.8em;
 }
 
 .dossier-coverage__state {

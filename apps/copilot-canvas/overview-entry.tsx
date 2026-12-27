@@ -4,6 +4,7 @@ import {
     IntentSection,
     ExpectationsSection,
     VerifiedSection,
+    ConcernsSection,
     DecisionsSection,
     EarlierDecisionsSection,
     CoverageSection,
@@ -20,6 +21,7 @@ export function renderDossier(state: ViewerState): string {
             <SpecChainSection state={state} />
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
+            <ConcernsSection state={state} />
             <DecisionsSection state={state} />
             <EarlierDecisionsSection state={state} />
             <CoverageSection state={state} />

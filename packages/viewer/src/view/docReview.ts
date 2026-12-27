@@ -121,7 +121,7 @@ function refreshCounts(list: HTMLElement): void {
         counts.textContent = `${rows.length} steps · 0 checked`;
         return;
     }
-    const parts = [count('pass', `${pass} pass`), count('fail', `${fail} fail`)];
+    const parts = [count('pass', `${pass} passed`), count('fail', `${fail} failed`)];
     if (skip) parts.push(count('skip', `${skip} skipped`));
     if (open) parts.push(count('open', `${open} not run`));
     counts.replaceChildren(...parts);
@@ -221,9 +221,9 @@ export function setupDocReview(): void {
 
         if (target.closest('[data-vc-fix]')) return isReadOnlyPage() ? undefined : onAction({ type: 'fixFailedSteps' });
 
-        const showAll = target.closest<HTMLElement>('[data-vc-showall]');
-        const list = showAll?.closest<HTMLElement>('.sk-vc');
-        if (list) list.dataset.all = 'true';
+        if (target.closest('[data-vc-showall]')) {
+            document.querySelectorAll<HTMLElement>('#markdown-content .sk-vc').forEach((list) => { list.dataset.all = 'true'; });
+        }
     });
     document.addEventListener('change', (e) => {
         const input = e.target as HTMLInputElement | null;

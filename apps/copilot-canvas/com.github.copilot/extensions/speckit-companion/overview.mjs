@@ -48,7 +48,8 @@ export function coverageRows(ctx, root) {
 
 function runLog(ctx, vs) {
     const lastAction = text(ctx.last_action);
-    const concerns = list(ctx.concerns).map(c => (typeof c === 'string' ? c : c?.note)).filter(c => typeof c === 'string');
+    // The dossier lists them; only a record too malformed to derive has them here, as written.
+    const concerns = vs ? [] : list(ctx.concerns).map(c => (typeof c === 'string' ? c : c?.note)).filter(c => typeof c === 'string');
     const files = vs?.filesModified ?? [];
     if (!lastAction && !concerns.length && !files.length) return '';
     return '<details class="dossier-log"><summary>Run log</summary><div class="dossier-log__body">'

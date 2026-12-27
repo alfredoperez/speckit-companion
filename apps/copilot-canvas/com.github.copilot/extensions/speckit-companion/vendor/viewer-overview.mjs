@@ -810,14 +810,20 @@ function parseInline(text, linkIds = true) {
 
 // packages/viewer/src/core/markdown/blocks.ts
 var FENCE = /^\s*(`{3,}|~{3,})\s*([^\s`]*)/;
-var BULLET = /^\s*[-*]\s+(.*)$/;
-var NUMBERED = /^\s*\d+[.)]\s+(.*)$/;
+var ITEM = /^(\s*)(?:[-*]|(\d+)[.)])\s+(.*)$/;
 var HEADING = /^\s*#{1,6}\s+(\S.*)$/;
 var QUOTE = /^\s*>\s?(.*)$/;
+function listItems(list, inline) {
+  return list.items.map((item) => `<li>${inline(item.text)}${item.lists.map((inner) => {
+    const tag = inner.ordered ? "ol" : "ul";
+    return `<${tag}>${listItems(inner, inline)}</${tag}>`;
+  }).join("")}</li>`).join("");
+}
 function toBlocks(md) {
   const blocks = [];
   const lines = md.replace(/\r\n?/g, "\n").split("\n");
   let open;
+  let levels = [];
   for (let i5 = 0; i5 < lines.length; i5++) {
     const line = lines[i5];
     const fence = line.match(FENCE);
@@ -830,6 +836,7 @@ function toBlocks(md) {
         i5++;
       }
       blocks.push({ kind: "code", language: fence[2], text: code.join("\n") });
+      levels = [];
       open = void 0;
       continue;
     }
@@ -840,20 +847,28 @@ function toBlocks(md) {
     const heading = line.match(HEADING);
     if (heading) {
       blocks.push({ kind: "paragraph", text: heading[1].trimEnd().replace(/#+$/, "").trimEnd(), strong: true });
+      levels = [];
       open = void 0;
       continue;
     }
-    const bullet = line.match(BULLET);
-    const numbered = bullet ? null : line.match(NUMBERED);
-    const item = bullet ?? numbered;
+    const item = line.match(ITEM);
     if (item) {
-      const ordered = !bullet;
-      if (open?.kind === "list" && open.ordered === ordered) {
-        open.items.push(item[1]);
+      const indent = item[1].replace(/\t/g, "    ").length;
+      const ordered = item[2] !== void 0;
+      while (levels.length > 1 && indent < levels.at(-1).indent) levels.pop();
+      const level = levels.at(-1);
+      const inside = level && indent >= level.indent + 2;
+      if (level && !inside && level.list.ordered === ordered) {
+        open = level.list;
       } else {
-        open = { kind: "list", ordered, items: [item[1]] };
-        blocks.push(open);
+        open = { kind: "list", ordered, items: [] };
+        if (level && !inside) levels.pop();
+        const parent = levels.at(-1)?.list.items.at(-1);
+        if (parent) parent.lists.push(open);
+        else blocks.push(open);
+        levels.push({ indent, list: open });
       }
+      open.items.push({ text: item[3], lists: [] });
       continue;
     }
     const quote = line.match(QUOTE);
@@ -863,11 +878,12 @@ function toBlocks(md) {
       continue;
     }
     if (open?.kind === "list") {
-      open.items[open.items.length - 1] += ` ${text}`;
+      open.items.at(-1).text += ` ${text}`;
     } else if (open?.kind === "paragraph") {
       open.text += ` ${text}`;
     } else {
       open = { kind: "paragraph", text };
+      levels = [];
       blocks.push(open);
     }
   }
@@ -881,13 +897,13 @@ function blockHtml(block) {
   if (block.kind === "code") return `<pre><code>${escapeHtml(block.text).replace(/\n/g, "&#10;")}</code></pre>`;
   if (block.kind === "list") {
     const tag = block.ordered ? "ol" : "ul";
-    return `<${tag}>${block.items.map((item) => `<li>${parseInline(item)}</li>`).join("")}</${tag}>`;
+    return `<${tag}>${listItems(block, parseInline)}</${tag}>`;
   }
   const html = parseInline(block.text);
   return `<p>${block.strong ? `<strong>${html}</strong>` : html}</p>`;
 }
 function opening(blocks) {
-  const said = blocks.flatMap((b4) => b4.kind === "list" ? b4.items : b4.kind === "code" || b4.strong || LABEL_ONLY.test(b4.text) ? [] : [b4.text]);
+  const said = blocks.flatMap((b4) => b4.kind === "list" ? b4.items.map((item) => item.text) : b4.kind === "code" || b4.strong || LABEL_ONLY.test(b4.text) ? [] : [b4.text]);
   return said.slice(0, (said[0] ?? "").length > SHORT / 2 ? 1 : 2);
 }
 function renderRequest(input) {
@@ -1589,29 +1605,6 @@ var runIsLive = g3(() => {
 });
 var historyEntries = y3([]);
 
-// packages/viewer/src/core/markdown/ledger/plan.ts
-var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
-var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
-var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
-var CHANGE_MARKS = [
-  new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
-  new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
-  new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, "i")
-];
-var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
-
-// packages/viewer/src/core/markdown/blockFences.ts
-var BLOCK_FENCES = ["calls", "code", "states", "screen"];
-var renderers = /* @__PURE__ */ new Map();
-function isBlockFence(name) {
-  return BLOCK_FENCES.includes(name);
-}
-function registerBlockRenderer(name, renderer) {
-  if (!isBlockFence(name)) return;
-  if (renderer) renderers.set(name, renderer);
-  else renderers.delete(name);
-}
-
 // packages/viewer/src/core/markdown/callsCard.ts
 var STRIKE_LABEL = "Strike this call from the plan";
 var LOCATION = /^(.*?)\s+@\s+(\S+?)(?::(\d+))?$/;
@@ -1852,88 +1845,6 @@ var index = /* @__PURE__ */ new Map();
 function renderScreenFrameByName(name) {
   const def = index.get(name);
   return def ? renderScreenFrame(def, null) : null;
-}
-
-// packages/viewer/src/core/markdown/codeCard.ts
-var CITATION = /^(.+):(\d{1,7})-(\d{1,7})$/;
-var HIGHLIGHT = /^hl=(\d{1,7}(?:-\d{1,7})?(?:,\d{1,7}(?:-\d{1,7})?)*)$/;
-var OUTSIDE_REPO = /^([a-z]:|[\\/])/i;
-function parseCodeInfo(rawTitle) {
-  const words = rawTitle.trim().split(/\s+/);
-  const cited = words[0].match(CITATION);
-  const sketch = words[0] === "sketch";
-  if (!sketch && !cited) return null;
-  const file = sketch ? words[1] ?? "" : cited[1];
-  const from = sketch ? 1 : Number(cited[2]);
-  const to = sketch ? null : Number(cited[3]);
-  if (!file || file.startsWith("hl=")) return null;
-  if (OUTSIDE_REPO.test(file) || file.split(/[\\/]/).includes("..")) return null;
-  if (to !== null && (from < 1 || to < from)) return null;
-  const rest = words.slice(sketch ? 2 : 1);
-  if (rest.length > 1) return null;
-  const hl = [];
-  if (rest.length === 1) {
-    const listed = rest[0].match(HIGHLIGHT);
-    if (!listed) return null;
-    for (const part of listed[1].split(",")) {
-      const [first, last = first] = part.split("-").map(Number);
-      if (last < first) return null;
-      hl.push([first, last]);
-    }
-  }
-  return { kind: sketch ? "sketch" : "cite", file, from, to, hl };
-}
-function parseCode(body, info, context) {
-  if (!body.trim()) return { ok: false, error: "an empty block" };
-  const texts = body.split("\n");
-  const last = info.from + texts.length - 1;
-  if (info.to !== null && info.to !== last) return { ok: false, error: "the body is not as long as the cited range" };
-  const shown = (line) => line >= info.from && line <= last;
-  if (info.hl.some(([first, end]) => !shown(first) || !shown(end))) return { ok: false, error: "a highlight outside the lines" };
-  for (const pin of context.pins) {
-    if (!shown(pin.line)) return { ok: false, error: "a pin outside the lines" };
-    if (!pin.text) return { ok: false, error: "a pin with no text" };
-  }
-  const lines = texts.map((text, index2) => {
-    const number = info.from + index2;
-    return {
-      number,
-      text,
-      sourceLine: context.firstLine + index2,
-      highlighted: info.hl.some(([first, end]) => number >= first && number <= end),
-      pins: context.pins.filter((pin) => pin.line === number)
-    };
-  });
-  return { ok: true, lines };
-}
-function renderFile(info) {
-  const text = escapeHtml(info.file);
-  const chip = info.kind === "cite" ? fileRefHtml(text, info.from, text) : null;
-  return `<span class="code-file">${chip ?? text}</span>`;
-}
-function renderKind(info) {
-  const label = info.to === null ? "sketch" : info.to === info.from ? `line ${info.from}` : `lines ${info.from}-${info.to}`;
-  return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
-}
-function renderPin(pin, context) {
-  const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
-  return context.wrapLine(row, pin.sourceLine);
-}
-function renderLine(line, context) {
-  const tint = `${line.highlighted ? " code-row--hl" : ""}${line.pins.length ? " code-row--pinned" : ""}`;
-  const text = escapeHtml(line.text);
-  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
-  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join("");
-}
-function renderCodeCard(body, fence, context) {
-  const info = parseCodeInfo(context.rawTitle);
-  if (!info) return "";
-  const parsed = parseCode(body, info, context);
-  if (!parsed.ok) return "";
-  const language = fence.language ? ` data-language="${fence.language}"` : "";
-  const head = `<div class="code-head"><span class="code-badge">code</span>${renderFile(info)}${renderKind(info)}</div>`;
-  const lines = parsed.lines.map((line) => renderLine(line, context)).join("");
-  return `<div class="code-card code-card--${info.kind}"${language}>${head}<div class="code-lines">${lines}</div></div>`;
 }
 
 // packages/viewer/src/core/markdown/statesCard.ts
@@ -2227,6 +2138,111 @@ function renderStatesCard(body, info, context) {
   return context.wrapLine(card, context.firstLine);
 }
 
+// packages/viewer/src/core/markdown/ledger/plan.ts
+var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
+var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
+var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+var CHANGE_MARKS = [
+  new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, "i")
+];
+var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
+
+// packages/viewer/src/core/markdown/blockFences.ts
+var BLOCK_FENCES = ["calls", "code", "states", "screen"];
+var renderers = /* @__PURE__ */ new Map();
+function isBlockFence(name) {
+  return BLOCK_FENCES.includes(name);
+}
+function registerBlockRenderer(name, renderer) {
+  if (!isBlockFence(name)) return;
+  if (renderer) renderers.set(name, renderer);
+  else renderers.delete(name);
+}
+
+// packages/viewer/src/core/markdown/codeCard.ts
+var CITATION = /^(.+):(\d{1,7})-(\d{1,7})$/;
+var HIGHLIGHT = /^hl=(\d{1,7}(?:-\d{1,7})?(?:,\d{1,7}(?:-\d{1,7})?)*)$/;
+var OUTSIDE_REPO = /^([a-z]:|[\\/])/i;
+function parseCodeInfo(rawTitle) {
+  const words = rawTitle.trim().split(/\s+/);
+  const cited = words[0].match(CITATION);
+  const sketch = words[0] === "sketch";
+  if (!sketch && !cited) return null;
+  const file = sketch ? words[1] ?? "" : cited[1];
+  const from = sketch ? 1 : Number(cited[2]);
+  const to = sketch ? null : Number(cited[3]);
+  if (!file || file.startsWith("hl=")) return null;
+  if (OUTSIDE_REPO.test(file) || file.split(/[\\/]/).includes("..")) return null;
+  if (to !== null && (from < 1 || to < from)) return null;
+  const rest = words.slice(sketch ? 2 : 1);
+  if (rest.length > 1) return null;
+  const hl = [];
+  if (rest.length === 1) {
+    const listed = rest[0].match(HIGHLIGHT);
+    if (!listed) return null;
+    for (const part of listed[1].split(",")) {
+      const [first, last = first] = part.split("-").map(Number);
+      if (last < first) return null;
+      hl.push([first, last]);
+    }
+  }
+  return { kind: sketch ? "sketch" : "cite", file, from, to, hl };
+}
+function parseCode(body, info, context) {
+  if (!body.trim()) return { ok: false, error: "an empty block" };
+  const texts = body.split("\n");
+  const last = info.from + texts.length - 1;
+  if (info.to !== null && info.to !== last) return { ok: false, error: "the body is not as long as the cited range" };
+  const shown = (line) => line >= info.from && line <= last;
+  if (info.hl.some(([first, end]) => !shown(first) || !shown(end))) return { ok: false, error: "a highlight outside the lines" };
+  for (const pin of context.pins) {
+    if (!shown(pin.line)) return { ok: false, error: "a pin outside the lines" };
+    if (!pin.text) return { ok: false, error: "a pin with no text" };
+  }
+  const lines = texts.map((text, index2) => {
+    const number = info.from + index2;
+    return {
+      number,
+      text,
+      sourceLine: context.firstLine + index2,
+      highlighted: info.hl.some(([first, end]) => number >= first && number <= end),
+      pins: context.pins.filter((pin) => pin.line === number)
+    };
+  });
+  return { ok: true, lines };
+}
+function renderFile(info) {
+  const text = escapeHtml(info.file);
+  const chip = info.kind === "cite" ? fileRefHtml(text, info.from, text) : null;
+  return `<span class="code-file">${chip ?? text}</span>`;
+}
+function renderKind(info) {
+  const label = info.to === null ? "sketch" : info.to === info.from ? `line ${info.from}` : `lines ${info.from}-${info.to}`;
+  return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
+}
+function renderPin(pin, context) {
+  const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
+  return context.wrapLine(row, pin.sourceLine);
+}
+function renderLine(line, context) {
+  const tint = `${line.highlighted ? " code-row--hl" : ""}${line.pins.length ? " code-row--pinned" : ""}`;
+  const text = escapeHtml(line.text);
+  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
+  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join("");
+}
+function renderCodeCard(body, fence, context) {
+  const info = parseCodeInfo(context.rawTitle);
+  if (!info) return "";
+  const parsed = parseCode(body, info, context);
+  if (!parsed.ok) return "";
+  const language = fence.language ? ` data-language="${fence.language}"` : "";
+  const head = `<div class="code-head"><span class="code-badge">code</span>${renderFile(info)}${renderKind(info)}</div>`;
+  const lines = parsed.lines.map((line) => renderLine(line, context)).join("");
+  return `<div class="code-card code-card--${info.kind}"${language}>${head}<div class="code-lines">${lines}</div></div>`;
+}
+
 // packages/viewer/src/core/markdown/ledger/specDoc.ts
 var EDGE_OR_ASSUMPTION = "(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}";
 var OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
@@ -2257,7 +2273,7 @@ function onAction(action) {
   handler?.(action);
 }
 
-// packages/viewer/src/view/ledgerRefs.ts
+// packages/viewer/src/view/resolveRefs.ts
 function docOfId(id, named) {
   const ns = navState.value;
   const slug = slugForId(id);
@@ -2653,6 +2669,53 @@ var DECISIONS_SHOWN = 3;
 function fold(items, shown) {
   return items.length - shown <= 3 ? [items, []] : [items.slice(0, shown), items.slice(shown)];
 }
+var CONCERNS_SHOWN = 5;
+function ConcernRows({ items }) {
+  return /* @__PURE__ */ u3("ul", { class: "dossier-concerns", children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
+    /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
+    /* @__PURE__ */ u3("div", { children: [
+      /* @__PURE__ */ u3("p", { children: c6.note }),
+      c6.resolved && /* @__PURE__ */ u3("p", { children: [
+        /* @__PURE__ */ u3("b", { children: "Solved" }),
+        " ",
+        c6.resolved.how
+      ] })
+    ] })
+  ] }, i5)) });
+}
+function ConcernsSection({ state }) {
+  const open = (state.concerns ?? []).filter((c6) => !c6.resolved);
+  const solved = (state.concerns ?? []).filter((c6) => c6.resolved);
+  if (open.length + solved.length === 0) return null;
+  const [first, rest] = fold(open, CONCERNS_SHOWN);
+  return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Concerns", children: [
+    /* @__PURE__ */ u3(
+      SectionHead,
+      {
+        title: "Concerns",
+        count: [open.length > 0 && `${open.length} open`, solved.length > 0 && `${solved.length} solved`].filter(Boolean).join(" \xB7 "),
+        tone: open.length > 0 ? "warn" : "good"
+      }
+    ),
+    first.length > 0 && /* @__PURE__ */ u3(ConcernRows, { items: first }),
+    rest.length > 0 && /* @__PURE__ */ u3("details", { class: "dossier-more", children: [
+      /* @__PURE__ */ u3("summary", { children: [
+        "Show ",
+        rest.length,
+        " more concerns"
+      ] }),
+      /* @__PURE__ */ u3(ConcernRows, { items: rest })
+    ] }),
+    solved.length > 0 && /* @__PURE__ */ u3("details", { class: "dossier-more", children: [
+      /* @__PURE__ */ u3("summary", { children: [
+        "Show ",
+        solved.length,
+        " solved"
+      ] }),
+      /* @__PURE__ */ u3(ConcernRows, { items: solved })
+    ] })
+  ] });
+}
 function whoWhen(by, at) {
   const when = at ? formatAbsolute(at) : "";
   return [by && `decided by ${who(by)}`, when && when !== "unknown" ? when : void 0].filter((x4) => Boolean(x4));
@@ -2734,7 +2797,7 @@ var COVERAGE_SHOWN = 6;
 var TASK_CHIPS_SHOWN = 3;
 function IdRef({ id }) {
   const doc = docOfId(id);
-  if (!doc) return /* @__PURE__ */ u3("span", { class: "lg-chip", children: id });
+  if (!doc) return /* @__PURE__ */ u3("a", { class: "lg-id", "data-ref": id, children: id });
   return /* @__PURE__ */ u3("a", { class: "lg-chip", href: `#${slugForId(id)}`, "data-ref": id, "data-to": doc, children: id });
 }
 function CoverageRow({ row }) {
@@ -3014,6 +3077,7 @@ function renderDossier(state) {
       /* @__PURE__ */ u3(SpecChainSection, { state }),
       /* @__PURE__ */ u3(ExpectationsSection, { state }),
       /* @__PURE__ */ u3(VerifiedSection, { state }),
+      /* @__PURE__ */ u3(ConcernsSection, { state }),
       /* @__PURE__ */ u3(DecisionsSection, { state }),
       /* @__PURE__ */ u3(EarlierDecisionsSection, { state }),
       /* @__PURE__ */ u3(CoverageSection, { state })

@@ -17,6 +17,12 @@ function showSelected(rail: HTMLElement): void {
     if (r.top < box.top || r.bottom > box.bottom) rail.scrollTop += r.top - box.top - (box.height - r.height) / 2;
 }
 
+/** Says which ends of the folded strip hold tabs that are out of view. */
+function markCut(rail: HTMLElement): void {
+    const left = rail.scrollWidth - rail.clientWidth - rail.scrollLeft;
+    rail.dataset.cut = [rail.scrollLeft > 1 && 'start', left > 1 && 'end'].filter(Boolean).join(' ');
+}
+
 export function NavigationBar() {
     const ns = navState.value;
     const railRef = useRef<HTMLElement>(null);
@@ -27,10 +33,12 @@ export function NavigationBar() {
         if (!rail) return;
         showSelected(rail);
         if (typeof ResizeObserver === 'undefined') return;
-        const resized = new ResizeObserver(() => showSelected(rail));
+        const resized = new ResizeObserver(() => { showSelected(rail); markCut(rail); });
         resized.observe(rail);
         return () => resized.disconnect();
     }, [selected, !ns]);
+    // A tab added during a run widens the strip's content, not the strip.
+    useLayoutEffect(() => { if (railRef.current) markCut(railRef.current); });
     if (!ns) return null;
 
     const { coreDocs, relatedDocs, currentDoc,
@@ -111,7 +119,7 @@ export function NavigationBar() {
     const selectedDoc = onOverview ? '' : currentDoc;
 
     return (
-        <nav class="doc-rail" aria-label="Spec documents" ref={railRef}>
+        <nav class="doc-rail" aria-label="Spec documents" ref={railRef} onScroll={(e) => markCut(e.currentTarget)}>
             {hasOverview && (
                 <div class="rail-group">
                     <button

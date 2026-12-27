@@ -66,6 +66,7 @@ export const Callouts: Story = {
             '**Warning**: Container queries require the webview runtime to support `container-type`.',
             '',
             '**Note**: The threshold (~420px) is a tunable default, not a hard requirement.',
+            'It is set in `banner.css` as **one value**, and typed as Map<string, number>.',
         ].join('\n'),
     },
 };
@@ -137,6 +138,12 @@ const LEDGER_SPEC = [
 export const LedgerSpecWide: Story = {
     name: 'Ledger spec (wide)',
     args: { md: LEDGER_SPEC },
+};
+
+/** One story: its heading and card, and no list of one. */
+export const LedgerSpecOneStory: Story = {
+    name: 'Ledger spec (one story)',
+    args: { md: LEDGER_SPEC.replace(/### User Story 2[\s\S]*?(?=### (?!User Story)|\n## )/, '') },
 };
 
 /** The same spec in a 420px column: ids and status move above the text. */

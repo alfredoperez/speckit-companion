@@ -41,8 +41,8 @@ describe('what a long list shows', () => {
 
     it('cuts a long list of tasks to three and a count that still names them', () => {
         const cell = (ids: string[]) => draw(h(CoverageSection, { state: base({ coverage: rows(1, ids) }) })).querySelector('.dossier-coverage__tasks')!;
-        expect(cell(['T1', 'T2', 'T3', 'T4']).querySelectorAll('.lg-chip')).toHaveLength(4);
-        expect(cell(['T1', 'T2', 'T3', 'T4', 'T5']).querySelectorAll('.lg-chip')).toHaveLength(3);
+        expect(cell(['T1', 'T2', 'T3', 'T4']).querySelectorAll('[data-ref]')).toHaveLength(4);
+        expect(cell(['T1', 'T2', 'T3', 'T4', 'T5']).querySelectorAll('[data-ref]')).toHaveLength(3);
         expect(cell(['T1', 'T2', 'T3', 'T4', 'T5']).querySelector('[title]')?.getAttribute('title')).toBe('T4, T5');
     });
 });
@@ -357,7 +357,7 @@ describe('CoverageSection', () => {
             { req: 'FR-2', tasks: [], tests: [], assumes: 'y' },
             { req: 'FR-3', tasks: [], tests: [] },
         ]);
-        const order = Array.from(host.querySelectorAll('.dossier-coverage__req .lg-chip')).map(b => b.textContent);
+        const order = Array.from(host.querySelectorAll('.dossier-coverage__req [data-ref]')).map(b => b.textContent);
         expect(order).toEqual(['FR-3', 'FR-2', 'FR-1']);
     });
 
@@ -386,7 +386,7 @@ describe('CoverageSection', () => {
             { req: 'FR-3', tasks: [], tests: ['c'], weak: true },
             { req: 'FR-4', tasks: [], tests: [] },
         ]);
-        const order = Array.from(host.querySelectorAll('.dossier-coverage__req .lg-chip')).map(b => b.textContent);
+        const order = Array.from(host.querySelectorAll('.dossier-coverage__req [data-ref]')).map(b => b.textContent);
         expect(order).toEqual(['FR-4', 'FR-3', 'FR-2', 'FR-1']);
     });
 

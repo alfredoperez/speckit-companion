@@ -25,6 +25,15 @@ describe('Prose', () => {
         expect(Array.from(container.querySelectorAll('ol > li')).map(li => li.textContent)).toEqual(['first', 'second']);
     });
 
+    it('keeps a list inside a list at its level', () => {
+        const container = renderProse('- one\n  - inner\n    1. deep\n  - next\n\n- two\n\nAfter.');
+        const top = container.querySelector('ul')!;
+        expect(Array.from(top.children).map(li => li.firstChild?.textContent)).toEqual(['one', 'two']);
+        expect(Array.from(top.querySelectorAll(':scope > li > ul > li')).map(li => li.firstChild?.textContent)).toEqual(['inner', 'next']);
+        expect(top.querySelector('ul ol > li')?.textContent).toBe('deep');
+        expect(container.querySelector('p')?.textContent).toBe('After.');
+    });
+
     it('renders a blockquote line as a paragraph', () => {
         const container = renderProse('> quoted text');
         expect(container.querySelector('blockquote')).toBeNull();
@@ -36,8 +45,8 @@ describe('Prose', () => {
         const pre = container.querySelector('pre.code-block');
         expect(pre?.getAttribute('data-language')).toBe('diff');
         const code = pre?.querySelector('code');
-        expect(code?.className).toBe('language-diff');
-        expect(code?.textContent).toBe('- if (a < b) {\n+ if (a <= b) { <script>x</script>');
+        expect(code?.className).toBe('rp-diff');
+        expect(Array.from(code!.children).map(l => l.textContent)).toEqual(['- if (a < b) {', '+ if (a <= b) { <script>x</script>']);
         expect(code?.innerHTML).toContain('&lt;script&gt;');
         expect(container.querySelector('script')).toBeNull();
         expect(container.querySelector('li')).toBeNull();

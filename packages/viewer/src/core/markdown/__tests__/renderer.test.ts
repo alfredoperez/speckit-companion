@@ -262,6 +262,29 @@ describe('a callout line', () => {
         expect(html).toMatch(/data-line="6"[^>]*>(?:(?!data-line="7").)*T001/s);
         expect(html).toMatch(/data-line="7"[^>]*>(?:(?!data-line="8").)*T002/s);
     });
+
+    it('reads the lines after the first as markdown, never as HTML', () => {
+        const html = renderMarkdown('**Note**: Start here\nwith `run()` and a **bold\nword** over List<string>\nto the end.\n\nAfter.');
+        const box = html.match(/<div class="callout-content">(.*?)<\/div>/s)![1]!;
+        expect(box).toContain('<code>run()</code>');
+        expect(box).toContain('<strong>bold word</strong>');
+        expect(box).toContain('List&lt;string&gt; to the end.');
+        expect(html).toMatch(/data-line="6"[^>]*>[^]*After\./);
+        const list = renderMarkdown('**Note**: Two things\n  - one\n  - two');
+        expect(list.match(/<li/g)).toHaveLength(2);
+    });
+});
+
+describe('a diff', () => {
+    it('is a diff even when its lines look like a list', () => {
+        expect(renderMarkdown('```diff\n jobs:\n   - uses: a\n   - uses: b\n+  - uses: c\n```')).toContain('rp-diff__line--add');
+    });
+
+    it('keeps its signs in a column of their own, with the text escaped', () => {
+        const html = renderMarkdown('```diff\n--- a/x.ts\n+++ b/x.ts\n-old <b>\n+new\n```');
+        expect(html.match(/class="rp-diff__line"/g)).toHaveLength(2);
+        expect(html).toContain('<span class="rp-diff__line rp-diff__line--del"><span class="rp-diff__sign">-</span>old &lt;b&gt;</span>');
+    });
 });
 
 describe('renderMarkdown: a hard-wrapped paragraph', () => {

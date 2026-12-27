@@ -94,8 +94,18 @@
   container-type: inline-size;
   overflow-x: auto;
   padding: var(--sk-space-1) 0;
-  background: var(--sk-bg-code);
   color: var(--sk-code-text);
+}
+
+/* A cut line shades the edge it runs past: the covers scroll with the text and hide the shade at either end. */
+#markdown-content :is(.code-lines, pre.code-block code, pre.tree-structure) {
+  --cut: color-mix(in srgb, var(--sk-code-text) 32%, transparent);
+  background:
+    linear-gradient(90deg, var(--sk-bg-code) 40%, transparent) 0 0 / 48px 100% local no-repeat,
+    linear-gradient(270deg, var(--sk-bg-code) 40%, transparent) 100% 0 / 48px 100% local no-repeat,
+    linear-gradient(90deg, var(--cut), transparent) 0 0 / 16px 100% scroll no-repeat,
+    linear-gradient(270deg, var(--cut), transparent) 100% 0 / 16px 100% scroll no-repeat,
+    var(--sk-bg-code);
 }
 
 #markdown-content .code-lines .component-line {

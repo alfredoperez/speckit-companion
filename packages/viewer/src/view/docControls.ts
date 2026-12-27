@@ -101,8 +101,9 @@ export function setupDocControls(): void {
         if (toggle) filters.hideDone = !filters.hideDone;
         if (filter || toggle) applyTaskFilters(root, filters);
 
-        // The browser flips the fold once this event is over; a button or link inside the summary keeps the press to itself.
-        const fold = target.closest('summary, a, button')?.parentElement;
+        // The browser flips the fold once this event is over; a button or link keeps the press to itself.
+        const pressed = target.closest('summary, a, button');
+        const fold = pressed?.matches('summary') ? pressed.parentElement : null;
         const key = fold instanceof HTMLDetailsElement && !e.defaultPrevented ? foldKeys(root).get(fold) : undefined;
         if (key) folds.set(key, !(fold as HTMLDetailsElement).open);
     });

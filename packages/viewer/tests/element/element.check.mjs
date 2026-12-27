@@ -24,7 +24,7 @@ const record = {
 const doc = (type, label, file, extra = {}) => ({ type, label, fileName: file, filePath: `/specs/001/${file}`, exists: true, isCore: true, category: 'core', ...extra });
 const documents = [doc('spec', 'Specification', 'spec.md'), doc('plan', 'Plan', 'plan.md'), doc('tasks', 'Tasks', 'tasks.md')];
 const texts = {
-    spec: '# Feature Specification: Starred todos\n\n## User Scenarios\n\nA person stars a todo.\n\n```ts\nconst starred: boolean = true;\n```\n',
+    spec: '# Feature Specification: Starred todos\n\n## User Scenarios\n\nA person stars a todo.\n\n```ts\nconst starred: boolean = true;\n```\n\n```states A todo\nPlain: No star. (start)\nStarred: It has a star.\nPlain -> Starred: press\ngrid:\nPlain | Starred\n```\n\n## Requirements\n\n- **FR-001**: A todo MUST keep its star.\n',
     plan: '# Implementation Plan: Starred todos\n\n## Summary\n\nAdd a field.\n',
     tasks: '# Tasks\n\n## Phase 1: Data\n\n- [x] **T001** [US1] Add the field · in `src/field.ts`\n\n## Phase 2: Screen\n\n- [ ] **T002** [US2] Show it once T001 is done\n',
 };
@@ -83,6 +83,11 @@ assert.ok(first.slotFirst, 'the actions slot shows above the rail and document')
 assert.ok(first.slotUnstyled, 'the slotted host content sits outside the viewer styles');
 assert.deepEqual(first.tabs.slice(0, 3), ['spec', 'plan', 'tasks'], 'the rail lists the documents');
 assert.equal(first.title, 'Starred todos');
+await tab.click('.states-state:has-text("Starred")');
+assert.match(await tab.locator('.states-caption').textContent(), /^Starred: It has a star\./, 'a pressed state says what it means');
+assert.equal(await tab.locator('#ref-fr-001:has-text("Covered")').count(), 0, 'no tasks given, no word about coverage');
+await tab.evaluate(() => { document.getElementById('v').tasksMarkdown = '- [x] **T001** Keep it (FR-001)\n'; });
+await tab.waitForSelector('#ref-fr-001:has-text("Covered")');
 const shot = process.argv[2];
 if (shot) await tab.screenshot({ path: shot });
 

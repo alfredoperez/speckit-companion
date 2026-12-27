@@ -25,7 +25,7 @@ export { isReadOnly } from './readOnly';
 export { restoreComments } from './restoreComments';
 
 export { setupCallsStrike } from './callsStrike';
-export { setupStatesSelect } from './statesSelect';
+export { setupStatesSelect } from 'speckit-viewer/view/statesSelect';
 
 export {
     detectLineType,

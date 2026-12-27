@@ -3,7 +3,7 @@
  * whole of it on a press. The Spec page and the Overview draw it the same way.
  */
 
-import { toBlocks, type Block } from '../blocks';
+import { listItems, toBlocks, type Block } from '../blocks';
 import { escapeHtml, parseInline } from '../inline';
 
 const SHORT = 180;
@@ -14,7 +14,7 @@ function blockHtml(block: Block): string {
     if (block.kind === 'code') return `<pre><code>${escapeHtml(block.text).replace(/\n/g, '&#10;')}</code></pre>`;
     if (block.kind === 'list') {
         const tag = block.ordered ? 'ol' : 'ul';
-        return `<${tag}>${block.items.map((item) => `<li>${parseInline(item)}</li>`).join('')}</${tag}>`;
+        return `<${tag}>${listItems(block, parseInline)}</${tag}>`;
     }
     const html = parseInline(block.text);
     return `<p>${block.strong ? `<strong>${html}</strong>` : html}</p>`;
@@ -22,7 +22,7 @@ function blockHtml(block: Block): string {
 
 /** The first two things the request says; a line that only names what follows is not one of them. */
 function opening(blocks: Block[]): string[] {
-    const said = blocks.flatMap((b) => b.kind === 'list' ? b.items : b.kind === 'code' || b.strong || LABEL_ONLY.test(b.text) ? [] : [b.text]);
+    const said = blocks.flatMap((b) => b.kind === 'list' ? b.items.map((item) => item.text) : b.kind === 'code' || b.strong || LABEL_ONLY.test(b.text) ? [] : [b.text]);
     return said.slice(0, (said[0] ?? '').length > SHORT / 2 ? 1 : 2);
 }
 

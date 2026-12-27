@@ -158,7 +158,15 @@ body {
         border-bottom: 1px solid var(--sk-border);
         flex-shrink: 0;
         scrollbar-width: none;
+        /* A cut end fades, so a strip with more tabs says so. */
+        --cut-start: #000;
+        --cut-end: #000;
+        -webkit-mask-image: linear-gradient(90deg, var(--cut-start), #000 40px calc(100% - 40px), var(--cut-end));
+        mask-image: linear-gradient(90deg, var(--cut-start), #000 40px calc(100% - 40px), var(--cut-end));
     }
+
+    .doc-rail[data-cut~="start"] { --cut-start: transparent; }
+    .doc-rail[data-cut~="end"] { --cut-end: transparent; }
 
     .doc-rail .rail-overview {
         width: auto;
@@ -307,8 +315,8 @@ body {
 }
 
 /* width:100% stops auto margins from sizing the column to its widest code line. */
-.content-area > #markdown-content { grid-column: 1; width: 100%; }
-.content-area > aside.spec-toc { grid-column: 2; }
+.content-area > #markdown-content { grid-column: 1; grid-row: 1; width: 100%; }
+.content-area > aside.spec-toc { grid-column: 2; grid-row: 1; }
 
 /* The dossier is its own bounded page — it spans both tracks. */
 .overview-pane {

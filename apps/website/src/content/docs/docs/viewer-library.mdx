@@ -38,12 +38,13 @@ Set its inputs as JavaScript properties, not HTML attributes.
 | Property | What it is |
 | --- | --- |
 | `record` | The spec's `.spec-context.json`, or `null` for a spec with no run record |
-| `documents` | Every document the spec has: `type`, `label`, `fileName`, `filePath`, `exists`, `isCore` and `category` (`core`, `related` or `action`) |
+| `documents` | Every document the spec has: `type`, `label`, `fileName`, `filePath`, `exists`, `isCore` and `category` (`core`, `related` or `action`). Add `defines: definedIds(text)`, from `speckit-viewer/core/definedIds`, and an id opens the document that defines it. |
 | `currentDoc` | The document to show, such as `spec`, `plan` or `tasks` |
 | `content` | The open document's markdown. `null` while you read it. |
 | `landing` | `overview` or `document`: where the viewer opens |
 | `live` | `true` while a run works on this spec |
 | `taskCounts` | `{ checked, total }` for the task bar |
+| `tasksMarkdown` | The text of `tasks.md`. With it, each requirement says Covered, Planned or Untested. `null` without one. |
 | `specTitle` | The spec's title. Read from `spec.md` when you leave it out. |
 | `links` | The specs this one extends, replaces or is followed by, and their decisions. Build it with `linksOf` from `speckit-viewer/core/specLineage`. |
 | `facts` | What converge found, which checks are out of date, which document changed since its review, and the question a plan stopped at. Build it in Node with `factsOf` from `speckit-viewer/node`. |

@@ -536,7 +536,7 @@ function ConcernRows({ items }: { items: NonNullable<ViewerState['concerns']> })
         <ul class="dossier-concerns">
             {items.map((c, i) => (
                 <li key={i}>
-                    <span class="dossier-concerns__from">{c.task ? <code>{c.task}</code> : c.step && capitalize(c.step)}</span>
+                    <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>
                     <div>
                         <p>{c.note}</p>
                         {c.resolved && <p><b>Solved</b> {c.resolved.how}</p>}
@@ -681,10 +681,10 @@ export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
 const COVERAGE_SHOWN = 6;
 const TASK_CHIPS_SHOWN = 3;
 
-/** An id on the Overview: a chip when a document of the spec holds its row, plain text when none does. */
+/** An id on the Overview: a chip when a document of the spec holds its row, plain text when none does. A host that drew this as text links it later. */
 function IdRef({ id }: { id: string }) {
     const doc = docOfId(id);
-    if (!doc) return <span class="lg-chip">{id}</span>;
+    if (!doc) return <a class="lg-id" data-ref={id}>{id}</a>;
     return <a class="lg-chip" href={`#${slugForId(id)}`} data-ref={id} data-to={doc}>{id}</a>;
 }
 

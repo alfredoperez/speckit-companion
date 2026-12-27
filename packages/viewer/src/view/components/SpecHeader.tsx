@@ -41,7 +41,7 @@ export function SpecHeader() {
 
     const planWaits = !!vs?.planQuestion;
     const badgeText = planWaits ? 'Waiting for you' : vs?.checksRunning ? CHECKS_RUNNING.label : vs ? formatStatusLabel(vs.status) : ns.badgeText;
-    const statusClass = ns.report?.badgeTone ? `report-${ns.report.badgeTone}` : vs?.status ?? ns.specStatus ?? null;
+    const statusClass = ns.report?.badgeTone ? `report-${ns.report.badgeTone}` : planWaits ? 'waiting' : vs?.checksRunning ? 'implementing' : vs?.status ?? ns.specStatus ?? null;
 
     const working = runIsLive.value && isInFlightStatus(vs?.status) && Object.values(vs?.stepHistory ?? {}).some(entry => entry.completedAt === null);
 

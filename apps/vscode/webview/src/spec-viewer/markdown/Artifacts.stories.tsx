@@ -33,3 +33,12 @@ export const ContractsMarkdown: Story = {
 };
 
 export const Checklist: Story = { args: { md: checklist060 } };
+
+/** Items before any heading, a wrapped item, and a third-level section with a line of its own. */
+export const ChecklistWithoutSections: Story = {
+    args: { md: ['# Release checklist', '', '- [x] The changelog names every change', '- [ ] The pictures show the new page', '  in light and dark', '', '### After the release', '', 'Look at the live site, not the preview.', '', '- [ ] The docs site is up'].join('\n') },
+};
+
+export const Diff: Story = {
+    args: { md: ['## Fix', '', '```diff', '--- a/src/cart/totals.ts', '+++ b/src/cart/totals.ts', '-  for (let i = 1; i < items.length; i++) total += items[i].price * items[i].quantity * (1 - items[i].discount);', '+  for (const item of items) total += item.price * item.quantity * (1 - item.discount);', '   return total;', '```'].join('\n') },
+};

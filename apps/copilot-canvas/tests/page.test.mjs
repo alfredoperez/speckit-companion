@@ -435,8 +435,9 @@ describe('board page', { concurrency: false }, async () => {
         const root = temp('canvas-page-tasks-');
         const folder = join(root, 'specs/001-star');
         mkdirSync(folder, { recursive: true });
-        writeFileSync(join(folder, 'spec.md'), '# Feature Specification: Star\n\n## Requirements\n\n- **FR-001**: A todo MUST have a star.\n');
-        const tasks = '# Tasks: Star\n\n## Phase 1: Data\n\n- [x] T001 [US1] Add the field\n\n## Phase 2: Screen\n\n- [ ] T002 [US2] Show it for FR-001\n';
+        writeFileSync(join(folder, 'spec.md'), '# Feature Specification: Star\n\n## Requirements\n\n- **FR-001**: A todo MUST have a star, as D3 says and D41 does not.\n');
+        writeFileSync(join(folder, 'research.md'), '# Research: Star\n\n## Decisions\n\n### D3: One field\n\n- **Decision**: a field\n- **Rationale**: small\n');
+        const tasks = '# Tasks: Star\n\n## Phase 1: Data\n\n- [x] T001 [US1] Add the field\n\n## Phase 2: Screen\n\n- [ ] T002 [US2] Show it for FR-001\n- [ ] T003 [US2] Sort by it\n- [ ] T004 [US2] Count it\n';
         writeFileSync(join(folder, 'tasks.md'), tasks);
         const server = await createSpecServer({ root, send: async () => true });
         const context = await browser.newContext({ viewport: { width: 1280, height: 860 } });
@@ -445,8 +446,9 @@ describe('board page', { concurrency: false }, async () => {
             await tab.goto(server.url);
             await tab.click('.tab:has-text("Tasks")');
             await tab.click('.lg-filter[data-lg-story="US2"]');
-            assert.equal(await tab.locator('li.task-item:visible').count(), 1);
+            assert.equal(await tab.locator('li.task-item:visible').count(), 3);
             await tab.click('.lg-filter[data-lg-story=""]');
+            assert.deepEqual(await tab.locator('.lg-bar').first().locator('.lg-seg').evaluateAll(segs => segs.map(s => getComputedStyle(s).flexGrow)), ['1', '3'], 'the bar is as long as what is done');
 
             await tab.click('.lg-phase[data-phase="1"] > summary');
             await tab.waitForFunction(() => document.querySelector('.lg-phase[data-phase="1"]').open);
@@ -457,6 +459,12 @@ describe('board page', { concurrency: false }, async () => {
             await tab.click('#markdown-content a.lg-chip[data-ref="FR-001"]');
             await tab.waitForSelector('#ref-fr-001');
             assert.equal(await tab.locator('.tab[aria-selected="true"]').textContent(), 'Spec');
+            assert.match(await tab.locator('#ref-fr-001').textContent(), /Planned/, 'a requirement says how far its tasks are');
+
+            assert.deepEqual(await tab.locator('#markdown-content a.lg-chip[href]').allTextContents(), ['D3', 'T002'], 'an id nothing defines is plain text');
+            await tab.click('#markdown-content a.lg-chip[data-ref="D3"]');
+            await tab.waitForSelector('#ref-d3');
+            assert.equal(await tab.locator('.tab[aria-selected="true"]').textContent(), 'Research');
         } finally {
             await context.close();
             await server.close();

@@ -75,6 +75,8 @@ export function App() {
                     {/* Document-scoped: it must not span the rail. */}
                     {banners}
                     <main class="content-area" id="content-area">
+                        {/* Before the document, so the keyboard reaches it first; the grid puts it beside the text. */}
+                        <aside class="spec-toc" id="spec-toc" aria-label="Table of contents" hidden={showOverview || moved}></aside>
                         {report && reportPage ? (
                             <div id="markdown-content" ref={contentRef} hidden={moved}>
                                 {reportPage(report)}
@@ -97,7 +99,6 @@ export function App() {
                                 </ActivityErrorBoundary>
                             </div>
                         )}
-                        <aside class="spec-toc" id="spec-toc" aria-label="Table of contents" hidden={showOverview || moved}></aside>
                     </main>
                 </div>
             </div>

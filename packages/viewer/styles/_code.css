@@ -176,7 +176,7 @@
    ============================================ */
 
 /* Only override background to be transparent - let CDN styles handle colors */
-.hljs {
+.hljs:not(pre.code-block > code) {
     background: transparent !important;
 }
 

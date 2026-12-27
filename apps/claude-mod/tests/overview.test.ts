@@ -86,6 +86,7 @@ test('leaves out each part the record does not have', async ($, on) => {
   expect(drop('decisions').decisions).toEqual([])
   expect(drop('verified').verified).toEqual([])
   expect(drop('concerns').concerns).toEqual([])
+  expect(overviewModel(row, { ...FULL, concerns: [{ note: 'Solved one', resolved: { how: 'x' } }, 'Open one'] }).concerns).toEqual(['Open one'])
   expect(drop('coverage').requirements).toBe(null)
   expect(overviewModel({ ...row, workflow: null }, { ...FULL, size: undefined }).facts).toBe(null)
   expect(overviewModel({ ...row, workflow: null }, { status: 'specified', history: [] }).empty).toBe(true)

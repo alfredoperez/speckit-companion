@@ -347,7 +347,7 @@ export function overviewModel(row, ctx, links = null, missing = []) {
     verified,
     checkedBy: vs.requirementsCheck ? `Requirements check: ${clip(requirementsCheckLine(vs.requirementsCheck))}` : null,
     leastSure: vs.leastSure ? `Least sure about: ${clip(vs.leastSure)}` : null,
-    concerns: list(ctx.concerns).map(c => clip(typeof c === 'string' ? c : c?.note)).filter(Boolean),
+    concerns: list(ctx.concerns).filter(c => !c?.resolved?.how).map(c => clip(typeof c === 'string' ? c : c?.note)).filter(Boolean),
     checks: vs.verified?.length ? checksSummary(vs.verified) : null,
     requirements: requirementsLine(vs, missing),
   }

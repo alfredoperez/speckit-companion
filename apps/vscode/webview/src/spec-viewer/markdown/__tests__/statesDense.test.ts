@@ -2,7 +2,7 @@
 import { registerBlockRenderer } from 'speckit-viewer/core/markdown/blockFences';
 import { MAX_LABELLED_ARROWS, diagramGeometry, parseStates, renderStatesCard } from 'speckit-viewer/core/markdown/statesCard';
 import { renderMarkdown } from 'speckit-viewer/core/markdown/renderer';
-import { setupStatesSelect } from '../../editor/statesSelect';
+import { setupStatesSelect } from 'speckit-viewer/view/statesSelect';
 
 const DENSE = [
     'NoDate: No due date yet. (start)',

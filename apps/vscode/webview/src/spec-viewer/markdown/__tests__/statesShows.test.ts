@@ -3,7 +3,7 @@ import { registerBlockRenderer } from 'speckit-viewer/core/markdown/blockFences'
 import { renderScreenBlock } from 'speckit-viewer/core/markdown/screenCard';
 import { renderStatesCard } from 'speckit-viewer/core/markdown/statesCard';
 import { renderMarkdown } from 'speckit-viewer/core/markdown/renderer';
-import { setupStatesSelect } from '../../editor/statesSelect';
+import { setupStatesSelect } from 'speckit-viewer/view/statesSelect';
 
 const STATES = [
     '```states A review',

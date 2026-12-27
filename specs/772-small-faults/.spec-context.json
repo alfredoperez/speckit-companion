@@ -1,0 +1,265 @@
+{
+  "workflow": "companion",
+  "specName": "Small faults on the Spec, Bug, Idea and Verify pages",
+  "branch": "1267-small-faults",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:17:20.220Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.483Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.641Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.642Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.643Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.644Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:21:52.797Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:25:11.987Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:25:11.988Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:25:11.988Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:25:12.094Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:25:33.757Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:25:34.115Z"
+    }
+  ],
+  "request": "#1267 Small faults on the Spec, Bug, Idea and Verify pages\n\nPart of #1261.\n\nEach of these is small. Together they make a finished page look unfinished.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| A spec with one story shows its title twice | `packages/viewer/src/core/markdown/ledger/specDoc.ts:142` |\n| Diffs on a bug's Fix tab scroll sideways | `packages/viewer/styles/_code.css:39`; the Story page already wraps them |\n| Lists inside lists are flattened on the Bug story and Idea decision pages | `packages/viewer/src/core/markdown/blocks.ts:51-61`, `apps/vscode/webview/src/spec-viewer/report-pages/fragments.tsx:20-31` |\n| A checklist with no second-level headings reads as a task list | `packages/viewer/src/core/markdown/preprocessors.ts:200` |\n| Verify: \"Show all N steps\" repeats on every fold, \"pass\" and \"passed\" mix, and \"not run\" is a pill | `packages/viewer/src/core/markdown/ledger/reviewDocs.ts:349, 369, 393, 404` |\n\n## Done when\n\n- With one story, the \"User stories\" heading stays and the one-row list goes.\n- Long diff lines wrap, with the plus and minus signs still readable.\n- Nested lists keep their levels.\n- A checklist reads as a checklist.\n- Verify uses one word for one result, and says how many steps once.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Checklists with other shapes than Spec Kit writes"
+  ],
+  "context": [
+    "area: packages/viewer/src/core/markdown"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "One story has no list of one",
+      "tests": [
+        "ledgerSpec.test.ts::gives one story its heading and no list of one"
+      ]
+    },
+    "FR-002": {
+      "title": "Diff lines wrap on every page",
+      "tests": [
+        "renderer.test.ts::keeps its signs in a column of their own",
+        "with the text escaped",
+        "fragments.test.tsx"
+      ]
+    },
+    "FR-003": {
+      "title": "Nested lists keep their levels",
+      "tests": [
+        "fragments.test.tsx::keeps a list inside a list at its level"
+      ]
+    },
+    "FR-004": {
+      "title": "Any checklist reads as one",
+      "tests": [
+        "preprocessors.test.ts::draws a checklist with no second-level heading",
+        "and keeps a wrapped item whole"
+      ]
+    },
+    "FR-005": {
+      "title": "Verify has one word for one result",
+      "tests": [
+        "reviewDocs.test.ts::offers every step once",
+        "however many lists fold",
+        "docReview.test.ts"
+      ]
+    },
+    "FR-006": {
+      "title": "Every callout line is markdown",
+      "tests": [
+        "renderer.test.ts::reads the lines after the first as markdown",
+        "never as HTML"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 9,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Finished pages stop looking unfinished.",
+  "size": "simple",
+  "source": "#1267",
+  "approach": "Fix each fault once, in the shared package.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Fixed the six faults in the shared package, each with a test",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Fixed the six faults in the shared package, each with a test",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Fixed the six faults in the shared package, each with a test",
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest preprocessors renderer reviewDocs docReview fragments ledgerSpec --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 9.7,
+      "result": "Snapshots:   0 total · Time:        7.67 s · Ran all test suites matching /preprocessors|renderer|reviewDocs|docReview|fragments|ledgerSpec/i.",
+      "commit": "563cf6e7",
+      "tree": "9a1fc0bfc3c78076c05aed4d509c0a68d704a2fe"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 7.5,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "563cf6e7",
+      "tree": "9a1fc0bfc3c78076c05aed4d509c0a68d704a2fe"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.0,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "563cf6e7",
+      "tree": "9a1fc0bfc3c78076c05aed4d509c0a68d704a2fe"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "One Show all in the head of the first list opens every list",
+      "why": "the count of steps is a fact of the page, not of one fold",
+      "rejected": "a button on every fold",
+      "by": "agent",
+      "at": "2026-12-27T03:25:32.316Z"
+    },
+    {
+      "decision": "A diff is drawn in the shared package",
+      "why": "the bug page already wrapped diffs and the documents did not",
+      "rejected": "wrapping by CSS alone, which puts the text under the sign",
+      "by": "agent",
+      "at": "2026-12-27T03:25:32.316Z"
+    },
+    {
+      "decision": "A tasks page whose title names a checklist stays a tasks page",
+      "why": "its rows carry state and comments",
+      "rejected": "reading every title with the word checklist as one",
+      "by": "agent",
+      "at": "2026-12-27T03:25:32.316Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Six small faults on the reading pages are gone, each fixed once in the shared package."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Checklists written in shapes no spec here uses.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 46 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:25:33.849Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:25:33.947Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:25:34.249Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
