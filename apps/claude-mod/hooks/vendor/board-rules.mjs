@@ -1182,6 +1182,7 @@ function statusFromSteps(steps) {
   return last ? DONE_STATUS[last] : "draft";
 }
 function withRunningStep(row, step) {
+  if (step === "converge") return { ...row, next: null, converging: true };
   const steps = { ...row.steps, [step]: "in-progress" };
   const status = RUNNING_STATUS[step];
   return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
@@ -1213,6 +1214,10 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
   const steps = recordLive ? fillFromFiles(ctx, recorded, fromFiles) : filesLead(recorded, fromFiles);
   return PIPELINE_STEPS.every((step) => steps[step] === recorded[step]) ? null : steps;
 }
+function addedByConvergeAreBuilt(tasksText) {
+  const phases = phaseProgress(tasksText ?? "");
+  return phases.some((phase) => /\bConvergence$/.test(phase.name)) && phases.every((phase) => phase.checked === phase.total);
+}
 function nextStep({ done, planQuestion, converging, steps, tasks }) {
   if (done || planQuestion || converging || PIPELINE_STEPS.some((step) => steps[step] === "in-progress")) return null;
   const pending = PIPELINE_STEPS.find((step) => steps[step] !== "completed");
@@ -1235,7 +1240,8 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
   const reconciled = ctx ? reconcileSteps(ctx, recorded, fromFiles, recordLive) : null;
   const steps = reconciled ?? recorded ?? fromFiles;
   const recordedStatus = typeof ctx?.status === "string" ? ctx.status : null;
-  const status = reconciled && !TERMINAL.has(recordedStatus) ? statusFromSteps(steps) : recordedStatus;
+  const reached = reconciled && !TERMINAL.has(recordedStatus) ? statusFromSteps(steps) : recordedStatus;
+  const status = !recordLive && reached === "implemented" && addedByConvergeAreBuilt(tasksText) ? "completed" : reached;
   const history = Array.isArray(ctx?.history) ? ctx.history : [];
   const lastActivity = history.reduce((max, e) => typeof e?.at === "string" && e.at > max ? e.at : max, "") || null;
   const done = status ? TERMINAL.has(status) : steps.implement === "completed";

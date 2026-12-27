@@ -500,6 +500,12 @@ button { font: inherit; color: inherit; }
     .live #live-label { display: none; }
 }
 
+@media (max-width: 480px) {
+    .topbar { flex-wrap: wrap; }
+    /* The mark, the name and the live dot share the first line, and the buttons take the second. */
+    .brand { flex-basis: calc(100% - 64px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }

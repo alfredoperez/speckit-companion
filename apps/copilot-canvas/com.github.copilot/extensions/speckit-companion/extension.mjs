@@ -309,6 +309,9 @@ session.on?.('session.context_changed', (event) => {
 session.on?.('user.message', (event) => {
     for (const entry of servers.values()) entry.began(event?.data?.content);
 });
+session.on?.('assistant.message', (event) => {
+    for (const entry of servers.values()) entry.said(event?.data?.content);
+});
 session.on?.('session.idle', () => {
     for (const entry of servers.values()) {
         entry.settle();

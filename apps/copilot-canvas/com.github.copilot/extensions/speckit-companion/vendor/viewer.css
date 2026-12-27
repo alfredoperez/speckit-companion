@@ -9844,6 +9844,7 @@
 :where(.sk-viewer) .dossier {
   width: min(100%, 1020px);
   margin: 0 auto;
+  overflow-wrap: break-word;
 }
 :where(.sk-viewer) .overview-pane > .dossier {
   margin: 0;

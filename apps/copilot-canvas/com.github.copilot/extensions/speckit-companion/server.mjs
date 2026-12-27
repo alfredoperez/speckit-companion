@@ -138,7 +138,9 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
     }
 
     /** A run did its step when the step's document is written and is not the file that was there at the send. */
-    const didStep = (run, spec) => stepEvidence(spec, run.step) && fingerprint(spec, run.step) !== run.before;
+    const didStep = (run, spec) => run.step !== 'converge' && stepEvidence(spec, run.step) && fingerprint(spec, run.step) !== run.before;
+    /** Converge that finds nothing writes nothing, so its proof is the "Converged" line it must report, over a task list that is all ticked and unchanged. */
+    const convergedClean = (run, spec) => run.converged && stepEvidence(spec, 'implement') && fingerprint(spec, run.step) === run.before;
 
     /** Stop following runs that ended with no word from the session; a new folder after New spec was sent is that run's spec. */
     function reviewRuns() {
@@ -386,6 +388,12 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         if (state.pendingSpecify && carries(state.pendingSpecify.prompt)) state.pendingSpecify.started = true;
     }
 
+    /** What the agent said in the turn: the line stock converge must report when nothing is left. */
+    function said(content) {
+        if (typeof content !== 'string' || !/(?:^|✅)\W*Converged\b/m.test(content)) return;
+        for (const run of state.runs.values()) if (run.step === 'converge' && run.started) run.converged = true;
+    }
+
     /**
      * The chat turn ended: started runs stop running. One that did its step is recorded where there is no context writer;
      * where there is one, the board only closes a document step the recorder left open, or the next step would never unlock.
@@ -404,7 +412,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             if (!over(run)) continue;
             state.runs.delete(id);
             const spec = state.snapshot.specs.find(s => s.id === id);
-            if (!spec || !didStep(run, spec)) continue;
+            if (!spec || !(didStep(run, spec) || convergedClean(run, spec))) continue;
             const closing = Boolean(writer());
             if (closing ? run.step === 'implement' : !run.owned) continue;
             writeRecord(spec, run, at.toISOString(), closing);
@@ -527,7 +535,9 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         const preamble = buildStepPreamble(command, spec.id, state.root, set, startedAt, writer());
         const file = preamble ? writeRunInstructions(state.root, stepInstructionsName(command, spec.id), runInstructionsDoc(line.split('\n')[0], preamble, spelling?.instructions)) : null;
         const prompt = buildPrompt(command, spec.id, set, spelling, file) + answered;
-        if (!STEP_COMMANDS.includes(command)) return deliver(spec.id, command, prompt, file);
+        // Where Companion records the run, its own hooks record converge.
+        const followed = STEP_COMMANDS.includes(command) || (command === 'converge' && !writer());
+        if (!followed) return deliver(spec.id, command, prompt, file);
         // The run is known before the send, so a turn that starts while the send is still in flight finds it.
         const earlier = state.runs.get(spec.id);
         const mine = { step: command, prompt, startedAt: startedAt.toISOString(), started: false, before: fingerprint(spec, command), owned: !writer() };
@@ -720,6 +730,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         specify,
         settle,
         began,
+        said,
         detail: (query) => {
             const detail = readSpecDetail(state.root, requireSpec(query).id, { html: false });
             return { ...detail, spec: present(detail.spec) };

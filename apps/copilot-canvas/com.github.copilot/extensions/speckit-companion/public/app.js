@@ -493,7 +493,7 @@ function nextAction(spec) {
         const open = pending === 'implement' && spec.steps.implement === 'completed' ? spec.tasks.total - spec.tasks.checked : 0;
         return { title: open ? `${open} ${open === 1 ? 'task is' : 'tasks are'} still open` : `Next: ${STEP_LABELS[pending]}`, why: STEP_WHY[pending], command: pending, label: `Run ${pending}` };
     }
-    return { title: 'This spec is finished', why: 'Every step ran. Ask the doctor if anything looks off.', command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
+    return { title: 'This spec is finished', why: `Every step ran.${commands.includes('doctor') ? ' Ask the doctor if anything looks off.' : ''}`, command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
 }
 
 async function run(command, button, answer) {

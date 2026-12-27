@@ -118,19 +118,20 @@ const stepLevel = e => e && e.substep == null && e.task == null;
 const entry = (step, kind, at) => ({ step, substep: null, kind, by: 'extension', at });
 // A record moves only forward: never out of a finished or unknown status, never to a status or step it is already at or past.
 const mayAdvance = (existing, step, status) => !FINISHED.has(existing.status) && statusRank(existing.status) >= 0 && statusRank(existing.status) < statusRank(status)
-    && PIPELINE_STEPS.indexOf(existing.currentStep) <= PIPELINE_STEPS.indexOf(step);
+    && (step === 'converge' || PIPELINE_STEPS.indexOf(existing.currentStep) <= PIPELINE_STEPS.indexOf(step));
 
 // The record with the step appended, or null when it must be left alone: unreadable, closed, mid-step, or already at or past this step.
 function advanced(record, title, step, startedAt, endedAt) {
     if (record.unreadable) return null;
     const existing = parseSpecContext(record.text);
     if (record.text != null && !existing) return null;
-    const status = statusFromSteps({ [step]: 'completed' });
+    // Converge comes after the pipeline and is recorded only when it found nothing, which completes the spec.
+    const status = step === 'converge' ? 'completed' : statusFromSteps({ [step]: 'completed' });
     const history = Array.isArray(existing?.history) ? existing.history : [];
     if (existing) {
         if (!mayAdvance(existing, step, status)) return null;
-        // An open step would be closed by this one's start and so gain a time nobody measured.
-        if (history.filter(stepLevel).at(-1)?.kind === 'start') return null;
+        // An open step would be closed by this one's start and so gain a time nobody measured. A clean converge still completes the spec, with no entry of its own.
+        if (history.filter(stepLevel).at(-1)?.kind === 'start') return step === 'converge' ? { ...existing, status } : null;
     }
     const base = existing ?? { workflow: 'speckit', specName: title, selectedAt: startedAt };
     return { ...base, currentStep: step, status, history: [...history, entry(step, 'start', startedAt), entry(step, 'complete', endedAt)] };
