@@ -370,15 +370,15 @@
 
 .dossier-count {
     flex: none;
+    max-width: 100%;
     padding: 3px 9px;
     color: var(--sk-text-body);
     background: var(--sk-bg-inset);
-    border-radius: 999px;
+    border-radius: 12px;
     font-family: var(--sk-font-mono);
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 }
 
 .dossier-count--good {
@@ -389,6 +389,11 @@
 .dossier-count--warn {
     color: var(--sk-warning);
     background: var(--sk-warning-subtle);
+}
+
+.dossier-count--bad {
+    color: var(--sk-error);
+    background: var(--sk-error-subtle);
 }
 
 .dossier-depth {
@@ -498,6 +503,11 @@
     text-align: center;
 }
 
+.dossier-check--failed {
+    color: var(--sk-error);
+    background: var(--sk-error-subtle);
+}
+
 .dossier-check--warn {
     color: var(--sk-warning);
     background: var(--sk-warning-subtle);
@@ -505,7 +515,8 @@
 
 /* A claim is the run's own account. It stays visible and readable, and it does not wear
    the mark a check earned: outlined rather than filled, and quieter by one step. */
-.dossier-check--claimed {
+.dossier-check--ran,
+.dossier-check--reported {
     color: var(--sk-text-muted);
     background: none;
     border: 1px solid var(--sk-border);
@@ -517,11 +528,6 @@
 .dossier-evidence__row--claimed .dossier-evidence__body h3 {
     color: var(--sk-text-body);
     font-weight: 500;
-}
-
-.dossier-evidence__row--claimed .dossier-evidence__body p,
-.dossier-evidence__row--claimed code {
-    color: var(--sk-text-muted);
 }
 
 .dossier-evidence__row--claimed code {
@@ -550,8 +556,31 @@
     max-width: 72ch;
 }
 
-.dossier-evidence__warnings {
+.dossier-evidence__body p.dossier-evidence__warnings {
     color: var(--sk-warning);
+}
+
+.dossier-evidence__word.is-failed {
+    color: var(--sk-error);
+}
+
+.dossier-evidence .dossier-more {
+    margin-top: 2px;
+}
+
+.dossier-evidence__output {
+    margin: var(--sk-space-2) 0 0;
+    padding: var(--sk-space-2) var(--sk-space-3);
+    max-height: 16em;
+    overflow: auto;
+    color: var(--sk-text-body);
+    background: var(--sk-bg-elevated);
+    border-radius: var(--sk-radius-sm);
+    font-family: var(--sk-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 .dossier-evidence__body p.dossier-evidence__at {

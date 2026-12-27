@@ -19,7 +19,7 @@ export function TimelineEvent({ event, stepStartedAt }: TimelineEventProps) {
                 <span class={`activity-actor-badge is-${actor}`}>{event.by}</span>
             )}
             <time class="timeline-offset" dateTime={event.recordedAt} title={event.recordedAt}>
-                recorded at {offset}
+                {event.together ? 'recorded together' : 'recorded'} at {offset}
             </time>
         </div>
     );

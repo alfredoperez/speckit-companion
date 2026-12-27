@@ -38,7 +38,7 @@ describe('heroStats', () => {
         }));
         expect(stats.covered).toBe(1);
         expect(stats.coverageTotal).toBe(2);
-        expect(stats.checks).toBe(2);
+        expect(stats.checks?.value).toBe('2 checks reported');
         expect(stats.concerns).toBeUndefined();
     });
 

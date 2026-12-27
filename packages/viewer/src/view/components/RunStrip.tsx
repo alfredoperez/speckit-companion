@@ -44,7 +44,7 @@ export function RunStrip() {
             warning: true,
         });
     }
-    if (stats.checks !== undefined) facts.push({ key: 'checks', value: `${stats.checks} check${stats.checks === 1 ? '' : 's'}` });
+    if (stats.checks !== undefined) facts.push({ key: 'checks', ...stats.checks });
     // The Overview says the time itself, beside the steps it adds up.
     if (vs.timing?.complete && vs.timing.elapsedMs !== undefined && !showingOverview.value) {
         facts.push({ key: 'timing', value: `${formatActiveTime(vs.timing.elapsedMs)} active` });

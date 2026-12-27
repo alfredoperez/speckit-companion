@@ -12,6 +12,7 @@
  * without writing per-step entries).
  */
 
+import { withoutHomeFolder } from './checkResults';
 import {
     type SpecContext,
     type StepName,
@@ -186,18 +187,23 @@ function hexSha(v: unknown): string | undefined {
     return typeof v === 'string' && /^[0-9a-f]{7,64}$/.test(v) ? v : undefined;
 }
 
+function homeless(v: unknown): string | undefined {
+    const text = optString(v);
+    return text && withoutHomeFolder(text);
+}
+
 export function pickVerified(ctx: SpecContext): ViewerVerification[] | undefined {
     const raw = pickEntryList<Record<string, unknown>>(ctx.verified, 'what');
     return raw?.map(e => {
-        const warnings = coerceNameList(e.warnings);
+        const warnings = coerceNameList(e.warnings).map(withoutHomeFolder);
         // Only the exact string counts as derived. A context file is user-writable, and a
         // truthy-ish value quietly promoting a claim into a receipt is the one failure this
         // whole distinction exists to prevent.
         const derived = e.source === 'derived';
         return {
             what: e.what as string,
-            result: optString(e.result),
-            command: optString(e.command),
+            result: homeless(e.result),
+            command: homeless(e.command),
             warnings: warnings.length > 0 ? warnings : undefined,
             source: derived ? 'derived' as const : undefined,
             exitCode: derived && typeof e.exitCode === 'number' ? e.exitCode : undefined,

@@ -60,6 +60,17 @@ class RunningAVerification(unittest.TestCase):
         self.assertLessEqual(len(v["result"]), 300)
         self.assertIn("line 200", v["result"])
 
+    def test_the_home_folder_stays_out_of_the_record(self):
+        v = capture.run_verification("Prints a path", 'echo "failed in $HOME/app/a.test.ts"; exit 1')
+        self.assertEqual(v["result"], "failed in ~/app/a.test.ts")
+        home = str(Path.home())
+        v = capture.run_verification("Names a path", f"echo {home}/app {home}2/app")
+        self.assertEqual(v["command"], f"echo ~/app {home}2/app")
+
+    def test_a_failure_keeps_the_reason_printed_above_the_totals(self):
+        v = capture.run_verification("Suite", "echo the-reason; for i in 1 2 3 4 5; do echo total $i; done; exit 1")
+        self.assertIn("the-reason", v["result"])
+
     def test_the_tail_is_the_last_step_that_ran_even_when_an_earlier_one_wrote_to_stderr(self):
         v = capture.run_verification("Two steps", "echo first-step-done 1>&2 && echo second-step-failed && exit 1")
         self.assertTrue(v["result"].endswith("second-step-failed"))
