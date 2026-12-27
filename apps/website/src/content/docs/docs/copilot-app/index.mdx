@@ -22,7 +22,7 @@ The board sits next to the chat in the GitHub Copilot app. It lists every spec i
 | --- | --- |
 | Spec list | Each spec's status, a four-step bar (specify, plan, tasks, implement) and its task count, most recently active first. Filter by Active, Done or All, or search by name or number. |
 | Bugs and ideas | A **Specs**, **Bugs**, **Ideas** switch above the list, once the project has a bug or an idea. A bug opens on its story and an idea on its decision, each with the button for its next step. |
-| Pipeline | The four steps of the open spec, each marked Not started, Running, Done or Waiting for you. When the plan waits for you, the card shows its question with a button per answer. |
+| Pipeline | The four steps of the open spec, each marked Not started, Running, Done or Waiting for you. After the last task the status reads **Checks running** until the build's checks and review end. When the plan waits for you, the card shows its question with a button per answer. |
 | Next-step card | The step that comes next and the button that runs it, with the command it sends on the line below |
 | Constitution line | Shown while the project's constitution is missing or still the template, with a button that runs the Spec Kit constitution command. A constitution in place shows nothing |
 | Stale lines | A note under the next-step card when the plan or tasks file is older than the document before it. Also a spec or plan that changed since you reviewed it |
@@ -66,9 +66,10 @@ A button sends one command into the chat, and your agent runs the step from ther
 | **Run plan**, **Run tasks**, **Run implement**, **Run converge** | The next-step card | The next step for the open spec |
 | The arrow beside **Run plan**, **Run tasks** and **Run implement** | The next-step card | The same command with a line of guidance. On implement you can also build one part of `tasks.md`, where Companion is installed |
 | **Fix failed steps** | The Verify tab, once a step is marked Fail | The failed steps and what you saw, for the agent to fix |
-| **Mark complete** | The card, once Implement is done | [Mark complete](/docs/steps#mark-complete), without another check |
+| **Mark complete** | The row under the card, once the last task is done | [Mark complete](/docs/steps#mark-complete), without another check |
 | **Resume** | The card while a step is running, or the row under it | Picks a stopped run back up |
 | **Clarify · N open questions** | The row under the card, when the spec still carries open questions | Spec Kit's clarify for the open spec |
+| **Fix bug**, **Research** and the other steps of a bug or an idea | The next-step card, with a bug or an idea open | The [same command VS Code sends](/docs/ide/bugs-and-ideas). **Create spec from this idea** sends nothing: it opens New spec with the decision filled in. |
 | **Status** | The row under the card | The current position and the next action |
 | **Doctor** | The row under the card | A health check of the run |
 | **Ask Copilot** | The row under the card | A read-only question about where the spec stands |
@@ -122,10 +123,11 @@ What each step writes is on [The steps](/docs/steps).
 
 ## Step times without Companion
 
-Companion records every step, so the Overview has a time for each one. In a stock Spec Kit project the board reads progress from the files instead: a written spec, `plan.md` or `tasks.md` marks its step done, and ticked tasks show how far Implement is. There the Overview times only the steps you sent from the board, because a step you typed into the chat yourself has no start the board could note.
+Companion records every step, so the Overview has a time for each one. In a stock Spec Kit project the board reads progress from the files instead: a written spec, `plan.md` or `tasks.md` marks its step done, and ticked tasks show how far Implement is. There the Overview times only the steps you sent from the board, because a step you typed into the chat yourself has no start the board could note. When **Run converge** finds nothing left to build, the spec turns to Completed.
 
 ## Known limits
 
+- **Two things on a bug or an idea need another tool.** Answer a report's open question in VS Code, and approve a paused bug workflow in VS Code or the terminal.
 - **The board is clipped after you narrow the panel.** Dragging the divider between the chat and the board leaves the board at its old width, cut off on the left, because the Copilot app doesn't resize the panel's page. Close the board and open it again after resizing.
 - **Each session runs in a fresh worktree.** The app cuts it from your committed default branch, so it has no `node_modules`, and an implement step that runs tests installs the project's dependencies first. For the same reason, Companion's commands only resolve when they're committed as real files.
 - **Opening the board starts nothing.** If your agent goes looking for work after opening it, ask "Only open it, then wait for me."

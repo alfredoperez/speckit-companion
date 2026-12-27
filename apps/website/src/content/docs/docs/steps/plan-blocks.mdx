@@ -16,7 +16,7 @@ Each block is a fenced code block in `plan.md`, so it reads as plain code on Git
 
 The Companion plan step picks the blocks a change needs after it writes the plan, records the pick, then runs a check on every block. A change sized simple gets none. If it skips a block you wanted, ask for it and run plan again, or write the block yourself.
 
-The stock Spec Kit workflow doesn't write blocks. To add one there, attach its node after the plan document is written, with `call-paths`, `code-pins`, `states` or `screens` as the `ref`. [Workflow Builder and hooks](/docs/customize/workflow-builder) covers how hooks attach.
+The stock `/speckit.plan` command doesn't write blocks. To ask for one in every Companion plan, attach its node after the plan document is written, with `call-paths`, `code-pins`, `states` or `screens` as the `ref`, then build. [Workflow Builder and hooks](/docs/customize/workflow-builder) covers how hooks attach.
 
 ```yaml
 commands:
@@ -86,7 +86,7 @@ Queued | Sending | Sent
 ```
 ````
 
-The `grid:` rows place the states, up to 4 columns by 3 rows, and a `.` leaves a gap. A state can name a screen with `shows <name>`, and picking that state draws the screen under it. The check stops on a state nothing reaches and on a dead end that isn't marked `(final)`.
+The `grid:` rows place the states, up to 4 columns by 3 rows, and a `.` leaves a gap. A state can name a screen with `shows <name>`, and picking that state draws the screen under it. The check reports a state nothing reaches and a dead end that isn't marked `(final)`.
 
 <DocFigure
   src="plan-block-states.png"

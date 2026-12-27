@@ -38,7 +38,7 @@ The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow
 
 ### Status badges
 
-One stored status drives both the badge in the viewer's header and the beaker beside the spec. There's one exception: after the last task, while a build's checks still run, both say **Checks running** instead of Implemented.
+One stored status drives both the badge in the viewer's header and the beaker beside the spec. There are two exceptions. While a plan waits for your answer, the badge reads **Waiting for you** and the row shows a yellow question mark. After the last task, while a build's checks still run, the badge and the row's hover say **Checks running** instead of Implemented.
 
 | Stored status | Header badge | Sidebar icon | Group |
 | --- | --- | --- | --- |
@@ -84,7 +84,7 @@ The viewer draws a spec's markdown as a page and never changes the file.
 
 <DocFigure src="spec-viewer-x16x9.png" caption="Header on top, step rail on the left, the document in the middle, the outline on the right." />
 
-The header carries the spec's title from its first heading, its folder, its status badge, the branch, the creation date and the assistant the last step went to. Under it, the run strip counts tasks done, requirements covered, checks and active time, and links the pull request.
+The header carries the spec's title from its first heading, its folder, its status badge, the branch, the creation date and the assistant the last step went to. Under it, the run strip shows the tasks done, what converge found, requirements covered, open concerns, checks and active time, and links the pull request. Press the concerns to open them on the Overview.
 
 ### Step tabs
 
@@ -92,7 +92,7 @@ The rail has one tab for each step that writes a document, with [the Overview](/
 
 <DocFigure src="panel-step-rail.png" caption="Specification, Plan and Tasks each carry a check. Tasks is the tab being read." />
 
-A check means the step is done and its document exists, and a spinner with a timer means it's running. A disabled tab belongs to a document that doesn't exist yet while a step ahead of it runs. When a running step goes quiet, the rail offers **Resume**, or **Mark complete** if the tasks are all done or the run looks abandoned, with **Set status…** beside it.
+A check means the document exists and its step isn't running. A spinner means the step is running, with a timer, or with the percentage of tasks done during Implement. A question mark means the plan waits for your answer. If your assistant doesn't open, the step goes back to where it was. A disabled tab belongs to a document that doesn't exist yet while a step ahead of it runs. When a running step goes quiet, the rail offers **Resume**, or **Mark complete** if the tasks are all done or the run looks abandoned, with **Set status…** beside it.
 
 Clicking a tab changes what you read and never moves the run. Supporting documents such as Research and Data Model sit under the step that wrote them. Implement and Mark Complete write no document, so they have no tab and their actions live in the footer.
 
@@ -110,7 +110,7 @@ The main button is named after the next step, such as **Plan**. Pressing it reco
 | --- | --- | --- |
 | The next step, such as **Plan** | Closes the current step and sends the next command | You're on the current step's tab and the build isn't done |
 | **Regenerate** | Runs the current step again | The step has started and the spec is still open |
-| **Other actions** | Change this spec, Clarify, Checklist, Analyze and Create GitHub issues, plus your [custom commands](/docs/customize/your-own-workflow) | The menu isn't empty. In a narrow panel it also holds **Regenerate** and **Archive** |
+| **Other actions** | Change this spec, Clarify, Checklist, Analyze and Create GitHub issues, plus your [custom commands](/docs/customize/your-own-workflow) | The menu isn't empty. In a narrow panel it also holds the footer's other secondary buttons, such as **Regenerate**, **Converge** and **Archive** |
 | **Refine (N)** | Sends the pending [review comments](/docs/steps/review-with-comments) | N comments are pending on this document |
 | **Converge** | Checks the code against the spec and adds tasks for anything missing | The spec is implemented or completed |
 | **Mark complete** | Closes the spec | The spec is implemented |
@@ -121,13 +121,13 @@ The arrow beside a step's button opens a small form. Type a line of guidance and
 
 When the spec still carries open questions, the header shows how many, like **2 open questions**; pressing it runs Clarify.
 
-While a step runs there's no forward button, **Regenerate** waits, and the footer reads "Step running, actions unlock when it settles". After the last task it reads "All tasks done. Checks and review still running", and **Mark complete** isn't the main button until they end. A finished spec reads "Run complete". After a converge that added tasks, the footer offers **Open tasks**, and **Implement N new tasks** unless the spec is already completed.
+While a step runs there's no forward button, **Regenerate** waits, and the footer reads "Step running, actions unlock when it settles". After the last task it reads "All tasks done. Checks and review still running", and **Mark complete** isn't the main button until they end. A completed spec reads "Run complete". An archived one reads "Archived, read-only" and offers only **Reactivate**: you can read its comments, but not add, edit or send any. After a converge that added tasks, the footer offers **Open tasks**, and **Implement N new tasks** unless the spec is already completed.
 
 ### How the markdown renders
 
 <DocFigure src="step-rail-x16x9.png" caption="A specification: a user story as a card, and Given, When and Then picked out in each scenario." />
 
-Each kind of section has its own quiet colour on its label and rule: stories, requirements, decisions, tasks, data and constraints. Green, yellow and red only ever mean status.
+Each kind of section has its own quiet colour on its label and rule: stories, requirements, decisions, tasks, data and constraints. Green, yellow and red mean status, or what a plan adds, changes and removes.
 
 | In the markdown | On the page |
 | --- | --- |
@@ -144,11 +144,11 @@ Each kind of section has its own quiet colour on its label and rule: stories, re
 | `- [ ]` and `- [x]` | A task row: to do, running, done or blocked. |
 | Wave or "Wait for" lines in `tasks.md` | One block per wave, with its count and the wave it waits for |
 
-The Tasks tab opens with one progress bar, a filter by user story and **Hide done**. The filter lives in the viewer only and never touches the file. Both work on the Copilot board too, and a phase you open stays open when the file changes.
+The Tasks tab opens with one progress bar and up to three open tasks, the running one first. Before the first task starts, it names the next one. A filter by user story shows when there is more than one story. **Hide done** shows while some tasks are done and some are open, and a finished list has **Open every phase** instead. The filter lives in the viewer only and never touches the file. These controls work on the Copilot board too, and a phase you open stays open when the file changes.
 
 ### Links between ids
 
-Every id in the text, such as `FR-003`, `SC-002`, `US1`, `T016` or `R2`, is a chip. Hover it to read what it names, click it to jump there, and press the **Back** pill or Alt+Left to return. A chip opens the document that defines the id first: a `D3` in the plan opens the research. The tasks and requirements on the Overview are chips too. An id the spec never defines is plain text, and only an id you can press has a box.
+Every id in the text, such as `FR-003`, `SC-002`, `US1`, `T016` or `R2`, is a chip. Click it to jump to what it names. When that is on the same page, you can also hover to read it, and the **Back** pill or Alt+Left returns you. An id defined in another document opens that document: a `D3` in the plan opens the research. The tasks and requirements on the Overview are chips too. An id the spec never defines is plain text, and only an id you can press has a box.
 
 A link to another document or another spec opens in the viewer at the heading it names, and a link to a source file opens in the editor beside it. [Plan blocks](/docs/steps/plan-blocks) covers the diagrams and cards a plan can carry. Syntax highlighting and Mermaid load from a CDN, so offline you get plain code and diagram source.
 

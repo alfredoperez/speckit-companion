@@ -36,13 +36,13 @@ The first command installs the latest released Spec Kit and changes your global 
   <CodeLine command={COMPANION_COMMAND} data-analytics="install_click_speckit_copy" data-analytics-placement="install" />
 </Actions>
 
-Run it from your project root and copy it whole, because the short catalog form doesn't work. It needs Spec Kit 1.2.5 or newer, and it installs under `.specify/extensions/companion`.
+Run it from your project root and copy it whole, because the short catalog form doesn't work. It needs Spec Kit 1.2.5 or newer, and it installs under `.specify/extensions/companion`. Recording a run and building a workflow need Python. On Windows, the VS Code extension works with `python3` or `python`.
 
 This step is optional. Skip it and you keep stock Spec Kit, but nothing records your runs, so you lose step times, decisions and checks, along with the `/speckit.companion.*` commands and Auto.
 
 <YouSee label="You should see">
 
-A one-time **untrusted source** prompt, because the archive comes from a URL and not the catalog. Accept it. Then `specify extension list` has `companion` in it.
+An **untrusted source** prompt, because the archive comes from a URL and not the catalog. Type `y`. It asks again each time you update. Then `specify extension list` has `companion` in it.
 
 </YouSee>
 
@@ -191,9 +191,9 @@ Next: [the mod in Claude Code](/docs/claude-code).
 | Spec Kit CLI | Run `specify self upgrade`. On Windows, a CLI installed with uv prints the `uv` command to run instead. A CLI too old to have it takes the `uv tool install` command from step 1 again. |
 | Your assistant's Spec Kit files | Run `specify integration upgrade <assistant>` once per assistant. It stops when you edited a file it would replace, and `--force` replaces it anyway. Your constitution and specs are not touched. |
 | Companion extension for Spec Kit | Run the step 2 command again. `specify extension update` skips Companion, because the catalog lists it for discovery only, so the `--from` URL is the update. |
-| Two assistants in one project | Spec Kit adds an extension for the active assistant only. After adding Companion, run `specify integration use <other assistant>`. `/speckit.companion.doctor` names any assistant still missing it. |
+| Two assistants in one project | Spec Kit adds an extension for the active assistant only. After adding Companion, run `specify integration use <other assistant>`, then the same with your default assistant, because the last one named becomes the default. `/speckit.companion.doctor` names any assistant still missing it. |
 | VS Code extension | Your editor updates it like any other extension. |
-| Copilot board | Copy the folder again and commit it, then accept the update under **Repository trust**. |
+| Copilot board | Pull the repository and delete the old `speckit-companion` folder from `extensions`, then run the copy command again. For a project copy, commit it and accept the update under **Repository trust**. |
 | Claude Code mod | Run `claude plugin update speckit-companion@speckit-companion`, then `/reload-plugins` in an open session. |
 
 In VS Code, **SpecKit: Upgrade…** lists these, and **Upgrade All** runs them in order: the CLI, each assistant's files, then Companion. The extension also offers the Companion extension for Spec Kit when it is missing or out of date. Set `speckit.companion.installPrompt` to `false` to stop those prompts.
@@ -204,7 +204,7 @@ In VS Code, **SpecKit: Upgrade…** lists these, and **Upgrade All** runs them i
 | --- | --- |
 | `No such command 'extension'` | Your Spec Kit CLI is older than 0.9.5. Upgrade it, see [Update](#update), then add the extension again. |
 | `specify extension update` skips Companion | That is expected. Run the [step 2](#2-add-the-companion-extension-for-spec-kit) command again. |
-| Companion's commands vanished from one assistant after an update | Spec Kit re-added Companion for the active assistant only. Run `specify integration use <that assistant>`. |
+| Companion's commands vanished from one assistant after an update | Spec Kit re-added Companion for the active assistant only. Run `specify integration use <that assistant>`, then the same with your default assistant to keep it the default. |
 | Stuck on an old build of the Companion extension | Run `specify extension remove companion`, then add it again. |
 | No `/speckit.companion.*` commands | Run `specify extension list` from the repo root, not your home directory. Then reload the window, or start a new session, so your assistant re-reads its commands. |
 | Copilot app: the board does not open | Accept the repository content, then start a new session. If the agent opens an empty `speckit-companion.md` in the editor, you are in a session from before you accepted. |

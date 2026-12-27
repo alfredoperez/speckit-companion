@@ -77,7 +77,7 @@ One card holds what must stay true and the other what was left out on purpose. W
 
 Each check with its command and outcome. The count puts failures first: `1 failed · 3 passed · 3 reported`. A count of `5 reported`, as below, means no command was run, so use the list to learn which commands to run yourself.
 
-A failed check says **Failed**, with the last lines the command printed open under it. A passed one says **Passed in 17s** and folds its output behind "Show output". A check that ran with no pass or fail recorded gets a question mark, not a green check.
+A failed check says **Failed**, with the last lines the command printed open under it. A passed one says **Passed in 17s** and folds its output behind "Show output". A check that ran with no pass or fail recorded says **Ran** and gets no green check. When a check fails, your assistant's session also gets the path of a file with the whole output.
 
 A row that was run reads `at 4f2c9a1`, the commit it ran on. When files outside the spec folders changed after it ran, the row turns amber and reads OUT OF DATE with the number of files changed since: rerun it before trusting it. Under the heading, **Review depth** says how hard the work was reviewed: low, normal or high, computed from the files the change touched, and when the assistant raised it, why. With the [mutation check](/docs/customize/workflow-builder) on, a Mutation check row says how many planted bugs the tests caught.
 
@@ -128,11 +128,11 @@ Assumed and weak rows count as covered, but the count stays a warning until ever
 
 ### Run log
 
-Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when. It also lists the files the run changed and your comments.
+Collapsed until you open it: the latest activity, when the run started and ended, what each step recorded, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when. It also lists the files the run changed and your comments.
 
 <DocFigure
   src="live-run-log.png"
-  alt="The Run log opened: implement completed, the three latest activity lines with their times, the steps with their start, active and end times, and the first task lines, each marked AI with the time it was recorded."
+  alt="The Run log opened: implement completed, the three latest activity lines with their times, the run's start, active and end times, and the first task lines, each marked AI with the time it was recorded."
   caption="The Run log, opened. Each task line says who recorded it and when."
 />
 

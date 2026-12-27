@@ -10,7 +10,7 @@ import DocFigure from '../../../../components/journey/DocFigure.astro';
 
 | Workflow | Steps | How it ends |
 | --- | --- | --- |
-| Spec Kit | specify, plan, tasks, implement | At Implemented, until you press **Mark complete** |
+| Spec Kit | specify, plan, tasks, implement | At Implemented, until a clean converge pass or **Mark complete** |
 | SpecKit Companion | specify, plan, tasks, implement, converge | A clean requirements check, or a clean converge pass, marks the spec complete as part of the run |
 
 You pick the workflow in Create New Spec, and it's recorded on the spec. Companion is pre-selected when the Companion Spec Kit extension is installed, unless you set `speckit.defaultWorkflow` in [Settings](/docs/reference/configuration). Under it, the form says which Companion workflow the project runs, such as Turbo, and **Change workflow** opens the [Workflow Builder](/docs/customize/workflow-builder), where you pick another and press **Build**. With several projects open in the window, a **Project** menu comes first: it says where the spec will be created, and changing it keeps what you typed. The commands below are Companion's. Each of the four step commands has a stock twin without the `companion.` part, such as `/speckit.plan`, and the stock commands stay installed either way.
@@ -33,7 +33,7 @@ While a step runs, its tab in the rail spins and keeps time, and the footer read
 
 This is Spec Kit's own step. It writes `.specify/memory/constitution.md`, once per project.
 
-`specify init` creates that file as a template full of placeholders. While they're still there, the Specs view shows **Configure Constitution**, and a notification offers **Run Setup** when the project opens. You can skip both and create a spec first. Once the file has real content the prompt goes away, and the Steering view lists the file as **Constitution** under **SpecKit Project Files**.
+`specify init` creates that file as a template full of placeholders. While they're still there, a notification offers **Run Setup** when the project opens, and the Specs view shows **Configure Constitution** until you have a spec. You can skip both and create a spec first. Once the file has real content the prompt goes away, and the Steering view lists the file as **Constitution** under **SpecKit Project Files**.
 
 <DocFigure
   src="live-step-constitution.png"
@@ -41,7 +41,7 @@ This is Spec Kit's own step. It writes `.specify/memory/constitution.md`, once p
   caption="The Steering view, with the Constitution under SpecKit Project Files. Clicking it opens the file."
 />
 
-The plan step checks its design against the constitution and records the result in `plan.md`. When your request itself breaks one of the rules, the Companion command stops and asks: follow the rule, or make an exception for this change. No tasks or code are written before you answer, and only your answer grants the exception. While it waits, the header reads **Waiting for you**, and the question's row in `plan.md` has a button for each answer. The Specs list and the Copilot board say so too.
+The plan step checks its design against the constitution and records the result in `plan.md`. When your request itself breaks one of the rules, the Companion command stops and asks: follow the rule, or make an exception for this change. No tasks or code are written before you answer, and only your answer grants the exception. While it waits, the header reads **Waiting for you**, and the question's row in `plan.md` has a button for each answer. The Specs list and the Copilot board say so too. Tasks and implement follow the constitution as well, with any exception you granted.
 
 ## Specify
 
@@ -62,7 +62,7 @@ The Companion command sizes the change before it writes the spec, and prints the
 | Normal | Anything else | Writes only the spec. You continue with plan, then tasks. |
 | Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal, with a notice. The [Roadmap template](/docs/steps#splitting-a-big-change) offers to split it. |
 
-A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Simple, about 6 files and 8 tasks expected`.
+A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. A simple change still runs the required hooks other extensions put on plan and tasks, and names the optional ones it skipped. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Simple, about 6 files and 8 tasks expected`.
 
 When specify settles, **Specification** is checked in the rail, the badge reads **Specified**, and the footer offers **Plan**. After a simple verdict, Plan and Tasks are checked too and the footer offers **Implement**.
 
@@ -162,7 +162,7 @@ Converge is Spec Kit's own command. It checks the code against the spec, the pla
 
 Spec Kit works on the feature of your current branch. Companion names the spec in the request and asks the assistant to stop if the branch belongs to a different one. Running converge on a spec that is already completed is recorded and leaves it completed. If that pass adds tasks, it raises a concern naming them, so press **Reactivate** before you run implement again.
 
-With the Companion Spec Kit extension installed, [the Overview](/docs/results/the-overview) lists **Converge** after Implement with how long it took. Only the first pass is timed.
+With the Companion Spec Kit extension installed, [the Overview](/docs/results/the-overview) lists **Converge** after Implement. It shows how many gaps the last pass found and how long it took, or that nothing is missing.
 
 Converge compares the code with one feature's own documents.
 
@@ -208,13 +208,14 @@ Auto runs specify, plan, tasks, implement and converge in order without stopping
   caption="Auto sits beside Create Spec when the chosen workflow is SpecKit Companion."
 />
 
-It needs the Companion Spec Kit extension, the SpecKit Companion workflow, and an assistant that keeps working after a step finishes. In a terminal that runs one command and stops, auto runs the first step and stops there.
+It needs the Companion Spec Kit extension, the SpecKit Companion workflow, and an assistant that keeps working after a step finishes. In a terminal that runs one command and stops, auto runs the first step and stops there. When your project gives each spec its own branch or worktree, auto stays there for every step.
 
-Five things differ from running the steps yourself:
+Six things differ from running the steps yourself:
 
 - A change sized simple goes from specify straight to implement.
 - The run is marked unattended, so a [hook](/docs/customize/workflow-builder) that would stop and ask a person records the checkpoint and carries on.
 - Specify doesn't ask its open questions. It picks the most reasonable answer, writes it under Assumptions and records a concern for each, so you can check every guess afterwards.
+- It still stops at a choice only you can make: a request that breaks a project rule or, with **More checks**, an open choice. The summary has the question and its options.
 - A spec that needs a [check by hand](#checking-by-hand) ends at **Implemented** and says it waits for one.
 - You can't pause it from the editor. To stop it, stop your assistant.
 
@@ -231,7 +232,7 @@ The Companion workflow completes a spec itself, after a clean requirements check
 
 A spec with a [check by hand](#checking-by-hand) stays at **Implemented** until a person has passed or skipped each step, or presses **Mark complete**.
 
-In the stock workflow a spec stays at **Implemented**, with a yellow beaker in the sidebar, until a clean converge pass completes it or you press **Mark complete**. A completed spec's footer reads **Run complete** and offers **Converge**, **Archive** and **Reactivate**.
+In the stock workflow a spec stays at **Implemented**, with a yellow beaker in the sidebar, until a clean converge pass completes it or you press **Mark complete**. A completed spec's footer reads **Run complete** and offers **Converge** (**Converge again** after a clean pass), **Archive** and **Reactivate**.
 
 ## How Companion keeps specs
 

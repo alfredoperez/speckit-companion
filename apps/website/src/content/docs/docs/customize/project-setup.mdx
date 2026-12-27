@@ -3,7 +3,7 @@ title: Project setup
 description: See the Spec Kit extensions, bundles, workflows, presets and assistants a project has, change them, and choose how it keeps its specs.
 ---
 
-Project setup lists what Spec Kit has installed in a project, in one window. Open it from **Project setup** in the sidebar's Settings & Feedback view, from the Workflow Builder's **⋯** menu, or run **SpecKit: Project Setup**. It opens the same way in a stock Spec Kit project and in a Companion one.
+Project setup lists what Spec Kit has installed in a project, in one window. Run **SpecKit: Project Setup**, or open it from the Workflow Builder: the **⋯** menu, or the **Project setup** button in a stock Spec Kit project. The sidebar's Settings & Feedback view has it too, once you turn on `speckit.views.settings.visible`. It opens the same way in a stock Spec Kit project and in a Companion one.
 
 Each kind has a tab with a count of what is installed:
 
@@ -18,7 +18,7 @@ Each kind has a tab with a count of what is installed:
 
 Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
 
-With several projects open, the window names the one it shows, and it changes only that one. In a folder you haven't trusted, both ways in say so first.
+With several projects open, the window names the one it shows, and it changes only that one. In a folder you haven't trusted, **Project setup** says so first.
 
 ## Extensions
 
@@ -99,6 +99,6 @@ Every change asks first, in the window's own dialog, with what it does and the e
 
 ## Available, or listed only
 
-**Available** holds what Spec Kit adds by name. **Community · listed only** holds what its community catalog shows and Spec Kit refuses to add by name. Those have **Open repository**, so you can read the source first. A project's own `.specify/preset-catalogs.yml` decides which catalogs are read and which of them can be added from.
+**Available** holds what Spec Kit adds by name. **Community · listed only** holds what its community catalog shows and Spec Kit refuses to add by name. Those have **Open repository**, so you can read the source first. Each kind has its own catalog file in `.specify/`, such as `preset-catalogs.yml` or `extension-catalogs.yml`. It decides which catalogs are read and which of them can be added from. `bundle-catalogs.yml` adds to Spec Kit's own catalogs instead, and can name a file on your machine as well as an `https` address.
 
 Companion reads the catalogs itself and keeps its copy outside the project, so opening the window adds no files to it.
