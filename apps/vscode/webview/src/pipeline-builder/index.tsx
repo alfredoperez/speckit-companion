@@ -491,8 +491,9 @@ function App() {
         const lane = Array.from(document.querySelectorAll<HTMLElement>('.pb-step'))
             .find(el => el.dataset.step === name);
         if (!lane) { return; }
+        const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         // Absent in jsdom, so a test of this path would throw on it.
-        lane.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        lane.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'nearest', inline: 'center' });
         // Removed and re-added around a layout read, or a second click on a
         // lane already marked plays no pulse at all.
         lane.classList.remove('pb-step--found');

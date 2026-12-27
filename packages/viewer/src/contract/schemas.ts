@@ -196,7 +196,6 @@ export const VIEWER_MESSAGE_TYPES = [
     'editDocument',
     'refreshContent',
     'ready',
-    'refineLine',
     'editLine',
     'removeLine',
     'toggleCheckbox',

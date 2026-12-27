@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { pathToFileURL } from 'url';
 import { isNewer, readCatalog, worksWith } from '../specCatalogs';
 
 let root: string;
@@ -38,6 +39,22 @@ describe('what the catalogs offer', () => {
             '  - { url: "https://b.test/c.json", install_allowed: true }', ''].join('\n'));
         answer(url => (url.includes('a.test') ? null : { presets: { lean: {} } }));
         expect(await read()).toMatchObject({ available: [], listed: [{ id: 'lean' }] });
+    });
+
+    it.each([
+        ['a path in the project', () => 'team/bundles.json'],
+        ['a full path', () => path.join(root, 'team/bundles.json')],
+        ['a file address', () => pathToFileURL(path.join(root, 'team/bundles.json')).href],
+        ['a file address with one slash', () => pathToFileURL(path.join(root, 'team/bundles.json')).href.replace('file://', 'file:')],
+    ])('reads a bundle catalog kept in a file, from %s, so what follows it can be added', async (_name, url) => {
+        fs.mkdirSync(path.join(root, '.specify'));
+        fs.mkdirSync(path.join(root, 'team'));
+        fs.writeFileSync(path.join(root, 'team/bundles.json'), JSON.stringify({ bundles: { house: { name: 'House' } } }));
+        fs.writeFileSync(path.join(root, '.specify/bundle-catalogs.yml'),
+            `schema_version: "1.0"\ncatalogs:\n  - { id: team, url: "${url()}", priority: 0, install_policy: install-allowed }\n`);
+        answer(where => ({ bundles: community(where) ? {} : { lean: { name: 'Lean' } } }));
+        const { available, failed } = await readCatalog(root, 'bundle', path.join(root, 'cache'));
+        expect({ names: available.map(item => item.name), failed }).toEqual({ names: ['House', 'Lean'], failed: false });
     });
 
     it('keeps its copy outside the project, and reads past it on Retry', async () => {

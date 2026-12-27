@@ -177,7 +177,6 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
     regenerate: (_msg, dir, deps) => handleRegenerate(dir, deps),
     approve: (_msg, dir, deps) => handleApprove(dir, deps),
     clarify: (msg, dir, deps) => handleClarify(dir, deps, msg.command),
-    refineLine: (msg, dir, deps) => handleRefineLine(dir, msg.lineNum, msg.content, msg.instruction, deps),
     editLine: (msg, dir, deps) => handleEditLine(dir, msg.lineNum, msg.newText, deps),
     removeLine: (msg, dir, deps) => handleRemoveLine(dir, msg.lineNum, deps),
     toggleCheckbox: (msg, dir, deps) => handleToggleCheckbox(dir, msg.lineNum, msg.checked, deps),
@@ -684,25 +683,6 @@ async function handleClarify(
 
   deps.outputChannel.appendLine(
     `[SpecViewer] No custom command configured for step: ${docType}`,
-  );
-}
-
-/**
- * Handle refine line request
- */
-async function handleRefineLine(
-  specDirectory: string,
-  lineNum: number,
-  content: string,
-  instruction: string,
-  deps: MessageHandlerDependencies,
-): Promise<void> {
-  deps.outputChannel.appendLine(
-    `[SpecViewer] Refine line ${lineNum}: ${instruction}`,
-  );
-  // TODO: Implement AI-based refinement
-  NotificationUtils.showStatusBarMessage(
-    `$(sync~spin) Refining line ${lineNum}...`,
   );
 }
 
