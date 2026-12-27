@@ -4,17 +4,19 @@
 import { createServer } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { realpathSync, statSync, watch } from 'node:fs';
+import { readFileSync, realpathSync, statSync, watch, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildSnapshot, findSpec, readConstitution, readSpecDetail, readSpecFacts, recordLive, resolveSpecDirs } from './specs-core.mjs';
 import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
-import { BUSY, recordStep } from './run-record.mjs';
+import { BUSY, recordChecks, recordStep } from './run-record.mjs';
 import { stepEvidence, withRunningStep } from './spec-rules.mjs';
-import { planAnswerText } from './vendor/viewer-core.mjs';
+import { applyVerifyResult, failedStepsPrompt, openParts, partLabel, planAnswerText, readVerifyDoc, wordsFor } from './vendor/viewer-core.mjs';
 import { validateRepositoryRoot, validateRoot } from './workspace.mjs';
 import { checkCli, recheckCli, projectHealth } from './health.mjs';
 import { pickFolder } from './folder-picker.mjs';
+import { openInEditor, projectFile } from './open-file.mjs';
 
 const PUBLIC_DIR = fileURLToPath(new URL('./public/', import.meta.url));
 const ASSETS = {
@@ -62,7 +64,7 @@ function tokenMatches(given, expected) {
  * `send(prompt)` puts a prompt into the agent chat; it resolves to false when there is no session (dev mode).
  * `checkoutWriter` (null for none) is the context writer outside the workspace; `quietMs`, `ceilingMs` and the clock `now` bound a sent step with no word from the session.
  */
-export async function createSpecServer({ root, workingDirectory = root, manual = false, bound = null, coordinatedSessions = [], saveCoordinatedSessions, discoverChildren, childPollMs = 0, specDirs, saveRoot, clearRoot, browseFolder = pickFolder, send = async () => false, log = () => {}, checkoutWriter, quietMs = QUIET_MS, ceilingMs = CEILING_MS, now = Date.now }) {
+export async function createSpecServer({ root, workingDirectory = root, manual = false, bound = null, coordinatedSessions = [], saveCoordinatedSessions, discoverChildren, childPollMs = 0, specDirs, saveRoot, clearRoot, browseFolder = pickFolder, openFile = openInEditor, send = async () => false, log = () => {}, checkoutWriter, quietMs = QUIET_MS, ceilingMs = CEILING_MS, now = Date.now }) {
     const canonical = directory => {
         try {
             return realpathSync(directory);
@@ -522,19 +524,62 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         return deliver(null, 'constitution', prompt);
     }
 
-    async function run(query, command, answer) {
+    function readIn(id, name) {
+        try {
+            return readFileSync(join(state.root, id, name), 'utf8');
+        } catch {
+            return '';
+        }
+    }
+
+    /** The parts of tasks.md one build can be held to, when there is more than one. Only Companion's implement knows how to end there. */
+    function buildParts(id, set) {
+        const parts = set === 'companion' ? openParts(readIn(id, 'tasks.md')) : [];
+        return parts.length > 1 ? parts.map(part => ({ id: part.heading, label: partLabel(part) })) : [];
+    }
+
+    /** Write what a person marked on a verify.md step into the document, then into the run record. */
+    async function markStep(query, { step, result, line, note }) {
+        const spec = requireSpec(query);
+        if (!['pass', 'fail', 'skip', 'none'].includes(result) || !Number.isInteger(step) || !Number.isInteger(line)) throw new Error('That is not a step of verify.md.');
+        const said = typeof note === 'string' ? note.trim() : '';
+        if (!said && result === 'fail') throw new Error('Say what you saw.');
+        if (!said && result === 'skip') throw new Error('Say why it cannot be run.');
+        const { root } = state;
+        const file = projectFile(root, spec.id, join(root, spec.id, 'verify.md'));
+        const next = applyVerifyResult(readFileSync(file, 'utf8'), step, result, line, said);
+        if (next === null) throw Object.assign(new Error('verify.md changed since this page was drawn. Mark the step again.'), { status: 409 });
+        writeFileSync(file, next);
+        const { steps } = readVerifyDoc(next);
+        for (let attempt = 0; attempt < LOCK_RETRIES && recordChecks(root, spec.id, steps) === BUSY; attempt++) await sleep(LOCK_RETRY_MS);
+        rescan();
+        return { marked: result };
+    }
+
+    /** Send the steps a person marked failed, with what they saw. */
+    async function fixFailedSteps(query) {
+        const { id } = requireSpec(query);
+        const prompt = failedStepsPrompt(`${id}/verify.md`, readVerifyDoc(readIn(id, 'verify.md'))?.steps ?? []);
+        if (!prompt) throw new Error('No step of verify.md is marked failed.');
+        return deliver(id, 'fix-failed-steps', prompt);
+    }
+
+    async function run(query, command, answer, { guidance, part } = {}) {
         const spec = requireSpec(query);
         const answered = command === 'plan' && typeof answer === 'string' && answer.trim() ? planAnswerText(answer) : '';
         if (command === 'ask') return deliver(spec.id, command, buildAskPrompt(present(spec)));
         const set = commandSetFor(state.root, spec.workflow);
         const spelling = availableCommands(set).includes(command) ? resolveCommand(state.root, command, set) : null;
+        // The list of parts can shrink while the form is open.
+        const known = command === 'implement' && buildParts(spec.id, set).some(p => p.id === part) ? part : undefined;
+        const words = STEP_COMMANDS.includes(command) ? wordsFor(typeof guidance === 'string' ? guidance : undefined, known) : undefined;
         const line = buildPrompt(command, spec.id, set, spelling);
         const hold = planHold(command, spec.id, state.root);
         if (hold) return deliver(spec.id, command, line + hold);
         const startedAt = new Date(now());
         const preamble = buildStepPreamble(command, spec.id, state.root, set, startedAt, writer());
         const file = preamble ? writeRunInstructions(state.root, stepInstructionsName(command, spec.id), runInstructionsDoc(line.split('\n')[0], preamble, spelling?.instructions)) : null;
-        const prompt = buildPrompt(command, spec.id, set, spelling, file) + answered;
+        const prompt = buildPrompt(command, spec.id, set, spelling, file, words) + answered;
         // Where Companion records the run, its own hooks record converge.
         const followed = STEP_COMMANDS.includes(command) || (command === 'converge' && !writer());
         if (!followed) return deliver(spec.id, command, prompt, file);
@@ -605,7 +650,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             const spec = requireSpec(url.searchParams.get('id'));
             const set = commandSetFor(state.root, spec.workflow);
             const detail = readSpecDetail(state.root, spec.id, { facts: await readSpecFacts(state.root, spec.id) });
-            return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), commandHint: commandPattern(state.root, set) });
+            return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), parts: buildParts(spec.id, set), commandHint: commandPattern(state.root, set) });
         }
 
         if (req.method === 'GET' && pathname === '/api/events') {
@@ -659,7 +704,13 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
                 return sendJson(res, 200, { count: rescan().specs.length });
             }
             if (pathname === '/api/focus') return sendJson(res, 200, focus(body.spec));
-            if (pathname === '/api/run') return sendJson(res, 200, await run(body.spec, body.command, body.answer));
+            if (pathname === '/api/run') return sendJson(res, 200, await run(body.spec, body.command, body.answer, body));
+            if (pathname === '/api/verify') return sendJson(res, 200, await markStep(body.spec, body));
+            if (pathname === '/api/verify/fix') return sendJson(res, 200, await fixFailedSteps(body.spec));
+            if (pathname === '/api/open') {
+                const file = projectFile(state.root, requireSpec(body.spec).id, body.filename);
+                return sendJson(res, 200, { opened: relative(realpathSync(state.root), file), with: await openFile(file, Number.isInteger(body.line) && body.line > 0 ? body.line : null) });
+            }
             if (pathname === '/api/constitution') return sendJson(res, 200, await runConstitution());
             if (pathname === '/api/specify') return sendJson(res, 200, await specify(body.description, body.workflow));
             if (pathname === '/api/install') return sendJson(res, 200, await install());

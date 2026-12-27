@@ -57,12 +57,14 @@ Changing repositories clears the selected spec and is blocked while a step sent 
 
 ## What each button sends
 
-A button sends one command into the chat, and your agent runs the step from there. The board never edits a spec document itself.
+A button sends one command into the chat, and your agent runs the step from there. The one document the board writes is `verify.md`, when you mark a step in it.
 
 | Button | Where | What it sends |
 | --- | --- | --- |
 | **New spec** | The header | Specify with your description, in the workflow you choose: Companion, Spec Kit, or Auto, which runs every step without pausing |
 | **Run plan**, **Run tasks**, **Run implement**, **Run converge** | The next-step card | The next step for the open spec |
+| The arrow beside **Run plan**, **Run tasks** and **Run implement** | The next-step card | The same command with a line of guidance. On implement you can also build one part of `tasks.md`, where Companion is installed |
+| **Fix failed steps** | The Verify tab, once a step is marked Fail | The failed steps and what you saw, for the agent to fix |
 | **Mark complete** | The card, once Implement is done | [Mark complete](/docs/steps#mark-complete), without another check |
 | **Resume** | The card while a step is running, or the row under it | Picks a stopped run back up |
 | **Clarify · N open questions** | The row under the card, when the spec still carries open questions | Spec Kit's clarify for the open spec |
@@ -71,6 +73,10 @@ A button sends one command into the chat, and your agent runs the step from ther
 | **Ask Copilot** | The row under the card | A read-only question about where the spec stands |
 
 With the Companion Spec Kit extension in the project, the buttons send `/speckit.companion.*`. Without it they send the stock Spec Kit commands, and Mark complete, Resume, Status, Doctor, and the Companion and Auto choices on New spec aren't offered. A spec keeps the workflow it was started with, so one that was started on Spec Kit gets the stock commands even where Companion is installed.
+
+On the **Verify** tab, **Pass**, **Fail** and **Skip** mark each step you checked by hand. Fail and Skip ask for a few words, which go into `verify.md`.
+
+A file name in a document opens the file in your editor: the one `$VISUAL` or `$EDITOR` names when it has a window, else VS Code, else the system's text editor. A path outside the project is refused. **Help** in the header opens this page.
 
 The board spells each command the way your project registers it: `/speckit-plan` when the commands are skills, `/speckit.plan` when they're prompt files.
 

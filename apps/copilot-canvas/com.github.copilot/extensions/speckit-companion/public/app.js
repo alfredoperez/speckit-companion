@@ -47,6 +47,8 @@ const state = {
     query: '',
     tab: null,
     answerDrafts: {},
+    // The one small form that is open: words for a step's command, or what happened on a verify.md step.
+    saying: null,
     detailRequest: 0,
     workflow: null,
     install: { dismissed: false, open: false },
@@ -484,25 +486,27 @@ function nextAction(spec) {
     if (spec.planQuestion) return { title: 'The plan waits for your answer', why: spec.planQuestion.question, command: null };
     if (spec.split && !spec.done) return { title: 'This spec is split into slices', why: 'Each slice runs its own steps. Open the next one from the Roadmap on the Overview.', command: null };
     const running = STEPS.find(s => spec.steps[s] === 'in-progress');
-    if (running && running !== 'specify') {
+    // A build of one part ended: implement is still open and has a next step.
+    if (running && running !== 'specify' && !spec.next) {
         return { title: `${STEP_LABELS[running]} is running`, why: 'Watch the pipeline move here, or pick the run back up if it stopped.', command: commands.includes('resume') ? 'resume' : running, label: commands.includes('resume') ? 'Resume' : `Run ${running}` };
     }
     if (spec.converging) return { title: 'Converge is running', why: STEP_WHY.converge, command: 'converge', label: 'Run converge again' };
     // Specify starts from New spec, so an unwritten spec still leads to plan here.
     const pending = running === 'specify' || spec.next === 'specify' ? 'plan' : spec.next;
     if (pending) {
-        const open = pending === 'implement' && spec.steps.implement === 'completed' ? spec.tasks.total - spec.tasks.checked : 0;
+        const open = pending === 'implement' && spec.steps.implement !== 'not-started' ? spec.tasks.total - spec.tasks.checked : 0;
         return { title: open ? `${open} ${open === 1 ? 'task is' : 'tasks are'} still open` : `Next: ${STEP_LABELS[pending]}`, why: STEP_WHY[pending], command: pending, label: `Run ${pending}` };
     }
     return { title: 'This spec is finished', why: `Every step ran.${commands.includes('doctor') ? ' Ask the doctor if anything looks off.' : ''}`, command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
 }
 
-async function run(command, button, answer) {
+async function run(command, button, answer, words = {}) {
     const spec = state.detail?.spec;
     if (!spec) return;
     button.disabled = true;
     try {
-        const result = await api('/api/run', { spec: spec.id, command, answer });
+        const result = await api('/api/run', { spec: spec.id, command, answer, ...words });
+        if (state.saying?.command === command) say(null);
         if (result.sent) {
             button.classList.add('sent');
             setTimeout(() => button.classList.remove('sent'), 2400);
@@ -526,7 +530,7 @@ function renderRail(spec) {
 
 /** One button per answer the plan offers, and a line for the person's own words. */
 function answerForm({ id, planQuestion }) {
-    const own = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: planQuestion.answers.length ? 'Or answer in your own words' : 'Your answer', autocomplete: 'off', oninput: () => { state.answerDrafts[id] = own.value; } });
+    const own = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: planQuestion.answers.length ? 'Or answer in your own words' : 'Your answer', autocomplete: 'off', 'data-keep': 'answer', oninput: () => { state.answerDrafts[id] = own.value; } });
     // Every redraw builds the form again, so what was typed so far is put back.
     own.value = state.answerDrafts[id] ?? '';
     return el('form', {
@@ -541,12 +545,70 @@ function answerForm({ id, planQuestion }) {
     el('button', { class: 'btn btn-quiet', type: 'submit' }, 'Send'));
 }
 
+/** Open a small form, or close it with null; the page is drawn again around it. */
+function say(form) {
+    state.saying = form;
+    renderDetail();
+    if (form) els.detail.querySelector('.say [name=words]')?.focus();
+}
+
+const sayLabel = (text, field) => el('label', {}, text, field);
+
+function sayForm({ label, submit, required = false, onsubmit }, ...fields) {
+    const form = state.saying;
+    const words = el('input', { type: 'text', name: 'words', 'data-keep': 'words', autocomplete: 'off', required, oninput: () => { form.words = words.value; } });
+    words.value = form.words ?? '';
+    return el('form', {
+        class: 'say',
+        'aria-label': submit,
+        onkeydown: (e) => { if (e.key === 'Escape') say(null); },
+        onsubmit: (e) => {
+            e.preventDefault();
+            if (!required || words.value.trim()) onsubmit(e.currentTarget.querySelector('[type=submit]'));
+        },
+    },
+    fields,
+    sayLabel(label, words),
+    el('div', { class: 'say__buttons' },
+        el('button', { class: 'btn btn-quiet', type: 'button', onclick: () => say(null) }, 'Cancel'),
+        el('button', { class: 'btn btn-primary', type: 'submit' }, submit)));
+}
+
+const TAKES_WORDS = new Set(['plan', 'tasks', 'implement']);
+
+/** The step's button, with an arrow that opens the form for a line of guidance, as in VS Code. */
+function stepButton({ command, label }) {
+    const button = el('button', { class: 'btn btn-primary', type: 'button', onclick: (e) => run(command, e.currentTarget) }, label);
+    if (!TAKES_WORDS.has(command)) return button;
+    const open = state.saying?.command === command;
+    const arrow = el('button', {
+        class: 'btn btn-primary',
+        type: 'button',
+        'aria-label': `Say more to ${label}`,
+        title: command === 'implement' && state.detail.parts?.length ? 'Add guidance, or build one part' : 'Add guidance',
+        'aria-expanded': String(open),
+        onclick: () => say(open ? null : { command }),
+    });
+    arrow.innerHTML = '<svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" stroke="currentColor" fill="none" stroke-width="1.4"/></svg>';
+    return el('span', { class: 'btn-split' }, button, arrow);
+}
+
+function sayMore({ command, label }) {
+    const form = state.saying;
+    if (!form || form.command !== command) return null;
+    const parts = command === 'implement' ? state.detail.parts ?? [] : [];
+    const part = el('select', { 'data-keep': 'part', onchange: () => { form.part = part.value; } },
+        el('option', { value: '' }, 'Everything that is open'),
+        parts.map(p => el('option', { value: p.id }, p.label)));
+    part.value = parts.some(p => p.id === form.part) ? form.part : '';
+    return sayForm({ label: 'Guidance, optional', submit: label, onsubmit: (button) => run(command, button, undefined, { guidance: form.words, part: form.part }) },
+        parts.length ? sayLabel('Build', part) : null);
+}
+
 function renderNext(spec) {
     const next = nextAction(spec);
     const { commandSet, commands } = specCommands();
-    const primary = next.command
-        ? el('button', { class: 'btn btn-primary', type: 'button', onclick: (e) => run(next.command, e.currentTarget) }, next.label)
-        : null;
+    const primary = next.command ? stepButton(next) : null;
     const more = SECONDARY
         .filter(([command]) => command === 'ask' || commands.includes(command))
         .filter(([command]) => command !== next.command && !(command === 'resume' && (spec.done || spec.split)) && !(command === 'mark-complete' && (spec.done || spec.steps.implement !== 'completed')))
@@ -565,6 +627,7 @@ function renderNext(spec) {
         el('div', { class: 'next-main' },
             el('div', { class: 'next-copy' }, el('p', { class: 'next-title' }, next.title), el('p', { class: 'next-why' }, next.why)),
             primary),
+        sayMore(next),
         spec.planQuestion ? answerForm(spec) : null,
         el('div', { class: 'next-more' }, more),
         el('p', { class: 'command-hint' }, 'Buttons send ', el('code', {}, `${pattern} ${spec.id}`), ' to the chat.',
@@ -590,7 +653,6 @@ const STATES_LAYOUT = /^(left|top|width|height|max-width|aspect-ratio|--w)$/;
 
 function viewerScope(...children) {
     const scope = el('div', { class: 'viewer-scope' }, el('main', { class: 'content-area' }, children));
-    for (const name of scope.querySelectorAll('.file-ref')) name.disabled = true;
     // The page's policy drops style attributes in markup, so the states diagram's own layout is set again as properties, and nothing else is.
     for (const node of scope.querySelectorAll('.states-stage[style], .states-stage > .states-state[style]')) {
         for (const rule of node.getAttribute('style').split(';')) {
@@ -627,8 +689,63 @@ function renderPanel(detail, tabId) {
     body.innerHTML = doc?.html ?? '';
     // The board saves no tick, so the keyboard must not make one either.
     body.querySelectorAll('input[type="checkbox"]').forEach(box => { box.disabled = true; });
+    showMarkForm(body);
     restoreDocControls(body, `${detail.spec.id}/${doc?.type}`);
     return viewerScope(body);
+}
+
+async function markStep(row, result, note) {
+    try {
+        await api('/api/verify', { spec: state.detail.spec.id, step: Number(row.dataset.step), line: Number(row.dataset.line), result, note });
+        state.saying = null;
+    } catch (error) {
+        toast(`Could not mark the step: ${error.message}`);
+    }
+    loadDetail();
+}
+
+/** Pass is written at once; Fail and Skip ask for a few words under the step first. A second press takes the mark back. */
+function onMark(button) {
+    const row = button.closest('.sk-vc-row');
+    const result = button.dataset.vcResult;
+    if (row.dataset.state === result) return markStep(row, 'none');
+    if (result === 'pass') return markStep(row, 'pass');
+    say({ step: row.dataset.step, result });
+}
+
+function showMarkForm(body) {
+    const form = state.saying;
+    const row = form?.step && body.querySelector(`.sk-vc-row[data-step="${CSS.escape(form.step)}"]`);
+    if (!row) return;
+    const fail = form.result === 'fail';
+    row.removeAttribute('data-folded');
+    row.querySelectorAll('[data-vc-result]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.vcResult === form.result)));
+    row.append(sayForm({
+        label: fail ? 'What did not work?' : 'Why skip it?',
+        submit: fail ? 'Mark failed' : 'Skip step',
+        required: true,
+        onsubmit: () => markStep(row, form.result, form.words),
+    }));
+}
+
+async function fixFailedSteps(button) {
+    button.disabled = true;
+    try {
+        await reportSend(await api('/api/verify/fix', { spec: state.detail.spec.id }), 'the failed steps');
+    } catch (error) {
+        toast(`Could not send: ${error.message}`);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+async function openFile({ filename, line }) {
+    try {
+        const { opened } = await api('/api/open', { spec: state.detail.spec.id, filename, line: Number(line) || null });
+        toast(`Opened ${opened}`);
+    } catch (error) {
+        toast(error.message);
+    }
 }
 
 /** An id in a document goes to the row that defines it, in this document or in another of the spec's. */
@@ -680,6 +797,8 @@ function renderDetail() {
         state.tab = tabs.some(t => t.id === preferred) ? preferred : tabs[0].id;
     }
     const scrollTop = els.detail.scrollTop;
+    const typing = document.activeElement?.dataset.keep;
+    const caret = typing && document.activeElement.selectionStart;
     const shown = `${spec.id} ${state.tab}`;
     const picked = shown === state.shown ? pickedStates() : [];
     state.shown = shown;
@@ -714,6 +833,12 @@ function renderDetail() {
         el('div', { class: 'panel', role: 'tabpanel' }, renderPanel(detail, state.tab))));
     restoreStates(picked);
     els.detail.scrollTop = scrollTop;
+    // A redraw while someone types gives them the field back.
+    const field = typing && els.detail.querySelector(`[data-keep="${typing}"]`);
+    if (field) {
+        field.focus({ preventScroll: true });
+        if (caret != null) field.setSelectionRange(caret, caret);
+    }
 }
 
 async function loadDetail() {
@@ -749,6 +874,7 @@ function select(id, { pushView = false, fromServer = false } = {}) {
     if (state.selected !== id) {
         state.selected = id;
         state.tab = null;
+        state.saying = null;
         els.detail.scrollTop = 0;
     }
     renderBoard();
@@ -850,7 +976,15 @@ els.search.addEventListener('input', () => {
 
 els.detail.addEventListener('click', (event) => {
     const folder = event.target.closest?.('[data-folder]')?.dataset.folder;
-    if (folder) select(folder, { pushView: true });
+    if (folder) return select(folder, { pushView: true });
+    const file = event.target.closest?.('.file-ref[data-filename]');
+    if (file) return openFile(file.dataset);
+    const mark = event.target.closest?.('[data-vc-result]');
+    if (mark) return onMark(mark);
+    const all = event.target.closest?.('[data-vc-showall]');
+    if (all) all.closest('.sk-vc').dataset.all = 'true';
+    const fix = event.target.closest?.('[data-vc-fix]');
+    if (fix) fixFailedSteps(fix);
 });
 els.refresh.addEventListener('click', async () => {
     els.refresh.classList.remove('spinning');

@@ -5,6 +5,7 @@ import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync,
 import { hostname, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { PIPELINE_STEPS, deriveStepBadges, parseSpecContext, statusFromSteps, statusRank } from './spec-rules.mjs';
+import { recordHandChecks } from './vendor/viewer-core.mjs';
 
 const FILE = '.spec-context.json';
 const FINISHED = new Set(['completed', 'archived']);
@@ -150,11 +151,8 @@ function closed(record, step, startedAt, endedAt) {
     return { ...existing, currentStep: step, status, history: [...history, ...(mine ? [] : [entry(step, 'start', startedAt)]), entry(step, 'complete', endedAt)] };
 }
 
-/**
- * Append a step's start and finish to the spec's record, forward only and under the writers' lock; false when it must not be written, BUSY when a writer holds the lock.
- * With `closing`, for a project whose recorder owns the record: only finish a step the record still shows open.
- */
-export function recordStep(root, { id, title }, step, startedAt, endedAt, { closing = false } = {}) {
+/** Put `change(record)` in the spec's record under the writers' lock; false when it answers null, BUSY when a writer holds the lock. */
+function updateRecord(root, id, change) {
     const dir = join(root, id);
     try {
         if (!realpathSync(dir).startsWith(realpathSync(root) + sep)) return false;
@@ -165,8 +163,7 @@ export function recordStep(root, { id, title }, step, startedAt, endedAt, { clos
     const token = acquireLock(target);
     if (token === false) return BUSY;
     try {
-        const record = readRecord(target);
-        const next = closing ? closed(record, step, startedAt, endedAt) : advanced(record, title, step, startedAt, endedAt);
+        const next = change(readRecord(target));
         if (!next) return false;
         const temp = join(dir, `${FILE}.${process.pid}.tmp`);
         writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`);
@@ -175,4 +172,20 @@ export function recordStep(root, { id, title }, step, startedAt, endedAt, { clos
     } finally {
         releaseLock(target, token);
     }
+}
+
+/**
+ * Append a step's start and finish to the spec's record, forward only and under the writers' lock; false when it must not be written, BUSY when a writer holds the lock.
+ * With `closing`, for a project whose recorder owns the record: only finish a step the record still shows open.
+ */
+export function recordStep(root, { id, title }, step, startedAt, endedAt, { closing = false } = {}) {
+    return updateRecord(root, id, record => (closing ? closed(record, step, startedAt, endedAt) : advanced(record, title, step, startedAt, endedAt)));
+}
+
+/** Note in an existing record what a person marked in verify.md, as VS Code does: the passed steps as checks, and how many still wait. */
+export function recordChecks(root, id, steps) {
+    return updateRecord(root, id, record => {
+        const existing = record.unreadable ? null : parseSpecContext(record.text);
+        return existing && recordHandChecks(existing, steps);
+    });
 }

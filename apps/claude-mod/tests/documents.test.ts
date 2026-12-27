@@ -184,7 +184,7 @@ test('o opens the open document in the editor, trying each command until one wor
   await ui.press({ key: 'open-editor' })
   const file = ROOT + '/specs/_02_demo-tasked/plan.md'
   // vim needs the terminal, so it is never run; VS Code is not installed here, so the system opener takes it.
-  expect(ran).toEqual([['code', file], ['open', file]])
+  expect(ran).toEqual([['code', file], ['open', '-t', file]])
   expect(toasts).toEqual(['Opened specs/_02_demo-tasked/plan.md with open'])
   expect(copied).toEqual([])
 })
@@ -227,8 +227,8 @@ test('the editor is $VISUAL or $EDITOR when it has a window, then the terminal\'
   expect(first({ editor: '/usr/local/bin/code --wait --reuse-window' })).toEqual(['/usr/local/bin/code', '--reuse-window', '/p/a.md'])
   expect(first({ editor: 'nvim', termProgram: 'vscode', cursor: 'abc' })).toEqual(['cursor', '/p/a.md'])
   expect(first({ editor: 'nano', termProgram: 'vscode' })).toEqual(['code', '/p/a.md'])
-  expect(editorCommands('/p/a.md', { editor: 'vim', termProgram: 'iTerm.app' })).toEqual([['code', '/p/a.md'], ['open', '/p/a.md'], ['xdg-open', '/p/a.md']])
-  expect(editorCommands('/p/a.md')).toEqual([['code', '/p/a.md'], ['open', '/p/a.md'], ['xdg-open', '/p/a.md']])
+  expect(editorCommands('/p/a.md', { editor: 'vim', termProgram: 'iTerm.app' })).toEqual([['code', '/p/a.md'], ['open', '-t', '/p/a.md'], ['xdg-open', '/p/a.md']])
+  expect(editorCommands('/p/a.md')).toEqual([['code', '/p/a.md'], ['open', '-t', '/p/a.md'], ['xdg-open', '/p/a.md']])
 })
 
 test('the path of an open document is a file link, with what markdown would read as marks escaped', async () => {

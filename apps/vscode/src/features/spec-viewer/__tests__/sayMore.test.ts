@@ -1,4 +1,5 @@
-import { openParts, sayMoreActions, wordsFor } from '../sayMore';
+import { openParts, wordsFor } from 'speckit-viewer/core/sayMore';
+import { sayMoreActions } from '../sayMore';
 import type { SpecContext } from '../../../core/types/specContext';
 import type { WorkflowStepConfig } from '../../workflows/types';
 

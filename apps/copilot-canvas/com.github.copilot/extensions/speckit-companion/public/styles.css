@@ -88,6 +88,7 @@ button { font: inherit; color: inherit; }
 .btn-quiet { background: transparent; }
 .btn-icon { padding: 4px 7px; background: transparent; color: var(--text-body); }
 .btn-icon.spinning svg { animation: spin 700ms linear; }
+a.btn { text-decoration: none; }
 .btn-chip { min-height: 28px; padding: 3px 10px; font-size: 13px; background: transparent; color: var(--text-body); }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -371,6 +372,18 @@ button { font: inherit; color: inherit; }
 .install-hint__how .btn-chip { min-height: 24px; padding: 1px 8px; font-size: 12px; }
 
 
+/* say more: the arrow beside the step's button, and the form it opens under it */
+.btn-split { display: inline-flex; gap: 1px; }
+.btn-split .btn:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.btn-split .btn:last-child { padding: 4px 9px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.btn-split [aria-expanded="true"] svg { transform: rotate(180deg); }
+.say { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--border); }
+.say label { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text-body); }
+.say :is(input, select) { width: 100%; min-width: 0; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border-hover); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); font: 400 13px/1.4 var(--font-family); }
+.say__buttons { display: flex; justify-content: flex-end; gap: 6px; }
+.say .btn { font-size: 14px; }
+.viewer-scope #markdown-content .sk-vc-row > .say { grid-column: 2 / -1; padding: 8px 0 0; border-top: 0; }
+
 /* tabs */
 .tabs {
     position: sticky;
@@ -422,19 +435,16 @@ button { font: inherit; color: inherit; }
 
 /* ---------- the viewer's document, embedded ----------
    vendor/viewer.css styles #markdown-content and .dossier exactly as the VS Code viewer does.
-   The board has no line comments, checkbox editing, review choices or file opening, so those affordances stay inert. */
+   The board has no line comments, checkbox editing or review choices, so those affordances stay inert. */
 .viewer-scope { container-type: inline-size; container-name: viewer; }
 .viewer-scope .content-area { padding: 0; overflow: visible; grid-template-columns: minmax(0, 1fr); }
 .viewer-scope #markdown-content { max-width: none; margin: 0; }
 .viewer-scope .dossier { grid-column: 1 / -1; }
 .viewer-scope .line-add-btn,
 .viewer-scope .calls-strike,
-.viewer-scope :is(.sk-rf-actions, .sk-dc-hint, .sk-dc-open, .sk-dc-pick, .sk-vc-actions, .sk-vc-empty, .sk-vc-fold, .sk-vc-foot, .sk-vc-fix) { display: none !important; }
-.viewer-scope #markdown-content .sk-vc .sk-vc-row[data-folded] { display: grid; }
+.viewer-scope :is(.sk-rf-actions, .sk-dc-hint, .sk-dc-open, .sk-dc-pick) { display: none !important; }
 .viewer-scope #markdown-content input[type="checkbox"],
 .viewer-scope #markdown-content .ck-item { pointer-events: none; }
-.viewer-scope .file-ref,
-.viewer-scope #markdown-content .file-ref { cursor: default; pointer-events: none; }
 .viewer-scope .dossier { width: 100%; }
 
 /* ---------- toast ---------- */

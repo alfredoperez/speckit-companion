@@ -756,8 +756,8 @@ function deriveStepBadges(ctx, stepHistory = deriveStepHistory(ctx.history ?? []
   const out = {};
   const names = /* @__PURE__ */ new Set([...STEP_NAMES, ...(workflowSteps ?? []).map((s) => s.name)]);
   for (const step of names) {
-    const partBuilt = step === "implement" && ctx.currentStep === "implement" && ctx.status === "implementing";
-    if (!partBuilt && isStepCompleted(step, ctx.currentStep, stepHistory)) {
+    const partBuilt2 = step === "implement" && ctx.currentStep === "implement" && ctx.status === "implementing";
+    if (!partBuilt2 && isStepCompleted(step, ctx.currentStep, stepHistory)) {
       out[step] = "completed";
     } else {
       const entry = stepHistory[step];
@@ -860,6 +860,16 @@ var CHECK_RAN = {
 function requirementsCheckLine(check) {
   return CHECK_RAN[check.ran] + (check.worker_left ? ` A second assistant tried first, failed and left: ${check.worker_left}` : "");
 }
+var REVIEW_FIELD_LABELS = {
+  problem: "Problem",
+  unknown: "Biggest unknown",
+  assumption: "Check this assumption",
+  decide: "Decide",
+  risky: "Riskiest file",
+  mustnot: "Must not break"
+};
+var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
+var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
 var ACRONYMS = {
   cli: "CLI",
   api: "API",
@@ -1238,11 +1248,19 @@ function addedByConvergeAreBuilt(tasksText) {
   const phases = phaseProgress(tasksText ?? "");
   return phases.some((phase) => /\bConvergence$/.test(phase.name)) && phases.every((phase) => phase.checked === phase.total);
 }
-function nextStep({ done, planQuestion, converging, steps, tasks }) {
+function nextStep({ done, planQuestion, converging, steps, tasks, paused }) {
+  if (paused && tasks && tasks.checked < tasks.total) return "implement";
   if (done || planQuestion || converging || PIPELINE_STEPS.some((step) => steps[step] === "in-progress")) return null;
   const pending = PIPELINE_STEPS.find((step) => steps[step] !== "completed");
   if (pending) return pending;
   return tasks && tasks.checked < tasks.total ? "implement" : "converge";
+}
+function partBuilt(ctx) {
+  try {
+    return ctx?.status === "implementing" && Boolean(stepTiming(ctx).implement?.completedAt);
+  } catch {
+    return false;
+  }
 }
 function isConverging(ctx) {
   try {
@@ -1278,7 +1296,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     planQuestion,
     converging,
     split,
-    next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks }),
+    next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
     openQuestions: specText ? clarificationsIn(specText).length : 0,
     workflow: typeof ctx?.workflow === "string" ? ctx.workflow : null,
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,
@@ -1338,6 +1356,25 @@ function phaseTimings(ctx) {
 function timingSummaryText(timings) {
   return timings.totalMs != null ? `${formatElapsed(timings.totalMs)} active` : `Time recorded for ${timings.measuredPhases} of ${timings.expectedPhases} steps`;
 }
+var WINDOWED_EDITORS = ["code", "code-insiders", "codium", "cursor", "windsurf", "zed", "subl", "mate", "idea", "webstorm", "fleet"];
+var GOTO_EDITORS = ["code", "code-insiders", "codium", "cursor", "windsurf"];
+function editorCommands(path, env = {}, line = null) {
+  const commands = [];
+  const nameOf = (bin) => bin.split(/[\\/]/).pop().replace(/\.(exe|cmd)$/i, "");
+  const add = (bin, flags = []) => {
+    if (commands.some((c) => c[0] === bin)) return;
+    commands.push([bin, ...flags, ...line && GOTO_EDITORS.includes(nameOf(bin)) ? ["-g", `${path}:${line}`] : [path]]);
+  };
+  for (const set of [env.visual, env.editor]) {
+    const [bin, ...flags] = String(set ?? "").trim().split(/\s+/);
+    if (WINDOWED_EDITORS.includes(nameOf(bin))) add(bin, flags.filter((f) => f !== "-w" && f !== "--wait"));
+  }
+  if (/vscode|cursor/i.test(env.termProgram ?? "")) add(env.cursor || /cursor/i.test(env.termProgram) ? "cursor" : "code");
+  add("code");
+  add("open", ["-t"]);
+  if (!/\.desktop$/i.test(path)) add("xdg-open");
+  return commands;
+}
 export {
   CONTEXT_WRITER,
   DEFAULT_SPEC_DIRS,
@@ -1348,6 +1385,7 @@ export {
   deriveBadgesFromFiles,
   deriveStepBadges2 as deriveStepBadges,
   deriveViewerState,
+  editorCommands,
   findSpec,
   formatElapsed,
   isSpecFolder,

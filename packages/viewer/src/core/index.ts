@@ -24,3 +24,5 @@ export * from './convergeResult';
 export * from './planQuestion';
 export * from './requirementsCheck';
 export * from './specFacts';
+export * from './sayMore';
+export * from './verifySteps';
