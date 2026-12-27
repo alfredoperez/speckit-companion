@@ -1,0 +1,125 @@
+{
+  "workflow": "companion",
+  "specName": "Small faults in the VS Code app",
+  "branch": "1273-small-faults",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:18:08.006Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:18:10.587Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:18:11.003Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:18:11.004Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:18:11.005Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:18:11.006Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:18:11.282Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:18:11.651Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:18:11.652Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:18:11.652Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:18:11.653Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:18:11.699Z"
+    }
+  ],
+  "request": "Small faults in the VS Code app",
+  "unattended": true,
+  "size": "simple",
+  "source": "#1273",
+  "intent": "Fix four small faults",
+  "currentTask": "T004",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Messages stay their full time, the builder respects reduced motion, bundle catalogs in files are read",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Messages stay their full time, the builder respects reduced motion, bundle catalogs in files are read",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Messages stay their full time, the builder respects reduced motion, bundle catalogs in files are read",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Messages stay their full time, the builder respects reduced motion, bundle catalogs in files are read",
+      "wave": "T001-T004"
+    }
+  }
+}

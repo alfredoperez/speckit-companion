@@ -416,12 +416,6 @@ export type ViewerToExtensionMessage =
       }
     // Hover action messages
     | {
-          type: 'refineLine';
-          lineNum: number;
-          content: string;
-          instruction: string;
-      }
-    | {
           type: 'editLine';
           lineNum: number;
           newText: string;

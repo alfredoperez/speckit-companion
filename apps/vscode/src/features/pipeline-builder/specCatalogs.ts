@@ -3,6 +3,7 @@ import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { fileURLToPath } from 'url';
 import * as yaml from 'js-yaml';
 import { getProviderDisplayName } from '../../ai-providers/aiProvider';
 import { providerForAgent } from '../../speckit/specKitAgent';
@@ -16,6 +17,12 @@ export interface SpecCatalog {
 }
 
 const HTTPS = /^https:\/\/[^\s/]+/i;
+
+/** The path of a catalog kept in a file, as `file://…` or as a plain path, which Spec Kit takes for bundles only. */
+function localFile(url: string): string | undefined {
+    if (/^file:/i.test(url)) { return fileURLToPath(url); }
+    return path.isAbsolute(url) ? url : undefined;
+}
 
 /** The catalogs one `<kind>-catalogs.yml` names; null when it names none, empty when Spec Kit would refuse the file. */
 function configured(file: string): SpecCatalog[] | null {
@@ -77,7 +84,9 @@ function bundleCatalogs(root: string, home: string): SpecCatalog[] {
     }
     return [...stack].sort(([a, one], [b, two]) => one.priority - two.priority || (a < b ? -1 : 1))
         .map(([name, { url, installAllowed }]) => ({
-            name, installAllowed, url: Object.hasOwn(BUILTIN, url) ? `${base}/${BUILTIN[url]}` : url,
+            name, installAllowed, url: Object.hasOwn(BUILTIN, url) ? `${base}/${BUILTIN[url]}`
+                // A path is read from the project, where Spec Kit runs; an address keeps its scheme.
+                : /^[a-z][a-z\d+.-]+:/i.test(url) ? url : path.resolve(root, url),
         }));
 }
 
@@ -109,7 +118,8 @@ type Entries = Record<string, Record<string, unknown>>;
 
 /** Fetches and parses one file, or takes the copy kept outside the project while it is fresh. */
 async function fetchKept<T>(url: string, cacheDir: string, again: boolean, parse: (body: string) => T): Promise<T> {
-    // shortcut: a catalog in a local file counts as unread, so what follows it is listed only; read it if a team asks.
+    const local = localFile(url);
+    if (local) { return parse(await fs.promises.readFile(local, 'utf8')); }
     if (!HTTPS.test(url)) { throw new Error('only https addresses are read'); }
     const file = path.join(cacheDir, `${createHash('sha256').update(url).digest('hex').slice(0, 24)}.json`);
     if (!again) {
