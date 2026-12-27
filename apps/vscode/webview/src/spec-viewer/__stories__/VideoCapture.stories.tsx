@@ -194,6 +194,7 @@ const meta: Meta = {
     // reuses the mid-plan Teamboard state rather than forking the fixtures.
     excludeStories: [
         'teamboardDocs',
+        'ctxSpecified',
         'PLANNING_AT',
         'ctxPlanning',
         'planningStepHistory',

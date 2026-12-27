@@ -60,6 +60,34 @@ Then build the checklist:
 
 `/release-qa recheck` is the re-run after fixes: it repeats the automated gates and only the checks that ended FAIL or BLOCKED, and carries a PASS over only when nothing changed since then matches its surface. A scripted check reruns the whole real-window check and regrades, since its steps build on one another. When the recheck passes, set the report's `head` to the current short sha and add a `recheck` line under the verdict; the publish gate reads `head` and refuses a report older than the tree.
 
+## Lanes: split the run across child chats
+
+When this chat has a tool that starts child chats, run Steps 1 and 2 in three of them, one per lane under `lanes:` in `surface-map.yml`. Without such a tool, run every check here in the order of Steps 1 and 2. A lane changes who runs a check, never what the check does.
+
+| Lane | Runs | Why it is a lane |
+|---|---|---|
+| `screen` | every scripted check, first open, the VS Code run, the Copilot window, same counts | they open windows, so they run one after the other |
+| `runs` | the terminal run and its capture check, the mod in a terminal, the headless canvas checks | they wait on an assistant, not on this machine |
+| `suites` | the test suites, GitHub's checks, the site build, the accessibility scan, the changed site pages, the release texts | Bash and reading, nothing on screen |
+
+This chat does Step 0, the preflight and the sandbox once, starts the lanes, then writes Step 3. A check the scope selected that sits in no lane stays here. Each lane's first message stands alone: the checkout and its sha, `$RESULTS`, `$SANDBOX`, its rows of `checks.md`, the recipes of this file it needs, and these rules:
+
+- Write `$RESULTS/checks.<lane>.md` with the columns of `checks.md`, and logs under `$RESULTS/auto/`. Never write `checks.md`: two chats writing one file lose rows.
+- Change nothing in the repo and file nothing. End with one line per check: its id, PASS, FAIL or BLOCKED, and a note.
+- Hold the lock around `npm run check:desktop`, a compile, a test suite, a build and the scan, so one of them runs at a time on this Mac. A run that waits on an assistant does not hold it: the VS Code run takes it for its compile and lets go before the window opens.
+
+```bash
+until mkdir "$RESULTS/.busy" 2>/dev/null; do
+    find "$RESULTS/.busy" -maxdepth 0 -mmin +40 -exec rmdir {} \; 2>/dev/null
+    sleep 20
+done
+( trap 'rmdir "$RESULTS/.busy"' EXIT; the command )
+```
+
+The subshell gives back the command's own exit code and lets go of the lock even when the command fails. No locked command runs for forty minutes, so a lock that old is from a run that died and the next waiter removes it.
+
+When the three have reported, copy their rows into `checks.md`, read each one's last answer, close the chats, and go to Step 3. A check whose lane stopped without a row for it is BLOCKED, never PASS. A chat can start child chats only in its own project, so start the run from a chat of this repository's project.
+
 ## Step 1. Automated gates, Bash only
 
 Run every `kind: auto` check first, independent ones in parallel, each logging to `$RESULTS/auto/<id>.log`. Record PASS or FAIL per check. A red gate does not stop the run, so one pass gathers every finding; only a failed build or package marks the desktop checks BLOCKED.
@@ -85,7 +113,7 @@ Claude Code, on the Mac:
    It writes `<results>/canvas-checks.json` (`checks[]` with `id`, `result`, `evidence`, plus `model`) and every sent message, reply and tool call (with the file or command it named) under `<results>/canvas-transcripts/`.
 4. **`qa-stage.sh <run-name>`**. It builds the sandbox and fixtures from the `vscode-qa` recipe and the stock workspace from `vscode-qa-stock`, answers Claude Code's folder-trust prompt once for the sandbox and the stock workspace, creates the timed-run spec headlessly (so nothing needs typing), installs this build into the user's normal VS Code, opens the three QA windows in the Default profile, starts `record-windows.sh`, and writes `desktop-handoff.md` from the template. It prints `READY` only when every gate passed, or `NOT READY` and the gate that failed. Never hand anything to Claude Desktop before `READY`.
 
-Then the user pastes the handoff path into Claude Desktop, which clicks through the two parts that still need eyes (the timed run, the GitHub Copilot app) and replies with one line per step. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. Trim the template to the surfaces the release changed, naming the PRs that changed them, and tell the user to close idle Claude Code sessions first: computer use refuses clicks while other sessions hold it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
+Then the user pastes the handoff path into Claude Desktop, which clicks through the two parts that still need eyes (the timed run, the GitHub Copilot app) and replies with one line per step. When `vscode-run.mjs` already built the timed spec, cut the timed run from the handoff first, so it is not run twice. The handoff is short on purpose: a computer-use grant lapses after thirty idle minutes, so nothing a script can decide is on it. Trim the template to the surfaces the release changed, naming the PRs that changed them, and tell the user to close idle Claude Code sessions first: computer use refuses clicks while other sessions hold it. When its reply reports a terminal question, answer it from Bash (the headless fallback) and tell the user to have Desktop carry on. Claude Code turns the reply into the report, runs `timing.py report` and `check_capture.py` on the timed spec (`TIMED` in `stage.env`), stops the recorder (`touch shots/STOP`), and picks screenshots from `shots/`.
 
 Run release QA from its own worktree (`tooling/scripts/new-worktree.sh`) and replace the linked `node_modules` there with a real `npm ci`, so a second session switching the main checkout cannot break the run. The Copilot canvas dev loader in `~/.copilot/extensions/speckit-companion/` still imports the board from the main checkout by absolute path, so keep the main checkout's branch steady during a canvas run.
 
@@ -201,8 +229,9 @@ Scripted: the `nav-matrix` check. The real-window check walks rows N1 to N15 as 
 Feature: `Let a reader mark any todo as starred, and add a Starred filter to the list view.`
 
 1. `python3 "$SKILL/timing.py" mark "$RESULTS" vscode specify start` immediately before the submit.
-2. Specify (the one typing step, pick one and note which in the results):
-   - **Assisted (default):** `printf '%s' "<feature>" | pbcopy`, click **New Spec** (the + in the Specs view title), then ask the user: "Click the description box, press Cmd+V, and click Create." Mark start when they confirm.
+2. Specify (pick one and note which in the results):
+   - **Scripted (default):** `python3 "$SKILL/trust-claude-folder.py" "$SANDBOX"` and `npm run compile && npm run compile-web`, then `node "$SKILL/vscode-run.mjs" "$REPO" "$SANDBOX" "$RESULTS/vscode-run" "<feature>" 55` with `run_in_background`, since it outlasts one Bash call. It opens a real VS Code window on the sandbox with the real assistant, creates the spec through New Spec, presses each forward button as the footer offers it, and stops when the record says completed or after the minutes given. It needs nobody, prints a line per state change with the minutes since the start, and saves a screenshot per state, so steps 3 and 4 are read from its output instead of clicked. `mark` the start before it and the end after it; the per-step figures come from the Recorded column.
+   - **Assisted:** `printf '%s' "<feature>" | pbcopy`, click **New Spec** (the + in the Specs view title), then ask the user: "Click the description box, press Cmd+V, and click Create." Mark start when they confirm.
    - **Headless fallback:** `cd "$SANDBOX" && claude -p "/speckit.companion.specify <feature>" --permission-mode bypassPermissions` via Bash. The run still lands in the sidebar, but record that specify did not go through the VS Code dispatch.
 3. `python3 "$SKILL/timing.py" wait "$SANDBOX/specs" specify 9` (repeat the call until it returns; keep each Bash call under ten minutes), then `mark … specify end`. Find the new spec dir with `ls -t "$SANDBOX/specs" | grep -v '^_' | head -1` and set `SPEC=$SANDBOX/specs/<dir>`.
 4. For `plan`, `tasks`, `implement` in order:
@@ -298,6 +327,10 @@ On the first open, screenshot (`shot.sh "$RESULTS" canvas board-initial dark`) a
 - [ ] All eight fixtures (`_00` to `_07`) listed with the right status; Active/Done/All filters and search by number (`04`) work
 - [ ] Click `_04`: rail, next-step button, document tabs (spec, plan, tasks with per-phase progress, research, data model, checklists) and the Activity tab render
 - [ ] Click `_00` then `_02` quickly: detail shows `_02`, no content from `_00`
+- [ ] Press **Ideas**, then an idea: it opens on its decision. The board shows **Ideas** only in a project that has an idea; without one this row is BLOCKED, never PASS
+- [ ] Open an unfinished spec and press the arrow beside the next step (its tooltip reads Add guidance): a text box opens in the card
+- [ ] On that spec's Tasks tab press a file name: the file opens in the editor
+- [ ] Press **Help**: the docs page opens in the browser
 
 ### Full run
 
@@ -314,6 +347,26 @@ Timed with `surface=canvas`, Companion workflow. Feature: `Show how many todos a
 Then once more with the stock workflow, however the canvas exposes the choice: New spec, and the chat must receive `/speckit-specify …` (`/speckit.specify …` without skill folders): with the same one sentence when Companion's recorder is installed, and without it on a stock project. Every message also carries one sentence naming the file that holds the command's steps. Only specify has to land; no timing.
 
 Agent actions: in chat ask "what specs are still open?" and "show me the related docs spec". The board should follow (`list_specs`, `focus_spec`). Screenshot. Light shot if the app has a theme toggle; otherwise skip and say so.
+
+## Recipe: Same counts
+
+Take the spec the VS Code run built, once it is completed. Read its requirement count, its check counts and its number of concerns in three places:
+
+- **Copilot board:** `node apps/copilot-canvas/dev.mjs <project>` prints `Open: <url>`. Open it and click the spec.
+- **Claude Code mod:** from the checkout, `node --input-type=module -e "import { readFileSync } from 'node:fs'; const m = await import(process.cwd() + '/apps/claude-mod/hooks/board.js'); const o = m.overviewModel({ workflow: null }, JSON.parse(readFileSync(process.argv[1], 'utf8'))); console.log(o.requirements, '|', o.checks, '|', o.concerns.length, 'concerns')" <spec dir>/.spec-context.json`.
+- **VS Code:** the Overview of the same spec, from the VS Code run's screenshots or the window.
+
+The three must agree. A difference is a FAIL that names the place and both numbers. The command leaves out the list of missing test files the real pane passes in, so confirm a difference seen only in its checks in the pane itself (`/speckit-tracker`, then `2`) first.
+
+## Recipe: Release texts
+
+Reading only. PASS means no finding; each finding names the file and what is wrong.
+
+- **Highlights on the site.** List every `#### ` title under `## [Unreleased]` in the changelogs. For each, name the section of the landing page (`apps/website/src/pages/index.astro`) or the docs page that shows it. A highlight shown on neither is a finding.
+- **Clips.** `git diff $TAG..HEAD --name-only -- content/media docs/screenshots/generated` lists the clips rendered again. A clip on the landing page or in a README that shows a surface the release changed, and is not on that list, is a finding.
+- **Store pages.** Five READMEs are what a store shows: `README.md` (Marketplace and Open VSX), `apps/speckit-extension/README.md` (the Spec Kit catalog), `apps/claude-mod/README.md` (the plugin directory), `apps/copilot-canvas/README.md` and `packages/viewer/README.md` (npm). Read each against its product's Unreleased section: the install steps still work, nothing is named that the release removed or renamed, and a new highlight is mentioned where the README lists what the product does.
+- **Changelogs.** Every product the diff changed has entries under `## [Unreleased]` in its own changelog, in the format of `.claude/commands/changelog-entry.md`. The viewer has pending files under `.changeset/` instead.
+- **Docs.** Every changed feature has a docs page that says what it does today. A page that still describes the old behaviour is a finding.
 
 ## Recipe: Website pages
 

@@ -35,7 +35,7 @@ Help the user publish a new version of the extension by:
 6. Update documentation files with the new version:
    - Update version references in README.md if it has any
 7. Update package.json version using `npm version X.X.X --no-git-tag-version`.
-8. Commit CHANGELOG.md, README.md, `content/media/changelog.json`, package.json and package-lock.json with message "chore: bump version to X.X.X".
+8. Commit CHANGELOG.md, README.md, `content/media/changelog.json`, `apps/website/src/data/changelog-archive.md` when step 4 moved a release into it, every new picture under `apps/website/public/changelog/`, package.json and package-lock.json with message "chore: bump version to X.X.X".
 9. Create an annotated tag `vX.X.X` with message "Release vX.X.X - See CHANGELOG.md for details".
 10. Push both the commit and tag to origin.
 11. Wait for the release run, then read each store for the new version: `npx vsce show alfredoperez.speckit-companion --json | node -p "JSON.parse(require('fs').readFileSync(0)).versions[0].version"` and `curl -s https://open-vsx.org/api/alfredoperez/speckit-companion | node -p "JSON.parse(require('fs').readFileSync(0)).version"`. The publish steps keep `continue-on-error`, so a green run proves nothing: a store still on the old version means the publish failed (an expired `VSCE_PAT` or `OVSX_PAT`), and you tell the user.
