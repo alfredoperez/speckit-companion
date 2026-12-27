@@ -566,141 +566,6 @@ function V2(e4) {
   }
 }
 
-// packages/viewer/src/core/requirementsCheck.ts
-var CHECK_RAN = {
-  worker: "Reported as done by a second assistant that did not write the code.",
-  session: "Reported as done by the assistant that wrote the code.",
-  skipped: "Reported as skipped."
-};
-function requirementsCheckLine(check) {
-  return CHECK_RAN[check.ran] + (check.worker_left ? ` A second assistant tried first, failed and left: ${check.worker_left}` : "");
-}
-
-// packages/viewer/src/core/relativeTime.ts
-function formatElapsed(ms) {
-  if (Number.isNaN(ms)) return "unknown";
-  const clamped = Math.max(0, ms);
-  if (clamped < 1e3) return "<1s";
-  const seconds = Math.floor(clamped / 1e3);
-  if (seconds < 60) return `${seconds}s`;
-  const minutes = Math.floor(seconds / 60);
-  const remSec = seconds % 60;
-  if (minutes < 60) return remSec === 0 ? `${minutes}m` : `${minutes}m ${remSec}s`;
-  const hours = Math.floor(minutes / 60);
-  const remMin = minutes % 60;
-  if (hours < 24) return remMin === 0 ? `${hours}h` : `${hours}h ${remMin}m`;
-  const days = Math.floor(hours / 24);
-  const remHours = hours % 24;
-  return remHours === 0 ? `${days}d` : `${days}d ${remHours}h`;
-}
-var IDLE_GAP_CAP_MS = 5 * 60 * 1e3;
-function formatAbsolute(iso) {
-  if (!iso) return "unknown";
-  const d5 = new Date(iso);
-  if (Number.isNaN(d5.getTime())) return "unknown";
-  return d5.toLocaleString(void 0, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-}
-
-// packages/viewer/src/core/capabilityNames.ts
-function readableName(name) {
-  return name.split(/[-_]+/).filter(Boolean).map((w5) => w5.charAt(0).toUpperCase() + w5.slice(1)).join(" ");
-}
-
-// node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
-var f3 = 0;
-function u3(e4, t4, n3, o5, i5, u5) {
-  t4 || (t4 = {});
-  var a6, c6, p6 = t4;
-  if ("ref" in p6) for (c6 in p6 = {}, t4) "ref" == c6 ? a6 = t4[c6] : p6[c6] = t4[c6];
-  var l5 = { type: e4, props: p6, key: n3, ref: a6, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f3, __i: -1, __u: 0, __source: i5, __self: u5 };
-  if ("function" == typeof e4 && (a6 = e4.defaultProps)) for (c6 in a6) void 0 === p6[c6] && (p6[c6] = a6[c6]);
-  return l.vnode && l.vnode(l5), l5;
-}
-
-// packages/viewer/src/view/components/cards/LivingSpecsCard.tsx
-function livingSpecChips(ls) {
-  const synced = new Set(ls.synced);
-  const seen = /* @__PURE__ */ new Set();
-  const chips = [];
-  for (const name of [...ls.loaded, ...ls.synced]) {
-    if (seen.has(name)) continue;
-    seen.add(name);
-    chips.push({ name, synced: synced.has(name) });
-  }
-  return chips;
-}
-function LivingSpecLinks({ livingSpecs }) {
-  const chips = livingSpecChips(livingSpecs);
-  if (chips.length === 0) return null;
-  const groups = [
-    { label: "Updated by this run", chips: chips.filter((c6) => c6.synced) },
-    { label: "Read for context", chips: chips.filter((c6) => !c6.synced) }
-  ].filter((g4) => g4.chips.length > 0);
-  return /* @__PURE__ */ u3("div", { class: "living-specs-groups", children: groups.map((group) => /* @__PURE__ */ u3("div", { class: "living-specs-group", children: [
-    /* @__PURE__ */ u3("span", { class: "living-specs-group__label", children: group.label }),
-    /* @__PURE__ */ u3("ul", { class: "living-specs-chips", "aria-label": group.label, children: group.chips.map((chip) => /* @__PURE__ */ u3("li", { class: "living-specs-chips__item", children: /* @__PURE__ */ u3("span", { class: "living-specs-chip", title: chip.name, children: readableName(chip.name) }) }, chip.name)) })
-  ] }, group.label)) });
-}
-
-// packages/viewer/src/core/checkResults.ts
-function checkOutcome(check) {
-  if (check.source !== "derived") return "reported";
-  if (check.exitCode === void 0) return "ran";
-  return check.exitCode === 0 ? "passed" : "failed";
-}
-var ORDER = ["failed", "passed", "ran", "reported"];
-function checkCounts(checks) {
-  const counts = { failed: 0, passed: 0, ran: 0, reported: 0 };
-  for (const check of checks) counts[checkOutcome(check)]++;
-  return counts;
-}
-function checksSummary(checks) {
-  const counts = checkCounts(checks);
-  return ORDER.filter((o5) => counts[o5] > 0).map((o5) => `${counts[o5]} ${o5}`).join(" \xB7 ");
-}
-function checkResultLine(check) {
-  const seconds = check.durationSeconds;
-  const took = seconds === void 0 ? "" : formatElapsed(seconds * 1e3);
-  switch (checkOutcome(check)) {
-    case "failed":
-      return { word: "Failed", rest: `${took && ` after ${took}`}, exit code ${check.exitCode}` };
-    case "passed":
-      return { word: "Passed", rest: took && ` in ${took}` };
-    case "ran":
-      return { word: "Ran", rest: check.result ? "" : ", result not recorded" };
-    default:
-      return void 0;
-  }
-}
-
-// packages/viewer/src/core/coverageState.ts
-function coverageState(row) {
-  if (row.missingTests?.length) return "missing";
-  if (row.weak) return "weak";
-  if (row.tests.length > 0) return "tested";
-  return row.assumes ? "assumed" : "untraced";
-}
-function isTraced(row) {
-  return coverageState(row) !== "untraced";
-}
-
-// packages/viewer/src/contract/specContext.ts
-var STEP_NAMES = [
-  "specify",
-  "clarify",
-  "plan",
-  "tasks",
-  "analyze",
-  "checklist",
-  "implement",
-  "converge"
-];
-
 // packages/viewer/src/core/markdown/ledger/primitives.ts
 var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-zA-Z]?$/;
 function slugForId(id) {
@@ -719,6 +584,10 @@ function idChip(id, opts = {}) {
 }
 function statusDot(status) {
   return `<span class="lg-dot lg-dot--${status}" aria-hidden="true"></span>`;
+}
+var bars = (on, of) => Array.from({ length: of }, (_4, n3) => `<i${n3 < on ? ' class="on"' : ""}></i>`).join("");
+function levelBars(on, of, alarm = false) {
+  return `<span class="lg-bars${alarm ? " lg-bars--alarm" : ""}" aria-hidden="true">${bars(on, of)}</span>`;
 }
 
 // packages/viewer/src/core/markdown/ledger/refs.ts
@@ -813,10 +682,10 @@ var FENCE = /^\s*(`{3,}|~{3,})\s*([^\s`]*)/;
 var ITEM = /^(\s*)(?:[-*]|(\d+)[.)])\s+(.*)$/;
 var HEADING = /^\s*#{1,6}\s+(\S.*)$/;
 var QUOTE = /^\s*>\s?(.*)$/;
-function listItems(list, inline) {
-  return list.items.map((item) => `<li>${inline(item.text)}${item.lists.map((inner) => {
+function listItems(list, inline2) {
+  return list.items.map((item) => `<li>${inline2(item.text)}${item.lists.map((inner) => {
     const tag = inner.ordered ? "ol" : "ul";
-    return `<${tag}>${listItems(inner, inline)}</${tag}>`;
+    return `<${tag}>${listItems(inner, inline2)}</${tag}>`;
   }).join("")}</li>`).join("");
 }
 function toBlocks(md) {
@@ -889,6 +758,533 @@ function toBlocks(md) {
   }
   return blocks;
 }
+
+// packages/viewer/src/core/markdown/diff.ts
+var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
+function diffLines(code) {
+  const lines = code.split("\n");
+  return lines.map((line, index2) => {
+    const names = /^--- /.test(line) && /^\+\+\+ /.test(lines[index2 + 1] ?? "") || /^\+\+\+ /.test(line) && /^--- /.test(lines[index2 - 1] ?? "");
+    const sign = !names && /^[+\- ]/.test(line) ? line[0] : "";
+    const tone = sign === "+" ? " rp-diff__line--add" : sign === "-" ? " rp-diff__line--del" : "";
+    return `<span class="rp-diff__line${tone}"><span class="rp-diff__sign">${sign}</span>${escapeHtml(line.slice(sign.length))}</span>`;
+  }).join("");
+}
+
+// node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs
+var f3 = 0;
+function u3(e4, t4, n3, o5, i5, u5) {
+  t4 || (t4 = {});
+  var a6, c6, p6 = t4;
+  if ("ref" in p6) for (c6 in p6 = {}, t4) "ref" == c6 ? a6 = t4[c6] : p6[c6] = t4[c6];
+  var l5 = { type: e4, props: p6, key: n3, ref: a6, __k: null, __: null, __b: 0, __e: null, __c: null, constructor: void 0, __v: --f3, __i: -1, __u: 0, __source: i5, __self: u5 };
+  if ("function" == typeof e4 && (a6 = e4.defaultProps)) for (c6 in a6) void 0 === p6[c6] && (p6[c6] = a6[c6]);
+  return l.vnode && l.vnode(l5), l5;
+}
+
+// packages/viewer/src/view/reports/fragments.tsx
+function Inline({ md }) {
+  return /* @__PURE__ */ u3("span", { dangerouslySetInnerHTML: { __html: parseInline(md, false) } });
+}
+function CodeBlock({ language, code }) {
+  if (isDiff(language)) {
+    return /* @__PURE__ */ u3("pre", { class: "code-block", "data-language": "diff", children: /* @__PURE__ */ u3("code", { class: "rp-diff", dangerouslySetInnerHTML: { __html: diffLines(code) } }) });
+  }
+  return /* @__PURE__ */ u3("pre", { class: "code-block", "data-language": language || void 0, children: /* @__PURE__ */ u3("code", { class: language ? `language-${language}` : void 0, children: code }) });
+}
+function Prose({ md }) {
+  if (!md || !md.trim()) return null;
+  return /* @__PURE__ */ u3(S, { children: toBlocks(md).map((block, index2) => {
+    if (block.kind === "code") {
+      return /* @__PURE__ */ u3(CodeBlock, { language: block.language, code: block.text }, index2);
+    }
+    if (block.kind === "list") {
+      const List = block.ordered ? "ol" : "ul";
+      return /* @__PURE__ */ u3(List, { dangerouslySetInnerHTML: { __html: listItems(block, (text) => parseInline(text, false)) } }, index2);
+    }
+    if (block.strong) {
+      return /* @__PURE__ */ u3("p", { children: /* @__PURE__ */ u3("strong", { dangerouslySetInnerHTML: { __html: parseInline(block.text, false) } }) }, index2);
+    }
+    return /* @__PURE__ */ u3("p", { dangerouslySetInnerHTML: { __html: parseInline(block.text, false) } }, index2);
+  }) });
+}
+
+// packages/viewer/src/view/host.ts
+var handler = null;
+function onAction(action) {
+  handler?.(action);
+}
+
+// packages/viewer/src/view/reports/BugStoryPage.tsx
+var LEADS = {
+  assessed: "Assessed, not fixed yet.",
+  "fixed-untested": "Fixed, not tested yet.",
+  verified: "Fixed and verified.",
+  "test-failed": "The fix did not hold.",
+  "test-partial": "Some checks could not run, so the fix is not confirmed yet.",
+  "test-unclear": "Tested, result unclear.",
+  closed: "Closed without a fix.",
+  "in-review": "Assessed, waiting for your review.",
+  stale: "Assessed again since the fix."
+};
+var STEPS = {
+  wrong: { anchor: "what-was-wrong", title: "What was wrong", stage: "Assess" },
+  changed: { anchor: "what-changed", title: "What changed", stage: "Fix", missing: "It has not been fixed yet." },
+  verified: { anchor: "how-it-was-verified", title: "How it was verified", stage: "Test", missing: "It has not been verified yet." }
+};
+var MARKS = {
+  done: { word: "Done:" },
+  next: { word: "Next:" },
+  failed: { word: "Failed:", icon: "close" },
+  partial: { word: "Not complete:", icon: "remove" }
+};
+var FIX_STATUS = { applied: "fix applied", partial: "fix partly applied", "not-applied": "fix not applied" };
+function trackerUrl(source) {
+  const url = source?.trim();
+  return url && /^https?:\/\/\S+$/i.test(url) && safeUrl(url) !== "#" ? url : void 0;
+}
+function metaFacts(meta) {
+  const facts = [];
+  const source = trackerUrl(meta.source) ? void 0 : meta.source;
+  if (meta.reported && source) facts.push(`Reported ${meta.reported} from ${source}`);
+  else if (meta.reported) facts.push(`Reported ${meta.reported}`);
+  else if (source) facts.push(`Reported from ${source}`);
+  if (meta.verdict) facts.push(meta.verdict);
+  if (meta.severity) facts.push(`${meta.severity} severity`);
+  if (meta.fixStatus) facts.push(FIX_STATUS[meta.fixStatus]);
+  return facts;
+}
+function isEmpty(step) {
+  return !step.body?.trim() && !step.files?.length && !step.diffs?.length && !step.checksHtml && !step.call && !step.reason;
+}
+function FilePath({ path }) {
+  const quoted = /^`([^`]+)`$/.exec(path.trim());
+  return quoted ? /* @__PURE__ */ u3("code", { children: quoted[1] }) : /* @__PURE__ */ u3("span", { children: path });
+}
+function FileRow({ file }) {
+  return /* @__PURE__ */ u3("li", { children: [
+    /* @__PURE__ */ u3(FilePath, { path: file.path }),
+    file.change ? /* @__PURE__ */ u3(Inline, { md: file.change }) : file.note ? /* @__PURE__ */ u3("span", {}) : null,
+    file.note ? /* @__PURE__ */ u3(Inline, { md: file.note }) : null
+  ] });
+}
+function Step({ step, nextAction }) {
+  const { anchor, title, stage, missing } = STEPS[step.id];
+  const next = step.state === "next";
+  const mark = step.result ?? (next ? "next" : "done");
+  return /* @__PURE__ */ u3("li", { class: `rp-step rp-step--${mark}${step.old ? " rp-step--old" : ""}`, children: [
+    /* @__PURE__ */ u3("span", { class: "rp-step__mark", "aria-hidden": "true", children: MARKS[mark].icon ? /* @__PURE__ */ u3("span", { class: `codicon codicon-${MARKS[mark].icon}` }) : mark === "done" ? "\u2713" : null }),
+    /* @__PURE__ */ u3("span", { class: "sr-only", children: MARKS[mark].word }),
+    step.when ? /* @__PURE__ */ u3("p", { class: "rp-step__when", children: `${stage} \xB7 ${step.when}${step.old ? " \xB7 old" : ""}` }) : null,
+    /* @__PURE__ */ u3("h2", { id: anchor, children: title }),
+    next && isEmpty(step) && missing ? /* @__PURE__ */ u3("p", { class: "rp-next", children: [
+      missing,
+      nextAction ? /* @__PURE__ */ u3(S, { children: [
+        " ",
+        /* @__PURE__ */ u3("strong", { children: nextAction }),
+        " in the footer hands this step to your assistant."
+      ] }) : null
+    ] }) : null,
+    /* @__PURE__ */ u3(Prose, { md: step.body }),
+    step.files?.length ? /* @__PURE__ */ u3("ul", { class: "rp-rows", children: step.files.map((file, index2) => /* @__PURE__ */ u3(FileRow, { file }, index2)) }) : null,
+    step.diffs?.map((diff, index2) => /* @__PURE__ */ u3(CodeBlock, { language: diff.language, code: diff.code }, index2)),
+    step.checksHtml ? /* @__PURE__ */ u3("div", { dangerouslySetInnerHTML: { __html: step.checksHtml } }) : null,
+    step.call ? /* @__PURE__ */ u3("p", { class: "rp-lead", children: /* @__PURE__ */ u3(Inline, { md: step.call }) }) : null,
+    /* @__PURE__ */ u3(Prose, { md: step.reason })
+  ] });
+}
+var REPORT_WORDS = {
+  fix: { title: "This fix was written for the earlier assessment", subject: "This fix describes" },
+  test: { title: "This test was written for the earlier assessment", subject: "This test describes" },
+  "fix,test": { title: "This fix and its test were written for the earlier assessment", subject: "This fix and its test describe" }
+};
+function StaleNotice({ stale }) {
+  const words = REPORT_WORDS[stale.join(",")] ?? REPORT_WORDS.fix;
+  return /* @__PURE__ */ u3("div", { class: "rp-notice", role: "note", children: [
+    /* @__PURE__ */ u3("p", { class: "rp-notice__title", children: words.title }),
+    /* @__PURE__ */ u3("p", { children: [
+      "The bug was assessed again. ",
+      words.subject,
+      " the old diagnosis, so the bug is back in To fix. Run the fix again to replace",
+      stale.length > 1 ? " them" : " it",
+      "."
+    ] })
+  ] });
+}
+function PausedNotice({ paused }) {
+  return /* @__PURE__ */ u3("div", { class: "rp-paused", role: "note", children: [
+    /* @__PURE__ */ u3("p", { class: "rp-paused__title", children: `Paused at ${paused.gate}` }),
+    /* @__PURE__ */ u3("p", { children: "Spec-kit's bug workflow stopped after the assessment so a person checks the diagnosis before any code changes. Read the assessment, then approve it to start the fix, or reject it to stop here." }),
+    paused.answerable && paused.resume ? /* @__PURE__ */ u3("div", { class: "rp-paused__actions", children: [
+      /* @__PURE__ */ u3("button", { type: "button", class: "primary", onClick: () => onAction({ type: "reportAction", id: "bug.approve" }), children: "Approve and fix" }),
+      /* @__PURE__ */ u3("button", { type: "button", class: "secondary", onClick: () => onAction({ type: "reportAction", id: "bug.reject" }), children: "Reject" }),
+      /* @__PURE__ */ u3("span", { class: "rp-paused__note", children: [
+        "Each runs ",
+        /* @__PURE__ */ u3("code", { children: paused.resume }),
+        " in a terminal, since the gate only takes an answer typed there."
+      ] })
+    ] }) : paused.resume ? /* @__PURE__ */ u3("p", { children: [
+      "To continue, run ",
+      /* @__PURE__ */ u3("code", { children: paused.resume }),
+      " in a terminal."
+    ] }) : null
+  ] });
+}
+function RunLog({ engine }) {
+  return /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("h2", { id: "run-log", children: "Run log" }),
+    /* @__PURE__ */ u3("p", { class: "rp-meta", children: engine.source === "record" ? "Times from Companion's record of the bug commands" : `Times from spec-kit's run log, workflow ${engine.workflow}, run ${engine.runId}` }),
+    /* @__PURE__ */ u3("ol", { class: "rp-runlog", children: engine.steps.map((step, index2) => /* @__PURE__ */ u3("li", { class: `rp-runlog__step rp-runlog__step--${step.state}`, children: [
+      /* @__PURE__ */ u3("span", { children: step.label }),
+      /* @__PURE__ */ u3("span", { children: step.detail })
+    ] }, index2)) })
+  ] });
+}
+function BugStoryPage({ story }) {
+  const facts = metaFacts(story.meta ?? {});
+  const tracker = trackerUrl(story.meta?.source);
+  const steps = story.lead === "closed" ? story.steps.slice(0, 1) : story.steps;
+  const firstNext = steps.find((step) => step.state === "next");
+  const risks = story.risks ?? [];
+  return /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("p", { class: "rp-lead", children: /* @__PURE__ */ u3("strong", { children: LEADS[story.lead] }) }),
+    story.engine?.paused ? /* @__PURE__ */ u3(PausedNotice, { paused: story.engine.paused }) : null,
+    story.stale?.length ? /* @__PURE__ */ u3(StaleNotice, { stale: story.stale }) : null,
+    facts.length || tracker ? /* @__PURE__ */ u3("p", { class: "rp-meta", children: [
+      facts.join(" \xB7 "),
+      tracker ? /* @__PURE__ */ u3(S, { children: [
+        facts.length ? " \xB7 " : "",
+        /* @__PURE__ */ u3("a", { class: "rp-meta__link", href: tracker, title: tracker, children: "Tracker" })
+      ] }) : null
+    ] }) : null,
+    /* @__PURE__ */ u3("ol", { class: "rp-line", children: steps.map((step) => /* @__PURE__ */ u3(Step, { step, nextAction: step === firstNext ? story.nextAction : void 0 }, step.id)) }),
+    story.engine?.steps.length ? /* @__PURE__ */ u3(RunLog, { engine: story.engine }) : null,
+    risks.length ? /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3("h2", { id: "risks-and-open-questions", children: "Risks and open questions" }),
+      /* @__PURE__ */ u3("ul", { children: risks.map((risk, index2) => /* @__PURE__ */ u3("li", { children: /* @__PURE__ */ u3(Inline, { md: risk }) }, index2)) })
+    ] }) : null
+  ] });
+}
+
+// packages/viewer/src/core/reports/sentence.ts
+var ABBREVIATION = /(?:^|[^a-z])(?:e\.g|i\.e|vs|etc)$/i;
+var SENTENCE_START = /^\s+["'(\[*_]*(?:[A-Z]|`)/;
+function sentenceEnd(paragraph) {
+  let lettered = false;
+  for (let i5 = 0; i5 < paragraph.length; i5++) {
+    const ch = paragraph[i5];
+    const open = ch === "[" ? ch : /^(?:`|\*{1,3}|__|~~)(?=\S)/.exec(paragraph.slice(i5, i5 + 4))?.[0];
+    const close = open ? paragraph.indexOf(open === "[" ? "]" : open, i5 + open.length) : -1;
+    if (open && close > 0) {
+      i5 = close + open.length - 1;
+    } else if (ch === "." || ch === "!" || ch === "?") {
+      const before = paragraph.slice(Math.max(0, i5 - 5), i5);
+      lettered ||= ch === "." && /[:;]\s+[A-Z\d]$/.test(before);
+      const abbreviated = ch === "." && (ABBREVIATION.test(before) || lettered && /\s[A-Z\d]$/.test(before));
+      if (!abbreviated && SENTENCE_START.test(paragraph.slice(i5 + 1, i5 + 40))) return i5 + 1;
+    }
+  }
+  return paragraph.length;
+}
+
+// packages/viewer/src/core/reports/handoffRows.ts
+var SCOPE = /^(?:[-*]\s+)?\**in scope:?\**:?\s+(\S[\s\S]*?(?:[.;]\s|\n))[^\S\n]*(?:[-*]\s+)?\**out of scope\**:\**\s*(\S[\s\S]*)$/i;
+var LISTED = /^\s*(?:[-*]|\d+[.)])\s|\n\s*(?:[-*]\s|\d+[.)]\s|\n)/;
+var MARKER = /\[NEEDS CLARIFICATION:?\s*([^\]]*)\]/gi;
+function onePerLine(text) {
+  const lines = [];
+  let rest = text.trim();
+  while (rest) {
+    const end = sentenceEnd(rest);
+    const sentence = rest.slice(0, end).trim();
+    rest = rest.slice(end).trim();
+    if (lines.length && !sentence.endsWith("?")) lines[lines.length - 1] += ` ${sentence}`;
+    else lines.push(sentence);
+  }
+  return lines.join("\n\n");
+}
+function handoffRows(fields) {
+  return fields.flatMap(({ term, text }) => {
+    const scope = /\bscope\b/i.test(term) ? SCOPE.exec(text.trim()) : null;
+    if (scope) return [{ term: "In scope", text: scope[1].trim() }, { term: "Out of scope", text: scope[2] }];
+    if (!/\bquestions?\b/i.test(term)) return [{ term, text }];
+    const plain2 = text.replace(MARKER, "$1");
+    return [{ term, text: LISTED.test(plain2) ? plain2 : onePerLine(plain2.replace(/\s+/g, " ")) }];
+  });
+}
+
+// packages/viewer/src/core/bugs/bugValues.ts
+var BUG_VERDICTS = ["valid", "likely valid, needs reproduction", "invalid"];
+var BUG_SEVERITIES = ["critical", "high", "medium", "low"];
+var BUG_FIX_STATUSES = ["applied", "partial", "not-applied"];
+var BUG_TEST_RESULTS = ["verified", "partial", "failed"];
+var BUG_CHECK_RESULTS = ["pass", "fail", "not-run", "skipped"];
+
+// packages/viewer/src/core/ideas/ideaValues.ts
+var IDEA_VERDICTS = ["go", "needs-clarification", "kill"];
+var IDEA_RATINGS = ["strong", "adequate", "weak", "unknown"];
+
+// packages/viewer/src/core/markdown/clarifications.ts
+function questionHtml(textHtml, asked, index2) {
+  const known = asked === void 0 ? `data-question="${index2}"` : `data-asked="${escapeHtml(asked)}"`;
+  return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span><span class="rp-question__act"><span class="rp-question__join">&nbsp;</span><button type="button" class="rp-question__answer" ${known}>Answer</button></span></span>`;
+}
+
+// packages/viewer/src/core/reports/reportInline.ts
+var MARKER_OR_CODE = /(`[^`]*`)|\[NEEDS CLARIFICATION:?\s*([^\]]*)\]/gi;
+function inline(text) {
+  const questions = [];
+  const held = text.replace(MARKER_OR_CODE, (match, _code, question) => {
+    const asked = question?.replace(/\s+/g, " ").trim();
+    return asked ? `${questions.push(questionHtml(parseInline(asked, false), asked)) - 1}` : match;
+  });
+  return parseInline(held, false).replace(/\u0001(\d+)\u0001/g, (_match, index2) => questions[Number(index2)] ?? "");
+}
+
+// packages/viewer/src/core/reports/reportValues.ts
+function statedValue(values, raw) {
+  if (typeof raw !== "string") return void 0;
+  const stated = raw.trim().replace(/^\*\*(.*)\*\*$/, "$1").replace(/^[^a-z0-9]+/i, "");
+  for (const value of [...values].sort((a6, b4) => b4.length - a6.length)) {
+    const spelled = value.split(/[\s-]+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s_-]+");
+    const match = new RegExp(`^${spelled}(?![\\w\u2013-])(?!\\s*[a-z0-9|/])`, "i").exec(stated);
+    if (!match) continue;
+    const after = stated.slice(match[0].length).replace(/^[\s*_`.,;:]+/, "").trim();
+    const bracketed = /^\(([^()]*)\)$/.exec(after);
+    return { value, rest: /[\p{L}\p{N}?]/u.test(after) ? bracketed?.[1] ?? after : "" };
+  }
+  return void 0;
+}
+
+// packages/viewer/src/core/reports/scale.ts
+var LEVELS = ["low", "medium", "high"];
+var APPETITES = ["small", "medium", "large"];
+var dots = (values, marks) => ({ values, mark: (value) => statusDot(marks[value]) });
+var bars2 = (values, smallestFirst, alarm) => ({
+  values,
+  mark: (value) => levelBars(smallestFirst.indexOf(value) + 1, values.length, value === alarm)
+});
+var SCALES = {
+  bugVerdict: dots(BUG_VERDICTS, { valid: "neutral", "likely valid, needs reproduction": "warn", invalid: "todo" }),
+  severity: bars2(BUG_SEVERITIES, [...BUG_SEVERITIES].reverse(), "critical"),
+  fixStatus: dots(BUG_FIX_STATUSES, { applied: "done", partial: "warn", "not-applied": "todo" }),
+  testResult: dots(BUG_TEST_RESULTS, { verified: "done", partial: "warn", failed: "fail" }),
+  check: dots(BUG_CHECK_RESULTS, { pass: "done", fail: "fail", skipped: "todo", "not-run": "todo" }),
+  ideaVerdict: dots(IDEA_VERDICTS, { go: "done", "needs-clarification": "warn", kill: "neutral" }),
+  rating: dots(IDEA_RATINGS, { strong: "done", adequate: "neutral", weak: "warn", unknown: "todo" }),
+  confidence: bars2(LEVELS, LEVELS),
+  appetite: bars2(APPETITES, APPETITES)
+};
+var capitalised = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+function scaleWord(name, raw, noun = "") {
+  const scale = SCALES[name];
+  const stated = statedValue(scale.values, raw);
+  const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, " ") + noun) : inline(raw);
+  return { html: `<span class="rp-scale">${stated ? scale.mark(stated.value) : ""}<span>${word}</span></span>`, rest: stated?.rest ?? "" };
+}
+
+// packages/viewer/src/view/reports/IdeaDecisionPage.tsx
+function capitalise(word) {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+function Closing({ closing }) {
+  if (closing.verdict === "go") {
+    if (!closing.fields.length) return null;
+    return /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3("h2", { id: "handoff", children: "Handoff" }),
+      /* @__PURE__ */ u3("dl", { class: "rp-defs", children: handoffRows(closing.fields).map((field, index2) => /* @__PURE__ */ u3("div", { children: [
+        /* @__PURE__ */ u3("dt", { children: field.term }),
+        /* @__PURE__ */ u3("dd", { children: /* @__PURE__ */ u3(Prose, { md: field.text }) })
+      ] }, index2)) })
+    ] });
+  }
+  if (closing.verdict === "needs-clarification") {
+    if (!closing.questionCount && !closing.revisit) return null;
+    return /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3("h2", { id: "what-is-blocking", "data-toc": "What is blocking", children: [
+        "What is blocking",
+        closing.questionCount > 0 && /* @__PURE__ */ u3(S, { children: [
+          " ",
+          /* @__PURE__ */ u3("span", { class: "lg-heading-count", children: closing.questionCount })
+        ] })
+      ] }),
+      closing.questionsHtml && /* @__PURE__ */ u3("div", { dangerouslySetInnerHTML: { __html: closing.questionsHtml } }),
+      closing.revisit && /* @__PURE__ */ u3("p", { children: [
+        "Revisit the ",
+        capitalise(closing.revisit),
+        " stage."
+      ] })
+    ] });
+  }
+  if (!closing.trigger.trim()) return null;
+  if (closing.fromRationale) {
+    return /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3("h2", { id: "why-it-stopped", children: "Why it stopped" }),
+      /* @__PURE__ */ u3(Prose, { md: closing.trigger })
+    ] });
+  }
+  return /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("h2", { id: "revisit-trigger", children: "Revisit trigger" }),
+    /* @__PURE__ */ u3(Prose, { md: closing.trigger })
+  ] });
+}
+function SpecsFromIdea({ specs }) {
+  return /* @__PURE__ */ u3(S, { children: [
+    /* @__PURE__ */ u3("h2", { id: "specs-from-this-idea", children: "Specs made from this idea" }),
+    /* @__PURE__ */ u3("ul", { class: "rp-specs", children: specs.map((spec) => /* @__PURE__ */ u3("li", { children: /* @__PURE__ */ u3(
+      "button",
+      {
+        type: "button",
+        class: "rp-specs__link",
+        "data-path": spec.path,
+        onClick: () => onAction({ type: "openFile", filename: spec.path }),
+        children: spec.name
+      }
+    ) }, spec.path)) })
+  ] });
+}
+function IdeaDecisionPage({ decision, specs }) {
+  const lead = [decision.opening, decision.lead].filter(Boolean).join(" ");
+  return /* @__PURE__ */ u3(S, { children: [
+    decision.strip && /* @__PURE__ */ u3("div", { dangerouslySetInnerHTML: { __html: decision.strip } }),
+    lead && /* @__PURE__ */ u3("p", { class: "rp-lead", children: /* @__PURE__ */ u3(Inline, { md: lead }) }),
+    /* @__PURE__ */ u3(Prose, { md: decision.rationale }),
+    decision.scorecard.length > 0 && /* @__PURE__ */ u3(S, { children: [
+      /* @__PURE__ */ u3("h2", { id: "scorecard", children: "Scorecard" }),
+      /* @__PURE__ */ u3("ul", { class: "rp-score", children: decision.scorecard.map((row, index2) => /* @__PURE__ */ u3("li", { children: [
+        /* @__PURE__ */ u3(Inline, { md: row.criterion }),
+        row.rating && /* @__PURE__ */ u3("span", { class: "rp-score__rating", dangerouslySetInnerHTML: { __html: scaleWord("rating", row.rating).html } }),
+        row.reason && /* @__PURE__ */ u3(Inline, { md: row.reason })
+      ] }, index2)) })
+    ] }),
+    decision.closing && /* @__PURE__ */ u3(Closing, { closing: decision.closing }),
+    specs && specs.length > 0 && /* @__PURE__ */ u3(SpecsFromIdea, { specs })
+  ] });
+}
+
+// packages/viewer/src/core/requirementsCheck.ts
+var CHECK_RAN = {
+  worker: "Reported as done by a second assistant that did not write the code.",
+  session: "Reported as done by the assistant that wrote the code.",
+  skipped: "Reported as skipped."
+};
+function requirementsCheckLine(check) {
+  return CHECK_RAN[check.ran] + (check.worker_left ? ` A second assistant tried first, failed and left: ${check.worker_left}` : "");
+}
+
+// packages/viewer/src/core/relativeTime.ts
+function formatElapsed(ms) {
+  if (Number.isNaN(ms)) return "unknown";
+  const clamped = Math.max(0, ms);
+  if (clamped < 1e3) return "<1s";
+  const seconds = Math.floor(clamped / 1e3);
+  if (seconds < 60) return `${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  const remSec = seconds % 60;
+  if (minutes < 60) return remSec === 0 ? `${minutes}m` : `${minutes}m ${remSec}s`;
+  const hours = Math.floor(minutes / 60);
+  const remMin = minutes % 60;
+  if (hours < 24) return remMin === 0 ? `${hours}h` : `${hours}h ${remMin}m`;
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours === 0 ? `${days}d` : `${days}d ${remHours}h`;
+}
+var IDLE_GAP_CAP_MS = 5 * 60 * 1e3;
+function formatAbsolute(iso) {
+  if (!iso) return "unknown";
+  const d5 = new Date(iso);
+  if (Number.isNaN(d5.getTime())) return "unknown";
+  return d5.toLocaleString(void 0, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
+
+// packages/viewer/src/core/capabilityNames.ts
+function readableName(name) {
+  return name.split(/[-_]+/).filter(Boolean).map((w5) => w5.charAt(0).toUpperCase() + w5.slice(1)).join(" ");
+}
+
+// packages/viewer/src/view/components/cards/LivingSpecsCard.tsx
+function livingSpecChips(ls) {
+  const synced = new Set(ls.synced);
+  const seen = /* @__PURE__ */ new Set();
+  const chips = [];
+  for (const name of [...ls.loaded, ...ls.synced]) {
+    if (seen.has(name)) continue;
+    seen.add(name);
+    chips.push({ name, synced: synced.has(name) });
+  }
+  return chips;
+}
+function LivingSpecLinks({ livingSpecs }) {
+  const chips = livingSpecChips(livingSpecs);
+  if (chips.length === 0) return null;
+  const groups = [
+    { label: "Updated by this run", chips: chips.filter((c6) => c6.synced) },
+    { label: "Read for context", chips: chips.filter((c6) => !c6.synced) }
+  ].filter((g4) => g4.chips.length > 0);
+  return /* @__PURE__ */ u3("div", { class: "living-specs-groups", children: groups.map((group) => /* @__PURE__ */ u3("div", { class: "living-specs-group", children: [
+    /* @__PURE__ */ u3("span", { class: "living-specs-group__label", children: group.label }),
+    /* @__PURE__ */ u3("ul", { class: "living-specs-chips", "aria-label": group.label, children: group.chips.map((chip) => /* @__PURE__ */ u3("li", { class: "living-specs-chips__item", children: /* @__PURE__ */ u3("span", { class: "living-specs-chip", title: chip.name, children: readableName(chip.name) }) }, chip.name)) })
+  ] }, group.label)) });
+}
+
+// packages/viewer/src/core/checkResults.ts
+function checkOutcome(check) {
+  if (check.source !== "derived") return "reported";
+  if (check.exitCode === void 0) return "ran";
+  return check.exitCode === 0 ? "passed" : "failed";
+}
+var ORDER = ["failed", "passed", "ran", "reported"];
+function checkCounts(checks) {
+  const counts = { failed: 0, passed: 0, ran: 0, reported: 0 };
+  for (const check of checks) counts[checkOutcome(check)]++;
+  return counts;
+}
+function checksSummary(checks) {
+  const counts = checkCounts(checks);
+  return ORDER.filter((o5) => counts[o5] > 0).map((o5) => `${counts[o5]} ${o5}`).join(" \xB7 ");
+}
+function checkResultLine(check) {
+  const seconds = check.durationSeconds;
+  const took = seconds === void 0 ? "" : formatElapsed(seconds * 1e3);
+  switch (checkOutcome(check)) {
+    case "failed":
+      return { word: "Failed", rest: `${took && ` after ${took}`}, exit code ${check.exitCode}` };
+    case "passed":
+      return { word: "Passed", rest: took && ` in ${took}` };
+    case "ran":
+      return { word: "Ran", rest: check.result ? "" : ", result not recorded" };
+    default:
+      return void 0;
+  }
+}
+
+// packages/viewer/src/core/coverageState.ts
+function coverageState(row) {
+  if (row.missingTests?.length) return "missing";
+  if (row.weak) return "weak";
+  if (row.tests.length > 0) return "tested";
+  return row.assumes ? "assumed" : "untraced";
+}
+function isTraced(row) {
+  return coverageState(row) !== "untraced";
+}
+
+// packages/viewer/src/contract/specContext.ts
+var STEP_NAMES = [
+  "specify",
+  "clarify",
+  "plan",
+  "tasks",
+  "analyze",
+  "checklist",
+  "implement",
+  "converge"
+];
 
 // packages/viewer/src/core/markdown/ledger/request.ts
 var SHORT = 180;
@@ -1609,10 +2005,10 @@ var historyEntries = y3([]);
 var STRIKE_LABEL = "Strike this call from the plan";
 var LOCATION = /^(.*?)\s+@\s+(\S+?)(?::(\d+))?$/;
 var NEW_FILE = /\s*\*\*new\*\*\s*$/;
-var MARKS = "+~- ";
+var MARKS2 = "+~- ";
 function parseRow(row, sourceLine) {
   if (row.includes("	")) return "a tab in the line";
-  if (row.length < 2 || !MARKS.includes(row[0]) || row[1] !== " ") return "column 0 must be a mark followed by a space";
+  if (row.length < 2 || !MARKS2.includes(row[0]) || row[1] !== " ") return "column 0 must be a mark followed by a space";
   const rest = row.slice(2);
   const indent = rest.length - rest.trimStart().length;
   if (indent % 2) return "an odd indent";
@@ -1735,7 +2131,7 @@ function parseLine(raw) {
 function parseScreen(body) {
   const roots = [];
   const stack = [];
-  const dots = [];
+  const dots2 = [];
   let count = 0;
   for (const raw of body.split("\n")) {
     const text = raw.replace(/ +$/, "");
@@ -1750,15 +2146,15 @@ function parseScreen(body) {
     (depth === 0 ? roots : stack[depth - 1].children).push(part);
     stack.push(part);
     count++;
-    if (part.dot !== null) dots.push(part.dot);
+    if (part.dot !== null) dots2.push(part.dot);
   }
   if (count === 0) return { ok: false, error: "an empty block" };
   if (count > MAX_PARTS) return { ok: false, error: `more than ${MAX_PARTS} parts` };
-  if (dots.length > MAX_DOTS) return { ok: false, error: `more than ${MAX_DOTS} dots` };
-  if (new Set(dots).size !== dots.length) return { ok: false, error: "the same dot twice" };
+  if (dots2.length > MAX_DOTS) return { ok: false, error: `more than ${MAX_DOTS} dots` };
+  if (new Set(dots2).size !== dots2.length) return { ok: false, error: "the same dot twice" };
   const emptyRow = (list) => list.some((p6) => p6.kind === "row" && !p6.children.length || emptyRow(p6.children));
   if (emptyRow(roots)) return { ok: false, error: "a row with nothing in it" };
-  return { ok: true, parts: roots, dots };
+  return { ok: true, parts: roots, dots: dots2 };
 }
 function parseNote(line) {
   const found = line.trim().match(/^(\d{1,2}):\s+(.+)$/);
@@ -1793,8 +2189,8 @@ function renderPart(part, notes, inRow = false) {
   const mark = part.mark ? ` screen-part--${part.mark}` : "";
   const hint = part.mark ? `<span class="screen-sr"> (${part.mark})</span>` : "";
   const dot = dotHtml(part, notes);
-  const inline = part.kind === "list" && inRow ? " screen-part--inline" : "";
-  const open = `<div class="screen-part screen-part--${part.kind}${inline}${mark}">`;
+  const inline2 = part.kind === "list" && inRow ? " screen-part--inline" : "";
+  const open = `<div class="screen-part screen-part--${part.kind}${inline2}${mark}">`;
   const text = escapeHtml(part.text);
   switch (part.kind) {
     case "row":
@@ -2267,12 +2663,6 @@ registerBlockRenderer("screen", renderScreenBlock);
 registerBlockRenderer("code", renderCodeCard);
 registerBlockRenderer("states", renderStatesCard);
 
-// packages/viewer/src/view/host.ts
-var handler = null;
-function onAction(action) {
-  handler?.(action);
-}
-
 // packages/viewer/src/view/resolveRefs.ts
 function docOfId(id, named) {
   const ns = navState.value;
@@ -2623,7 +3013,7 @@ function VerifiedSection({ state }) {
 function breakAtSlashes(text) {
   return text.split(/(?<=\/)/).map((part, i5) => i5 === 0 ? part : [/* @__PURE__ */ u3("wbr", {}), part]);
 }
-var MARKS2 = { failed: "\u2715", passed: "\u2713", ran: "?", warn: "\u26A0", reported: "\u201D" };
+var MARKS3 = { failed: "\u2715", passed: "\u2713", ran: "?", warn: "\u26A0", reported: "\u201D" };
 function CheckOutput({ check }) {
   const outcome = checkOutcome(check);
   if (!check.result || outcome !== "reported" && /^(no output|exit -?\d+)$/.test(check.result)) return null;
@@ -2647,7 +3037,7 @@ function EvidenceRows({ items }) {
     const atLine = !claimed && v6.commit ? isStale ? `at ${v6.commit}, ${changed} ${changed === 1 ? "file" : "files"} changed since` : `at ${v6.commit}` : void 0;
     const rowClass = claimed ? "dossier-evidence__row dossier-evidence__row--claimed" : isStale ? "dossier-evidence__row dossier-evidence__row--stale" : "dossier-evidence__row";
     return /* @__PURE__ */ u3("article", { class: rowClass, children: [
-      /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS2[look] }),
+      /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS3[look] }),
       /* @__PURE__ */ u3("div", { class: "dossier-evidence__body", children: [
         /* @__PURE__ */ u3("h3", { children: [
           v6.what,
@@ -3069,6 +3459,9 @@ function SpecChainSection({ state }) {
 }
 
 // apps/copilot-canvas/overview-entry.tsx
+function renderReportPage(kind, page, specs) {
+  return q2(kind === "bug" ? /* @__PURE__ */ u3(BugStoryPage, { story: page }) : /* @__PURE__ */ u3(IdeaDecisionPage, { decision: page, specs }));
+}
 function renderDossier(state) {
   return q2(
     /* @__PURE__ */ u3(S, { children: [
@@ -3085,5 +3478,6 @@ function renderDossier(state) {
   );
 }
 export {
-  renderDossier
+  renderDossier,
+  renderReportPage
 };

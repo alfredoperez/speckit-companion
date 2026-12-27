@@ -4,7 +4,7 @@
  */
 import type * as Contract from 'speckit-viewer/contract/viewer';
 import type { ViewerState } from '../core/types/specContext';
-import type { ReportNav } from '../features/reports/reportPageModel';
+import type { ReportNav } from 'speckit-viewer/core/reports/reportPageModel';
 
 export * from 'speckit-viewer/contract/viewer';
 export { updateBannerText } from './installBannerBody';

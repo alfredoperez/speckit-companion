@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { answerReviewGate, coerceGateVerdict } from '../engineGate';
-import type { EngineRun } from '../engineFormat';
+import type { EngineRun } from 'speckit-viewer/core/bugs/engineFormat';
 
 const createTerminal = vscode.window.createTerminal as jest.Mock;
 const { createMockTerminal } = vscode as unknown as { createMockTerminal: (o?: object) => unknown };

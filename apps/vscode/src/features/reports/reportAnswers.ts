@@ -2,7 +2,7 @@ import { createHash } from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CACHE_ROOT, ensureCacheFolder } from '../../core/companionCache';
-import { questionKey } from './asking';
+import { questionKey } from 'speckit-viewer/core/reports/asking';
 
 const ANSWERS_FOLDER = 'report-answers';
 

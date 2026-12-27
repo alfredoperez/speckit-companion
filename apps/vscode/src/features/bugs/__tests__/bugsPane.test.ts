@@ -4,7 +4,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { ProcessPaneProvider, ProcessRow } from '../../processes/processPaneProvider';
 import { bugsPaneConfig } from '../bugsPane';
-import type { BugReportKind } from '../bugReports';
+import type { BugReportKind } from 'speckit-viewer/node/bugs/bugReports';
 
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../tests/fixtures/bug-reports');
 const context = { subscriptions: [] } as unknown as vscode.ExtensionContext;

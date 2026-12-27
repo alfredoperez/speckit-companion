@@ -1,5 +1,5 @@
-import { ideaPageResults, ideaTone } from '../../reports/pageResults';
-import { bugBadge } from '../reportPanels';
+import { ideaPageResults, ideaTone } from 'speckit-viewer/core/reports/pageResults';
+import { bugBadge } from 'speckit-viewer/node/reports/reportPanel';
 
 describe('the header badge of a bug page', () => {
     it('says WAITING FOR YOUR REVIEW in the review tone for a bug paused at review', () => {

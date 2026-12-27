@@ -3,7 +3,7 @@ import type { VSCodeApi } from '../types';
 import { InlineEditor } from '../components/InlineEditor';
 import { navState } from '../signals';
 import { sentHtml, writtenQuestion } from 'speckit-viewer/core/markdown/clarifications';
-import { questionKey } from '../../../../src/features/reports/asking';
+import { questionKey } from 'speckit-viewer/core/reports/asking';
 import { isReviewField } from 'speckit-viewer/contract/viewer';
 import { isReadOnly } from './readOnly';
 import { closeInlineEditor, isInlineEditorGone, isInlineEditorOpen, openInlineEditor } from './editorHost';

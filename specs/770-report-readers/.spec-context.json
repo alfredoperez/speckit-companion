@@ -1,0 +1,177 @@
+{
+  "workflow": "companion",
+  "specName": "The bug and idea readers live in the viewer package",
+  "branch": "1278-move-readers",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T04:19:31.371Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.718Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.866Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.867Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.868Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.869Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T04:19:33.965Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T04:19:34.099Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T04:19:34.099Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T04:19:34.100Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T04:19:34.120Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T04:48:55.921Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T04:48:56.125Z"
+    }
+  ],
+  "request": "The Copilot board shows bugs and ideas\n\nPart of #1261.\n\nThe board lists only specs. Bugs and ideas made in the same project can be read only in VS Code.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| No Bugs or Ideas on the board | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs:590-655` has only spec routes |\n\n## Done when\n\n- The board lists the project's bugs and ideas with their state, beside the specs.\n- A bug opens on its story and an idea on its decision, as in VS Code.\n- Their step buttons send the same commands as in VS Code.\n- A project without them looks as it does today.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- The readers and the pages live in the VS Code app (`features/bugs`, `features/reports`, `report-pages`). Move the parts that don't need VS Code to `packages/viewer`, in a pull request of its own that changes nothing a person sees.\n- Built last in its lane, so it holds up nothing.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The board's own bug and idea pages, which come next"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The readers, their rules and their pages MUST live in `packages/viewer`, with no VS Code import."
+    },
+    "FR-002": {
+      "title": "VS Code MUST show bugs and ideas as before."
+    }
+  },
+  "intent": "The bug and idea readers move to the viewer package so the board can use them",
+  "size": "simple",
+  "source": "#1278",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Moved the readers, rules and pages, and VS Code reads them from the package",
+      "files": [
+        "packages/viewer/src/core/reports",
+        "packages/viewer/src/node/reports",
+        "packages/viewer/src/view/reports",
+        "apps/vscode/src/features/ideas/ideaReports.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Moved the readers, rules and pages, and VS Code reads them from the package",
+      "files": [
+        "packages/viewer/src/core/reports",
+        "packages/viewer/src/node/reports",
+        "packages/viewer/src/view/reports",
+        "apps/vscode/src/features/ideas/ideaReports.ts"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Moved the readers, rules and pages, and VS Code reads them from the package",
+      "files": [
+        "packages/viewer/src/core/reports",
+        "packages/viewer/src/node/reports",
+        "packages/viewer/src/view/reports",
+        "apps/vscode/src/features/ideas/ideaReports.ts"
+      ],
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "The moved readers' own tests pass",
+      "command": "npx jest --silent --maxWorkers=2 packages/viewer/src/node",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.3,
+      "result": "Tests:       185 passed, 185 total · Snapshots:   0 total · Time:        2.112 s",
+      "commit": "c31fddf0",
+      "tree": "f8cf93d5af4811fde25141b305c26c2629b90d06"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T04:48:55.957Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T04:48:55.998Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T04:48:56.190Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

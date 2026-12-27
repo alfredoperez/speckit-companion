@@ -1,5 +1,4 @@
-import { App as ViewerApp, ViewerSlotsContext, type ViewerSlots } from 'speckit-viewer/view';
-import { ReportPage } from './report-pages/ReportPage';
+import { App as ViewerApp, ReportPage, ViewerSlotsContext, type ViewerSlots } from 'speckit-viewer/view';
 import { StaleBanner } from './components/StaleBanner';
 import { ReadOnlyBanner } from './components/ReadOnlyBanner';
 import { RemovedDocBanner } from './components/RemovedDocBanner';

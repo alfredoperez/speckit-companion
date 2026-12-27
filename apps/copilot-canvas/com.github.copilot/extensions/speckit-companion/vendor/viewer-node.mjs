@@ -10,10 +10,10 @@ var INLINE_CODE_PATTERN = /(`+)[^`]*?\1/g;
 var TASK_LINE_PATTERN = /^\s*[-*+]\s*\[([ xX])\]\s*(?:\*\*)?(T\d+)/;
 function taskEntries(content) {
   const out = [];
-  for (const { prose, raw } of proseLinePairs(content)) {
-    const id = taskId(prose);
+  for (const { prose: prose2, raw } of proseLinePairs(content)) {
+    const id = taskId(prose2);
     if (!id) continue;
-    out.push({ id, checked: taskCheckboxMarker(prose) !== " ", title: taskTitle(raw) ?? "" });
+    out.push({ id, checked: taskCheckboxMarker(prose2) !== " ", title: taskTitle(raw) ?? "" });
   }
   return out;
 }
@@ -92,11 +92,11 @@ var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\]
 var RULE = /follow the rule or make an exception/i;
 var LETTER = /(?:^|\s)([A-F])[.)]\s+/;
 function parseQuestion(raw) {
-  const text = raw.replace(/\s+/g, " ").trim();
-  if (RULE.test(text)) return { question: text, answers: ["Follow the rule", "Make an exception"] };
-  const parts = text.split(LETTER);
+  const text3 = raw.replace(/\s+/g, " ").trim();
+  if (RULE.test(text3)) return { question: text3, answers: ["Follow the rule", "Make an exception"] };
+  const parts = text3.split(LETTER);
   const inOrder = parts.length >= 5 && parts.every((part, i) => i % 2 === 0 || part === String.fromCharCode(65 + (i - 1) / 2));
-  if (!inOrder) return { question: text, answers: [] };
+  if (!inOrder) return { question: text3, answers: [] };
   return { question: parts[0].trim(), answers: parts.filter((_, i) => i > 0 && i % 2 === 0).map((a) => a.replace(/[\s·;,.]+$/, "")) };
 }
 function planQuestionOf(plan) {
@@ -112,8 +112,8 @@ var IDLE_GAP_CAP_MS = 5 * 60 * 1e3;
 
 // packages/viewer/src/core/checkResults.ts
 var HOME = /(?<![\w.-])(?:(?:[A-Za-z]:|\/[a-z])?\/Users\/[^/\\\s:'"]+|\/home\/[^/\\\s:'"]+(?=\/)|[A-Za-z]:\\Users\\(?:[^\\/:&'"\n]+(?=\\)|[^\\/\s:'"]+))/g;
-function withoutHomeFolder(text) {
-  return text.replace(HOME, "~");
+function withoutHomeFolder(text3) {
+  return text3.replace(HOME, "~");
 }
 
 // packages/viewer/src/core/statuses.ts
@@ -161,8 +161,8 @@ function hexSha(v) {
   return typeof v === "string" && /^[0-9a-f]{7,64}$/.test(v) ? v : void 0;
 }
 function homeless(v) {
-  const text = optString(v);
-  return text && withoutHomeFolder(text);
+  const text3 = optString(v);
+  return text3 && withoutHomeFolder(text3);
 }
 function pickVerified(ctx) {
   const raw = pickEntryList(ctx.verified, "what");
@@ -235,8 +235,8 @@ async function staleCounts(root, specDir, trees, git, timeoutMs = FRESHNESS_TIME
     let timer;
     const count = Promise.race([
       filesChangedSince(top, tree, git, leftOut),
-      new Promise((resolve) => {
-        timer = setTimeout(() => resolve(void 0), timeoutMs);
+      new Promise((resolve3) => {
+        timer = setTimeout(() => resolve3(void 0), timeoutMs);
       })
     ]).catch(() => void 0).finally(() => clearTimeout(timer));
     recent.set(key, { at: Date.now(), count });
@@ -261,8 +261,8 @@ function reviewedDocOf(type) {
 
 // packages/viewer/src/node/textHash.ts
 import { createHash } from "crypto";
-function textHash(text) {
-  return createHash("sha256").update(text.replace(/\r\n/g, "\n").trim()).digest("hex");
+function textHash(text3) {
+  return createHash("sha256").update(text3.replace(/\r\n/g, "\n").trim()).digest("hex");
 }
 
 // packages/viewer/src/node/documentReviews.ts
@@ -284,13 +284,13 @@ function changedSinceReview(ctx, name, filePath) {
 import { execFile } from "child_process";
 function makeDefaultGitRunner(timeoutMs) {
   return (args, cwd, env) => {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve3, reject) => {
       const options = { cwd, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", ...env } };
       execFile("git", args, options, (err, stdout) => {
         if (err) {
           reject(err);
         } else {
-          resolve(stdout);
+          resolve3(stdout);
         }
       });
     });
@@ -302,9 +302,9 @@ function treesOf(record) {
   return (pickVerified(record) ?? []).flatMap((v) => v.source === "derived" && v.tree ? [v.tree] : []);
 }
 async function factsOf(root, specDir, record, { specFile = "spec.md", git = makeDefaultGitRunner(FRESHNESS_TIMEOUT_MS) } = {}) {
-  const read = (name) => readFile(join2(specDir, name), "utf8").catch(() => "");
+  const read2 = (name) => readFile(join2(specDir, name), "utf8").catch(() => "");
   const trees = treesOf(record);
-  const [tasks, plan, counts] = await Promise.all([read("tasks.md"), read("plan.md"), trees.length ? staleCounts(root, specDir, trees, git) : /* @__PURE__ */ new Map()]);
+  const [tasks, plan, counts] = await Promise.all([read2("tasks.md"), read2("plan.md"), trees.length ? staleCounts(root, specDir, trees, git) : /* @__PURE__ */ new Map()]);
   const reviewed = { spec: changedSinceReview(record, "spec", join2(specDir, specFile)), plan: changedSinceReview(record, "plan", join2(specDir, "plan.md")) };
   return {
     converge: deriveConvergeResult(record, tasks),
@@ -313,6 +313,2068 @@ async function factsOf(root, specDir, record, { specFile = "spec.md", git = make
     planQuestion: waitsAtPlan(record) ? planQuestionOf(plan) : void 0
   };
 }
+
+// packages/viewer/src/node/extensionRegistry.ts
+import * as fs3 from "fs";
+import * as path2 from "path";
+var MAX_BYTES = 256 * 1024;
+function registryEntry(root, id) {
+  try {
+    const file = path2.join(root, ".specify", "extensions", ".registry");
+    const stat = fs3.statSync(file);
+    if (!stat.isFile() || stat.size > MAX_BYTES) return void 0;
+    const listed = JSON.parse(fs3.readFileSync(file, "utf-8"))?.extensions;
+    const entry = listed && Object.prototype.hasOwnProperty.call(listed, id) ? listed[id] : void 0;
+    return entry && typeof entry === "object" && !Array.isArray(entry) ? entry : void 0;
+  } catch {
+    return void 0;
+  }
+}
+
+// packages/viewer/src/node/bugs/bugReports.ts
+import * as fs7 from "fs";
+import * as path6 from "path";
+
+// packages/viewer/src/node/reports/reportSet.ts
+import * as fs4 from "fs";
+import * as path3 from "path";
+
+// packages/viewer/src/core/reports/reportValues.ts
+function knownValue(values, raw) {
+  return statedValue(values, raw)?.value;
+}
+function statedValue(values, raw) {
+  if (typeof raw !== "string") return void 0;
+  const stated = raw.trim().replace(/^\*\*(.*)\*\*$/, "$1").replace(/^[^a-z0-9]+/i, "");
+  for (const value of [...values].sort((a, b) => b.length - a.length)) {
+    const spelled = value.split(/[\s-]+/).map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[\\s_-]+");
+    const match = new RegExp(`^${spelled}(?![\\w\u2013-])(?!\\s*[a-z0-9|/])`, "i").exec(stated);
+    if (!match) continue;
+    const after = stated.slice(match[0].length).replace(/^[\s*_`.,;:]+/, "").trim();
+    const bracketed = /^\(([^()]*)\)$/.exec(after);
+    return { value, rest: /[\p{L}\p{N}?]/u.test(after) ? bracketed?.[1] ?? after : "" };
+  }
+  return void 0;
+}
+function parseReportHeader(markdown) {
+  const fields = /* @__PURE__ */ new Map();
+  let title;
+  let inBlock = false;
+  for (const raw of markdown.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!title && /^#\s+/.test(line)) {
+      title = line.replace(/^#\s+/, "");
+      continue;
+    }
+    const field2 = /^[-*]\s+\*\*([^*]+)\*\*\s*:\s*(.*)$/.exec(line);
+    if (field2) {
+      inBlock = true;
+      const value = field2[2].trim();
+      if (value) fields.set(field2[1].trim().toLowerCase(), value);
+      continue;
+    }
+    if (line === "" && !inBlock) continue;
+    break;
+  }
+  return { title, fields };
+}
+
+// packages/viewer/src/node/reports/reportSet.ts
+function reportFile(set, directory, kind) {
+  const fileName = `${kind}.md`;
+  const filePath = path3.join(directory, fileName);
+  return { kind, label: set.labels[kind], fileName, path: filePath, exists: isFileInside(directory, filePath) };
+}
+function isFileInside(root, target) {
+  try {
+    const rel = path3.relative(fs4.realpathSync(root), fs4.realpathSync(target));
+    return rel !== "" && !rel.startsWith("..") && !path3.isAbsolute(rel) && fs4.statSync(target).isFile();
+  } catch {
+    return false;
+  }
+}
+function stripTitlePrefix(heading, prefix) {
+  if (!heading.startsWith(prefix)) return void 0;
+  const rest = heading.slice(prefix.length).trim();
+  return rest || void 0;
+}
+function readText(filePath) {
+  try {
+    return fs4.readFileSync(filePath, "utf-8");
+  } catch {
+    return "";
+  }
+}
+function isFolderInside(realRoot, directory) {
+  try {
+    const real = fs4.realpathSync(directory);
+    const rel = path3.relative(realRoot, real);
+    return rel !== "" && !rel.startsWith("..") && !path3.isAbsolute(rel) && fs4.statSync(real).isDirectory();
+  } catch {
+    return false;
+  }
+}
+function readReportFolder(set, directory) {
+  const slug = path3.basename(directory);
+  const reports = {};
+  const fields = {};
+  for (const kind of set.kinds) {
+    reports[kind] = reportFile(set, directory, kind);
+    fields[kind] = /* @__PURE__ */ new Map();
+  }
+  const stages = set.kinds.filter((kind) => reports[kind].exists);
+  if (stages.length === 0) return void 0;
+  let title;
+  for (const kind of stages) {
+    const header = parseReportHeader(readText(reports[kind].path));
+    fields[kind] = header.fields;
+    title ??= header.title ? stripTitlePrefix(header.title, set.titlePrefixes[kind]) : void 0;
+  }
+  return { slug, directory, title: title ?? slug, reports, stages, fields };
+}
+function readReportFolders(set, workspaceRoot) {
+  const setRoot = path3.join(workspaceRoot, set.dir);
+  let names2;
+  let realRoot;
+  try {
+    names2 = fs4.readdirSync(setRoot);
+    realRoot = fs4.realpathSync(setRoot);
+    const rel = path3.relative(fs4.realpathSync(workspaceRoot), realRoot);
+    if (rel === "" || rel.startsWith("..") || path3.isAbsolute(rel)) return [];
+  } catch {
+    return [];
+  }
+  const folders = [];
+  for (const name of names2.sort()) {
+    const directory = path3.join(setRoot, name);
+    if (!isFolderInside(realRoot, directory)) continue;
+    const folder = readReportFolder(set, directory);
+    if (folder) folders.push(folder);
+  }
+  return folders;
+}
+function extraReports(set, directory) {
+  if (set.id !== "bugs") return [];
+  let names2;
+  try {
+    names2 = fs4.readdirSync(directory);
+  } catch {
+    return [];
+  }
+  const taken = /* @__PURE__ */ new Set([...set.kinds, set.overview?.type ?? ""]);
+  return names2.filter((name) => name.endsWith(".md") && !taken.has(name.slice(0, -3)) && isFileInside(directory, path3.join(directory, name))).sort((a, b) => a === "evidence.md" ? -1 : b === "evidence.md" ? 1 : a.localeCompare(b)).map((name) => {
+    const stem = name.slice(0, -3);
+    const label = stem.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
+    return { type: `extra-${stem}`, label, fileName: name, filePath: path3.join(directory, name), exists: true, isCore: true, category: "core" };
+  });
+}
+function reportDocuments(set, directory) {
+  const overview = set.overview ? [{ type: set.overview.type, label: set.overview.label, fileName: "", filePath: "", exists: true, isCore: true, category: "core" }] : [];
+  return overview.concat(set.kinds.map((kind) => {
+    const file = reportFile(set, directory, kind);
+    return {
+      type: kind,
+      label: file.label,
+      fileName: file.fileName,
+      filePath: file.path,
+      exists: file.exists,
+      isCore: true,
+      category: "core"
+    };
+  })).concat(extraReports(set, directory));
+}
+
+// packages/viewer/src/core/bugs/bugValues.ts
+var BUG_VERDICTS = ["valid", "likely valid, needs reproduction", "invalid"];
+var BUG_SEVERITIES = ["critical", "high", "medium", "low"];
+var BUG_FIX_STATUSES = ["applied", "partial", "not-applied"];
+var BUG_TEST_RESULTS = ["verified", "partial", "failed"];
+var BUG_CHECK_RESULTS = ["pass", "fail", "not-run", "skipped"];
+
+// packages/viewer/src/node/bugs/engineRuns.ts
+import * as fs5 from "fs";
+import * as path4 from "path";
+
+// packages/viewer/src/core/bugs/engineFormat.ts
+var BUNDLED_REVIEW_GATE = { workflow: "bugfix", step: "review-assessment" };
+var RUN_ID = /^\w[\w.-]*$/;
+function gateChoice(run, verdict) {
+  if (!run || run.workflowId !== BUNDLED_REVIEW_GATE.workflow || run.pausedAt !== BUNDLED_REVIEW_GATE.step) return void 0;
+  if (!RUN_ID.test(run.runId)) return void 0;
+  return verdict;
+}
+function resumeCommand(runId) {
+  return RUN_ID.test(runId) ? `specify workflow resume ${runId}` : void 0;
+}
+function formatSeconds(seconds) {
+  const whole = Math.max(0, Math.round(seconds));
+  if (whole < 60) return `${whole}s`;
+  const minutes = Math.floor(whole / 60);
+  if (minutes < 60) return `${minutes}m ${String(whole % 60).padStart(2, "0")}s`;
+  return `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+}
+function gateLabel(stepId) {
+  return stepId.split(/[-_]/)[0] || stepId;
+}
+
+// packages/viewer/src/node/bugs/engineRuns.ts
+var WORKFLOW_RUNS_DIR = ".specify/workflows/runs";
+var MAX_FILE_BYTES = 4 * 1024 * 1024;
+function readJson(filePath) {
+  try {
+    const stat = fs5.lstatSync(filePath);
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return void 0;
+    return JSON.parse(fs5.readFileSync(filePath, "utf-8"));
+  } catch {
+    return void 0;
+  }
+}
+function readLines(filePath) {
+  try {
+    const stat = fs5.lstatSync(filePath);
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return [];
+    const events = [];
+    for (const line of fs5.readFileSync(filePath, "utf-8").split("\n")) {
+      if (!line.trim()) continue;
+      try {
+        events.push(JSON.parse(line));
+      } catch {
+        continue;
+      }
+    }
+    return events;
+  } catch {
+    return [];
+  }
+}
+function asRecord(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : void 0;
+}
+function text(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : void 0;
+}
+function stamp(value) {
+  const raw = text(value);
+  const time = raw === void 0 ? NaN : Date.parse(raw);
+  return Number.isNaN(time) ? void 0 : time;
+}
+function stepsOf(events) {
+  const steps = /* @__PURE__ */ new Map();
+  const started = /* @__PURE__ */ new Map();
+  for (const event of events) {
+    const entry = asRecord(event);
+    const id = text(entry?.step_id);
+    const at = stamp(entry?.timestamp);
+    if (!entry || !id || at === void 0) continue;
+    if (entry.event === "step_started") {
+      started.set(id, at);
+      const step = steps.get(id) ?? { id, state: "running", gate: entry.type === "gate" };
+      step.state = "running";
+      steps.set(id, step);
+    } else if (entry.event === "step_completed") {
+      const begun = started.get(id);
+      const step = steps.get(id);
+      if (!step || begun === void 0) continue;
+      started.delete(id);
+      const status = text(entry.status);
+      step.state = status === "paused" ? "paused" : status === "completed" ? "done" : "failed";
+      if (!step.gate && step.state !== "paused") {
+        step.seconds = (step.seconds ?? 0) + Math.max(0, Math.round((at - begun) / 1e3));
+      }
+    }
+  }
+  return [...steps.values()];
+}
+var BUGFIX_WORKFLOW = "bugfix";
+var cache = /* @__PURE__ */ new Map();
+function fileKey(filePath) {
+  try {
+    const stat = fs5.statSync(filePath);
+    return `${Math.floor(stat.mtimeMs)}:${stat.size}`;
+  } catch {
+    return "missing";
+  }
+}
+function readRun(runDirectory) {
+  const state = asRecord(readJson(path4.join(runDirectory, "state.json")));
+  if (!state) return void 0;
+  const inputs = asRecord(readJson(path4.join(runDirectory, "inputs.json")))?.inputs ?? state.inputs;
+  const slug = text(asRecord(inputs)?.slug);
+  const workflowId = text(state.workflow_id);
+  const status = text(state.status);
+  if (!slug || workflowId !== BUGFIX_WORKFLOW || !status) return void 0;
+  const steps = stepsOf(readLines(path4.join(runDirectory, "log.jsonl")));
+  const workSeconds = steps.reduce((sum, step) => sum + (step.state === "done" ? step.seconds ?? 0 : 0), 0);
+  const run = {
+    runId: text(state.run_id) ?? path4.basename(runDirectory),
+    workflowId,
+    slug,
+    status,
+    steps,
+    workSeconds,
+    stamp: stamp(state.updated_at) ?? stamp(state.created_at) ?? 0
+  };
+  const gate = text(state.current_step_id);
+  if (status === "paused" && gate) run.pausedAt = gate;
+  return run;
+}
+function slugOf(runDirectory) {
+  return text(asRecord(asRecord(readJson(path4.join(runDirectory, "inputs.json")))?.inputs)?.slug);
+}
+function cachedRun(runDirectory) {
+  const key = `${fileKey(path4.join(runDirectory, "state.json"))}|${fileKey(path4.join(runDirectory, "log.jsonl"))}|${fileKey(path4.join(runDirectory, "inputs.json"))}`;
+  const hit = cache.get(runDirectory);
+  if (hit?.key === key) return hit.run;
+  const run = readRun(runDirectory);
+  cache.set(runDirectory, { key, run });
+  return run;
+}
+function readEngineRuns(workspaceRoot, slugs) {
+  const found = /* @__PURE__ */ new Map();
+  try {
+    const root = path4.join(workspaceRoot, WORKFLOW_RUNS_DIR);
+    for (const name of fs5.readdirSync(root)) {
+      const directory = path4.join(root, name);
+      try {
+        const folder = fs5.lstatSync(directory);
+        if (!folder.isDirectory()) continue;
+        const early = slugOf(directory);
+        if (slugs && early && !slugs.has(early)) continue;
+        const run = cachedRun(directory);
+        if (!run || slugs && !slugs.has(run.slug)) continue;
+        const before = found.get(run.slug);
+        if (!before || run.stamp > before.stamp || run.stamp === before.stamp && folder.mtimeMs >= before.folderTime) {
+          found.set(run.slug, { ...run, folderTime: folder.mtimeMs });
+        }
+      } catch {
+        continue;
+      }
+    }
+  } catch {
+    return /* @__PURE__ */ new Map();
+  }
+  const runs = /* @__PURE__ */ new Map();
+  for (const [slug, { stamp: _stamp, folderTime: _folderTime, ...run }] of found) runs.set(slug, run);
+  return runs;
+}
+
+// packages/viewer/src/node/bugs/bugRecord.ts
+import * as fs6 from "fs";
+import * as path5 from "path";
+var STAGES = ["assess", "fix", "test"];
+var SILENT_MS = 2 * 60 * 60 * 1e3;
+function boundaries(history) {
+  if (!Array.isArray(history)) return [];
+  return history.flatMap((entry) => {
+    const e = entry;
+    const at = typeof e?.at === "string" ? Date.parse(e.at) : NaN;
+    if (!STAGES.includes(e?.step) || e.kind !== "start" && e.kind !== "complete" || Number.isNaN(at)) return [];
+    return [{ step: e.step, kind: e.kind, at, ...typeof e.did === "string" && { did: e.did } }];
+  });
+}
+function recordStages(directory, now = Date.now()) {
+  let ctx;
+  try {
+    ctx = JSON.parse(fs6.readFileSync(path5.join(directory, ".spec-context.json"), "utf-8"));
+  } catch {
+    return void 0;
+  }
+  const stages = [];
+  const open = /* @__PURE__ */ new Map();
+  for (const b of boundaries(ctx?.history)) {
+    if (b.kind === "start") {
+      for (const [, prior] of open) prior.stage.state = "stopped";
+      open.clear();
+      const stage = { id: b.step, state: "running" };
+      stages.push(stage);
+      open.set(b.step, { stage, at: b.at });
+      continue;
+    }
+    const started = open.get(b.step);
+    if (!started) continue;
+    started.stage.state = "done";
+    started.stage.seconds = Math.max(0, Math.round((b.at - started.at) / 1e3));
+    if (b.did) started.stage.outcome = b.did;
+    open.delete(b.step);
+  }
+  for (const { stage, at } of open.values()) {
+    if (now - at > SILENT_MS) stage.state = "stopped";
+  }
+  return stages.length ? stages : void 0;
+}
+
+// packages/viewer/src/node/bugs/bugFreshness.ts
+var HASH_KEY = /sha256:([0-9a-f]{8,64})(?![0-9a-z])/i;
+var SAME_INSTANT_MS = 2e3;
+var STAMP_KEY = /(\d{4}-\d{2}-\d{2})(T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?/;
+function referenceFreshness(reference, assessmentText, assessmentCreated) {
+  if (!reference || assessmentText === void 0) return "unknown";
+  const hash = HASH_KEY.exec(reference);
+  if (hash) return textHash(assessmentText).startsWith(hash[1].toLowerCase()) ? "current" : "stale";
+  const named = STAMP_KEY.exec(reference);
+  const actual = assessmentCreated ? STAMP_KEY.exec(assessmentCreated) : null;
+  if (!named || !actual) return "unknown";
+  if (named[2] && actual[2]) {
+    const a = Date.parse(named[0]);
+    const b = Date.parse(actual[0]);
+    if (Number.isNaN(a) || Number.isNaN(b)) return "unknown";
+    return Math.abs(a - b) < SAME_INSTANT_MS ? "current" : "stale";
+  }
+  return named[1] !== actual[1] ? "stale" : "unknown";
+}
+var RANK = { current: 0, unknown: 1, stale: 2 };
+function worstFreshness(...values) {
+  return values.reduce((worst, value) => RANK[value] > RANK[worst] ? value : worst, "current");
+}
+
+// packages/viewer/src/node/bugs/bugReports.ts
+var BUGS_DIR = path6.join(".specify", "bugs");
+var BUG_REPORT_KINDS = ["assessment", "fix", "test"];
+var BUG_SET = {
+  id: "bugs",
+  dir: BUGS_DIR,
+  kinds: BUG_REPORT_KINDS,
+  labels: { assessment: "Assessment", fix: "Fix", test: "Test" },
+  titlePrefixes: { assessment: "Bug Assessment:", fix: "Bug Fix:", test: "Bug Verification:" },
+  panelPrefix: "Bug",
+  fallbackBadge: "BUG",
+  overview: { type: "story", label: "Story" }
+};
+var BUG_STATE_LABELS = {
+  "in-review": "Waiting for your review",
+  "to-fix": "To fix",
+  "to-test": "To test",
+  verified: "Verified",
+  closed: "Closed"
+};
+function bugState(bug) {
+  if (bug.verdict === "invalid") return "closed";
+  if (bug.paused) return "in-review";
+  if (bug.stale) return "to-fix";
+  if (bug.stages.includes("test")) return bug.testResult === "verified" ? "verified" : "to-fix";
+  if (bug.stages.includes("fix")) return bug.fixStatus === "not-applied" ? "to-fix" : "to-test";
+  return "to-fix";
+}
+function readText2(filePath) {
+  try {
+    return fs7.readFileSync(filePath, "utf-8");
+  } catch {
+    return void 0;
+  }
+}
+function bugFreshness(folder) {
+  const assessmentText = readText2(folder.reports.assessment.path);
+  const created = folder.fields.assessment.get("created");
+  const own = (kind) => folder.stages.includes(kind) ? referenceFreshness(folder.fields[kind].get("assessment"), assessmentText, created) : void 0;
+  const fix = own("fix");
+  const test = own("test");
+  return {
+    ...fix && { fix },
+    ...test && { test: worstFreshness(test, fix ?? "current") }
+  };
+}
+function toBugReport(folder, engine) {
+  const verdict = knownValue(BUG_VERDICTS, folder.fields.assessment.get("verdict"));
+  const severity = knownValue(BUG_SEVERITIES, folder.fields.assessment.get("severity"));
+  const fixStatus = knownValue(BUG_FIX_STATUSES, folder.fields.fix.get("status"));
+  const testResult = knownValue(BUG_TEST_RESULTS, folder.fields.test.get("result"));
+  const { slug, directory, title, reports, stages } = folder;
+  const freshness = bugFreshness(folder);
+  const stale = Object.values(freshness).includes("stale");
+  const record = engine ? void 0 : recordStages(directory);
+  return {
+    slug,
+    directory,
+    title,
+    reports,
+    stages,
+    verdict,
+    severity,
+    fixStatus,
+    testResult,
+    outcome: testResult ?? fixStatus ?? verdict,
+    state: bugState({ stages, verdict, fixStatus, testResult, stale, paused: !!engine?.pausedAt }),
+    freshness,
+    ...engine && { engine },
+    ...record && { record }
+  };
+}
+function readBugReport(directory) {
+  const folder = readReportFolder(BUG_SET, directory);
+  if (!folder) return void 0;
+  const root = path6.resolve(directory, "..", "..", "..");
+  return toBugReport(folder, readEngineRuns(root, /* @__PURE__ */ new Set([folder.slug])).get(folder.slug));
+}
+function readBugReports(workspaceRoot) {
+  const folders = readReportFolders(BUG_SET, workspaceRoot);
+  const runs = readEngineRuns(workspaceRoot, new Set(folders.map((folder) => folder.slug)));
+  return folders.map((folder) => toBugReport(folder, runs.get(folder.slug)));
+}
+function staleReports(bug) {
+  return ["fix", "test"].filter((kind) => bug.freshness[kind] === "stale");
+}
+function bugOutcome(bug) {
+  if (bug.engine?.pausedAt) return `paused at ${gateLabel(bug.engine.pausedAt)}`;
+  const old = staleReports(bug);
+  if (old.length > 0) return `old ${old.join(" and ")}`;
+  if (bug.testResult) return bug.testResult === "verified" ? "verified" : `test ${bug.testResult}`;
+  if (bug.stages.includes("test")) return "test result unclear";
+  if (bug.fixStatus) return `fix ${bug.fixStatus === "not-applied" ? "not applied" : bug.fixStatus}`;
+  return bug.verdict;
+}
+
+// packages/viewer/src/node/ideas/ideaReports.ts
+import * as fs8 from "fs";
+import * as path7 from "path";
+
+// packages/viewer/src/core/ideas/ideaValues.ts
+var IDEA_STAGES = ["intake", "research", "problem", "concept", "decision"];
+var IDEA_VERDICTS = ["go", "needs-clarification", "kill"];
+var IDEA_RATINGS = ["strong", "adequate", "weak", "unknown"];
+
+// packages/viewer/src/core/markdown/ledger/primitives.ts
+var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-zA-Z]?$/;
+function sectionHeading(label, count, tail = "") {
+  const number = count === void 0 ? "" : ` <span class="lg-heading-count">${count}</span>`;
+  const news = tail ? ` <span class="lg-heading-tail">\xB7 ${escapeHtml(tail)}</span>` : "";
+  return `<h2 class="lg-heading">${escapeHtml(label)}${number}${news}</h2>`;
+}
+function partOf(n, total, words) {
+  return n > 0 && n < total ? words : "";
+}
+function slugForId(id) {
+  const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^us-?(\d)/, "us-$1");
+  return `ref-${slug}`;
+}
+function idChip(id, opts = {}) {
+  const safe = escapeHtml(id);
+  if (!ID_PATTERN.test(id)) return safe;
+  const dot = opts.status ? statusDot(opts.status) : "";
+  const title = opts.title ? ` title="${escapeHtml(opts.title).replace(/"/g, "&quot;")}"` : "";
+  const doc = opts.doc && /^[a-z][a-z-]*$/.test(opts.doc) ? opts.doc : "";
+  const docAttr = doc ? ` data-doc="${doc}"` : "";
+  const label = doc ? `${doc}.md ${safe}` : safe;
+  return `<a class="lg-chip" href="#${slugForId(id)}" data-ref="${safe}"${docAttr}${title}>${dot}${label}</a>`;
+}
+function statusDot(status) {
+  return `<span class="lg-dot lg-dot--${status}" aria-hidden="true"></span>`;
+}
+var bars = (on, of) => Array.from({ length: of }, (_, n) => `<i${n < on ? ' class="on"' : ""}></i>`).join("");
+function levelBars(on, of, alarm = false) {
+  return `<span class="lg-bars${alarm ? " lg-bars--alarm" : ""}" aria-hidden="true">${bars(on, of)}</span>`;
+}
+
+// packages/viewer/src/core/markdown/ledger/refs.ts
+var ID_IN_PROSE = /(?<![\w./#-])(\(?)(?:(spec|plan|tasks|research|data-model|quickstart)\.md\s+)?\b(FR-\d{3}|SC-\d{3}|US-?\d{1,3}|T\d{3,4}|R\d{1,3}|D\d{1,3})\b(?![\w-])([).,;:]*)/g;
+var PROTECTED = /(<a\b[^>]*>[\s\S]*?<\/a>|<[^>]+>|\x00CODE\d+\x00)/;
+function linkifyIds(html) {
+  return html.split(PROTECTED).map((part, i) => i % 2 === 1 ? part : part.replace(ID_IN_PROSE, (_m, before, doc, id, after) => {
+    const chip = idChip(id, { doc });
+    return before || after ? `<span class="lg-keep">${before}${chip}${after}</span>` : chip;
+  })).join("");
+}
+
+// packages/viewer/src/core/markdown/inline.ts
+var KNOWN_EXTENSIONS = /* @__PURE__ */ new Set([
+  ".ts",
+  ".tsx",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".md",
+  ".json",
+  ".jsonc",
+  ".css",
+  ".scss",
+  ".html",
+  ".htm",
+  ".yml",
+  ".yaml",
+  ".py",
+  ".sh",
+  ".bash",
+  ".zsh",
+  ".toml",
+  ".lock",
+  ".txt",
+  ".svg",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".gif",
+  ".webp",
+  ".ico",
+  ".vsix"
+]);
+var MAX_LINE = 9999999;
+var SAFE_URL = /^(?:https?:|mailto:|#|\/|\.{0,2}\/|[^:]*$)/i;
+function safeUrl(target) {
+  const url = target.trim();
+  return SAFE_URL.test(url) ? url.replace(/"/g, "&quot;") : "#";
+}
+function escapeHtml(text3) {
+  return text3.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+}
+var basenameOf = (code) => code.slice(Math.max(code.lastIndexOf("/"), code.lastIndexOf("\\")) + 1);
+var isKnownFile = (name) => KNOWN_EXTENSIONS.has(name.match(/\.[a-zA-Z0-9]+$/)?.[0].toLowerCase() ?? "");
+var isLineNumber = (lineNo) => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
+function fileRefHtml(code, lineNo, label) {
+  if (!isKnownFile(basenameOf(code))) return null;
+  const inAttr = code.replace(/"/g, "&quot;");
+  const titleAttr = code.includes("/") ? ` title="${inAttr}"` : "";
+  const lineAttr = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";
+  return `<button class="file-ref" data-filename="${inAttr}"${lineAttr}${titleAttr}><code>${label}</code></button>`;
+}
+var inAttribute = (value) => value.includes("\0CODE");
+function parseInline(text3, linkIds = true) {
+  if (!text3) return "";
+  const codeSpans = [];
+  let result = text3.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/`([^`]+)`/g, (_match, raw) => {
+    const lineMatch = raw.match(/^(.+?):(\d+)(?:-(\d+))?$/);
+    const code = lineMatch ? lineMatch[1] : raw;
+    const lineNo = lineMatch ? Number(lineMatch[2]) : NaN;
+    const label = isLineNumber(lineNo) ? raw.slice(code.length - basenameOf(code).length) : basenameOf(code);
+    const file = /[\s*]/.test(raw) ? null : fileRefHtml(code, lineNo, label);
+    codeSpans.push(file ?? `<code>${raw}</code>`);
+    return `\0CODE${codeSpans.length - 1}\0`;
+  }).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/___(.+?)___/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/(?<!\w)_([^_]+)_(?!\w)/g, "<em>$1</em>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
+    if (inAttribute(alt) || inAttribute(target)) return match;
+    codeSpans.push(`<img src="${safeUrl(target)}" alt="${alt.replace(/"/g, "&quot;")}">`);
+    return `\0CODE${codeSpans.length - 1}\0`;
+  }).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, text4, target) => inAttribute(target) ? match : `<a href="${safeUrl(target)}" target="_blank">${text4}</a>`).replace(/^[\s\S]*$/, (html) => linkIds ? linkifyIds(html) : html).replace(/\x00CODE(\d+)\x00/g, (_match, idx) => codeSpans[parseInt(idx)]);
+  result = result.replace(/<strong>Given<\/strong>/g, '<span class="scenario-keyword scenario-given">Given</span>').replace(/<strong>When<\/strong>/g, '<span class="scenario-keyword scenario-when">When</span>').replace(/<strong>Then<\/strong>/g, '<span class="scenario-keyword scenario-then">Then</span>');
+  return result;
+}
+
+// packages/viewer/src/core/clarificationsIn.ts
+var FENCE = /^\s*(```|~~~)/;
+var MARKER_OR_CODE = /`[^`\n]*`|\[NEEDS CLARIFICATION:?\s*([^\]]*)\]/gi;
+function clarificationsIn(markdown) {
+  let fence;
+  const prose2 = [];
+  for (const line of markdown.split(/\r?\n/)) {
+    const marker = FENCE.exec(line)?.[1];
+    if (fence) {
+      if (marker === fence) fence = void 0;
+      continue;
+    }
+    if (marker) {
+      fence = marker;
+      continue;
+    }
+    prose2.push(line);
+  }
+  const questions = [];
+  for (const match of prose2.join("\n").matchAll(MARKER_OR_CODE)) {
+    const question = match[1]?.replace(/\s+/g, " ").trim();
+    if (question) questions.push(question);
+  }
+  return questions;
+}
+
+// packages/viewer/src/core/markdown/clarifications.ts
+function questionHtml(textHtml, asked, index) {
+  const known = asked === void 0 ? `data-question="${index}"` : `data-asked="${escapeHtml(asked)}"`;
+  return `<span class="rp-question" ${known}><span class="rp-question__text">${textHtml}</span><span class="rp-question__act"><span class="rp-question__join">&nbsp;</span><button type="button" class="rp-question__answer" ${known}>Answer</button></span></span>`;
+}
+
+// packages/viewer/src/core/reports/reportInline.ts
+var MARKER_OR_CODE2 = /(`[^`]*`)|\[NEEDS CLARIFICATION:?\s*([^\]]*)\]/gi;
+function inline(text3) {
+  const questions = [];
+  const held = text3.replace(MARKER_OR_CODE2, (match, _code, question) => {
+    const asked = question?.replace(/\s+/g, " ").trim();
+    return asked ? `${questions.push(questionHtml(parseInline(asked, false), asked)) - 1}` : match;
+  });
+  return parseInline(held, false).replace(/\u0001(\d+)\u0001/g, (_match, index) => questions[Number(index)] ?? "");
+}
+function commandText(command) {
+  return command.split(/(`[^`]+`)/).map((part) => /^`[^`]+`$/.test(part) ? `<code>${escapeHtml(part.slice(1, -1))}</code>` : inline(part)).join("");
+}
+
+// packages/viewer/src/core/reports/sentence.ts
+var ABBREVIATION = /(?:^|[^a-z])(?:e\.g|i\.e|vs|etc)$/i;
+var SENTENCE_START = /^\s+["'(\[*_]*(?:[A-Z]|`)/;
+function sentenceEnd(paragraph) {
+  let lettered = false;
+  for (let i = 0; i < paragraph.length; i++) {
+    const ch = paragraph[i];
+    const open = ch === "[" ? ch : /^(?:`|\*{1,3}|__|~~)(?=\S)/.exec(paragraph.slice(i, i + 4))?.[0];
+    const close = open ? paragraph.indexOf(open === "[" ? "]" : open, i + open.length) : -1;
+    if (open && close > 0) {
+      i = close + open.length - 1;
+    } else if (ch === "." || ch === "!" || ch === "?") {
+      const before = paragraph.slice(Math.max(0, i - 5), i);
+      lettered ||= ch === "." && /[:;]\s+[A-Z\d]$/.test(before);
+      const abbreviated = ch === "." && (ABBREVIATION.test(before) || lettered && /\s[A-Z\d]$/.test(before));
+      if (!abbreviated && SENTENCE_START.test(paragraph.slice(i + 1, i + 40))) return i + 1;
+    }
+  }
+  return paragraph.length;
+}
+
+// packages/viewer/src/core/reports/closingCall.ts
+var BOLD_OPENING = /^\*\*[^*]*[^*\s](?:[.!?]\*\*|\*\*[.!?])(?=\s|$)/;
+var BLOCK_START = /^\s*(?:[-*+]\s|\d+[.)]\s|`{3,}|~{3,}|[<>|]|#{1,6}\s|-{3,}\s*(?:\n|$))/;
+var boldOpening = (text3) => BOLD_OPENING.exec(text3)?.[0] ?? "";
+function splitCall(prose2) {
+  const text3 = prose2.trim();
+  if (!text3 || BLOCK_START.test(text3)) return { reason: text3 || void 0 };
+  const lines = text3.split("\n");
+  const after = lines.findIndex((line, index) => index > 0 && (!line.trim() || BLOCK_START.test(line) || line.startsWith("**") || / {2}$/.test(lines[index - 1])));
+  const paragraph = after < 0 ? text3 : lines.slice(0, after).join("\n");
+  const end = boldOpening(text3).length || sentenceEnd(paragraph);
+  return { call: text3.slice(0, end).replace(/\s+/g, " ").trim(), reason: text3.slice(end).trim() || void 0 };
+}
+function closingCallHtml(body) {
+  const { call, reason } = splitCall(body);
+  return call && [`<p class="rp-lead">${inline(call)}</p>`, "", reason ?? ""].join("\n");
+}
+
+// packages/viewer/src/core/reports/asking.ts
+function questionKey(question) {
+  return question.slice(0, sentenceEnd(question)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+var askedElsewhere = (kind, reports) => reports.filter((report) => report.kind !== kind).map(({ label, text: text3 }) => ({ label, questions: clarificationsIn(text3) }));
+function alsoAsked(question, elsewhere) {
+  const key = questionKey(question);
+  const labels = elsewhere.filter(({ questions }) => questions.some((other) => questionKey(other) === key)).map(({ label }) => label);
+  const last = labels.pop();
+  if (!last) return "";
+  return `Also asked in ${labels.length ? `${labels.join(", ")} and ${last}` : last}`;
+}
+
+// packages/viewer/src/core/reports/reportDoc.ts
+var FENCE2 = /^ {0,3}(`{3,}|~{3,})\s*([^\s`]*)/;
+var HEADING = /^(#{1,6})\s+(\S.*)$/;
+function headingText(raw) {
+  return raw.trimEnd().replace(/#+$/, "").trimEnd();
+}
+var TABLE_DIVIDER = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+var LIST_ITEM = /^(?:[-*+]|\d+[.)])\s+(.*)$/;
+var FIELD = /^\*\*([^*]+?)\*\*\s*:?\s*([\s\S]*)$/;
+function scan(source) {
+  let marker = "";
+  return String(source ?? "").split(/\r?\n/).map((text3) => {
+    const fence = FENCE2.exec(text3);
+    if (!marker) {
+      if (!fence) {
+        return { text: text3, kind: "text", language: "" };
+      }
+      marker = fence[1];
+      return { text: text3, kind: "open", language: fence[2] };
+    }
+    const closes = !!fence && fence[1][0] === marker[0] && fence[1].length >= marker.length && !text3.trim().slice(fence[1].length).trim();
+    if (closes) {
+      marker = "";
+      return { text: text3, kind: "close", language: "" };
+    }
+    return { text: text3, kind: "code", language: "" };
+  });
+}
+function isTableStart(lines, i) {
+  const next = lines[i + 1];
+  return lines[i].kind === "text" && lines[i].text.includes("|") && !!next && next.kind === "text" && TABLE_DIVIDER.test(next.text);
+}
+function isTableRow(line) {
+  return !!line && line.kind === "text" && line.text.trim().startsWith("|");
+}
+function splitCells(row) {
+  const cells = [];
+  const trimmed2 = row.trim().replace(/^\|/, "").replace(/\|$/, "");
+  let cell = "";
+  let inCode = false;
+  for (let i = 0; i < trimmed2.length; i++) {
+    const ch = trimmed2[i];
+    if (ch === "\\" && trimmed2[i + 1] === "|") {
+      cell += "|";
+      i++;
+    } else if (ch === "|" && !inCode) {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      if (ch === "`") {
+        inCode = !inCode;
+      }
+      cell += ch;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+function parseReportDoc(source) {
+  const sections = [];
+  let body;
+  const close = () => {
+    if (body) {
+      sections[sections.length - 1].body = body.join("\n").trim();
+    }
+  };
+  for (const line of scan(source)) {
+    const heading = line.kind === "text" ? HEADING.exec(line.text) : null;
+    if (heading && heading[1].length === 2) {
+      close();
+      sections.push({ heading: headingText(heading[2]), body: "" });
+      body = [];
+    } else if (body) {
+      body.push(line.text);
+    }
+  }
+  close();
+  return { sections };
+}
+function findSection(doc, prefix) {
+  const wanted = String(prefix ?? "").trim().toLowerCase();
+  if (!wanted) {
+    return void 0;
+  }
+  return doc?.sections?.find((section) => section.heading.toLowerCase().startsWith(wanted));
+}
+function parseTable(body) {
+  const lines = scan(body);
+  for (let i = 0; i < lines.length; i++) {
+    if (!isTableStart(lines, i)) {
+      continue;
+    }
+    const headers = splitCells(lines[i].text).map((header) => header.toLowerCase());
+    const rows = [];
+    for (let j = i + 2; isTableRow(lines[j]); j++) {
+      const cells = splitCells(lines[j].text);
+      const row = {};
+      headers.forEach((header, column) => {
+        if (header) {
+          row[header] = cells[column] ?? "";
+        }
+      });
+      rows.push(row);
+    }
+    return rows;
+  }
+  return [];
+}
+function parseItems(body) {
+  const items = [];
+  let current;
+  for (const line of scan(body)) {
+    const item = line.kind === "text" ? LIST_ITEM.exec(line.text) : null;
+    if (item) {
+      current = [item[1]];
+      items.push(current);
+    } else if (current && (line.kind !== "text" || !line.text.trim() || /^\s+\S/.test(line.text))) {
+      current.push(line.text.replace(/^ {2,4}/, ""));
+    } else {
+      current = void 0;
+    }
+  }
+  return items.map((parts) => parts.join("\n").trim());
+}
+function parseFields(body) {
+  const fields = [];
+  for (const item of parseItems(body)) {
+    const field2 = FIELD.exec(item);
+    if (field2) {
+      fields.push({ term: field2[1].replace(/:$/, "").trim(), text: field2[2].trim() });
+    }
+  }
+  return fields;
+}
+function fencedBlocks(body) {
+  const blocks = [];
+  let code = [];
+  for (const line of scan(body)) {
+    if (line.kind === "open") {
+      code = [];
+      blocks.push({ language: line.language, code: "" });
+    } else if (line.kind === "code") {
+      code.push(line.text);
+      blocks[blocks.length - 1].code = code.join("\n");
+    }
+  }
+  return blocks;
+}
+function sectionProse(body) {
+  const lines = scan(body);
+  const kept = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].kind !== "text") {
+      continue;
+    }
+    if (isTableStart(lines, i)) {
+      i++;
+      while (isTableRow(lines[i + 1])) {
+        i++;
+      }
+      continue;
+    }
+    kept.push(lines[i].text);
+  }
+  return kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+function replaceParagraphs(body, draw) {
+  const lines = scan(body);
+  const out = [];
+  for (let i = 0; i < lines.length; ) {
+    let end = i;
+    while (lines[end]?.kind === "text" && lines[end].text.trim()) end++;
+    if (end === i) {
+      out.push(lines[i++].text);
+      continue;
+    }
+    const block = lines.slice(i, end).map((line) => line.text);
+    const plain = /^\S/.test(block[0]) && block.every((text3, index) => CONTINUES.test(text3) && !LIST_ITEM.test(text3.trim()) && (index === 0 || !text3.startsWith("**")));
+    const drawn = plain ? draw(block.map((text3) => text3.trim()).join(" ")) : void 0;
+    out.push(...drawn === void 0 ? block : [drawn]);
+    i = end;
+  }
+  return out.join("\n");
+}
+function mapSections(source, draw) {
+  const out = [];
+  let heading;
+  let body = [];
+  let written = "";
+  const flush = () => {
+    const drawn = draw(heading, body.join("\n"));
+    if (heading !== void 0) out.push(drawn?.heading ?? written);
+    if (drawn === void 0) out.push(...body);
+    else out.push("", ...drawn.body.trim().split("\n"), "");
+    body = [];
+  };
+  for (const line of scan(source)) {
+    const match = line.kind === "text" ? HEADING.exec(line.text) : null;
+    if (match && match[1].length === 2) {
+      flush();
+      written = line.text;
+      heading = headingText(match[2]);
+    } else {
+      body.push(line.text);
+    }
+  }
+  flush();
+  return out.join("\n");
+}
+function replaceTable(body, draw) {
+  const lines = scan(body);
+  const start = lines.findIndex((_, i) => isTableStart(lines, i));
+  if (start < 0) return void 0;
+  let end = start + 2;
+  while (isTableRow(lines[end])) end++;
+  const text3 = lines.map((line) => line.text);
+  const headers = splitCells(text3[start]).map((header) => header.toLowerCase());
+  if (headers.includes("") || new Set(headers).size < headers.length) return void 0;
+  const drawn = draw(parseTable(text3.slice(start, end).join("\n")));
+  return drawn === void 0 ? void 0 : [...text3.slice(0, start), "", drawn, "", ...text3.slice(end)].join("\n");
+}
+var CONTINUES = /^(?!\s*(?:#{1,6}\s|>|\||<|[-*_]{3,}\s*$))\s*\S/;
+function replaceLists(body, draw) {
+  const lines = scan(body);
+  const isItem = (line) => !!line && line.kind === "text" && LIST_ITEM.test(line.text);
+  const out = [];
+  let changed = false;
+  for (let i = 0; i < lines.length; i++) {
+    if (!isItem(lines[i])) {
+      out.push(lines[i].text);
+      continue;
+    }
+    let end = i + 1;
+    while (end < lines.length && lines[end].kind === "text" && (isItem(lines[end]) || CONTINUES.test(lines[end].text))) end++;
+    const block = lines.slice(i, end).map((line) => line.text);
+    const plain = lines[end]?.kind !== "open" && !block.some((text3) => /^\s+(?:[-*+]|\d+[.)])\s/.test(text3));
+    const items = parseItems(block.map((text3) => LIST_ITEM.test(text3) ? text3 : `  ${text3.trim()}`).join("\n"));
+    const drawn = plain ? draw(items.map((item) => item.split("\n").map((part) => part.trim()).join(" ")), /^\d/.test(block[0]) ? parseInt(block[0], 10) : void 0) : void 0;
+    if (drawn === void 0) {
+      out.push(...block);
+    } else {
+      out.push("", drawn, "");
+      changed = true;
+    }
+    i = end - 1;
+  }
+  return changed ? out.join("\n") : void 0;
+}
+
+// packages/viewer/src/core/reports/questionRows.ts
+var MARKER = /\[NEEDS CLARIFICATION:?\s*[^\]\s:][^\]]*\]/i;
+var LEADING = /^\[NEEDS CLARIFICATION:?\s*([^\]\s:][^\]]*)\]\s*/i;
+function questionRowHtml(question, elsewhere, trailing) {
+  const asked = question.replace(/\s+/g, " ").trim();
+  const end = sentenceEnd(asked);
+  const more = [asked.slice(end).trim(), trailing.trim()].filter(Boolean).join(" ");
+  const also = alsoAsked(asked, elsewhere);
+  return `<li class="rp-ask">${questionHtml(parseInline(asked.slice(0, end), false), asked)}${more ? `<div class="rp-ask__more">${inline(more)}</div>` : ""}${also ? `<div class="rp-ask__also">${escapeHtml(also)}</div>` : ""}</li>`;
+}
+function questionListHtml(items, elsewhere, alsoAsks = () => false) {
+  let asked = 0;
+  const rows = items.flatMap((item) => {
+    const questions = [];
+    let rest = item;
+    for (let marker = LEADING.exec(rest); marker; marker = LEADING.exec(rest)) {
+      questions.push(marker[1]);
+      rest = rest.slice(marker[0].length);
+      const next = rest.replace(/^[;,]\s*/, "");
+      if (LEADING.test(next)) rest = next;
+    }
+    if (!questions.length && alsoAsks(item)) {
+      questions.push(item);
+      rest = "";
+    }
+    asked += questions.length;
+    if (!questions.length) return [`<li class="rp-ask"><div>${inline(item)}</div></li>`];
+    return questions.map((question, index) => questionRowHtml(question, elsewhere, index === questions.length - 1 ? rest : ""));
+  });
+  return { html: `<ul class="rp-asks">${rows.join("")}</ul>`, rows: rows.length, asked };
+}
+function drawQuestions(body, elsewhere) {
+  if (!MARKER.test(body)) return { body, rows: 0 };
+  let count = 0;
+  const listed = replaceLists(body, (items, first) => {
+    if (!items.some((item) => MARKER.test(item)) || items.some((item) => /^\[[ x]\]\s/i.test(item))) return void 0;
+    if (first !== void 0 || !items.some((item) => LEADING.test(item))) {
+      const list = items.map((item) => `<li>${inline(item)}</li>`).join("");
+      return first === void 0 ? `<ul>${list}</ul>` : `<ol start="${first}">${list}</ol>`;
+    }
+    const { html, asked } = questionListHtml(items, elsewhere);
+    count += asked;
+    return html;
+  });
+  return { body: replaceParagraphs(listed ?? body, (text3) => MARKER.test(text3) ? `<p>${inline(text3)}</p>` : void 0), rows: count };
+}
+
+// packages/viewer/src/core/reports/scale.ts
+var LEVELS = ["low", "medium", "high"];
+var APPETITES = ["small", "medium", "large"];
+var dots = (values, marks) => ({ values, mark: (value) => statusDot(marks[value]) });
+var bars2 = (values, smallestFirst, alarm) => ({
+  values,
+  mark: (value) => levelBars(smallestFirst.indexOf(value) + 1, values.length, value === alarm)
+});
+var SCALES = {
+  bugVerdict: dots(BUG_VERDICTS, { valid: "neutral", "likely valid, needs reproduction": "warn", invalid: "todo" }),
+  severity: bars2(BUG_SEVERITIES, [...BUG_SEVERITIES].reverse(), "critical"),
+  fixStatus: dots(BUG_FIX_STATUSES, { applied: "done", partial: "warn", "not-applied": "todo" }),
+  testResult: dots(BUG_TEST_RESULTS, { verified: "done", partial: "warn", failed: "fail" }),
+  check: dots(BUG_CHECK_RESULTS, { pass: "done", fail: "fail", skipped: "todo", "not-run": "todo" }),
+  ideaVerdict: dots(IDEA_VERDICTS, { go: "done", "needs-clarification": "warn", kill: "neutral" }),
+  rating: dots(IDEA_RATINGS, { strong: "done", adequate: "neutral", weak: "warn", unknown: "todo" }),
+  confidence: bars2(LEVELS, LEVELS),
+  appetite: bars2(APPETITES, APPETITES)
+};
+var capitalised = (value) => value.charAt(0).toUpperCase() + value.slice(1);
+function scaleWord(name, raw, noun = "") {
+  const scale = SCALES[name];
+  const stated = statedValue(scale.values, raw);
+  const word = stated ? escapeHtml(capitalised(stated.value).replace(/-/g, " ") + noun) : inline(raw);
+  return { html: `<span class="rp-scale">${stated ? scale.mark(stated.value) : ""}<span>${word}</span></span>`, rest: stated?.rest ?? "" };
+}
+var plainWord = (raw) => `<span class="rp-scale"><span>${inline(capitalised(raw))}</span></span>`;
+
+// packages/viewer/src/core/reports/reportMeta.ts
+var ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?![\d])/;
+var PLACEHOLDER = "[NEEDS CLARIFICATION";
+var FIELD2 = /^\s*[-*]\s+\*\*([^*]+)\*\*\s*:(.*)$/;
+function formatReportDate(raw) {
+  if (!raw) return void 0;
+  const value = raw.trim();
+  if (!/\b\d{4}\b/.test(value)) return void 0;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return void 0;
+  const iso = ISO_DAY.exec(value);
+  const noon = iso ? Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12) : Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 12);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(noon);
+}
+var MARKS = [
+  { label: /^verdict$/, scale: "ideaVerdict", kind: /^decision$/ },
+  { label: /^verdict$/, scale: "bugVerdict" },
+  { label: /^severity$/, scale: "severity", noun: " severity" },
+  { label: /^status$/, scale: "fixStatus" },
+  { label: /^result$/, scale: "testResult" },
+  { label: /^(evidence|overall) confidence\b/, scale: "confidence", noun: " confidence" },
+  { label: /^appetite$/, scale: "appetite", noun: " appetite" }
+];
+var DATE = /^(created|fixed|tested|decided)$/;
+var isPointer = (label, value) => /^(assessment|fix|test)$/.test(label) && /^\S+\.md(\s+\(created [^)]*\))?$/.test(value);
+var LEAD_IN = /* @__PURE__ */ new Map([["inputs used", "from "], ["artifacts reviewed", "reviewed "]]);
+function headerOf(lines) {
+  const first = lines.findIndex((line) => line.trim() !== "" && !/^(---|\w[\w-]*:.*)$/.test(line.trim()));
+  if (first < 0 || !/^#\s+/.test(lines[first].trim())) return void 0;
+  let start = first + 1;
+  while (start < lines.length && lines[start].trim() === "") start++;
+  const fields = [];
+  let end = start;
+  for (; end < lines.length; end++) {
+    const field2 = FIELD2.exec(lines[end]);
+    if (field2) fields.push({ label: field2[1].trim(), value: field2[2].trim() });
+    else if (fields.length && /^\s+[^\s*-]/.test(lines[end])) fields[fields.length - 1].value += ` ${lines[end].trim()}`;
+    else break;
+  }
+  return fields.length ? { start, end, fields } : void 0;
+}
+function headerField(markdown, label) {
+  return headerOf(markdown.split(/\r?\n/))?.fields.find((field2) => field2.label.toLowerCase() === label)?.value;
+}
+function headerStrip(kind, markdown) {
+  const marks = [];
+  const notes = [];
+  const meta = [];
+  for (const { label: written, value } of headerOf(markdown.split(/\r?\n/))?.fields ?? []) {
+    const label = written.toLowerCase();
+    if (!value || value.includes(PLACEHOLDER) || isPointer(label, value)) continue;
+    const mark = MARKS.find((entry) => entry.label.test(label) && (!entry.kind || entry.kind.test(kind)));
+    if (mark) {
+      const { html, rest } = scaleWord(mark.scale, value, mark.noun);
+      marks.push(html);
+      if (rest) notes.push(rest);
+    } else if (label === "type") {
+      marks.push(plainWord(value.replace(/-/g, " ")));
+    } else if (label === "recommended option") {
+      const aside = /^(.*\S)\s+\(([^()]*)\)$/.exec(value);
+      marks.push(`<span class="rp-strip__label">Recommended</span>${plainWord(aside ? aside[1] : value)}`);
+      if (aside) notes.push(aside[2]);
+    } else if (DATE.test(label)) {
+      meta.push({ rank: 0, text: value });
+    } else if (label === "source") {
+      meta.push({ rank: 1, text: value });
+    } else if (label === "slug") {
+      meta.push({ rank: 2, text: value });
+    } else {
+      meta.push({ rank: 3, text: (LEAD_IN.get(label) ?? `${written}: `) + value });
+    }
+  }
+  const small = meta.sort((a, b) => a.rank - b.rank).map((fact) => parseInline(fact.text, false)).join(" \xB7 ");
+  const parts = [
+    marks.length && `<span class="rp-strip__marks">${marks.join("")}</span>`,
+    ...notes.map((note) => `<span class="rp-strip__note">${parseInline(note, false)}</span>`),
+    small && `<span class="rp-strip__meta">${small}</span>`
+  ].filter(Boolean);
+  return parts.length ? `<div class="rp-strip">${parts.join("")}</div>` : void 0;
+}
+function withHeaderLine(kind, markdown) {
+  const strip = headerStrip(kind, markdown);
+  const lines = markdown.split(/\r?\n/);
+  const header = headerOf(lines);
+  if (!strip || !header) return markdown;
+  const open = header.fields.filter((field2) => field2.value.includes(PLACEHOLDER)).map((field2) => `- **${field2.label}**: ${field2.value}`);
+  return [...lines.slice(0, header.start), strip, ...open.length ? ["", ...open] : [], ...lines.slice(header.end)].join("\n");
+}
+
+// packages/viewer/src/core/reports/ideaDecision.ts
+var PLACEHOLDER2 = /^\[[^\]]*\]$/;
+var STAGE_NAMES = [...IDEA_STAGES, "define", "shape"];
+var STAGE_ALIASES = { define: "problem", shape: "concept" };
+function splitRationale(prose2) {
+  const text3 = prose2.trim();
+  const opening = boldOpening(text3);
+  const { call, reason } = splitCall(text3.slice(opening.length));
+  return { opening: opening || void 0, lead: call, rationale: reason };
+}
+function scoreRows(doc) {
+  const section = findSection(doc, "Scorecard");
+  if (!section) {
+    return [];
+  }
+  const rows = [];
+  for (const cells of parseTable(section.body)) {
+    const criterion = (cells["criterion"] ?? "").trim();
+    if (!criterion) {
+      continue;
+    }
+    const row = { criterion };
+    const rating = knownValue(IDEA_RATINGS, cells["rating"]);
+    if (rating) {
+      row.rating = rating;
+    }
+    const reason = (cells["justification"] ?? "").trim();
+    if (reason) {
+      row.reason = reason;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function filled(text3) {
+  const trimmed2 = text3.trim();
+  return PLACEHOLDER2.test(trimmed2) && !/^\[NEEDS CLARIFICATION:/i.test(trimmed2) ? "" : trimmed2;
+}
+function field(fields, term) {
+  return fields.find((entry) => entry.term.toLowerCase().startsWith(term))?.text ?? "";
+}
+function blockingItems(text3) {
+  const lines = text3.split("\n");
+  const list = lines.findIndex((line) => /^\s*(?:[-*+]|\d+[.)])\s/.test(line));
+  const before = filled((list < 0 ? lines : lines.slice(0, list)).join("\n"));
+  return [...new Set([before, ...parseItems(text3)].map((item) => item.replace(/\s+/g, " ").trim()).filter((item) => item && !/^\[NEEDS CLARIFICATION:?\s*\]$/i.test(item)))];
+}
+var MARKED = /\[NEEDS CLARIFICATION/i;
+function askedUnmarked(items) {
+  const beside = items.some((item) => MARKED.test(item));
+  return items.filter((item) => !MARKED.test(item) && (beside ? /\?$/.test(item) : !/:$/.test(item) && !/^(?:none|n\/a)\b[^?]*$/i.test(item)));
+}
+var clarificationSection = (doc) => findSection(doc, "If needs-clarification") ?? findSection(doc, "If needs clarification");
+function blockingQuestions(text3, elsewhere) {
+  const items = blockingItems(text3);
+  if (!items.length) return { questionCount: 0 };
+  const unmarked = askedUnmarked(items);
+  const { html, rows, asked } = questionListHtml(items, elsewhere, (item) => unmarked.includes(item));
+  return { questionsHtml: html, questionCount: asked || rows };
+}
+function revisitStage(text3) {
+  const stage = knownValue(STAGE_NAMES, text3);
+  return stage ? STAGE_ALIASES[stage] ?? stage : void 0;
+}
+function closingFor(doc, verdict, elsewhere, rationale) {
+  if (verdict === "go") {
+    const section2 = findSection(doc, "If go");
+    const fields = (section2 ? parseFields(section2.body) : []).map((entry) => ({ term: entry.term, text: filled(entry.text) })).filter((entry) => entry.term && entry.text);
+    return fields.length ? { verdict, fields } : void 0;
+  }
+  if (verdict === "needs-clarification") {
+    const section2 = clarificationSection(doc);
+    const fields = section2 ? parseFields(section2.body) : [];
+    const questions = blockingQuestions(field(fields, "blocking question"), elsewhere);
+    const revisit = revisitStage(field(fields, "revisit stage"));
+    if (!questions.questionCount && !revisit) {
+      return void 0;
+    }
+    return { verdict, ...questions, ...revisit && { revisit } };
+  }
+  const section = findSection(doc, "Revisit trigger");
+  const trigger = section ? filled(sectionProse(section.body)) : "";
+  if (trigger) return { verdict: "kill", trigger };
+  return rationale ? { verdict: "kill", trigger: rationale, fromRationale: true } : void 0;
+}
+function buildIdeaDecision(text3, elsewhere = []) {
+  try {
+    const source = String(text3 ?? "");
+    const verdict = knownValue(IDEA_VERDICTS, parseReportHeader(source).fields.get("verdict"));
+    if (!verdict) {
+      return void 0;
+    }
+    const doc = parseReportDoc(source);
+    const rationaleSection = findSection(doc, "Verdict & Rationale");
+    if (!rationaleSection && !findSection(doc, "Scorecard")) {
+      return void 0;
+    }
+    const decision = { strip: headerStrip("decision", source), verdict, scorecard: scoreRows(doc) };
+    const { opening, lead, rationale } = splitRationale(rationaleSection ? sectionProse(rationaleSection.body) : "");
+    if (opening) decision.opening = opening;
+    if (lead) {
+      decision.lead = lead;
+    }
+    if (rationale) {
+      decision.rationale = rationale;
+    }
+    const closing = closingFor(doc, verdict, elsewhere, rationale);
+    if (closing) {
+      decision.closing = closing;
+      if (closing.verdict === "kill" && closing.fromRationale) {
+        delete decision.rationale;
+      }
+    }
+    return decision;
+  } catch {
+    return void 0;
+  }
+}
+
+// packages/viewer/src/node/ideas/ideaReports.ts
+var IDEAS_DIR = path7.join(".specify", "assessments");
+function resolveIdeasDir(root, configured) {
+  if (typeof configured !== "string" || configured.trim() === "") return IDEAS_DIR;
+  const value = configured.trim();
+  let relative4 = value;
+  if (path7.isAbsolute(value)) {
+    if (!root) return IDEAS_DIR;
+    relative4 = path7.relative(root, value);
+  }
+  const normal = path7.normalize(relative4).replace(/[\\/]+$/, "");
+  if (normal === "" || normal === "." || path7.isAbsolute(normal) || path7.win32.isAbsolute(normal)) return IDEAS_DIR;
+  if (normal.split(/[\\/]/).includes("..")) return IDEAS_DIR;
+  return normal;
+}
+var ideaSet = (dir = IDEAS_DIR) => ({
+  id: "ideas",
+  dir,
+  kinds: IDEA_STAGES,
+  labels: { intake: "Intake", research: "Research", problem: "Problem", concept: "Concept", decision: "Decision" },
+  titlePrefixes: {
+    intake: "Idea Intake:",
+    research: "Idea Research:",
+    problem: "Problem Definition:",
+    concept: "Concept:",
+    decision: "Decision:"
+  },
+  panelPrefix: "Idea",
+  fallbackBadge: "IDEA"
+});
+function revisitOf(report) {
+  try {
+    const closing = buildIdeaDecision(fs8.readFileSync(report.path, "utf-8"))?.closing;
+    return closing?.verdict === "needs-clarification" ? closing.revisit : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function toIdeaReport(folder) {
+  const { slug, directory, title, reports, stages } = folder;
+  const verdict = knownValue(IDEA_VERDICTS, folder.fields.decision.get("verdict"));
+  const revisit = verdict === "needs-clarification" ? revisitOf(reports.decision) : void 0;
+  return {
+    slug,
+    directory,
+    title,
+    reports,
+    stages,
+    latestStage: stages[stages.length - 1],
+    verdict,
+    ...revisit && { revisit },
+    state: stages.includes("decision") ? "decided" : "assessing"
+  };
+}
+function readIdeaReport(directory) {
+  const folder = readReportFolder(ideaSet(), directory);
+  return folder ? toIdeaReport(folder) : void 0;
+}
+function readIdeaReports(workspaceRoot, dir = IDEAS_DIR) {
+  return readReportFolders(ideaSet(dir), workspaceRoot).map(toIdeaReport);
+}
+
+// packages/viewer/src/node/reports/reportActions.ts
+var COMMANDS = /* @__PURE__ */ new Map([
+  ["bug.assess", "speckit.bug.assess"],
+  ["bug.fix", "speckit.bug.fix"],
+  ["bug.test", "speckit.bug.test"],
+  ["idea.intake", "speckit.assess.intake"],
+  ["idea.research", "speckit.assess.research"],
+  ["idea.define", "speckit.assess.define"],
+  ["idea.shape", "speckit.assess.shape"],
+  ["idea.decide", "speckit.assess.decide"]
+]);
+function commandForAction(id) {
+  return COMMANDS.get(id);
+}
+var REPEATS_FROM_FOLDER = /* @__PURE__ */ new Set(["bug.assess", "idea.intake"]);
+function repeatsFromFolder(id) {
+  return REPEATS_FROM_FOLDER.has(id);
+}
+var PROMPT_SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+var isPromptSafeSlug = (slug) => PROMPT_SAFE_SLUG.test(slug);
+function reportPrompt(id, command, item) {
+  const step = `/${command} slug=${item.slug}`;
+  return repeatsFromFolder(id) ? `${step} Start again from the existing reports in ${item.folder}.` : step;
+}
+var main = (id, label) => ({ id, label, primary: true });
+var secondary = (id, label) => ({ id, label, primary: false });
+function bugActions(bug) {
+  const old = Object.values(bug.freshness ?? {}).includes("stale");
+  switch (bug.state) {
+    case "in-review":
+      return [secondary("bug.assess", "Assess again")];
+    case "closed":
+      return [secondary("bug.assess", "Assess again")];
+    case "verified":
+      return [secondary("bug.test", "Test again")];
+    case "to-test":
+      return [main("bug.test", "Test fix"), secondary("bug.fix", "Fix again")];
+    default:
+      if (old) return [main("bug.fix", "Fix again")];
+      if (!bug.stages.includes("test")) return [main("bug.fix", "Fix bug")];
+      return bug.testResult === "partial" ? [main("bug.test", "Test again"), secondary("bug.fix", "Fix again")] : [main("bug.fix", "Fix bug"), secondary("bug.test", "Test again")];
+  }
+}
+var NEXT_STAGE = {
+  intake: main("idea.research", "Research"),
+  research: main("idea.define", "Define the problem"),
+  problem: main("idea.shape", "Shape a concept"),
+  concept: main("idea.decide", "Decide")
+};
+var REVISIT = {
+  intake: main("idea.intake", "Revisit intake"),
+  research: main("idea.research", "Revisit research"),
+  problem: main("idea.define", "Revisit the problem"),
+  concept: main("idea.shape", "Revisit the concept"),
+  decision: main("idea.decide", "Decide again")
+};
+function ideaActions(idea) {
+  if (idea.state === "assessing") {
+    return idea.latestStage === "decision" ? [main("idea.decide", "Decide")] : [NEXT_STAGE[idea.latestStage]];
+  }
+  switch (idea.verdict) {
+    case "go":
+      return [main("idea.createSpec", "Create spec from this idea")];
+    case "needs-clarification":
+      return [idea.revisit ? REVISIT[idea.revisit] : main("idea.research", "Continue assessment")];
+    case "kill":
+      return [secondary("idea.intake", "Reopen from intake")];
+    default:
+      return [main("idea.decide", "Decide")];
+  }
+}
+function ideaSpecDescription(idea) {
+  const handoff = idea.decision?.closing?.verdict === "go" ? idea.decision.closing.fields : [];
+  return [
+    idea.title,
+    idea.rationale ?? "",
+    handoff.length ? ["Handoff:", ...handoff.map((f) => `- ${f.term}: ${f.text}`)].join("\n") : "",
+    `Source: ${idea.folder}`
+  ].filter((part) => part.trim() !== "").join("\n\n");
+}
+
+// packages/viewer/src/node/reports/reportPanel.ts
+import * as fs9 from "fs";
+import * as path8 from "path";
+
+// packages/viewer/src/core/reports/evidenceRows.ts
+var NOTHING = /^(?:n\/a|none|-|—|–)?$/i;
+var NOTE = /^notes?$/;
+var COMMAND = /^(?:command|action)/;
+var commandHtml = (command) => `<details class="rp-ev__cmd"><summary>Command</summary><div class="rp-ev__code">${commandText(command)}</div></details>`;
+var ORDER = { fail: 0, pass: 1, skipped: 3, "not-run": 3 };
+var rank = (check) => ORDER[knownValue(BUG_CHECK_RESULTS, check.result) ?? ""] ?? 2;
+function checksOf(rows) {
+  if (!rows.length || !("check" in rows[0]) || !("result" in rows[0])) return void 0;
+  return rows.map((row) => {
+    const columns = Object.entries(row);
+    const [commandColumn, command = ""] = columns.find(([header]) => COMMAND.test(header)) ?? [];
+    const notes = columns.filter(([header, cell]) => cell && header !== "check" && header !== "result" && header !== commandColumn).map(([header, cell]) => NOTE.test(header) ? cell : `${header.charAt(0).toUpperCase()}${header.slice(1)}: ${cell}`);
+    return { name: row.check, result: row.result, notes, command: NOTHING.test(command) ? void 0 : command };
+  });
+}
+function checkRowsHtml(checks) {
+  const rows = [...checks].sort((a, b) => rank(a) - rank(b)).map((check) => {
+    const result = check.result ? scaleWord("check", check.result) : void 0;
+    const note = [result?.rest ?? "", ...check.notes ?? []].filter(Boolean).map((text3) => inline(text3)).join(" \xB7 ");
+    return `<li class="rp-ev__row"><div class="rp-ev__mark">${result?.html ?? ""}</div><div class="rp-ev__name">${inline(check.name)}</div>${note ? `<div class="rp-ev__note">${note}</div>` : ""}${check.command ? commandHtml(check.command) : ""}</li>`;
+  });
+  return `<div><ul class="rp-ev">${rows.join("")}</ul></div>`;
+}
+function verificationRowsHtml(items) {
+  const checks = items.map((item) => {
+    const line = /^([^`:]+):\s+(.*)$/.exec(item);
+    if (!line) return void 0;
+    const ran = /^(`[^`]+`)\s*(?:→|->|=>)\s*(.+?)\.?$/.exec(line[2]);
+    if (!ran) return { name: line[1], notes: [line[2]] };
+    const gave = /^(\S{1,12})\s+\((.*)\)$/.exec(ran[2]);
+    const result = (gave ? gave[1] : ran[2]).replace(/^`([^`]*)`$/, "$1");
+    return result.length > 12 ? { name: line[1], command: ran[1], notes: [ran[2]] } : { name: line[1], command: ran[1], result, notes: gave ? [gave[2]] : [] };
+  });
+  if (!checks.some((check) => check?.command) || checks.some((check) => !check)) return void 0;
+  return checkRowsHtml(checks);
+}
+function findingOf(item) {
+  const lower = item.toLowerCase();
+  const at = lower.lastIndexOf("[source:");
+  if (at < 0) return { text: item };
+  let end = item.trimEnd().replace(/\.$/, "").trimEnd();
+  let confidence;
+  const bracket = lower.lastIndexOf("(confidence:");
+  if (bracket > at && end.endsWith(")")) {
+    confidence = end.slice(bracket + "(confidence:".length, -1).trim();
+    end = end.slice(0, bracket).trimEnd();
+  }
+  if (!end.endsWith("]")) return { text: item };
+  return {
+    text: item.slice(0, at).trimEnd().replace(/[—–-]$/, "").trimEnd(),
+    source: end.slice(at + "[source:".length, -1).trim(),
+    confidence
+  };
+}
+var ASSUMPTION = /\bassumption\b/i;
+function findingRowsHtml(items, first) {
+  if (first !== void 0) return void 0;
+  const findings = items.map(findingOf);
+  if (!findings.some((finding) => finding.source)) return void 0;
+  const rows = findings.map(({ text: text3, source = "", confidence }) => {
+    const assumed = ASSUMPTION.test(source);
+    const named = source.replace(/^assumption\b[\s,;:.]*/i, "");
+    const level = confidence?.replace(/^(high|medium|low)\s+(?=(?:that|on|for|about|in|because|since)\b)/i, "$1, ");
+    const sure = level ? scaleWord("confidence", level, " confidence") : void 0;
+    const meta = [
+      assumed && `<span class="rp-scale">${statusDot("todo")}<span>Assumption</span></span>`,
+      named && `<span class="rp-ev__source">${inline(named)}</span>`,
+      sure && `<span class="rp-ev__sure">${sure.html}${sure.rest ? ` ${inline(sure.rest)}` : ""}</span>`
+    ].filter(Boolean);
+    return `<li class="rp-ev__finding"><div>${inline(text3)}</div>${meta.length ? `<div class="rp-ev__meta">${meta.join("")}</div>` : ""}</li>`;
+  });
+  return `<div><ul class="rp-ev">${rows.join("")}</ul></div>`;
+}
+
+// packages/viewer/src/core/reports/pageResults.ts
+function bugPageResults(bug) {
+  const results = {};
+  if (bug.fixStatus === "partial" || bug.fixStatus === "not-applied") results.fix = "partial";
+  if (bug.testResult === "partial" || bug.testResult === "failed") results.test = bug.testResult;
+  return results;
+}
+function ideaPageResults(verdict) {
+  return verdict === "needs-clarification" ? { decision: "partial" } : {};
+}
+function bugTone(bug) {
+  const results = bugPageResults(bug);
+  if (bug.testResult) return results.test;
+  return bug.verdict === "invalid" ? "closed" : results.fix;
+}
+function ideaTone(verdict) {
+  return verdict === "kill" ? "closed" : ideaPageResults(verdict).decision;
+}
+
+// packages/viewer/src/core/reports/bugStory.ts
+var PLACEHOLDER3 = "[NEEDS CLARIFICATION";
+var CLARIFICATION = /^\[NEEDS CLARIFICATION:?\s*([\s\S]*?)\]\s*$/i;
+var NOTHING2 = /^[*_\s]*(?:none|n\/a)(?![\w-])(?!\s+of\b)/i;
+function read(text3) {
+  return typeof text3 === "string" ? { fields: parseReportHeader(text3).fields, doc: parseReportDoc(text3) } : void 0;
+}
+function prose(report, heading) {
+  const section = report && findSection(report.doc, heading);
+  return section && sectionProse(section.body) || void 0;
+}
+function sectionBody(report, heading) {
+  return report && findSection(report.doc, heading)?.body || "";
+}
+function text2(value) {
+  return value?.trim() || void 0;
+}
+function changedFiles(fix) {
+  const files = [];
+  for (const row of parseTable(sectionBody(fix, "Changes"))) {
+    const path9 = text2(row.file);
+    if (!path9) continue;
+    const file = { path: path9 };
+    const change = text2(row.change);
+    const note = text2(row.notes);
+    if (change) file.change = change;
+    if (note) file.note = note;
+    files.push(file);
+  }
+  return files;
+}
+function diffBlocks(fix) {
+  const diffs = [];
+  for (const block of fencedBlocks(sectionBody(fix, "Diff Highlights"))) {
+    if (!block.code.trim()) continue;
+    diffs.push(block.language ? { language: block.language, code: block.code } : { code: block.code });
+  }
+  return diffs;
+}
+function checksHtml(test) {
+  const rows = parseTable(sectionBody(test, "Checks Performed")).filter((row) => Object.values(row).some(text2));
+  if (!rows.length) return void 0;
+  const checks = checksOf(rows) ?? rows.map(({ check = "", ...cells }) => ({ name: check, notes: Object.entries(cells).filter(([header, cell]) => cell && !COMMAND.test(header)).map(([, cell]) => cell) }));
+  return checkRowsHtml(checks.map((check) => ({ ...check, command: void 0 })));
+}
+function riskItems(sources) {
+  const seen = /* @__PURE__ */ new Set();
+  const risks = [];
+  for (const [report, heading] of sources) {
+    for (const raw of parseItems(sectionBody(report, heading))) {
+      const wrapped = CLARIFICATION.exec(raw.trim());
+      const item = (wrapped ? wrapped[1] : raw).trim();
+      const key = item.toLowerCase();
+      if (!item || NOTHING2.test(item) || seen.has(key)) continue;
+      seen.add(key);
+      risks.push(item);
+    }
+  }
+  return risks;
+}
+function capitalised2(word) {
+  return word.charAt(0).toUpperCase() + word.slice(1);
+}
+function engineView(run) {
+  const steps = run.steps.map((step) => {
+    if (step.state === "paused") return { label: capitalised2(gateLabel(step.id)), detail: "Waiting for you", state: "waiting" };
+    const took = step.seconds === void 0 ? "" : formatSeconds(step.seconds);
+    const label = capitalised2(step.gate ? gateLabel(step.id) : step.id);
+    if (step.state === "failed") return { label, detail: took ? `Failed after ${took}` : "Failed", state: "failed" };
+    if (step.state === "running") return { label, detail: "Running", state: "running" };
+    return { label, detail: step.gate ? "Approved" : took, state: "done" };
+  });
+  const view = { source: "engine", runId: run.runId, workflow: run.workflowId, steps };
+  if (run.pausedAt) {
+    view.paused = { gate: gateLabel(run.pausedAt) };
+    const resume = resumeCommand(run.runId);
+    if (resume) view.paused.resume = resume;
+    if (gateChoice(run, "approve")) view.paused.answerable = true;
+  }
+  return view;
+}
+function recordView(stages) {
+  const steps = stages.map((stage) => {
+    const label = capitalised2(stage.id);
+    if (stage.state === "stopped") return { label, detail: "Stopped before its report", state: "failed" };
+    if (stage.state === "running") return { label, detail: "Running", state: "running" };
+    const took = stage.seconds === void 0 ? "" : formatSeconds(stage.seconds);
+    return { label, detail: [took, stage.outcome].filter(Boolean).join(" \xB7 "), state: "done" };
+  });
+  return { source: "record", steps };
+}
+function leadOf(verdict, fixStatus, testResult, hasFix, hasTest, paused, stale) {
+  if (verdict === "invalid") return "closed";
+  if (paused) return "in-review";
+  if (stale) return "stale";
+  if (hasTest) {
+    if (testResult === "verified") return "verified";
+    if (testResult === "partial") return "test-partial";
+    return testResult ? "test-failed" : "test-unclear";
+  }
+  if (hasFix) return fixStatus === "not-applied" ? "assessed" : "fixed-untested";
+  return "assessed";
+}
+function build(texts, nextAction, extras) {
+  const assessment = read(texts?.assessment);
+  if (!assessment) return void 0;
+  const fix = read(texts.fix);
+  const test = read(texts.test);
+  const wrongBody = [prose(assessment, "Symptom"), prose(assessment, "Root Cause Hypothesis")].filter(Boolean).join("\n\n");
+  if (!wrongBody) return void 0;
+  const verdict = knownValue(BUG_VERDICTS, assessment.fields.get("verdict"));
+  const severity = knownValue(BUG_SEVERITIES, assessment.fields.get("severity"));
+  const fixStatus = knownValue(BUG_FIX_STATUSES, fix?.fields.get("status"));
+  const testResult = knownValue(BUG_TEST_RESULTS, test?.fields.get("result"));
+  const meta = {};
+  const reported = formatReportDate(assessment.fields.get("created"));
+  const source = text2(assessment.fields.get("source"));
+  if (reported) meta.reported = reported;
+  if (source && !source.includes(PLACEHOLDER3)) meta.source = source;
+  if (verdict && (testResult || fixStatus)) meta.verdict = verdict;
+  if (severity) meta.severity = severity;
+  if (fixStatus && testResult) meta.fixStatus = fixStatus;
+  const results = bugPageResults({ fixStatus, testResult });
+  const wrong = { id: "wrong", state: "done", body: wrongBody };
+  const changed = { id: "changed", state: fix && fixStatus !== "not-applied" ? "done" : "next" };
+  const verified = { id: "verified", state: test && !results.test ? "done" : "next" };
+  if (results.fix) changed.result = results.fix;
+  if (results.test) verified.result = results.test;
+  const whens = [
+    [wrong, assessment.fields.get("created")],
+    [changed, fix?.fields.get("fixed")],
+    [verified, test?.fields.get("tested")]
+  ];
+  const kinds = ["assessment", "fix", "test"];
+  let previous;
+  whens.forEach(([step, raw], index) => {
+    const when = formatReportDate(raw);
+    if (!when) {
+      previous = void 0;
+      return;
+    }
+    const timed = raw && /\d{1,2}:\d{2}/.test(raw) ? Date.parse(raw) : NaN;
+    const written = extras?.writtenAt?.[kinds[index]];
+    const fileTime = written !== void 0 && Number.isFinite(written) && localDay(written) === when ? written : void 0;
+    const at = Number.isFinite(timed) ? timed : fileTime;
+    if (at === void 0) {
+      step.when = when;
+      previous = void 0;
+      return;
+    }
+    const clock = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const parts = [`${Number.isFinite(timed) ? localDay(at) : when}, ${clock}`];
+    if (previous !== void 0 && at >= previous) parts.push(`${formatSeconds((at - previous) / 1e3)} later`);
+    if (!Number.isFinite(timed)) parts.push("time from this machine");
+    step.when = parts.join(" \xB7 ");
+    if (previous === void 0 || at >= previous) previous = at;
+  });
+  const changedBody = prose(fix, "Summary");
+  const files = changedFiles(fix);
+  const diffs = diffBlocks(fix);
+  if (changedBody) changed.body = changedBody;
+  if (files.length) changed.files = files;
+  if (diffs.length) changed.diffs = diffs;
+  const verifiedBody = prose(test, "Summary");
+  const checks = checksHtml(test);
+  const { call, reason } = splitCall(sectionBody(test, "Recommendation"));
+  if (verifiedBody) verified.body = verifiedBody;
+  if (checks) verified.checksHtml = checks;
+  if (call) verified.call = call;
+  if (reason) verified.reason = reason;
+  const residual = riskItems([[test, "Residual Risks"]]);
+  const named = (value) => ["fix", "test"].filter((kind) => extras?.freshness?.[kind] === value);
+  const stale = named("stale");
+  for (const kind of stale) {
+    const step = kind === "fix" ? changed : verified;
+    step.state = "next";
+    delete step.result;
+    step.old = true;
+  }
+  const story = {
+    lead: leadOf(verdict, fixStatus, testResult, !!fix, !!test, !!extras?.engine?.pausedAt, stale.length > 0),
+    meta,
+    steps: [wrong, changed, verified],
+    risks: residual.length > 0 ? residual : riskItems([
+      [assessment, "Risks & Considerations"],
+      [assessment, "Open Questions"]
+    ])
+  };
+  const action = typeof nextAction === "string" ? nextAction.trim() : "";
+  if (action) story.nextAction = action;
+  if (extras?.engine && (extras.engine.steps.length > 0 || extras.engine.pausedAt)) story.engine = engineView(extras.engine);
+  else if (!extras?.engine && extras?.record?.length) story.engine = recordView(extras.record);
+  if (stale.length > 0) story.stale = stale;
+  return story;
+}
+function localDay(at) {
+  return new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function buildBugStory(texts, nextAction, extras) {
+  try {
+    return build(texts, nextAction, extras);
+  } catch {
+    return void 0;
+  }
+}
+
+// packages/viewer/src/node/reports/reportPanel.ts
+var folderOf = (setDir, slug) => [...setDir.split(path8.sep), slug, ""].join("/");
+var MAX_PAGE_SOURCE_BYTES = 512 * 1024;
+function textOf(report) {
+  if (!report.exists) return void 0;
+  try {
+    if (fs9.statSync(report.path).size > MAX_PAGE_SOURCE_BYTES) return void 0;
+    return fs9.readFileSync(report.path, "utf-8");
+  } catch {
+    return void 0;
+  }
+}
+function writtenAt(reports) {
+  const times = {};
+  for (const kind of ["assessment", "fix", "test"]) {
+    const report = reports[kind];
+    if (!report?.exists) continue;
+    try {
+      times[kind] = fs9.statSync(report.path).mtimeMs;
+    } catch {
+      continue;
+    }
+  }
+  return times;
+}
+function bugBadge(bug) {
+  if (bug.state === "in-review") return { badge: "waiting for your review", badgeTone: "review" };
+  if (bug.state === "to-fix" && staleReports(bug).length > 0) return { badge: "to fix", badgeTone: "to-fix" };
+  const badgeTone = bugTone(bug);
+  return { badge: bug.outcome, ...badgeTone && { badgeTone } };
+}
+var READERS = {
+  bugs: (directory, { off }) => {
+    const bug = readBugReport(directory);
+    if (!bug) return void 0;
+    const actions = off ? [] : bugActions(bug);
+    const page = buildBugStory(
+      { assessment: textOf(bug.reports.assessment), fix: textOf(bug.reports.fix), test: textOf(bug.reports.test) },
+      actions.find((action) => action.primary)?.label,
+      { engine: bug.engine, record: bug.record, freshness: bug.freshness, writtenAt: writtenAt(bug.reports) }
+    );
+    if (off && page?.engine?.paused) delete page.engine.paused.answerable;
+    return {
+      slug: bug.slug,
+      title: bug.title,
+      ...bugBadge(bug),
+      results: bugPageResults(bug),
+      folder: folderOf(BUG_SET.dir, bug.slug),
+      actions,
+      kind: "bug",
+      defaultDocument: page ? "story" : bug.stages[0] ?? "assessment",
+      pageDocument: "story",
+      page,
+      staleDocuments: staleReports(bug)
+    };
+  },
+  ideas: (directory, { off, ideasDir = IDEAS_DIR }) => {
+    const idea = readIdeaReport(directory);
+    const decision = idea && textOf(idea.reports.decision);
+    return idea && {
+      kind: "idea",
+      defaultDocument: idea.latestStage,
+      pageDocument: "decision",
+      page: decision ? buildIdeaDecision(decision, askedElsewhere("decision", idea.stages.map((kind) => ({ kind, label: idea.reports[kind].label, text: textOf(idea.reports[kind]) ?? "" })))) : void 0,
+      slug: idea.slug,
+      title: idea.title,
+      badge: idea.verdict,
+      badgeTone: ideaTone(idea.verdict),
+      results: ideaPageResults(idea.verdict),
+      folder: folderOf(ideasDir, idea.slug),
+      actions: off ? [] : ideaActions(idea),
+      decisionPath: idea.reports.decision.exists ? idea.reports.decision.path : void 0
+    };
+  }
+};
+function readReportPanel(set, directory, options = {}) {
+  return READERS[set](directory, options);
+}
+function firstRationaleParagraph(decisionPath) {
+  if (!decisionPath) return "";
+  let lines;
+  try {
+    lines = fs9.readFileSync(decisionPath, "utf-8").split(/\r?\n/);
+  } catch {
+    return "";
+  }
+  const heading = lines.findIndex((line) => /^##\s+Verdict & Rationale\s*$/.test(line));
+  if (heading === -1) return "";
+  const rest = lines.slice(heading + 1);
+  const start = rest.findIndex((line) => line.trim() !== "");
+  if (start === -1 || rest[start].startsWith("#")) return "";
+  const end = rest.findIndex((line, i) => i > start && (line.trim() === "" || line.startsWith("#")));
+  return rest.slice(start, end === -1 ? void 0 : end).join(" ").trim();
+}
+function specDescriptionOf(item) {
+  const decision = item.kind === "idea" ? item.page : void 0;
+  return ideaSpecDescription({
+    title: item.title,
+    folder: item.folder,
+    rationale: [decision?.lead, decision?.rationale].filter(Boolean).join(" ") || firstRationaleParagraph(item.decisionPath),
+    decision
+  });
+}
+
+// packages/viewer/src/core/reports/optionCards.ts
+var FIELD3 = /^\*\*([^*]+?)(?::\*\*|\*\*\s*:)\s*(.*)$/;
+var OTHER_BLOCK = /^\s*(?:#{1,6}\s|>|\||<!--|`{3}|~{3}|\d+[.)]\s|[-*_]{3,}\s*$)/;
+var RECOMMENDED = '<span class="rp-pill">Recommended</span>';
+var capitalised3 = (text3) => text3.charAt(0).toUpperCase() + text3.slice(1);
+var listHtml = (items) => items.length ? `<ul>${items.map((item) => `<li>${inline(item)}</li>`).join("")}</ul>` : "";
+var labelled = (label, html) => `<div class="rp-option__part"><div class="rp-option__label">${inline(label)}</div>${html}</div>`;
+function entriesOf(lines) {
+  const entries = [];
+  let open = false;
+  let indent = 0;
+  for (const line of lines) {
+    if (!line.trim()) {
+      open = false;
+      continue;
+    }
+    if (OTHER_BLOCK.test(line)) return void 0;
+    const bullet = /^(\s*)[-*+]\s+(.*)$/.exec(line);
+    const last = entries[entries.length - 1];
+    if (bullet && !bullet[1]) {
+      const field2 = FIELD3.exec(bullet[2]);
+      entries.push({ term: field2?.[1].trim(), text: (field2 ? field2[2] : bullet[2]).trim(), bullet: true, subs: [] });
+    } else if (bullet) {
+      if (!last?.bullet || last.subs.length && bullet[1].length !== indent) return void 0;
+      indent = bullet[1].length;
+      last.subs.push(bullet[2].trim());
+    } else if (open && last && !FIELD3.test(line.trim())) {
+      if (last.subs.length) last.subs[last.subs.length - 1] += ` ${line.trim()}`;
+      else last.text = `${last.text} ${line.trim()}`.trim();
+    } else {
+      const field2 = FIELD3.exec(line.trim());
+      entries.push({ term: field2?.[1].trim(), text: (field2 ? field2[2] : line).trim(), bullet: false, subs: [] });
+    }
+    open = true;
+  }
+  return entries;
+}
+var labelAt = (label) => new RegExp(`(?:^|(?<=[.;]\\s))${label}:\\s*`, "i");
+var SACRIFICES = labelAt("sacrifices");
+var TRADE_OFF = labelAt("trade-off");
+function sidesOf({ text: text3, subs }) {
+  if (subs.length && (text3 || subs.length !== 2)) return void 0;
+  const said = [text3, ...subs].join(" ").trim();
+  const wins = /^wins:\s*/i.exec(said);
+  const sacrifices = SACRIFICES.exec(said);
+  if (!wins || !sacrifices) return void 0;
+  return [said.slice(wins[0].length, sacrifices.index).trim().replace(/;$/, ""), said.slice(sacrifices.index + sacrifices[0].length)];
+}
+function entryHtml(entry) {
+  const { term, text: text3, subs } = entry;
+  const label = term?.toLowerCase();
+  if (label === "appetite" && text3) {
+    const { html, rest } = scaleWord("appetite", text3);
+    return `<div class="rp-option__size">${html}${rest ? ` <span>${inline(rest)}</span>` : ""}</div>${listHtml(subs)}`;
+  }
+  const sides = label === "trade-offs" ? sidesOf(entry) : void 0;
+  if (sides) {
+    const [wins, sacrifices] = sides.map((side) => `<p>${inline(capitalised3(side))}</p>`);
+    return `<div class="rp-option__sides">${labelled("Wins", wins)}${labelled("Sacrifices", sacrifices)}</div>`;
+  }
+  const said = `${text3 ? `<p>${inline(term && label !== "sketch" ? capitalised3(text3) : text3)}</p>` : ""}${listHtml(subs)}`;
+  return term && label !== "sketch" ? labelled(term, said) : said;
+}
+function bodyHtml(entries) {
+  const parts = [];
+  for (let i = 0; i < entries.length; i++) {
+    const plain = [];
+    for (let entry = entries[i]; entry && entry.bullet && !entry.term && !entry.subs.length; entry = entries[++i]) plain.push(entry.text);
+    parts.push(listHtml(plain));
+    if (entries[i]) parts.push(entryHtml(entries[i]));
+  }
+  return parts.join("");
+}
+var cardHtml = (title, body, pill = "") => `<div class="rp-option"><h3>${title}${pill}</h3>${body}</div>`;
+function isRecommended({ label, name }, recommended) {
+  const letter = label.replace(/^option\s+/i, "").toLowerCase();
+  const named = /^(option\s+)?([a-z]|\d+)(?=\s*$|\s*[.:(—–]|\s+-\s|(\s))/i.exec(recommended);
+  if (letter && named && named[2].toLowerCase() === letter) return named[3] === void 0 || !!named[1] && !/^\s+(?:(?:or|and|then|plus)\b|[+&])/i.test(recommended.slice(named[0].length));
+  return !!name && recommended.toLowerCase() === name.toLowerCase();
+}
+function conceptOptionsHtml(body, markdown) {
+  const lines = body.split("\n");
+  const starts = lines.flatMap((line, index) => /^###\s+\S/.test(line) ? [index] : []);
+  if (!starts.length || /^\s*(?:`{3}|~{3})/m.test(body)) return void 0;
+  const options = [];
+  for (const [index, start] of starts.entries()) {
+    const heading = lines[start].replace(/^###\s+/, "").trim();
+    const entries = entriesOf(lines.slice(start + 1, starts[index + 1]));
+    if (!entries) return void 0;
+    const numbered = /^(option\s+(?:[a-z]|\d+))(?:\s*[—–:.]\s*|\s+-\s+|$)(.*)$/i.exec(heading);
+    options.push(numbered ? { label: numbered[1], name: numbered[2], entries } : { label: "", name: heading, entries });
+  }
+  if (options.some((option) => option.label) && options.some((option) => !option.label)) return void 0;
+  const recommended = headerField(markdown, "recommended option") ?? "";
+  const marked = options.filter((option) => isRecommended(option, recommended));
+  const pill = (option) => marked.length === 1 && marked[0] === option ? RECOMMENDED : "";
+  const strip = options.length < 2 ? "" : `<ul class="rp-compare">${options.map((option) => {
+    const appetite = option.entries.find((entry) => entry.term?.toLowerCase() === "appetite")?.text;
+    const size = statedValue(SCALES.appetite.values, appetite) ? scaleWord("appetite", appetite ?? "").html : "";
+    return `<li><span class="rp-option__label">${inline(option.label)}</span>${pill(option)}<strong>${inline(option.name)}</strong>${size}</li>`;
+  }).join("")}</ul>`;
+  const cards = options.map((option) => {
+    const letter = option.label.replace(/^option\s+/i, "");
+    return cardHtml(inline(option.name ? [letter, option.name].filter(Boolean).join(" \xB7 ") : option.label), bodyHtml(option.entries), pill(option));
+  });
+  return { body: [...lines.slice(0, starts[0]), "", `<div>${strip}${cards.join("")}</div>`].join("\n"), count: options.length };
+}
+function remediationHtml(body) {
+  const lines = body.split("\n");
+  const preferred = lines.findIndex((line) => /^\*\*preferred(?::\*\*|\*\*\s*:)\s*\S/i.test(line));
+  const next = lines.findIndex((line, index) => index > preferred && /^\*\*[^*]+(?::\*\*|\*\*\s*:)/.test(line));
+  if (preferred < 0 || next < 0 || !/^\*\*alternatives?(?::\*\*|\*\*\s*:)\s*$/i.test(lines[next])) return void 0;
+  let end = lines.findIndex((line, index) => index > next && !!line.trim() && !/^(?:[-*+]\s|\s)/.test(line) && (FIELD3.test(line) || index > next + 1 && !lines[index - 1].trim()));
+  if (end < 0) end = lines.length;
+  const chosen = entriesOf(lines.slice(preferred, next));
+  const others = entriesOf(lines.slice(next + 1, end));
+  if (!chosen || !others?.length || others.some((entry) => !entry.bullet)) return void 0;
+  chosen[0].term = void 0;
+  const cards = others.map(({ term, text: text3, subs }) => {
+    const cost = TRADE_OFF.exec(text3);
+    const said = cost ? text3.slice(0, cost.index).trim() : text3;
+    const parts = [(term || said) && `<p>${term ? `<strong>${inline(term)}</strong>: ` : ""}${inline(said)}</p>`, listHtml(subs)];
+    if (cost) parts.push(labelled("Trade-off", `<p>${inline(capitalised3(text3.slice(cost.index + cost[0].length)))}</p>`));
+    return cardHtml("Alternative", parts.join(""));
+  });
+  return [...lines.slice(0, preferred), "", `<div>${cardHtml("Preferred", bodyHtml(chosen))}${cards.join("")}</div>`, "", ...lines.slice(end)].join("\n");
+}
+
+// packages/viewer/src/core/reports/ranRows.ts
+var MAX_STEP = 2e3;
+var COMMAND_ONLY = /^`[^`]+`[.:]?$/;
+var VALUE = '`[^`]+`|"[^"]+"|-?\\d[\\d.,]*\\d|\\d';
+var RETURNS = new RegExp(`^(.*?\\S),?\\s+(?:returns|returned|prints|printed|gives|gave)\\s+(${VALUE})(?:,|,? but)?\\s+(?:instead of|rather than|expected)\\s+(${VALUE})\\.?$`, "i");
+var OBSERVED = /\**\b(?:observed|actual)(?: result)?(?::\**|\**\s?:)/i;
+var EXPECTED = /\**\bexpected(?: result)?(?::\**|\**\s?:)/i;
+var bare = (value) => value.replace(/[`"]/g, "").trim();
+var trimmed = (text3) => text3.trim().replace(/[.,;:]$/, "").trim();
+function ranOf(step) {
+  if (step.length > MAX_STEP) return void 0;
+  const prose2 = step.replace(/`[^`]*`/g, (code) => "`".repeat(code.length));
+  const observed = OBSERVED.exec(prose2);
+  const expected = EXPECTED.exec(prose2);
+  if (observed && expected && observed.index < expected.index) {
+    const ran = {
+      ran: trimmed(step.slice(0, observed.index)),
+      returned: trimmed(step.slice(observed.index + observed[0].length, expected.index)),
+      expected: trimmed(step.slice(expected.index + expected[0].length))
+    };
+    return ran.returned && ran.expected ? ran : void 0;
+  }
+  const said = RETURNS.exec(step);
+  return said ? { ran: said[1], returned: said[2], expected: said[3] } : void 0;
+}
+function tableHtml(rows) {
+  const cell = (label, html) => `<div role="cell"><span class="rp-ran__label" aria-hidden="true">${label}</span><span>${html}</span></div>`;
+  const body = rows.map(({ ran, returned, expected }) => `<div role="row">${cell("Ran", commandText(ran))}${cell("Returned", `${bare(returned) === bare(expected) ? "" : statusDot("warn")}${inline(returned)}`)}${cell("Expected", inline(expected))}</div>`);
+  const head = ["Ran", "Returned", "Expected"].map((label) => `<div role="columnheader">${label}</div>`).join("");
+  return `<div class="rp-ran" role="table"><div role="row">${head}</div>${body.join("")}</div>`;
+}
+function ranRowsHtml(steps, first) {
+  const entries = [];
+  steps.forEach((step, index) => {
+    const row = ranOf(step);
+    const last = entries[entries.length - 1];
+    if (row && !row.ran && last && "step" in last && COMMAND_ONLY.test(last.step)) {
+      entries.pop();
+      row.ran = last.step;
+    }
+    entries.push(row ? { row } : { step, at: first === void 0 ? "" : ` value="${first + index}"` });
+  });
+  if (!entries.some((entry) => "row" in entry)) return void 0;
+  const parts = [];
+  for (let i = 0; i < entries.length; ) {
+    const rows = [];
+    for (let entry = entries[i]; entry && "row" in entry; entry = entries[++i]) rows.push(entry.row);
+    if (rows.length) parts.push(tableHtml(rows));
+    const items = [];
+    const from = i;
+    for (let entry = entries[i]; entry && "step" in entry; entry = entries[++i]) items.push(`<li${entry.at}>${inline(entry.step)}</li>`);
+    if (i > from) parts.push(first === void 0 ? `<ul>${items.join("")}</ul>` : `<ol>${items.join("")}</ol>`);
+  }
+  return `<div>${parts.join("")}</div>`;
+}
+
+// packages/viewer/src/core/reports/drawReport.ts
+function drawChecks(body) {
+  let count;
+  let news = "";
+  const drawn = replaceTable(body, (rows) => {
+    const checks = checksOf(rows);
+    if (!checks) return void 0;
+    count = checks.length;
+    const idle = checks.filter((check) => knownValue(BUG_CHECK_RESULTS, check.result) === "not-run").length;
+    news = partOf(idle, count, `${idle} not run`);
+    return checkRowsHtml(checks);
+  });
+  return { body: drawn, count, news };
+}
+var SECTIONS = {
+  assessment: (heading, body) => {
+    if (/^reproduction\b/i.test(heading)) return { body: replaceLists(body, ranRowsHtml) };
+    return /^proposed (?:remediation|fix)\b/i.test(heading) ? { body: remediationHtml(body) } : void 0;
+  },
+  concept: (heading, body, markdown) => /^options\b/i.test(heading) ? conceptOptionsHtml(body, markdown) : void 0,
+  fix: (heading, body) => /^local verification\b/i.test(heading) ? { body: replaceLists(body, (items, first) => ranRowsHtml(items, first) ?? verificationRowsHtml(items)) } : void 0,
+  test: (heading, body) => /^checks\b/i.test(heading) ? drawChecks(body) : void 0,
+  research: (_heading, body) => {
+    let count = 0;
+    const drawn = replaceLists(body, (items, first) => {
+      const rows = findingRowsHtml(items, first);
+      if (rows) count += items.length;
+      return rows;
+    });
+    return { body: drawn, count };
+  }
+};
+var CLOSING = /^(?:recommendation|recommended option|verdict & rationale)\b/i;
+var countedHeading = (heading, count, news) => /[`*_[\]<]/.test(heading) ? void 0 : `<div class="lg-sp lg-sp-head" data-toc="${escapeHtml(heading)}">${sectionHeading(heading, count, news)}</div>`;
+function drawReport(kind, markdown, elsewhere = []) {
+  const section = Object.prototype.hasOwnProperty.call(SECTIONS, kind) ? SECTIONS[kind] : void 0;
+  return mapSections(withHeaderLine(kind, markdown), (heading, body) => {
+    const drawn = heading === void 0 ? void 0 : CLOSING.test(heading) ? { body: closingCallHtml(body) } : section?.(heading, body, markdown);
+    const questions = drawQuestions(drawn?.body ?? body, elsewhere);
+    if (drawn?.body === void 0 && questions.body === body) return void 0;
+    const listed = drawn?.body === void 0 ? void 0 : drawn.count;
+    const count = listed || questions.rows;
+    return { body: questions.body, heading: heading && count ? countedHeading(heading, count, listed ? drawn?.news : "") : void 0 };
+  });
+}
 export {
-  factsOf
+  BUG_SET,
+  BUG_STATE_LABELS,
+  IDEAS_DIR,
+  WORKFLOW_RUNS_DIR,
+  askedElsewhere,
+  bugOutcome,
+  commandForAction,
+  drawReport,
+  factsOf,
+  ideaSet,
+  isPromptSafeSlug,
+  readBugReports,
+  readIdeaReports,
+  readReportPanel,
+  registryEntry,
+  reportDocuments,
+  reportPrompt,
+  resolveIdeasDir,
+  specDescriptionOf
 };

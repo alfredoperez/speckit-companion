@@ -62,14 +62,18 @@ export function isSpecFolder(fileNames) {
 
 /** `speckit.specDirectories` from a workspace `settings.json` text, or null when it is unset or unreadable. */
 export function parseSpecDirsSetting(raw) {
+    const dirs = parseSettings(raw)?.['speckit.specDirectories'];
+    return Array.isArray(dirs) && dirs.length > 0 ? dirs.filter(d => typeof d === 'string' && !/[*?[\]{}]/.test(d)) : null;
+}
+
+/** A workspace `settings.json`, which may hold comments and trailing commas, or null when it cannot be read. */
+export function parseSettings(raw) {
     try {
         const settings = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, '').replace(/,(\s*[}\]])/g, '$1'));
-        const dirs = settings['speckit.specDirectories'];
-        if (Array.isArray(dirs) && dirs.length > 0) {
-            return dirs.filter(d => typeof d === 'string' && !/[*?[\]{}]/.test(d));
-        }
-    } catch { /* not JSON */ }
-    return null;
+        return settings && typeof settings === 'object' ? settings : null;
+    } catch {
+        return null;
+    }
 }
 
 /** The run record from its text, or null when missing, malformed, or not an object. */
@@ -280,6 +284,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
         openQuestions: specText ? clarificationsIn(specText).length : 0,
         workflow: typeof ctx?.workflow === 'string' ? ctx.workflow : null,
+        source: typeof ctx?.source === 'string' ? ctx.source : null,
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,
         hasContext: ctx != null,
         status,

@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { Commands, ConfigKeys, PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { BaseTreeDataProvider } from '../../core/providers/BaseTreeDataProvider';
 import { getOpenProjects, getProjectRoot, hasSpecKitMarker } from '../../core/projectRoot';
-import type { ReportFile, ReportSet } from '../reports/reportSet';
+import type { ReportFile, ReportSet } from 'speckit-viewer/node/reports/reportSet';
 import { ProcessExtensionId, ProcessExtensionInfo, processExtensionInfo, processExtensionState } from '../../speckit/processExtensions';
 
 const VIEW_DOCUMENT_COMMAND = 'speckit.viewSpecDocument';

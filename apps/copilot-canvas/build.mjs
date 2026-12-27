@@ -81,9 +81,24 @@ await build({
     logLevel: 'warning',
 });
 
-// What takes the spec's files or git to tell: the converge result, checks out of date, documents changed since their review.
+// What takes the project's files or git to tell: a spec's converge result, checks out of date and changed documents, and the bugs and ideas.
 await build({
-    entryPoints: [join(viewerCore, '..', 'node', 'specFacts.ts')],
+    stdin: {
+        contents: [
+            "export * from './packages/viewer/src/node/specFacts';",
+            "export { registryEntry } from './packages/viewer/src/node/extensionRegistry';",
+            "export { BUG_SET, BUG_STATE_LABELS, bugOutcome, readBugReports } from './packages/viewer/src/node/bugs/bugReports';",
+            "export { WORKFLOW_RUNS_DIR } from './packages/viewer/src/node/bugs/engineRuns';",
+            "export { IDEAS_DIR, ideaSet, readIdeaReports, resolveIdeasDir } from './packages/viewer/src/node/ideas/ideaReports';",
+            "export { reportDocuments } from './packages/viewer/src/node/reports/reportSet';",
+            "export { commandForAction, isPromptSafeSlug, reportPrompt } from './packages/viewer/src/node/reports/reportActions';",
+            "export { readReportPanel, specDescriptionOf } from './packages/viewer/src/node/reports/reportPanel';",
+            "export { askedElsewhere } from './packages/viewer/src/core/reports/asking';",
+            "export { drawReport } from './packages/viewer/src/core/reports/drawReport';",
+        ].join('\n'),
+        resolveDir: absWorkingDir,
+        loader: 'ts',
+    },
     bundle: true,
     absWorkingDir,
     format: 'esm',

@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as yaml from 'js-yaml';
+import { registryEntry } from 'speckit-viewer/node/extensionRegistry';
 import { runInTerminal } from '../core/utils/terminalUtils';
 import { CLI_INSTALL_COMMAND } from './specKitUpgrade';
 
@@ -59,14 +60,7 @@ export function processExtensionInfo(root: string, id: ProcessExtensionId): Proc
     const info: ProcessExtensionInfo = { state, disabled: false, foreign: false };
     if (state !== 'present') return info;
 
-    let entry: Record<string, unknown> | undefined;
-    try {
-        const registry = JSON.parse(readSmall(path.join(root, '.specify', 'extensions', '.registry')) ?? 'null');
-        const listed = registry?.extensions && Object.prototype.hasOwnProperty.call(registry.extensions, id) ? registry.extensions[id] : undefined;
-        if (listed && typeof listed === 'object' && !Array.isArray(listed)) entry = listed;
-    } catch {
-        entry = undefined;
-    }
+    const entry = registryEntry(root, id);
     info.disabled = entry?.enabled === false;
 
     const manifestPath = path.join(root, '.specify', 'extensions', id, 'extension.yml');
