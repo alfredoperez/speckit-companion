@@ -1,5 +1,5 @@
 import { navState, viewerState } from '../signals';
-import { inFlightStepFor, isStepInFlight } from 'speckit-viewer/core/stepInFlight';
+import { regenerateWaits, stepRuns } from '../runningStep';
 import { CatalogFooter } from './footer/CatalogFooter';
 import { RunFooter } from './footer/RunFooter';
 import { ReportFooter } from './footer/ReportFooter';
@@ -31,23 +31,14 @@ export function FooterActions(_props: FooterActionsProps) {
     // it reaches the closure gate. CatalogFooter additionally suppresses them once
     // the footer offers a closure action.
     const isActive = status !== 'implemented' && status !== 'completed' && status !== 'archived';
-    // Ask the resilient (history-aware) derivation, not the status string, so a lagging status can't lock the button.
-    const runningStep = inFlightStepFor(status);
-    const stepInFlight = runningStep !== undefined && isStepInFlight(runningStep, {
-        status,
-        activeStep: vs.activeStep,
-        currentStep: vs.activeStep,
-        stepHistory: vs.stepHistory,
-        stepBadges: vs.steps,
-        planWaits: !!vs.planQuestion,
-    });
     const enhancementButtons = ns?.enhancementButtons ?? [];
 
     return (
         <CatalogFooter
             vs={vs}
             isActive={isActive}
-            stepInFlight={stepInFlight}
+            stepInFlight={stepRuns()}
+            regenerateWaits={regenerateWaits()}
             enhancementButtons={enhancementButtons}
         />
     );

@@ -70,7 +70,7 @@ export function CommentsCard({ state }: CommentsCardProps) {
                         <div class="comments-doc-group" key={doc}>
                             <div class="comments-doc-group__header">
                                 <span class="comments-doc-group__label">{docLabel(doc)}</span>
-                                {pending > 0 && (
+                                {pending > 0 && state.status !== 'archived' && (
                                     <button
                                         class="comments-run-btn"
                                         onClick={() => runDoc(doc)}

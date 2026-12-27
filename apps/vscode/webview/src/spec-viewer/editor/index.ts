@@ -15,7 +15,6 @@ export {
     editRefinement,
     mountedRefinement,
     showInlineEditorForEdit,
-    updateRefineButton,
     submitAllRefinements,
     clearAllRefinements,
     addRestoredRefinement

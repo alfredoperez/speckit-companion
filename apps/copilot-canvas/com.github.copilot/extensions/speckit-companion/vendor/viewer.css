@@ -8998,13 +8998,24 @@
   display: none;
 }
 :where(.sk-viewer) .footer-context {
-  padding: 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  height: 1.5em;
+  min-width: 0;
   color: var(--sk-text-secondary);
   font-size: 12px;
+  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
+}
+:where(.sk-viewer) .footer-context::before {
+  content: "";
+  width: 1px;
+  height: 100%;
+}
+:where(.sk-viewer) .footer-context > * {
+  flex-shrink: 0;
+  padding: 0 8px;
 }
 :where(.sk-viewer) .actions-left {
   display: flex;
@@ -9197,7 +9208,6 @@
 :where(.sk-viewer) .actions button[disabled] {
   opacity: 0.4;
   cursor: not-allowed;
-  pointer-events: none;
   transform: none;
   box-shadow: none;
 }

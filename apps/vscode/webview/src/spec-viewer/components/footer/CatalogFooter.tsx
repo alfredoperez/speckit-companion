@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { Button, type ButtonVariant } from '../../../shared/components/Button';
+import { RefineButton } from './RefineButton';
 import { SayMore } from './SayMore';
 import { Toast } from '../../../shared/components/Toast';
 import type {
@@ -22,7 +23,6 @@ function withScopeSuffix(a: SerializedFooterAction): string {
 }
 
 function actionVariant(id: string): ButtonVariant {
-    if (id === 'refine') return 'enhancement';
     // `start` is forward motion like `approve` (FORWARD_MOTION_IDS, the context
     // line) — it must carry the same emphasis, not read as a secondary action.
     if (id === 'approve' || id === 'start' || id === 'complete' || id === 'reactivate' || id === 'implement-gaps' || id === 'open-slice') return 'primary';
@@ -42,6 +42,8 @@ export interface CatalogFooterProps {
      * signal instead (#277 Child 4).
      */
     stepInFlight?: boolean;
+    /** Why Regenerate can't be pressed now. */
+    regenerateWaits?: string;
     /** Enhancement buttons resolved from custom commands + workflow config. */
     enhancementButtons: EnhancementButton[];
 }
@@ -52,9 +54,9 @@ export interface CatalogFooterProps {
  * Rendered when `viewerState.footer` is populated (the canonical
  * spec-driven shape, post-Phase-3). Splits actions into a left region
  * (Regenerate + enhancement commands) and a right region (lifecycle +
- * forward motion: Refine / Approve / Reactivate / Archive / Mark complete).
+ * forward motion: Approve / Reactivate / Archive / Mark complete).
  */
-export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementButtons }: CatalogFooterProps) {
+export function CatalogFooter({ vs, isActive, stepInFlight = false, regenerateWaits, enhancementButtons }: CatalogFooterProps) {
     const send = (msg: ViewerToExtensionMessage) => () => vscode.postMessage(msg);
     const sendFooter = (id: string) => () => vscode.postMessage({ type: 'footerAction', id });
     const [menuOpen, setMenuOpen] = useState(false);
@@ -62,10 +64,10 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
 
     const visible = vs.footer;
     const LEFT_IDS = new Set(['regenerate', 'converge', 'open-tasks']);
-    const RIGHT_IDS = new Set(['refine', 'approve', 'reactivate', 'archive', 'complete', 'start', 'implement-gaps', 'open-slice']);
+    const RIGHT_IDS = new Set(['approve', 'reactivate', 'archive', 'complete', 'start', 'implement-gaps', 'open-slice']);
     // While the current step is in flight, drop the forward-motion buttons
-    // (Approve / next-step `start`) — the step hasn't settled. Closure/refine
-    // actions (archive / complete / reactivate / refine) are unaffected.
+    // (Approve / next-step `start`) — the step hasn't settled. Closure
+    // actions (archive / complete / reactivate) are unaffected.
     const FORWARD_MOTION_IDS = new Set(['approve', 'start', 'implement-gaps']);
     const leftActions = visible.filter((a) => LEFT_IDS.has(a.id));
     const rightActions = visible.filter(
@@ -80,7 +82,9 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
 
     // Changing the spec needs words first, so it lives in the menu and opens the form.
     const amend = stepInFlight || vs.planQuestion ? undefined : visible.find((a) => a.id === 'amend');
-    const saying = [...leftActions, ...rightActions, ...(amend ? [amend] : [])].find((a) => a.id === sayingId);
+    const waits = (id: string) => id === 'regenerate' && regenerateWaits !== undefined;
+    const titleOf = (a: SerializedFooterAction) => (waits(a.id) ? regenerateWaits! : withScopeSuffix(a));
+    const saying = [...leftActions, ...rightActions, ...(amend ? [amend] : [])].find((a) => a.id === sayingId && !waits(a.id));
     const openForm = (id: string) => {
         setMenuOpen(false);
         setSayingId(id);
@@ -92,7 +96,8 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                 key={a.id}
                 label={a.label}
                 variant={actionVariant(a.id)}
-                title={withScopeSuffix(a)}
+                title={titleOf(a)}
+                disabled={waits(a.id)}
                 onClick={sendFooter(a.id)}
             />
         );
@@ -105,6 +110,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                     class={`${actionVariant(a.id)} action-split__more`}
                     aria-label={`Say more to ${a.label}`}
                     title={a.parts ? 'Add guidance, or build one part' : 'Add guidance'}
+                    disabled={waits(a.id)}
                     aria-haspopup="dialog"
                     aria-expanded={sayingId === a.id}
                     onClick={() => (sayingId === a.id ? setSayingId(null) : openForm(a.id))}
@@ -117,21 +123,15 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
         );
     };
 
-    // Context line: one sentence naming the forward motion, derived from the
-    // same catalog the buttons render from. Reactivate is NOT forward motion —
-    // a completed run is done, and reopening it is a deliberate reversal.
-    const forward = rightActions.find(
-        (a) => a.id === 'approve' || a.id === 'start' || a.id === 'complete',
-    );
+    // Why something is missing or done; the main button already names the next step.
     const settled = vs.status === 'completed' || vs.status === 'archived';
     const openAdded = vs.converge?.openAdded ?? 0;
     let context = '';
     if (vs.planQuestion) context = 'The plan waits for your answer';
-    else if (stepInFlight) context = 'Step running, actions unlock when it settles';
+    else if (regenerateWaits) context = 'Step running, actions unlock when it settles';
     else if (split) context = 'Split into slices';
     else if (openAdded > 0) context = `Converge added ${openAdded} task${openAdded === 1 ? '' : 's'}`;
     else if (settled) context = vs.status === 'archived' ? 'Archived, read-only' : 'Run complete';
-    else if (forward) context = `Next: ${forward.label}`;
 
     // Workflow-provided commands collapse into an "Other actions" menu.
     const enhancements = isActive && !specClosureReady ? enhancementButtons : [];
@@ -142,7 +142,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
         <footer class="actions">
             <Toast id="action-toast" />
             {saying && <SayMore key={saying.id} action={saying} onClose={() => setSayingId(null)} />}
-            {context && <span class="footer-context">{context}</span>}
+            {context && <span class="footer-context"><span>{context}</span></span>}
             <div class="actions-left">
                 {leftActions.map(renderAction)}
                 {(enhancements.length > 0 || amend || narrowActions.length > 0) && (
@@ -163,14 +163,16 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                                         key={a.id}
                                         class="action-menu__narrow"
                                         role="menuitem"
-                                        title={withScopeSuffix(a)}
+                                        title={titleOf(a)}
+                                        disabled={waits(a.id)}
                                         onClick={() => {
+                                            if (a.words) return openForm(a.id);
                                             sendFooter(a.id)();
                                             setMenuOpen(false);
                                         }}
                                     >
                                         {a.label}
-                                        <small>{a.tooltip}</small>
+                                        <small>{waits(a.id) ? titleOf(a) : a.tooltip}</small>
                                     </button>
                                 ))}
                                 {amend && (
@@ -199,6 +201,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
                 )}
             </div>
             <div class="actions-right">
+                <RefineButton />
                 {rightActions.map(renderAction)}
             </div>
         </footer>

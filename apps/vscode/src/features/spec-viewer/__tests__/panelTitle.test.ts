@@ -48,6 +48,8 @@ jest.mock('../../settings/companionPresetReconciler', () => ({
 }));
 
 import { scanDocuments } from '../documentScanner';
+import { generateHtml } from '../html';
+import { getFeatureWorkflow } from '../../workflows';
 import { readSpecContext } from '../../specs/specContextReader';
 
 const SPEC_DIR = '/workspace/specs/my-feature';
@@ -163,6 +165,27 @@ describe('spec viewer tab title', () => {
         await provider.showSpec(SPEC_DIR);
 
         expect(panel().title).toBe('Spec: my-feature - Overview');
+    });
+
+    it('draws the page again when the sidebar archives the spec or opens it again', async () => {
+        const drawn = generateHtml as jest.Mock;
+        const record = (status: string) => [readSpecContext, getFeatureWorkflow].forEach(read => (read as jest.Mock).mockResolvedValue({ ...recordedContext, status }));
+        const refresh = async (status: string) => {
+            record(status);
+            await provider.refreshContextIfDisplaying(`${SPEC_DIR}/.spec-context.json`);
+        };
+        record('completed');
+        await provider.showSpec(SPEC_DIR);
+        await refresh('completed');
+        expect(drawn).toHaveBeenCalledTimes(1);
+
+        await refresh('archived');
+        await refresh('archived');
+        expect(drawn).toHaveBeenCalledTimes(2);
+
+        await refresh('completed');
+        expect(drawn).toHaveBeenCalledTimes(3);
+        (getFeatureWorkflow as jest.Mock).mockResolvedValue(undefined);
     });
 
     it('switches to the Overview once activity is first recorded', async () => {

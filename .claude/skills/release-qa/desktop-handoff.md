@@ -11,9 +11,9 @@ Claude Code already trusts the folder, so the terminals it opens will not ask an
 Write PASS, FAIL or BLOCKED and one line of what you saw for each. For a FAIL, give the exact clicks.
 
 **A. One spec through VS Code's buttons.** {{SANDBOX}} window.
-1. Click `{{TIMED}}`'s spec in the sidebar. The footer's forward button reads Next: Plan.
+1. Click `{{TIMED}}`'s spec in the sidebar. The footer's forward button reads Plan.
 2. Click it. A terminal runs; do not click while it runs. Wait until Plan shows done and plan.md is open.
-3. Click Next: Tasks, wait; click Next: Implement, wait (a few minutes). The spec ends Completed, under the Completed group. Look at the Overview's step times: each looks like seconds or minutes of work, not the time the spec sat idle.
+3. Click Tasks, wait; click Implement, wait (a few minutes). The spec ends Completed, under the Completed group. Look at the Overview's step times: each looks like seconds or minutes of work, not the time the spec sat idle.
 4. If a terminal stops on a question you cannot click, do not wait on it and do not ask your user to type. Write `A<n> QUESTION:` with the step and the exact question, and go on to part B. Claude Code answers it from the Mac, and you are asked to finish part A afterwards.
 Note the Mac clock time at each click and each settle.
 

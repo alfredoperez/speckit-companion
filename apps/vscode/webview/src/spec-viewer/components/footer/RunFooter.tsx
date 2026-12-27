@@ -1,5 +1,6 @@
 import type { WorkflowRunView } from 'speckit-viewer/contract';
 import { Button } from '../../../shared/components/Button';
+import { RefineButton } from './RefineButton';
 import { Toast } from '../../../shared/components/Toast';
 import type { VSCodeApi } from '../../types';
 
@@ -34,6 +35,7 @@ export function RunFooter({ run }: { run: WorkflowRunView }) {
                     title="Go on by hand. The run stays where it is." />
             </div>
             <div class="actions-right">
+                <RefineButton />
                 {state === 'failed'
                     ? <Button label="Resume" variant="primary" onClick={send({})} title={`Run ${step} again and go on`} />
                     : !elsewhere && ordered.map(choice => (

@@ -36,7 +36,6 @@ export function addRefinement(lineNum: number, comment: string, lineEl: HTMLElem
 
     pendingRefinements.value = [...pendingRefinements.value, refinement];
     renderComment(lineEl, refinement, 'line');
-    updateRefineButton();
     persistAdd(id, lineNum, lineContent, comment);
 }
 
@@ -49,7 +48,6 @@ export function addRefinementForRow(rowNum: number, comment: string, scenarioCon
 
     pendingRefinements.value = [...pendingRefinements.value, refinement];
     renderComment(rowEl, refinement, 'row');
-    updateRefineButton();
     persistAdd(id, rowNum, scenarioContent, comment);
 }
 
@@ -95,7 +93,6 @@ export function addRestoredRefinement(comment: ReviewComment, lineEl: HTMLElemen
     const others = pendingRefinements.value.filter(r => r.id !== comment.id);
     pendingRefinements.value = refinement.status === 'pending' ? [...others, refinement] : others;
     renderComment(lineEl, refinement, 'line');
-    updateRefineButton();
 }
 
 function renderComment(targetEl: HTMLElement, ref: Refinement, mode: 'line' | 'row'): void {
@@ -208,31 +205,9 @@ export function removeRefinement(refId: string, targetEl?: HTMLElement): void {
     }
 
     markStruckRows();
-    updateRefineButton();
 
     // Persist the removal so it survives reopen.
     vscode.postMessage({ type: 'removeComment', id: refId });
-}
-
-export function updateRefineButton(): void {
-    const count = isReadOnly() ? 0 : pendingRefinements.value.length;
-    let btn = document.getElementById('refine-submit-btn') as HTMLButtonElement | null;
-
-    if (!btn) {
-        const actionsRight = document.querySelector('.actions-right');
-        if (actionsRight) {
-            btn = document.createElement('button');
-            btn.id = 'refine-submit-btn';
-            btn.className = 'enhancement';
-            btn.addEventListener('click', submitAllRefinements);
-            actionsRight.appendChild(btn);
-        }
-    }
-
-    if (btn) {
-        btn.style.display = count > 0 ? 'inline-flex' : 'none';
-        btn.textContent = count > 0 ? `✨ Refine (${count})` : '';
-    }
 }
 
 /** Sends one comment and shows it as applied; the others stay pending. */
@@ -245,7 +220,6 @@ export function submitRefinement(refId: string): void {
 
     pendingRefinements.value = pendingRefinements.value.filter(r => r.id !== refId);
     renderComment(entry.target, { ...entry.ref, status: 'applied' }, entry.mode);
-    updateRefineButton();
 }
 
 export function submitAllRefinements(): void {
@@ -275,5 +249,4 @@ export function clearAllRefinements(): void {
     document.querySelectorAll('.has-refinement').forEach(el => el.classList.remove('has-refinement'));
 
     pendingRefinements.value = [];
-    updateRefineButton();
 }

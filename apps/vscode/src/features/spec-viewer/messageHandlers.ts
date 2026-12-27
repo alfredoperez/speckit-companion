@@ -253,7 +253,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
 }
 
 /** The only messages a read-only bug or idea panel may act on. Every write is dropped, and the two dispatches allowed, `reportAction` and `reportAnswer`, re-check what they were sent against the item's files. */
-const BUG_PANEL_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Set<ViewerToExtensionMessage["type"]>([
+const READING_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Set<ViewerToExtensionMessage["type"]>([
   "ready",
   "switchDocument",
   "stepperClick",
@@ -275,6 +275,13 @@ const WORKTREE_SPEC_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = ne
   "openReadme",
   "dismissInstallBanner",
 ]);
+
+/** An archived spec changes nothing, so it takes the messages a read-only page takes and the ones that open it again. */
+function archivedTakes(message: ViewerToExtensionMessage): boolean {
+  if (message.type === "footerAction") return message.id === FooterActionIds.REACTIVATE;
+  return READING_MESSAGES.has(message.type) || WORKTREE_SPEC_MESSAGES.has(message.type)
+    || message.type === "reactivateSpec" || message.type === "setStatus" || message.type === "editDocument" || message.type === "showTerminal";
+}
 
 /**
  * Create message handlers for a spec directory.
@@ -302,9 +309,14 @@ export function createMessageHandlers(
     deps.outputChannel.appendLine(`[SpecViewer] Received message: ${message.type}`);
     const report = deps.getInstance(specDirectory)?.state.bug;
     const readOnly = deps.readOnly || report;
-    const allowed = BUG_PANEL_MESSAGES.has(message.type) || (!report && WORKTREE_SPEC_MESSAGES.has(message.type));
+    const allowed = READING_MESSAGES.has(message.type) || (!report && WORKTREE_SPEC_MESSAGES.has(message.type));
     if (readOnly && !allowed) {
       deps.outputChannel.appendLine(`[SpecViewer] ${report ? 'Report' : 'Spec'} is read-only: ${message.type} dropped`);
+      return;
+    }
+    // Read from the record, since the sidebar can archive a spec while its page is open.
+    if (!report && !archivedTakes(message) && readSpecContextSyncSafe(specDirectory)?.status === SpecStatuses.ARCHIVED) {
+      deps.outputChannel.appendLine(`[SpecViewer] Spec is archived: ${message.type} dropped`);
       return;
     }
     await dispatch(message, specDirectory, deps);

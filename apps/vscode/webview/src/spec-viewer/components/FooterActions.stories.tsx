@@ -15,7 +15,6 @@
 import { useLayoutEffect } from 'preact/hooks';
 import type { Meta, StoryObj } from '@storybook/preact';
 import type { WorkflowRunView } from 'speckit-viewer/contract';
-import { updateRefineButton } from '../editor';
 import { navState, pendingRefinements, viewerState } from '../signals';
 import type { Refinement, ViewerState } from '../types';
 import { FooterActions } from './FooterActions';
@@ -85,7 +84,7 @@ const finalApprovalFooter: FooterEntry[] = [
     { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Re-run only the current step' },
 ];
 
-// `✨ Refine (n)` is not a catalogue action: `updateRefineButton()` appends it into `.actions-right` when comments are pending.
+// `✨ Refine (n)` is not a catalogue action: it shows while comments are pending.
 const pendingComment = (lineNum: number): Refinement => ({
     id: `r${lineNum}`,
     lineNum,
@@ -98,7 +97,6 @@ const pendingComment = (lineNum: number): Refinement => ({
 function FooterWithRefine({ status }: { status: string }) {
     useLayoutEffect(() => {
         pendingRefinements.value = [pendingComment(12), pendingComment(28)];
-        updateRefineButton();
         return () => {
             pendingRefinements.value = [];
         };
@@ -256,6 +254,22 @@ export const InFlightImplementing: Story = {
     },
 };
 
+export const RunningNarrowMenu: Story = {
+    name: 'In-flight — narrow menu open',
+    render: () => {
+        navState.value = mockNavState({ specStatus: 'planning' });
+        viewerState.value = inFlightViewerState('planning', 'plan', pauseFooter('Tasks'));
+        useLayoutEffect(() => {
+            document.querySelector<HTMLButtonElement>('.action-wrap > button')?.click();
+        }, []);
+        return (
+            <div class="viewer-container" style={{ width: '380px', height: '220px', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                <FooterActions initialSpecStatus="planning" />
+            </div>
+        );
+    },
+};
+
 export const ConvergeFoundGaps: Story = {
     name: 'Converge found gaps',
     render: () => {
@@ -385,3 +399,17 @@ export const RunWaitsForReview = runStory({});
 export const RunReviewTurnedDown = runStory({ rejected: true });
 export const RunFailed = runStory({ state: 'failed', step: 'plan', message: 'Command exited with code 1.', choices: [] });
 export const RunWaitsInAnotherTerminal = runStory({ elsewhere: true });
+
+/** The words beside the buttons show whole, or not at all when the pane has no room for them. */
+export const NoRoomForTheWords: Story = {
+    render: () => {
+        viewerState.value = baseViewerState('completed', 'implement', [
+            { id: 'converge', label: 'Converge', scope: 'spec', tooltip: 'Check the code against the spec' },
+            { id: 'open-tasks', label: 'Open tasks', scope: 'spec', tooltip: 'Open tasks.md' },
+            { id: 'archive', label: 'Archive', scope: 'spec', tooltip: 'Archive this spec' },
+            { id: 'reactivate', label: 'Reactivate', scope: 'spec', tooltip: 'Open it again' },
+        ]);
+        navState.value = mockNavState({ specStatus: 'completed' });
+        return <FooterActions initialSpecStatus="completed" />;
+    },
+};
