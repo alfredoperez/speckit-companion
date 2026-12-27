@@ -15,6 +15,7 @@ import { stepEvidence, withRunningStep } from './spec-rules.mjs';
 import { applyVerifyResult, failedStepsPrompt, openParts, partLabel, planAnswerText, readVerifyDoc, wordsFor } from './vendor/viewer-core.mjs';
 import { validateRepositoryRoot, validateRoot } from './workspace.mjs';
 import { checkCli, recheckCli, projectHealth } from './health.mjs';
+import { buildReportPrompt, readReportDetail, reportFolders } from './reports.mjs';
 import { pickFolder } from './folder-picker.mjs';
 import { openInEditor, projectFile } from './open-file.mjs';
 
@@ -493,6 +494,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
     function startWatching() {
         for (const dir of state.specDirs) watchSpecDir(dir);
         watchSpecDir(join('.specify', 'memory'));
+        for (const dir of reportFolders(state.root)) watchSpecDir(dir);
     }
 
     function requireSpec(query) {
@@ -500,6 +502,15 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         if (!spec) throw Object.assign(new Error(`No spec matches "${query}".`), { status: 404 });
         return spec;
     }
+
+    function requireReport(id) {
+        const report = state.snapshot.reports.find(r => r.id === id);
+        if (!report) throw Object.assign(new Error(`No bug or idea is at "${id}".`), { status: 404 });
+        return report;
+    }
+
+    /** The specs whose record says they came from this folder. */
+    const specsFrom = ({ id }) => state.snapshot.specs.filter(spec => spec.source?.trim().replace(/^\.\//, '').replace(/\/+$/, '') === id).map(spec => ({ name: spec.title, path: spec.id }));
 
     function focus(query) {
         const spec = requireSpec(query);
@@ -653,6 +664,11 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), parts: buildParts(spec.id, set), commandHint: commandPattern(state.root, set) });
         }
 
+        if (req.method === 'GET' && pathname === '/api/report') {
+            const report = requireReport(url.searchParams.get('id'));
+            return sendJson(res, 200, readReportDetail(state.root, report, specsFrom(report)) ?? { error: 'Nothing is written there yet.' });
+        }
+
         if (req.method === 'GET' && pathname === '/api/events') {
             res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
             state.clients.add(res);
@@ -705,10 +721,14 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             }
             if (pathname === '/api/focus') return sendJson(res, 200, focus(body.spec));
             if (pathname === '/api/run') return sendJson(res, 200, await run(body.spec, body.command, body.answer, body));
+            if (pathname === '/api/report/run') {
+                const report = requireReport(body.id);
+                return sendJson(res, 200, await deliver(null, body.action, buildReportPrompt(state.root, report, body.action)));
+            }
             if (pathname === '/api/verify') return sendJson(res, 200, await markStep(body.spec, body));
             if (pathname === '/api/verify/fix') return sendJson(res, 200, await fixFailedSteps(body.spec));
             if (pathname === '/api/open') {
-                const file = projectFile(state.root, requireSpec(body.spec).id, body.filename);
+                const file = projectFile(state.root, (state.snapshot.reports.find(r => r.id === body.spec) ?? requireSpec(body.spec)).id, body.filename);
                 return sendJson(res, 200, { opened: relative(realpathSync(state.root), file), with: await openFile(file, Number.isInteger(body.line) && body.line > 0 ? body.line : null) });
             }
             if (pathname === '/api/constitution') return sendJson(res, 200, await runConstitution());

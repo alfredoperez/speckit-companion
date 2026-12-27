@@ -44,6 +44,7 @@ const state = {
     detail: null,
     shown: null,
     filter: 'active',
+    kind: 'spec',
     query: '',
     tab: null,
     answerDrafts: {},
@@ -304,14 +305,45 @@ function miniRail(spec) {
         STEPS.map(s => el('span', { dataset: { state: stateOf(spec, s) }, title: `${STEP_LABELS[s]}: ${BADGE_LABELS[stateOf(spec, s)]}` })));
 }
 
-function visibleSpecs() {
-    const specs = state.snapshot?.specs ?? [];
+const KINDS = { spec: ['Specs', 'specs'], bug: ['Bugs', 'bugs'], idea: ['Ideas', 'ideas'] };
+const reports = () => state.snapshot?.reports ?? [];
+/** The kind the open row is, or the one last picked above the list. */
+const kindOf = id => reports().find(r => r.id === id)?.kind ?? 'spec';
+const itemsOf = kind => (kind === 'spec' ? state.snapshot?.specs ?? [] : reports().filter(r => r.kind === kind));
+
+/** Specs, Bugs or Ideas, above the filter; only for a project that has a bug or an idea. */
+function renderKinds() {
+    const kinds = Object.keys(KINDS).filter(kind => kind === 'spec' || itemsOf(kind).length > 0);
+    if (!kinds.includes(state.kind)) state.kind = 'spec';
+    const box = $('kinds');
+    box.hidden = kinds.length === 1;
+    box.style.gridTemplateColumns = `repeat(${kinds.length}, 1fr)`;
+    const focused = box.contains(document.activeElement) && document.activeElement.dataset.kind;
+    box.replaceChildren(...kinds.map(kind => el('button', {
+        type: 'button', role: 'radio', 'aria-checked': String(kind === state.kind), dataset: { kind },
+        onclick: () => {
+            state.kind = kind;
+            const first = itemsOf(kind).find(item => !item.done) ?? itemsOf(kind)[0];
+            if (first && window.matchMedia('(min-width: 761px)').matches) select(first.id);
+            else renderBoard();
+        },
+    }, KINDS[kind][0], ' ', el('span', { class: 'count' }, itemsOf(kind).length))));
+    if (focused) box.querySelector(`[data-kind="${focused}"]`)?.focus();
+    els.search.placeholder = state.kind === 'spec' ? 'Search by name or number' : 'Search by name';
+    els.search.setAttribute('aria-label', `Search ${KINDS[state.kind][1]}`);
+    els.list.setAttribute('aria-label', `${KINDS[state.kind][0].slice(0, -1)} list`);
+}
+
+const reportPill = report => el('span', { class: `pill tier-${report.tier}` }, report.statusLabel);
+
+function visibleItems() {
+    const specs = itemsOf(state.kind);
     const q = state.query.trim().toLowerCase();
     return specs.filter(spec => {
         if (state.filter === 'active' && spec.done) return false;
         if (state.filter === 'done' && !spec.done) return false;
         if (!q) return true;
-        return spec.name.toLowerCase().includes(q) || spec.title.toLowerCase().includes(q);
+        return (spec.name ?? spec.slug).toLowerCase().includes(q) || spec.title.toLowerCase().includes(q);
     });
 }
 
@@ -427,9 +459,12 @@ function renderHealth() {
 function renderBoard() {
     const specs = state.snapshot?.specs ?? [];
     const active = specs.filter(s => !s.done).length;
-    $('count-active').textContent = active;
-    $('count-done').textContent = specs.length - active;
-    $('count-all').textContent = specs.length;
+    renderKinds();
+    const items = itemsOf(state.kind);
+    const open = items.filter(item => !item.done).length;
+    $('count-active').textContent = open;
+    $('count-done').textContent = items.length - open;
+    $('count-all').textContent = items.length;
     els.repoLine.textContent = `Spec board · ${state.snapshot.repoName} · ${active} active of ${specs.length}`;
     els.repoLine.title = state.snapshot.root;
     if (document.activeElement !== els.repositoryRoot) els.repositoryRoot.value = state.snapshot.root;
@@ -445,9 +480,9 @@ function renderBoard() {
     renderCoordinatedSessions();
     renderRepositorySettings();
 
-    const shown = visibleSpecs();
+    const shown = visibleItems();
     els.listEmpty.hidden = shown.length > 0;
-    els.listEmpty.textContent = specs.length === 0
+    els.listEmpty.textContent = state.kind !== 'spec' ? `No ${KINDS[state.kind][1]} match.` : specs.length === 0
         ? state.snapshot.missingSpecDirectories
             ? 'No spec directory found. Check the repository directory above.'
             : 'No specs here yet. Use New spec to start one.'
@@ -463,7 +498,7 @@ function renderBoard() {
         el('span', { class: 'card-top' },
             spec.number ? el('span', { class: 'card-num' }, spec.number) : null,
             el('span', { class: 'sb-title', title: spec.title }, spec.title)),
-        el('span', { class: 'card-meta' },
+        spec.kind ? el('span', { class: 'card-meta' }, reportPill(spec), el('span', { class: 'card-note' }, spec.note)) : el('span', { class: 'card-meta' },
             statusPill(spec),
             miniRail(spec),
             spec.tasks && spec.tasks.total > 0 ? el('span', { class: 'card-tasks', title: 'Tasks done' }, `${spec.tasks.checked}/${spec.tasks.total}`) : null,
@@ -693,7 +728,7 @@ function renderPanel(detail, tabId) {
     body.querySelectorAll('input[type="checkbox"]').forEach(box => { box.disabled = true; });
     resolveLedgerRefs(body, doc?.type);
     showMarkForm(body);
-    restoreDocControls(body, `${detail.spec.id}/${doc?.type}`);
+    restoreDocControls(body, `${state.selected}/${doc?.type}`);
     return viewerScope(body);
 }
 
@@ -744,7 +779,7 @@ async function fixFailedSteps(button) {
 
 async function openFile({ filename, line }) {
     try {
-        const { opened } = await api('/api/open', { spec: state.detail.spec.id, filename, line: Number(line) || null });
+        const { opened } = await api('/api/open', { spec: state.selected, filename, line: Number(line) || null });
         toast(`Opened ${opened}`);
     } catch (error) {
         toast(error.message);
@@ -782,6 +817,80 @@ function renderActivity(detail) {
         el('time', { class: 'tl-time', datetime: entry.at, title: new Date(entry.at).toLocaleString() }, relativeTime(entry.at)))));
 }
 
+const tabBar = tabs => el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Documents' }, tabs.map(tab => el('button', {
+    class: 'tab',
+    type: 'button',
+    role: 'tab',
+    'aria-selected': tab.id === state.tab ? 'true' : 'false',
+    onclick: () => {
+        state.tab = tab.id;
+        renderDetail();
+    },
+}, tab.label, tab.count ? el('span', { class: 'count' }, tab.count) : null)));
+
+const REPORT_STEPS = {
+    'bug.assess': ['Assess', 'Looks at the bug again, and writes assessment.md.'],
+    'bug.fix': ['Fix', 'Changes the code, and writes fix.md.'],
+    'bug.test': ['Test', 'Checks that the fix holds, and writes test.md.'],
+    'idea.intake': ['Intake', 'Writes down what the idea is, in intake.md.'],
+    'idea.research': ['Research', 'Looks for evidence, and writes research.md.'],
+    'idea.define': ['Define the problem', 'Says which problem to solve, in problem.md.'],
+    'idea.shape': ['Shape a concept', 'Compares ways to solve it, and writes concept.md.'],
+    'idea.decide': ['Decide', 'Scores the concept, and writes decision.md.'],
+    'idea.createSpec': ['Create a spec', 'Opens New spec with the decision filled in.'],
+};
+
+async function runReport(id, button) {
+    if (id === 'idea.createSpec') {
+        els.newSpec.hidden = false;
+        els.newSpecToggle.setAttribute('aria-expanded', 'true');
+        els.newSpecText.value = state.detail.specDescription;
+        els.newSpecText.focus();
+        return;
+    }
+    button.disabled = true;
+    try {
+        await reportSend(await api('/api/report/run', { id: state.selected, action: id }));
+    } catch (error) {
+        toast(`Could not send: ${error.message}`);
+        loadDetail();
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function renderReportNext({ report, actions, off }) {
+    const main = actions.find(action => action.primary);
+    const [title, why] = main ? REPORT_STEPS[main.id] : [];
+    const button = (action, look) => el('button', { class: `btn ${look}`, type: 'button', onclick: e => runReport(action.id, e.currentTarget) }, action.label);
+    return el('section', { class: 'next', 'aria-label': 'Next step' },
+        el('div', { class: 'next-main' },
+            el('div', { class: 'next-copy' },
+                el('p', { class: 'next-title' }, main ? `Next: ${title}` : report.done ? `This ${report.kind} is finished` : report.statusLabel),
+                el('p', { class: 'next-why' }, off ? `Its commands are turned off here. Run specify extension enable ${off} to use them.` : why ?? (report.done ? 'Nothing is left to do.' : 'Read the assessment first.'))),
+            main ? button(main, 'btn-primary') : null),
+        actions.length > (main ? 1 : 0) ? el('div', { class: 'next-more' }, actions.filter(action => action !== main).map(action => button(action, 'btn-chip'))) : null);
+}
+
+/** A bug on its story, an idea on its decision, then each report written so far. */
+function renderReport(detail) {
+    const { report, documents, stale } = detail;
+    const tabs = documents.map(doc => ({ id: `doc:${doc.type}`, label: doc.label, count: stale.includes(doc.type) ? 'old' : null }));
+    if (!tabs.some(tab => tab.id === state.tab)) state.tab = tabs[0]?.id ?? null;
+    const { scrollTop } = els.detail;
+    state.shown = null;
+    els.detail.replaceChildren(el('div', { class: 'detail-inner' },
+        el('div', {},
+            el('button', { class: 'btn btn-quiet back', type: 'button', onclick: () => showView('board') }, `← All ${KINDS[report.kind][1]}`),
+            el('p', { class: 'eyebrow' }, report.id),
+            el('h2', {}, report.title),
+            el('div', { class: 'head-pills' }, reportPill(report), report.note ? el('span', { class: 'pill tier-muted' }, report.note) : null)),
+        renderReportNext(detail),
+        tabBar(tabs),
+        el('div', { class: 'panel', role: 'tabpanel' }, renderPanel(detail, state.tab))));
+    els.detail.scrollTop = scrollTop;
+}
+
 function renderDetail() {
     const detail = state.detail;
     if (!detail) {
@@ -790,6 +899,7 @@ function renderDetail() {
         return;
     }
     const { spec } = detail;
+    if (detail.report) return renderReport(detail);
     document.body.dataset.hasSpecContext = spec.hasContext ? 'true' : 'false';
     const tabs = tabsFor(detail);
     if (!tabs.some(t => t.id === state.tab)) {
@@ -813,23 +923,12 @@ function renderDetail() {
             spec.pendingReviews ? el('span', { class: 'pill tier-review', title: 'Review comments not applied yet' }, `${spec.pendingReviews} review ${spec.pendingReviews === 1 ? 'note' : 'notes'}`) : null,
             spec.lastActivity ? el('span', { class: 'pill tier-muted', title: spec.lastActivity }, `active ${relativeTime(spec.lastActivity)}`) : null));
 
-    const tabBar = el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Documents' }, tabs.map(tab => el('button', {
-        class: 'tab',
-        type: 'button',
-        role: 'tab',
-        'aria-selected': tab.id === state.tab ? 'true' : 'false',
-        onclick: () => {
-            state.tab = tab.id;
-            renderDetail();
-        },
-    }, tab.label, tab.count ? el('span', { class: 'count' }, tab.count) : null)));
-
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },
         head,
         renderRail(spec),
         renderNext(spec),
         (detail.staleNotes ?? []).length ? el('div', { class: 'stale-notes', role: 'status' }, detail.staleNotes.map(note => el('p', { class: 'stale-note' }, note))) : null,
-        tabBar,
+        tabBar(tabs),
         el('div', { class: 'panel', role: 'tabpanel' }, renderPanel(detail, state.tab))));
     restoreStates(picked);
     els.detail.scrollTop = scrollTop;
@@ -849,7 +948,7 @@ async function loadDetail() {
     }
     const request = ++state.detailRequest;
     try {
-        const detail = await api(`/api/spec?id=${encodeURIComponent(state.selected)}`);
+        const detail = await api(`/api/${kindOf(state.selected) === 'spec' ? 'spec' : 'report'}?id=${encodeURIComponent(state.selected)}`);
         if (request !== state.detailRequest) return;
         // The same detail under the same project facts, as after a scan that changed nothing shown: keep the nodes that are there.
         const { specify, commandSet, commands } = state.snapshot ?? {};
@@ -878,10 +977,12 @@ function select(id, { pushView = false, fromServer = false } = {}) {
         state.saying = null;
         els.detail.scrollTop = 0;
     }
+    const kind = kindOf(id);
+    state.kind = kind;
     renderBoard();
     loadDetail();
     if (pushView) showView('detail');
-    if (!fromServer) api('/api/focus', { spec: id }).catch(() => {});
+    if (!fromServer && kind === 'spec') api('/api/focus', { spec: id }).catch(() => {});
 }
 
 const WORKFLOW_NOTES = {
@@ -920,6 +1021,7 @@ function applySnapshot(snapshot) {
         state.detail = null;
         state.shown = null;
         state.detailRequest++;
+        state.kind = 'spec';
         state.query = '';
         els.search.value = '';
     }
@@ -929,9 +1031,10 @@ function applySnapshot(snapshot) {
     state.snapshot = snapshot;
     if (same) return loadDetail();
     renderSpecifyChoices();
-    if (state.selected && !snapshot.specs.some(s => s.id === state.selected)) state.selected = null;
+    if (state.selected && ![...snapshot.specs, ...snapshot.reports].some(s => s.id === state.selected)) state.selected = null;
     if (!state.selected && window.matchMedia('(min-width: 761px)').matches) {
-        state.selected = snapshot.selected ?? snapshot.specs.find(s => !s.done)?.id ?? snapshot.specs[0]?.id ?? null;
+        const items = itemsOf(state.kind);
+        state.selected = (state.kind === 'spec' && snapshot.selected) || (items.find(s => !s.done) ?? items[0])?.id || null;
     }
     renderBoard();
     loadDetail();
@@ -951,7 +1054,8 @@ function connect() {
     source.addEventListener('focus', (event) => {
         const { selected } = JSON.parse(event.data);
         if (selected && selected !== state.selected) {
-            if (state.filter !== 'all' && !visibleSpecs().some(s => s.id === selected)) setFilter('all');
+            state.kind = 'spec';
+            if (state.filter !== 'all' && !visibleItems().some(s => s.id === selected)) setFilter('all');
             select(selected, { pushView: true, fromServer: true });
             els.list.querySelector(`[data-id="${CSS.escape(selected)}"]`)?.scrollIntoView({ block: 'nearest' });
         }
@@ -978,6 +1082,8 @@ els.search.addEventListener('input', () => {
 els.detail.addEventListener('click', (event) => {
     const folder = event.target.closest?.('[data-folder]')?.dataset.folder;
     if (folder) return select(folder, { pushView: true });
+    const made = event.target.closest?.('.rp-specs__link[data-path]')?.dataset.path;
+    if (made) return select(made, { pushView: true });
     const file = event.target.closest?.('.file-ref[data-filename]');
     if (file) return openFile(file.dataset);
     const mark = event.target.closest?.('[data-vc-result]');

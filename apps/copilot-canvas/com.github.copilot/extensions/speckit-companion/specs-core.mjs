@@ -7,6 +7,7 @@ import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecLedgerTasks, 
 import { pullRequestOf, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import { factsOf } from './vendor/viewer-node.mjs';
+import { readReports } from './reports.mjs';
 import {
     DEFAULT_SPEC_DIRS,
     buildSpecRow,
@@ -157,6 +158,7 @@ export function buildSnapshot(root, specDirs = resolveSpecDirs(root)) {
         specDirs,
         missingSpecDirectories: !specDirs.some(dir => statSync(join(root, dir), { throwIfNoEntry: false })?.isDirectory()),
         specs: sortSpecs(listSpecFolders(root, specDirs).map(id => scanSpec(root, id, templates))),
+        reports: readReports(root),
     };
 }
 

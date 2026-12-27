@@ -67,6 +67,7 @@ function SpecsFromIdea({ specs }: { specs: LinkedSpec[] }) {
                         <button
                             type="button"
                             class="rp-specs__link"
+                            data-path={spec.path}
                             onClick={() => onAction({ type: 'openFile', filename: spec.path })}
                         >
                             {spec.name}

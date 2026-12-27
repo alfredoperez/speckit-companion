@@ -57,15 +57,18 @@ const SKILL_DIRS = ['.github/skills', '.agents/skills', '.claude/skills'];
 
 /** How this project spells a command: dashed for a skill folder, dotted for a prompt or agent file, and a dotted guess (`registered` false) with the command's body when neither exists. */
 export function resolveCommand(root, command, commandSet = 'companion') {
-    const dotted = dottedName(command, commandSet);
+    return spellCommand(root, dottedName(command, commandSet), commandSet === 'companion' && !STOCK_ONLY.has(command) ? `.specify/extensions/companion/commands/${dottedName(command, commandSet)}.md` : `.specify/templates/commands/${command}.md`);
+}
+
+/** The same for any command by its dotted name; `source` is where its body lies when the project has not registered it. */
+export function spellCommand(root, dotted, source) {
     const dashed = dotted.replace(/\./g, '-');
     const first = candidates => candidates.find(candidate => existsSync(join(root, candidate))) ?? null;
     const skill = first(SKILL_DIRS.map(dir => `${dir}/${dashed}/SKILL.md`));
     if (skill) return { name: dashed, registered: true, instructions: skill };
     const prompt = first([`.github/prompts/${dotted}.prompt.md`, `.github/agents/${dotted}.agent.md`]);
     if (prompt) return { name: dotted, registered: true, instructions: prompt };
-    const body = first([commandSet === 'companion' && !STOCK_ONLY.has(command) ? `.specify/extensions/companion/commands/${dotted}.md` : `.specify/templates/commands/${command}.md`]);
-    return { name: dotted, registered: false, instructions: body };
+    return { name: dotted, registered: false, instructions: first([source]) };
 }
 
 /** Where the command's body lives on disk. */
@@ -105,7 +108,7 @@ export function runInstructionsDoc(commandLine, preamble, body = null) {
 }
 
 /** The sentence that names the command's body, so a chat that did not load the command still runs its steps instead of improvising. */
-function bodySentence(spelling, target) {
+export function bodySentence(spelling, target) {
     if (!spelling?.instructions) return '';
     const { name, instructions } = spelling;
     return spelling.registered

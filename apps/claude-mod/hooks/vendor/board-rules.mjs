@@ -1393,6 +1393,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
     openQuestions: specText ? clarificationsIn(specText).length : 0,
     workflow: typeof ctx?.workflow === "string" ? ctx.workflow : null,
+    source: typeof ctx?.source === "string" ? ctx.source : null,
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,
     hasContext: ctx != null,
     status,
