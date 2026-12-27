@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "Records and checks that said something untrue",
   "branch": "1282-records-and-checks",
-  "currentStep": "implement",
-  "status": "implemented",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -100,6 +100,20 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-27T02:47:40.606Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:54:19.461Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:54:19.686Z"
     }
   ],
   "request": "Six old faults in the records and checks\n\nPart of #1261.\n\nOld review notes said these were left as they were. They are still true.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| `--status` accepts any word, and a made-up one blocks completion until it is repaired | `apps/speckit-extension/scripts/write-context.py:966` |\n| Risk counts the whole git repo, so in a monorepo another folder's changes can force a deeper review | `apps/speckit-extension/scripts/capture.py:685` |\n| After a template override is deleted, runs keep following the old built copy and the doctor says nothing | `apps/speckit-extension/scripts/doctor_checks.py:767` |\n| When converge ran and declined to complete, the doctor says to run converge | `apps/speckit-extension/scripts/doctor_checks.py:379` |\n| \"Converge appended N\" counts every open task, not only the new ones | `apps/speckit-extension/scripts/write-context.py:868` |\n| Checks read as out of date when only spec files changed, if specs live outside the top-level `specs/` or `.specify/` | `packages/viewer/src/node/checkFreshness.ts:8` |\n\n## Done when\n\n- An unknown status is refused, with the list of real ones.\n- Risk counts the project's own changes.\n- The doctor names a built copy whose override is gone.\n- The doctor tells a converge that ran from one that didn't.\n- The count is of new tasks only.\n- A change to a spec's own files never makes its checks out of date.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- The notes come from the reviews of #964, #967, #937, #942 and #966.\n\n</details>",
@@ -134,7 +148,7 @@
   "intent": "Fix seven places where the record or the doctor said something untrue",
   "size": "simple",
   "source": "#1282",
-  "currentTask": "T005",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -182,6 +196,16 @@
       "result": "Snapshots:   0 total · Time:        3.548 s, estimated 15 s · Ran all test suites matching /checkFreshness|specFacts/i.",
       "commit": "371bfdd0",
       "tree": "3b9c0ac0a73468d9c75ee148f467ad8763a87244"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T02:54:19.504Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T02:54:19.552Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T02:54:19.768Z",
+      "added": [],
+      "completed": true
     }
   ]
 }

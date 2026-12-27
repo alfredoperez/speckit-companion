@@ -838,6 +838,11 @@ class BuiltCopyCheck(unittest.TestCase):
             config.write_text("templates:\n  plan:\n    sections:\n      Summary: short\n", encoding="utf-8")
             self.assertEqual(dc.check_built(spec, root=root)[1], [])
             config.unlink()
+            preset = root / ".specify" / "presets" / "team" / "preset.yml"
+            preset.parent.mkdir(parents=True)
+            preset.write_text("provides:\n  templates:\n    - name: plan-template\n      file: custom/plan.md\n", encoding="utf-8")
+            self.assertEqual(dc.check_built(spec, root=root)[1], [])
+            preset.unlink()
             other = root / ".specify" / "extensions" / "team" / "templates" / "plan-template.md"
             other.parent.mkdir(parents=True)
             other.write_text("# Plan\n", encoding="utf-8")

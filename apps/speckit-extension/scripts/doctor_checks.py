@@ -792,7 +792,9 @@ def check_built(feature_dir: Path, ctx: dict | None = None, root: Path | None = 
         if not sources:
             # companion.yml and another extension's template are the other two reasons a build writes a copy.
             asked = ((config.get("templates") or {}).get(command)
-                     or ((config.get("commands") or {}).get(command) or {}).get("template"))
+                     or ((config.get("commands") or {}).get(command) or {}).get("template")
+                     # A preset may keep the template under any file name, and says so in its preset.yml.
+                     or any(name[:-3] in p.read_text(encoding="utf-8") for p in presets.glob("*/preset.yml")))
             if copy.is_file() and not unreadable and not asked and not any(
                     (root / ".specify" / "extensions").glob(f"*/templates/{name}")):
                 seen = True
