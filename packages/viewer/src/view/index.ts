@@ -8,7 +8,7 @@ export { documentTitle, SpecHeader } from './components/SpecHeader';
 export { PageChrome } from './components/PageChrome';
 export { ActivityPanel } from './components/ActivityPanel';
 export { ActivityErrorBoundary } from './components/ActivityErrorBoundary';
-export { OverviewTiming, ConvergeCard, IntentSection, ExpectationsSection, VerifiedSection, DecisionsSection, EarlierDecisionsSection, CoverageSection } from './components/OverviewDossier';
+export { OverviewTiming, ConvergeCard, IntentSection, ExpectationsSection, VerifiedSection, ConcernsSection, DecisionsSection, EarlierDecisionsSection, CoverageSection } from './components/OverviewDossier';
 export { RoadmapSection } from './components/RoadmapSection';
 export { SpecChainSection } from './components/SpecChainSection';
 export { RunStrip } from './components/RunStrip';
@@ -16,7 +16,6 @@ export { TimelineEvent, type TimelineEventProps } from './components/TimelineEve
 export { ElapsedTimer } from './components/ElapsedTimer';
 export { Badge, type BadgeVariant, type BadgeProps } from './components/Badge';
 export { CommentsCard, type CommentsCardProps } from './components/cards/CommentsCard';
-export { ConcernsCard, type ConcernsCardProps } from './components/cards/ConcernsCard';
 export { FilesCard, type FilesCardProps } from './components/cards/FilesCard';
 export { livingSpecChips, LivingSpecLinks, LivingSpecsCard, type LivingSpecsCardProps, type LivingSpecChip } from './components/cards/LivingSpecsCard';
 export { PhasesCard, type PhasesCardProps } from './components/cards/PhasesCard';

@@ -325,7 +325,14 @@ function pickConcerns(ctx: SpecContext): ConcernEntry[] | undefined {
         } else if (entry && typeof entry === 'object') {
             const e = entry as Record<string, unknown>;
             if (typeof e.note === 'string') {
-                out.push({ task: typeof e.task === 'string' ? e.task : undefined, note: e.note });
+                const r = e.resolved as Record<string, unknown> | null | undefined;
+                const how = r && typeof r === 'object' ? optString(r.how) : undefined;
+                out.push({
+                    task: optString(e.task),
+                    step: optString(e.step),
+                    note: e.note,
+                    ...(how && { resolved: { how, by: optString(r!.by), at: optTime(r!.at) } }),
+                });
             }
         }
     }

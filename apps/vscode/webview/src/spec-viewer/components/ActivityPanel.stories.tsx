@@ -453,6 +453,22 @@ export const DossierFailedCheck: Story = {
     },
 };
 
+// Two open concerns, and a solved one behind its fold.
+export const DossierConcerns: Story = {
+    render: () => {
+        viewerState.value = {
+            ...richReasoningState,
+            concerns: [
+                { task: 'T014', note: 'The filter list loads every order; past 5,000 rows it is slow.' },
+                { step: 'implement', note: 'Browser tests did not run: no display on this machine.' },
+                { task: 'T009', note: 'A filter name can be saved twice.', resolved: { how: 'with a unique index on user and name.', by: 'ai', at: '2026-12-26T10:00:00Z' } },
+            ],
+        };
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
 // The worker that checks the requirements failed, so the session did it, and says what it doubts.
 export const DossierCloseOut: Story = {
     render: () => {

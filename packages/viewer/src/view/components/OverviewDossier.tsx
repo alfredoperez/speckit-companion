@@ -527,6 +527,54 @@ function fold<T>(items: T[], shown: number): [T[], T[]] {
     return items.length - shown <= 3 ? [items, []] : [items.slice(0, shown), items.slice(shown)];
 }
 
+const CONCERNS_SHOWN = 5;
+
+function ConcernRows({ items }: { items: NonNullable<ViewerState['concerns']> }) {
+    return (
+        <ul class="dossier-concerns">
+            {items.map((c, i) => (
+                <li key={i}>
+                    <span class="dossier-concerns__from">{c.task ? <code>{c.task}</code> : c.step && capitalize(c.step)}</span>
+                    <div>
+                        <p>{c.note}</p>
+                        {c.resolved && <p><b>Solved</b> {c.resolved.how}</p>}
+                    </div>
+                </li>
+            ))}
+        </ul>
+    );
+}
+
+/** What the run left in doubt, with the solved ones folded. */
+export function ConcernsSection({ state }: { state: ViewerState }) {
+    const open = (state.concerns ?? []).filter(c => !c.resolved);
+    const solved = (state.concerns ?? []).filter(c => c.resolved);
+    if (open.length + solved.length === 0) return null;
+    const [first, rest] = fold(open, CONCERNS_SHOWN);
+    return (
+        <section class="dossier-section" aria-label="Concerns">
+            <SectionHead
+                title="Concerns"
+                count={[open.length > 0 && `${open.length} open`, solved.length > 0 && `${solved.length} solved`].filter(Boolean).join(' · ')}
+                tone={open.length > 0 ? 'warn' : 'good'}
+            />
+            {first.length > 0 && <ConcernRows items={first} />}
+            {rest.length > 0 && (
+                <details class="dossier-more">
+                    <summary>Show {rest.length} more concerns</summary>
+                    <ConcernRows items={rest} />
+                </details>
+            )}
+            {solved.length > 0 && (
+                <details class="dossier-more">
+                    <summary>Show {solved.length} solved</summary>
+                    <ConcernRows items={solved} />
+                </details>
+            )}
+        </section>
+    );
+}
+
 function whoWhen(by?: string, at?: string): string[] {
     const when = at ? formatAbsolute(at) : '';
     return [by && `decided by ${who(by)}`, when && when !== 'unknown' ? when : undefined].filter((x): x is string => Boolean(x));

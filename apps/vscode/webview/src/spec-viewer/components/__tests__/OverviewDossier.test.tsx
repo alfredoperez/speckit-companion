@@ -1,6 +1,6 @@
 /** @jest-environment jsdom */
 import { h, render, type ComponentChild } from 'preact';
-import { IntentSection, OverviewTiming, CoverageSection, DecisionsSection, VerifiedSection } from '../OverviewDossier';
+import { IntentSection, OverviewTiming, CoverageSection, DecisionsSection, VerifiedSection, ConcernsSection } from '../OverviewDossier';
 import type { HistoryEntry, ViewerState } from '../../types';
 import { deriveStepHistory, deriveTimingSummary } from '../../../../../src/features/specs/stepHistoryDerivation';
 import { deriveConvergeResult } from 'speckit-viewer/core/convergeResult';
@@ -699,6 +699,27 @@ describe('request and decision provenance', () => {
         expect(host.querySelector('.dossier-decision__earlier')).toBeNull();
         expect(host.querySelector('.dossier-decision__head')).toBeNull();
         expect(host.querySelector('h3')?.textContent).toBe('Old');
+    });
+});
+
+describe('ConcernsSection', () => {
+    const mount = (concerns: unknown[]) => {
+        const state = deriveViewerState({ currentStep: 'implement', status: 'implemented', history: [], concerns } as never) as unknown as ViewerState;
+        const host = document.createElement('div');
+        render(h(ConcernsSection, { state }), host);
+        return host;
+    };
+    const solved = { note: 'Saved twice', task: 'T009', resolved: { how: 'a unique index', by: 'ai' } };
+
+    it('folds a solved concern with how it was solved, and keeps it out of the open ones', () => {
+        const host = mount(['Slow list', solved]);
+        expect(host.querySelector('.dossier-count')?.textContent).toBe('1 open · 1 solved');
+        expect(host.querySelector('.dossier-section > ul')?.textContent).toBe('Slow list');
+        expect(host.querySelector('details:not([open])')?.textContent).toContain('Solved a unique index');
+    });
+
+    it('draws nothing without concerns', () => {
+        expect(mount([]).innerHTML).toBe('');
     });
 });
 

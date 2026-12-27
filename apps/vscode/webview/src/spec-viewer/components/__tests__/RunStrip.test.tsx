@@ -3,8 +3,9 @@
  */
 
 import { render } from 'preact';
+import { App, setActionHandler } from 'speckit-viewer/view';
 import { RunStrip } from '../RunStrip';
-import { navState, viewerState } from '../../signals';
+import { navState, viewerMode, viewerState } from '../../signals';
 import { mockNavState } from '../__stories__/mockData';
 import { StepTab } from '../StepTab';
 import { FooterActions } from '../FooterActions';
@@ -64,6 +65,40 @@ describe('the header facts', () => {
     ])('counts the checks: %s', (_name, verified, text) => {
         viewerState.value = { ...finished, verified } as unknown as ViewerState;
         expect(fact('checks')).toBe(text);
+    });
+});
+
+describe('the concerns fact', () => {
+    const drawn = (concerns: unknown[]) => {
+        viewerState.value = { ...journaled(['T001']), concerns } as unknown as ViewerState;
+        navState.value = mockNavState({ landing: 'document', activityPanelEnabled: true });
+        const container = document.createElement('div');
+        render(<RunStrip />, container);
+        return container.querySelector<HTMLElement>('[data-fact="concerns"]');
+    };
+    const solved = { note: 'b', resolved: { how: 'fixed' } };
+
+    it('counts only open concerns, and none when all are solved', () => {
+        expect(drawn([{ note: 'a' }, solved])?.textContent).toBe('1 concern');
+        expect(drawn([solved])).toBeNull();
+    });
+
+    it('opens the Overview at the concerns on the first press, and tells the host', async () => {
+        const sent: unknown[] = [];
+        setActionHandler(action => sent.push(action));
+        Element.prototype.scrollIntoView = jest.fn();
+        window.matchMedia = jest.fn().mockReturnValue({ matches: true });
+        viewerMode.value = 'document';
+        viewerState.value = { ...journaled(['T001']), concerns: [{ note: 'a' }] } as unknown as ViewerState;
+        const container = document.body.appendChild(document.createElement('div'));
+        render(<App />, container);
+        container.querySelector<HTMLElement>('[data-fact="concerns"] button')!.click();
+        await new Promise(done => requestAnimationFrame(done));
+        expect(document.activeElement?.getAttribute('aria-label')).toBe('Concerns');
+        expect(sent).toContainEqual({ type: 'overviewChosen' });
+        render(null, container);
+        container.remove();
+        viewerMode.value = null;
     });
 });
 

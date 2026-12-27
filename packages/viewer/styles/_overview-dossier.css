@@ -622,6 +622,34 @@
     overflow-wrap: anywhere;
 }
 
+/* ── Concerns: where each came from, then what it says ── */
+
+.dossier-concerns {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dossier-concerns li {
+    padding: var(--sk-space-3) 0;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: var(--sk-space-3);
+    border-top: 1px solid var(--sk-border);
+    color: var(--sk-text-body);
+}
+
+.dossier-concerns p {
+    margin: 0;
+    max-width: 72ch;
+    overflow-wrap: anywhere;
+}
+
+.dossier-concerns__from {
+    color: var(--sk-text-label);
+    font-size: 12px;
+}
+
 /* ── Decisions: numbered choices with why / rejected ── */
 
 .dossier-decision {

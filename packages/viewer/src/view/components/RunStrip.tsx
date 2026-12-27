@@ -1,4 +1,6 @@
-import { navState, showingOverview, viewerState } from '../signals';
+import { onAction } from '../host';
+import { landOn } from '../land';
+import { navState, overviewAvailable, showingOverview, viewerMode, viewerState } from '../signals';
 import { heroStats, formatActiveTime } from '../../core/activityHeroModel';
 
 /**
@@ -8,6 +10,15 @@ import { heroStats, formatActiveTime } from '../../core/activityHeroModel';
 
 /** Least → most important; the CSS hides by this key as width runs out. */
 type FactKey = 'timing' | 'checks' | 'traced' | 'concerns' | 'converge' | 'tasks';
+
+function goToConcerns(): void {
+    viewerMode.value = 'overview';
+    onAction({ type: 'overviewChosen' });
+    requestAnimationFrame(() => {
+        const section = document.querySelector<HTMLElement>('.dossier-section[aria-label="Concerns"]');
+        if (section) landOn(section, 'start');
+    });
+}
 
 export function RunStrip() {
     const vs = viewerState.value;
@@ -60,7 +71,9 @@ export function RunStrip() {
                     data-fact={f.key}
                     class={f.warning ? 'run-strip__fact run-strip__fact--warning' : 'run-strip__fact'}
                 >
-                    {f.value}
+                    {f.key === 'concerns' && overviewAvailable.value
+                        ? <button type="button" class="run-strip__link" onClick={goToConcerns}>{f.value}</button>
+                        : f.value}
                 </span>
             ))}
             {vs.prUrl && (

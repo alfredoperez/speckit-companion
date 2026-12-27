@@ -15,6 +15,7 @@ export interface HeroStats {
     coverageTotal?: number;
     /** The checks by outcome, in the header's words. */
     checks?: { value: string; warning: boolean };
+    /** Concerns nobody has solved yet. */
     concerns?: number;
     /** Milliseconds of extension-stamped (trusted) step time; undefined when none. */
     trustedActiveMs?: number;
@@ -45,9 +46,8 @@ export function heroStats(state: ViewerState): HeroStats {
         stats.checks = checksFact(state.verified);
     }
 
-    if (state.concerns && state.concerns.length > 0) {
-        stats.concerns = state.concerns.length;
-    }
+    const open = (state.concerns ?? []).filter(c => !c.resolved).length;
+    if (open > 0) stats.concerns = open;
 
     let trusted = 0;
     for (const entry of Object.values(state.stepHistory ?? {})) {

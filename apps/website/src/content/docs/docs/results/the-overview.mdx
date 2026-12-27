@@ -89,6 +89,10 @@ A row that was run reads `at 4f2c9a1`, the commit it ran on. When files outside 
 
 Two more lines say how far to trust the rest. **Requirements check** names who compared the code with the requirements: a second assistant that did not write the code, the assistant that wrote it, or nobody when the check was skipped. If a second assistant failed first, the line says what it left behind. **Least sure about** is the assistant's answer to "What are you least sure about?", so start your own review there.
 
+### Concerns
+
+What the run left in doubt, each with the task or step that raised it. The count in the header holds the open ones and brings you here. A concern a later step solved moves behind "Show N solved", with how it was solved. A run with no concerns has no such region.
+
 ### Decisions
 
 Each decision keeps the choice, the reason, what was turned down, and who decided it and when: the assistant, or you when a step stopped to ask. A decision made again keeps its earlier answer, struck through beneath it. Up to six show. A longer list shows the first three and puts the rest behind "Show N more decisions". [Review with comments](/docs/steps/review-with-comments) is how you say one is wrong.
@@ -124,7 +128,7 @@ Assumed and weak rows count as covered, but the count stays a warning until ever
 
 ### Run log
 
-Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when. It also lists the concerns, the files the run changed and your comments.
+Collapsed until you open it: the latest activity, when each step started and ended, how long each Clarify, Analyze and Checklist run took, and one line per task with who recorded it and when. It also lists the files the run changed and your comments.
 
 <DocFigure
   src="live-run-log.png"

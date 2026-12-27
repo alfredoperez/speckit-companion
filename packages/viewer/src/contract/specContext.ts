@@ -524,7 +524,11 @@ export interface TaskSummary {
 
 export interface ConcernEntry {
     task?: string;
+    /** The step that recorded it. */
+    step?: string;
     note: string;
+    /** How a later step solved it; absent while it is open. */
+    resolved?: { how: string; by?: string; at?: string };
 }
 
 export interface AmendmentEntry {

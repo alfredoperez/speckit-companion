@@ -119,7 +119,16 @@
               "note": { "type": "string", "minLength": 1 },
               "step": { "type": "string" },
               "kind": { "type": "string" },
-              "task": { "type": "string" }
+              "task": { "type": "string" },
+              "resolved": {
+                "type": "object",
+                "required": ["how"],
+                "properties": {
+                  "how": { "type": "string", "minLength": 1 },
+                  "by": { "type": "string" },
+                  "at": { "type": "string" }
+                }
+              }
             }
           }
         ]

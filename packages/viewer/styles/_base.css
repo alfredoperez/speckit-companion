@@ -107,6 +107,20 @@ body {
 
 .run-strip__pr:hover { text-decoration: underline; }
 
+.run-strip__link {
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+.run-strip__link:hover { text-decoration-style: solid; }
+
 /* The facts yield from the least important end as the pane narrows: first the
    time and the checks, then everything but the way back to the Overview. */
 @container viewer (max-width: 1100px) {

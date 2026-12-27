@@ -36,7 +36,12 @@ const idList = z.union([
     z.array(z.string()),
     z.string().transform((ids) => ids.split(',').map((id) => id.trim()).filter(Boolean)),
 ]);
-const concern = z.looseObject({ task: z.string().optional(), note: z.string() });
+const concern = z.looseObject({
+    task: z.string().optional(),
+    step: z.string().optional(),
+    note: z.string(),
+    resolved: z.looseObject({ how: z.string(), by: z.string().optional(), at: z.string().optional() }).optional(),
+});
 const amendment = z.looseObject({
     what: z.string(),
     why: z.string().optional(),

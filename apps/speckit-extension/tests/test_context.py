@@ -1207,6 +1207,13 @@ class MarkCompleteTests(unittest.TestCase):
         self.assertEqual(_ctx(self.fd)["concerns"], [{"note": "no test runner in this sandbox", "step": "implement"}])
         self.assertNotIn("Warning", err)
 
+    def test_a_solved_concern_does_not_explain_a_run_with_nothing_verified(self) -> None:
+        self._implemented_spec()
+        solved = {"note": "slow list", "resolved": {"how": "paged"}}
+        self._set(concerns=[solved])
+        self._complete()
+        self.assertEqual(_ctx(self.fd)["concerns"], [solved, self.UNVERIFIED])
+
     def test_a_non_list_verified_counts_as_nothing_verified(self) -> None:
         self._implemented_spec()
         self._set(verified="yes")
