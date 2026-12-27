@@ -120,8 +120,10 @@ describe('answering it', () => {
     });
 
     it('gives nothing when the run moves on while the terminal starts, and can be pressed again', async () => {
-        paused('ddd', 'review-spec');
-        mockReady = () => paused('ddd', 'review-plan');
+        // Both steps' names are as long, so with one time the two files look the same.
+        const pausedAtOnce = (step: string) => { paused('ddd', step); fs.utimesSync(path.join(root, '.specify/workflows/runs/ddd/state.json'), 1, 1); };
+        pausedAtOnce('review-spec');
+        mockReady = () => pausedAtOnce('review-plan');
         expect(await answer('ddd', 'review-spec', 'approve')).toEqual(ELSEWHERE);
         expect([ran, typed]).toEqual([[], []]);
         mockReady = () => undefined;

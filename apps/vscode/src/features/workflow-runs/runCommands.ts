@@ -6,7 +6,7 @@ import { createTempFile } from '../../core/utils/tempFileUtils';
 import { runInTerminal } from '../../core/utils/terminalUtils';
 import { SETUP_ID_PATTERN } from '../../protocol/setup';
 import { inputsOf, readDefinition } from './runDefinition';
-import { SpecRun, readFailedRun, readSpecRun } from './specRuns';
+import { SpecRun, forgetRuns, readFailedRun, readSpecRun } from './specRuns';
 
 /** Means the same to every shell between double quotes. */
 const PLAIN = /^[\w .,:/@+=-]*$/;
@@ -119,6 +119,7 @@ export async function answerRun(root: string, specDirectory: string, pressed: Pr
 async function answer(root: string, read: () => SpecRun | null, pressed: Pressed): Promise<void> {
     // Another window may have answered since the button was drawn, so the run's files are read again.
     const still = (): SpecRun | null => {
+        forgetRuns();
         const now = read();
         return now?.runId === pressed.runId && now.step === pressed.step && now.stamp === (pressed.stamp ?? now.stamp) ? now : null;
     };
