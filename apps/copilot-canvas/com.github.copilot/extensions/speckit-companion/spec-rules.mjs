@@ -166,6 +166,7 @@ export function statusFromSteps(steps) {
 
 /** A row with one step shown as running: the step a caller knows is in flight, whatever the record or the files say. */
 export function withRunningStep(row, step) {
+    if (step === 'converge') return { ...row, next: null, converging: true };
     const steps = { ...row.steps, [step]: 'in-progress' };
     const status = RUNNING_STATUS[step];
     return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
@@ -206,6 +207,12 @@ function reconcileSteps(ctx, recorded, fromFiles, recordLive) {
     return PIPELINE_STEPS.every(step => steps[step] === recorded[step]) ? null : steps;
 }
 
+/** Stock converge leaves one trace, a `Phase N: Convergence` section for what it found; with every task ticked, it ran and its work is built. */
+function addedByConvergeAreBuilt(tasksText) {
+    const phases = phaseProgress(tasksText ?? '');
+    return phases.some(phase => /\bConvergence$/.test(phase.name)) && phases.every(phase => phase.checked === phase.total);
+}
+
 /** The step a finished run asks for next: tasks still open are built before converge checks the code. Null while a step runs, waits for a person, or the spec is complete. */
 function nextStep({ done, planQuestion, converging, steps, tasks }) {
     if (done || planQuestion || converging || PIPELINE_STEPS.some(step => steps[step] === 'in-progress')) return null;
@@ -232,7 +239,8 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
     const reconciled = ctx ? reconcileSteps(ctx, recorded, fromFiles, recordLive) : null;
     const steps = reconciled ?? recorded ?? fromFiles;
     const recordedStatus = typeof ctx?.status === 'string' ? ctx.status : null;
-    const status = reconciled && !TERMINAL.has(recordedStatus) ? statusFromSteps(steps) : recordedStatus;
+    const reached = reconciled && !TERMINAL.has(recordedStatus) ? statusFromSteps(steps) : recordedStatus;
+    const status = !recordLive && reached === 'implemented' && addedByConvergeAreBuilt(tasksText) ? 'completed' : reached;
     const history = Array.isArray(ctx?.history) ? ctx.history : [];
     const lastActivity = history.reduce((max, e) => (typeof e?.at === 'string' && e.at > max ? e.at : max), '') || null;
     const done = status ? TERMINAL.has(status) : steps.implement === 'completed';

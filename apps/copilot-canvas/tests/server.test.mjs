@@ -595,6 +595,51 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         }
     });
 
+    const BUILT = { ...SPECIFIED, currentStep: 'implement', status: 'implemented' };
+    const TICKED = '- [x] T001 One\n- [x] T002 Two\n';
+
+    it('completes the spec once a converge it sent ends with nothing added', async () => {
+        const { board, sent, row, write, context } = await open({ record: BUILT });
+        try {
+            write('plan.md', '# Plan\n');
+            write('tasks.md', TICKED);
+            board.rescan();
+            await board.run(SPEC, 'converge');
+            assert.equal(row().converging, true, 'it shows as running');
+            board.began(sent.at(-1));
+            board.settle();
+            assert.equal(row().status, 'completed');
+            assert.equal(row().next, null);
+            assert.deepEqual(context().history.slice(-2).map(e => [e.step, e.kind, e.by]), [['converge', 'start', 'extension'], ['converge', 'complete', 'extension']]);
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('does not complete the spec when converge was cut short, or added tasks', async () => {
+        const { board, row, write, context } = await open({ record: BUILT });
+        try {
+            write('plan.md', '# Plan\n');
+            write('tasks.md', TICKED);
+            board.rescan();
+            await board.run(SPEC, 'converge');
+            board.settle(undefined, { cutShort: true });
+            assert.deepEqual(context(), BUILT);
+            assert.equal(row().next, 'converge');
+            await board.run(SPEC, 'converge');
+            write('tasks.md', `${TICKED}\n## Phase 2: Convergence\n\n- [ ] T003 Add the guard per FR-008 (missing)\n`);
+            board.settle();
+            assert.deepEqual(context(), BUILT);
+            assert.equal(row().next, 'implement');
+            write('tasks.md', `${TICKED}\n## Phase 2: Convergence\n\n- [x] T003 Add the guard per FR-008 (missing)\n`);
+            board.rescan();
+            assert.equal(row().status, 'completed', 'converge ran, and what it added is built');
+            assert.equal(row().next, null);
+        } finally {
+            await board.close();
+        }
+    });
+
     it('opens the contracts, and shows a schema as code', async () => {
         const { root, board, write } = await open({ record: SPECIFIED });
         try {

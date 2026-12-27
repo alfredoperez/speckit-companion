@@ -8,6 +8,7 @@
 .dossier {
     width: min(100%, 1020px);
     margin: 0 auto;
+    overflow-wrap: break-word;
 }
 
 /* In the viewer the Overview starts on the documents' left edge. */
