@@ -71,7 +71,7 @@ commands:
           - { type: node, ref: debug-timing }
 ```
 
-From a source checkout, `python3 apps/speckit-extension/scripts/build.py --debug` puts it in every command, and a plain rebuild removes it. Never commit an instrumented body.
+From a source checkout, `python3 apps/speckit-extension/scripts/build.py --debug` puts it in the pipeline commands, and a plain rebuild removes it. Never commit an instrumented body.
 
 ## Lifecycle hooks
 
