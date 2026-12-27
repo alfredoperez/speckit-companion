@@ -667,6 +667,11 @@ export function providerDispatchesToTerminal(type: AIProviderType): boolean {
     return !EDITOR_DISPATCH_PROVIDERS.has(type);
 }
 
+/** An editor chat has no terminal to watch, so one that did not take the prompt throws, as a terminal that fails does. */
+export function chatTook(took: boolean, chat: string): void {
+    if (!took) throw new Error(`Nothing was sent, because ${chat} did not open.`);
+}
+
 /** The project a prompt about this path runs in: the path's own in a terminal, the window's in an editor panel, which cannot change folder. */
 export function dispatchRoot(target: string | undefined): string | undefined {
     return providerDispatchesToTerminal(getConfiguredProviderType()) ? getProjectRootForPath(target) : getProjectRoot();

@@ -3,7 +3,6 @@ import { Timing } from '../../constants';
 import {
     executeCommandInHiddenTerminal,
     ExecuteInHiddenTerminalOptions,
-    RUN_ANYWAY,
     runInTerminal,
     shellIntegrationExpected,
     shellRunIn,
@@ -87,7 +86,7 @@ describe('runInTerminal', () => {
             const terminal = mock.createMockTerminal({ shellIntegration: false });
             const pending = runInTerminal(terminal, 'claude');
             await jest.advanceTimersByTimeAsync(90_000);
-            expect(showInformationMessage).toHaveBeenCalled();
+            expect(vscode.window.withProgress).toHaveBeenCalled();
 
             terminal.__activateShellIntegration();
             const run = await pending;
@@ -102,7 +101,7 @@ describe('runInTerminal', () => {
             terminal.__activateShellIntegration();
             await pending;
             await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs * 2);
-            expect(showInformationMessage).not.toHaveBeenCalled();
+            expect(vscode.window.withProgress).not.toHaveBeenCalled();
         });
 
         it('fails without typing when the terminal is closed before its shell is ready', async () => {
@@ -117,94 +116,56 @@ describe('runInTerminal', () => {
     });
 
     describe('the notice while the shell keeps a command waiting', () => {
-        it('appears after the short delay as one short sentence with a Run button', async () => {
+        const withProgress = vscode.window.withProgress as jest.Mock;
+        const runItem = () => (vscode.window.createStatusBarItem as jest.Mock).mock.results.at(-1)!.value;
+        const clickRun = () => (vscode.commands.registerCommand as jest.Mock).mock.calls.find(([id]) => id === runItem().command)![1]();
+
+        beforeEach(() => withProgress.mockClear());
+
+        it('appears after the short delay, and closes by itself once the command runs', async () => {
             const terminal = mock.createMockTerminal({ shellIntegration: false });
-            void runInTerminal(terminal, 'claude');
+            const pending = runInTerminal(terminal, 'claude');
 
             await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs - 1);
-            expect(showInformationMessage).not.toHaveBeenCalled();
+            expect(withProgress).not.toHaveBeenCalled();
             await jest.advanceTimersByTimeAsync(1);
 
-            expect(showInformationMessage).toHaveBeenCalledTimes(1);
-            expect(showInformationMessage).toHaveBeenCalledWith(
-                'The SpecKit terminal is waiting for an answer. Answer it there, or click Run.',
-                'Run',
-            );
-            expect(WAITING_FOR_ANSWER_NOTICE.length).toBeLessThanOrEqual(80);
-            expect(vscode.window.withProgress).not.toHaveBeenCalled();
+            expect(withProgress).toHaveBeenCalledTimes(1);
+            expect(withProgress.mock.calls[0][0]).toMatchObject({ title: WAITING_FOR_ANSWER_NOTICE });
+            expect(showInformationMessage).not.toHaveBeenCalled();
+            const closed = jest.fn();
+            void withProgress.mock.results[0].value.then(closed);
+            await flush();
+            expect(closed).not.toHaveBeenCalled();
+
             terminal.__activateShellIntegration();
-        });
-
-        it('sends the command when the user clicks Run', async () => {
-            const click = deferred<string | undefined>();
-            showInformationMessage.mockReturnValueOnce(click.promise);
-            const terminal = mock.createMockTerminal({ shellIntegration: false });
-            const pending = runInTerminal(terminal, 'claude "$(cat /tmp/prompt.md)"');
-
-            await jest.advanceTimersByTimeAsync(120_000);
-            expect(terminal.__typed()).toEqual([]);
-
-            click.resolve(RUN_ANYWAY);
-            const run = await pending;
-            expect(terminal.sendText).toHaveBeenCalledWith('claude "$(cat /tmp/prompt.md)"', true);
-            expect(terminal.__typed()).toHaveLength(1);
-            expect(run.via).toBe('send-text');
+            await pending;
+            await flush();
+            expect(closed).toHaveBeenCalled();
         });
 
         it('keeps a typed-but-not-entered command unentered when Run is clicked', async () => {
-            showInformationMessage.mockResolvedValueOnce(RUN_ANYWAY);
             const terminal = mock.createMockTerminal({ shellIntegration: false });
             const pending = runInTerminal(terminal, 'claude "/speckit-plan"', { autoExecute: false });
             await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs);
+            clickRun();
             await pending;
             expect(terminal.sendText).toHaveBeenCalledWith('claude "/speckit-plan"', false);
         });
 
-        it('does nothing when Run is clicked after integration already ran the command', async () => {
-            const click = deferred<string | undefined>();
-            showInformationMessage.mockReturnValueOnce(click.promise);
-            const terminal = mock.createMockTerminal({ shellIntegration: false });
-            const pending = runInTerminal(terminal, 'claude');
-            await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs);
-
-            terminal.__activateShellIntegration();
-            await pending;
-            click.resolve(RUN_ANYWAY);
-            await flush();
-
-            expect(terminal.__typed()).toEqual([{ via: 'executeCommand', text: 'claude', enter: true }]);
-        });
-
-        it('does nothing when the notice is dismissed, and keeps waiting', async () => {
-            showInformationMessage.mockResolvedValueOnce(undefined);
-            const terminal = mock.createMockTerminal({ shellIntegration: false });
-            const pending = runInTerminal(terminal, 'claude');
-            await jest.advanceTimersByTimeAsync(60_000);
-            expect(terminal.__typed()).toEqual([]);
-
-            terminal.__activateShellIntegration();
-            await pending;
-            expect(terminal.__commands()).toEqual(['claude']);
-        });
-
-        it('keeps a Run item in the status bar after the toast is dismissed, which sends the command when clicked', async () => {
-            showInformationMessage.mockResolvedValueOnce(undefined);
-            const registerCommand = vscode.commands.registerCommand as jest.Mock;
-            const createStatusBarItem = vscode.window.createStatusBarItem as jest.Mock;
+        it('sends the command when Run is clicked in the status bar', async () => {
             const terminal = mock.createMockTerminal({ name: 'SpecKit - Constitution', shellIntegration: false });
             const pending = runInTerminal(terminal, 'claude');
             await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs + 60_000);
-
-            const item = createStatusBarItem.mock.results[createStatusBarItem.mock.results.length - 1].value;
-            expect(item.show).toHaveBeenCalled();
-            expect(item.tooltip).toContain('"SpecKit - Constitution" terminal');
-            const [, onRun] = registerCommand.mock.calls.find(([id]) => id === item.command)!;
+            expect(runItem().show).toHaveBeenCalled();
+            expect(runItem().tooltip).toContain('"SpecKit - Constitution" terminal');
             expect(terminal.__typed()).toEqual([]);
 
-            onRun();
-            await pending;
+            clickRun();
+            const run = await pending;
+            expect(run.via).toBe('send-text');
             expect(terminal.sendText).toHaveBeenCalledWith('claude', true);
-            expect(item.dispose).toHaveBeenCalled();
+            expect(runItem().dispose).toHaveBeenCalled();
         });
 
         it('removes the status bar Run item once the shell reports ready', async () => {
@@ -226,7 +187,7 @@ describe('runInTerminal', () => {
             await jest.advanceTimersByTimeAsync(Timing.shellWaitNoticeMs);
 
             expect(terminal.show).toHaveBeenCalledWith(true);
-            expect(showInformationMessage).toHaveBeenCalledWith(WAITING_FOR_ANSWER_NOTICE, RUN_ANYWAY);
+            expect(withProgress).toHaveBeenCalled();
             await jest.advanceTimersByTimeAsync(5 * 60_000);
             expect(terminal.__typed()).toEqual([]);
 

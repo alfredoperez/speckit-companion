@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { AIProviders, Commands } from '../core/constants';
 import { SpecKitDetector } from '../speckit/detector';
-import { IAIProvider, AIExecutionResult } from './aiProvider';
+import { IAIProvider, AIExecutionResult, chatTook } from './aiProvider';
 import { splitContextPreamble, cleanCommandArg } from './promptBuilder';
 
 /**
@@ -300,7 +300,7 @@ export class IdeChatProvider implements IAIProvider {
      * IAIProvider return type.
      */
     async executeInTerminal(prompt: string, _title?: string): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToChat(prompt);
+        chatTook(await this.dispatchToChat(prompt), "the editor's chat");
         return undefined;
     }
 
@@ -310,7 +310,7 @@ export class IdeChatProvider implements IAIProvider {
      * as success.
      */
     async executeHeadless(prompt: string): Promise<AIExecutionResult> {
-        await this.dispatchToChat(prompt);
+        chatTook(await this.dispatchToChat(prompt), "the editor's chat");
         return { exitCode: undefined };
     }
 
@@ -319,7 +319,7 @@ export class IdeChatProvider implements IAIProvider {
      * to the host chat like any other prompt. Returns `undefined`.
      */
     async executeSlashCommand(command: string, _title?: string, _autoExecute?: boolean): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToChat(command);
+        chatTook(await this.dispatchToChat(command), "the editor's chat");
         return undefined;
     }
 }

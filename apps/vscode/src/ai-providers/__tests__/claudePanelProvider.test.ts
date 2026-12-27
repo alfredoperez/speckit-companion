@@ -66,19 +66,22 @@ describe('ClaudePanelProvider', () => {
             expect(uri).not.toContain('spec.md');
         });
 
-        it('warns and does not open the panel when the extension is not installed', async () => {
+        it('fails, with a warning, when the extension is not installed', async () => {
             (vscode.extensions.getExtension as jest.Mock).mockReturnValue(undefined);
 
-            await provider.executeSlashCommand('/speckit-tasks');
+            await expect(provider.executeSlashCommand('/speckit-tasks')).rejects.toThrow('did not open');
 
             expect(vscode.env.openExternal).not.toHaveBeenCalled();
             expect(vscode.window.showWarningMessage).toHaveBeenCalled();
         });
 
-        it('never throws when openExternal rejects', async () => {
-            (vscode.env.openExternal as jest.Mock).mockRejectedValue(new Error('boom'));
+        it.each([
+            ['refuses', () => Promise.resolve(false)],
+            ['throws', () => Promise.reject(new Error('boom'))],
+        ])('fails, so the step is not left running, when the panel link %s', async (_how, open) => {
+            (vscode.env.openExternal as jest.Mock).mockImplementation(open);
 
-            await expect(provider.executeSlashCommand('/speckit-tasks')).resolves.toBeUndefined();
+            await expect(provider.executeInTerminal('/speckit-tasks')).rejects.toThrow('did not open');
             expect(vscode.window.showWarningMessage).toHaveBeenCalled();
         });
     });

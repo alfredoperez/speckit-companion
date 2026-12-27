@@ -141,7 +141,7 @@ const FOOTER_ACTION_HANDLERS: Record<
   [FooterActionIds.APPROVE]: (dir, deps, words) => handleApprove(dir, deps, words),
   [FooterActionIds.START]: (dir, deps, words) => handleApprove(dir, deps, words),
   [FooterActionIds.CONVERGE]: async (dir, deps) => {
-    await vscode.commands.executeCommand(Commands.converge, deps.getInstance(dir)?.state.changeRoot || dir);
+    await vscode.commands.executeCommand(Commands.converge, dir);
   },
   [FooterActionIds.IMPLEMENT_GAPS]: (dir, deps, words) => handleImplementGaps(dir, deps, words),
   [FooterActionIds.AMEND]: (dir, deps, words) => handleAmend(dir, deps, words),
@@ -569,7 +569,7 @@ async function executeStepInTerminal(
       step: step.name,
       targetPath,
       specDirectory,
-      promptSpecDir: targetPath,
+      promptSpecDir: specDirectory,
       refinementContext,
     },
     {
@@ -639,12 +639,13 @@ async function dispatchEnhancement(
   command: EnhancementCommand,
   source: "enhancement" | "workflow",
   targetPath: string,
+  specDirectory: string,
   deps: MessageHandlerDependencies,
 ): Promise<void> {
   const label = command.title || command.name || "Enhancement";
   const rawPrompt = `${command.command} "${targetPath}"`;
   const isMultiStep = command.command.includes(":auto");
-  const prompt = isMultiStep ? buildLifecyclePrompt(rawPrompt, targetPath) : rawPrompt;
+  const prompt = isMultiStep ? buildLifecyclePrompt(rawPrompt, specDirectory) : rawPrompt;
   deps.outputChannel.appendLine(
     `[SpecViewer] Executing ${source} command "${label}": ${rawPrompt}`,
   );
@@ -666,7 +667,7 @@ async function handleClarify(
   // Source 1: custom commands from settings.
   for (const cmd of customCommandsFromConfig()) {
     if (matchesCommand(cmd, buttonCommand, docType, currentStep)) {
-      await dispatchEnhancement(cmd, "enhancement", targetPath, deps);
+      await dispatchEnhancement(cmd, "enhancement", targetPath, specDirectory, deps);
       return;
     }
   }
@@ -676,9 +677,9 @@ async function handleClarify(
   // and step tracking match invoking it from the Command Palette.
   if (buttonCommand && isOptionalCommand(buttonCommand)) {
     deps.outputChannel.appendLine(
-      `[SpecViewer] Executing optional command "${buttonCommand}" for: ${targetPath}`,
+      `[SpecViewer] Executing optional command "${buttonCommand}" for: ${specDirectory}`,
     );
-    await vscode.commands.executeCommand(buttonCommand, targetPath);
+    await vscode.commands.executeCommand(buttonCommand, specDirectory);
     return;
   }
 

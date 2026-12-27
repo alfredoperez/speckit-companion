@@ -24,7 +24,7 @@ import {
 } from "./panelStateComputer";
 import { PanelInstance, PanelRegistry } from "./panelRegistry";
 import { getAIProvider } from "../../extension";
-import { getConfiguredProviderType, elsewhereNote } from "../../ai-providers/aiProvider";
+import { dispatchRoot, getConfiguredProviderType, elsewhereNote } from "../../ai-providers/aiProvider";
 import {
   calculatePhases,
   calculateTaskCompletion,
@@ -1451,7 +1451,7 @@ export class SpecViewerProvider {
             specCtx,
             wfSteps,
             await fs.promises.readFile(path.join(specDirectory, "tasks.md"), "utf-8").catch(() => ""),
-            isCompanionInstalled(getProjectRootForPath(specDirectory) ?? ""),
+            isCompanionInstalled(dispatchRoot(specDirectory) ?? ""),
           ) as CoreViewerState['footer'],
         };
       }

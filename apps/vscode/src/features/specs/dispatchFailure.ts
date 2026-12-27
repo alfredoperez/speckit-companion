@@ -12,7 +12,7 @@ type DispatchResult = vscode.Terminal | null | undefined | void;
 export interface StepDispatchWatch {
     /** Call once the dispatch's own start has been written. */
     started(): void;
-    /** Run the dispatch: a throw puts the run back and rethrows; otherwise the command's exit is watched in the background. */
+    /** Run the dispatch: a throw, or a null for a command that was not sent, puts the run back; otherwise the command's exit is watched in the background. */
     run<T extends DispatchResult>(dispatch: () => Promise<T>): Promise<T>;
     /** Settles once the command's exit has been judged; a non-zero exit soon after it started, before anything was recorded, is reported. */
     attach(terminal: DispatchResult): Promise<void>;
@@ -63,15 +63,19 @@ export function watchStepDispatch(options: StepDispatchWatchOptions): StepDispat
             started = readPosition(specDir);
         },
         async run(dispatch) {
+            const putBack = async () => {
+                if (started && from && runUntouchedSince(readSpecContextSafely(specDir), started)) {
+                    await retractStepStart(specDir, step, from, started);
+                }
+            };
             let result;
             try {
                 result = await dispatch();
             } catch (err) {
-                if (started && from && runUntouchedSince(readSpecContextSafely(specDir), started)) {
-                    await retractStepStart(specDir, step, from, started);
-                }
+                await putBack();
                 throw err;
             }
+            if (result === null) await putBack();
             void watch.attach(result);
             return result;
         },

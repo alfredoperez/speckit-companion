@@ -103,14 +103,13 @@ function watchExecutionEnd(
     return new Promise(resolve => pendingEnds.set(execution, { terminal, resolve }));
 }
 
-export const WAITING_FOR_ANSWER_NOTICE = 'The SpecKit terminal is waiting for an answer. Answer it there, or click Run.';
-export const RUN_ANYWAY = 'Run';
+export const WAITING_FOR_ANSWER_NOTICE = 'Answer the SpecKit terminal, or click Run SpecKit command in the status bar.';
 
 type ShellReady = 'integration' | 'run' | 'closed';
 
 let waitCount = 0;
 
-/** A dismissed or unseen toast must not strand the command, so a Run item stays in the status bar until the wait ends. */
+/** Runs the command without an answer. It stays in the status bar until the wait ends, since the notice can be dismissed. */
 function runItemInStatusBar(terminal: vscode.Terminal, onRun: () => void): vscode.Disposable {
     const id = `speckit.runWaitingTerminalCommand.${++waitCount}`;
     const command = vscode.commands.registerCommand(id, onRun);
@@ -145,9 +144,11 @@ function waitForPromptOrRun(terminal: vscode.Terminal, hidden: boolean): Promise
         const noticeTimer = setTimeout(() => {
             if (hidden) terminal.show(true);
             subscriptions.push(runItemInStatusBar(terminal, () => finish('run')));
-            void Promise.resolve(vscode.window.showInformationMessage(WAITING_FOR_ANSWER_NOTICE, RUN_ANYWAY)).then(choice => {
-                if (choice === RUN_ANYWAY) finish('run');
-            });
+            // A plain message can't be taken down once the command runs; a progress one closes when its task ends.
+            void vscode.window.withProgress(
+                { location: vscode.ProgressLocation.Notification, title: WAITING_FOR_ANSWER_NOTICE },
+                () => new Promise<void>(done => { settled ? done() : subscriptions.push({ dispose: done }); }),
+            );
         }, Timing.shellWaitNoticeMs);
     });
 }

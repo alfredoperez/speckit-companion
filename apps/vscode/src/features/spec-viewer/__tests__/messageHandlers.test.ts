@@ -273,6 +273,17 @@ describe('messageHandlers - clarify (built-in optional commands)', () => {
         expect(deps.executeInTerminal).not.toHaveBeenCalled();
     });
 
+    it('names the spec, not the change that holds it, so the step is recorded on the spec', async () => {
+        const deps = createMockDeps();
+        const instance = deps.getInstance(SPEC_DIR)!;
+        (deps.getInstance as jest.Mock).mockReturnValue({ ...instance, state: { ...instance.state, changeRoot: '/change' } });
+        const handler = createMessageHandlers(SPEC_DIR, deps);
+
+        await handler({ type: 'clarify', command: 'speckit.clarify' } as any);
+
+        expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.clarify', SPEC_DIR);
+    });
+
     it('sends Create GitHub issues through its registered command, like the other optional commands', async () => {
         const deps = createMockDeps();
         const handler = createMessageHandlers(SPEC_DIR, deps);
@@ -1435,6 +1446,19 @@ describe("recording a start for a project's added step (US3)", () => {
     it('writes a start for the added step it dispatches', async () => {
         await approveFrom('implement');
         expect(startStep).toHaveBeenCalledWith(SPEC_DIR, 'bench-run', 'extension');
+    });
+
+    it('tells the assistant to record on the spec, while the command works on the change that holds it', async () => {
+        (readSpecContextSyncSafe as jest.Mock).mockReturnValue({ workflow: 'speckit', currentStep: 'specify', status: 'specified', history: [] });
+        const deps = createMockDeps({
+            resolveWorkflowSteps: jest.fn().mockResolvedValue([{ name: 'specify', command: 'speckit.specify' }, { name: 'plan', command: 'speckit.plan' }]),
+        });
+        const instance = deps.getInstance(SPEC_DIR)!;
+        (deps.getInstance as jest.Mock).mockReturnValue({ ...instance, state: { ...instance.state, changeRoot: '/change' } });
+        await createMessageHandlers(SPEC_DIR, deps)({ type: 'approve' });
+        const prompt = (deps.executeInTerminal as jest.Mock).mock.calls[0][0] as string;
+        expect(prompt).toContain(SPEC_DIR);
+        expect(prompt).toMatch(/plan \/change$/);
     });
 
     it('still refuses a start for the untimed mark-complete step', async () => {

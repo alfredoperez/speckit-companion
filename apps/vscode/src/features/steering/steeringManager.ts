@@ -72,7 +72,14 @@ Please update ${getOpenProjects().length > 1 ? path.join(getProjectRootForPath(d
 
             await NotificationUtils.showAutoDismissNotification(`Deleting "${documentName}" and updating CLAUDE.md...`);
 
-            const result = await getAIProvider().executeHeadless(prompt);
+            let result;
+            try {
+                result = await getAIProvider().executeHeadless(prompt);
+            } catch (error) {
+                const kept = `"${documentName}" is deleted, but CLAUDE.md still names it. ${error instanceof Error ? error.message : error}`;
+                this.outputChannel.appendLine(`[Steering] ${kept}`);
+                return { success: false, error: kept };
+            }
 
             if (result.exitCode === 0) {
                 await NotificationUtils.showAutoDismissNotification(`Steering document "${documentName}" deleted and CLAUDE.md updated.`);

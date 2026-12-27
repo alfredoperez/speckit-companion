@@ -1,0 +1,171 @@
+{
+  "workflow": "companion",
+  "specName": "A step runs only when its assistant took it",
+  "branch": "1283-sending-steps",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:52.297Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.374Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.579Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.580Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.581Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.582Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:54.732Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.915Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:03:54.939Z"
+    }
+  ],
+  "request": "A step that didn't start looks busy, and four more faults in sending steps",
+  "unattended": true,
+  "size": "simple",
+  "source": "#1283",
+  "intent": "Make a step read as running only when its assistant took it",
+  "currentTask": "T007",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Chats that do not open fail, Wibey sessions keep one spec, folder patterns match in one place",
+      "wave": "T001-T007"
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 40 more"
+    ]
+  }
+}
