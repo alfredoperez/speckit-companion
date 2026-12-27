@@ -73,6 +73,18 @@ class RiskTier(unittest.TestCase):
         self.write("--risk")
         self.assertEqual(self.risk()["tier"], "high")
 
+    def test_a_project_in_a_subfolder_counts_only_its_own_files_and_reads_its_own_config(self):
+        self.touch("api/db/migrations/001.sql")
+        self.touch("web/specs/001-x/spec.md")
+        self.touch("web/src/app.ts")
+        (self.root / "web" / ".specify").mkdir()
+        self.spec = self.root / "web" / "specs" / "001-x"
+        self.write("--risk")
+        self.assertEqual((self.risk()["tier"], self.risk()["reasons"]), ("normal", ["1 file changed"]))
+        self.touch("web/.specify/companion.yml", 'risk:\n  high:\n    - "src/**"\n')
+        self.write("--risk")
+        self.assertEqual(self.risk()["reasons"], ["touches src/app.ts"])
+
     def test_the_spec_folders_do_not_count_and_no_change_is_not_low(self):
         self.touch("specs/001-x/spec.md")
         self.touch(".specify/feature.json", "{}")

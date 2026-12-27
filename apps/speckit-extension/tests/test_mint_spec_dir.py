@@ -153,6 +153,22 @@ class MintInWorktree(unittest.TestCase):
         self.assertTrue((project / "specs" / "001-x").is_dir())
         self.assertIn(f"Open it: code {project}", done.stderr)
 
+    def test_spec_kit_commands_that_git_ignores_reach_the_worktree(self):
+        (self.root / ".gitignore").write_text(".claude/\n.kilo/\n", encoding="utf-8")
+        for rel in (".claude/skills/speckit-plan/SKILL.md", ".claude/skills/mine/SKILL.md", ".kilo/workflows/speckit.plan.md"):
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text("body", encoding="utf-8")
+        (self.root / ".specify" / "integrations").mkdir()
+        for agent, rel in (("claude", ".claude/skills/speckit-plan/SKILL.md"), ("kilocode", ".kilo/workflows/speckit.plan.md")):
+            (self.root / ".specify" / "integrations" / f"{agent}.manifest.json").write_text(
+                json.dumps({"files": {rel: "x"}}), encoding="utf-8")
+        done = self.run_mint()
+        self.assertEqual(done.returncode, 0, done.stderr)
+        tree = self.root.parent / "proj-008-saved-filters"
+        self.assertTrue((tree / ".claude/skills/speckit-plan/SKILL.md").is_file())
+        self.assertTrue((tree / ".kilo/workflows/speckit.plan.md").is_file())
+        self.assertFalse((tree / ".claude/skills/mine").exists())
+
     def test_a_setup_failure_removes_the_worktree_and_branch_so_a_retry_works(self):
         locked = self.root / ".specify" / "secret.txt"
         locked.write_text("x", encoding="utf-8")

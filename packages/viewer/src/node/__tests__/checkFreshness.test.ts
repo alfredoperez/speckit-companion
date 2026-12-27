@@ -93,12 +93,27 @@ describe('filesChangedSince against a real repository', () => {
         fs.writeFileSync(path.join(root, 'specs', 'note.md'), 'ignored\n');
         expect(await filesChangedSince(root, tree, makeDefaultGitRunner(5000))).toBe(2);
     });
+
+    it('leaves out the spec\'s own files wherever the project keeps its specs', async () => {
+        const project = path.join(root, 'apps', 'web');
+        const kept = path.join(project, 'docs', '[plans]', '001-x');
+        for (const dir of [kept, path.join(project, 'specs', '001-x'), path.join(project, '.specify')]) { fs.mkdirSync(dir, { recursive: true }); }
+        const tree = snapshot();
+        fs.writeFileSync(path.join(kept, 'spec.md'), 'x\n');
+        fs.writeFileSync(path.join(project, 'specs', '001-x', 'tasks.md'), 'x\n');
+        fs.writeFileSync(path.join(project, '.specify', 'feature.json'), '{}\n');
+        const git5s = makeDefaultGitRunner(5000);
+        expect((await staleCounts(project, kept, [tree], git5s, 5000)).get(tree)).toBe(0);
+        _clearFreshnessCacheForTests();
+        fs.writeFileSync(path.join(project, 'app.ts'), 'x\n');
+        expect((await staleCounts(project, kept, [tree], git5s, 5000)).get(tree)).toBe(1);
+    });
 });
 
 describe('staleCounts', () => {
     it('asks once per distinct tree', async () => {
         const calls: Array<{ args: string[] }> = [];
-        const out = await staleCounts('/repo', [TREE, TREE, 'b2c3d4e5f6a7'], runner({ changed: 'a.ts\0' }, calls));
+        const out = await staleCounts('/repo', '/repo/specs/001-x', [TREE, TREE, 'b2c3d4e5f6a7'], runner({ changed: 'a.ts\0' }, calls));
         expect(calls.filter(c => c.args[0] === 'diff-tree')).toHaveLength(2);
         expect(out.get(TREE)).toBe(1);
     });
@@ -107,7 +122,7 @@ describe('staleCounts', () => {
         const slow: GitRunner = args => args[0] === 'rev-parse'
             ? Promise.resolve('/repo')
             : new Promise<string>(resolve => setTimeout(() => resolve(''), 200));
-        const out = await staleCounts('/repo', [TREE], slow, 20);
+        const out = await staleCounts('/repo', '/repo/specs/001-x', [TREE], slow, 20);
         expect(out.get(TREE)).toBeUndefined();
     });
 });

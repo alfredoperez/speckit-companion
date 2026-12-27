@@ -44,6 +44,7 @@ from spec_context import (  # noqa: E402,F401
     PREFIX_RE,
     STEP_COMPLETED_STATUS,
     SIDE_STEPS,
+    STATUS_ORDER,
     STEP_ORDER,
     TERMINAL_STATUSES,
     _entry_kind,
@@ -862,11 +863,13 @@ def _after_converge(feature_dir: Path, by: str) -> None:
             completed = _complete_after_clean_converge(feature_dir, by) is not None
         else:
             all_ids, done_ids = parse_task_markers(feature_dir / "tasks.md")
-            open_count = len(all_ids) - len(done_ids)
+            # Without a recorded start nobody knows which tasks are new, so the note does not say converge added them.
+            verb = "left" if added is None else "appended"
+            open_count = len(set(all_ids if added is None else added) - set(done_ids))
             if open_count > 0:
                 append_capture_entries(
                     feature_dir, "concerns", "note",
-                    [f"converge appended {open_count} open task(s) after completion"],
+                    [f"converge {verb} {open_count} open task(s) after completion"],
                 )
     finally:
         try:
@@ -966,7 +969,7 @@ def _main() -> int:
     parser = argparse.ArgumentParser(description="Write/update a feature's .spec-context.json")
     parser.add_argument("--step", default="specify")
     # No default: a caller that does not name a status does not want one changed.
-    parser.add_argument("--status", default=None)
+    parser.add_argument("--status", default=None, choices=["draft", *STATUS_ORDER])
     parser.add_argument("--by", default="extension")
     parser.add_argument("--kind", default="start", choices=["start", "complete"])
     parser.add_argument(

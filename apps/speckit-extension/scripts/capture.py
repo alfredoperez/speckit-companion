@@ -706,9 +706,20 @@ RISK_LOW_DEFAULT = ("**/*.md", "docs/**", "**/__tests__/**", "**/tests/**", "**/
 RISK_MANY_FILES = 20
 
 
+def _project_root_for(feature_dir: Path) -> Path:
+    """The nearest folder above the spec that holds `.specify`, inside its repository; the repository's top without one."""
+    top = _repo_root_for(feature_dir).resolve()
+    for folder in feature_dir.resolve().parents:
+        if (folder / ".specify").is_dir():
+            return folder
+        if folder == top:
+            break
+    return top
+
+
 def _changed_files(root: Path) -> list[str] | None:
-    """Files the change touches: the merge base with the default branch against the working tree,
-    plus untracked files, outside the spec folders. None when git cannot say."""
+    """Files under `root` the change touches: the merge base with the default branch against the working
+    tree, plus untracked files, outside the spec folders. None when git cannot say."""
     import subprocess
 
     def git(*args):
@@ -728,8 +739,8 @@ def _changed_files(root: Path) -> list[str] | None:
         if not mb:
             continue
         try:
-            scope = ["--", ":(top)", ":(top,exclude)specs", ":(top,exclude).specify"]
-            names = git("diff", "--name-only", "--no-renames", "-z", mb, *scope).split("\0")
+            scope = ["--", ".", ":(exclude)specs", ":(exclude).specify"]
+            names = git("diff", "--relative", "--name-only", "--no-renames", "-z", mb, *scope).split("\0")
             names += git("ls-files", "-z", "--others", "--exclude-standard", *scope).split("\0")
         except Exception:  # noqa: BLE001
             return None
@@ -788,7 +799,7 @@ def glob_matches(pattern: str, path: str) -> bool:
 
 def compute_risk(feature_dir: Path) -> tuple[str, list[str]]:
     """The tier the change's files call for, and why."""
-    root = _repo_root_for(feature_dir)
+    root = _project_root_for(feature_dir)
     files = _changed_files(root)
     if files is None:
         return "normal", ["the change could not be read"]

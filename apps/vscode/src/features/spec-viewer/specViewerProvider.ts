@@ -1429,7 +1429,7 @@ export class SpecViewerProvider {
           const wsRoot = getProjectRootForPath(specDirectory);
           if (trees.length > 0 && wsRoot) {
             try {
-              derivedVs.verified = markStaleChecks(derivedVs.verified, await staleCounts(wsRoot, trees, makeDefaultGitRunner(FRESHNESS_TIMEOUT_MS)));
+              derivedVs.verified = markStaleChecks(derivedVs.verified, await staleCounts(wsRoot, specDirectory, trees, makeDefaultGitRunner(FRESHNESS_TIMEOUT_MS)));
             } catch { /* leave verified unchanged */ }
           }
         }
