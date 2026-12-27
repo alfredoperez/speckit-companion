@@ -87,6 +87,23 @@ describe('a rendered line carries its line in the file', () => {
     });
 });
 
+describe('a drawn row keeps the line the file writes it on', () => {
+    it.each(['FR-001', 'SC-001', 'A blank file holds nothing', 'Names are unique'])('%s', (text) => {
+        const doc = [
+            '# Feature Specification: Records', '', '**Source**: #963', '',
+            '## User Scenarios & Testing', '',
+            '### User Story 1 - A status holds (Priority: P1)', '', 'It never moves back.', '',
+            '**Acceptance Scenarios**:', '', '1. **Given** a spec, **When** a write asks, **Then** it holds', '',
+            '### Edge Cases', '', '- A blank file holds nothing.', '- A refused write writes `nothing`.', '',
+            '## Requirements', '', '### Functional Requirements', '',
+            '- **FR-001**: A write MUST NOT move back.', '- **FR-002**: A writer MUST keep a copy.', '',
+            '## Success Criteria', '', '- **SC-001**: No status moves back.', '',
+            '## Assumptions', '', '- Names are unique.', '',
+        ].join('\n');
+        expect(lineOf(renderMarkdown(doc), text)).toBe(fileLine(doc, text));
+    });
+});
+
 describe('the in-progress chip on a task', () => {
     afterEach(() => setCurrentTask(null));
 

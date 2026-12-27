@@ -103,7 +103,7 @@ describe('Ideas pane', () => {
     describe('opening an idea', () => {
         function ideaRow(slug: string): ProcessRow {
             (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = [{ uri: { fsPath: FIXTURE_ROOT }, name: 'ws' }];
-            const rows = new ProcessPaneProvider({} as vscode.ExtensionContext, ideasPaneConfig).getChildren();
+            const rows = new ProcessPaneProvider({ subscriptions: [] } as unknown as vscode.ExtensionContext, ideasPaneConfig).getChildren();
             return rows.flatMap(group => group.children).find(row => row.id === `ideas:${slug}`)!;
         }
 

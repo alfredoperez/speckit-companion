@@ -23,6 +23,7 @@ import { updateStepProgress } from './stepProgress';
 import { convergeRequest } from '../../ai-providers/promptPreamble';
 import { waitsOnPlan } from './planQuestion';
 import { readSpecContextSyncSafe } from './specContextReader';
+import { tasksStillWritten } from '../spec-viewer/optionalCommands';
 import { resolveDispatchForRoot } from './profileDispatch';
 import { dispatchStep } from './dispatchStep';
 import { startStep, setStatus, forceStatus, reactivate } from './stepLifecycle';
@@ -98,6 +99,11 @@ const FORCE_STATUS_CHOICES: Status[] = [
     'completed',
 ];
 
+const NO_SPEC_OPEN = 'No spec is open. Open one from the Specs list, then run this again.';
+
+/** The spec whose viewer page has the focus. A page is no text editor, so VS Code does not name it. */
+let openSpecPage: () => string | undefined = () => undefined;
+
 /**
  * Register SpecKit workflow commands (create, specify, plan, tasks, etc.)
  */
@@ -107,8 +113,10 @@ export function registerSpecKitCommands(
     outputChannel: vscode.OutputChannel,
     specsTreeView?: vscode.TreeView<any>,
     filterState?: SpecsFilterState,
-    sortState?: SpecsSortState
+    sortState?: SpecsSortState,
+    specOnPage: () => string | undefined = () => undefined
 ): void {
+    openSpecPage = specOnPage;
     function resolveTargets(item: SpecTreeItem | undefined, items: SpecTreeItem[] | undefined): SpecTreeItem[] {
         if (items && items.length > 0) return items;
         if (item) return [item];
@@ -659,11 +667,15 @@ function registerPhaseCommands(
 
                 const targetDir = specDir || await getActiveSpecDir();
                 if (!targetDir) {
-                    vscode.window.showErrorMessage('No spec directory found. Create a spec first.');
+                    vscode.window.showErrorMessage(NO_SPEC_OPEN);
                     return;
                 }
 
                 if (cmd.name === 'taskstoissues') {
+                    if (tasksStillWritten(readSpecContextSyncSafe(targetDir))) {
+                        void vscode.window.showWarningMessage('The task list is still being written. Create the issues when Tasks is done.');
+                        return;
+                    }
                     const create = 'Create Issues';
                     const choice = await vscode.window.showWarningMessage(
                         `Create a GitHub issue for every task in ${path.basename(targetDir)}?`,
@@ -725,7 +737,7 @@ function registerPhaseCommands(
         vscode.commands.registerCommand(Commands.converge, async (target?: SpecTreeItem | string) => {
             const targetDir = resolveSpecDirArg(target) || await getActiveSpecDir();
             if (!targetDir) {
-                vscode.window.showErrorMessage('No spec directory found. Create a spec first.');
+                vscode.window.showErrorMessage(NO_SPEC_OPEN);
                 return;
             }
             outputChannel.appendLine(`[SpecKit] Converge command triggered for: ${targetDir}`);
@@ -736,12 +748,12 @@ function registerPhaseCommands(
                 'SpecKit - Converge',
                 { specDir: targetDir },
             );
-            noteSpecDispatch(targetDir, terminal, assistant);
             // Every converge pass gets its own start, so it is not deduped against the last one.
             if (terminal && root && !isCompanionInstalled(root)) {
                 await startStep(targetDir, 'converge', 'extension', false);
                 trackTerminal(terminal, targetDir, 'converge');
             }
+            noteSpecDispatch(targetDir, terminal, assistant);
         })
     );
 
@@ -931,7 +943,7 @@ function registerCustomCommand(
             const targetDir = selectedCommand.requiresSpecDir ? (specDir || await getActiveSpecDir()) : undefined;
 
             if (selectedCommand.requiresSpecDir && !targetDir) {
-                vscode.window.showErrorMessage('No spec directory found. Open a spec file or pass a spec directory.');
+                vscode.window.showErrorMessage(NO_SPEC_OPEN);
                 return;
             }
 
@@ -960,9 +972,11 @@ function registerCustomCommand(
 }
 
 /**
- * Get the spec directory from the currently active editor
+ * The spec in front: the one open in the viewer, or the one the active editor's file belongs to
  */
 async function getActiveSpecDir(): Promise<string | undefined> {
+    const onPage = openSpecPage();
+    if (onPage) return onPage;
     const activeEditor = vscode.window.activeTextEditor;
     if (!activeEditor) {
         return undefined;

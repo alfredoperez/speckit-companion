@@ -135,7 +135,7 @@ describe('a bug that was assessed again after its fix and test', () => {
 
     it('describes the row as an old fix and test in the Bugs pane', () => {
         (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = [{ uri: { fsPath: root }, name: 'ws' }];
-        const rows = new ProcessPaneProvider({} as vscode.ExtensionContext, bugsPaneConfig).getChildren();
+        const rows = new ProcessPaneProvider({ subscriptions: [] } as unknown as vscode.ExtensionContext, bugsPaneConfig).getChildren();
         const toFix = rows.find(group => String(group.label).startsWith('To fix'));
         expect(toFix?.children.map(row => row.description)).toEqual(['high · old fix and test']);
         (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = undefined;
@@ -211,7 +211,7 @@ describe('the Bugs pane for a bug run through the bugfix workflow', () => {
     function pane(root: string) {
         (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = [{ uri: { fsPath: root }, name: 'ws' }];
         try {
-            return new ProcessPaneProvider({} as vscode.ExtensionContext, bugsPaneConfig).getChildren();
+            return new ProcessPaneProvider({ subscriptions: [] } as unknown as vscode.ExtensionContext, bugsPaneConfig).getChildren();
         } finally {
             (vscode.workspace as { workspaceFolders: unknown }).workspaceFolders = undefined;
         }

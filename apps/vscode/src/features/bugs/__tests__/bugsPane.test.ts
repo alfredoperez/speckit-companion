@@ -7,7 +7,7 @@ import { bugsPaneConfig } from '../bugsPane';
 import type { BugReportKind } from '../bugReports';
 
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../tests/fixtures/bug-reports');
-const context = {} as vscode.ExtensionContext;
+const context = { subscriptions: [] } as unknown as vscode.ExtensionContext;
 
 type Reports = Partial<Record<BugReportKind, string[]>>;
 
