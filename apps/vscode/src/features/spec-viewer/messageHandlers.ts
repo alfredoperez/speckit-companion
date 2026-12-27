@@ -215,9 +215,7 @@ function buildHandlerMap(): DispatcherMap<ViewerToExtensionMessage, [string, Mes
       const root = getProjectRootForPath(dir);
       if (!root) return;
       if (msg.leave) await leaveRun(deps.context, msg.runId);
-      else if (!(await answerRun(root, dir, msg))) {
-        void vscode.window.showInformationMessage("That answer was not given. The footer shows where the run is now.");
-      }
+      else await answerRun(projectRootIn(root, dir), dir, msg);
       await deps.refreshContextIfDisplaying(path.join(dir, SPEC_CONTEXT_FILENAME));
     },
     openFile: (msg, dir, deps) => handleOpenFile(dir, msg.filename, deps, validLine(msg.line)),
@@ -267,11 +265,12 @@ const BUG_PANEL_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Se
   "reportAnswer",
 ]);
 
-/** A spec from another worktree also takes the messages that only move around the page, open something in this project, or answer the install banner. */
+/** A spec from another worktree also takes the messages that only move around the page, open something in this project, answer the install banner, or answer its run, whose files are read again first. */
 const WORKTREE_SPEC_MESSAGES: ReadonlySet<ViewerToExtensionMessage["type"]> = new Set<ViewerToExtensionMessage["type"]>([
   "overviewChosen",
   "openIdea",
   "openSpecFolder",
+  "workflowRunAction",
   "installSpecKitExtension",
   "openReadme",
   "dismissInstallBanner",

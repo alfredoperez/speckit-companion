@@ -6,7 +6,7 @@ import { createTempFile } from '../../core/utils/tempFileUtils';
 import { runInTerminal } from '../../core/utils/terminalUtils';
 import { SETUP_ID_PATTERN } from '../../protocol/setup';
 import { inputsOf, readDefinition } from './runDefinition';
-import { SpecRun, readSpecRun } from './specRuns';
+import { SpecRun, readFailedRun, readSpecRun } from './specRuns';
 
 /** Means the same to every shell between double quotes. */
 const PLAIN = /^[\w .,:/@+=-]*$/;
@@ -107,27 +107,49 @@ function alreadyGiven(run: SpecRun): boolean {
     return false;
 }
 
-/** Gives an answer to the review it was pressed for, or resumes a failed run. False when the run is somewhere else by now. */
-export async function answerRun(
-    root: string, specDirectory: string, pressed: { runId: string; step: string; choice?: string },
-): Promise<boolean> {
-    const run = readSpecRun(root, specDirectory);
-    if (!run || run.runId !== pressed.runId || run.step !== pressed.step) { return false; }
+const ANSWERED = 'This run was already answered, maybe in another window, so nothing was sent.';
+
+interface Pressed { runId: string; step: string; stamp?: number; choice?: string }
+
+/** Gives an answer to the review it was pressed for, or resumes a failed run. When it can't, sends nothing and says why. */
+export async function answerRun(root: string, specDirectory: string, pressed: Pressed): Promise<void> {
+    await answer(root, () => readSpecRun(root, specDirectory), pressed);
+}
+
+async function answer(root: string, read: () => SpecRun | null, pressed: Pressed): Promise<void> {
+    // Another window may have answered since the button was drawn, so the run's files are read again.
+    const still = (): SpecRun | null => {
+        const now = read();
+        return now?.runId === pressed.runId && now.step === pressed.step && now.stamp === (pressed.stamp ?? now.stamp) ? now : null;
+    };
+    const run = still();
+    if (!run) { return say(ANSWERED); }
     const number = run.choices.indexOf(pressed.choice ?? '') + 1;
-    if (run.state === 'failed' ? pressed.choice !== undefined : !number) { return false; }
     const terminal = run.asking ? askingTerminal(root, run) : undefined;
-    if (run.asking && !terminal) { return false; }
-    if (alreadyGiven(run)) { return true; }
+    if ((run.state === 'failed' ? pressed.choice !== undefined : !number) || (run.asking && !terminal)) {
+        return say('That answer was not given. The footer shows where the run is now.');
+    }
+    if (alreadyGiven(run)) { return; }
     try {
-        await give(root, run, number, terminal, () => {
-            const now = readSpecRun(root, specDirectory);
-            return now?.runId === run.runId && now.step === run.step && now.stamp === run.stamp;
-        });
-        return true;
+        await give(root, run, number, terminal, () => still()?.stamp === run.stamp);
     } catch {
         given.delete(run.runId);
-        return false;
+        say(still() ? 'That answer was not given. Press it again.' : ANSWERED);
     }
+}
+
+const say = (text: string): void => { void vscode.window.showInformationMessage(text); };
+
+const told = new Set<string>();
+
+/** A run that failed with no spec shows on no page, so one message says it and offers to go on. */
+export async function tellFailedRun(root: string, runId: string): Promise<void> {
+    const run = readFailedRun(root, runId);
+    if (!run || told.has(`${runId}:${run.stamp}`)) { return; }
+    told.add(`${runId}:${run.stamp}`);
+    const why = run.message ? `: ${run.message}` : '.';
+    const pressed = await vscode.window.showErrorMessage(`${run.workflow} failed at ${run.step}${why}`, 'Resume');
+    if (pressed === 'Resume') { await answer(root, () => readFailedRun(root, runId), run); }
 }
 
 async function give(root: string, run: SpecRun, number: number, terminal: vscode.Terminal | undefined, stillThere: () => boolean): Promise<void> {

@@ -215,7 +215,7 @@ export function removeRefinement(refId: string, targetEl?: HTMLElement): void {
 }
 
 export function updateRefineButton(): void {
-    const count = pendingRefinements.value.length;
+    const count = isReadOnly() ? 0 : pendingRefinements.value.length;
     let btn = document.getElementById('refine-submit-btn') as HTMLButtonElement | null;
 
     if (!btn) {

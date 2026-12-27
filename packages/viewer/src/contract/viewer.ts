@@ -245,6 +245,8 @@ export interface WorkflowRunView {
     workflow: string;
     /** The step it stopped at. */
     step: string;
+    /** When it stopped there. A later stop at the same step is another question. */
+    stamp?: number;
     state: 'review' | 'failed';
     /** The review's own message, or why it failed. */
     message: string;
@@ -530,6 +532,7 @@ export type ViewerToExtensionMessage =
           type: 'workflowRunAction';
           runId: string;
           step: string;
+          stamp?: number;
           choice?: string;
           leave?: boolean;
       }

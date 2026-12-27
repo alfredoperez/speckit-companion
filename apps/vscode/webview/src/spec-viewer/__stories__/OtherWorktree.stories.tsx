@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/preact';
 import { useEffect } from 'preact/hooks';
+import type { WorkflowRunView } from 'speckit-viewer/contract';
 import { InteractiveViewer, vsFromContext, type DocSet, type SpecContextData } from './viewerHarness';
 import { setupDocReview } from 'speckit-viewer/view/docReview';
 import type { SerializedFooterAction, ViewerState } from '../types';
@@ -79,7 +80,7 @@ const review = {
     ],
 } as unknown as Partial<ViewerState>;
 
-function Viewer({ otherWorktree, doc = 'spec', view = 'document' }: { otherWorktree?: string; doc?: string; view?: 'overview' | 'document' }) {
+function Viewer({ otherWorktree, doc = 'spec', view = 'document', workflowRun }: { otherWorktree?: string; doc?: string; view?: 'overview' | 'document'; workflowRun?: WorkflowRunView }) {
     if (otherWorktree) document.body.dataset.readOnly = 'true';
     else delete document.body.dataset.readOnly;
     useEffect(() => {
@@ -97,6 +98,7 @@ function Viewer({ otherWorktree, doc = 'spec', view = 'document' }: { otherWorkt
             vs={vsFromContext(ctx, otherWorktree ? [] : footer, review)}
             extraNav={{
                 otherWorktree,
+                workflowRun,
                 runRecovery: { show: true, mode: 'stalled', message: 'Quiet for 40 minutes', minutesQuiet: 40 },
                 stalenessMap: { plan: { isStale: true, staleReason: 'The spec changed after the plan.', newerUpstream: 'Specification' } },
             }}
@@ -110,4 +112,8 @@ export const Spec: Story = { render: () => <Viewer otherWorktree={OTHER} /> };
 export const Plan: Story = { render: () => <Viewer otherWorktree={OTHER} doc="plan" /> };
 export const Verify: Story = { render: () => <Viewer otherWorktree={OTHER} doc="verify" /> };
 export const Overview: Story = { render: () => <Viewer otherWorktree={OTHER} view="overview" /> };
+export const RunWaits: Story = {
+    name: 'Its run waits for a review',
+    render: () => <Viewer otherWorktree={OTHER} workflowRun={{ runId: '18f0bf55', workflow: 'SpecKit Companion', step: 'review-spec', state: 'review', message: 'Review the spec before planning.', choices: ['approve', 'reject'] }} />,
+};
 export const OwnWorktree: Story = { name: 'The same spec in its own worktree', render: () => <Viewer /> };

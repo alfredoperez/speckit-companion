@@ -1348,11 +1348,12 @@ export class SpecViewerProvider {
 
   /** The review or failure this spec's workflow run waits at, unless the person went on by hand. */
   private workflowRun(specDirectory: string, status: string | undefined): NavState["workflowRun"] {
-    const root = getProjectRootForPath(specDirectory);
-    if (!root || this.isWorktreeSpec(specDirectory) || status === SpecStatuses.COMPLETED || status === SpecStatuses.ARCHIVED) return undefined;
+    const project = getProjectRootForPath(specDirectory);
+    if (!project || status === SpecStatuses.COMPLETED || status === SpecStatuses.ARCHIVED) return undefined;
+    const root = projectRootIn(project, specDirectory);
     const run = readSpecRun(root, specDirectory);
     if (!run || leftRuns(this.context).includes(run.runId)) return undefined;
-    const { asking, stamp: _stamp, createdAt: _createdAt, verdictInput: _verdictInput, ...view } = run;
+    const { asking, createdAt: _createdAt, verdictInput: _verdictInput, ...view } = run;
     return { ...view, ...(asking && !askingTerminal(root, run) && { elsewhere: true }) };
   }
 

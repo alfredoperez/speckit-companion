@@ -28,6 +28,8 @@ import {
 } from '../core/telemetry';
 import { getConfiguredProviderType } from '../ai-providers/aiProvider';
 import { getOpenProjects, onDidChangeOpenProjects } from '../core/projectRoot';
+import { WORKFLOW_RUNS_DIR } from './bugs/engineRuns';
+import { tellFailedRun } from './workflow-runs/runCommands';
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../core/worktrees';
 import { makeDefaultGitRunner, type GitRunner } from 'speckit-viewer/node/git';
 
@@ -104,11 +106,13 @@ async function watchWorktreesOf(
     let disposed = false;
     let rebuildTimer: NodeJS.Timeout | undefined;
     let treeTimer: NodeJS.Timeout | undefined;
+    let runsTimer: NodeJS.Timeout | undefined;
     watches.push({
         dispose: () => {
             disposed = true;
             clearTimeout(rebuildTimer);
             clearTimeout(treeTimer);
+            clearTimeout(runsTimer);
             specWatchers.forEach(w => w.dispose());
         },
     });
@@ -123,6 +127,10 @@ async function watchWorktreesOf(
     const refreshTree = () => {
         clearTimeout(treeTimer);
         treeTimer = setTimeout(() => specExplorer.refresh(), 300);
+    };
+    const refreshRuns = () => {
+        clearTimeout(runsTimer);
+        runsTimer = setTimeout(() => void specViewer.refreshOpenPanels(), 300);
     };
     const onChange = (uri: vscode.Uri) => {
         invalidateLineage();
@@ -148,6 +156,17 @@ async function watchWorktreesOf(
             watcher.onDidCreate(onChange);
             watcher.onDidDelete(onDelete);
             return watcher;
+        }));
+        specWatchers.push(...worktrees.map(w => {
+            const runs = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(w.path, `${WORKFLOW_RUNS_DIR}/*/state.json`));
+            const onRun = (uri: vscode.Uri) => {
+                refreshRuns();
+                void tellFailedRun(w.path, path.basename(path.dirname(uri.fsPath)));
+            };
+            runs.onDidChange(onRun);
+            runs.onDidCreate(onRun);
+            runs.onDidDelete(refreshRuns);
+            return runs;
         }));
         refreshTree();
         outputChannel.appendLine(`[FileWatcher] watching specs in ${worktrees.length} other worktree(s)`);

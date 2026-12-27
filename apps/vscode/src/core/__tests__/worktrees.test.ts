@@ -124,6 +124,8 @@ describe('projectRootIn', () => {
 
         expect(projectRootIn(project, path.join(project, 'specs/700-x'))).toBe(project);
         expect(projectRootIn(project, path.join(other, 'apps/web/specs/700-x'))).toBe(path.join(other, 'apps/web'));
+        fs.mkdirSync(path.join(other, 'apps/api/.specify'), { recursive: true });
+        expect(projectRootIn(project, path.join(other, 'apps/api/specs/001-y'))).toBe(path.join(other, 'apps/api'));
     });
 });
 
