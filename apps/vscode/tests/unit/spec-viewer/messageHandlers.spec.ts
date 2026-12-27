@@ -9,6 +9,7 @@ import * as path from "path";
 import type { MessageHandlerDependencies } from "../../../src/features/spec-viewer/messageHandlers";
 import { createMessageHandlers } from "../../../src/features/spec-viewer/messageHandlers";
 import type { SpecViewerState } from "../../../src/features/spec-viewer/types";
+import { updateSpecContext } from "../../../src/features/specs/specContextWriter";
 
 const mockCtx: { currentStep: string } = { currentStep: "specify" };
 
@@ -187,6 +188,19 @@ describe("handleAddComment — sourceDoc resolution (T005)", () => {
     expect(readFileMock).toHaveBeenCalledWith(
       expect.objectContaining({ fsPath: SPEC_FILE_PATH }),
     );
+  });
+
+  it("keeps the section of a comment on a document with Windows line endings", async () => {
+    readFileMock.mockResolvedValue(new Uint8Array(Buffer.from("## Scope\r\n\r\nSome content\r\n")));
+    const deps = makeDeps([makeSpecDocument("spec", "spec.md", SPEC_FILE_PATH, true)]);
+
+    await createMessageHandlers(SPEC_DIR, deps)({
+      type: "addComment", id: "comment-4", doc: "spec", lineNum: 3, lineContent: "Some content", comment: "Narrow it",
+    } as any);
+
+    const mutate = jest.mocked(updateSpecContext).mock.calls[0][1];
+    expect(mutate({ reviewComments: [] } as any).reviewComments?.[0].anchor)
+      .toMatchObject({ heading: "Scope", blockText: "Some content" });
   });
 
   it("does not call readFile when no matching sourceDoc exists", async () => {

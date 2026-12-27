@@ -144,4 +144,7 @@ def main() -> int:
     return 1 if (args.strict and (over or grown)) else 0
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

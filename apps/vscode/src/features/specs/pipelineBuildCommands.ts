@@ -16,6 +16,7 @@ import * as path from 'path';
 import * as vscode from 'vscode';
 import { BuildReport } from '../../protocol/pipeline';
 import { getProjectRoot } from '../../core/projectRoot';
+import { execPython } from '../../core/utils/python';
 import { readPipelineBuildState } from './pipelineBuild';
 
 /** How long a build may take before it is abandoned. Assembly is fast; a hang is a bug. */
@@ -47,11 +48,9 @@ export function runBuild(
     workspaceRoot: string,
     dryRun: boolean,
 ): Promise<BuildOutcome> {
-    const { execFile } = require('child_process');
     const args = [script, '--project', workspaceRoot, ...(dryRun ? ['--dry-run'] : [])];
     return new Promise<BuildOutcome>(resolve => {
-        execFile(
-            'python3',
+        execPython(
             args,
             { cwd: workspaceRoot, timeout: BUILD_TIMEOUT_MS },
             (err: Error | null, stdout: string, stderr: string) => {

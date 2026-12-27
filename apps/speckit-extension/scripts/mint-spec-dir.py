@@ -245,9 +245,6 @@ def main() -> int:
     parser.add_argument("--worktree", action="store_true",
                         help="make the folder in a new git worktree beside the project, on a branch of the same name")
     args = parser.parse_args()
-    # A Windows console's own code page cannot print every folder name.
-    sys.stdout.reconfigure(encoding="utf-8")
-    sys.stderr.reconfigure(encoding="utf-8")
     root = _repo_root()
     folder = mint(root, args.short_name, branches=args.branches, number=args.number, worktree=args.worktree)
     print(folder.relative_to(root).as_posix() if folder.is_relative_to(root) else folder.as_posix())
@@ -255,4 +252,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     raise SystemExit(main())

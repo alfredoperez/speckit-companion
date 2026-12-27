@@ -9,6 +9,7 @@ Stdlib `unittest` only.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import sys
 import unittest
@@ -89,6 +90,17 @@ class AnOverrideReachesTheBuild(StackCase):
         (self.root / ".specify/templates/overrides/plan-template.md").unlink()
         self.project.build_ok()
         self.assertFalse((self.root / BUILT / "plan-template.md").exists())
+
+
+@unittest.skipUnless(os.name == "nt", "a project made on Windows has the PowerShell resolver, which runs only there")
+class APowerShellProject(StackCase):
+    def test_the_built_copy_carries_the_team_template_with_its_accents(self):
+        self.put(".specify/scripts/powershell/resolve-template.ps1",
+                 "param([string]$TemplateName)\n[Console]::Out.Write([IO.File]::ReadAllText("
+                 "\"$PSScriptRoot/../../templates/overrides/$TemplateName.md\", [Text.Encoding]::UTF8))\n")
+        self.put(".specify/templates/overrides/plan-template.md", "# Plan\n\n## Risks\n\nRiesgos y mitigación → equipo.\n")
+        self.project.build_ok()
+        self.assertIn("Riesgos y mitigación → equipo.", self.built())
 
 
 class APresetAppendReachesTheBuild(StackCase):

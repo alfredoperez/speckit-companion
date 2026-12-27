@@ -366,16 +366,20 @@ def describe(written: list, created: list, unreached: list, project_root: str,
         # Named one by one on purpose. This file keeps the pipeline it had
         # before the edit, and a count would let somebody read "built 5
         # commands" as "every agent has the new one".
-        out.append(f"[build] left {os.path.relpath(path, project_root)} alone — this "
+        out.append(f"[build] left {_shown(path, project_root)} alone — this "
                    "format is not one the build can rewrite yet, so it still "
                    "carries the pipeline it had")
     return out
 
 
+def _shown(path: str, project_root: str) -> str:
+    return os.path.relpath(path, project_root).replace(os.sep, "/")
+
+
 def _area_of(path: str, project_root: str) -> str:
     """Which known area a written emission belongs to."""
-    rel = os.path.relpath(path, project_root)
+    rel = _shown(path, project_root)
     for area in KNOWN_AREAS:
-        if rel.startswith(area + os.sep):
+        if rel.startswith(area + "/"):
             return area
     return os.path.dirname(rel)

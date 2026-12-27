@@ -18,6 +18,25 @@ import sys
 from pathlib import Path
 
 
+def utf8_streams() -> None:
+    """Read and print UTF-8: Windows hands a piped script its code page, which crashes on `→` and garbles accents."""
+    for stream, errors in ((sys.stdin, "strict"), (sys.stdout, "backslashreplace"), (sys.stderr, "backslashreplace")):
+        if stream is not None:
+            stream.reconfigure(encoding="utf-8", errors=errors)
+
+
+def until_closed(act, *args, **kwargs):
+    """Windows refuses to replace or remove a file another process has open: try for about a second before failing."""
+    import time
+
+    for _ in range(100 if os.name == "nt" else 0):
+        try:
+            return act(*args, **kwargs)
+        except PermissionError:
+            time.sleep(0.01)
+    return act(*args, **kwargs)
+
+
 #: Where the pipeline build leaves resolved templates; the shipped doctor reads it too.
 BUILT_TEMPLATES_REL = os.path.join(".specify", "companion", "built")
 STEP_TEMPLATES = {
@@ -554,7 +573,7 @@ def _reclaim_lock(lock: Path, owner: str | None) -> None:
     try:
         if _read_lock_owner(lock) != owner:
             return
-        lock.unlink(missing_ok=True)
+        until_closed(lock.unlink, missing_ok=True)
     except OSError:
         pass
 
@@ -634,7 +653,7 @@ def _acquire_lock(target: Path) -> None:
     give_up_at = time.monotonic() + _LOCK_MAX_WAIT_S
     while True:
         try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
+            fd = until_closed(os.open, lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
         except FileExistsError:
             pass
         except OSError as exc:

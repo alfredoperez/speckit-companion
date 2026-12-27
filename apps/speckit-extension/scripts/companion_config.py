@@ -521,7 +521,9 @@ def atomic_write_text(path: str, text: str) -> None:
             mode = 0o666 & ~umask
         # A fresh temp file is 0600 regardless, so carry the intended mode across.
         os.chmod(tmp, mode)
-        os.replace(tmp, path)
+        from spec_context import until_closed
+
+        until_closed(os.replace, tmp, path)
     except BaseException:
         # BaseException, not OSError: a Ctrl-C during the write would otherwise
         # leave the temp file beside the real one, which is the litter this

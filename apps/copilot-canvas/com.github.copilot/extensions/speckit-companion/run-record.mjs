@@ -1,7 +1,7 @@
 // The run record the board keeps where nothing else can: a step it sent, once that chat turn ended with the step's document written.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { PIPELINE_STEPS, deriveStepBadges, parseSpecContext, statusFromSteps, statusRank } from './spec-rules.mjs';
@@ -13,13 +13,14 @@ const LOCK_ABANDONED_MS = 30000;
 /** What `recordStep` returns while another writer holds the record's lock. */
 export const BUSY = 'busy';
 
-// Python's `Path.resolve()`, as `specContextWriter.ts` has it: symlinks followed as far as the path exists.
+// Python's `Path.resolve()`, as `specContextWriter.ts` has it: symlinks followed as far as the path exists, and on Windows the spelling on disk.
 function realPath(target) {
+    const real = process.platform === 'win32' ? realpathSync.native : realpathSync;
     const abs = resolve(target);
     const trailing = [];
     for (let head = abs; ;) {
         try {
-            return join(realpathSync(head), ...trailing);
+            return join(real(head), ...trailing);
         } catch {
             const parent = dirname(head);
             if (parent === head) return abs;
@@ -70,6 +71,9 @@ const read = (path) => {
     }
 };
 
+// Windows refuses while another writer reads the lock. `rmSync` tries again, but only with `recursive`.
+const remove = lock => rmSync(lock, { recursive: true, maxRetries: 10, retryDelay: 20 });
+
 /** Take the lock the other writers take: a token to release it with, null to write unlocked, false when a live writer holds it. */
 function acquireLock(target) {
     const lock = recordLockPath(target);
@@ -87,13 +91,15 @@ function acquireLock(target) {
             writeFileSync(lock, token, { flag: 'wx' });
             return token;
         } catch (error) {
+            // Windows answers EPERM for a lock that is being removed this moment: taken, not unusable.
+            if (process.platform === 'win32' && error.code === 'EPERM') return false;
             if (error.code !== 'EEXIST') return null;
         }
         const owner = read(lock);
         const abandoned = Date.now() - (statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) >= LOCK_ABANDONED_MS;
         if (owner === null || !(ownerIsGone(owner) || abandoned)) return false;
         try {
-            if (read(lock) === owner) unlinkSync(lock);
+            if (read(lock) === owner) remove(lock);
         } catch { /* someone else reclaimed it first */ }
     }
     return false;
@@ -102,7 +108,7 @@ function acquireLock(target) {
 function releaseLock(target, token) {
     const lock = recordLockPath(target);
     try {
-        if (token && read(lock) === token) unlinkSync(lock);
+        if (token && read(lock) === token) remove(lock);
     } catch { /* already gone */ }
 }
 

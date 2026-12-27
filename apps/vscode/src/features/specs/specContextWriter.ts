@@ -59,14 +59,15 @@ function warnLockUnavailable(target: string, reason: unknown): void {
     );
 }
 
-/** Python's `Path.resolve()`: symlinks followed as far as the path exists. */
+/** Python's `Path.resolve()`: symlinks followed as far as the path exists, and on Windows the spelling on disk. */
 function realPath(target: string): string {
+    const real = process.platform === 'win32' ? fs.realpathSync.native : fs.realpathSync;
     const abs = path.resolve(target);
     const trailing: string[] = [];
     let head = abs;
     for (;;) {
         try {
-            return path.join(fs.realpathSync(head), ...trailing);
+            return path.join(real(head), ...trailing);
         } catch {
             const parent = path.dirname(head);
             if (parent === head) {
@@ -201,7 +202,8 @@ async function reclaimLock(lock: string, owner: string | null): Promise<void> {
         if ((await readLockOwner(lock)) !== owner) {
             return;
         }
-        await fs.promises.unlink(lock);
+        // Windows refuses while a waiter reads the lock. `rm` tries again, but only with `recursive`.
+        await fs.promises.rm(lock, { recursive: true, maxRetries: 10, retryDelay: 20 });
     } catch {
         /* someone else got there first, or it is not ours to remove */
     }
@@ -262,7 +264,9 @@ async function acquireContextLock(target: string): Promise<string | null> {
             startLockRefresh(lock, token);
             return token;
         } catch (err) {
-            if ((err as NodeJS.ErrnoException)?.code !== 'EEXIST') {
+            const code = (err as NodeJS.ErrnoException)?.code;
+            // Windows answers EPERM for a lock that is being removed this moment: taken, not unusable.
+            if (code !== 'EEXIST' && !(process.platform === 'win32' && code === 'EPERM')) {
                 warnLockUnavailable(target, (err as Error)?.message ?? err);
                 return null;
             }

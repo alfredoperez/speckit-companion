@@ -1601,4 +1601,7 @@ def main() -> int:
 if __name__ == "__main__":
     import sys
 
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

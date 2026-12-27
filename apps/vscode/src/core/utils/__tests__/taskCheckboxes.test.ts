@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { countTaskCheckboxes, taskId, proseLines, taskCheckboxMarker, taskTitle } from '../taskCheckboxes';
+import { countTaskCheckboxes, taskEntries, taskId, proseLines, taskCheckboxMarker, taskTitle } from '../taskCheckboxes';
 
 describe('countTaskCheckboxes', () => {
     it('counts line-leading task items, checked and unchecked', () => {
@@ -107,6 +107,10 @@ describe('the shared task-grammar fixture', () => {
 });
 
 describe('taskTitle', () => {
+    it('is read from a file with Windows line endings', () => {
+        expect(taskEntries('- [x] **T001** One\r\n- [ ] **T002** Two\r\n').map(task => task.title)).toEqual(['One', 'Two']);
+    });
+
     it('keeps the description and drops id, markers and the trailing path', () => {
         expect(taskTitle('- [ ] **T013** [P] [US1] Saved filter names must be unique · src/x.ts')).toBe('Saved filter names must be unique');
     });

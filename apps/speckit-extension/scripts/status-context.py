@@ -287,27 +287,6 @@ def resolve(feature_dir: Path) -> dict:
     return resolution
 
 
-#: Stand-ins for a console that cannot print the summary's arrow and dash (a legacy Windows code page).
-_ASCII_FALLBACK = str.maketrans({"→": "->", "—": "-"})
-
-
-def _console_safe() -> None:
-    """Never fail on a console that cannot encode a character: swap the arrow and dash, replace the rest."""
-    global print
-    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
-    try:
-        "→—".encode(encoding)
-        return
-    except (UnicodeEncodeError, LookupError):
-        pass
-    try:
-        sys.stdout.reconfigure(errors="replace")
-    except (AttributeError, ValueError):
-        pass
-    plain_print = print
-    print = lambda *args, **kwargs: plain_print(*(str(a).translate(_ASCII_FALLBACK) for a in args), **kwargs)  # noqa: E731
-
-
 def _print_summary(res: dict, plain: bool = False) -> None:
     if res.get("empty"):
         print("Nothing to summarize (no spec files or recorded state found).")
@@ -358,7 +337,6 @@ def main() -> int:
     parser.add_argument("--plan-answered", action="store_true",
                         help="exit 1 while the plan's Decide line waits for a person's answer; for the workflow engine")
     args = parser.parse_args()
-    _console_safe()
 
     root = wc._repo_root()
     feature_dir = wc.resolve_feature_dir(root, args.feature_dir)
@@ -388,4 +366,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())
