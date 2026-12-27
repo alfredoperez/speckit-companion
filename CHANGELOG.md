@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-27
+
 Set up a project in one window, answer a plan on the page, and read bugs and ideas at a glance. Everything, with pictures: [What's new in 0.44](https://speckit-companion.dev/docs/whats-new/0-44).
 
 ### Highlights
@@ -11,17 +13,17 @@ Set up a project in one window, answer a plan on the page, and read bugs and ide
 #### Set up a project in one window
 
 Open **Project setup** to manage extensions, bundles, workflows, presets and assistants for any open project. See ==the exact command== before you confirm a change and read the result on the same row.
-<!-- area: pipeline-builder; pr: 1179, 1187, 1191, 1193, 1213  -->
+<!-- area: pipeline-builder; pr: 1179, 1187, 1191, 1193, 1213; media: project-setup -->
 
 #### Answer on the page
 
 A waiting plan has a button for each answer, and **Changed since review** flags edits after approval. Type your answer in the row that asks, and mark a check **Pass**, **Fail** or **Skip**.
-<!-- area: spec-viewer; pr: 1113, 1124, 1127, 1184, 1196, 1300  -->
+<!-- area: spec-viewer; pr: 1113, 1124, 1127, 1184, 1196, 1300; media: answer-on-page -->
 
 #### Bugs and ideas read at a glance
 
 Each report opens with a strip of facts, and a bug test puts the ==failed check first==. Compare idea options side by side and answer a shared question once for every report that asks it.
-<!-- area: spec-viewer; pr: 1243, 1251, 1253, 1256, 1258  -->
+<!-- area: spec-viewer; pr: 1243, 1251, 1253, 1256, 1258; media: bug-test -->
 
 ### Added
 
@@ -61,40 +63,3 @@ Extends and Replaces open that spec, and ==an older spec names the specs that re
 ### Fixed
 - **The execution order reads on one line.** Each phase keeps its own name and count in the strip instead of ==wrapping one word a line==. ([#1078](https://github.com/alfredoperez/speckit-companion/pull/1078)) <!-- area: spec-viewer -->
 - **Completed specs take review comments again.** You can comment on any line and Refine it, and ==the spec stays completed==. ([#1085](https://github.com/alfredoperez/speckit-companion/pull/1085)) <!-- area: spec-viewer -->
-
-## [0.42.0] - 2026-11-30
-
-The Workflow Builder is redesigned, and stock Spec Kit projects get the same board.
-
-### Highlights
-
-#### Read the whole pipeline at a glance
-Each step is a lane of cards, and ==hooks sit inside their node== with whether they ran last time. Your own changes are marked in color.
-<!-- area: pipeline-builder; pr: 1069; media: builder-lanes -->
-
-#### Add a hook where it runs
-Click **+ before** or **+ after** on a node, and one window ==names where it lands==. Pick a skill, an instruction, a shell command or a node file.
-<!-- area: pipeline-builder; pr: 1069; media: builder-add-hook -->
-
-#### Review, then build
-A bar appears only when something is ==not built yet==. It shows what differs and any hook that would do nothing, then builds.
-<!-- area: pipeline-builder; pr: 1069; media: builder-build-bar -->
-
-#### Swap one section of a document
-Open a node's **Document** to replace one section with an alternative and preview the outline. After a build, ==the next run follows it==.
-<!-- area: pipeline-builder; pr: 1069; media: builder-document -->
-
-#### Stock Spec Kit on the same board
-Stock projects get the lanes, with hooks saved to their own file. **Override in this project** gives you ==your own template copy==, and Spec Kit's files open read-only.
-<!-- area: pipeline-builder; pr: 1069, 1072; media: builder-stock, builder-stock-override -->
-
-### Added
-- **Switch and create workflows from the header.** The workflow list shows each saved one, and **New workflow…** starts from Shipped, this project or a preset. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **Move, replace or remove from a popover.** Places the run would refuse are greyed out with ==the reason==, and a removed node keeps an **Undo**. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-- **A narrow panel keeps every control.** Lanes stack, popovers ==open as sheets==, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-
-### Fixed
-- **A fresh clone reads as built.** A project you just cloned ==no longer asks for a build== it already has. ([#1071](https://github.com/alfredoperez/speckit-companion/pull/1071)) <!-- area: pipeline-builder -->
-- **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1075](https://github.com/alfredoperez/speckit-companion/pull/1075)) <!-- area: spec-viewer -->
-
-

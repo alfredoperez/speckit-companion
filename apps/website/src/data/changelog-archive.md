@@ -2,6 +2,41 @@
 
 This holds SpecKit Companion release notes for every release but the two latest, moved out of the root `CHANGELOG.md` to keep that file to recent history; current entries (the two latest releases, plus Unreleased) live there.
 
+## [0.42.0] - 2026-11-30
+
+The Workflow Builder is redesigned, and stock Spec Kit projects get the same board.
+
+### Highlights
+
+#### Read the whole pipeline at a glance
+Each step is a lane of cards, and ==hooks sit inside their node== with whether they ran last time. Your own changes are marked in color.
+<!-- area: pipeline-builder; pr: 1069; media: builder-lanes -->
+
+#### Add a hook where it runs
+Click **+ before** or **+ after** on a node, and one window ==names where it lands==. Pick a skill, an instruction, a shell command or a node file.
+<!-- area: pipeline-builder; pr: 1069; media: builder-add-hook -->
+
+#### Review, then build
+A bar appears only when something is ==not built yet==. It shows what differs and any hook that would do nothing, then builds.
+<!-- area: pipeline-builder; pr: 1069; media: builder-build-bar -->
+
+#### Swap one section of a document
+Open a node's **Document** to replace one section with an alternative and preview the outline. After a build, ==the next run follows it==.
+<!-- area: pipeline-builder; pr: 1069; media: builder-document -->
+
+#### Stock Spec Kit on the same board
+Stock projects get the lanes, with hooks saved to their own file. **Override in this project** gives you ==your own template copy==, and Spec Kit's files open read-only.
+<!-- area: pipeline-builder; pr: 1069, 1072; media: builder-stock, builder-stock-override -->
+
+### Added
+- **Switch and create workflows from the header.** The workflow list shows each saved one, and **New workflow…** starts from Shipped, this project or a preset. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+- **Move, replace or remove from a popover.** Places the run would refuse are greyed out with ==the reason==, and a removed node keeps an **Undo**. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+- **A narrow panel keeps every control.** Lanes stack, popovers ==open as sheets==, and Cancel and Add span the full width. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+
+### Fixed
+- **A fresh clone reads as built.** A project you just cloned ==no longer asks for a build== it already has. ([#1071](https://github.com/alfredoperez/speckit-companion/pull/1071)) <!-- area: pipeline-builder -->
+- **A finished spec opens on its Overview.** The first paint shows the Overview with Overview selected in the rail, instead of the Specification. ([#1075](https://github.com/alfredoperez/speckit-companion/pull/1075)) <!-- area: spec-viewer -->
+
 ## [0.41.0] - 2026-11-24
 
 Project health in the sidebar, Spec Kit presets in the Workflow Builder, and open questions you can clarify from the spec header.
