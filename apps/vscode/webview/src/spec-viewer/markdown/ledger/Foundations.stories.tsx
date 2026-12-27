@@ -9,7 +9,7 @@ const gallery = `
 <div style="display:grid;gap:16px;max-width:820px">
   <div>${sectionHeading('Requirements', 9)}${sectionHeading('User stories', 4, '2 are P1')}${sectionHeading('Non-goals')}</div>
   <div style="display:flex;gap:20px;flex-wrap:wrap">${families.map((f) => `<span class="lg-block lg-wash lg-fam-${f}" style="padding:6px 12px">${eyebrow(f, f, 3)}</span>`).join('')}</div>
-  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">${idChip('FR-001')}${idChip('T003', { status: 'done' })}${idChip('US1')}${idChip('R12', { doc: 'research' })}${idChip('FR-404', { resolved: false })}${fileChip('src/core/store.ts')}</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">${idChip('FR-001')}${idChip('T003', { status: 'done' })}${idChip('US1')}${idChip('R12', { doc: 'research' })}${fileChip('src/core/store.ts')}</div>
   <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">${statuses.map((s) => `<span style="display:inline-flex;gap:6px;align-items:center">${statusDot(s)}${s}</span>`).join('')}</div>
   <div style="display:flex;gap:16px;align-items:center">${priorityMark(1)}${priorityMark(2)}${priorityMark(3)}</div>
 </div>`;

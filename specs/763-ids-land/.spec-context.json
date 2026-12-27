@@ -1,0 +1,254 @@
+{
+  "workflow": "companion",
+  "specName": "An id always lands somewhere, and a command is not a file",
+  "branch": "1263-tasks-left",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:54:04.978Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.041Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.201Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.202Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.203Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.204Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:49.330Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:02:59.324Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:02:59.325Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:02:59.325Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:02:59.325Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:02:59.352Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:03:16.006Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:03:16.182Z"
+    }
+  ],
+  "request": "#1265 An id always lands somewhere, and a command is not a file\n\nPart of #1261.\n\nSome ids and file names look like links and are not, and some are links to the wrong thing.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| `yarn test src/x.test.ts` becomes a file button that reads only \"x.test.ts\" | `packages/viewer/src/core/markdown/inline.ts:55-69` |\n| A plan that cites decision D3 from research says \"Not found in this spec\". On the Spec or Tasks page the chip does nothing | `packages/viewer/src/core/markdown/ledger/refs.ts:29-38`, `packages/viewer/src/view/ledgerRefs.ts:174-200` |\n| Task ids in the Overview's requirements look like links and do nothing | `packages/viewer/src/view/components/OverviewDossier.tsx:626-632` |\n| One id has several looks | `OverviewDossier.tsx`, `packages/viewer/styles/_ledger-spec.css` |\n\n## Done when\n\n- A command prints as code, in full.\n- An id chip opens the right document at the right place, from any page.\n- An id that nothing in the spec defines is plain text.\n- One look for every id chip.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- The requirement, story, criterion and task chips already open closed folds. Reuse that path for decisions.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Jumps inside one document, the hover card and Back"
+  ],
+  "context": [
+    "area: packages/viewer/src/view/ledgerRefs.ts",
+    "constraint: the Copilot board follows in #1266"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "An id chip opens the document that defines the id",
+      "tests": [
+        "refs.test.ts::where an id goes"
+      ]
+    },
+    "FR-002": {
+      "title": "An id nothing defines is plain text",
+      "tests": [
+        "refs.test.ts::makes an id nothing defines plain text",
+        "on any page"
+      ]
+    },
+    "FR-003": {
+      "title": "A command prints in full, as code",
+      "tests": [
+        "inline.test.ts::prints a command or a pattern in full",
+        "as code that opens nothing"
+      ]
+    },
+    "FR-004": {
+      "title": "A box around an id means it opens something"
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Every id a person can press lands on what it names.",
+  "size": "simple",
+  "source": "#1265",
+  "approach": "Each document carries the ids it defines, and one function picks the document for an id.",
+  "workingBranch": "1265-ids-land",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Every id a person can press lands on the row it names",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Every id a person can press lands on the row it names",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Every id a person can press lands on the row it names",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Every id a person can press lands on the row it names",
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest refs inline.test --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.2,
+      "result": "Snapshots:   0 total · Time:        9.06 s · Ran all test suites matching /refs|inline.test/i.",
+      "commit": "5d593787",
+      "tree": "995907ec118a8c047e86b9e68f629c3f924aa149"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 4.2,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "5d593787",
+      "tree": "995907ec118a8c047e86b9e68f629c3f924aa149"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "5d593787",
+      "tree": "995907ec118a8c047e86b9e68f629c3f924aa149"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "A box around an id means it opens something; a row's own id is plain",
+      "why": "one rule to learn",
+      "rejected": "every id in a box with an arrow on those that open",
+      "by": "agent",
+      "at": "2026-12-27T03:03:15.254Z"
+    },
+    {
+      "decision": "Each document carries the ids it draws, read from the renderer",
+      "why": "a chip then never points at a row that is not there",
+      "rejected": "a second reader for ids, which would drift from the page",
+      "by": "agent",
+      "at": "2026-12-27T03:03:15.254Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Every id a person can press lands on what it names."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "A file name with a space loses its button, since it reads as a command.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 39 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:03:16.046Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:03:16.088Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:03:16.253Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

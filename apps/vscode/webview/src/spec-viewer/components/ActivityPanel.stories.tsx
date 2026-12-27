@@ -300,10 +300,14 @@ const richReasoningState: ViewerState = {
 
 // The full dossier with an ICE-complete payload: intent hero, fence,
 // verified ledger, decisions, coverage table, collapsed run log.
+// The tasks define T001 to T004 only, so T005 is plain text.
 export const DossierRich: Story = {
     render: () => {
         viewerState.value = richReasoningState;
-        navState.value = { installPrompt: null } as NavState;
+        navState.value = {
+            installPrompt: null,
+            coreDocs: [{ type: 'spec', exists: true }, { type: 'tasks', exists: true, defines: ['ref-t001', 'ref-t002', 'ref-t003', 'ref-t004'] }],
+        } as NavState;
         return <div style="max-width: 900px;"><ActivityPanel /></div>;
     },
 };

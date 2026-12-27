@@ -26,3 +26,4 @@ export * from './requirementsCheck';
 export * from './specFacts';
 export * from './sayMore';
 export * from './verifySteps';
+export * from './definedIds';

@@ -1,6 +1,6 @@
 /**
- * Ledger refs: turns ids in rendered prose into chips and marks the ones the
- * document cannot answer as unresolved. The DOM pass that marks them lives with the host.
+ * Ledger refs: turns ids in rendered prose into chips. The DOM pass that points
+ * each at its document, or makes it plain text, lives with the view.
  */
 
 import { idChip } from './primitives';
@@ -24,10 +24,4 @@ export function linkifyIds(html: string): string {
 export function homeOf(id: string): 'spec' | 'tasks' | undefined {
     if (/^(FR|SC|US)/i.test(id)) return 'spec';
     return /^T\d/i.test(id) ? 'tasks' : undefined;
-}
-
-export function ownedBy(id: string, doc: string): boolean {
-    const home = homeOf(id);
-    if (home) return doc === home;
-    return doc === 'research' || doc === 'plan';
 }

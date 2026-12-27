@@ -93,7 +93,9 @@ export function parseInline(text: string, linkIds = true): string {
             const code: string = lineMatch ? lineMatch[1] : raw;
             const lineNo = lineMatch ? Number(lineMatch[2]) : NaN;
             const label = isLineNumber(lineNo) ? raw.slice(code.length - basenameOf(code).length) : basenameOf(code);
-            codeSpans.push(fileRefHtml(code, lineNo, label) ?? `<code>${raw}</code>`);
+            // A space or a wildcard makes it a command or a pattern, and neither opens.
+            const file = /[\s*]/.test(raw) ? null : fileRefHtml(code, lineNo, label);
+            codeSpans.push(file ?? `<code>${raw}</code>`);
             return `\x00CODE${codeSpans.length - 1}\x00`;
         })
         // Bold + Italic

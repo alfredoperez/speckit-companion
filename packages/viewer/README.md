@@ -57,6 +57,8 @@ viewer.facts = await factsOf(projectRoot, specDir, record);
 
 Left `null`, the viewer shows none of them. Build it again when the record, a document or the code changes. Set it to `null` when you show another spec, so the last one's facts don't stay on screen.
 
+An id in the text opens the document that defines it. Say what each document defines with `defines: definedIds(text)` (from `speckit-viewer/core/definedIds`) on its `SpecDocument`; without it, an id goes to the document that usually holds its kind.
+
 The element moves between documents itself and emits every action. Children with `slot="actions"` show above the rail and stay outside the viewer's styles. One viewer per page.
 
 **The Preact view**, for a host that owns its state (the VS Code extension): set the signals from `/view`, call `setActionHandler`, and render `App` inside `ViewerSlotsContext.Provider`.

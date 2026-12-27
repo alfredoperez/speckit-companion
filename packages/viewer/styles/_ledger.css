@@ -66,6 +66,18 @@
     vertical-align: baseline;
 }
 
+a.lg-chip { color: color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary)); }
+
+/* An id nothing in the spec defines. */
+#markdown-content a.lg-id,
+a.lg-id { color: inherit; text-decoration: none; }
+
+/* A box says "this opens something", so an id that is only a name has none. */
+span.lg-chip:not(.lg-file) {
+    padding: 0;
+    background: none;
+}
+
 a.lg-chip:hover,
 a.lg-chip:focus-visible {
     outline: 1px solid var(--sk-info);

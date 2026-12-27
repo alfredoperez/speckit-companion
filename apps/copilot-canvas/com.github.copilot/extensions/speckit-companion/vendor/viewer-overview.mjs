@@ -709,9 +709,7 @@ function slugForId(id) {
 }
 function idChip(id, opts = {}) {
   const safe = escapeHtml(id);
-  if (!ID_PATTERN.test(id) || opts.resolved === false) {
-    return `<span class="lg-chip lg-chip--unresolved" title="Not found in this spec">${safe}</span>`;
-  }
+  if (!ID_PATTERN.test(id)) return safe;
   const dot = opts.status ? statusDot(opts.status) : "";
   const title = opts.title ? ` title="${escapeHtml(opts.title).replace(/"/g, "&quot;")}"` : "";
   const doc = opts.doc && /^[a-z][a-z-]*$/.test(opts.doc) ? opts.doc : "";
@@ -731,6 +729,10 @@ function linkifyIds(html) {
     const chip = idChip(id, { doc });
     return before || after ? `<span class="lg-keep">${before}${chip}${after}</span>` : chip;
   })).join("");
+}
+function homeOf(id) {
+  if (/^(FR|SC|US)/i.test(id)) return "spec";
+  return /^T\d/i.test(id) ? "tasks" : void 0;
 }
 
 // packages/viewer/src/core/markdown/inline.ts
@@ -794,7 +796,8 @@ function parseInline(text, linkIds = true) {
     const code = lineMatch ? lineMatch[1] : raw;
     const lineNo = lineMatch ? Number(lineMatch[2]) : NaN;
     const label = isLineNumber(lineNo) ? raw.slice(code.length - basenameOf(code).length) : basenameOf(code);
-    codeSpans.push(fileRefHtml(code, lineNo, label) ?? `<code>${raw}</code>`);
+    const file = /[\s*]/.test(raw) ? null : fileRefHtml(code, lineNo, label);
+    codeSpans.push(file ?? `<code>${raw}</code>`);
     return `\0CODE${codeSpans.length - 1}\0`;
   }).replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>").replace(/___(.+?)___/g, "<strong><em>$1</em></strong>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/__(.+?)__/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>").replace(/(?<!\w)_([^_]+)_(?!\w)/g, "<em>$1</em>").replace(/~~(.+?)~~/g, "<del>$1</del>").replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (match, alt, target) => {
     if (inAttribute(alt) || inAttribute(target)) return match;
@@ -895,12 +898,6 @@ function renderRequest(input) {
   const whole = `<blockquote class="lg-request-quote">${blocks.map(blockHtml).join("")}</blockquote>`;
   const short = blocks.length <= 2 && text.length <= SHORT;
   return '<span class="lg-request-label">Your request, word for word</span>' + (short || !first.length ? whole : `<blockquote class="lg-request-quote lg-request-start">${first.map((t4) => `<p>${parseInline(t4)}</p>`).join("")}</blockquote><details class="lg-request-all"><summary><span class="lg-request-more">Show the full request</span><span class="lg-request-less">Hide the full request</span></summary>${whole}</details>`);
-}
-
-// packages/viewer/src/view/host.ts
-var handler = null;
-function onAction(action) {
-  handler?.(action);
 }
 
 // node_modules/preact/hooks/dist/hooks.mjs
@@ -1592,6 +1589,700 @@ var runIsLive = g3(() => {
 });
 var historyEntries = y3([]);
 
+// packages/viewer/src/core/markdown/ledger/plan.ts
+var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
+var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
+var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+var CHANGE_MARKS = [
+  new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
+  new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, "i")
+];
+var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
+
+// packages/viewer/src/core/markdown/blockFences.ts
+var BLOCK_FENCES = ["calls", "code", "states", "screen"];
+var renderers = /* @__PURE__ */ new Map();
+function isBlockFence(name) {
+  return BLOCK_FENCES.includes(name);
+}
+function registerBlockRenderer(name, renderer) {
+  if (!isBlockFence(name)) return;
+  if (renderer) renderers.set(name, renderer);
+  else renderers.delete(name);
+}
+
+// packages/viewer/src/core/markdown/callsCard.ts
+var STRIKE_LABEL = "Strike this call from the plan";
+var LOCATION = /^(.*?)\s+@\s+(\S+?)(?::(\d+))?$/;
+var NEW_FILE = /\s*\*\*new\*\*\s*$/;
+var MARKS = "+~- ";
+function parseRow(row, sourceLine) {
+  if (row.includes("	")) return "a tab in the line";
+  if (row.length < 2 || !MARKS.includes(row[0]) || row[1] !== " ") return "column 0 must be a mark followed by a space";
+  const rest = row.slice(2);
+  const indent = rest.length - rest.trimStart().length;
+  if (indent % 2) return "an odd indent";
+  const found = rest.trim().match(LOCATION);
+  if (!found) return "no location after the name";
+  const [, rawName, path, line] = found;
+  const isNew = NEW_FILE.test(rawName);
+  const name = rawName.replace(NEW_FILE, "").trim();
+  const mark = row[0];
+  if (!name) return "no name before the location";
+  if (isNew && mark !== "+") return "a new file must be a + line";
+  if (isNew && line) return "a new file has no line";
+  if (path.startsWith("/") || path.split("/").includes("..")) return "a path outside the repo";
+  return { mark, depth: indent / 2, name, path, line: line ? Number(line) : null, isNew, sourceLine, source: row.trim() };
+}
+function guides(rows) {
+  const hasLaterSibling = (index2) => {
+    const depth = rows[index2].depth;
+    for (let j5 = index2 + 1; j5 < rows.length && rows[j5].depth >= depth; j5++) {
+      if (rows[j5].depth === depth) return true;
+    }
+    return false;
+  };
+  const open = [];
+  return rows.map((row, index2) => {
+    if (row.depth === 0) return "";
+    const later = hasLaterSibling(index2);
+    const prefix = open.slice(1, row.depth).map((on) => on ? "\u2502  " : "   ").join("");
+    open[row.depth] = later;
+    return prefix + (later ? "\u251C\u2500 " : "\u2514\u2500 ");
+  });
+}
+function parseCalls(body, firstLine) {
+  const rows = [];
+  const lines = body.split("\n");
+  for (let i5 = 0; i5 < lines.length; i5++) {
+    const text = lines[i5].replace(/ +$/, "");
+    if (!text.trim()) continue;
+    const row = parseRow(text, firstLine + i5);
+    if (typeof row === "string") return { ok: false, error: row };
+    const expected = rows.length === 0 ? 0 : Math.min(row.depth, rows[rows.length - 1].depth + 1);
+    if (rows.length === 0 && row.depth !== 0) return { ok: false, error: "the entry point is not indented" };
+    if (rows.length > 0 && row.depth === 0) return { ok: false, error: "a second entry point" };
+    if (row.depth !== expected) return { ok: false, error: "a skipped level" };
+    rows.push(row);
+  }
+  if (rows.length === 0) return { ok: false, error: "an empty block" };
+  const tree = guides(rows);
+  return { ok: true, rows: rows.map((row, index2) => ({ ...row, guide: tree[index2] })) };
+}
+var TINT = { "+": "add", "~": "chg", "-": "del", " ": "same" };
+function renderLocation(row) {
+  const label = row.line === null ? row.path : `${row.path}:${row.line}`;
+  const chip = row.isNew ? null : fileRefHtml(escapeHtml(row.path), row.line ?? NaN, escapeHtml(label));
+  return `<span class="calls-where">${chip ?? escapeHtml(label)}</span>`;
+}
+function renderRow(row) {
+  const strike = row.mark === " " ? '<span class="calls-strike-slot"></span>' : `<button type="button" class="calls-strike" data-line="${row.sourceLine}" aria-label="${STRIKE_LABEL}: ${escapeHtml(row.name)}" title="${STRIKE_LABEL}"><span aria-hidden="true">\xD7</span><span class="calls-strike-word">strike</span></button>`;
+  const entry = row.depth === 0 ? '<span class="calls-entry">entry</span>' : "";
+  const pill = row.isNew ? '<span class="calls-new">new file</span>' : "";
+  const mark = row.mark === "-" ? "\u2212" : row.mark.trim();
+  return `<div class="calls-row calls-row--${TINT[row.mark]}"><span class="calls-mark">${mark}</span><span class="calls-tree">${row.guide}</span><span class="calls-name">${escapeHtml(row.name)}</span>${entry}${pill}${renderLocation(row)}${strike}<span class="line-content" hidden>${escapeHtml(row.source)}</span></div>`;
+}
+function renderCallsCard(body, info, context) {
+  const parsed = parseCalls(body, context.firstLine);
+  if (!parsed.ok) return "";
+  const { rows } = parsed;
+  const count = (mark) => rows.filter((row) => row.mark === mark).length;
+  const title = info.title || context.rawTitle;
+  const titleHtml = title ? `<span class="calls-title" title="${escapeHtml(title)}">${escapeHtml(title)}</span>` : "";
+  const kinds = [
+    { mark: "+", cls: "calls-add", glyph: "+", word: "new" },
+    { mark: "-", cls: "calls-del", glyph: "\u2212", word: "removed" },
+    { mark: "~", cls: "calls-chg", glyph: "~", word: "changed" }
+  ];
+  const present = kinds.filter((kind) => count(kind.mark) > 0);
+  const spoken = present.map((kind) => `${count(kind.mark)} ${kind.word}`).join(", ");
+  const shown = present.map((kind) => `<span class="${kind.cls}">${kind.glyph}${count(kind.mark)}</span>`).join(" ");
+  const counts = present.length ? `<span class="calls-counts" aria-label="${spoken}" title="${spoken}">${shown}</span>` : "";
+  const lines = rows.map((row) => context.wrapLine(renderRow(row), row.sourceLine)).join("");
+  const note = context.note ? `<div class="calls-note">${parseInline(context.note)}</div>` : "";
+  return `<div class="calls-card"><div class="calls-head"><span class="calls-badge">calls</span>${titleHtml}${counts}</div><div class="calls-rows">${lines}</div>${note}</div>`;
+}
+
+// packages/viewer/src/core/markdown/screenCard.ts
+var MAX_PARTS = 14;
+var MAX_DOTS = 5;
+var KINDS = ["title", "row", "text", "chip", "button", "field", "list"];
+var TRAILER = /(?:^|[\s:])\((new|changed|\d{1,2})\)\s*$/;
+var NAME = /^[A-Za-z][\w-]{0,31}$/;
+function parseLine(raw) {
+  if (raw.includes("	")) return "a tab in the line";
+  const indent = raw.length - raw.trimStart().length;
+  if (indent % 2) return "an odd indent";
+  let rest = raw.trim();
+  let mark = null;
+  let dot = null;
+  for (let found = rest.match(TRAILER); found; found = rest.match(TRAILER)) {
+    if (/^\d/.test(found[1])) {
+      if (dot !== null) return "two dots on one part";
+      dot = Number(found[1]);
+    } else {
+      if (mark !== null) return "two marks on one part";
+      mark = found[1];
+    }
+    rest = rest.slice(0, found.index + (found[0][0] === ":" ? 1 : 0)).trimEnd();
+  }
+  const head = rest.match(/^([a-z]+):(?:\s+(.*))?$/);
+  if (!head) return "a line with no part kind";
+  if (!KINDS.includes(head[1])) return "an unknown part";
+  const kind = head[1];
+  const text = (head[2] ?? "").trim();
+  if (kind === "row" && text) return "a row holds no text of its own";
+  if (kind !== "row" && !text) return `a ${kind} with no text`;
+  const items = kind === "list" ? text.split("|").map((item) => item.trim()) : [];
+  if (items.some((item) => !item)) return "an empty list item";
+  if (dot !== null && dot < 1) return "a dot must be 1 or more";
+  return { depth: indent / 2, kind, text, items, mark, dot };
+}
+function parseScreen(body) {
+  const roots = [];
+  const stack = [];
+  const dots = [];
+  let count = 0;
+  for (const raw of body.split("\n")) {
+    const text = raw.replace(/ +$/, "");
+    if (!text.trim()) continue;
+    const line = parseLine(text);
+    if (typeof line === "string") return { ok: false, error: line };
+    if (line.depth > stack.length) return { ok: false, error: "a skipped level" };
+    if (line.depth > 0 && stack[line.depth - 1].kind !== "row") return { ok: false, error: "a part nested inside something that is not a row" };
+    stack.length = line.depth;
+    const { depth, ...fields } = line;
+    const part = { ...fields, children: [] };
+    (depth === 0 ? roots : stack[depth - 1].children).push(part);
+    stack.push(part);
+    count++;
+    if (part.dot !== null) dots.push(part.dot);
+  }
+  if (count === 0) return { ok: false, error: "an empty block" };
+  if (count > MAX_PARTS) return { ok: false, error: `more than ${MAX_PARTS} parts` };
+  if (dots.length > MAX_DOTS) return { ok: false, error: `more than ${MAX_DOTS} dots` };
+  if (new Set(dots).size !== dots.length) return { ok: false, error: "the same dot twice" };
+  const emptyRow = (list) => list.some((p6) => p6.kind === "row" && !p6.children.length || emptyRow(p6.children));
+  if (emptyRow(roots)) return { ok: false, error: "a row with nothing in it" };
+  return { ok: true, parts: roots, dots };
+}
+function parseNote(line) {
+  const found = line.trim().match(/^(\d{1,2}):\s+(.+)$/);
+  if (!found) return null;
+  const text = found[2].trim();
+  const sentence = text.match(/^(.+?[.!?])(?:\s+(.*))?$/);
+  return { n: Number(found[1]), lead: sentence ? sentence[1] : text, rest: sentence?.[2] ?? "" };
+}
+function parseScreenHeader(rawTitle) {
+  const [name = "", ...title] = rawTitle.trim().split(/\s+/);
+  return NAME.test(name) ? { name, title: title.join(" ") } : null;
+}
+function buildScreen(rawTitle, body, noteLines) {
+  const header = parseScreenHeader(rawTitle);
+  const parsed = parseScreen(body);
+  if (!header || !parsed.ok) return null;
+  const notes = noteLines.map(parseNote);
+  if (notes.some((note) => !note)) return null;
+  const list = notes.sort((a6, b4) => a6.n - b4.n);
+  const numbers = list.map((note) => note.n);
+  const same = numbers.length === parsed.dots.length && [...parsed.dots].sort((a6, b4) => a6 - b4).every((n3, i5) => n3 === numbers[i5]);
+  if (!same || new Set(numbers).size !== numbers.length) return null;
+  return { ...header, parts: parsed.parts, notes: list };
+}
+var dotHtml = (part, notes) => {
+  if (part.dot === null || !notes) return "";
+  const note = notes.get(part.dot);
+  const label = escapeHtml(`Note ${part.dot}: ${(note?.lead ?? "").replace(/\*\*|`/g, "")}`);
+  return `<button type="button" class="screen-dot" data-n="${part.dot}" aria-label="${label}">${part.dot}</button>`;
+};
+function renderPart(part, notes, inRow = false) {
+  const mark = part.mark ? ` screen-part--${part.mark}` : "";
+  const hint = part.mark ? `<span class="screen-sr"> (${part.mark})</span>` : "";
+  const dot = dotHtml(part, notes);
+  const inline = part.kind === "list" && inRow ? " screen-part--inline" : "";
+  const open = `<div class="screen-part screen-part--${part.kind}${inline}${mark}">`;
+  const text = escapeHtml(part.text);
+  switch (part.kind) {
+    case "row":
+      return `${open}${part.children.map((child) => renderPart(child, notes, true)).join("")}${hint}${dot}</div>`;
+    case "field":
+      return `${open}<span class="screen-label">${text}${hint}</span><span class="screen-input"></span>${dot}</div>`;
+    case "list":
+      return `${open}<ul class="screen-items">${part.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>${hint}${dot}</div>`;
+    default:
+      return `${open}<span class="screen-text">${text}</span>${hint}${dot}</div>`;
+  }
+}
+var noteHtml = (note) => {
+  const text = note.rest ? `${note.lead} ${note.rest}` : note.lead;
+  if (text.includes("**")) return parseInline(text);
+  return `<strong>${parseInline(note.lead)}</strong>${note.rest ? ` ${parseInline(note.rest)}` : ""}`;
+};
+var countMarks = (parts, mark) => parts.reduce((sum, part) => sum + (part.mark === mark ? 1 : 0) + countMarks(part.children, mark), 0);
+function countHtml(def) {
+  const bits = [];
+  const added = countMarks(def.parts, "new");
+  const changed = countMarks(def.parts, "changed");
+  if (added) bits.push({ html: `<span class="screen-count-new">${added} new</span>`, label: `${added} new` });
+  if (changed) bits.push({ html: `<span class="screen-count-changed">${changed} changed</span>`, label: `${changed} changed` });
+  if (def.notes.length) {
+    const label = `${def.notes.length} ${def.notes.length === 1 ? "note" : "notes"}`;
+    bits.push({ html: label, label });
+  }
+  return { html: bits.map((b4) => b4.html).join(" \xB7 "), label: bits.map((b4) => b4.label).join(", ") };
+}
+function renderScreenFrame(def, notes) {
+  return `<div class="screen-frame">${def.parts.map((part) => renderPart(part, notes)).join("")}</div>`;
+}
+function renderScreenCard(def, hidden = "") {
+  const summary = countHtml(def);
+  const count = summary.html ? `<span class="screen-count" title="${escapeHtml(summary.label)}" aria-label="${escapeHtml(summary.label)}">${summary.html}</span>` : "";
+  const quote = hidden ? `<span class="line-content" hidden>${escapeHtml(hidden)}</span>` : "";
+  const list = def.notes.length ? `<ol class="screen-notes">${def.notes.map((note) => `<li class="screen-note" value="${note.n}" data-n="${note.n}" tabindex="0"><span class="screen-note-n" aria-hidden="true">${note.n}</span><span class="screen-note-text">${noteHtml(note)}</span></li>`).join("")}</ol>` : "";
+  const frame = renderScreenFrame(def, new Map(def.notes.map((note) => [note.n, note])));
+  return `<div class="screen-card" data-screen="${escapeHtml(def.name)}"><div class="screen-head"><span class="screen-badge">screen</span><span class="screen-title">${escapeHtml(def.title || def.name)}</span>${count}</div>${quote}<div class="screen-body">${frame}${list}</div></div>`;
+}
+function renderScreenBlock(body, _info, context) {
+  const def = buildScreen(context.rawTitle, body, context.numberedNotes ?? []);
+  if (!def) return "";
+  return context.wrapLine(renderScreenCard(def, `screen ${context.rawTitle}`.trim()), context.firstLine);
+}
+var index = /* @__PURE__ */ new Map();
+function renderScreenFrameByName(name) {
+  const def = index.get(name);
+  return def ? renderScreenFrame(def, null) : null;
+}
+
+// packages/viewer/src/core/markdown/codeCard.ts
+var CITATION = /^(.+):(\d{1,7})-(\d{1,7})$/;
+var HIGHLIGHT = /^hl=(\d{1,7}(?:-\d{1,7})?(?:,\d{1,7}(?:-\d{1,7})?)*)$/;
+var OUTSIDE_REPO = /^([a-z]:|[\\/])/i;
+function parseCodeInfo(rawTitle) {
+  const words = rawTitle.trim().split(/\s+/);
+  const cited = words[0].match(CITATION);
+  const sketch = words[0] === "sketch";
+  if (!sketch && !cited) return null;
+  const file = sketch ? words[1] ?? "" : cited[1];
+  const from = sketch ? 1 : Number(cited[2]);
+  const to = sketch ? null : Number(cited[3]);
+  if (!file || file.startsWith("hl=")) return null;
+  if (OUTSIDE_REPO.test(file) || file.split(/[\\/]/).includes("..")) return null;
+  if (to !== null && (from < 1 || to < from)) return null;
+  const rest = words.slice(sketch ? 2 : 1);
+  if (rest.length > 1) return null;
+  const hl = [];
+  if (rest.length === 1) {
+    const listed = rest[0].match(HIGHLIGHT);
+    if (!listed) return null;
+    for (const part of listed[1].split(",")) {
+      const [first, last = first] = part.split("-").map(Number);
+      if (last < first) return null;
+      hl.push([first, last]);
+    }
+  }
+  return { kind: sketch ? "sketch" : "cite", file, from, to, hl };
+}
+function parseCode(body, info, context) {
+  if (!body.trim()) return { ok: false, error: "an empty block" };
+  const texts = body.split("\n");
+  const last = info.from + texts.length - 1;
+  if (info.to !== null && info.to !== last) return { ok: false, error: "the body is not as long as the cited range" };
+  const shown = (line) => line >= info.from && line <= last;
+  if (info.hl.some(([first, end]) => !shown(first) || !shown(end))) return { ok: false, error: "a highlight outside the lines" };
+  for (const pin of context.pins) {
+    if (!shown(pin.line)) return { ok: false, error: "a pin outside the lines" };
+    if (!pin.text) return { ok: false, error: "a pin with no text" };
+  }
+  const lines = texts.map((text, index2) => {
+    const number = info.from + index2;
+    return {
+      number,
+      text,
+      sourceLine: context.firstLine + index2,
+      highlighted: info.hl.some(([first, end]) => number >= first && number <= end),
+      pins: context.pins.filter((pin) => pin.line === number)
+    };
+  });
+  return { ok: true, lines };
+}
+function renderFile(info) {
+  const text = escapeHtml(info.file);
+  const chip = info.kind === "cite" ? fileRefHtml(text, info.from, text) : null;
+  return `<span class="code-file">${chip ?? text}</span>`;
+}
+function renderKind(info) {
+  const label = info.to === null ? "sketch" : info.to === info.from ? `line ${info.from}` : `lines ${info.from}-${info.to}`;
+  return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
+}
+function renderPin(pin, context) {
+  const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
+  return context.wrapLine(row, pin.sourceLine);
+}
+function renderLine(line, context) {
+  const tint = `${line.highlighted ? " code-row--hl" : ""}${line.pins.length ? " code-row--pinned" : ""}`;
+  const text = escapeHtml(line.text);
+  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
+  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join("");
+}
+function renderCodeCard(body, fence, context) {
+  const info = parseCodeInfo(context.rawTitle);
+  if (!info) return "";
+  const parsed = parseCode(body, info, context);
+  if (!parsed.ok) return "";
+  const language = fence.language ? ` data-language="${fence.language}"` : "";
+  const head = `<div class="code-head"><span class="code-badge">code</span>${renderFile(info)}${renderKind(info)}</div>`;
+  const lines = parsed.lines.map((line) => renderLine(line, context)).join("");
+  return `<div class="code-card code-card--${info.kind}"${language}>${head}<div class="code-lines">${lines}</div></div>`;
+}
+
+// packages/viewer/src/core/markdown/statesCard.ts
+var MAX_STATES = 8;
+var MAX_COLUMNS = 4;
+var MAX_ROWS = 3;
+var TRAILER2 = /\s*(\((?:start|final|proposed)\)|shows\s+[\w.-]+)\s*$/;
+function parseState(text, names) {
+  const colon = text.indexOf(":");
+  const name = colon < 0 ? "" : text.slice(0, colon).trim();
+  if (!name) return "a state line needs `name: one sentence`";
+  if (names.has(name)) return `the state "${name}" is written twice`;
+  let rest = text.slice(colon + 1).trim();
+  const state = { name, sentence: "", start: false, final: false, proposed: false, shows: null };
+  for (let found = rest.match(TRAILER2); found; found = rest.match(TRAILER2)) {
+    const mark = found[1];
+    if (mark.startsWith("shows")) state.shows = mark.replace(/^shows\s+/, "");
+    else state[mark.slice(1, -1)] = true;
+    rest = rest.slice(0, found.index).trim();
+  }
+  if (!rest) return `the state "${name}" has no sentence`;
+  state.sentence = rest;
+  return state;
+}
+function parseStates(body) {
+  const states = [];
+  const arrowLines = [];
+  const gridLines = [];
+  let inGrid = false;
+  for (const raw of body.split("\n")) {
+    const text = raw.trim();
+    if (!text) continue;
+    if (/^grid:\s*$/i.test(text)) {
+      if (inGrid) return { ok: false, error: "a second grid" };
+      inGrid = true;
+    } else if (inGrid) gridLines.push(text);
+    else if (/^[^:]*->/.test(text)) arrowLines.push(text);
+    else {
+      const state = parseState(text, new Set(states.map((s5) => s5.name)));
+      if (typeof state === "string") return { ok: false, error: state };
+      states.push(state);
+    }
+  }
+  if (states.length === 0) return { ok: false, error: "no states" };
+  if (states.length > MAX_STATES) return { ok: false, error: `more than ${MAX_STATES} states` };
+  const index2 = new Map(states.map((s5, i5) => [s5.name, i5]));
+  const arrows = [];
+  for (const line of arrowLines) {
+    const found = line.match(/^(.+?)\s*->\s*([^:]+?)\s*(?::\s*(.*))?$/);
+    if (!found) return { ok: false, error: "an arrow needs `from -> to: label`" };
+    let label = (found[3] ?? "").trim();
+    const proposed = /\(proposed\)\s*$/.test(label) || !label && /\(proposed\)\s*$/.test(found[2]);
+    label = label.replace(/\s*\(proposed\)\s*$/, "");
+    const toName = found[2].replace(/\s*\(proposed\)\s*$/, "");
+    const from = index2.get(found[1].trim());
+    const to = index2.get(toName);
+    if (from === void 0 || to === void 0) return { ok: false, error: "an arrow names a state that is not listed" };
+    arrows.push({ from, to, label, proposed });
+  }
+  if (gridLines.length === 0) return { ok: false, error: "no grid" };
+  if (gridLines.length > MAX_ROWS) return { ok: false, error: `more than ${MAX_ROWS} grid rows` };
+  const grid = [];
+  const placed = /* @__PURE__ */ new Set();
+  for (const line of gridLines) {
+    const cells = line.includes("|") ? line.replace(/^\||\|$/g, "").split("|").map((c6) => c6.trim()) : line.split(/\s+/);
+    const row = [];
+    for (const cell of cells) {
+      if (cell === "." || cell === "") {
+        row.push(-1);
+        continue;
+      }
+      const at = index2.get(cell);
+      if (at === void 0) return { ok: false, error: `the grid names "${cell}", which is not a state` };
+      if (placed.has(at)) return { ok: false, error: `the grid places "${cell}" twice` };
+      placed.add(at);
+      row.push(at);
+    }
+    grid.push(row);
+  }
+  const columns = Math.max(...grid.map((row) => row.length));
+  if (columns > MAX_COLUMNS) return { ok: false, error: `more than ${MAX_COLUMNS} grid columns` };
+  grid.forEach((row) => {
+    while (row.length < columns) row.push(-1);
+  });
+  while (grid.length > 1 && grid[grid.length - 1].every((cell) => cell === -1)) grid.pop();
+  if (placed.size !== states.length) return { ok: false, error: "a state is missing from the grid" };
+  const starts = states.map((s5, i5) => s5.start ? i5 : -1).filter((i5) => i5 >= 0);
+  if (starts.length > 1) return { ok: false, error: "more than one start state" };
+  return { ok: true, states, arrows, grid, start: starts[0] ?? 0 };
+}
+var CHAR_W = 7.6;
+var BOX_PAD_X = 14;
+var MIN_BOX_W = 120;
+var MAX_BOX_W = 200;
+var CELL_H = 52;
+var MAX_CHARS = Math.floor((MAX_BOX_W - BOX_PAD_X * 2) / CHAR_W);
+var GAP_X = 120;
+var GAP_Y = 64;
+var PAD_X = 24;
+var PAD_Y = 36;
+var LANE = 10;
+function shortName(name) {
+  return name.length > MAX_CHARS ? `${name.slice(0, MAX_CHARS - 1)}\u2026` : name;
+}
+function boxWidth(states) {
+  const chars = Math.max(...states.map((s5) => shortName(s5.name).length));
+  return Math.min(MAX_BOX_W, Math.max(MIN_BOX_W, Math.ceil(chars * CHAR_W + BOX_PAD_X * 2)));
+}
+function layout(grid, cellW) {
+  const columns = grid[0].length;
+  const width = PAD_X * 2 + columns * cellW + (columns - 1) * GAP_X;
+  const height = PAD_Y * 2 + grid.length * CELL_H + (grid.length - 1) * GAP_Y;
+  const centres = /* @__PURE__ */ new Map();
+  grid.forEach((row, r4) => row.forEach((at, c6) => {
+    if (at >= 0) centres.set(at, { x: PAD_X + c6 * (cellW + GAP_X) + cellW / 2, y: PAD_Y + r4 * (CELL_H + GAP_Y) + CELL_H / 2 });
+  }));
+  return { width, height, centres };
+}
+var round = (n3) => Math.round(n3 * 10) / 10;
+function edge(from, to, cellW) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const scale = Math.min(dx ? cellW / 2 / Math.abs(dx) : Infinity, dy ? CELL_H / 2 / Math.abs(dy) : Infinity);
+  return { x: from.x + dx * scale, y: from.y + dy * scale };
+}
+var MAX_LABELLED_ARROWS = 8;
+var LABEL_CHAR_W = 7;
+var LABEL_H = 16;
+var LABEL_MAX_CHARS = 16;
+var LABEL_GAP_MARGIN = 8;
+var VIEW_PAD = 10;
+var CLEAR = 4;
+var sample = (p6, c6, q3) => [0, 0.25, 0.5, 0.75, 1].map((t4) => ({
+  x: (1 - t4) * (1 - t4) * p6.x + 2 * (1 - t4) * t4 * c6.x + t4 * t4 * q3.x,
+  y: (1 - t4) * (1 - t4) * p6.y + 2 * (1 - t4) * t4 * c6.y + t4 * t4 * q3.y
+}));
+function labelRect(text, at, anchor) {
+  const w5 = text.length * LABEL_CHAR_W + 6;
+  const x4 = anchor === "start" ? at.x : anchor === "end" ? at.x - w5 : at.x - w5 / 2;
+  return { x: x4, y: at.y - LABEL_H / 2, w: w5, h: LABEL_H };
+}
+function labelFits(label, a6, b4, cellW) {
+  if (!label) return true;
+  const adjacent = a6.y === b4.y && Math.abs(b4.x - a6.x) === cellW + GAP_X;
+  return adjacent ? label.length * LABEL_CHAR_W + 6 <= GAP_X - LABEL_GAP_MARGIN : label.length <= LABEL_MAX_CHARS;
+}
+function crossedCentre(p6, q3, arrow, ctx) {
+  for (let step = 1; step < 24; step++) {
+    const t4 = step / 24;
+    const x4 = p6.x + (q3.x - p6.x) * t4;
+    const y4 = p6.y + (q3.y - p6.y) * t4;
+    for (const [at, c6] of ctx.centres) {
+      if (at === arrow.from || at === arrow.to) continue;
+      if (Math.abs(x4 - c6.x) < ctx.cellW / 2 + CLEAR && Math.abs(y4 - c6.y) < CELL_H / 2 + CLEAR) return c6;
+    }
+  }
+  return null;
+}
+function renderArrow(arrow, ctx) {
+  const { centres, cellW, paired, labelled, forced } = ctx;
+  const a6 = centres.get(arrow.from);
+  const b4 = centres.get(arrow.to);
+  const cls = `states-arrow${arrow.proposed ? " states-arrow--proposed" : ""}`;
+  const marker = arrow.proposed ? "states-head-proposed" : "states-head";
+  const wrap = (inner) => `<g class="states-edge" data-from="${arrow.from}">${inner}</g>`;
+  const shown = labelled && (forced || labelFits(arrow.label, a6, b4, cellW));
+  const text = (at2, anchor2) => shown && arrow.label ? `<text class="states-label" x="${round(at2.x)}" y="${round(at2.y)}" text-anchor="${anchor2}" dominant-baseline="central">${escapeHtml(arrow.label)}</text>` : "";
+  const rect = (at2, anchor2) => shown && arrow.label ? labelRect(arrow.label, at2, anchor2) : null;
+  if (arrow.from === arrow.to) {
+    const x4 = a6.x;
+    const top = a6.y - CELL_H / 2;
+    const d5 = `M ${round(x4 - 18)} ${round(top)} C ${round(x4 - 18)} ${round(top - 30)}, ${round(x4 + 18)} ${round(top - 30)}, ${round(x4 + 18)} ${round(top)}`;
+    const at2 = { x: x4, y: top - 32 };
+    return {
+      html: wrap(`<path class="${cls}" d="${d5}" marker-end="url(#${marker})"/>${text(at2, "middle")}`),
+      points: [{ x: x4 - 18, y: top }, { x: x4 + 18, y: top }, { x: x4, y: top - 23 }],
+      label: rect(at2, "middle")
+    };
+  }
+  const nx = b4.y - a6.y;
+  const ny = a6.x - b4.x;
+  const length = Math.hypot(nx, ny) || 1;
+  const ux = nx / length;
+  const uy = ny / length;
+  const shift = paired ? LANE : 0;
+  const ox = ux * shift;
+  const oy = uy * shift;
+  const p6 = edge({ x: a6.x + ox, y: a6.y + oy }, { x: b4.x + ox, y: b4.y + oy }, cellW);
+  const q3 = edge({ x: b4.x + ox, y: b4.y + oy }, { x: a6.x + ox, y: a6.y + oy }, cellW);
+  const crossed = crossedCentre(p6, q3, arrow, ctx);
+  if (crossed) {
+    const mid = { x: (a6.x + b4.x) / 2, y: (a6.y + b4.y) / 2 };
+    const side = ux * (crossed.x - mid.x) + uy * (crossed.y - mid.y) > 0 ? -1 : 1;
+    const bow = CELL_H + 40 + (paired && arrow.from > arrow.to ? 2 * LANE + 16 : 0);
+    const control = { x: mid.x + ux * side * bow, y: mid.y + uy * side * bow };
+    const start = edge(a6, control, cellW);
+    const end = edge(b4, control, cellW);
+    const apex = { x: (start.x + 2 * control.x + end.x) / 4, y: (start.y + 2 * control.y + end.y) / 4 };
+    const d5 = `M ${round(start.x)} ${round(start.y)} Q ${round(control.x)} ${round(control.y)} ${round(end.x)} ${round(end.y)}`;
+    return {
+      html: wrap(`<path class="${cls}" d="${d5}" marker-end="url(#${marker})"/>${text(apex, "middle")}`),
+      points: sample(start, control, end),
+      label: rect(apex, "middle")
+    };
+  }
+  const upright = Math.abs(ux) > 0.7;
+  const reach = paired ? shift + (upright ? 6 : 8) : 0;
+  const at = { x: (p6.x + q3.x) / 2 + ux * reach, y: (p6.y + q3.y) / 2 + uy * reach };
+  const anchor = paired && upright ? ux > 0 ? "start" : "end" : "middle";
+  return {
+    html: wrap(`<path class="${cls}" d="M ${round(p6.x)} ${round(p6.y)} L ${round(q3.x)} ${round(q3.y)}" marker-end="url(#${marker})"/>${text(at, anchor)}`),
+    points: [p6, q3],
+    label: rect(at, anchor)
+  };
+}
+function viewBoxOf(width, height, drawn) {
+  let x0 = 0, y0 = 0, x1 = width, y1 = height;
+  for (const item of drawn) {
+    for (const pt of item.points) {
+      x0 = Math.min(x0, pt.x);
+      x1 = Math.max(x1, pt.x);
+      y0 = Math.min(y0, pt.y);
+      y1 = Math.max(y1, pt.y);
+    }
+    if (item.label) {
+      x0 = Math.min(x0, item.label.x);
+      x1 = Math.max(x1, item.label.x + item.label.w);
+      y0 = Math.min(y0, item.label.y);
+      y1 = Math.max(y1, item.label.y + item.label.h);
+    }
+  }
+  const x4 = Math.floor(x0 - VIEW_PAD);
+  const y4 = Math.floor(y0 - VIEW_PAD);
+  return { x: x4, y: y4, w: Math.ceil(x1 + VIEW_PAD) - x4, h: Math.ceil(y1 + VIEW_PAD) - y4 };
+}
+function droppedLabels(parsed) {
+  if (parsed.arrows.length > MAX_LABELLED_ARROWS) return false;
+  const cellW = boxWidth(parsed.states);
+  const { centres } = layout(parsed.grid, cellW);
+  return parsed.arrows.some((arrow) => !labelFits(arrow.label, centres.get(arrow.from), centres.get(arrow.to), cellW));
+}
+function renderDiagram(parsed) {
+  const cellW = boxWidth(parsed.states);
+  const { width, height, centres } = layout(parsed.grid, cellW);
+  const labelled = parsed.arrows.length <= MAX_LABELLED_ARROWS;
+  const pairs = new Set(parsed.arrows.map((arrow) => `${arrow.from}>${arrow.to}`));
+  const drawn = parsed.arrows.map((arrow) => renderArrow(arrow, { centres, cellW, labelled, paired: arrow.from !== arrow.to && pairs.has(`${arrow.to}>${arrow.from}`) }));
+  const box = viewBoxOf(width, height, drawn);
+  const head = (id, cls) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="${cls}" d="M 0 0 L 10 5 L 0 10 z"/></marker>`;
+  const defs = `<defs>${head("states-head", "states-tip")}${head("states-head-proposed", "states-tip states-tip--proposed")}</defs>`;
+  const edges = drawn.map((d5) => d5.html).join("").replace(new RegExp(`data-from="${parsed.start}"`, "g"), `data-from="${parsed.start}" data-out="true"`);
+  const dense = labelled ? "" : " states-svg--dense";
+  const svg = `<svg class="states-svg${dense}" viewBox="${box.x} ${box.y} ${box.w} ${box.h}" role="presentation" focusable="false">${defs}${edges}</svg>`;
+  const percent = (n3, of) => Math.round(n3 / of * 1e4) / 100;
+  const buttons = parsed.states.map((state, i5) => {
+    const tag = [i5 === parsed.start ? "start" : "", state.final ? "final" : ""].filter(Boolean).join(" \xB7 ");
+    const tagHtml = tag ? `<span class="states-tag">${tag}</span>` : "";
+    const shown = shortName(state.name);
+    const titleAttr = shown === state.name ? "" : ` title="${escapeHtml(state.name).replace(/"/g, "&quot;").replace(/'/g, "&#39;")}"`;
+    const at = centres.get(i5);
+    const cls = ["states-state", i5 === parsed.start ? "is-selected" : "", state.proposed ? "states-state--proposed" : ""].filter(Boolean).join(" ");
+    const style = `left:${percent(at.x - cellW / 2 - box.x, box.w)}%;top:${percent(at.y - CELL_H / 2 - box.y, box.h)}%;width:${percent(cellW, box.w)}%;height:${percent(CELL_H, box.h)}%`;
+    return `<button type="button" class="${cls}" data-state="${i5}" aria-pressed="${i5 === parsed.start}"${titleAttr} style="${style}"><span class="states-name">${escapeHtml(shown)}</span>${tagHtml}</button>`;
+  }).join("");
+  return `<div class="states-stage" style="--w:${box.w};max-width:${box.w}px;aspect-ratio:${box.w} / ${box.h}">${svg}${buttons}</div>`;
+}
+function movesHtml(parsed, from) {
+  const moves = parsed.arrows.filter((arrow) => arrow.from === from);
+  if (!moves.length) return "";
+  const lines = moves.map((arrow) => {
+    const label = arrow.label ? `: ${escapeHtml(arrow.label)}` : "";
+    const tag = arrow.proposed ? ' <span class="states-move-tag">(proposed)</span>' : "";
+    return `<span class="states-move${arrow.proposed ? " states-move--proposed" : ""}">\u2192 <strong>${escapeHtml(parsed.states[arrow.to].name)}</strong>${label}${tag}</span>`;
+  }).join("");
+  return `<span class="states-moves">${lines}</span>`;
+}
+function renderStatesCard(body, info, context) {
+  const parsed = parseStates(body);
+  if (!parsed.ok) return "";
+  const { states, start } = parsed;
+  const proposed = states.filter((s5) => s5.proposed).length;
+  const title = info.title || context.rawTitle;
+  const titleHtml = title ? `<span class="states-title">${escapeHtml(title)}</span>` : "";
+  const legend = `<span class="states-legend">${states.length} state${states.length === 1 ? "" : "s"}${proposed ? ` \xB7 ${proposed} proposed` : ""}</span>`;
+  const list = states.map((s5, i5) => `<li data-state="${i5}"><span class="states-list-name">${escapeHtml(s5.name)}</span> <span class="states-sentence">${escapeHtml(s5.sentence)}</span>${movesHtml(parsed, i5)}</li>`).join("");
+  const frames = states.map((s5) => s5.shows ? renderScreenFrameByName(s5.shows) : null);
+  const shown = frames[start] ? `<div class="states-shown">${frames[start]}</div>` : "";
+  const stash = frames.some(Boolean) ? `<div class="states-screens" hidden>${frames.map((html, i5) => html ? `<div data-state="${i5}">${html}</div>` : "").join("")}</div>` : "";
+  const note = context.note ? `<div class="states-note">${escapeHtml(context.note)}</div>` : "";
+  const card = `<div class="states-card"><div class="states-top"><span class="states-badge">states</span>${titleHtml}${legend}</div><div class="states-hint">${droppedLabels(parsed) ? "Pick a state to read what it means and where it goes" : "Pick a state to read what it means"}</div>${renderDiagram(parsed)}<div class="states-caption" aria-live="polite"><strong>${escapeHtml(states[start].name)}</strong>: ${escapeHtml(states[start].sentence)}</div>${movesHtml(parsed, start)}${shown}${stash}<ul class="states-list">${list}</ul>${note}<span class="line-content" hidden>${escapeHtml(body.trim())}</span></div>`;
+  return context.wrapLine(card, context.firstLine);
+}
+
+// packages/viewer/src/core/markdown/ledger/specDoc.ts
+var EDGE_OR_ASSUMPTION = "(?:(?:EC|EDGE|AS|ASM)-|[EA]-?)\\d{1,4}";
+var OWN_ID = new RegExp(`^(?:\\*\\*\\[?(${EDGE_OR_ASSUMPTION})\\]?:?\\*\\*:?|(${EDGE_OR_ASSUMPTION}):)\\s*`);
+
+// packages/viewer/src/contract/viewer.ts
+var REVIEW_FIELD_LABELS = {
+  problem: "Problem",
+  unknown: "Biggest unknown",
+  assumption: "Check this assumption",
+  decide: "Decide",
+  risky: "Riskiest file",
+  mustnot: "Must not break"
+};
+
+// packages/viewer/src/core/markdown/ledger/reviewDocs.ts
+var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
+var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f6) => f6.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
+
+// packages/viewer/src/core/markdown/renderer.ts
+registerBlockRenderer("calls", renderCallsCard);
+registerBlockRenderer("screen", renderScreenBlock);
+registerBlockRenderer("code", renderCodeCard);
+registerBlockRenderer("states", renderStatesCard);
+
+// packages/viewer/src/view/host.ts
+var handler = null;
+function onAction(action) {
+  handler?.(action);
+}
+
+// packages/viewer/src/view/ledgerRefs.ts
+function docOfId(id, named) {
+  const ns = navState.value;
+  const slug = slugForId(id);
+  const home = homeOf(id);
+  const usual = named ? [named] : home ? [home] : ["research", "plan"];
+  const holders = [...ns?.coreDocs ?? [], ...ns?.relatedDocs ?? []].filter((d5) => d5.exists && (d5.defines ? d5.defines.includes(slug) : usual.includes(d5.type))).map((d5) => d5.type);
+  return usual.find((type) => holders.includes(type)) ?? holders[0];
+}
+function resolveLedgerRefs(root, currentDoc) {
+  root.querySelectorAll("a:is(.lg-chip, .lg-id)[data-ref]").forEach((chip) => {
+    const { ref = "", doc: named } = chip.dataset;
+    const slug = slugForId(ref);
+    const here = root.querySelector(`[id="${slug}"]`) !== null;
+    const doc = here && (!named || named === currentDoc) ? void 0 : docOfId(ref, named);
+    const away = doc && doc !== currentDoc ? doc : void 0;
+    if (away) chip.dataset.to = away;
+    else delete chip.dataset.to;
+    const lands = here || away !== void 0;
+    chip.classList.toggle("lg-chip", lands);
+    chip.classList.toggle("lg-id", !lands);
+    if (lands) chip.setAttribute("href", `#${slug}`);
+    else chip.removeAttribute("href");
+  });
+}
+
 // packages/viewer/src/view/components/OverviewDossier.tsx
 var CONSTRAINT_PREFIX = "constraint: ";
 var AREA_PREFIX = "area: ";
@@ -1604,8 +2295,8 @@ function phaseNames(state) {
 function capitalize(phase) {
   return phase.charAt(0).toUpperCase() + phase.slice(1);
 }
-function foldAnchor(phases, stepHistory, index) {
-  for (let i5 = index - 1; i5 >= 0; i5--) {
+function foldAnchor(phases, stepHistory, index2) {
+  for (let i5 = index2 - 1; i5 >= 0; i5--) {
     if (stepHistory[phases[i5]]?.folded !== true) return phases[i5];
   }
   return null;
@@ -1613,7 +2304,7 @@ function foldAnchor(phases, stepHistory, index) {
 function OverviewTiming({ state }) {
   const phases = phaseNames(state);
   if (phases.length === 0) return null;
-  const round = waitingRound(state.converge);
+  const round2 = waitingRound(state.converge);
   const timing = state.timing;
   const complete = timing?.complete === true && timing.elapsedMs !== void 0;
   const summary = complete ? `${formatElapsed(timing.elapsedMs)} active` : timing ? `Time recorded for ${timing.measuredPhases} of ${timing.expectedPhases} steps` : "No time recorded";
@@ -1623,7 +2314,7 @@ function OverviewTiming({ state }) {
       summary && /* @__PURE__ */ u3("strong", { children: summary })
     ] }),
     /* @__PURE__ */ u3("div", { class: "dossier-timing__phases", role: "list", children: [
-      phases.map((phase, index) => {
+      phases.map((phase, index2) => {
         const entry = state.stepHistory[phase];
         const pill = phase === "converge" ? convergePill(state.converge) : null;
         if (pill) {
@@ -1633,7 +2324,7 @@ function OverviewTiming({ state }) {
               role: "listitem",
               class: `dossier-timing__phase dossier-timing__converge is-${pill.tone}`,
               children: [
-                index > 0 && /* @__PURE__ */ u3("span", { class: "dossier-timing__connector", "aria-hidden": "true" }),
+                index2 > 0 && /* @__PURE__ */ u3("span", { class: "dossier-timing__connector", "aria-hidden": "true" }),
                 /* @__PURE__ */ u3("span", { class: "dossier-timing__pill", children: [
                   /* @__PURE__ */ u3(LoopIcon, {}),
                   /* @__PURE__ */ u3("span", { class: "dossier-timing__name", children: "Converge" }),
@@ -1646,7 +2337,7 @@ function OverviewTiming({ state }) {
         }
         const inFlight = entry.completedAt === null;
         const folded = entry.folded === true;
-        const anchor = folded ? foldAnchor(phases, state.stepHistory, index) : null;
+        const anchor = folded ? foldAnchor(phases, state.stepHistory, index2) : null;
         const duration = !folded && entry.durationTrusted && entry.completedAt ? formatElapsed(Date.parse(entry.completedAt) - Date.parse(entry.startedAt)) : null;
         return /* @__PURE__ */ u3(
           "div",
@@ -1654,7 +2345,7 @@ function OverviewTiming({ state }) {
             role: "listitem",
             class: `dossier-timing__phase${inFlight ? " is-in-flight" : ""}${inFlight && runIsLive.value ? " is-live" : ""}${folded ? " is-folded" : ""}`,
             children: [
-              index > 0 && /* @__PURE__ */ u3("span", { class: "dossier-timing__connector", "aria-hidden": "true" }),
+              index2 > 0 && /* @__PURE__ */ u3("span", { class: "dossier-timing__connector", "aria-hidden": "true" }),
               /* @__PURE__ */ u3("span", { class: "dossier-timing__dot", "aria-hidden": "true" }),
               /* @__PURE__ */ u3("span", { class: "dossier-timing__name", children: capitalize(phase) }),
               folded && /* @__PURE__ */ u3("span", { class: "dossier-timing__duration dossier-timing__duration--folded", children: anchor ? `done with ${capitalize(anchor)}` : "done with another step" }),
@@ -1664,11 +2355,11 @@ function OverviewTiming({ state }) {
           phase
         );
       }),
-      round && /* @__PURE__ */ u3("div", { role: "listitem", class: "dossier-timing__phase is-waiting", children: [
+      round2 && /* @__PURE__ */ u3("div", { role: "listitem", class: "dossier-timing__phase is-waiting", children: [
         /* @__PURE__ */ u3("span", { class: "dossier-timing__connector", "aria-hidden": "true" }),
         /* @__PURE__ */ u3("span", { class: "dossier-timing__dot", "aria-hidden": "true" }),
         /* @__PURE__ */ u3("span", { class: "dossier-timing__name", children: "Implement" }),
-        /* @__PURE__ */ u3("span", { class: "dossier-timing__duration", children: round })
+        /* @__PURE__ */ u3("span", { class: "dossier-timing__duration", children: round2 })
       ] }, "implement-round")
     ] })
   ] });
@@ -1696,9 +2387,9 @@ function convergePill(c6) {
 }
 function waitingRound(c6) {
   if (!c6 || c6.outcome !== "gaps" || c6.openAdded === 0) return null;
-  const round = c6.passes.filter((p6) => p6.outcome === "gaps").length + 1;
+  const round2 = c6.passes.filter((p6) => p6.outcome === "gaps").length + 1;
   const done = c6.addedTasks.length - c6.openAdded;
-  return done === 0 ? `round ${round}, waiting` : `round ${round}, ${done} of ${c6.addedTasks.length}`;
+  return done === 0 ? `round ${round2}, waiting` : `round ${round2}, ${done} of ${c6.addedTasks.length}`;
 }
 var ORDINALS = ["first", "second", "third", "fourth", "fifth"];
 function addedRange(ids) {
@@ -1792,7 +2483,9 @@ function IntentSection({ state }) {
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Steps", children: [
     hasIntentContent && /* @__PURE__ */ u3("p", { class: "dossier-kicker", children: "Intent" }),
     intent && /* @__PURE__ */ u3("p", { class: "dossier-intent__statement", children: intent }),
-    request && /* @__PURE__ */ u3("div", { class: "dossier-intent__request", dangerouslySetInnerHTML: { __html: renderRequest(request) } }),
+    request && /* @__PURE__ */ u3("div", { class: "dossier-intent__request", ref: (el) => {
+      if (el) resolveLedgerRefs(el);
+    }, dangerouslySetInnerHTML: { __html: renderRequest(request) } }),
     /* @__PURE__ */ u3(OverviewTiming, { state }),
     /* @__PURE__ */ u3(ConvergeCard, { state }),
     (approach || areas.length > 0 || classification || origin || livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__meta", children: [
@@ -1914,7 +2607,7 @@ function VerifiedSection({ state }) {
 function breakAtSlashes(text) {
   return text.split(/(?<=\/)/).map((part, i5) => i5 === 0 ? part : [/* @__PURE__ */ u3("wbr", {}), part]);
 }
-var MARKS = { failed: "\u2715", passed: "\u2713", ran: "?", warn: "\u26A0", reported: "\u201D" };
+var MARKS2 = { failed: "\u2715", passed: "\u2713", ran: "?", warn: "\u26A0", reported: "\u201D" };
 function CheckOutput({ check }) {
   const outcome = checkOutcome(check);
   if (!check.result || outcome !== "reported" && /^(no output|exit -?\d+)$/.test(check.result)) return null;
@@ -1938,7 +2631,7 @@ function EvidenceRows({ items }) {
     const atLine = !claimed && v6.commit ? isStale ? `at ${v6.commit}, ${changed} ${changed === 1 ? "file" : "files"} changed since` : `at ${v6.commit}` : void 0;
     const rowClass = claimed ? "dossier-evidence__row dossier-evidence__row--claimed" : isStale ? "dossier-evidence__row dossier-evidence__row--stale" : "dossier-evidence__row";
     return /* @__PURE__ */ u3("article", { class: rowClass, children: [
-      /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS[look] }),
+      /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS2[look] }),
       /* @__PURE__ */ u3("div", { class: "dossier-evidence__body", children: [
         /* @__PURE__ */ u3("h3", { children: [
           v6.what,
@@ -2039,18 +2732,23 @@ function EarlierDecisionsSection({ state }) {
 }
 var COVERAGE_SHOWN = 6;
 var TASK_CHIPS_SHOWN = 3;
+function IdRef({ id }) {
+  const doc = docOfId(id);
+  if (!doc) return /* @__PURE__ */ u3("span", { class: "lg-chip", children: id });
+  return /* @__PURE__ */ u3("a", { class: "lg-chip", href: `#${slugForId(id)}`, "data-ref": id, "data-to": doc, children: id });
+}
 function CoverageRow({ row }) {
   const tasks = row.tasks.length === TASK_CHIPS_SHOWN + 1 ? row.tasks : row.tasks.slice(0, TASK_CHIPS_SHOWN);
   const hidden = row.tasks.slice(tasks.length);
   return /* @__PURE__ */ u3("article", { class: "dossier-coverage__row", children: [
     /* @__PURE__ */ u3("div", { class: "dossier-coverage__req", children: [
-      /* @__PURE__ */ u3("b", { children: row.req }),
+      /* @__PURE__ */ u3("div", { children: /* @__PURE__ */ u3(IdRef, { id: row.req }) }),
       row.title && /* @__PURE__ */ u3("span", { children: row.title }),
       row.weak && /* @__PURE__ */ u3("span", { class: "dossier-coverage__assumes", children: "its test missed a bug put there on purpose" }),
       row.assumes && /* @__PURE__ */ u3("span", { class: "dossier-coverage__assumes", children: row.assumes })
     ] }),
     /* @__PURE__ */ u3("div", { class: "dossier-coverage__tasks", children: [
-      tasks.map((task) => /* @__PURE__ */ u3("code", { children: task }, task)),
+      tasks.map((task) => /* @__PURE__ */ u3(IdRef, { id: task }, task)),
       hidden.length > 0 && /* @__PURE__ */ u3("span", { title: hidden.join(", "), children: [
         /* @__PURE__ */ u3("span", { "aria-hidden": "true", children: [
           "+",

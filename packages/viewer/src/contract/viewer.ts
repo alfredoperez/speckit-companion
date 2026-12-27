@@ -127,6 +127,9 @@ export interface SpecDocument {
 
     /** The `type` of the pipeline document this one sits under */
     parentStep?: string;
+
+    /** The row anchors this document draws, from `definedIds`. Left out, an id goes to the document that usually holds its kind. */
+    defines?: string[];
 }
 
 /**

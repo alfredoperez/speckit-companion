@@ -2662,6 +2662,18 @@
   text-decoration: none;
   vertical-align: baseline;
 }
+:where(.sk-viewer) a.lg-chip {
+  color: color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary));
+}
+:where(.sk-viewer) #markdown-content a.lg-id,
+:where(.sk-viewer) a.lg-id {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.sk-viewer) span.lg-chip:not(.lg-file) {
+  padding: 0;
+  background: none;
+}
 :where(.sk-viewer) a.lg-chip:hover,
 :where(.sk-viewer) a.lg-chip:focus-visible {
   outline: 1px solid var(--sk-info);
@@ -4270,8 +4282,8 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-id {
   font-family: var(--sk-font-mono);
-  font-size: var(--sk-text-xs);
-  color: var(--sk-text-muted);
+  font-size: 0.8em;
+  color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-id--missing {
   text-decoration: underline dashed;
@@ -4345,9 +4357,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sk-space-2);
-}
-:where(.sk-viewer) #markdown-content .lg-sp-own {
-  color: var(--sk-fam-story);
 }
 :where(.sk-viewer) #markdown-content .lg-sp-body {
   grid-column: 2 / -1;
@@ -10477,28 +10486,19 @@
 }
 :where(.sk-viewer) .dossier-coverage__req {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-columns: 60px minmax(0, 1fr);
   gap: var(--sk-space-2);
 }
-:where(.sk-viewer) .dossier-coverage__req b {
-  color: var(--sk-accent);
-  font-family: var(--sk-font-mono);
-  font-size: 12px;
-}
-:where(.sk-viewer) .dossier-coverage__req span {
+:where(.sk-viewer) .dossier-coverage__req > span {
   color: var(--sk-text-body);
 }
-:where(.sk-viewer) .dossier-coverage__tasks code {
-  display: inline-block;
-  margin: 2px 4px 2px 0;
-  padding: 1px 5px;
-  color: var(--sk-text-body);
-  background: var(--sk-bg-elevated);
-  border-radius: var(--sk-radius-sm);
-  font-family: var(--sk-font-mono);
-  font-size: 11px;
+:where(.sk-viewer) .dossier-coverage__tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
 }
-:where(.sk-viewer) .dossier-coverage__tasks > span {
+:where(.sk-viewer) .dossier-coverage__tasks > span:not(.lg-chip) {
   color: var(--sk-text-body);
   font-size: 12px;
 }

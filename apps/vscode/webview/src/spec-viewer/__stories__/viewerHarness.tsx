@@ -16,7 +16,10 @@
  *     manufacture a duration the product would not show.
  */
 
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { definedIds } from 'speckit-viewer/core/definedIds';
+import { applyPendingFragment } from '../documentLinks';
+import { resolveLedgerRefs, setupLedgerRefs } from '../ledgerRefs';
 import { App } from '../App';
 import { navState, viewerState, markdownHtml, historyEntries, viewerMode } from '../signals';
 import type { NavState, ViewerState, DocumentType, HistoryEntry, SerializedFooterAction } from '../types';
@@ -196,6 +199,8 @@ export function FullViewer({ md, nav, vs, view }: FullViewerProps) {
                 document.getElementById('markdown-content'),
                 document.getElementById('spec-toc'),
             );
+            resolveLedgerRefs(document.getElementById('markdown-content')!, nav.currentDoc);
+            applyPendingFragment();
         });
         return () => cancelAnimationFrame(id);
     }, [md]);
@@ -220,8 +225,10 @@ export interface InteractiveViewerProps {
  *  `switchDocument` messages in-story, standing in for messageHandlers.ts. */
 export function InteractiveViewer({ ctx, docs, initialDoc, vs, extraNav, view }: InteractiveViewerProps) {
     const [doc, setDoc] = useState(initialDoc);
+    const defines = useMemo(() => Object.fromEntries(Object.entries(docs).map(([type, d]) => [type, definedIds(d.md)])), [docs]);
 
     useEffect(() => {
+        setupLedgerRefs();
         const host = window as unknown as { vscode: { postMessage: (msg: unknown) => void } };
         const original = host.vscode.postMessage;
         host.vscode.postMessage = (msg: unknown) => {
@@ -249,6 +256,7 @@ export function InteractiveViewer({ ctx, docs, initialDoc, vs, extraNav, view }:
         specContextName: ctx.specName,
         ...extraNav,
     });
+    for (const d of [...nav.coreDocs, ...nav.relatedDocs]) d.defines = defines[d.type] ?? [];
     const counts = docs.tasks ? countTaskCheckboxes(docs.tasks.md) : null;
     if (counts && counts.total > 0 && Math.round((counts.checked / counts.total) * 100) === nav.taskCompletionPercent) {
         nav.taskCounts = counts;
