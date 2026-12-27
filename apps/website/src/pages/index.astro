@@ -24,6 +24,8 @@ import CourseSignup from '../components/CourseSignup.astro';
 import SproutLoop from '../components/SproutLoop.astro';
 import SoonChip from '../components/SoonChip.astro';
 import manifest from '../../../../content/media/manifest.json';
+import builderBoard from '../../../../docs/screenshots/generated/builder-board.png';
+import projectSetup from '../../../../docs/screenshots/whats-new-project-setup.png';
 import { COMPANION_COMMAND as INSTALL_COMMAND, SPEC_KIT_COMMAND } from '../data/installCommands';
 
 const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=alfredoperez.speckit-companion';
@@ -225,9 +227,21 @@ const tabs = [
     label: 'Customize',
     window: 'Custom workflows · the one you wrote, at every step',
     heading: 'Every step runs the workflow you wrote',
-    body: 'Write your own steps, commands and output files in settings. Create Spec offers your workflow next to the two built in, and each step sends the command you wrote.',
+    body: 'Write your own steps, commands and output files in settings. New Spec offers your workflow next to the two built in, and each step sends the command you wrote.',
     clip: makeItYours,
     link: { label: 'Write your own workflow', href: '/docs/customize/your-own-workflow/' },
+  },
+  {
+    id: 'setup',
+    label: 'Setup',
+    window: 'Project setup · what this project has installed',
+    heading: 'Set up a project in one window',
+    body: 'See the extensions, bundles, workflows, presets and assistants a project has. Add, update or remove one from its row. You read the exact command before you confirm, and the result shows on the same row.',
+    still: {
+      src: projectSetup.src,
+      alt: 'The Project setup window on its Extensions tab: three installed extensions with their versions, an Update button on one and Turn on on another, then the extensions you can add.',
+    },
+    link: { label: 'Read the Project setup guide', href: '/docs/customize/project-setup/' },
   },
   {
     id: 'review',
@@ -246,7 +260,7 @@ const tabs = [
     window: 'Bug · the story of one fix',
     heading: 'A bug reads as one story',
     steps: ['assess', 'fix', 'test'],
-    body: 'Spec Kit’s bug extension writes three reports. Companion joins them into one page: what was wrong, what changed, how it was verified. A button sends the next command to your assistant.',
+    body: 'Spec Kit’s bug extension writes three reports. Companion joins them into one page: what was wrong, what changed, how it was verified. The test report lists a failed check first. A button sends the next command to your assistant.',
     still: {
       src: '/landing/bug-story.png',
       alt: 'A bug page in VS Code: the lead reads Fixed and verified, then What was wrong with the root cause.',
@@ -259,10 +273,10 @@ const tabs = [
     window: 'Idea · the decision',
     heading: 'An idea is judged before it is built',
     steps: ['intake', 'research', 'problem', 'concept', 'decision'],
-    body: 'Spec Kit’s assess extension takes an idea through five stages to go, needs clarification or kill. Companion opens a decided idea on its verdict and scorecard, and a go becomes a spec in one press.',
+    body: 'Spec Kit’s assess extension takes an idea through five stages to go, needs clarification or kill. Companion compares the options side by side and opens a decided idea on its verdict. After a go, one button fills in a new spec for you to edit and send.',
     still: {
       src: '/landing/idea-decision.png',
-      alt: 'An idea page in VS Code: the verdict Go with its reason, then a scorecard.',
+      alt: 'An idea page in VS Code: one line of facts, then the verdict Go with its reason.',
     },
     link: { label: 'How assessing an idea works', href: '/docs/ide/bugs-and-ideas/' },
   },
@@ -276,10 +290,10 @@ const tabs = [
 */
 const builder = {
   shot: {
-    src: '/changelog/vscode-0.33.0-pipeline-builder.png',
-    width: 3120,
-    height: 1960,
-    alt: 'The Workflow Builder: specify, plan, tasks and implement as four columns, each with its phases and nodes. Two steps are marked changed, and hooks from companion.yml sit before and after the nodes they are attached to.',
+    src: builderBoard.src,
+    width: builderBoard.width,
+    height: builderBoard.height,
+    alt: 'The Workflow Builder: specify, plan, tasks and implement as four columns, each with its phases and nodes. Two steps are marked changed, and the hooks this project attached sit in color before and after their nodes.',
     caption: 'The Workflow Builder, in a VS Code tab',
   },
   points: [
@@ -289,7 +303,7 @@ const builder = {
     },
     {
       title: 'Spot what is yours',
-      body: 'Anything your project changed carries one color. A chip in the header says how many steps differ from shipped.',
+      body: 'Anything your project changed carries one color. A step that differs from shipped says changed under its name.',
     },
     {
       title: 'Edit, move or replace a node',
@@ -301,7 +315,7 @@ const builder = {
     },
     {
       title: 'Build when you are ready',
-      body: 'Add a step, or start a workflow from a preset. Nothing takes effect until you press Build, and a failed build changes nothing.',
+      body: 'Add a step, or start from a template that shows its steps and documents first. Nothing takes effect until you press Build, and a failed build changes nothing.',
     },
   ],
 };
@@ -338,8 +352,23 @@ const cards = [
   },
   {
     title: 'Answer where you read',
-    body: 'A report marks what it still needs to know. Answer on the page.',
-    link: { label: 'Fix a bug', href: '/docs/ide/bugs-and-ideas/' },
+    body: 'A plan that waits for you has a button for each answer. A bug or idea report takes yours under the question.',
+    link: { label: 'When a plan waits', href: '/docs/steps/#constitution' },
+  },
+  {
+    title: 'Several projects, one window',
+    body: 'Specs, bugs and ideas are grouped by project, and each step runs in the project that holds its spec.',
+    link: { label: 'The sidebar', href: '/docs/navigate/viewer-and-sidebar/#specs' },
+  },
+  {
+    title: 'Split a change that is too big',
+    body: 'The Roadmap template proposes two to six linked specs and waits for your yes.',
+    link: { label: 'Splitting a big change', href: '/docs/steps/#splitting-a-big-change' },
+  },
+  {
+    title: 'Build one part at a time',
+    body: 'With the Companion workflow, Implement can build one phase or one user story, with a line of guidance from you.',
+    link: { label: 'Footer actions', href: '/docs/navigate/viewer-and-sidebar/#footer-actions' },
   },
 ];
 
@@ -756,7 +785,6 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
               tabindex={index === 0 ? 0 : -1}
               data-analytics="demo_tab_click"
               data-analytics-tab={tab.id}
-              data-analytics-tab={tab.id}
             >
               {tab.label}
             </button>
@@ -848,7 +876,7 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
       </div>
 
       <p class="demo-caption">
-        Every picture is the extension itself. Four of them are short clips.
+        Every picture is the extension itself. Three of them are short clips.
       </p>
     </div>
   </section>
@@ -879,7 +907,7 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
 
       <div class="qs-say">
         <h2>Install it where you work</h2>
-        <p>Three steps wherever you are. They all read the same spec files, so you can use more than one.</p>
+        <p>Three or four steps, depending on where you work. They all read the same spec files, so you can use more than one.</p>
       </div>
 
       {
@@ -983,7 +1011,7 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
 
       <p class="pb-note">
         <span>
-          It opens from the circuit icon at the top of the Specs view, and needs the Companion
+          It opens from the circuit icon at the top of the Specs view. Build needs the Companion
           extension for Spec Kit.
         </span>
         <a class="qs-full" href="/docs/customize/workflow-builder/">Read the Workflow Builder guide</a>
@@ -1037,16 +1065,11 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
       {/* The digits ship at their final value, so the number is right with no
           script and under reduced motion. The count-up only rewrites them. */}
       <p class="claim-headline">
-        <span
-          ><span class="claim-num" data-count-to="60">60</span>–<span
-            class="claim-num"
-            data-count-to="68">68</span
-          >%</span
-        > leaner specs
+        <span><span class="claim-num" data-count-to="28">28</span>%</span> fewer words before the code
       </p>
       <p class="claim-sub">
         Ceremony sized to the change, not to the template. The Companion pipeline skips the sections
-        a typical change never needs.
+        a typical change never needs. Measured on one feature, built once with each workflow.
       </p>
       <a class="claim-link" href={METHODOLOGY}>Read the methodology</a>
     </div>

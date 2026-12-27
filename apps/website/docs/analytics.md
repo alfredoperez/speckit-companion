@@ -66,7 +66,7 @@ The funnel this feeds is landing view to install click to getting-started view. 
 | --- | --- | --- |
 | `install_click_vscode` | Landing hero Install for VS Code; landing quick-start Open in VS Code; landing footer CTA; the Marketplace button on the Install page | `placement`: `hero`, `quick-start`, `footer`, `install` |
 | `install_click_speckit_copy` | The copy button on the `specify extension add companion` row, on the landing quick start and on the Install page | `placement`: `quick-start`, `install` |
-| `demo_tab_click` | Each of the six demo tabs on the landing page | `tab`: `understand`, `customize`, `living`, `review`, `bugs`, `ideas` |
+| `demo_tab_click` | Each of the seven demo tabs on the landing page | `tab`: `understand`, `proof`, `customize`, `setup`, `review`, `bugs`, `ideas` |
 | `install_path_click` | The three choices in the landing quick start | `path`: `vscode`, `copilot`, `claude` |
 | `course_signup` | `src/pages/api/course-signup.ts`, on the server | `placement`: `landing`, `course`, `signup`; `provider`: `webhook`, `posthog` |
 
