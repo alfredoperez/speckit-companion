@@ -1,7 +1,7 @@
 /** @jest-environment jsdom */
 import { render } from 'preact';
 import type { ViewerState } from 'speckit-viewer/contract';
-import { CommentsCard } from 'speckit-viewer/view/components/cards/CommentsCard';
+import { CommentsCard } from 'speckit-viewer/view';
 
 it('offers no refinement on an archived spec', () => {
     const buttons = (status: string) => {
