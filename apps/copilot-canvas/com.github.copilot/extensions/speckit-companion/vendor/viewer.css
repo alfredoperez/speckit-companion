@@ -8346,7 +8346,7 @@
   padding-top: 2px;
   font-family: var(--sk-font-mono);
   font-size: 12px;
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 :where(.sk-viewer) #markdown-content .sk-vc-main {
   display: flex;
@@ -8711,6 +8711,7 @@
   margin-right: 8px;
 }
 :where(.sk-viewer) .editor-context-text {
+  color: var(--sk-text-secondary);
   font-style: italic;
 }
 :where(.sk-viewer) .editor-body {
@@ -8820,7 +8821,7 @@
 :where(.sk-viewer) .editor-cancel {
   background: transparent;
   border: none;
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 :where(.sk-viewer) .editor-cancel:hover {
   color: var(--sk-text-primary);
@@ -8898,7 +8899,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 :where(.sk-viewer) .inline-comment--pending .comment-state {
   color: color-mix(in srgb, var(--sk-accent) 75%, var(--sk-text-primary));
@@ -9975,7 +9976,12 @@
   color: var(--sk-text-body);
   text-decoration: line-through;
 }
-:where(.sk-viewer) .dossier-converge__tasks code {
+:where(.sk-viewer) .dossier-code {
+  font-family: var(--sk-font-mono);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) .dossier-converge__tasks li > code {
   flex: none;
   padding: 1px 5px;
   color: var(--sk-text-body);
@@ -10136,7 +10142,7 @@
   display: inline-block;
   margin: calc(-1 * var(--sk-space-3)) 0 var(--sk-space-4);
   padding: 3px 9px;
-  color: var(--sk-text-label);
+  color: var(--sk-text-secondary);
   background: var(--sk-bg-inset);
   border-radius: 10px;
   font-family: var(--sk-font-mono);
@@ -10242,7 +10248,7 @@
   color: var(--sk-text-body);
   font-weight: 500;
 }
-:where(.sk-viewer) .dossier-evidence__row--claimed code {
+:where(.sk-viewer) .dossier-evidence__row--claimed > code {
   background: var(--sk-bg-inset);
 }
 :where(.sk-viewer) .dossier-evidence__label {
@@ -10300,6 +10306,9 @@
 :where(.sk-viewer) .dossier-evidence__row--stale .dossier-evidence__body p.dossier-evidence__at {
   color: var(--sk-warning);
 }
+:where(.sk-viewer) .dossier-evidence__row--stale .dossier-more summary {
+  color: var(--sk-text-primary);
+}
 :where(.sk-viewer) .dossier-evidence__stale {
   margin-left: var(--sk-space-2);
   padding: 1px 6px;
@@ -10310,7 +10319,7 @@
   font-weight: 700;
   white-space: nowrap;
 }
-:where(.sk-viewer) .dossier-evidence__row code {
+:where(.sk-viewer) .dossier-evidence__row > code {
   max-width: 280px;
   padding: 3px 6px;
   color: var(--sk-text-body);
@@ -10566,7 +10575,7 @@
   :where(.sk-viewer) .dossier-evidence__row {
     grid-template-columns: 24px minmax(0, 1fr);
   }
-  :where(.sk-viewer) .dossier-evidence__row code {
+  :where(.sk-viewer) .dossier-evidence__row > code {
     grid-column: 2;
     max-width: 100%;
   }
@@ -11296,7 +11305,7 @@
   background: color-mix(in srgb, var(--sk-error) 28%, transparent);
 }
 :where(.sk-viewer) #markdown-content .rp-step--old > :not(.rp-step__when):not(h2) {
-  opacity: 0.7;
+  opacity: 0.85;
 }
 :where(.sk-viewer) #markdown-content .rp-notice,
 :where(.sk-viewer) #markdown-content .rp-paused {
@@ -11582,7 +11591,6 @@
   display: block;
   margin-top: 2px;
   font-size: 0.75em;
-  opacity: 0.7;
   font-style: italic;
 }
 
