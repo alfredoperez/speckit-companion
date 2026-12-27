@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from companion_config import CONFIG_REL, load_config  # noqa: E402
 from doctor import (  # noqa: E402
     CheckStatus,
     Finding,
@@ -40,7 +41,6 @@ from spec_context import (  # noqa: E402
     _is_step_level,
 )
 from task_sync import parse_task_markers, phases_spanned  # noqa: E402
-
 #: Steps whose boundaries the extension stamps; an `ai` complete there is an
 #: anomaly, because it lands first and permanently blocks the hook's close.
 EXTENSION_STEPS = {"specify", "plan", "tasks", "implement", "converge"}
@@ -455,6 +455,18 @@ def check_completion(feature_dir: Path, ctx: dict, report=None) -> tuple:
         verdict.update(outcome="not-attempted")
         if not _tasks_all_checked(feature_dir):
             return settled([])
+        if ran := _converge_since_build(ctx):
+            import importlib
+            waiting, steps = importlib.import_module("write-context").open_hand_checks(Path(feature_dir))
+            return settled([Finding(
+                "completion", "note",
+                "Converge ran and left this spec open",
+                f"converge finished at {ran} and the spec stayed at `{status}`: " + (
+                    f"{waiting} of {steps} steps in verify.md are open. Pass or skip each one, then mark the spec completed"
+                    if waiting else
+                    "something was still open then and every task is checked now. Run converge again, or mark the spec completed"),
+                verdict,
+            )])
         return settled([Finding(
             "completion", "note",
             "Every task is checked but completion was never attempted",
@@ -485,6 +497,18 @@ def check_completion(feature_dir: Path, ctx: dict, report=None) -> tuple:
         "overwritten afterwards",
         verdict,
     )])
+
+
+def _converge_since_build(ctx: dict) -> str | None:
+    """When the last converge finished, or None when none did since implement last closed."""
+    closes = {step: [str(e.get("at") or "") for e in log_entries(ctx)
+                     if e.get("step") == step and _is_step_level(e) and _entry_kind(e) == "complete"]
+              for step in ("implement", "converge")}
+    passes = ctx.get("convergePasses")
+    ran = max([*closes["converge"], *(str(p.get("finishedAt") or "") for p in (passes if isinstance(passes, list) else [])
+                                      if isinstance(p, dict))], default="")
+    built, finished = parse_time(max(closes["implement"], default="")), parse_time(ran)
+    return ran if finished and (built is None or finished >= built) else None
 
 
 def _tasks_all_checked(feature_dir: Path) -> bool:
@@ -758,15 +782,27 @@ def check_built(feature_dir: Path, ctx: dict | None = None, root: Path | None = 
     presets = root / ".specify" / "presets"
     findings = []
     seen = False
-    for name in STEP_TEMPLATES.values():
+    config, unreadable = load_config(str(root / CONFIG_REL))
+    for command, name in STEP_TEMPLATES.items():
         core = templates / name
         core_text = core.read_text(encoding="utf-8") if core.is_file() else None
         sources = [p for p in [templates / "overrides" / name, *presets.glob(f"*/templates/{name}")]
                    if p.is_file() and p.read_text(encoding="utf-8") != core_text]
+        copy = root / BUILT_TEMPLATES_REL / name
         if not sources:
+            # companion.yml and another extension's template are the other two reasons a build writes a copy.
+            asked = ((config.get("templates") or {}).get(command)
+                     or ((config.get("commands") or {}).get(command) or {}).get("template"))
+            if copy.is_file() and not unreadable and not asked and not any(
+                    (root / ".specify" / "extensions").glob(f"*/templates/{name}")):
+                seen = True
+                findings.append(Finding(
+                    "built", "warning", f"Companion still follows a {name} this project removed",
+                    f"No override or preset changes {name} any more, but runs read the old copy at "
+                    f"{BUILT_TEMPLATES_REL}/{name}. Rebuild the pipeline.",
+                    {"template": name}))
             continue
         seen = True
-        copy = root / BUILT_TEMPLATES_REL / name
         if not copy.is_file():
             findings.append(Finding(
                 "built", "warning", f"Companion runs ignore this project's {name}",

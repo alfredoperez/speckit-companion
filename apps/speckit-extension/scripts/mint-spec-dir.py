@@ -132,11 +132,28 @@ def _no_worktree_reason(root: Path) -> str | None:
 
 def _copy_missing(src: Path, dest: Path) -> None:
     """Copy files `dest` lacks, so untracked Companion scripts reach the worktree; never overwrite one it has."""
-    for file in src.rglob("*"):
+    for file in [src] if src.is_file() else src.rglob("*"):
         target = dest / file.relative_to(src)
         if file.is_file() and not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(file, target)
+
+
+def _command_files(root: Path) -> list:
+    """The Spec Kit commands each assistant has here. Git may ignore them, and then a new worktree starts without them."""
+    folders = set()
+    for path in (root / ".specify" / "integrations").glob("*.manifest.json"):
+        try:
+            files = json.loads(path.read_text(encoding="utf-8"))["files"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        for rel in files if isinstance(files, (dict, list)) else []:
+            parts = Path(str(rel).replace("\\", "/")).parts
+            at = next((i for i, part in enumerate(parts) if part.startswith("speckit")), 0)
+            if at:
+                folders.add("/".join(parts[:at]))
+    return [entry for folder in sorted(folders) if ".." not in Path(folder).parts
+            for entry in (root / folder).glob("speckit*")]
 
 
 def _mint_in_worktree(root: Path, folder_name: str) -> Path:
@@ -153,7 +170,8 @@ def _mint_in_worktree(root: Path, folder_name: str) -> Path:
     if added.returncode != 0:
         raise SystemExit(f"[companion] git worktree add failed; no folder made.\n{added.stderr.strip()}")
     try:
-        _copy_missing(root / ".specify", project / ".specify")
+        for src in [root / ".specify", *_command_files(root)]:
+            _copy_missing(src, project / src.relative_to(root))
         folder = project / "specs" / folder_name
         folder.mkdir(parents=True)
         atomic_write(project / ".specify" / "feature.json", {"feature_directory": f"specs/{folder_name}"})

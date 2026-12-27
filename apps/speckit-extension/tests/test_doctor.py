@@ -213,6 +213,22 @@ class CompletionTests(unittest.TestCase):
         self.assertTrue(all(f.severity == "note" for f in findings),
                         "a step that never ran is not a failed write")
 
+    def test_a_converge_that_ran_and_left_the_spec_open_is_not_told_to_run(self):
+        import shutil
+        import tempfile
+        source, ctx = load("completion-not-attempted")
+        ctx["convergePasses"] = [{"startedAt": "2026-08-01T11:26:00Z", "finishedAt": "2026-08-01T11:30:00Z"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            spec = Path(tmp) / "specs" / "001-x"
+            shutil.copytree(source, spec)
+            (spec / "verify.md").write_text("# Verify by hand\n\n- [ ] **Do:** open it\n", encoding="utf-8")
+            _status, findings = dc.check_completion(spec, ctx)
+        self.assertIn("Converge ran", findings[0].title)
+        self.assertIn("1 of 1 steps in verify.md", findings[0].detail)
+        # A build after that converge is what it has not looked at yet.
+        ctx["convergePasses"][0]["finishedAt"] = "2026-08-01T11:05:00Z"
+        self.assertIn("never attempted", dc.check_completion(source, ctx)[1][0].title)
+
     def test_the_four_outcomes_never_collapse(self):
         outcomes = {self.check(n)[2]["outcome"] for n in (
             "completion-landed", "stuck-completion",
@@ -812,6 +828,20 @@ class BuiltCopyCheck(unittest.TestCase):
             core.write_text("# Plan\n\n## Rollout\n", encoding="utf-8")
             status, findings = dc.check_built(spec, root=root)
         self.assertEqual((status.state, findings), ("not-applicable", []))
+
+    def test_a_copy_whose_override_is_gone_is_named_unless_something_still_asks_for_it(self):
+        with self._project(built_age=0) as (spec, root):
+            _status, findings = dc.check_built(spec, root=root)
+            self.assertEqual([f.severity for f in findings], ["warning"])
+            self.assertIn("removed", findings[0].title)
+            config = root / ".specify" / "companion.yml"
+            config.write_text("templates:\n  plan:\n    sections:\n      Summary: short\n", encoding="utf-8")
+            self.assertEqual(dc.check_built(spec, root=root)[1], [])
+            config.unlink()
+            other = root / ".specify" / "extensions" / "team" / "templates" / "plan-template.md"
+            other.parent.mkdir(parents=True)
+            other.write_text("# Plan\n", encoding="utf-8")
+            self.assertEqual(dc.check_built(spec, root=root)[1], [])
 
     def test_the_check_is_registered_so_the_report_actually_runs_it(self):
         self.assertIn("built", doctor.CHECKS)

@@ -23,7 +23,7 @@ export async function factsOf(
 ): Promise<SpecFacts> {
     const read = (name: string) => readFile(join(specDir, name), 'utf8').catch(() => '');
     const trees = treesOf(record);
-    const [tasks, plan, counts] = await Promise.all([read('tasks.md'), read('plan.md'), trees.length ? staleCounts(root, trees, git) : new Map<string, number | undefined>()]);
+    const [tasks, plan, counts] = await Promise.all([read('tasks.md'), read('plan.md'), trees.length ? staleCounts(root, specDir, trees, git) : new Map<string, number | undefined>()]);
     const reviewed = { spec: changedSinceReview(record, 'spec', join(specDir, specFile)), plan: changedSinceReview(record, 'plan', join(specDir, 'plan.md')) };
     return {
         converge: deriveConvergeResult(record, tasks),

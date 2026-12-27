@@ -191,7 +191,7 @@ var FRESHNESS_TIMEOUT_MS = 1500;
 var REUSE_MS = 5e3;
 var SCOPE = [":(top)", ":(top,exclude)specs", ":(top,exclude).specify"];
 var names = (out) => out.split("\0").filter(Boolean);
-async function filesChangedSince(root, tree, git) {
+async function filesChangedSince(root, tree, git, leftOut = []) {
   if (!/^[0-9a-f]{7,64}$/.test(tree)) {
     return void 0;
   }
@@ -205,7 +205,7 @@ async function filesChangedSince(root, tree, git) {
     if (now === tree) {
       return 0;
     }
-    return names(await git(["diff-tree", "-r", "--name-only", "-z", tree, now, "--", ...SCOPE], root)).length;
+    return names(await git(["diff-tree", "-r", "--name-only", "-z", tree, now, "--", ...SCOPE, ...leftOut.map((dir) => `:(top,exclude,literal)${dir}`)], root)).length;
   } catch {
     return void 0;
   } finally {
@@ -215,15 +215,18 @@ async function filesChangedSince(root, tree, git) {
   }
 }
 var recent = /* @__PURE__ */ new Map();
-async function staleCounts(root, trees, git, timeoutMs = FRESHNESS_TIMEOUT_MS) {
+async function staleCounts(root, specDir, trees, git, timeoutMs = FRESHNESS_TIMEOUT_MS) {
   let top = root;
+  let prefix = "";
   try {
     top = (await git(["rev-parse", "--show-toplevel"], root)).trim() || root;
+    prefix = (await git(["rev-parse", "--show-prefix"], root)).trim();
   } catch {
   }
+  const leftOut = ["specs", ".specify", path.relative(root, specDir).split(path.sep).join("/")].filter((dir) => dir && !dir.startsWith("..") && !path.isAbsolute(dir)).map((dir) => prefix + dir);
   const out = /* @__PURE__ */ new Map();
   await Promise.all([...new Set(trees)].map(async (tree) => {
-    const key = `${top}\0${tree}`;
+    const key = [top, tree, ...leftOut].join("\0");
     const hit = recent.get(key);
     if (hit && Date.now() - hit.at < REUSE_MS) {
       out.set(tree, await hit.count);
@@ -231,7 +234,7 @@ async function staleCounts(root, trees, git, timeoutMs = FRESHNESS_TIMEOUT_MS) {
     }
     let timer;
     const count = Promise.race([
-      filesChangedSince(top, tree, git),
+      filesChangedSince(top, tree, git, leftOut),
       new Promise((resolve) => {
         timer = setTimeout(() => resolve(void 0), timeoutMs);
       })
@@ -301,7 +304,7 @@ function treesOf(record) {
 async function factsOf(root, specDir, record, { specFile = "spec.md", git = makeDefaultGitRunner(FRESHNESS_TIMEOUT_MS) } = {}) {
   const read = (name) => readFile(join2(specDir, name), "utf8").catch(() => "");
   const trees = treesOf(record);
-  const [tasks, plan, counts] = await Promise.all([read("tasks.md"), read("plan.md"), trees.length ? staleCounts(root, trees, git) : /* @__PURE__ */ new Map()]);
+  const [tasks, plan, counts] = await Promise.all([read("tasks.md"), read("plan.md"), trees.length ? staleCounts(root, specDir, trees, git) : /* @__PURE__ */ new Map()]);
   const reviewed = { spec: changedSinceReview(record, "spec", join2(specDir, specFile)), plan: changedSinceReview(record, "plan", join2(specDir, "plan.md")) };
   return {
     converge: deriveConvergeResult(record, tasks),

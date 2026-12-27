@@ -216,6 +216,26 @@ class ConvergeCompletes(unittest.TestCase):
         notes = [c.get("note") if isinstance(c, dict) else c for c in after["concerns"]]
         self.assertIn("converge appended 2 open task(s) after completion", notes)
 
+    def test_a_task_left_open_before_the_pass_is_not_counted_as_appended(self):
+        self.implemented("- [x] **T001** done")
+        self.write("--mark-complete")
+        with self.tasks.open("a", encoding="utf-8") as fh:
+            fh.write("- [ ] **T002** old\n")
+        self.write("--hook", "start", "--step", "converge")
+        with self.tasks.open("a", encoding="utf-8") as fh:
+            fh.write("- [ ] **T003** found\n")
+        self.write("--hook", "finish", "--step", "converge")
+        notes = [c.get("note") if isinstance(c, dict) else c for c in self.ctx()["concerns"]]
+        self.assertIn("converge appended 1 open task(s) after completion", notes)
+
+    def test_a_status_that_does_not_exist_is_refused_and_the_real_ones_are_listed(self):
+        self.implemented("- [x] **T001** done")
+        run = subprocess.run([sys.executable, str(WRITER), "--step", "implement", "--status", "done"],
+                             cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("completed", run.stderr)
+        self.assertNotEqual(self.ctx()["status"], "done")
+
 
 if __name__ == "__main__":
     unittest.main()
