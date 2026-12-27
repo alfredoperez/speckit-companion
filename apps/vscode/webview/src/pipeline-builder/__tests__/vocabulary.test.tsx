@@ -34,6 +34,6 @@ describe('one action keeps one name through the flow', () => {
             <HookModal step={step()} anchor="gather" choices={CHOICES} onCancel={noop} onAttach={noop} />);
         expect(sheet.querySelector('.pb-modal-runs')?.textContent).toContain('Runs');
         expect(Array.from(sheet.querySelectorAll('.pb-modal-runs .pb-menu-trigger'))
-            .map(el => el.getAttribute('aria-label'))).toEqual(['When', 'Where']);
+            .map(el => el.getAttribute('aria-label'))).toEqual([expect.stringMatching(/^When: /), expect.stringMatching(/^Where: /)]);
     });
 });

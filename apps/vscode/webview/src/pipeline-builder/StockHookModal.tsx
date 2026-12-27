@@ -80,7 +80,7 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
                             {editing ? `${when} ${label} · in ${step}` : `in ${step}`}
                         </p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>

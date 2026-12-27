@@ -465,8 +465,8 @@ describe('the kind tick is three steps of one neutral', () => {
             new RegExp(`--${kind}[^}]*background:\\s*var\\((--[a-z-]+)\\)`).exec(rules)?.[1];
         expect(weight('author')).toBe('--text-body');
         expect(weight('gate')).toBe('--text-secondary');
-        expect(weight('investigate')).toBe('--text-muted');
-        expect(weight('control')).toBe('--text-muted');
+        expect(weight('investigate')).toBe('--pb-mark');
+        expect(weight('control')).toBe('--pb-mark');
         expect(rules).toMatch(/--investigate,\s*\n\.pb-kind-tick--control/);
     });
 

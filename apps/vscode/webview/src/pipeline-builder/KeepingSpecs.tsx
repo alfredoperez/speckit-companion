@@ -78,10 +78,10 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                     {installed ? <p class="pb-su-empty pb-su-short">{installed.enabled ? 'Reconcile is installed.' : 'Reconcile is installed and turned off. Turn it on in Extensions.'}</p>
                         : reconcile ? (
                             <div class="pb-kp-actions">
-                                <button type="button" class="pb-pop-button" aria-label="Open the repository of reconcile"
+                                <button type="button" class="pb-pop-button" aria-label="Open repository of reconcile"
                                     onClick={() => props.onOpenLink('extension', RECONCILE)}>Open repository</button>
                                 <button type="button" class="pb-pop-button" aria-disabled={waits ? 'true' : undefined} title={waits}
-                                    aria-label={['Add reconcile from a URL', waits].filter(Boolean).join('. ')}
+                                    aria-label={['Add from a URL: reconcile', waits].filter(Boolean).join('. ')}
                                     onClick={() => { if (!waits) { ask({ kind: 'extension', id: RECONCILE, verb: 'add', url: reconcile.archive ?? '' }, reconcile); } }}>
                                     Add from a URL…
                                 </button>

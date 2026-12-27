@@ -119,7 +119,7 @@ function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProp
         };
     } else if (group === 'listed') {
         action = item.repository ? {
-            label: 'Open repository', says: `Open the repository of ${item.name}`, run: () => props.onOpenLink(kind, item.id),
+            label: 'Open repository', says: `Open repository of ${item.name}`, run: () => props.onOpenLink(kind, item.id),
         } : undefined;
         menu = kind === 'extension' ? [{
             id: 'url', label: 'Add from a URL…', disabled: Boolean(waits), note: waits,
@@ -215,7 +215,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
                         <h2 class="pb-modal-title" id="pb-ss-title">Project setup</h2>
                         <p class="pb-modal-where">{`What ${project ?? 'this project'} has installed`}</p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close" onClick={onClose}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onClose}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>

@@ -527,7 +527,7 @@ export function HookModal(props: Props) {
                         <span>Goes at the end of</span>
                         <Menu class="pb-menu-trigger--field"
                             trigger={<span class="pb-trigger-text">{nodePhase}</span>}
-                            label="Phase" title="The phase the node joins, at its end"
+                            label={`Phase: ${nodePhase}`} title="The phase the node joins, at its end"
                             options={phaseNames.map(name => ({ id: name, label: name }))}
                             onPick={setNodePhase} />
                     </p>
@@ -605,7 +605,7 @@ export function HookModal(props: Props) {
                         <h2 class="pb-modal-title" id={titleId}>{title}</h2>
                         <p class="pb-modal-where">{subtitle}</p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>
@@ -671,7 +671,7 @@ export function HookModal(props: Props) {
                                         class="pb-pick-open"
                                         align="right"
                                         trigger="Choose…"
-                                        label="Ask for a command this project has"
+                                        label="Choose a command this project has"
                                         title="Commands this project's extensions registered"
                                         options={commands.map(entry => ({
                                             id: entry.id,
@@ -696,12 +696,12 @@ export function HookModal(props: Props) {
                             <span>Runs</span>
                             <Menu class="pb-menu-trigger--field"
                                 trigger={<span class="pb-trigger-text">{when}</span>}
-                                label="When" title="Before the anchor, or after it"
+                                label={`When: ${when}`} title="Before the anchor, or after it"
                                 options={WHENS}
                                 onPick={id => setWhen(id as HookWhen)} />
                             <Menu class="pb-menu-trigger--field"
                                 trigger={<span class="pb-trigger-text">{placeLabel}</span>}
-                                label="Where" title="What this hook attaches to"
+                                label={`Where: ${placeLabel}`} title="What this hook attaches to"
                                 options={all} onPick={setWhere} />
                         </p>
 
