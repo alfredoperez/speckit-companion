@@ -3,7 +3,7 @@ import { markdownHtml, navState, runIsLive, viewerMode, viewerState } from '../s
 import { onAction } from '../host';
 import { isInFlightStatus } from '../../contract/specContext';
 import { TITLE_PREFIX } from '../../core/specTitle';
-import { formatStatusLabel } from '../../core/statuses';
+import { CHECKS_RUNNING, formatStatusLabel } from '../../core/statuses';
 
 /** The document's own H1 as a plain title ("Feature Specification: X" becomes "X"), or null. */
 export function documentTitle(html: string): string | null {
@@ -40,7 +40,7 @@ export function SpecHeader() {
     if (!ns) return null;
 
     const planWaits = !!vs?.planQuestion;
-    const badgeText = planWaits ? 'Waiting for you' : vs ? formatStatusLabel(vs.status) : ns.badgeText;
+    const badgeText = planWaits ? 'Waiting for you' : vs?.checksRunning ? CHECKS_RUNNING.label : vs ? formatStatusLabel(vs.status) : ns.badgeText;
     const statusClass = ns.report?.badgeTone ? `report-${ns.report.badgeTone}` : vs?.status ?? ns.specStatus ?? null;
 
     const working = runIsLive.value && isInFlightStatus(vs?.status) && Object.values(vs?.stepHistory ?? {}).some(entry => entry.completedAt === null);

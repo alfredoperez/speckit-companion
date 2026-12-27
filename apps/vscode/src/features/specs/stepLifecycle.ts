@@ -27,6 +27,7 @@ import {
     updateSpecContext,
 } from './specContextWriter';
 import { Status } from '../../core/types/specContext';
+import { lastEntryIsCompletionFor } from './historyHelpers';
 import { deriveSpecName } from 'speckit-viewer/core/specDisplayName';
 import { readSpecContextSyncSafe } from './specContextReader';
 import { waitsOnPlan } from './planQuestion';
@@ -126,7 +127,11 @@ export async function setStatus(
                     : stored;
                 // Only converge's own hook closes converge; a finish stamped here would bill the wait to it.
                 if (ctx.currentStep === 'converge') return { ...ctx, status };
-                const at = new Date().toISOString();
+                // A build that stopped after its last task ended there; the wait for this click is not build time.
+                const built = ctx.status === 'implemented' && ctx.currentStep === 'implement' && !lastEntryIsCompletionFor(ctx.history ?? [], 'implement')
+                    ? ctx.history?.filter(e => e.step === 'implement').at(-1)?.at
+                    : undefined;
+                const at = built ?? new Date().toISOString();
                 const next = appendTransition(
                     { ...ctx, status },
                     {

@@ -1,4 +1,30 @@
+import type { HistoryEntry } from '../../contract/specContext';
+import { checksStillRunning, deriveStepHistory } from '../stepHistoryDerivation';
 import { inFlightStepFor, isConvergeInFlight, isSettledStatus, isStepInFlight } from '../stepInFlight';
+
+describe('checksStillRunning', () => {
+    const START: HistoryEntry = { step: 'implement', substep: null, kind: 'start', by: 'extension', at: '2026-12-26T02:40:00Z' };
+    const LAST_TASK: HistoryEntry = { step: 'implement', substep: null, task: 'T001', kind: 'complete', by: 'ai', at: '2026-12-26T02:48:57Z' };
+    const END: HistoryEntry = { step: 'implement', substep: null, kind: 'complete', by: 'ai', at: '2026-12-26T03:00:00Z' };
+    const SOON = Date.parse('2026-12-26T02:49:04Z');
+    const reads = (history: HistoryEntry[], now = SOON, status = 'implemented') => checksStillRunning({ status, history }, now);
+
+    it('holds from the last task until the step closes', () => {
+        expect(reads([START, LAST_TASK])).toBe(true);
+        expect(reads([START, LAST_TASK, END])).toBe(false);
+        expect(reads([START, LAST_TASK], SOON, 'implementing')).toBe(false);
+        expect(reads([START, LAST_TASK], SOON, 'completed')).toBe(false);
+    });
+
+    it('ends when converge starts, or after an hour without a close', () => {
+        expect(reads([START, LAST_TASK, { ...START, step: 'converge', at: '2026-12-26T02:49:00Z' }])).toBe(false);
+        expect(reads([START, LAST_TASK], Date.parse('2026-12-26T03:49:00Z'))).toBe(false);
+    });
+
+    it('times a run nobody closed up to its last task', () => {
+        expect(deriveStepHistory([START, LAST_TASK], 'implement', 'implemented').implement!.completedAt).toBe(LAST_TASK.at);
+    });
+});
 
 describe('isConvergeInFlight', () => {
     const started = { startedAt: '2026-10-01T10:00:00Z', completedAt: null };

@@ -14,6 +14,8 @@ export interface StepRunState {
     taskCompletionPercent?: number;
     /** The plan stopped at a question, so its open step is not running. */
     planWaits?: boolean;
+    /** The build's tasks are done and its checks still run, so implement is not over. */
+    checksRunning?: boolean;
 }
 
 /** The step a spec-level `status` says is running, or undefined when it names none. */
@@ -27,6 +29,7 @@ export function isStepInFlight(stepName: string, run: StepRunState): boolean {
     if (run.stepBadges?.[stepName] === 'completed') return false;
     if (run.stepHistory?.[stepName]?.completedAt) return false;
 
+    if (run.checksRunning) return stepName === IMPLEMENT_STEP;
     if (run.planWaits && stepName === 'plan') return false;
 
     const statusStep = inFlightStepFor(run.status);

@@ -477,6 +477,11 @@ test('the next step names the stock command, or the Companion one with the spec 
   expect(nextStepLine(row(all, tasks(3), implementing), implementing)).toBe('Next: /speckit-converge')
   const implemented = { ...planned, status: 'implemented', currentStep: 'implement' }
   expect(nextStepLine(row(all, tasks(10), implemented), implemented)).toBe('Next: /speckit-converge')
+  // The last task closed and the step did not, so its checks still run.
+  const at = new Date().toISOString()
+  const checking = { ...implemented, history: [{ step: 'implement', substep: null, kind: 'start', by: 'extension', at }] }
+  expect(nextStepLine(row(all, tasks(10), checking), checking)).toBe('All tasks done. Checks and review still running')
+  expect(bandLine(row(all, tasks(10), checking), checking)).toBe('Checks running · Tasks 10/10')
   // Tasks converge added are built before it checks again.
   expect(nextStepLine(row(all, tasks(3), implemented), implemented)).toBe('Next: /speckit-companion-implement specs/001-clear-completed')
   const completed = { ...planned, status: 'completed', currentStep: 'implement' }

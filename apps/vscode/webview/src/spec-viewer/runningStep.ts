@@ -4,6 +4,7 @@ import { navState, viewerState } from './signals';
 /** Whether the current step runs. Asks the history too, so a lagging status can't lock a button. */
 export function stepRuns(): boolean {
     const vs = viewerState.value;
+    if (vs?.checksRunning) return true;
     const step = inFlightStepFor(vs?.status);
     return !!vs && step !== undefined && isStepInFlight(step, {
         status: vs.status,

@@ -163,6 +163,16 @@ describe('stepLifecycle', () => {
             expect(next.history[0]).toMatchObject({ step: 'implement', kind: 'complete' });
         });
 
+        it('ends a build that stopped after its last task at that task, not at the click', async () => {
+            await setStatus(SPEC_DIR, 'completed', 'user');
+            const [, mutate] = mockUpdateSpecContext.mock.calls[0];
+            const next = mutate({ currentStep: 'implement', status: 'implemented', history: [
+                { step: 'implement', substep: null, kind: 'start', by: 'extension', at: '2026-12-25T10:00:00.000Z' },
+                { step: 'implement', substep: null, task: 'T001', kind: 'complete', by: 'ai', at: '2026-12-25T10:10:00.000Z' },
+            ] });
+            expect(next.history.at(-1)).toMatchObject({ step: 'implement', kind: 'complete', at: '2026-12-25T10:10:00.000Z' });
+        });
+
         it('never stamps a converge finish, so an unfinished converge is not billed the wait', async () => {
             const next = await mutated('converge');
             expect(next.status).toBe('completed');

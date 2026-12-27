@@ -309,6 +309,16 @@ export interface SideStepRun {
 /** A side step takes minutes; one open longer was left behind. */
 const SIDE_RUN_MAX_MS = 60 * 60_000;
 
+/** Whether a build's last task closed and its step did not: the requirements check and the reviews still run. One left open for an hour stopped there. */
+export function checksStillRunning(ctx: { status?: string | null; history?: readonly HistoryEntry[] } | null | undefined, now = Date.now()): boolean {
+    if (ctx?.status !== SpecStatuses.IMPLEMENTED || !Array.isArray(ctx.history)) return false;
+    const history: readonly HistoryEntry[] = ctx.history.filter(Boolean);
+    const last = history.filter(e => isStepLevelEntry(e) && (e.step === 'implement' || e.step === 'converge')).at(-1);
+    if (last?.step !== 'implement' || entryKind(last) !== 'start') return false;
+    const touched = history.filter(e => e.step === 'implement').at(-1)!;
+    return now - Date.parse(touched.at) <= SIDE_RUN_MAX_MS;
+}
+
 /** Every recorded run of a side step, oldest first. A run nobody finished ends where the next run or pipeline step starts, or after an hour. */
 export function sideStepRuns(history: readonly HistoryEntry[], step: string, now = Date.now()): SideStepRun[] {
     const runs: SideStepRun[] = [];
@@ -345,7 +355,7 @@ export function deriveStepHistory(
     status?: Status
 ): Record<string, StepHistoryEntry> {
     // A side step runs beside the pipeline, so its entries must not close or reopen a pipeline step.
-    const out = derivePipelineHistory((transitions ?? []).filter(t => !isSideStep(t.step)), currentStep, status);
+    const out = derivePipelineHistory((transitions ?? []).filter(t => !isSideStep(t.step)), currentStep, status, checksStillRunning({ status, history: transitions }));
     for (const step of SIDE_STEPS) {
         const last = sideStepRuns(transitions ?? [], step).at(-1);
         if (last) out[step] = { startedAt: last.startedAt, completedAt: last.completedAt, durationTrusted: last.trusted };
@@ -355,14 +365,17 @@ export function deriveStepHistory(
 
 function derivePipelineHistory(
     transitions: HistoryEntry[],
-    currentStep?: StepName,
-    status?: Status
+    currentStep: StepName | undefined,
+    status: Status | undefined,
+    checksRunning: boolean
 ): Record<string, StepHistoryEntry> {
     const out: Record<string, StepHistoryEntry> = {};
     if (transitions.length === 0) return out;
 
     const deduped = dedupeConsecutive(transitions);
     const isTerminal = isTerminalStatus(status);
+    // A build that stopped after its last task ended there, though nobody closed the step.
+    const buildStopped = status === SpecStatuses.IMPLEMENTED && !checksRunning;
 
     const groups = groupStepsInOrder(deduped);
 
@@ -417,7 +430,7 @@ function derivePipelineHistory(
             // clicked the next-phase button).
             closeEntry = ownCompletion;
             completedAt = closeEntry.at;
-        } else if (isLastSeen && isCurrent && isTerminal) {
+        } else if (isLastSeen && isCurrent && (isTerminal || (buildStopped && g.step === 'implement'))) {
             // Most recently seen step, currentStep matches, AND the spec is in
             // a terminal status → finalize to this step's last real transition
             // instead of leaving it in flight.

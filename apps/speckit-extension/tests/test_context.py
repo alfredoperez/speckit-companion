@@ -1138,13 +1138,47 @@ class MarkCompleteTests(unittest.TestCase):
             "step must not close while T002 is still un-journaled",
         )
         wc.journal_task_finish(self.fd, "T002", "ai")
+        wc.journal_advance(self.fd, "implement", "ai")
         last = _ctx(self.fd)["history"][-1]
         self.assertEqual((last["step"], last["kind"], last.get("task")), ("implement", "complete", None))
 
-    def test_journaling_a_task_checks_its_box_and_can_close_the_step(self) -> None:
+    def _step_ends(self) -> list:
+        return [e for e in _ctx(self.fd)["history"]
+                if e["step"] == "implement" and e["kind"] == "complete" and not e.get("task")]
+
+    def test_the_last_task_leaves_the_run_open_until_the_step_closes(self) -> None:
+        # The requirements check and the reviews run after the last task (#1288).
+        (self.fd / "tasks.md").write_text("- [ ] **T001** a\n")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.close_task(self.fd, "T001", "ai")
+        self.assertEqual(_ctx(self.fd)["status"], "implemented")
+        self.assertEqual(self._step_ends(), [])
+        wc.journal_advance(self.fd, "implement", "ai")
+        self.assertEqual(len(self._step_ends()), 1)
+
+    def test_a_run_that_stopped_after_its_last_task_completes_by_hand_and_ends_there(self) -> None:
+        (self.fd / "tasks.md").write_text("- [ ] **T001** a\n")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.close_task(self.fd, "T001", "ai")
+        finished = next(e["at"] for e in _ctx(self.fd)["history"] if e.get("task") == "T001")
+        self.assertIsNotNone(wc.mark_spec_complete(self.fd, "user"))
+        self.assertEqual(_ctx(self.fd)["status"], "completed")
+        self.assertEqual([e["at"] for e in self._step_ends()], [finished])
+
+    def test_the_task_sync_ends_a_second_run(self) -> None:
+        (self.fd / "tasks.md").write_text("- [x] **T001** a\n")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.sync_tasks(self.fd, self.fd / "tasks.md", "implemented", "extension")
+        self._set(status="implementing")
+        (self.fd / "tasks.md").write_text("- [x] **T001** a\n- [x] **T002** b\n")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        wc.sync_tasks(self.fd, self.fd / "tasks.md", "implemented", "extension")
+        self.assertEqual(len(self._step_ends()), 2)
+
+    def test_journaling_the_last_task_checks_its_box_and_lands_at_implemented(self) -> None:
         # The script now owns the checkbox: journaling the only task flips its
         # `- [ ]` → `- [x]` (so tasks.md and the journal can't diverge) and, being
-        # the last task, closes the implement step. This replaces the old
+        # the last task, settles the spec at implemented. This replaces the old
         # journaled-but-unchecked divergence guard, which the coupling removes.
         (self.fd / "tasks.md").write_text("- [ ] **T001** a\n")
         wc.update_context(self.fd, "implement", "implementing", "extension", "start")
@@ -1152,7 +1186,6 @@ class MarkCompleteTests(unittest.TestCase):
         ctx = _ctx(self.fd)
         self.assertIn("- [x] **T001** a", (self.fd / "tasks.md").read_text())
         self.assertEqual(ctx["status"], "implemented")
-        self.assertEqual(ctx["history"][-1].get("task"), None)  # step-close lands last
 
     def test_step_does_not_close_when_box_checked_but_not_journaled(self) -> None:
         # The other half of the guard still holds: a box checked WITHOUT a journaled
@@ -1644,7 +1677,7 @@ class AppendLogMaterializeTests(unittest.TestCase):
         self.assertEqual(at["T001"], "2026-01-01T00:00:01Z")
         self.assertEqual(at["T002"], "2026-01-01T00:05:00Z")  # real finish time, not fold time
 
-    def test_materialize_closes_step_when_all_tasks_checked(self) -> None:
+    def test_materialize_lands_at_implemented_when_all_tasks_checked(self) -> None:
         (self.fd / "tasks.md").write_text("- [x] **T001** a\n- [x] **T002** b\n")
         wc.update_context(self.fd, "implement", "implementing", "extension", "start")
         wc.append_task_log(self.fd, "T001", "ai")
@@ -1652,9 +1685,6 @@ class AppendLogMaterializeTests(unittest.TestCase):
         wc.materialize_log(self.fd, "ai")
         ctx = _ctx(self.fd)
         self.assertEqual(ctx["status"], "implemented")
-        step_closes = [e for e in ctx["history"] if e["step"] == "implement" and e["kind"] == "complete" and not e.get("task")]
-        self.assertEqual(len(step_closes), 1)
-        self.assertEqual(ctx["history"][-1].get("task"), None)  # step-close lands last
 
     def test_append_leaves_shipped_spec_untouched(self) -> None:
         # A stray --append after the spec shipped must not orphan a line in the log.
@@ -1840,15 +1870,13 @@ class ImplementCloseSingleCompleteTests(unittest.TestCase):
 
     def test_close_verdict_uses_post_flip_markers(self) -> None:
         # The close check derives 100% from markers parsed AFTER the checkboxes flip,
-        # so the last task finishing closes the step in the same materialize pass.
+        # so the last task finishing settles the status in the same materialize pass.
         (self.fd / "tasks.md").write_text("- [ ] **T001** a\n- [ ] **T002** b\n")
         wc.update_context(self.fd, "implement", "implementing", "extension", "start")
         wc.append_task_log(self.fd, "T001", "ai")
         wc.append_task_log(self.fd, "T002", "ai")
         wc.materialize_log(self.fd, "ai")
-        ctx = _ctx(self.fd)
-        self.assertEqual(ctx["status"], "implemented")
-        self.assertEqual(ctx["history"][-1].get("task"), None)  # step-close lands last
+        self.assertEqual(_ctx(self.fd)["status"], "implemented")
 
 
 class FeatureJsonResolverTests(unittest.TestCase):

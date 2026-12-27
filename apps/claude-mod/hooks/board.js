@@ -1,6 +1,6 @@
 // What the band, the pane and the text replies say, from rows the shared board rules built. No IO.
 
-import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
+import { CHECKS_RUNNING, PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
 export { editorCommands } from './vendor/board-rules.mjs'
 
@@ -47,6 +47,7 @@ export function bandParts(row, ctx, folder, now, settledAt = null) {
   const live = step => (step ? { text: `${cap(step)} running`, running: true } : null)
   const upNext = step => (step ? { text: `${cap(step)} next`, running: false, next: true } : null)
   const count = fact(counted ? `Tasks ${tasks.checked}/${tasks.total}` : null)
+  if (row.checksRunning) return [{ text: row.statusLabel, running: true }, count].filter(Boolean)
   if (row.done || steps.implement === 'completed') {
     const timings = ctx ? phaseTimings(ctx) : null
     // A phase after implement, such as converge, can still be running on a finished pipeline.
@@ -655,6 +656,7 @@ export function fileOverview(folder) {
 export function nextStepLine(row, ctx, companionSkills = false) {
   if (!row || row.done || row.converging) return null
   if (row.split) return 'Split into slices: open the next one'
+  if (row.checksRunning) return CHECKS_RUNNING.line
   if (row.planQuestion) return `The plan waits for your answer: ${oneLine(row.planQuestion.question)}`
   const running = PIPELINE_STEPS.findIndex(s => row.steps[s] === 'in-progress')
   // A recorded step in flight was already started, so the step after it is next; without a record nothing says a step is done but its file.
