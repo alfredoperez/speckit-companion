@@ -77,7 +77,7 @@ class RunningAVerification(unittest.TestCase):
         v = capture.run_verification("Names a path", f"echo {home}/app {home}2/app")
         self.assertEqual(v["command"], f"echo ~/app {home}2/app")
         with mock.patch.object(capture.Path, "home", return_value="C:\\Users\\sam"):
-            self.assertEqual(capture._without_home(r"C:\Users\sam\app C:/Users/sam/app C:/Users/sam2"), r"~\app ~/app C:/Users/sam2")
+            self.assertEqual(capture._without_home(r"C:\Users\sam\app C:/Users/sam/app C:\\Users\\sam\\app C:/Users/sam2"), r"~\app ~/app ~\\app C:/Users/sam2")
 
     def test_a_failure_keeps_the_reason_printed_above_the_totals(self):
         v = capture.run_verification("Suite", "echo the-reason; for i in 1 2 3 4 5; do echo total $i; done; exit 1")
