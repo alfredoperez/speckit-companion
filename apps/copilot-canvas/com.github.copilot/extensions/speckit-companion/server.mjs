@@ -510,7 +510,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
     }
 
     /** The specs whose record says they came from this folder. */
-    const specsFrom = ({ id }) => state.snapshot.specs.filter(spec => spec.source?.trim().replace(/^\.\//, '').replace(/\/+$/, '') === id).map(spec => ({ name: spec.title, path: spec.id }));
+    const specsFrom = ({ id }) => state.snapshot.specs.filter(spec => spec.source?.trim().replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '') === id).map(spec => ({ name: spec.title, path: spec.id }));
 
     function focus(query) {
         const spec = requireSpec(query);
@@ -666,7 +666,8 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
 
         if (req.method === 'GET' && pathname === '/api/report') {
             const report = requireReport(url.searchParams.get('id'));
-            return sendJson(res, 200, readReportDetail(state.root, report, specsFrom(report)) ?? { error: 'Nothing is written there yet.' });
+            const detail = readReportDetail(state.root, report, specsFrom(report));
+            return detail ? sendJson(res, 200, detail) : sendJson(res, 404, { error: 'Its reports are gone.' });
         }
 
         if (req.method === 'GET' && pathname === '/api/events') {

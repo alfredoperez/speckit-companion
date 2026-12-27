@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { spellCommand, bodySentence } from './prompts.mjs';
+import { parseSettings } from './spec-rules.mjs';
 import { BUG_SET, BUG_STATE_LABELS, IDEAS_DIR, WORKFLOW_RUNS_DIR, askedElsewhere, bugOutcome, commandForAction, drawReport, ideaSet, isPromptSafeSlug, readBugReports, readIdeaReports, readReportPanel, registryEntry, reportDocuments, reportPrompt, resolveIdeasDir, specDescriptionOf } from './vendor/viewer-node.mjs';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setTaskSummaries } from './vendor/viewer-markdown.mjs';
 import { renderReportPage } from './vendor/viewer-overview.mjs';
@@ -14,7 +15,7 @@ const IDEA_WORDS = { go: ['Go', 'done'], 'needs-clarification': ['Needs clarific
 /** The folder a project keeps its ideas in: `speckit.assessmentsDirectory` from workspace settings, else Spec Kit's own. */
 function ideasDirOf(root) {
     try {
-        return resolveIdeasDir(root, JSON.parse(readFileSync(join(root, '.vscode', 'settings.json'), 'utf8'))['speckit.assessmentsDirectory']);
+        return resolveIdeasDir(root, parseSettings(readFileSync(join(root, '.vscode', 'settings.json'), 'utf8'))?.['speckit.assessmentsDirectory']);
     } catch {
         return IDEAS_DIR;
     }
@@ -33,7 +34,7 @@ export function readReports(root) {
         })),
         ...readIdeaReports(root, ideas).map(idea => {
             const [statusLabel, tier] = idea.state === 'assessing' ? ['Assessing', 'info'] : IDEA_WORDS[idea.verdict] ?? ['Decided', 'info'];
-            return { id: idOf(ideas, idea.slug), kind: 'idea', slug: idea.slug, title: idea.title, statusLabel, tier, done: idea.state === 'decided' && idea.verdict !== 'needs-clarification', note: idea.state === 'assessing' ? idea.latestStage : '' };
+            return { id: idOf(ideas, idea.slug), kind: 'idea', slug: idea.slug, title: idea.title, statusLabel, tier, done: idea.verdict === 'go' || idea.verdict === 'kill', note: idea.state === 'assessing' ? idea.latestStage : '' };
         }),
     ];
 }
@@ -66,6 +67,7 @@ export function readReportDetail(root, row, specs) {
     return {
         report: row,
         documents,
+        opensOn: page ? item.pageDocument : item.defaultDocument,
         stale: item.staleDocuments ?? [],
         actions: item.actions,
         off: registryEntry(root, EXTENSIONS[row.kind])?.enabled === false ? EXTENSIONS[row.kind] : null,

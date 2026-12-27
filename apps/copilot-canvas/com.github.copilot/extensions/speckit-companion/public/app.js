@@ -844,7 +844,7 @@ async function runReport(id, button) {
     if (id === 'idea.createSpec') {
         els.newSpec.hidden = false;
         els.newSpecToggle.setAttribute('aria-expanded', 'true');
-        els.newSpecText.value = state.detail.specDescription;
+        els.newSpecText.value = [els.newSpecText.value.trim(), state.detail.specDescription].filter(Boolean).join('\n\n');
         els.newSpecText.focus();
         return;
     }
@@ -876,7 +876,9 @@ function renderReportNext({ report, actions, off }) {
 function renderReport(detail) {
     const { report, documents, stale } = detail;
     const tabs = documents.map(doc => ({ id: `doc:${doc.type}`, label: doc.label, count: stale.includes(doc.type) ? 'old' : null }));
-    if (!tabs.some(tab => tab.id === state.tab)) state.tab = tabs[0]?.id ?? null;
+    if (!tabs.some(tab => tab.id === state.tab)) state.tab = `doc:${detail.opensOn}`;
+    // The page's own heading stands above, so the document's first one stays hidden, as on a recorded spec.
+    document.body.dataset.hasSpecContext = 'true';
     const { scrollTop } = els.detail;
     state.shown = null;
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },

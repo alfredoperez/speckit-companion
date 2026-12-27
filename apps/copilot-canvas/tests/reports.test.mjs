@@ -2,10 +2,11 @@
 
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readReportDetail, readReports } from '../com.github.copilot/extensions/speckit-companion/reports.mjs';
 import { createSpecServer } from '../com.github.copilot/extensions/speckit-companion/server.mjs';
 
 const REPORTS = fileURLToPath(new URL('../../vscode/tests/fixtures/report-pages/.specify', import.meta.url));
@@ -75,6 +76,26 @@ describe('bugs and ideas', () => {
         const { actions, specDescription } = (await report('.specify/assessments/saved-filters')).data;
         assert.equal(actions[0].id, 'idea.createSpec');
         assert.match(specDescription, /Source: \.specify\/assessments\/saved-filters\//);
+    });
+
+    it('keeps an idea open until it has a verdict, opens it on its latest stage, and reads the ideas folder from settings with comments', async () => {
+        const own = mkdtempSync(join(tmpdir(), 'canvas-ideas-'));
+        const ideas = join(own, 'docs', 'ideas');
+        for (const [slug, files] of Object.entries({ later: { decision: '# Decision: Later\n\n- **Verdict**: maybe later\n' }, half: { intake: '# Idea Intake: Half\n', concept: '# Concept: Half\n' } })) {
+            mkdirSync(join(ideas, slug), { recursive: true });
+            for (const [kind, text] of Object.entries(files)) writeFileSync(join(ideas, slug, `${kind}.md`), text);
+        }
+        mkdirSync(join(own, '.vscode'));
+        writeFileSync(join(own, '.vscode', 'settings.json'), '{\n  // ours\n  "speckit.assessmentsDirectory": "docs/ideas",\n}\n');
+        const rows = readReports(own);
+        assert.deepEqual(rows.map(r => [r.slug, r.done]), [['half', false], ['later', false]]);
+        assert.equal(readReportDetail(own, rows[0], []).opensOn, 'concept');
+    });
+
+    it('answers 404 for a bug whose files are gone', async () => {
+        const id = '.specify/bugs/search-ignores-case';
+        rmSync(join(root, id), { recursive: true });
+        assert.equal((await report(id)).status, 404);
     });
 
     it('offers no step while the extension is turned off', async () => {

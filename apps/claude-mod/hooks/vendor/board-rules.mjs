@@ -1220,15 +1220,16 @@ function isSpecFolder(fileNames) {
   return fileNames.some((n) => n.endsWith(".md") || n === ".spec-context.json");
 }
 function parseSpecDirsSetting(raw) {
+  const dirs = parseSettings(raw)?.["speckit.specDirectories"];
+  return Array.isArray(dirs) && dirs.length > 0 ? dirs.filter((d) => typeof d === "string" && !/[*?[\]{}]/.test(d)) : null;
+}
+function parseSettings(raw) {
   try {
     const settings = JSON.parse(raw.replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
-    const dirs = settings["speckit.specDirectories"];
-    if (Array.isArray(dirs) && dirs.length > 0) {
-      return dirs.filter((d) => typeof d === "string" && !/[*?[\]{}]/.test(d));
-    }
+    return settings && typeof settings === "object" ? settings : null;
   } catch {
+    return null;
   }
-  return null;
 }
 function parseSpecContext(text) {
   if (typeof text !== "string") return null;
@@ -1494,6 +1495,7 @@ export {
   listTasks,
   markMissingTests,
   nextSlice,
+  parseSettings,
   parseSpecContext,
   parseSpecDirsSetting,
   phaseProgress,
