@@ -1238,9 +1238,9 @@ try {
 
     // One spec walked through a run, a step at a time: each state is the picture on that step's docs page.
     const WALK = [
-        { state: 'specified', tab: 'Specification', footer: /Next: Plan/, crop: 'footer-next-plan', page: 'step-specify' },
-        { state: 'planned', tab: 'Plan', footer: /Next: Tasks/, crop: 'footer-next-tasks', page: 'step-plan' },
-        { state: 'tasked', tab: 'Tasks', footer: /Next: Implement/, crop: 'footer-next-implement', page: 'step-tasks' },
+        { state: 'specified', tab: 'Specification', footer: /Plan/, crop: 'footer-next-plan', page: 'step-specify' },
+        { state: 'planned', tab: 'Plan', footer: /Tasks/, crop: 'footer-next-tasks', page: 'step-plan' },
+        { state: 'tasked', tab: 'Tasks', footer: /Implement/, crop: 'footer-next-implement', page: 'step-tasks' },
         { state: 'implementing', tab: 'Tasks', footer: /Step running/, crop: 'footer-step-running', page: 'step-implement' },
     ];
     const walkFolder = join(built.project, 'specs', '042-profile-photo-upload');
@@ -4134,7 +4134,7 @@ try {
     await step('provider-dispatch', 'The footer\'s forward button sends its command to the assistant', async () => {
         await freshSpecs();
         await openSpec('Demo — Specified');
-        await expectText(webview().locator('footer.actions'), /Next: Plan/);
+        await expectText(webview().locator('footer.actions'), /Plan/);
         await webview().locator('footer.actions button', { hasText: /^Plan$/ }).click();
         // The sent line scrolls off once the prompt it carries is printed, so the command is read wherever it shows, in whichever terminal took it.
         let text = '';

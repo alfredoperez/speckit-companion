@@ -228,6 +228,35 @@ describe('messageHandlers - lifecycle actions', () => {
     });
 });
 
+describe('messageHandlers - an archived spec', () => {
+    const { readSpecContextSyncSafe } = jest.requireMock('../../specs/specContextReader');
+    beforeEach(() => {
+        jest.clearAllMocks();
+        readSpecContextSyncSafe.mockReturnValue({ status: 'archived', currentStep: 'implement', history: [] });
+    });
+    afterEach(() => readSpecContextSyncSafe.mockReset());
+
+    it.each([
+        { type: 'runDocRefinement', doc: 'spec' },
+        { type: 'addComment', id: '1', doc: 'spec', lineNum: 1, lineContent: 'a', comment: 'b' },
+        { type: 'editLine', lineNum: 1, newText: 'x' },
+        { type: 'clarify', command: 'speckit.clarify' },
+        { type: 'footerAction', id: 'regenerate' },
+    ])('refuses $type', async message => {
+        const deps = createMockDeps();
+        await createMessageHandlers(SPEC_DIR, deps)(message as any);
+        expect(deps.executeInTerminal).not.toHaveBeenCalled();
+        expect(updateSpecContext).not.toHaveBeenCalled();
+        expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
+        expect(deps.outputChannel.appendLine).toHaveBeenCalledWith(expect.stringContaining('Spec is archived'));
+    });
+
+    it('can still be opened again', async () => {
+        await createMessageHandlers(SPEC_DIR, createMockDeps())({ type: 'footerAction', id: 'reactivate' } as any);
+        expect(reactivate).toHaveBeenCalledWith(SPEC_DIR);
+    });
+});
+
 describe('messageHandlers - clarify (custom commands)', () => {
     beforeEach(() => {
         jest.clearAllMocks();

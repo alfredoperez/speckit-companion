@@ -12,7 +12,6 @@ export function ReportFooter() {
 
     return (
         <footer class="actions">
-            {primary && <span class="footer-context">Next: {primary.label}</span>}
             <div class="actions-right">
                 {ordered.map((a) => (
                     <button

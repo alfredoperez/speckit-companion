@@ -15,9 +15,9 @@
 
 import { render } from 'preact';
 import { FooterActions } from '../FooterActions';
+import { StaleBanner } from '../StaleBanner';
 import { navState, pendingRefinements, viewerState } from '../../signals';
 import type { WorkflowRunView } from 'speckit-viewer/contract';
-import { updateRefineButton } from '../../editor';
 import { mockNavState } from '../__stories__/mockData';
 import type { ViewerState } from '../../types';
 
@@ -236,6 +236,41 @@ describe('FooterActions — narrow menu', () => {
     });
 });
 
+describe('Regenerate', () => {
+    const regenerate = { id: 'regenerate', label: 'Regenerate', scope: 'step' as const, tooltip: 'Run again', words: 'optional' as const };
+    const show = (status: string, quiet = false) => {
+        viewerState.value = vs({ status, activeStep: 'plan', footer: [regenerate, { id: 'approve', label: 'Tasks', scope: 'step', tooltip: 'continue' }],
+            stepHistory: { plan: { startedAt: '2026-01-01T00:00:00Z', completedAt: status === 'planned' ? '2026-01-01T00:05:00Z' : null } } });
+        navState.value = mockNavState({ currentDoc: 'plan', stalenessMap: { plan: { isStale: true, staleReason: 'spec.md changed', newerUpstream: 'spec' } }, runRecovery: { show: quiet, mode: 'stalled', message: '', minutesQuiet: 40 } });
+        return renderInto();
+    };
+    const button = (c: HTMLElement) => Array.from(c.querySelectorAll('button')).find(b => b.textContent === 'Regenerate')!;
+    afterEach(() => { navState.value = null; viewerState.value = null; });
+
+    it('waits while the step runs, and works again once it is done or went quiet', () => {
+        for (const [status, quiet, waits] of [['planning', false, true], ['planned', false, false], ['planning', true, false]] as const) {
+            const container = show(status, quiet);
+            expect(button(container).disabled).toBe(waits);
+            if (!quiet && waits) expect(container.querySelector('.footer-context')?.textContent).toContain('Step running');
+            if (!waits) expect(container.querySelector('.footer-context')).toBeNull();
+            const banner = document.createElement('div');
+            render(<StaleBanner />, banner);
+            expect(button(banner).disabled).toBe(waits);
+            cleanup(container);
+        }
+    });
+
+    it('opens the same form from the menu of a narrow pane as from its arrow', async () => {
+        const container = show('planned');
+        (container.querySelector('.action-wrap--narrow > button') as HTMLButtonElement).click();
+        await new Promise(resolve => setTimeout(resolve));
+        (container.querySelector('.action-menu__narrow') as HTMLButtonElement).click();
+        await new Promise(resolve => setTimeout(resolve));
+        expect(container.querySelector('.say-more')?.getAttribute('aria-label')).toBe('Regenerate');
+        cleanup(container);
+    });
+});
+
 describe('FooterActions — bug and idea report pages', () => {
     const host = globalThis as unknown as { vscode: { postMessage: (m: unknown) => void } };
     const original = host.vscode.postMessage;
@@ -248,7 +283,7 @@ describe('FooterActions — bug and idea report pages', () => {
         viewerState.value = null;
     });
 
-    it('puts the secondary button first and the main button last, and names the next step', () => {
+    it('puts the secondary button first and the main button last', () => {
         navState.value = report([
             { id: 'bug.test', label: 'Test fix', primary: true },
             { id: 'bug.fix', label: 'Fix again', primary: false },
@@ -258,19 +293,6 @@ describe('FooterActions — bug and idea report pages', () => {
         try {
             expect(labels(container)).toEqual(['Fix again', 'Test fix']);
             expect(Array.from(container.querySelectorAll('button')).map((b) => b.className)).toEqual(['secondary', 'primary']);
-            expect(container.querySelector('.footer-context')?.textContent).toBe('Next: Test fix');
-        } finally {
-            cleanup(container);
-        }
-    });
-
-    it('shows no next step line when the page offers only a secondary action', () => {
-        navState.value = report([{ id: 'bug.test', label: 'Test again', primary: false }]);
-
-        const container = renderInto();
-        try {
-            expect(labels(container)).toEqual(['Test again']);
-            expect(container.querySelector('.footer-context')).toBeNull();
         } finally {
             cleanup(container);
         }
@@ -334,18 +356,17 @@ describe('FooterActions with pending comments', () => {
     });
 
     const refineIn = (otherWorktree?: string, workflowRun?: WorkflowRunView) => {
-        viewerState.value = vs({});
+        viewerState.value = vs({ footer: [{ id: 'approve', label: 'Plan', scope: 'step', tooltip: 'continue' }] });
         navState.value = mockNavState({ otherWorktree, workflowRun });
-        const container = renderInto();
         pendingRefinements.value = [{ id: 'a', lineNum: 1, lineContent: 'x', comment: 'c', lineType: 'paragraph', status: 'pending' }];
-        updateRefineButton();
+        const container = renderInto();
         const found = labels(container);
         cleanup(container);
         return found;
     };
 
-    it('offers Refine on a spec in the opened worktree', () => {
-        expect(refineIn()).toContain('✨ Refine (1)');
+    it('offers Refine before the main button, which stays last', () => {
+        expect(refineIn()).toEqual(['✨ Refine (1)', 'Plan']);
     });
 
     it('offers nothing on a spec from another worktree', () => {
@@ -356,7 +377,7 @@ describe('FooterActions with pending comments', () => {
         document.body.dataset.readOnly = 'true';
         const shown = refineIn('feat/700-x', { runId: 'a1', workflow: 'Mini', step: 'plan', state: 'failed', message: '', choices: [] });
         delete document.body.dataset.readOnly;
-        expect(shown.filter(Boolean)).toEqual(['Leave this run', 'Resume']);
+        expect(shown).toEqual(['Leave this run', 'Resume']);
     });
 });
 

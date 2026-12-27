@@ -36,7 +36,7 @@
  * A/B/C groups: the viewer is `App` through `viewerHarness`, the review
  * comments are mounted by the product's own `restoreComments()` and rendered
  * by `InlineComment`, the Refine button is created by the product's own
- * `updateRefineButton()`, the Create Spec form is `CreateSpecMock`, and the
+ * `RefineButton`, the Create Spec form is `CreateSpecMock`, and the
  * sidebar is the documented recreation (`sidebarTree.tsx`). Nothing here draws
  * a panel that the product does not draw.
  *

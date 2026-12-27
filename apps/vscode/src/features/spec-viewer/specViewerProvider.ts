@@ -438,6 +438,11 @@ export class SpecViewerProvider {
       });
       if (!built) return;
       this.refreshPanelTitle(specDir);
+      // Archived or reactivated from the sidebar: the page itself is written as read-only or not.
+      if (!!instance.archived !== (built.navState.specStatus === SpecStatuses.ARCHIVED)) {
+        await this.updateContent(specDir, instance.state.currentDocument);
+        return;
+      }
       if (!built.viewerState) return;
       instance.panel.webview.postMessage({
         type: 'viewerStateUpdated',
@@ -913,6 +918,7 @@ export class SpecViewerProvider {
       const viewerState = await this.readViewerState(specDirectory);
       instance.overviewAvailable = hasOverview(viewerState, this.readActivityPanelEnabled());
       instance.panel.title = this.panelTitle(instance, doc?.label);
+      instance.archived = derived.specStatus === SpecStatuses.ARCHIVED;
 
       // Staleness is I/O (filesystem probes); compute here after derived state.
       const stalenessMap = isStalenessRelevant(featureCtx?.status)
@@ -948,7 +954,7 @@ export class SpecViewerProvider {
         undefined,     // titleFromHeading — default
         instance.state.landing,
         instance.state.removedDocument,
-        this.isWorktreeSpec(specDirectory),
+        this.isWorktreeSpec(specDirectory) || instance.archived,
         resolveSpecAssistant(featureCtx),
         getSpecTerminal(specDirectory) !== undefined,
         undefined,     // reportActions — default

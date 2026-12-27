@@ -33,14 +33,28 @@
     display: none;
 }
 
+/* The words show whole or not at all: with no room beside the buttons they wrap below the one visible line. */
 .footer-context {
-    padding: 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    height: 1.5em;
+    min-width: 0;
     color: var(--sk-text-secondary);
     font-size: 12px;
+    line-height: 1.5;
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
+}
+
+.footer-context::before {
+    content: '';
+    width: 1px;
+    height: 100%;
+}
+
+.footer-context > * {
+    flex-shrink: 0;
+    padding: 0 8px;
 }
 
 .actions-left {
@@ -269,7 +283,6 @@
 .actions button[disabled] {
     opacity: 0.4;
     cursor: not-allowed;
-    pointer-events: none;
     transform: none;
     box-shadow: none;
 }

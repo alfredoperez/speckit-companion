@@ -1,5 +1,6 @@
 import type { VSCodeApi } from '../types';
 import { navState } from '../signals';
+import { regenerateWaits } from '../runningStep';
 import { Button } from '../../shared/components/Button';
 
 declare const vscode: VSCodeApi;
@@ -28,6 +29,8 @@ export function StaleBanner() {
                 label="Regenerate"
                 variant="secondary"
                 class="stale-regen-btn"
+                disabled={regenerateWaits() !== undefined}
+                title={regenerateWaits()}
                 onClick={() => vscode.postMessage({ type: 'regenerate' })}
             />
         </div>
