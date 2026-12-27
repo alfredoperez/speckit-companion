@@ -109,6 +109,9 @@ function stateOf(folder: string): Doc | null {
     return state;
 }
 
+/** Two writes in one instant can leave a run's file with the same time and size, so a person's press never trusts what was read before. */
+export const forgetRuns = (): void => cache.clear();
+
 /** What the newest run of this spec waits for; null when it waits for nobody. */
 export function readSpecRun(root: string, specDirectory: string): SpecRun | null {
     let folders: string[];
