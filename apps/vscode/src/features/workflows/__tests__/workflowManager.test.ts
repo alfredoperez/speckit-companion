@@ -266,7 +266,7 @@ describe('buildWorkflowChoices — the one pick-surface builder (FR-007)', () =>
 
         const companion = buildWorkflowChoices(ROOT, 'claude').find(c => c.name === 'companion');
 
-        expect(companion!.description).toBe('specs 60–68% leaner, same correctness');
+        expect(companion!.description).toBe('specs 28% shorter, 76% with Turbo');
         expect(companion!.supportsAuto).toBe(true);
     });
 

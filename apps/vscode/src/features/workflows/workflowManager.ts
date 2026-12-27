@@ -66,7 +66,7 @@ export const COMPANION_WORKFLOW: WorkflowConfig = {
     name: COMPANION_WORKFLOW_NAME,
     displayName: 'SpecKit Companion',
     // The pinned proof line — rendered verbatim as the Companion choice card's description.
-    description: 'specs 60–68% leaner, same correctness',
+    description: 'specs 28% shorter, 76% with Turbo',
     steps: [
         { name: WorkflowSteps.SPECIFY, label: 'Specification', command: 'speckit.companion.specify', file: 'spec.md', subDir: 'checklists' },
         { name: WorkflowSteps.PLAN, label: 'Plan', command: 'speckit.companion.plan', file: 'plan.md', subFiles: ['research.md', 'data-model.md', 'quickstart.md'], subDir: 'contracts', includeRelatedDocs: true },

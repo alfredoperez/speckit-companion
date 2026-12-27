@@ -16,8 +16,8 @@
  *
  * C2 · Pipeline stat strip (`generated/pipeline-stats.png`)
  *   The stat tiles under "Pick a pipeline once, run it end to end". Every
- *   number is the benchmark's, quoted from the site's configuration reference
- *   (measured by /bench-run-all, 2026-06-10). Change the numbers THERE first;
+ *   number is the benchmark's, quoted from the table in the site's steps page
+ *   (`steps/index.mdx`, measured 2026-12-25). Change the numbers THERE first;
  *   this image only repeats them.
  *
  * C4 · Benefits strip (`generated/benefits-strip.png`)
@@ -182,7 +182,7 @@ export const C1ReadmeHero: Story = {
 
 // ── C2 · the pipeline stat strip ──────────────────────────────────────────
 // Four tiles, one claim each, all quoted from the measured benchmark in
-// the site's configuration reference. No chart: each figure is a single
+// the site's steps page. No chart: each figure is a single
 // headline number, which is stat-tile territory.
 
 function StatTile({ value, label, sub }: { value: string; label: string; sub: string }) {
@@ -209,14 +209,14 @@ export const C2PipelineStats: Story = {
             <div style="display: flex; flex-direction: column; width: 100%; height: 100%; box-sizing: border-box; padding: 28px 40px 20px; background: var(--vscode-editor-background);">
                 <div style="display: flex; gap: 18px; align-items: stretch;">
                     <StatTile
-                        value="60-68%"
-                        label="smaller specs"
-                        sub="spec.md lines vs stock Spec Kit, at every benchmark size"
+                        value="28%"
+                        label="shorter specs"
+                        sub="3,891 words before the code, against 5,392 with stock Spec Kit"
                     />
                     <StatTile
-                        value="0"
-                        label="throwaway side files"
-                        sub="no research.md, data-model.md, quickstart.md, or contracts/ at any size"
+                        value="76%"
+                        label="shorter with Turbo"
+                        sub="1,305 words before the code, on the same feature"
                     />
                     <StatTile
                         value="Right-sized"
@@ -224,14 +224,13 @@ export const C2PipelineStats: Story = {
                         sub="a small change skips the ceremony; a large one keeps the full flow"
                     />
                     <StatTile
-                        value="5.0 / 5"
-                        label="correctness: a tie"
-                        sub="both pipelines shipped green on every run; the difference is ceremony, not outcomes"
+                        value="5, not 8"
+                        label="files before the code"
+                        sub="4 with Turbo"
                     />
                 </div>
                 <div style="font: 400 11px/1.4 var(--vscode-font-family); color: var(--vscode-disabledForeground); margin-top: 14px;">
-                    Measured by /bench-run-all (2026-06-10): the same feature at three sizes, each
-                    workflow in an isolated sandbox, judged independently. Details: speckit-companion.dev/docs/reference/configuration
+                    Measured 2026-12-25: one feature, built once with each workflow. Details: speckit-companion.dev/docs/steps
                 </div>
             </div>
         </CaptureFrame>

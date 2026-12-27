@@ -31,10 +31,10 @@ Derived from `speckit-extension/assets/HERO-PROMPT.md`, the repo's codified bran
 |---|---|---|
 | 1 | Hook, names the audience | "Copilot writes the code. **You never see the plan.**" plus the Specify / Plan / Tasks / Done pill row |
 | 2 | Visualization payoff | "Every phase, **timed as it ran**" over the run overview |
-| 3 | Proof | The 60–68% leaner-specs stat, sourced from the site's configuration reference, Workflow choice |
+| 3 | Proof | The 28% shorter specs stat, 76% with Turbo, sourced from the table on the site's steps page |
 | 4 | Customization | Swap the pipeline, shape commands, pick the assistant — Copilot named first |
 | 5 | Close | "See and steer **everything your AI builds**", with the Marketplace search term |
 
 ## Audience notes
 
-Written for the US and India Copilot audiences: no idioms, no regional pricing or currency, and the call to action is a Marketplace search rather than a link, so it works when the post strips URLs. The stat is the only number claimed, and it cites the same source of truth the README and Marketplace listing quote — change it there first.
+Written for the US and India Copilot audiences: no idioms, no regional pricing or currency, and the call to action is a Marketplace search rather than a link, so it works when the post strips URLs. The shorter specs stat is the only claim with numbers, and it cites the same source the Marketplace listing quotes — change it there first.
