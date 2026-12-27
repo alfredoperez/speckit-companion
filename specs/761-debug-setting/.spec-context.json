@@ -1,0 +1,157 @@
+{
+  "workflow": "companion",
+  "specName": "The docs stop offering a `debug: true` that does nothing",
+  "branch": "1277-debug-setting",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:32.527Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.283Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.494Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.495Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.496Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.497Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:35.632Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:35.827Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:35.827Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:35.853Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:38.385Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:29:38.745Z"
+    }
+  ],
+  "request": "`debug: true` works on an installed project\n\nPart of #1261.\n\nThe docs offer a setting that does nothing for most people.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| `debug: true` has no effect on an installed project | `apps/speckit-extension/docs/commands.md:63` |\n\n## Done when\n\n- The setting works on an installed project, or the docs stop offering it. Take the smaller one and say why.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "A switch that times every command at once on an installed project"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The docs MUST NOT offer `debug: true`."
+    },
+    "FR-002": {
+      "title": "The docs MUST show the hook that works on an installed project."
+    },
+    "FR-003": {
+      "title": "No script MAY keep code that only read the setting."
+    }
+  },
+  "intent": "The docs name the step timing that works, not a dead setting",
+  "size": "simple",
+  "source": "#1277",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Docs show the working hook; the unread setting is gone",
+      "files": [
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/scripts/companion_config.py"
+      ],
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Docs show the working hook; the unread setting is gone",
+      "files": [
+        "apps/speckit-extension/docs/commands.md",
+        "apps/speckit-extension/scripts/companion_config.py"
+      ],
+      "wave": "T001-T002"
+    }
+  },
+  "verified": [
+    {
+      "what": "Config and node tests",
+      "command": "python3 -m pytest -q apps/speckit-extension/tests/test_nodes.py apps/speckit-extension/tests/test_config.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.3,
+      "result": "....................................................................     [100%] · 68 passed in 0.10s",
+      "commit": "b5273802",
+      "tree": "07d91e0cd9657e7f0ecfdab0e19f8da53f19a1d4"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T02:29:38.479Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T02:29:38.576Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T02:29:38.846Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

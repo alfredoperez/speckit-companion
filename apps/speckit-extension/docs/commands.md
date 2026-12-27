@@ -58,11 +58,20 @@ python3 .specify/extensions/companion/scripts/doctor.py --chat                  
 
 Every capture call records itself to `specs/<NNN>/.trace.jsonl` — one line, success or failure, with the reason verbatim. It costs no extra call and adds nothing to any command body: the scripts the pipeline already runs write it from the inside. Size-capped, self-ignoring on first write, read by nothing but the doctor, and safe to delete (a missing trace is a skipped check, never an error).
 
-### Debug mode
+### Time each part of a step
 
-Setting `debug: true` in `.specify/companion.yml` is read by the body renderers, but **the renderers are build-time tools and are not part of a release** — so on an installed project this switch currently does nothing. Treat it as a maintainer tool: from a source checkout, `python3 apps/speckit-extension/scripts/build.py --debug` renders the bodies with per-section timing instrumentation, and a plain rebuild removes it again. Never commit an instrumented body.
+To see where a step's time goes, attach the `debug-timing` node to it in `.specify/companion.yml` and build the pipeline again. The step then records when each of its named parts ended. Take the hook out and build again to stop.
 
-To instrument a run on an installed project today, attach the instruction as a node hook in your own `.specify/companion.yml` — that mechanism ships and takes effect on the next dispatched command. See the `debug-timing` hook in this repository's own config for the wording.
+```yaml
+commands:
+  plan:
+    hooks:
+      before:
+        plan-doc:
+          - { type: node, ref: debug-timing }
+```
+
+From a source checkout, `python3 apps/speckit-extension/scripts/build.py --debug` puts it in every command, and a plain rebuild removes it. Never commit an instrumented body.
 
 ## Lifecycle hooks
 

@@ -27,7 +27,6 @@ from _command_parts import (
     EXT,
     frame_source,
     append_part,
-    debug_on,
     decomposed_commands,
     fill_parts,
     nodes_command_dir,
