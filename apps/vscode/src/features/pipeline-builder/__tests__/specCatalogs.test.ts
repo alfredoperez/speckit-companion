@@ -51,7 +51,7 @@ describe('what the catalogs offer', () => {
         fs.mkdirSync(path.join(root, 'team'));
         fs.writeFileSync(path.join(root, 'team/bundles.json'), JSON.stringify({ bundles: { house: { name: 'House' } } }));
         fs.writeFileSync(path.join(root, '.specify/bundle-catalogs.yml'),
-            `schema_version: "1.0"\ncatalogs:\n  - { id: team, url: "${url()}", priority: 0, install_policy: install-allowed }\n`);
+            `schema_version: "1.0"\ncatalogs:\n  - { id: team, url: ${JSON.stringify(url())}, priority: 0, install_policy: install-allowed }\n`);
         answer(where => ({ bundles: community(where) ? {} : { lean: { name: 'Lean' } } }));
         const { available, failed } = await readCatalog(root, 'bundle', path.join(root, 'cache'));
         expect({ names: available.map(item => item.name), failed }).toEqual({ names: ['House', 'Lean'], failed: false });
