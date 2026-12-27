@@ -19,7 +19,9 @@ cp -R speckit-companion/apps/copilot-canvas/com.github.copilot/extensions/specki
 
 Open your project in the Copilot app, start a **new** session, and ask: **Open the SpecKit Companion canvas**. It's also in the session's **+** menu, under **Canvas** → **SpecKit Companion**.
 
-Open a spec to read its documents, and press the button on the card under the pipeline to run the next step. The button sends one command into the chat, and the board updates as the agent writes. A project with bugs or ideas from Spec Kit's `bug` and `assess` extensions gets a switch above the list to read those too.
+Open a spec to read its documents, and press the button on the card under the pipeline to run the next step. The button sends one command into the chat, and the board updates as the agent writes. When a plan stops at a question, the card shows it with a button for each answer.
+
+A project with bugs or ideas from Spec Kit's `bug` and `assess` extensions gets a switch above the list. Read any of them there, and run its next step from a button.
 
 ![The SpecKit Companion board open on a project with five specs. The list on the left gives each spec a status and a four-step bar, and Demo, Tasked is open on the right with its pipeline and a Run implement button.](https://raw.githubusercontent.com/alfredoperez/speckit-companion/main/docs/screenshots/live-copilot-board.png)
 
@@ -41,11 +43,11 @@ A session that was open when you accepted never gets the board. After any change
 
 ## What the board writes
 
-The board writes three things:
+The board writes three things in your project:
 
 - Its own run instructions under `.speckit-companion/prompts/`, with a `.gitignore` beside them so they stay out of your commits.
 - What you mark on a step of `verify.md`: in that file, and in the spec's `.spec-context.json`.
-- In a stock project, the start and finish of each step it sent, in the spec's `.spec-context.json`. Where Companion is installed the board does not record steps. The commands it sends do.
+- In a stock project, the start and finish of each step it sent, in the spec's `.spec-context.json`. Where Companion is installed the commands record the steps, and the board only closes a specify, plan or tasks step the agent left open.
 
 ## Known limits
 

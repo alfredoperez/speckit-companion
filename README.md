@@ -27,7 +27,7 @@ This second install runs inside Spec Kit and records each run, which is what the
 specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/companion-latest/companion.zip --force
 ```
 
-That command needs a Spec Kit CLI that has extensions. The [install page](https://speckit-companion.dev/docs/install) has the full walkthrough and what to do when a step fails.
+That command needs Spec Kit 1.2.5 or newer. The [install page](https://speckit-companion.dev/docs/install) has the full walkthrough and what to do when a step fails.
 
 ## First run
 
@@ -56,7 +56,7 @@ The [Quickstart](https://speckit-companion.dev/docs/start/your-first-spec) follo
 
   ![An inline review comment pinned under the plan line it is about, opened to its full note with Refine, Edit and Delete](docs/screenshots/generated/inline-comments.gif)
 
-- **A run you can watch.** One button always offers the next step, tasks tick over while implement runs, and the finished run opens on its Overview. [The steps](https://speckit-companion.dev/docs/steps) and [the Overview](https://speckit-companion.dev/docs/results/the-overview)
+- **A run you can watch.** One button always offers the next step, a plan that waits on a decision has a button for each answer, tasks tick over while implement runs, and the finished run opens on its Overview. [The steps](https://speckit-companion.dev/docs/steps) and [the Overview](https://speckit-companion.dev/docs/results/the-overview)
 
   ![A run in flight: the step rail and the next-step button after tasks, then mid-implement with three of eight tasks done, the tasks that are left and the footer saying the step is running](docs/screenshots/generated/run-in-flight.gif)
 
@@ -64,7 +64,11 @@ The [Quickstart](https://speckit-companion.dev/docs/start/your-first-spec) follo
 
   ![The Workflow Builder board: the specify, plan, tasks and implement steps as four columns, each with its phases and nodes, and the hooks this project attached listed under before and after with a companion.yml mark.](docs/screenshots/generated/builder-board.png)
 
-Also in the extension: panes for [bugs and ideas](https://speckit-companion.dev/docs/ide/bugs-and-ideas) and [custom workflows](https://speckit-companion.dev/docs/customize/your-own-workflow).
+- **Project setup in one window.** Run **SpecKit: Project Setup** to add, update or remove the extensions, bundles, workflows, presets and assistants a project uses. You see the exact command before anything changes. [Project setup](https://speckit-companion.dev/docs/customize/project-setup)
+
+- **Bugs and ideas beside your specs.** Each has its own pane. A bug opens on its story and an idea on its decision, with a button for the next step. [Bugs and ideas](https://speckit-companion.dev/docs/ide/bugs-and-ideas)
+
+You can also run [custom workflows](https://speckit-companion.dev/docs/customize/your-own-workflow).
 
 ## Supported assistants
 

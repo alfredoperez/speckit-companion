@@ -50,7 +50,9 @@ To use Companion's own pipeline, which writes shorter specs and sizes itself to 
 /speckit.companion.specify "let users upload a profile photo"
 ```
 
-Then run plan, tasks and implement the same way, or all four at once with `/speckit.companion.auto`. At any point `/speckit.companion.status` prints where the spec stands and `/speckit.companion.resume` continues from there.
+Then run plan, tasks and implement the same way, or all four at once with `/speckit.companion.auto`. To choose the size yourself, write `treat this as simple` or `run the full pipeline on this` in the request. The [Roadmap workflow](https://speckit-companion.dev/docs/customize/pick-a-workflow) offers to split a request that is too big into two to six linked specs.
+
+At any point `/speckit.companion.status` prints where the spec stands and `/speckit.companion.resume` continues from there.
 
 ## Commands
 
@@ -59,8 +61,8 @@ Then run plan, tasks and implement the same way, or all four at once with `/spec
 | `/speckit.companion.specify` | Write the spec and size the change |
 | `/speckit.companion.plan` | Write `plan.md` |
 | `/speckit.companion.tasks` | Write `tasks.md`, ordered by dependency |
-| `/speckit.companion.implement` | Run the tasks, recording each one |
-| `/speckit.companion.auto` | Run the whole pipeline without pausing |
+| `/speckit.companion.implement` | Run the tasks, or only the phase or story you name, recording each one |
+| `/speckit.companion.auto` | Run the whole pipeline without pausing. A question left in the plan ends the run |
 | `/speckit.companion.status` | Print the current step, the decisions and the next action |
 | `/speckit.companion.resume` | Continue from the recorded step |
 | `/speckit.companion.amend` | Edit the spec in place after plan or implement, and record the change |
