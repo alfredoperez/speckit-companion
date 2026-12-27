@@ -108,7 +108,7 @@ beforeEach(() => {
 
 afterEach(() => {
     panel.__fireDispose();
-    fs.rmSync(workspace, { recursive: true, force: true });
+    fs.rmSync(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     fs.rmSync(extensionPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
@@ -863,7 +863,7 @@ describe('adding a step of the project\'s own', () => {
         await panel.__receive(ADD);
         const opened = (vscode.window.showTextDocument as jest.Mock).mock.calls[0][0];
         expect(String(opened.fsPath ?? opened.path)).toContain(
-            path.posix.join('.specify', 'companion', 'nodes', 'review', 'review-work.md'));
+            path.join('.specify', 'companion', 'nodes', 'review', 'review-work.md'));
     });
 
     it('opens nothing when the writer refused', async () => {

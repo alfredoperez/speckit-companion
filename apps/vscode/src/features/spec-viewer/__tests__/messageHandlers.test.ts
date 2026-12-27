@@ -1620,7 +1620,7 @@ describe('messageHandlers - openSpecFolder', () => {
     });
 
     const openSpec = (folder: string) =>
-        createMessageHandlers(SPEC_DIR, createMockDeps())({ type: 'openSpecFolder', folder } as any);
+        createMessageHandlers(path.join(root, 'specs', '010-checkout'), createMockDeps())({ type: 'openSpecFolder', folder } as any);
     const opened = () => (vscode.commands.executeCommand as jest.Mock).mock.calls.filter(c => c[0] === 'speckit.openSpec');
 
     it('opens a spec folder inside the project', async () => {

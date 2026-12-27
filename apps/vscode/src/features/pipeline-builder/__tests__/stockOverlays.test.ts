@@ -67,5 +67,5 @@ it("uses the file an extension's manifest names for a template, before one that 
     write('extensions/house/extension.yml', 'provides:\n  templates: [{ name: spec-template, file: shapes/spec.md }]\n');
     write('extensions/house/shapes/spec.md', '');
     write('extensions/house/templates/spec-template.md', '');
-    expect(templateLayers(root, 'spec-template')[0].path).toBe(path.join('.specify', 'extensions', 'house', 'shapes', 'spec.md'));
+    expect(templateLayers(root, 'spec-template')[0].path).toBe('.specify/extensions/house/shapes/spec.md');
 });

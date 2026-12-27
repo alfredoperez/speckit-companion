@@ -16,6 +16,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -69,11 +70,14 @@ class RunningAVerification(unittest.TestCase):
         self.assertIn("line 200", v["result"])
 
     def test_the_home_folder_stays_out_of_the_record(self):
-        v = capture.run_verification("Prints a path", 'echo "failed in $HOME/app/a.test.ts"; exit 1')
+        v = capture.run_verification("Prints a path", py(
+            "from pathlib import Path", "print(f'failed in {Path.home()}/app/a.test.ts')", "raise SystemExit(1)"))
         self.assertEqual(v["result"], "failed in ~/app/a.test.ts")
         home = str(Path.home())
         v = capture.run_verification("Names a path", f"echo {home}/app {home}2/app")
         self.assertEqual(v["command"], f"echo ~/app {home}2/app")
+        with mock.patch.object(capture.Path, "home", return_value="C:\\Users\\sam"):
+            self.assertEqual(capture._without_home(r"C:\Users\sam\app C:/Users/sam/app C:/Users/sam2"), r"~\app ~/app C:/Users/sam2")
 
     def test_a_failure_keeps_the_reason_printed_above_the_totals(self):
         v = capture.run_verification("Suite", "echo the-reason; for i in 1 2 3 4 5; do echo total $i; done; exit 1")

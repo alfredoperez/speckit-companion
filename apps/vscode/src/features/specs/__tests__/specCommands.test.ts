@@ -709,7 +709,7 @@ describe('speckit.specs.revealInExplorer command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/080-foo/spec.md');
     });
 
-    it('falls back to specPath when filePath is undefined', async () => {
+    itPosix('falls back to specPath when filePath is undefined', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.revealInExplorer')!;

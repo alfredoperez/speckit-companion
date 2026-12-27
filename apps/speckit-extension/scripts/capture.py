@@ -139,7 +139,7 @@ def _code_at(path: Path) -> dict:
 def _without_home(text: str) -> str:
     """The record is committed, so the home folder and its owner's name stay out of it."""
     home = str(Path.home())
-    return text if home == "/" else re.sub(r"(?<![\w.-])" + re.escape(home) + r"(?![\w.-])", "~", text)
+    return text if home == "/" else re.sub(r"(?<![\w.-])" + re.escape(home).replace(r"\\", r"[\\/]") + r"(?![\w.-])", "~", text)
 
 
 def run_verification(what: str, command: str, timeout: int = 900, at: Path | None = None) -> dict:

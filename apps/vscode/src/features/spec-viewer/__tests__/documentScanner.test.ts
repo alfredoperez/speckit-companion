@@ -254,7 +254,7 @@ describe("a project's added step in the rail", () => {
         expect(review).toMatchObject({
             label: 'Code Review',
             fileName: 'review.md',
-            filePath: `${SPEC_DIR}/review.md`,
+            filePath: path.join(SPEC_DIR, 'review.md'),
             exists: true,
             category: 'core',
         });
@@ -294,7 +294,7 @@ describe('a custom workflow whose specify step declares no file', () => {
     let dir: string;
 
     beforeEach(() => {
-        dir = fsReal.mkdtempSync(path.join(os.tmpdir(), 'spec-1060-'));
+        dir = fsReal.mkdtempSync(path.join(os.tmpdir(), 'spec-1060-')).replace(/\\/g, '/');
         fsReal.writeFileSync(path.join(dir, 'article-draft-autosave.spec.md'), '# Spec');
         mockFileExists(`${dir}/article-draft-autosave.spec.md`);
         mockReadDirectory({ [dir]: [['article-draft-autosave.spec.md', vscode.FileType.File]] });
