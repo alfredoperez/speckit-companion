@@ -1,4 +1,3 @@
-import { itPosix } from '../../../core/__tests__/helpers/posix';
 import * as vscode from 'vscode';
 import { scanDocuments } from '../documentScanner';
 import type { WorkflowStepConfig } from '../../workflows/types';
@@ -23,10 +22,13 @@ beforeEach(() => {
 /**
  * Helper: make stat succeed for specific file paths.
  */
+/** The made-up folders below are written with forward slashes; Windows joins with backslashes. */
+const slashes = (uri: vscode.Uri) => uri.fsPath.replace(/\\/g, '/');
+
 function mockFileExists(...paths: string[]) {
     const pathSet = new Set(paths);
     (mockFs.stat as jest.Mock).mockImplementation(async (uri: vscode.Uri) => {
-        if (pathSet.has(uri.fsPath)) {
+        if (pathSet.has(slashes(uri))) {
             return { type: vscode.FileType.File, size: 100 };
         }
         throw new Error('not found');
@@ -38,7 +40,7 @@ function mockFileExists(...paths: string[]) {
  */
 function mockReadDirectory(mapping: Record<string, [string, vscode.FileType][]>) {
     (mockFs.readDirectory as jest.Mock).mockImplementation(async (uri: vscode.Uri) => {
-        return mapping[uri.fsPath] ?? [];
+        return mapping[slashes(uri)] ?? [];
     });
 }
 
@@ -137,7 +139,19 @@ describe('scanDocuments - parentStep assignment for orphan related docs', () => 
         expect(randomDoc!.parentStep).toBe('plan');
     });
 
-    itPosix('should not reassign parentStep for docs already assigned via subDir scan', async () => {
+    it('keeps a spec.md in a subfolder as its own document, named after both', async () => {
+        mockFileExists(`${SPEC_DIR}/spec.md`);
+        mockReadDirectory({
+            [SPEC_DIR]: [['spec.md', vscode.FileType.File], ['checklists', vscode.FileType.Directory]],
+            [`${SPEC_DIR}/checklists`]: [['spec.md', vscode.FileType.File]],
+        });
+
+        const docs = await scanDocuments(SPEC_DIR, outputChannel, baseSteps);
+
+        expect(docs.find(d => d.fileName === 'checklists/spec.md')).toMatchObject({ label: 'Checklists: Spec', category: 'related' });
+    });
+
+    it('should not reassign parentStep for docs already assigned via subDir scan', async () => {
         const steps: WorkflowStepConfig[] = [
             { ...baseSteps[0], subDir: 'sub-specs' },
             { ...baseSteps[1], includeRelatedDocs: true },
@@ -233,7 +247,7 @@ describe("a project's added step in the rail", () => {
     const { resolveCompanionSteps } = require('../../workflows/pipelineResolution');
     const steps: WorkflowStepConfig[] = resolveCompanionSteps(path.join(FIXTURES, 'project-steps'));
 
-    itPosix('opens the document the step declared it writes (FR-004)', async () => {
+    it('opens the document the step declared it writes (FR-004)', async () => {
         mockFileExists(`${SPEC_DIR}/review.md`);
         const docs = await scanDocuments(SPEC_DIR, outputChannel, steps);
         const review = docs.find(d => d.type === 'code-review');
@@ -287,7 +301,7 @@ describe('a custom workflow whose specify step declares no file', () => {
     });
     afterEach(() => fsReal.rmSync(dir, { recursive: true, force: true }));
 
-    itPosix('opens the feature spec as the Specification step, not as a related document', async () => {
+    it('opens the feature spec as the Specification step, not as a related document', async () => {
         const docs = await scanDocuments(dir, outputChannel, steps);
         expect(docs.find(d => d.type === 'spec')).toMatchObject({
             label: 'Specification',

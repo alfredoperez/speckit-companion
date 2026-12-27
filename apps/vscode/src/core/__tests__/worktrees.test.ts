@@ -58,7 +58,7 @@ describe('listOtherWorktrees', () => {
         expect(await listOtherWorktrees(tmp(), git)).toEqual([]);
     });
 
-    itPosix('finds a real worktree added with git, at the project subfolder', async () => {
+    it('finds a real worktree added with git, at the project subfolder', async () => {
         const repo = tmp();
         const run = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' });
         run('init', '-q', '-b', 'main');
@@ -70,7 +70,7 @@ describe('listOtherWorktrees', () => {
 
         const found = await listOtherWorktrees(path.join(repo, 'app'), makeDefaultGitRunner(5000));
 
-        expect(found).toEqual([{ path: path.join(fs.realpathSync(wt), 'app'), tag: 'feat/one' }]);
+        expect(found).toEqual([{ path: path.join(fs.realpathSync.native(wt), 'app'), tag: 'feat/one' }]);
     });
 });
 

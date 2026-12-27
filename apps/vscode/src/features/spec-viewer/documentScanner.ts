@@ -61,7 +61,8 @@ async function scanDirectoryRecursive(
 
         for (const [name, fileType] of entries) {
             const fullPath = path.join(dirPath, name);
-            const relativePath = path.relative(basePath, fullPath);
+            // Forward slashes on Windows too: names, types and the checks below read them.
+            const relativePath = path.relative(basePath, fullPath).split(path.sep).join('/');
 
             // Skip hidden directories
             if (name.startsWith('.')) {
@@ -258,7 +259,7 @@ export async function scanDocuments(
                 seenRelativePaths.add(relativePath);
 
                 // Determine if this is a nested file (contains path separator)
-                const isNested = relativePath.includes('/') || relativePath.includes(path.sep);
+                const isNested = relativePath.includes('/');
 
                 documents.push({
                     type: isNested ? relativePathToDocType(relativePath) : fileNameToDocType(fileName),
