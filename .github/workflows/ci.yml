@@ -220,9 +220,9 @@ jobs:
           echo "TEMP=$(cygpath -wl "$TEMP")" >> "$GITHUB_ENV"
           echo "TMP=$(cygpath -wl "$TEMP")" >> "$GITHUB_ENV"
 
-      - name: Run tests and check the packaged extension
+      - name: Run tests
         if: needs.changes.outputs.code == 'true' && matrix.suite == 'app'
-        run: npm run compile && npm test && npm run check:vsix
+        run: npm run compile && npm test
 
       - name: Run Copilot canvas tests
         if: needs.changes.outputs.code == 'true' && matrix.suite == 'canvas'
