@@ -95,7 +95,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--sk-text-muted);
+    color: var(--sk-text-secondary);
 }
 
 .inline-comment--pending .comment-state {

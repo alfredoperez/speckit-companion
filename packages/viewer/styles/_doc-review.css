@@ -455,7 +455,7 @@
   padding-top: 2px;
   font-family: var(--sk-font-mono);
   font-size: 12px;
-  color: var(--sk-text-muted);
+  color: var(--sk-text-secondary);
 }
 
 #markdown-content .sk-vc-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

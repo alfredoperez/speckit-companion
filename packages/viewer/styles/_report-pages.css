@@ -433,7 +433,7 @@
 #markdown-content .rp-diff__line--add { background: color-mix(in srgb, var(--sk-success) 28%, transparent); }
 #markdown-content .rp-diff__line--del { background: color-mix(in srgb, var(--sk-error) 28%, transparent); }
 
-#markdown-content .rp-step--old > :not(.rp-step__when):not(h2) { opacity: 0.7; }
+#markdown-content .rp-step--old > :not(.rp-step__when):not(h2) { opacity: 0.85; }
 
 #markdown-content .rp-notice,
 #markdown-content .rp-paused {

@@ -384,7 +384,7 @@
     display: inline-block;
     margin: calc(-1 * var(--sk-space-3)) 0 var(--sk-space-4);
     padding: 3px 9px;
-    color: var(--sk-text-label);
+    color: var(--sk-text-secondary);
     background: var(--sk-bg-inset);
     border-radius: 10px;
     font-family: var(--sk-font-mono);
@@ -581,6 +581,10 @@
 
 .dossier-evidence__row--stale .dossier-evidence__body p.dossier-evidence__at {
     color: var(--sk-warning);
+}
+
+.dossier-evidence__row--stale .dossier-more summary {
+    color: var(--sk-text-primary);
 }
 
 .dossier-evidence__stale {
