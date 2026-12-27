@@ -65,7 +65,7 @@
 
 .install-banner__btn--link {
     background: transparent;
-    color: var(--sk-accent, var(--accent));
+    color: color-mix(in srgb, var(--sk-accent, var(--accent)) 60%, var(--vscode-editor-foreground, currentColor));
     padding: 3px 4px;
 }
 

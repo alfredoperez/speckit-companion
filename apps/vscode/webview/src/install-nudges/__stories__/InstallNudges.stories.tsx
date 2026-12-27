@@ -35,7 +35,7 @@ const CHROME_CSS = `
 .nudge-cap { font-size: var(--text-xs); line-height: var(--leading-normal); color: var(--text-secondary); border-left: 2px solid var(--border); padding-left: var(--space-3); }
 .nudge-cap b { color: var(--text-primary); font-weight: 600; }
 .nudge-cap code { font-family: var(--font-mono); color: var(--text-label); }
-.nudge-tag { display: inline-block; font-size: var(--text-xs); padding: 1px 6px; border-radius: var(--radius-sm); background: var(--warning-subtle); color: var(--warning); margin-left: var(--space-2); }
+.nudge-tag { display: inline-block; font-size: var(--text-xs); padding: 1px 6px; border-radius: var(--radius-sm); background: var(--warning-subtle); color: var(--text-primary); margin-left: var(--space-2); }
 .nudge-stage { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-4); }
 
 .vsc-toast { width: 420px; background: var(--bg-elevated); border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.4); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; font-size: var(--text-sm); }

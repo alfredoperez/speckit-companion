@@ -135,7 +135,7 @@ describe('a change in Project setup', () => {
 
     it('offers only the repository for something a catalog lists but does not install', () => {
         const host = show({ tab: 'preset' });
-        expect(button(host, 'Open the repository of Pirate Speak')).toBeDefined();
+        expect(button(host, 'Open repository of Pirate Speak')).toBeDefined();
         expect(button(host, 'Add Pirate Speak')).toBeUndefined();
     });
 });

@@ -115,7 +115,7 @@ function Detail({ template, onOpenFile, onViewFile, onOverride, onRemoveOverride
                         return (
                             <button key={`${layer.kind}-${layer.path}`} type="button"
                                 class="pb-pop-button pb-sd-layer-open"
-                                aria-label={`View ${layer.path}, read-only`}
+                                aria-label={`View ${name}: ${layer.path}, read-only`}
                                 onClick={() => onViewFile(layer.path)}>
                                 {`View ${name}`}
                             </button>
@@ -131,7 +131,7 @@ function Detail({ template, onOpenFile, onViewFile, onOverride, onRemoveOverride
                     ) : (
                         <button key={`${layer.kind}-${layer.path}`} type="button"
                             class="pb-pop-button pb-sd-layer-open pb-sd-layer-open--top"
-                            aria-label={`Copy ${layer.path} to templates/overrides/ and open the copy`}
+                            aria-label={`Override in this project: copy ${layer.path} to templates/overrides/ and open the copy`}
                             disabled={!!blocked} title={blocked ?? undefined}
                             onClick={() => onOverride(layer.path)}>
                             Override in this project
@@ -170,7 +170,7 @@ export function StockDocuments({
                         <h2 class="pb-modal-title" id="pb-sd-title">Documents</h2>
                         <p class="pb-modal-where">Which version of each template Spec Kit uses in this project</p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close" onClick={onClose}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onClose}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>

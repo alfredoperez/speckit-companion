@@ -119,7 +119,7 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
                             Saved in <span class="pb-dm-mono">.specify/companion/workflows/</span>
                         </p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Cancel" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>

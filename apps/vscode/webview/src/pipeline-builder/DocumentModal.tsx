@@ -240,7 +240,7 @@ export function DocumentModal(props: Props) {
                                 sections.length === 1 ? '' : 's'}`}
                         </p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close"
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc"
                         onClick={props.onCancel}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
