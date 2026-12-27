@@ -74,6 +74,28 @@ describe('a link to a row', () => {
     });
 });
 
+describe('a page that would be empty', () => {
+    const allDone = tasks('x').replace('- [ ]', '- [x]');
+
+    it('shows every row again when the last task finishes with Hide done on', () => {
+        draw(tasks(' '), 'i/tasks').querySelector<HTMLElement>('.lg-toggle')!.click();
+        expect(draw(allDone, 'i/tasks').querySelectorAll('.lg-hidden')).toHaveLength(0);
+    });
+
+    it('says so when a story has no open task to show', () => {
+        const root = draw(tasks(' '), 'j/tasks');
+        root.querySelector<HTMLElement>('.lg-toggle')!.click();
+        expect(root.querySelector<HTMLElement>('.lg-tasks-none')!.hidden).toBe(true);
+        root.querySelector<HTMLElement>('[data-lg-story="US1"]')!.click();
+        expect(root.querySelector<HTMLElement>('.lg-tasks-none')!.hidden).toBe(false);
+    });
+
+    it('opens every phase and wave of a finished list at one press, and keeps them open', () => {
+        draw(allDone, 'k/tasks').querySelector<HTMLElement>('.lg-open-all')!.click();
+        expect(draw(allDone, 'k/tasks').querySelectorAll('.lg-phase:not([open]), .lg-wave:not([open])')).toHaveLength(0);
+    });
+});
+
 describe('the Tasks page', () => {
     it('lists stories in number order', () => {
         const ids = Array.from(draw(tasks(' ')).querySelectorAll('.lg-filter code')).map((c) => c.textContent);

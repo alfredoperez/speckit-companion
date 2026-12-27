@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { COMMENT_ICON_SVG, codicon, priorityMark, refAnchor, sectionHeading, statusDot } from './primitives';
+import { COMMENT_ICON_SVG, codicon, idChip, priorityMark, refAnchor, sectionHeading, statusDot } from './primitives';
 import {
     type LgPhase,
     type LgTask,
@@ -36,11 +36,8 @@ function stateIcon(state: TaskState): string {
     return statusDot(state === 'blocked' ? 'fail' : state);
 }
 
-const PROPORTIONAL_ABOVE = 32;
-
-/** One cell per task up to 32 tasks; beyond that, one proportional bar of done, running, blocked and to do. */
+/** One proportional bar of done, running, blocked and to do. */
 function segments(tasks: LgTask[]): string {
-    if (tasks.length <= PROPORTIONAL_ABOVE) return tasks.map((t) => `<i class="lg-seg lg-seg--${taskState(t, runningId)}"></i>`).join('');
     const c = counts(tasks);
     const parts: Array<[TaskState, number]> = [['done', c.done], ['running', c.running], ['blocked', c.blocked], ['todo', c.total - c.done - c.running - c.blocked]];
     return parts.filter(([, n]) => n > 0).map(([s, n]) => `<i class="lg-seg lg-seg--${s}" style="flex-grow:${n}"></i>`).join('');
@@ -59,15 +56,23 @@ function counts(tasks: LgTask[]): { done: number; running: number; blocked: numb
     return { done, running, blocked, total: tasks.length };
 }
 
-/** Neighbouring tasks of one phase, in file order; tasks above or between phases make their own group. */
-function barGroups(model: LgTasksModel): LgTask[][] {
-    const phaseOf = new Map(model.phases.flatMap((p) => p.tasks.map((t) => [t, p] as const)));
-    const groups: LgTask[][] = [];
-    model.tasks.forEach((t, i) => {
-        if (i && phaseOf.get(t) === phaseOf.get(model.tasks[i - 1]!)) groups[groups.length - 1]!.push(t);
-        else groups.push([t]);
-    });
-    return groups;
+const LEFT_SHOWN = 3;
+
+/** What is still to do, before any phase: the running task first, then file order. A list nobody started shows its first task only. */
+function whatIsLeft(model: LgTasksModel, started: boolean): string {
+    const running = (t: LgTask): boolean => taskState(t, runningId) === 'running';
+    const open = model.tasks.filter((t) => !t.done).sort((a, b) => Number(running(b)) - Number(running(a)));
+    if (!open.length) return '';
+    const shown = started ? open.slice(0, LEFT_SHOWN) : [open.find((t) => !t.blocked) ?? open[0]!];
+    const rest = started ? open.length - shown.length : 0;
+    const rows = shown.map((t) => {
+        const state = taskState(t, runningId);
+        const id = t.id ? idChip(t.id, { status: state === 'blocked' ? 'fail' : state }) : statusDot('todo');
+        const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? '';
+        return `<li>${id}<span class="lg-left-text">${parseInline(t.desc)}</span><span class="lg-left-where">${escapeHtml(where)}</span></li>`;
+    }).join('');
+    return `<section class="lg-left" aria-label="What is left"><p class="lg-left-head">${started ? `${plural(open.length, 'task')} left` : 'Next'}</p>` +
+        `<ul>${rows}</ul>${rest ? `<p class="lg-left-more">+${rest} more</p>` : ''}</section>`;
 }
 
 function tasksHeader(model: LgTasksModel): string {
@@ -77,9 +82,6 @@ function tasksHeader(model: LgTasksModel): string {
         c.running ? `<span class="lg-live lg-live--running">${stateIcon('running')}${c.running} running</span>` : '',
         c.blocked ? `<span class="lg-live lg-live--blocked">${stateIcon('blocked')}${c.blocked} blocked</span>` : '',
     ].join('');
-    const groups = c.total > PROPORTIONAL_ABOVE
-        ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>`
-        : barGroups(model).map((group) => `<span class="lg-bar-group">${segments(group)}</span>`).join('');
     const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s): s is string => !!s))].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
     const filters = storyIds.length > 1
         ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span>` +
@@ -89,11 +91,18 @@ function tasksHeader(model: LgTasksModel): string {
               return `<button type="button" class="lg-filter" data-lg-story="${attr(id)}" aria-pressed="false"><code>${escapeHtml(id)}</code>${title ? ` ${escapeHtml(title)}` : ''}</button>`;
           }).join('') + `</div>`
         : '';
-    const hide = `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>`;
+    // Hiding done tasks is worth a button only when it hides some and leaves some.
+    const button = c.done === c.total
+        ? `<button type="button" class="lg-open-all">Open every phase</button>`
+        : c.done
+            ? `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>`
+            : '';
     return `<div class="lg-tasks-header">` +
         `<div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` · ${plural(model.phases.length, 'phase')}` : ''}</span>${live}</div>` +
-        `<div class="lg-bar" role="img" aria-label="${attr(label)}">${groups}</div>` +
-        `<div class="lg-tasks-controls">${filters}${hide}</div></div>`;
+        `<div class="lg-bar" role="img" aria-label="${attr(label)}">${segments(model.tasks)}</div>` +
+        whatIsLeft(model, c.done + c.running > 0) +
+        (filters || button ? `<div class="lg-tasks-controls">${filters}${button}</div>` : '') +
+        `<p class="lg-tasks-none" hidden>Every task of this story is done.</p></div>`;
 }
 
 function phaseChips(p: LgPhase): string {
@@ -144,7 +153,7 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
     const mark = p.priority ? priorityMark(p.priority) : '';
     const lane = p.story
         ? `<span class="lg-chip lg-phase-story">${escapeHtml(p.story)}</span>${mark}`
-        : `<span class="lg-phase-num">Phase ${escapeHtml(p.key)}</span>${mark}`;
+        : `<span class="lg-phase-num">${escapeHtml(p.label)}</span>${mark}`;
     const progress = p.tasks.length
         ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done}/${c.total}${done ? ` ${codicon('pass')}` : ''}</span></span>`
         : '';
@@ -285,8 +294,7 @@ export function preprocessLedgerTasks(markdown: string, currentTaskId: string | 
             continue;
         }
 
-        const ph = line.match(lineKinds.PHASE_HEADING);
-        if (ph) {
+        if (model.headingLines.has(i)) {
             closePhase();
             phase = model.phases[++phaseIdx]!;
             waveIdx = 0;
@@ -371,7 +379,7 @@ export function renderTaskRow(input: TaskRowInput): string {
     const storyChip = outside
         ? `<span class="lg-chip lg-task-story" title="${attr(active?.stories.get(task.story!) ?? task.story!)}">${escapeHtml(task.story!)}</span>`
         : '';
-    const idChip = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : '';
+    const idMark = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : '';
     const files = task.files.map((f) =>
         `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}"><code>${escapeHtml(f.split('/').pop() ?? f)}</code></button>`).join('');
     const waits = task.waitsOn ? `<span class="lg-task-waits">waits on ${escapeHtml(task.waitsOn)}</span>` : '';
@@ -383,7 +391,7 @@ export function renderTaskRow(input: TaskRowInput): string {
     return `<li class="${classes.join(' ')}" data-line="${input.line}" data-state="${state}"${dataTask}${story}>` +
         input.commentButton +
         `<input type="checkbox" ${checkedAttr} data-line="${input.line}" aria-label="${attr(task.id ?? 'Task')} done">` +
-        `<span class="task-text line-content lg-task-main"><span class="lg-task-ids">${idChip}${storyChip}</span>` +
+        `<span class="task-text line-content lg-task-main"><span class="lg-task-ids">${idMark}${storyChip}</span>` +
         `<span class="lg-task-body"><span class="lg-task-title">${parseInline(task.desc)}</span>${meta}${done}</span>` +
         `<span class="lg-task-state lg-task-state--${state}">${stateIcon(state)}${STATE_LABEL[state]}</span></span>` +
         input.capture +

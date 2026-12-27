@@ -9,7 +9,7 @@ var FAMILY_ICON = {
   data: "database",
   guard: "shield"
 };
-var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-z]?$/;
+var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-zA-Z]?$/;
 function familyClass(family) {
   return `lg-fam-${family}`;
 }
@@ -118,12 +118,10 @@ function escapeHtmlInScenario(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 var basenameOf = (code) => code.slice(Math.max(code.lastIndexOf("/"), code.lastIndexOf("\\")) + 1);
+var isKnownFile = (name) => KNOWN_EXTENSIONS.has(name.match(/\.[a-zA-Z0-9]+$/)?.[0].toLowerCase() ?? "");
 var isLineNumber = (lineNo) => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
 function fileRefHtml(code, lineNo, label) {
-  const basename = basenameOf(code);
-  const extMatch = basename.match(/\.[a-zA-Z0-9]+$/);
-  const ext = extMatch ? extMatch[0].toLowerCase() : "";
-  if (!ext || !KNOWN_EXTENSIONS.has(ext)) return null;
+  if (!isKnownFile(basenameOf(code))) return null;
   const inAttr = code.replace(/"/g, "&quot;");
   const titleAttr = code.includes("/") ? ` title="${inAttr}"` : "";
   const lineAttr2 = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";
@@ -1817,7 +1815,9 @@ function mapToSourceLines(source, processed) {
 
 // packages/viewer/src/core/markdown/ledger/tasksModel.ts
 var TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/;
-var PHASE_HEADING = /^##\s+Phase\s+(\d+)([a-z]?)\s*[:\-–—]\s*(.+?)\s*$/i;
+var PHASE_HEADING = /^#{2,3}\s+(?:Phase\s+(\d+[a-z]?|[a-z])|((?:Final|Last)\s+Phase))\s*(?:[:\-–—]\s*(.+?))?\s*$/i;
+var ID_TASK = /^\s{0,1}[-*+]\s+\[[ xX]\]\s+(?:\*\*)?T\d+/i;
+var PATH_IN_PROSE = /(?<![\w:/.@[\]-])\/?(?:[\w@.[\]-]+\/)*[\w@.[\]-]+\.[A-Za-z][A-Za-z0-9]{0,7}\b/g;
 var WAVE_LINE = /^\*\*Wave\s+(\d+)\s*[—–:-]?\s*(.*?):?\*\*\s*$/i;
 var WAIT_LINE = /^\*\*[^*]*\bWait for\b.*\*\*\s*$/i;
 var GOAL_LINE = /^\*\*Goal(?:\s*:)?\*\*\s*:?\s*(.+)$/i;
@@ -1825,7 +1825,7 @@ var FILES_LINE = /^(?:\*\*)?Files(?:\s*:)?(?:\*\*)?\s*:\s*(.+)$/i;
 var CHECKPOINT_LINE = /^\*\*Checkpoint(?:\s*:)?\*\*\s*:?\s*(.*)$/i;
 var FENCE4 = /^\s*(```|~~~)/;
 var DONE_MARK = /\s*✅\s*/g;
-var lineKinds = { WAVE_LINE, WAIT_LINE, GOAL_LINE, FILES_LINE, CHECKPOINT_LINE, PHASE_HEADING, FENCE: FENCE4 };
+var lineKinds = { WAVE_LINE, WAIT_LINE, GOAL_LINE, FILES_LINE, CHECKPOINT_LINE, FENCE: FENCE4 };
 var looksLikePath = (s) => /^[\w@.\-/\\]+\.[A-Za-z0-9]{1,8}$/.test(s) || /^[\w@.\-]+\/[\w@.\-/]+\/?$/.test(s);
 function splitPaths(text) {
   const ticked = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
@@ -1911,22 +1911,62 @@ function isTasksDocument(lines) {
   }
   return !checklist && tasks2 > 0 && phases > 0;
 }
+function phaseHeadings(lines) {
+  const found = /* @__PURE__ */ new Map();
+  let inFence = false;
+  let open = null;
+  let named = false;
+  const settle = () => {
+    if (open?.counts) found.set(open.at, { key: open.key, label: open.label, text: open.text });
+    open = null;
+  };
+  lines.forEach((line, at) => {
+    if (FENCE4.test(line)) inFence = !inFence;
+    if (inFence) return;
+    const section2 = line.match(/^##\s+(.+?)\s*$/);
+    const phase = line.match(PHASE_HEADING);
+    if (phase && (section2 || !named)) {
+      settle();
+      named = !!section2;
+      const id = phase[1]?.toLowerCase();
+      const label = id ? `Phase ${/^\d/.test(id) ? id : id.toUpperCase()}` : "Final phase";
+      open = { at, key: id ?? "final", label: phase[3] ? label : "", text: phase[3] ?? label, task: TASK_LINE, counts: named };
+    } else if (section2) {
+      settle();
+      named = false;
+      const text = section2[1];
+      open = { at, key: text.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label: "", text, task: ID_TASK, counts: false };
+    } else if (open?.task.test(line)) {
+      open.counts = true;
+    }
+  });
+  settle();
+  return found;
+}
+var isFileInProse = (name, desc) => name.includes("/") || isKnownFile(name) && (!name.endsWith(".js") || desc.includes(`\`${name}\``));
+function phaseFiles(p) {
+  const listed = /* @__PURE__ */ new Set([...p.files, ...p.tasks.flatMap((t) => t.files)]);
+  const inProse = p.tasks.flatMap((t) => (t.desc.match(PATH_IN_PROSE) ?? []).filter((f) => isFileInProse(f, t.desc)));
+  const all = [.../* @__PURE__ */ new Set([...listed, ...inProse])];
+  return all.filter((f) => listed.has(f) || !all.some((other) => other.endsWith(`/${f}`)));
+}
 function parseTasksModel(lines) {
+  const headings = phaseHeadings(lines);
   const phases = [];
   const tasks2 = [];
   let cur = null;
   let wave = null;
   let waitSeen = false;
   let inFence = false;
-  for (const line of lines) {
+  for (const [at, line] of lines.entries()) {
     if (FENCE4.test(line)) {
       inFence = !inFence;
       continue;
     }
     if (inFence) continue;
-    const ph = line.match(PHASE_HEADING);
-    if (ph) {
-      cur = { num: Number(ph[1]), key: `${ph[1]}${ph[2].toLowerCase()}`, ...parsePhaseTitle(ph[3]), goal: null, files: [], tasks: [], waves: [] };
+    const heading = headings.get(at);
+    if (heading) {
+      cur = { key: heading.key, label: heading.label, ...parsePhaseTitle(heading.text), goal: null, files: [], tasks: [], waves: [] };
       phases.push(cur);
       wave = null;
       waitSeen = false;
@@ -1979,10 +2019,11 @@ function parseTasksModel(lines) {
       continue;
     }
   }
+  for (const p of phases) p.files = phaseFiles(p);
   const stories = /* @__PURE__ */ new Map();
   for (const p of phases) if (p.story && p.storyTitle) stories.set(p.story, p.storyTitle);
   for (const [k, v] of parseStoryMapping(lines)) if (!stories.has(k)) stories.set(k, v);
-  return { phases, tasks: tasks2, stories };
+  return { phases, headingLines: new Set(headings.keys()), tasks: tasks2, stories };
 }
 function taskState(t, runningId2) {
   if (t.done) return "done";
@@ -2004,9 +2045,7 @@ function stateIcon(state) {
   if (state === "running") return `<span class="lg-spin">${codicon("sync")}</span>`;
   return statusDot(state === "blocked" ? "fail" : state);
 }
-var PROPORTIONAL_ABOVE = 32;
 function segments(tasks2) {
-  if (tasks2.length <= PROPORTIONAL_ABOVE) return tasks2.map((t) => `<i class="lg-seg lg-seg--${taskState(t, runningId)}"></i>`).join("");
   const c = counts(tasks2);
   const parts = [["done", c.done], ["running", c.running], ["blocked", c.blocked], ["todo", c.total - c.done - c.running - c.blocked]];
   return parts.filter(([, n]) => n > 0).map(([s, n]) => `<i class="lg-seg lg-seg--${s}" style="flex-grow:${n}"></i>`).join("");
@@ -2023,14 +2062,20 @@ function counts(tasks2) {
   }
   return { done, running, blocked, total: tasks2.length };
 }
-function barGroups(model) {
-  const phaseOf = new Map(model.phases.flatMap((p) => p.tasks.map((t) => [t, p])));
-  const groups = [];
-  model.tasks.forEach((t, i) => {
-    if (i && phaseOf.get(t) === phaseOf.get(model.tasks[i - 1])) groups[groups.length - 1].push(t);
-    else groups.push([t]);
-  });
-  return groups;
+var LEFT_SHOWN = 3;
+function whatIsLeft(model, started) {
+  const running = (t) => taskState(t, runningId) === "running";
+  const open = model.tasks.filter((t) => !t.done).sort((a, b) => Number(running(b)) - Number(running(a)));
+  if (!open.length) return "";
+  const shown = started ? open.slice(0, LEFT_SHOWN) : [open.find((t) => !t.blocked) ?? open[0]];
+  const rest = started ? open.length - shown.length : 0;
+  const rows = shown.map((t) => {
+    const state = taskState(t, runningId);
+    const id = t.id ? idChip(t.id, { status: state === "blocked" ? "fail" : state }) : statusDot("todo");
+    const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? "";
+    return `<li>${id}<span class="lg-left-text">${parseInline(t.desc)}</span><span class="lg-left-where">${escapeHtml(where)}</span></li>`;
+  }).join("");
+  return `<section class="lg-left" aria-label="What is left"><p class="lg-left-head">${started ? `${plural(open.length, "task")} left` : "Next"}</p><ul>${rows}</ul>${rest ? `<p class="lg-left-more">+${rest} more</p>` : ""}</section>`;
 }
 function tasksHeader(model) {
   const c = counts(model.tasks);
@@ -2039,14 +2084,13 @@ function tasksHeader(model) {
     c.running ? `<span class="lg-live lg-live--running">${stateIcon("running")}${c.running} running</span>` : "",
     c.blocked ? `<span class="lg-live lg-live--blocked">${stateIcon("blocked")}${c.blocked} blocked</span>` : ""
   ].join("");
-  const groups = c.total > PROPORTIONAL_ABOVE ? `<span class="lg-bar-group lg-bar-group--prop">${segments(model.tasks)}</span>` : barGroups(model).map((group2) => `<span class="lg-bar-group">${segments(group2)}</span>`).join("");
   const storyIds = [...new Set(model.tasks.map((t) => t.story).filter((s) => !!s))].sort((a, b) => Number(a.slice(2)) - Number(b.slice(2)));
   const filters = storyIds.length > 1 ? `<div class="lg-filters" role="group" aria-label="Filter by story"><span class="lg-filter-label">Story</span><button type="button" class="lg-filter" data-lg-story="" aria-pressed="true">All <span>${c.total}</span></button>` + storyIds.map((id) => {
     const title = model.stories.get(id);
     return `<button type="button" class="lg-filter" data-lg-story="${attr(id)}" aria-pressed="false"><code>${escapeHtml(id)}</code>${title ? ` ${escapeHtml(title)}` : ""}</button>`;
   }).join("") + `</div>` : "";
-  const hide = `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>`;
-  return `<div class="lg-tasks-header"><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` \xB7 ${plural(model.phases.length, "phase")}` : ""}</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${groups}</div><div class="lg-tasks-controls">${filters}${hide}</div></div>`;
+  const button2 = c.done === c.total ? `<button type="button" class="lg-open-all">Open every phase</button>` : c.done ? `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>` : "";
+  return `<div class="lg-tasks-header"><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` \xB7 ${plural(model.phases.length, "phase")}` : ""}</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${segments(model.tasks)}</div>` + whatIsLeft(model, c.done + c.running > 0) + (filters || button2 ? `<div class="lg-tasks-controls">${filters}${button2}</div>` : "") + `<p class="lg-tasks-none" hidden>Every task of this story is done.</p></div>`;
 }
 function phaseChips(p) {
   return p.mvp ? '<span class="lg-phase-chip">MVP</span>' : "";
@@ -2086,7 +2130,7 @@ function phaseOpen(p, sourceLine) {
   const done = phaseDone(p);
   const state = done ? "done" : c.done || c.running ? "active" : "todo";
   const mark = p.priority ? priorityMark(p.priority) : "";
-  const lane = p.story ? `<span class="lg-chip lg-phase-story">${escapeHtml(p.story)}</span>${mark}` : `<span class="lg-phase-num">Phase ${escapeHtml(p.key)}</span>${mark}`;
+  const lane = p.story ? `<span class="lg-chip lg-phase-story">${escapeHtml(p.story)}</span>${mark}` : `<span class="lg-phase-num">${escapeHtml(p.label)}</span>${mark}`;
   const progress2 = p.tasks.length ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done}/${c.total}${done ? ` ${codicon("pass")}` : ""}</span></span>` : "";
   const bits = [
     p.tasks.length ? plural(p.tasks.length, "task") : "",
@@ -2208,8 +2252,7 @@ function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
       out.push(line, tasksHeader(model));
       continue;
     }
-    const ph = line.match(lineKinds.PHASE_HEADING);
-    if (ph) {
+    if (model.headingLines.has(i)) {
       closePhase();
       phase = model.phases[++phaseIdx];
       waveIdx = 0;
@@ -2281,7 +2324,7 @@ function renderTaskRow(input) {
   if (state === "running") classes.push("in-progress");
   const outside = !!task.story && task.story !== task.phaseStory;
   const storyChip = outside ? `<span class="lg-chip lg-task-story" title="${attr(active?.stories.get(task.story) ?? task.story)}">${escapeHtml(task.story)}</span>` : "";
-  const idChip2 = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : "";
+  const idMark = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : "";
   const files = task.files.map((f) => `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}"><code>${escapeHtml(f.split("/").pop() ?? f)}</code></button>`).join("");
   const waits = task.waitsOn ? `<span class="lg-task-waits">waits on ${escapeHtml(task.waitsOn)}</span>` : "";
   const meta = files || waits ? `<span class="lg-task-meta">${files}${waits}</span>` : "";
@@ -2289,7 +2332,7 @@ function renderTaskRow(input) {
   const dataTask = task.id ? ` data-task-id="${attr(task.id)}" ${refAnchor(task.id, { family: "task", status: state === "blocked" ? "fail" : state, label: "Task" })}` : "";
   const story = task.story ? ` data-story="${attr(task.story)}"` : "";
   const checkedAttr = input.checked ? "checked" : "";
-  return `<li class="${classes.join(" ")}" data-line="${input.line}" data-state="${state}"${dataTask}${story}>` + input.commentButton + `<input type="checkbox" ${checkedAttr} data-line="${input.line}" aria-label="${attr(task.id ?? "Task")} done"><span class="task-text line-content lg-task-main"><span class="lg-task-ids">${idChip2}${storyChip}</span><span class="lg-task-body"><span class="lg-task-title">${parseInline(task.desc)}</span>${meta}${done}</span><span class="lg-task-state lg-task-state--${state}">${stateIcon(state)}${STATE_LABEL[state]}</span></span>` + input.capture + `<div class="line-comment-slot"></div></li>
+  return `<li class="${classes.join(" ")}" data-line="${input.line}" data-state="${state}"${dataTask}${story}>` + input.commentButton + `<input type="checkbox" ${checkedAttr} data-line="${input.line}" aria-label="${attr(task.id ?? "Task")} done"><span class="task-text line-content lg-task-main"><span class="lg-task-ids">${idMark}${storyChip}</span><span class="lg-task-body"><span class="lg-task-title">${parseInline(task.desc)}</span>${meta}${done}</span><span class="lg-task-state lg-task-state--${state}">${stateIcon(state)}${STATE_LABEL[state]}</span></span>` + input.capture + `<div class="line-comment-slot"></div></li>
 `;
 }
 

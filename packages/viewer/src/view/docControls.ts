@@ -27,6 +27,8 @@ export function applyTaskFilters(root: ParentNode, { story, hideDone }: Filters)
         btn.setAttribute('aria-pressed', String((btn.dataset.lgStory ?? '') === story));
     });
     root.querySelectorAll<HTMLElement>('.lg-toggle').forEach((btn) => btn.setAttribute('aria-checked', String(hideDone)));
+    const none = root.querySelector<HTMLElement>('.lg-tasks-none');
+    if (none) none.hidden = !active || !!root.querySelector('li.task-item:not(.lg-hidden)');
 }
 
 /** Names a fold by what it holds, not by its place, so a phase added above it does not move the name. */
@@ -53,7 +55,8 @@ export function restoreDocControls(root: HTMLElement, docKey: string): void {
     });
     const storyGone = !Array.from(root.querySelectorAll<HTMLElement>('.lg-filter')).some((btn) => btn.dataset.lgStory === filters.story);
     if (docKey !== filtered || storyGone) filters.story = '';
-    if (docKey !== filtered) filters.hideDone = false;
+    // The switch goes away with the last open task, so nothing could turn it off again.
+    if (docKey !== filtered || !root.querySelector('.lg-toggle')) filters.hideDone = false;
     filtered = docKey;
     if (filters.story || filters.hideDone) applyTaskFilters(root, filters);
 }
@@ -82,6 +85,15 @@ export function setupDocControls(): void {
         const target = e.target instanceof Element ? e.target : null;
         const root = target?.closest<HTMLElement>('#markdown-content');
         if (!target || !root) return;
+
+        if (target.closest('.lg-open-all')) {
+            foldKeys(root).forEach((key, fold) => {
+                if (!fold.matches('.lg-phase, .lg-wave')) return;
+                fold.open = true;
+                folds.set(key, true);
+            });
+            return;
+        }
 
         const filter = target.closest<HTMLElement>('.lg-filter');
         const toggle = target.closest('.lg-toggle');

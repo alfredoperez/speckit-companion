@@ -99,6 +99,16 @@ export const LedgerMidRun: Story = {
     args: { md: LEDGER_RUN, currentTask: 'T009' },
 };
 
+export const LedgerNotStarted: Story = {
+    name: 'Ledger · nothing started',
+    args: { md: LEDGER_RUN.replace(/\[x\]/g, '[ ]') },
+};
+
+export const LedgerFinished: Story = {
+    name: 'Ledger · every task done',
+    args: { md: LEDGER_RUN.replace(/\[ \]/g, '[x]').replace('## Phase 5: Polish', '## Final Phase: Polish') },
+};
+
 export const LedgerNarrow: Story = {
     name: 'Ledger · 420px',
     args: { md: LEDGER_RUN, currentTask: 'T009', width: 420 },

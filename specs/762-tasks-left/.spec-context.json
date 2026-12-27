@@ -1,0 +1,270 @@
+{
+  "workflow": "companion",
+  "specName": "The Tasks page puts what is left first and counts it right",
+  "branch": "1263-tasks-left",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:44:48.296Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:44:53.338Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:44:54.115Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:44:54.116Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:44:54.117Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:44:54.118Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:44:54.612Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:53:56.183Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:53:56.183Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:53:56.183Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:53:56.183Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:53:56.205Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:54:04.089Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:54:04.264Z"
+    }
+  ],
+  "request": "#1263 The Tasks page puts what is left first and counts it right\n\nPart of #1261.\n\nThe Tasks page counts some files and phases wrong, and hides the one thing a reader opens it for: what is still to do.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| A phase says \"1 file\" when its tasks name four | `packages/viewer/src/core/markdown/ledger/tasksModel.ts:206`, `tasks.ts:154` |\n| \"Final Phase: Polish\" isn't drawn as a phase and isn't in the phase count | `packages/viewer/src/core/markdown/ledger/tasksModel.ts:52` |\n| With 32 tasks or fewer, the progress bar is a row of tiny ticks | `tasks.ts:39-43`, `packages/viewer/styles/_ledger-tasks.css:27-30` |\n| \"Hide done\" is always offered. When every task is done it empties the page | `tasks.ts:92` |\n| A finished list shows no task at all, and has no way to open every phase | `tasks.ts:157` |\n\n## Done when\n\n- The page opens with what is left: up to three open tasks in full with a jump to each, then \"+N\". With none started it says which task is next.\n- One proportional bar.\n- \"Hide done\" is offered only when some tasks are done and some are not.\n- Every phase in the file is drawn and counted, whatever its heading calls it.\n- A phase's file count covers every file its tasks name.\n- A finished list can be opened in one click.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Stock Spec Kit writes \"Final Phase\" and \"Phase N: Polish\"; read both.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The wave layout and the task rows"
+  ],
+  "context": [
+    "area: packages/viewer/src/core/markdown/ledger",
+    "constraint: a file with no phase heading stays plain Markdown"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The page opens with up to three open tasks, or the next one",
+      "tests": [
+        "tasks.test.ts::what is left"
+      ]
+    },
+    "FR-002": {
+      "title": "Progress is one proportional bar",
+      "tests": [
+        "tasks.test.ts::draws progress as one proportional bar",
+        "however few the tasks"
+      ]
+    },
+    "FR-003": {
+      "title": "Hide done shows only when it hides something and leaves something",
+      "tests": [
+        "tasks.test.ts::what is left"
+      ]
+    },
+    "FR-004": {
+      "title": "Every heading that holds tasks is a phase",
+      "tests": [
+        "tasks.test.ts::reads every section that holds tasks as a phase",
+        "whatever its heading says"
+      ]
+    },
+    "FR-005": {
+      "title": "A phase counts every file its tasks name",
+      "tests": [
+        "tasks.test.ts::counts every file a phase names",
+        "each once"
+      ]
+    },
+    "FR-006": {
+      "title": "A finished list opens in one press",
+      "tests": [
+        "docControls.test.ts::opens every phase and wave of a finished list at one press",
+        "and keeps them open"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The Tasks page opens with what is still to do, and its counts are right.",
+  "size": "simple",
+  "source": "#1263",
+  "approach": "One reader decides which headings are phases; the header draws the open tasks.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The Tasks page opens with the open tasks and counts every phase and file",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The Tasks page opens with the open tasks and counts every phase and file",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The Tasks page opens with the open tasks and counts every phase and file",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The Tasks page opens with the open tasks and counts every phase and file",
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest ledger docControls --maxWorkers=3",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "Snapshots:   0 total · Time:        2.085 s, estimated 6 s · Ran all test suites matching /ledger|docControls/i.",
+      "commit": "231de5d8",
+      "tree": "ade95df27872c190cf6f65253b3250287e3489b7"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "231de5d8",
+      "tree": "ade95df27872c190cf6f65253b3250287e3489b7"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "231de5d8",
+      "tree": "ade95df27872c190cf6f65253b3250287e3489b7"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "The open tasks show in full before the phases",
+      "why": "the page is opened to read what is still to do, and an id alone does not say it",
+      "rejected": "a row of ids",
+      "by": "agent",
+      "at": "2026-12-27T02:54:03.205Z"
+    },
+    {
+      "decision": "Any second level heading that holds tasks with ids is a phase",
+      "why": "stock files name the last phase in four ways",
+      "rejected": "a list of known phase names",
+      "by": "agent",
+      "at": "2026-12-27T02:54:03.205Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Tasks page opens with what is still to do, and its counts are right."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether a file name written without backticks and without a folder is always a file.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 37 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T02:54:04.127Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T02:54:04.167Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T02:54:04.341Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}
