@@ -27,8 +27,10 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from spec_context import BUILT_TEMPLATES_REL, STEP_TEMPLATES, core_template_text  # noqa: E402
@@ -100,7 +102,8 @@ def replace_section(text: str, name: str, replacement: str) -> str:
 BUILT_REL = BUILT_TEMPLATES_REL
 #: Older builds' copies: still a spec-kit extension layer until a build removes them.
 LEGACY_BUILT_REL = os.path.join(".specify", "extensions", "companion", "templates")
-RESOLVER_REL = os.path.join(".specify", "scripts", "bash", "resolve-template.sh")
+RESOLVER_REL = ".specify/scripts/bash/resolve-template.sh"
+POWERSHELL_RESOLVER_REL = ".specify/scripts/powershell/resolve-template.ps1"
 
 
 def _read(path: str):
@@ -113,17 +116,41 @@ def _read(path: str):
 core_template = core_template_text
 
 
+def _git_bash():
+    """Git for Windows' bash. A bare `bash` there is WSL's, which can't read the project's paths."""
+    git = shutil.which("git")
+    for folder in Path(git).parents if git else ():
+        if (folder / "bin" / "bash.exe").is_file():
+            return str(folder / "bin" / "bash.exe")
+    return None
+
+
+def _resolver(project_root: str, stem: str):
+    """The command that runs spec-kit's resolver from the project's folder, or None when nothing here can."""
+    has_bash = os.path.isfile(os.path.join(project_root, RESOLVER_REL))
+    if os.name != "nt":
+        return ["bash", RESOLVER_REL, stem] if has_bash else None
+    # `specify init` on Windows installs the PowerShell scripts. The name comes from a project file, so it goes in the
+    # environment, never in the command.
+    if os.path.isfile(os.path.join(project_root, POWERSHELL_RESOLVER_REL)):
+        return ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
+                "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+                f"& './{POWERSHELL_RESOLVER_REL}' $env:COMPANION_TEMPLATE; exit $LASTEXITCODE"]
+    bash = _git_bash() if has_bash else None
+    return [bash, RESOLVER_REL, stem] if bash else None
+
+
 def base_template(project_root: str, name: str):
     """The template spec-kit's own resolver picks for `name`; raises when it fails."""
-    script = os.path.join(project_root, RESOLVER_REL)
     core = core_template(project_root, name)
-    if not os.path.isfile(script):
-        return core
     stem = name[:-3] if name.endswith(".md") else name
-    env = dict(os.environ, SPECIFY_INIT_DIR=project_root)
+    command = _resolver(project_root, stem)
+    if command is None:
+        return core
+    env = dict(os.environ, SPECIFY_INIT_DIR=project_root, COMPANION_TEMPLATE=stem)
     try:
-        run = subprocess.run(["bash", script, stem], cwd=project_root, env=env,
-                             capture_output=True, text=True, timeout=30)
+        run = subprocess.run(command, cwd=project_root, env=env,
+                             capture_output=True, encoding="utf-8", errors="replace", timeout=30)
     except OSError:
         return core
     except subprocess.SubprocessError as err:
@@ -154,7 +181,7 @@ def render_shape_note(name: str, changed: list, whole: bool = False) -> str:
     changed nothing gets a byte-identical body and the shipped default keeps its
     own shape.
     """
-    path = os.path.join(BUILT_REL, name)
+    path = os.path.join(BUILT_REL, name).replace(os.sep, "/")
     if whole:
         return (
             f"**This project shapes what this step writes with its own template.** "

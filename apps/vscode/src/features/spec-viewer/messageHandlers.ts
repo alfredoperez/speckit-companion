@@ -1414,7 +1414,7 @@ async function handleAddComment(
       const data = await vscode.workspace.fs.readFile(
         vscode.Uri.file(sourceDoc.filePath),
       );
-      sourceLines = Buffer.from(data).toString("utf-8").split("\n");
+      sourceLines = Buffer.from(data).toString("utf-8").split(/\r?\n/);
     } catch {
       sourceLines = null;
     }

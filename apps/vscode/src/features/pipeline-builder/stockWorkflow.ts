@@ -15,18 +15,19 @@ import {
     StockWorkflowChoice, StockWorkflowView, everyStep,
 } from '../../protocol/pipeline';
 
-const WORKFLOWS_REL = path.join('.specify', 'workflows');
-const EXTENSIONS_REL = path.join('.specify', 'extensions.yml');
-const TEMPLATES_REL = path.join('.specify', 'templates');
-const OVERRIDES_REL = path.join(TEMPLATES_REL, 'overrides');
-const PRESETS_REL = path.join('.specify', 'presets');
-const EXTENSION_DIRS_REL = path.join('.specify', 'extensions');
+// Every path the board shows is relative to the project, with forward slashes on Windows too.
+const WORKFLOWS_REL = '.specify/workflows';
+const EXTENSIONS_REL = '.specify/extensions.yml';
+const TEMPLATES_REL = '.specify/templates';
+const OVERRIDES_REL = `${TEMPLATES_REL}/overrides`;
+const PRESETS_REL = '.specify/presets';
+const EXTENSION_DIRS_REL = '.specify/extensions';
 const STRATEGIES: Array<StockTemplateLayer['strategy']> = [
     'replace', 'prepend', 'append', 'wrap', 'replace-section',
 ];
 /** Spec Kit's id rule for presets and extensions it resolves templates from. */
 const SAFE_ID = /^[a-z0-9-]+$/;
-const CONSTITUTION_REL = path.join('.specify', 'memory', 'constitution.md');
+const CONSTITUTION_REL = '.specify/memory/constitution.md';
 
 const WHENS: HookWhen[] = ['before', 'after'];
 
@@ -181,7 +182,7 @@ function installedWorkflows(workspaceRoot: string): InstalledWorkflow[] {
     } catch { return []; }
     const found: InstalledWorkflow[] = [];
     for (const name of dirs) {
-        const rel = path.join(WORKFLOWS_REL, name, 'workflow.yml');
+        const rel = `${WORKFLOWS_REL}/${name}/workflow.yml`;
         const doc = loadYaml(path.join(workspaceRoot, rel));
         const steps = doc?.steps;
         if (!Array.isArray(steps)) { continue; }
@@ -474,7 +475,7 @@ function extensionOrder(workspaceRoot: string): string[] {
 
 /** `<base>/templates/<name>.md`, then `<base>/<name>.md`, workspace-relative. */
 function conventional(workspaceRoot: string, baseRel: string, name: string): string | null {
-    for (const rel of [path.join(baseRel, 'templates', `${name}.md`), path.join(baseRel, `${name}.md`)]) {
+    for (const rel of [`${baseRel}/templates/${name}.md`, `${baseRel}/${name}.md`]) {
         if (fs.existsSync(path.join(workspaceRoot, rel))) { return rel; }
     }
     return null;
@@ -482,7 +483,7 @@ function conventional(workspaceRoot: string, baseRel: string, name: string): str
 
 /** A preset's file and strategy for one template, as its manifest declares it. */
 function presetLayer(workspaceRoot: string, id: string, name: string): StockTemplateLayer | null {
-    const baseRel = path.join(PRESETS_REL, id);
+    const baseRel = `${PRESETS_REL}/${id}`;
     const fallback = conventional(workspaceRoot, baseRel, name);
     const layer = (rel: string, strategy: StockTemplateLayer['strategy']): StockTemplateLayer =>
         ({ kind: 'preset', source: id, path: rel, strategy });
@@ -498,7 +499,7 @@ function presetLayer(workspaceRoot: string, id: string, name: string): StockTemp
         if (entry) {
             const file = String(entry.file ?? '');
             const strategy = String(entry.strategy ?? 'replace').toLowerCase();
-            const rel = path.join(baseRel, file);
+            const rel = path.posix.join(baseRel, file);
             if (!file || path.isAbsolute(file) || file.split(/[\\/]/).includes('..')
                 || !fs.existsSync(path.join(workspaceRoot, rel))
                 || !STRATEGIES.includes(strategy as StockTemplateLayer['strategy'])) {
@@ -516,7 +517,7 @@ function extensionTemplate(workspaceRoot: string, baseRel: string, name: string)
     const entry = isStep(provides) ? rawSteps(provides.templates).find(item => item.name === name) : undefined;
     if (!entry) { return conventional(workspaceRoot, baseRel, name); }
     const file = text(entry.file);
-    const rel = path.join(baseRel, file);
+    const rel = path.posix.join(baseRel, file);
     return file && !path.isAbsolute(file) && !file.split(/[\\/]/).includes('..') && fs.existsSync(path.join(workspaceRoot, rel))
         ? rel : null;
 }
@@ -528,7 +529,7 @@ function extensionTemplate(workspaceRoot: string, baseRel: string, name: string)
  */
 export function templateLayers(workspaceRoot: string, name: string): StockTemplateLayer[] {
     const layers: StockTemplateLayer[] = [];
-    const override = path.join(OVERRIDES_REL, `${name}.md`);
+    const override = `${OVERRIDES_REL}/${name}.md`;
     if (fs.existsSync(path.join(workspaceRoot, override))) {
         layers.push({ kind: 'override', source: '', path: override, strategy: 'replace' });
     }
@@ -537,10 +538,10 @@ export function templateLayers(workspaceRoot: string, name: string): StockTempla
         if (layer) { layers.push(layer); }
     }
     for (const id of extensionOrder(workspaceRoot)) {
-        const rel = extensionTemplate(workspaceRoot, path.join(EXTENSION_DIRS_REL, id), name);
+        const rel = extensionTemplate(workspaceRoot, `${EXTENSION_DIRS_REL}/${id}`, name);
         if (rel) { layers.push({ kind: 'extension', source: id, path: rel, strategy: 'replace' }); }
     }
-    const core = path.join(TEMPLATES_REL, `${name}.md`);
+    const core = `${TEMPLATES_REL}/${name}.md`;
     if (fs.existsSync(path.join(workspaceRoot, core))) {
         layers.push({ kind: 'core', source: '', path: core, strategy: 'replace' });
     }
@@ -566,8 +567,7 @@ function templates(workspaceRoot: string): StockTemplate[] {
         ...markdownFiles(path.join(workspaceRoot, OVERRIDES_REL)),
     ])];
     const coreFiles = new Set(markdownFiles(path.join(workspaceRoot, TEMPLATES_REL)));
-    const where = (file: string) => coreFiles.has(file)
-        ? path.join(TEMPLATES_REL, file) : path.join(OVERRIDES_REL, file);
+    const where = (file: string) => `${coreFiles.has(file) ? TEMPLATES_REL : OVERRIDES_REL}/${file}`;
     const known = STOCK_TEMPLATES
         .filter(template => files.includes(template.file))
         .map(template => ({ ...template, path: where(template.file) }));
@@ -634,7 +634,7 @@ export function readStockWorkflow(workspaceRoot: string, drawing?: string): Stoc
             ? extraSteps(workspaceRoot, drawn, registry) : [],
         templates: templates(workspaceRoot),
         constitution: fs.existsSync(path.join(workspaceRoot, CONSTITUTION_REL))
-            ? { command: 'speckit.constitution', written: true, path: CONSTITUTION_REL.split(path.sep).join('/') }
+            ? { command: 'speckit.constitution', written: true, path: CONSTITUTION_REL }
             : { command: 'speckit.constitution', written: false },
         registry: registry !== null ? { path: EXTENSIONS_REL } : null,
         buildBlocked: 'Build writes Companion\'s command files, so nothing here is built.',

@@ -59,7 +59,8 @@ export function getConfiguredPatterns(): string[] {
     // Keep this fallback in sync with the package.json `specDirectories` default;
     // it is only reached when the contribution isn't loaded (bare config), and a
     // divergence would silently drop `.specify/specs` and reintroduce #270.
-    return config.get<string[]>('specDirectories', ['specs', '.specify/specs']).map(p => p.replace(/\/+$/, '')).filter(Boolean);
+    return config.get<string[]>('specDirectories', ['specs', '.specify/specs'])
+        .map(p => p.replace(/\\/g, '/').replace(/\/+$/, '')).filter(Boolean);
 }
 
 /** Configured patterns as spec folders: a glob ending in a plain name reads as its children. */

@@ -285,4 +285,7 @@ if __name__ == "__main__":
     import sys
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

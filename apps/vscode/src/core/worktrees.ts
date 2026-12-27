@@ -24,9 +24,10 @@ export function parseWorktreeList(output: string): Worktree[] {
     return worktrees;
 }
 
+/** As git prints a path: symlinks followed, and on Windows the long name in the case it has on disk. */
 function realPath(p: string): string {
     try {
-        return fs.realpathSync(p);
+        return fs.realpathSync.native(p);
     } catch {
         return path.resolve(p);
     }

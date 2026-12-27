@@ -7,6 +7,7 @@
  * within a release.
  */
 
+import { execPython } from '../../core/utils/python';
 import { PipelineGraphResult } from '../../protocol/pipeline';
 import { resolveBuildScript } from './pipelineBuildCommands';
 
@@ -255,10 +256,8 @@ function runConfigWrite(
     workspaceRoot: string,
     args: string[],
 ): Promise<string | null> {
-    const { execFile } = require('child_process');
     return new Promise<string | null>(resolve => {
-        execFile(
-            'python3',
+        execPython(
             [script, '--project', workspaceRoot, ...args],
             { cwd: workspaceRoot, timeout: GRAPH_TIMEOUT_MS },
             (err: Error | null, stdout: string, stderr: string) => {
@@ -281,10 +280,8 @@ export function readPipelineGraph(
     script: string,
     workspaceRoot: string,
 ): Promise<PipelineGraphResult> {
-    const { execFile } = require('child_process');
     return new Promise<PipelineGraphResult>(resolve => {
-        execFile(
-            'python3',
+        execPython(
             [script, '--project', workspaceRoot],
             { cwd: workspaceRoot, timeout: GRAPH_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
             (err: Error | null, stdout: string, stderr: string) => {

@@ -56,7 +56,7 @@ function specDirectoryBases(): string[] {
         ? (configured as string[])
         : DEFAULT_SPEC_DIRECTORIES;
     const bases = patterns.map(pattern => {
-        const segments = pattern.split('/');
+        const segments = pattern.split(/[\\/]/);
         const wildcard = segments.findIndex(segment => /[*?{[]/.test(segment));
         return (wildcard === -1 ? segments : segments.slice(0, wildcard)).join(path.sep);
     });

@@ -113,7 +113,7 @@ def _code_at(path: Path) -> dict:
     import tempfile
 
     def git(*args, env=None):
-        return subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True,
+        return subprocess.run(["git", "-C", str(path), *args], capture_output=True, encoding="utf-8",
                               check=True, timeout=20, env=env).stdout.strip()
 
     found: dict = {}
@@ -161,7 +161,8 @@ def run_verification(what: str, command: str, timeout: int = 900, at: Path | Non
     started = time.monotonic()
     try:
         # One stream in the order it was written, so the tail is the last thing that ran, not the last of stderr.
-        proc = subprocess.run(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=timeout)
+        proc = subprocess.run(command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              encoding="utf-8", errors="replace", timeout=timeout)
         code, out = proc.returncode, proc.stdout or ""
     except subprocess.TimeoutExpired as err:
         # Bytes even with text=True, so decode what it printed before it hung.
@@ -723,7 +724,7 @@ def _changed_files(root: Path) -> list[str] | None:
     import subprocess
 
     def git(*args):
-        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True,
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, encoding="utf-8",
                               check=True, timeout=20).stdout
 
     bases = ["origin/main", "main", "origin/master", "master"]

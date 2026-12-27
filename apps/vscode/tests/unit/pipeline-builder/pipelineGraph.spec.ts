@@ -114,6 +114,18 @@ describe('every write names the script and the project', () => {
         expect(bin).toBe('python3');
         expect(args.slice(0, 3)).toEqual([SCRIPT, '--project', ROOT]);
         expect(options).toMatchObject({ cwd: ROOT });
+        // An older copy of the scripts in the project prints in the Windows code page without it.
+        expect(options.env).toMatchObject({ PYTHONUTF8: '1' });
+    });
+
+    it('runs `python` on a Windows machine that has no `python3`', async () => {
+        const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+        Object.defineProperty(process, 'platform', { value: 'win32', configurable: true });
+        fails(Object.assign(new Error('spawn python3 ENOENT'), { code: 'ENOENT' }));
+        succeeds();
+        expect(await writeWorkflow(SCRIPT, ROOT, 'ours')).toBeNull();
+        expect(execFile.mock.calls.map(call => call[0])).toEqual(['python3', 'python']);
+        Object.defineProperty(process, 'platform', platform);
     });
 
     it('gives up rather than hanging forever on a script that never returns', async () => {
