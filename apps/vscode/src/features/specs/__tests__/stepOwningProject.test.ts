@@ -97,7 +97,7 @@ describe('a command on a spec that sits inside a change', () => {
         } finally {
             getConfiguration.mockImplementation(before);
         }
-        expect(sentPrompts[0]).toMatch(new RegExp(`${target}(\\s|\\.|$)`));
+        expect(sentPrompts[0].replace(/\\/g, '/')).toMatch(new RegExp(`${target}(\\s|\\.|$)`));
         expect(fs.existsSync(path.join(spec, '.spec-context.json'))).toBe(true);
         expect(fs.existsSync(path.join(change, '.spec-context.json'))).toBe(false);
     });

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { openInEditor } from '../com.github.copilot/extensions/speckit-companion/open-file.mjs';
 import { createSpecServer } from '../com.github.copilot/extensions/speckit-companion/server.mjs';
 import { buildSpecRow } from '../com.github.copilot/extensions/speckit-companion/spec-rules.mjs';
@@ -77,13 +77,13 @@ describe('what a person can do from the board without leaving it', () => {
         const secret = join(mkdtempSync(join(tmpdir(), 'canvas-outside-')), 'secret.txt');
         writeFileSync(secret, 'x');
         symlinkSync(secret, join(root, 'src/link.txt'));
-        assert.deepEqual((await post('/api/open', { spec: SPEC, filename: 'src/pay.ts', line: 1 })).body, { opened: 'src/pay.ts', with: 'code' });
+        assert.deepEqual((await post('/api/open', { spec: SPEC, filename: 'src/pay.ts', line: 1 })).body, { opened: join('src', 'pay.ts'), with: 'code' });
         assert.deepEqual(opened, [[join(root, 'src/pay.ts'), 1]]);
-        for (const filename of [secret, '../../../../../../../../etc/hosts', 'src/link.txt']) assert.equal((await post('/api/open', { spec: SPEC, filename })).status, 403, filename);
+        for (const filename of [secret, relative(root, secret), 'src/link.txt']) assert.equal((await post('/api/open', { spec: SPEC, filename })).status, 403, filename);
         assert.equal((await post('/api/open', { spec: SPEC, filename: 'src/gone.ts' })).status, 404);
         assert.equal(opened.length, 1);
         execFileSync('git', ['init', '-q', root]);
-        assert.equal((await post('/api/open', { spec: SPEC, filename: 'pay.ts' })).body.opened, 'src/pay.ts');
+        assert.equal((await post('/api/open', { spec: SPEC, filename: 'pay.ts' })).body.opened, join('src', 'pay.ts'));
     });
 
     it('sends the failed steps of a verify.md with Windows line endings', async () => {
