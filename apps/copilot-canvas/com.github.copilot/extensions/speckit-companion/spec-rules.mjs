@@ -1,9 +1,9 @@
 // The board's rules with no IO, ported from the VS Code viewer and bundled into apps/claude-mod by its build.
 
 import { countTaskCheckboxes, firstHeading as documentTitle, hasCheckboxLine, listTasks, phaseProgress } from './tasks.mjs';
-import { CHECKS_RUNNING, DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, checksStillRunning, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, isRoadmapParent, layoutSpecChain, linksOf, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
+import { CHECKS_RUNNING, DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, checksStillRunning, checksSummary, clarificationsIn, coverageState, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, heroStats, isRoadmapParent, layoutSpecChain, linksOf, markMissingTests, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
 
-export { CHECKS_RUNNING, countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState, layoutSpecChain, linksOf, nextSlice, requirementsCheckLine, slicesDone, specNumber };
+export { CHECKS_RUNNING, checksSummary, countTaskCheckboxes, coverageState, listTasks, phaseProgress, formatElapsed, deriveViewerState, heroStats, layoutSpecChain, linksOf, markMissingTests, nextSlice, requirementsCheckLine, slicesDone, specNumber };
 
 export const PIPELINE_STEPS = [...DEFAULT_PIPELINE_STEPS];
 export const DEFAULT_SPEC_DIRS = ['specs', '.specify/specs'];

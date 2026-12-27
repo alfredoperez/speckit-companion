@@ -30,6 +30,7 @@ import {
   paneModel,
   progressBar,
   taskSummaryLines,
+  testFiles,
 } from './board.js'
 
 const REFRESH_MS = 3000
@@ -154,6 +155,15 @@ async function readFolder($, id, entries, specFile) {
   return { folder: { files, contracts }, texts, written }
 }
 
+/** The test files a record names that are not on disk. Lists each folder once. */
+async function missingTests($, ctx) {
+  const files = testFiles(ctx).map(path => ({ path, parts: path.split(/[\\/]/) }))
+  const folderOf = parts => parts.slice(0, -1).join('/')
+  const inside = new Map()
+  await Promise.all([...new Set(files.map(f => folderOf(f.parts)))].map(async dir => inside.set(dir, await listDir($, at(dir)))))
+  return files.filter(({ parts }) => !inside.get(folderOf(parts))?.some(f => f.name === parts.at(-1))).map(f => f.path)
+}
+
 /** One folder's row; `full` also reads the folder's documents, which the list view can do without. */
 async function readSpec($, id, full) {
   const entries = await listDir($, at(id))
@@ -189,7 +199,7 @@ async function readSpec($, id, full) {
     recordLive,
     updatedAt: newest ? new Date(newest).toISOString() : null,
   })
-  return { row, ctx, tasksText, ctxText, folder: read?.folder ?? null }
+  return { row, ctx, tasksText, ctxText, folder: read?.folder ?? null, missing: full ? await missingTests($, ctx) : [] }
 }
 
 /** What links this spec to the others of the last scan: its chain and its roadmap; null when it is not among them. */
@@ -254,7 +264,7 @@ async function refreshFollowed($) {
   for (const path of parsed.keys()) if (!id || !path.startsWith(at(id) + '/')) parsed.delete(path)
   // The texts that count minutes are part of what is shown, so a minute passing redraws too.
   const live = next ? [bandParts(next.row, next.ctx, next.folder, now, settledAt), paneModel(next.row, next.ctx, next.tasksText, { folder: next.folder, now, companionSkills, settledAt })] : null
-  const sig = next ? [JSON.stringify(next.row), next.ctxText, next.tasksText, JSON.stringify(next.folder), JSON.stringify(live)].join('\u0000') : ''
+  const sig = next ? [JSON.stringify(next.row), next.ctxText, next.tasksText, JSON.stringify(next.folder), JSON.stringify(next.missing), JSON.stringify(live)].join('\u0000') : ''
   followed = next
   if (sig === signature) return false
   signature = sig
@@ -566,7 +576,7 @@ export function register(on) {
     } else if (!followed) {
       body.push(line('No specs found in this project yet. Run /speckit-specify or /speckit-companion-specify to start one.'))
     } else if (view === 'overview') {
-      const o = overviewModel(followed.row, followed.ctx, linksFor(followed))
+      const o = overviewModel(followed.row, followed.ctx, linksFor(followed), followed.missing)
       const f = fileOverview(followed.folder)
       const item = text => para('- ' + text)
       const titled = title => (body.length ? section(title) : [heading(title)])
@@ -601,7 +611,7 @@ export function register(on) {
           for (const d of o.decisions) body.push(item(d.decision), ...(d.why ? [para('  ' + d.why, { dimColor: true })] : []))
         }
         if (o.verified.length) {
-          body.push(...section('Checks'))
+          body.push(...section('Checks'), ...(o.checks ? [line(o.checks, { dimColor: true })] : []))
           for (const v of o.verified) {
             body.push(
               Box({

@@ -42,11 +42,29 @@ test('shows every part of a full record, in order', async ($, on) => {
   expect((await ui.find({ type: 'Text', text: 'failed (exit 2)' })).props.color).toBe('error')
   expect((await ui.find({ type: 'Text', text: /^failed$/ })).props.color).toBe('error')
   expect(await ui.find({ type: 'Text', text: '- Not tried on Windows line endings' })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: 'Requirements: 2 covered by tests of 3' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: 'Requirements: 2/3 covered' })).toBeDefined()
 
   const model = overviewModel(buildSpecRow({ id: 'specs/_03_demo-living', ctx: FULL, specText: null, files: {}, tasksText: null, updatedAt: null }), FULL)
   expect(model.verified.map((v: any) => v.failed)).toEqual([false, true, true, false])
   expect(model.empty).toBe(false)
+})
+
+test('counts requirements and checks as the Overview does, and names the ones in doubt', async ($, on) => {
+  const coverage = {
+    'FR-001': { tests: ['src/here.test.ts::renders'] },
+    'FR-002': { tests: ['src/gone.test.ts'] },
+    'FR-003': { tests: ['src/here.test.ts'], weak: true },
+    'FR-004': { assumes: 'the server sorts' },
+    'FR-005': { tasks: ['T001'] },
+  }
+  const ran = { source: 'derived', command: 'npm test' }
+  const verified = [{ ...ran, what: 'unit', exitCode: 0 }, { ...ran, what: 'types', exitCode: 2 }, { what: 'by eye' }]
+  project(on, { ...living({ ...FULL, coverage, verified }), 'src/here.test.ts': 'x' }, follow)
+  await startSession($)
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  await ui.press({ key: 'tab-overview' })
+  expect(await ui.find({ type: 'Text', text: 'Requirements: 4/5 covered · 1 with a test not found · 1 weak · 1 assumed' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: '1 failed · 1 passed · 1 reported' })).toBeDefined()
 })
 
 test('leaves out each part the record does not have', async ($, on) => {

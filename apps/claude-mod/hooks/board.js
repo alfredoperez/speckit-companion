@@ -1,6 +1,6 @@
 // What the band, the pane and the text replies say, from rows the shared board rules built. No IO.
 
-import { CHECKS_RUNNING, PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
+import { CHECKS_RUNNING, PIPELINE_STEPS, checksSummary, coverageState, currentTask, deriveViewerState, formatElapsed, heroStats, layoutSpecChain, listTasks, markMissingTests, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
 export { editorCommands } from './vendor/board-rules.mjs'
 
@@ -260,7 +260,27 @@ const short = (value, max) => {
 }
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`
 const list = value => (Array.isArray(value) ? value : [])
-const names = value => (Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []).map(v => String(v).trim()).filter(Boolean)
+const viewerState = ctx => {
+  try { return deriveViewerState(ctx) } catch { return {} /* a malformed record still shows what it holds */ }
+}
+
+/** The test files the record's requirements name, for the caller to look for. */
+export function testFiles(ctx) {
+  const files = new Set()
+  if (ctx) markMissingTests(viewerState(ctx).coverage, path => files.add(path))
+  return [...files]
+}
+
+/** The Overview's count of covered requirements, then the ones in doubt; null when the record maps none. */
+function requirementsLine(vs, missing) {
+  const coverage = markMissingTests(vs.coverage, path => !missing.includes(path))
+  const { covered, coverageTotal } = heroStats({ coverage })
+  if (!coverageTotal) return null
+  const inDoubt = [['missing', 'with a test not found'], ['weak', 'weak'], ['assumed', 'assumed']]
+    .map(([state, words]) => [coverage.filter(row => coverageState(row) === state).length, words])
+    .filter(([n]) => n > 0)
+  return [`Requirements: ${covered}/${coverageTotal} covered`, ...inDoubt.map(([n, words]) => `${n} ${words}`)].join(SEP)
+}
 
 /** The specs linked to this one, oldest first: a line each, and one line for a branch the chain leaves out. */
 function chainLines(chain) {
@@ -290,11 +310,10 @@ function roadmapLines(roadmap) {
   }
 }
 
-/** What the Overview tab shows, each part only when the record has it; null with no record. `links` is what the other specs add, when the caller read them. */
-export function overviewModel(row, ctx, links = null) {
+/** What the Overview tab shows, each part only when the record has it; null with no record. `links` is what the other specs add, when the caller read them, and `missing` the named test files that are not there. */
+export function overviewModel(row, ctx, links = null, missing = []) {
   if (!ctx) return null
-  let vs = {}
-  try { vs = deriveViewerState(ctx) } catch { /* a malformed record still shows what it holds */ }
+  const vs = viewerState(ctx)
   const size = typeof ctx.size === 'string' ? ctx.size : typeof ctx.classification?.verdict === 'string' ? ctx.classification.verdict : null
   const facts = [
     size ? `Size: ${oneLine(size)}` : null,
@@ -317,7 +336,6 @@ export function overviewModel(row, ctx, links = null) {
       return { what: clip(v?.what), result, failed, mark: failed ? (exit ? `failed (exit ${exit})` : 'failed') : null }
     })
     .filter(v => v.what)
-  const coverage = ctx.coverage && typeof ctx.coverage === 'object' ? Object.values(ctx.coverage).filter(entry => entry && typeof entry === 'object') : []
   const model = {
     intent: typeof ctx.intent === 'string' && ctx.intent.trim() ? clip(ctx.intent) : null,
     approach: typeof ctx.approach === 'string' && ctx.approach.trim() ? clip(ctx.approach) : null,
@@ -330,9 +348,8 @@ export function overviewModel(row, ctx, links = null) {
     checkedBy: vs.requirementsCheck ? `Requirements check: ${clip(requirementsCheckLine(vs.requirementsCheck))}` : null,
     leastSure: vs.leastSure ? `Least sure about: ${clip(vs.leastSure)}` : null,
     concerns: list(ctx.concerns).map(c => clip(typeof c === 'string' ? c : c?.note)).filter(Boolean),
-    requirements: coverage.length
-      ? `Requirements: ${coverage.filter(entry => names(entry.tests).length > 0).length} covered by tests of ${coverage.length}`
-      : null,
+    checks: vs.verified?.length ? checksSummary(vs.verified) : null,
+    requirements: requirementsLine(vs, missing),
   }
   const empty = !model.intent && !model.approach && !model.facts && !model.requirements
     && !model.checkedBy && !model.leastSure && !model.chain.length && !model.roadmap
