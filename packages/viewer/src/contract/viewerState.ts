@@ -120,6 +120,8 @@ export interface ViewerState extends SpecLinks {
     openQuestions?: number;
     /** The question the plan stopped at and the answers it offers. Absent when the plan waits for nobody. */
     planQuestion?: PlanQuestion;
+    /** Every task is done and the build's checks and review still run. */
+    checksRunning?: boolean;
     /** Living specs this feature loaded/synced. Absent when none. */
     livingSpecs?: LivingSpecsView;
     /** Reasoning-trail capture, normalized for rendering. */

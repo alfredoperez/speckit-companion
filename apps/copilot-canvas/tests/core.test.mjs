@@ -419,6 +419,16 @@ describe('a run record checked against the files', () => {
         assert.equal(stock(closed, { spec: 'spec.md', plan: 'plan.md' }).status, 'completed');
     });
 
+    it('reads a build whose last task just closed as still checking, until the step closes', () => {
+        const at = new Date().toISOString();
+        const open = { ...stale, currentStep: 'implement', status: 'implemented', history: [{ ...START, step: 'implement', at }, { ...START, step: 'implement', task: 'T001', kind: 'complete', at }] };
+        const files = { spec: 'spec.md', plan: 'plan.md', tasks: 'tasks.md' };
+        const got = row(open, files, { tasksText: '- [x] T001 one\n' });
+        assert.deepEqual([got.checksRunning, got.statusLabel, got.steps.implement, got.next, got.status], [true, 'Checks running', 'in-progress', null, 'implemented']);
+        const closed = row({ ...open, history: [...open.history, { ...START, step: 'implement', kind: 'complete', at }] }, files, { tasksText: '- [x] T001 one\n' });
+        assert.deepEqual([closed.checksRunning, closed.statusLabel, closed.steps.implement, closed.next], [false, 'Implemented', 'completed', 'converge']);
+    });
+
     it('names the status a set of badges amounts to', () => {
         assert.equal(statusFromSteps({ specify: 'completed', plan: 'in-progress' }), 'planning');
         assert.equal(statusFromSteps({ specify: 'completed', plan: 'completed', tasks: 'completed' }), 'ready-to-implement');

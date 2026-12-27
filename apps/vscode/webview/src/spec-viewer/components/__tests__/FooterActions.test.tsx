@@ -181,6 +181,21 @@ describe('FooterActions — single source (viewerState)', () => {
         }
     });
 
+    it('says the checks still run after the last task, and Mark complete is not the main button then', () => {
+        const footer = [
+            { id: 'regenerate', label: 'Regenerate', scope: 'step' as const, tooltip: 'again' },
+            { id: 'complete', label: 'Mark complete', scope: 'spec' as const, tooltip: 'done' },
+        ];
+        viewerState.value = vs({ status: 'implemented', activeStep: 'implement', footer, checksRunning: true });
+        navState.value = mockNavState();
+        const c = renderInto();
+        expect(c.querySelector('.footer-context')!.textContent).toBe('All tasks done. Checks and review still running');
+        const complete = Array.from(c.querySelectorAll('.actions-right button')).find(b => b.textContent === 'Mark complete')!;
+        expect(complete.classList.contains('primary')).toBe(false);
+        expect(c.querySelector<HTMLButtonElement>('.actions-left button')!.disabled).toBe(true);
+        cleanup(c);
+    });
+
     it('renders nothing until viewerState arrives (no contradictory buttons)', () => {
         viewerState.value = null;
         navState.value = { enhancementButtons: [] } as any; // eslint-disable-line @typescript-eslint/no-explicit-any

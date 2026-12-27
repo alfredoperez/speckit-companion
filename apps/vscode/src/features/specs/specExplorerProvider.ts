@@ -21,7 +21,7 @@ import { invalidateLineage, lineageFor } from './specLineage';
 import type { SpecContext } from '../../core/types/specContext';
 import { featureSpecName, isFeatureSpecFile, resolveStepFile } from './featureSpecPath';
 import { changedSinceReview } from 'speckit-viewer/node/documentReviews';
-import { deriveDocumentState } from './stepHistoryDerivation';
+import { checksStillRunning, deriveDocumentState } from './stepHistoryDerivation';
 import { deriveLastTransition } from './lastTransition';
 import { specStatusLabel, documentStateLabel, DocumentStatus } from './specStatusLabel';
 import { SpecsFilterState } from './specsFilterState';
@@ -30,6 +30,7 @@ import { SpecsSortState } from './specsSortState';
 import { comparators, DEFAULT_SORT_MODE } from './specsSortMode';
 import { fileNameToDisplayName } from '../../core/utils/fileNaming';
 import { slicesDone } from 'speckit-viewer/core/specChain';
+import { CHECKS_RUNNING } from 'speckit-viewer/core/statuses';
 import { resolveSpecDisplayName } from 'speckit-viewer/core/specDisplayName';
 import { CONTEXT_KEYS, setContextKey } from '../../core/utils/contextKeys';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
@@ -841,7 +842,7 @@ class SpecItem extends vscode.TreeItem {
                 this.description = kept.join(' · ');
             }
             const tooltipLines = [label];
-            const friendly = specStatusLabel(specContext?.status);
+            const friendly = checksStillRunning(specContext) ? CHECKS_RUNNING.label : specStatusLabel(specContext?.status);
             if (friendly) {
                 tooltipLines.push(`Status: ${friendly}`);
             }

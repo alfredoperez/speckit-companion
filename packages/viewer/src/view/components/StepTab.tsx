@@ -68,6 +68,7 @@ export function StepTab(props: StepTabProps) {
         stepHistory,
         taskCompletionPercent,
         planWaits: !!vs?.planQuestion,
+        checksRunning: vs?.checksRunning,
     };
     const isWaiting = stepName === 'plan' && !!vs?.planQuestion;
     // The percent host stands in for implement when the rail has no implement entry.

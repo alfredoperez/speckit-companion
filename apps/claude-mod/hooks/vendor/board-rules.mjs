@@ -45,6 +45,10 @@ var SpecStatuses = {
   COMPLETED: "completed",
   ARCHIVED: "archived"
 };
+var CHECKS_RUNNING = {
+  label: "Checks running",
+  line: "All tasks done. Checks and review still running"
+};
 function isStepLevelEntry(e) {
   return e.substep == null && e.task == null;
 }
@@ -146,6 +150,14 @@ function isTrustedBoundaryWriter(by) {
   return by !== void 0 && TRUSTED_BOUNDARY_WRITERS.has(by);
 }
 var SIDE_RUN_MAX_MS = 60 * 6e4;
+function checksStillRunning(ctx, now = Date.now()) {
+  if (ctx?.status !== SpecStatuses.IMPLEMENTED || !Array.isArray(ctx.history)) return false;
+  const history = ctx.history;
+  const last = history.filter((e) => isStepLevelEntry(e) && (e.step === "implement" || e.step === "converge")).at(-1);
+  if (last?.step !== "implement" || entryKind(last) !== "start") return false;
+  const touched = history.filter((e) => e.step === "implement").at(-1);
+  return now - Date.parse(touched.at) <= SIDE_RUN_MAX_MS;
+}
 function sideStepRuns(history, step, now = Date.now()) {
   const runs = [];
   let open = null;
@@ -173,18 +185,19 @@ function sideStepRuns(history, step, now = Date.now()) {
   return runs;
 }
 function deriveStepHistory(transitions, currentStep, status) {
-  const out = derivePipelineHistory((transitions ?? []).filter((t) => !isSideStep(t.step)), currentStep, status);
+  const out = derivePipelineHistory((transitions ?? []).filter((t) => !isSideStep(t.step)), currentStep, status, checksStillRunning({ status, history: transitions }));
   for (const step of SIDE_STEPS) {
     const last = sideStepRuns(transitions ?? [], step).at(-1);
     if (last) out[step] = { startedAt: last.startedAt, completedAt: last.completedAt, durationTrusted: last.trusted };
   }
   return out;
 }
-function derivePipelineHistory(transitions, currentStep, status) {
+function derivePipelineHistory(transitions, currentStep, status, checksRunning) {
   const out = {};
   if (transitions.length === 0) return out;
   const deduped = dedupeConsecutive(transitions);
   const isTerminal = isTerminalStatus(status);
+  const buildStopped = status === SpecStatuses.IMPLEMENTED && !checksRunning;
   const groups = groupStepsInOrder(deduped);
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
@@ -221,7 +234,7 @@ function derivePipelineHistory(transitions, currentStep, status) {
     } else if (ownCompletion) {
       closeEntry = ownCompletion;
       completedAt = closeEntry.at;
-    } else if (isLastSeen && isCurrent && isTerminal) {
+    } else if (isLastSeen && isCurrent && (isTerminal || buildStopped && g.step === "implement")) {
       closeEntry = g.transitions[g.transitions.length - 1];
       completedAt = closeEntry.at;
     } else if (isLastSeen && isCurrent) {
@@ -795,6 +808,7 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
   return {
     status: ctx.status,
     activeStep,
+    checksRunning: checksStillRunning(ctx),
     steps: deriveStepBadges(ctx, stepHistory, workflowSteps),
     pulse: derivePulse(ctx, stepHistory),
     highlights: deriveHighlights(ctx, stepHistory),
@@ -1157,10 +1171,13 @@ function deriveStepBadges2(ctx) {
   const [reached, inFlight] = typeof ctx?.status === "string" && Object.hasOwn(STATUS_REACH, ctx.status) ? STATUS_REACH[ctx.status] : [0, null];
   const currentIdx = PIPELINE_STEPS.indexOf(ctx?.currentStep);
   const badges = {};
+  const checksRunning = checksStillRunning(ctx);
   PIPELINE_STEPS.forEach((step, idx) => {
     const entries = history.filter((e) => e?.step === step);
     const finished = !(step === "implement" && ctx?.status === "implementing") && entries.some((e) => e.kind === "complete" && isStepLevel(e));
-    if (finished || idx < reached || currentIdx >= 0 && idx < currentIdx) {
+    if (checksRunning && step === "implement") {
+      badges[step] = "in-progress";
+    } else if (finished || idx < reached || currentIdx >= 0 && idx < currentIdx) {
       badges[step] = "completed";
     } else if (inFlight === step || step === ctx?.currentStep && entries.length > 0 && !TERMINAL.has(ctx?.status)) {
       badges[step] = "in-progress";
@@ -1286,6 +1303,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
   const planQuestion = planText && !done && steps.tasks === "not-started" ? planQuestionOf(planText) ?? null : null;
   const pendingReviews = Array.isArray(ctx?.reviewComments) ? ctx.reviewComments.filter((c) => c?.status !== "applied").length : 0;
   const converging = Boolean(ctx) && !done && isConverging(ctx);
+  const checksRunning = steps.implement === "in-progress" && checksStillRunning(ctx);
   const split = Boolean(ctx) && isRoadmapParent(ctx);
   return {
     id,
@@ -1295,6 +1313,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     title: typeof ctx?.specName === "string" && ctx.specName || firstHeading2(specText) || name,
     planQuestion,
     converging,
+    checksRunning,
     split,
     next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
     openQuestions: specText ? clarificationsIn(specText).length : 0,
@@ -1302,7 +1321,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,
     hasContext: ctx != null,
     status,
-    statusLabel: planQuestion ? "Waiting for you" : specStatusLabel(status),
+    statusLabel: planQuestion ? "Waiting for you" : checksRunning ? CHECKS_RUNNING.label : specStatusLabel(status),
     currentStep: typeof ctx?.currentStep === "string" ? ctx.currentStep : null,
     steps,
     tasks,
@@ -1376,6 +1395,7 @@ function editorCommands(path, env = {}, line = null) {
   return commands;
 }
 export {
+  CHECKS_RUNNING,
   CONTEXT_WRITER,
   DEFAULT_SPEC_DIRS,
   PIPELINE_STEPS,

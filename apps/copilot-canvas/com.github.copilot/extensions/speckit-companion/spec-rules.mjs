@@ -1,9 +1,9 @@
 // The board's rules with no IO, ported from the VS Code viewer and bundled into apps/claude-mod by its build.
 
 import { countTaskCheckboxes, firstHeading as documentTitle, hasCheckboxLine, listTasks, phaseProgress } from './tasks.mjs';
-import { DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, isRoadmapParent, layoutSpecChain, linksOf, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
+import { CHECKS_RUNNING, DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, checksStillRunning, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, isRoadmapParent, layoutSpecChain, linksOf, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
 
-export { countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState, layoutSpecChain, linksOf, nextSlice, requirementsCheckLine, slicesDone, specNumber };
+export { CHECKS_RUNNING, countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState, layoutSpecChain, linksOf, nextSlice, requirementsCheckLine, slicesDone, specNumber };
 
 export const PIPELINE_STEPS = [...DEFAULT_PIPELINE_STEPS];
 export const DEFAULT_SPEC_DIRS = ['specs', '.specify/specs'];
@@ -91,11 +91,14 @@ export function deriveStepBadges(ctx) {
     const [reached, inFlight] = (typeof ctx?.status === 'string' && Object.hasOwn(STATUS_REACH, ctx.status)) ? STATUS_REACH[ctx.status] : [0, null];
     const currentIdx = PIPELINE_STEPS.indexOf(ctx?.currentStep);
     const badges = {};
+    const checksRunning = checksStillRunning(ctx);
     PIPELINE_STEPS.forEach((step, idx) => {
         const entries = history.filter(e => e?.step === step);
         // A build of one part ends its run and leaves the status, so implement is not done.
         const finished = !(step === 'implement' && ctx?.status === 'implementing') && entries.some(e => e.kind === 'complete' && isStepLevel(e));
-        if (finished || idx < reached || (currentIdx >= 0 && idx < currentIdx)) {
+        if (checksRunning && step === 'implement') {
+            badges[step] = 'in-progress';
+        } else if (finished || idx < reached || (currentIdx >= 0 && idx < currentIdx)) {
             badges[step] = 'completed';
         } else if (inFlight === step || (step === ctx?.currentStep && entries.length > 0 && !TERMINAL.has(ctx?.status))) {
             badges[step] = 'in-progress';
@@ -260,6 +263,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         ? ctx.reviewComments.filter(c => c?.status !== 'applied').length
         : 0;
     const converging = Boolean(ctx) && !done && isConverging(ctx);
+    const checksRunning = steps.implement === 'in-progress' && checksStillRunning(ctx);
     const split = Boolean(ctx) && isRoadmapParent(ctx);
 
     return {
@@ -270,6 +274,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         title: (typeof ctx?.specName === 'string' && ctx.specName) || firstHeading(specText) || name,
         planQuestion,
         converging,
+        checksRunning,
         split,
         next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
         openQuestions: specText ? clarificationsIn(specText).length : 0,
@@ -277,7 +282,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,
         hasContext: ctx != null,
         status,
-        statusLabel: planQuestion ? 'Waiting for you' : specStatusLabel(status),
+        statusLabel: planQuestion ? 'Waiting for you' : checksRunning ? CHECKS_RUNNING.label : specStatusLabel(status),
         currentStep: typeof ctx?.currentStep === 'string' ? ctx.currentStep : null,
         steps,
         tasks,

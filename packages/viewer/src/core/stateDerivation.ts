@@ -417,7 +417,7 @@ function pickCheckpointStatus(ctx: SpecContext): CheckpointStatus | undefined {
 // (the canonical home for spec-state queries — the sidebar imports from
 // there too). Re-exported here for backward compatibility with the test
 // suite and any external callers.
-import { isStepCompleted, isTerminalStatus } from './stepHistoryDerivation';
+import { checksStillRunning, isStepCompleted, isTerminalStatus } from './stepHistoryDerivation';
 export { isStepCompleted };
 
 export function deriveStepBadges(
@@ -511,6 +511,7 @@ export function deriveViewerState<Footer = never, Step extends StepConfigLike = 
     return {
         status: ctx.status,
         activeStep,
+        checksRunning: checksStillRunning(ctx),
         steps: deriveStepBadges(ctx, stepHistory, workflowSteps),
         pulse: derivePulse(ctx, stepHistory),
         highlights: deriveHighlights(ctx, stepHistory),

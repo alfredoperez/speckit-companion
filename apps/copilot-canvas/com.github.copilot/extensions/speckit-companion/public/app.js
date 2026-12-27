@@ -292,7 +292,7 @@ function relativeTime(iso) {
 }
 
 function statusPill(spec) {
-    const tier = spec.planQuestion ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
+    const tier = spec.planQuestion || spec.checksRunning ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
     return el('span', { class: `pill tier-${tier}`, title: spec.status ? `Status: ${spec.statusLabel}` : 'No .spec-context.json: position read from the files' }, spec.statusLabel);
 }
 
@@ -485,6 +485,7 @@ function nextAction(spec) {
     const { commands } = specCommands();
     if (spec.planQuestion) return { title: 'The plan waits for your answer', why: spec.planQuestion.question, command: null };
     if (spec.split && !spec.done) return { title: 'This spec is split into slices', why: 'Each slice runs its own steps. Open the next one from the Roadmap on the Overview.', command: null };
+    if (spec.checksRunning) return { title: 'All tasks done', why: 'Checks and review still running. If the run stopped, resume it or mark the spec complete.', command: commands.includes('resume') ? 'resume' : null, label: 'Resume' };
     const running = STEPS.find(s => spec.steps[s] === 'in-progress');
     // A build of one part ended: implement is still open and has a next step.
     if (running && running !== 'specify' && !spec.next) {
@@ -611,7 +612,7 @@ function renderNext(spec) {
     const primary = next.command ? stepButton(next) : null;
     const more = SECONDARY
         .filter(([command]) => command === 'ask' || commands.includes(command))
-        .filter(([command]) => command !== next.command && !(command === 'resume' && (spec.done || spec.split)) && !(command === 'mark-complete' && (spec.done || spec.steps.implement !== 'completed')))
+        .filter(([command]) => command !== next.command && !(command === 'resume' && (spec.done || spec.split)) && !(command === 'mark-complete' && (spec.done || (spec.steps.implement !== 'completed' && !spec.checksRunning))))
         .map(([command, label, title]) => el('button', { class: 'btn btn-chip', type: 'button', title, onclick: (e) => run(command, e.currentTarget) }, label));
     const questions = spec.openQuestions ?? 0;
     if (questions > 0 && commands.includes('clarify')) {

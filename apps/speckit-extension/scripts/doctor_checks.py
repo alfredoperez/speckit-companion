@@ -166,8 +166,8 @@ def _dangling_steps(ctx: dict, now: datetime | None = None) -> list:
             continue
         if step in SIDE_STEPS and (ts := parse_time(at)) and (now - ts).total_seconds() < IN_FLIGHT_GRACE_SECONDS:
             continue
-        # Converge runs after implement settled, so only a closed spec ends its grace.
-        settled = status in ("completed", "archived") or (status == "implemented" and step != "converge")
+        # A build's checks and converge both run at `implemented`, so only a closed spec ends their grace.
+        settled = status in ("completed", "archived") or (status == "implemented" and step not in ("implement", "converge"))
         if step == current and not settled:
             grace, last = _cadence_grace(log, step)
             ts = last or parse_time(at)

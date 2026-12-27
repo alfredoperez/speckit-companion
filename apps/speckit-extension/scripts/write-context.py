@@ -111,7 +111,6 @@ from task_sync import (  # noqa: E402,F401
     _fold_task_finish,
     _gc_events_log,
     _mark_tasks_done,
-    _maybe_close_implement,
     _tasks_at_100,
     _upsert_task_summary,
     append_task_log,
@@ -944,6 +943,10 @@ def mark_spec_complete(feature_dir: Path, by: str) -> Path | None:
     # Promoting straight from implementing@100%: close the implement step first so the canonical `implemented` state exists before `completed`.
     if from_implementing_at_100:
         append_complete(log, "implement", by=by, at=_now_iso())
+    elif _has_step_start(log, "implement") and not _latest_run_ended(log, "implement"):
+        # Nobody closed this run, so it ends where its work did: at the last task.
+        ends = [e["at"] for e in log if isinstance(e, dict) and e.get("step") == "implement" and isinstance(e.get("at"), str)]
+        log.append({"step": "implement", "substep": None, "kind": "complete", "by": by, "at": max(ends, default=_now_iso())})
     ctx["status"] = "completed"
     # Nothing is in flight in a finished spec; the task steps leave the last finished id here.
     ctx["currentTask"] = None

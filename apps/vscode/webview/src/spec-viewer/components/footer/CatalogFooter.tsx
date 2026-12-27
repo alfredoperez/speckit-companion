@@ -3,6 +3,7 @@ import { Button, type ButtonVariant } from '../../../shared/components/Button';
 import { RefineButton } from './RefineButton';
 import { SayMore } from './SayMore';
 import { Toast } from '../../../shared/components/Toast';
+import { CHECKS_RUNNING } from 'speckit-viewer/core/statuses';
 import type {
     EnhancementButton,
     SerializedFooterAction,
@@ -90,12 +91,14 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, regenerateWa
         setSayingId(id);
     };
 
+    // The build is not over while its checks run, so closing the spec is possible but not the main button.
+    const variantOf = (id: string) => (vs.checksRunning && id === 'complete' ? 'secondary' : actionVariant(id));
     const renderAction = (a: SerializedFooterAction) => {
         const button = (
             <Button
                 key={a.id}
                 label={a.label}
-                variant={actionVariant(a.id)}
+                variant={variantOf(a.id)}
                 title={titleOf(a)}
                 disabled={waits(a.id)}
                 onClick={sendFooter(a.id)}
@@ -128,6 +131,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, regenerateWa
     const openAdded = vs.converge?.openAdded ?? 0;
     let context = '';
     if (vs.planQuestion) context = 'The plan waits for your answer';
+    else if (vs.checksRunning) context = CHECKS_RUNNING.line;
     else if (regenerateWaits) context = 'Step running, actions unlock when it settles';
     else if (split) context = 'Split into slices';
     else if (openAdded > 0) context = `Converge added ${openAdded} task${openAdded === 1 ? '' : 's'}`;
@@ -136,7 +140,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, regenerateWa
     // Workflow-provided commands collapse into an "Other actions" menu.
     const enhancements = isActive && !specClosureReady ? enhancementButtons : [];
     // Below 500px the footer has no room for these, so the menu carries them too; CSS shows one place at a time.
-    const narrowActions = [...leftActions, ...rightActions].filter((a) => actionVariant(a.id) === 'secondary');
+    const narrowActions = [...leftActions, ...rightActions].filter((a) => variantOf(a.id) === 'secondary');
 
     return (
         <footer class="actions">

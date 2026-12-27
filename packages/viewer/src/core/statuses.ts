@@ -34,6 +34,12 @@ const STATUS_LABEL_OVERRIDES = new Map([
     ['ready-to-implement', 'Tasks Created'],
 ]);
 
+/** What a spec says between its last task and the end of its build, on every surface. */
+export const CHECKS_RUNNING = {
+    label: 'Checks running',
+    line: 'All tasks done. Checks and review still running',
+} as const;
+
 /** A recorded status as the viewer words it. */
 export function formatStatusLabel(status: string): string {
     return STATUS_LABEL_OVERRIDES.get(status) ?? status
