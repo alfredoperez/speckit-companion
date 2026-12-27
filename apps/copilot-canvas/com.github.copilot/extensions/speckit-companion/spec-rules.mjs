@@ -373,6 +373,5 @@ export function editorCommands(path, env = {}, line = null) {
     add('open', ['-t']);
     // A desktop launcher would start its program instead of showing its text.
     if (!/\.desktop$/i.test(path)) add('xdg-open');
-    add('notepad');
     return commands;
 }

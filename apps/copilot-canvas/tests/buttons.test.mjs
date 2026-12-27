@@ -1,8 +1,10 @@
 import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { openInEditor } from '../com.github.copilot/extensions/speckit-companion/open-file.mjs';
 import { createSpecServer } from '../com.github.copilot/extensions/speckit-companion/server.mjs';
 import { buildSpecRow } from '../com.github.copilot/extensions/speckit-companion/spec-rules.mjs';
 
@@ -80,5 +82,24 @@ describe('what a person can do from the board without leaving it', () => {
         for (const filename of [secret, '../../../../../../../../etc/hosts', 'src/link.txt']) assert.equal((await post('/api/open', { spec: SPEC, filename })).status, 403, filename);
         assert.equal((await post('/api/open', { spec: SPEC, filename: 'src/gone.ts' })).status, 404);
         assert.equal(opened.length, 1);
+        execFileSync('git', ['init', '-q', root]);
+        assert.equal((await post('/api/open', { spec: SPEC, filename: 'pay.ts' })).body.opened, 'src/pay.ts');
+    });
+
+    it('sends the failed steps of a verify.md with Windows line endings', async () => {
+        writeFileSync(join(root, SPEC, 'verify.md'), VERIFY.replaceAll('\n', '\r\n'));
+        await post('/api/verify', { spec: SPEC, step: 1, line: 3, result: 'fail', note: 'blank page' });
+        assert.equal((await post('/api/verify/fix', { spec: SPEC })).status, 200);
+        assert.match(sent.at(-1), /Step 1: pay with a card .*What happened: blank page/);
+    });
+
+    it('leaves an editor that keeps running open, and tries the next one when a command is not installed', { skip: process.platform === 'win32' }, async () => {
+        const bin = join(root, 'bin');
+        mkdirSync(bin);
+        const pid = join(root, 'pid');
+        const env = { VISUAL: join(bin, 'zed'), EDITOR: join(bin, 'subl') };
+        writeFileSync(env.EDITOR, `#!/bin/sh\necho $$ > ${pid}\nexec sleep 30\n`, { mode: 0o755 });
+        assert.equal(await openInEditor(join(root, 'src/pay.ts'), null, env), env.EDITOR);
+        process.kill(Number(readFileSync(pid, 'utf8')));
     });
 });

@@ -420,8 +420,8 @@ interface VerifyDoc { steps: VerifyStep[]; groups: VerifyStep[][]; looseNotes: s
 /** Every do-this, see-that step with what a person marked it, grouped by list and numbered through the document; null when there is none. */
 export function readVerifyDoc(markdown: string, source = markdown): VerifyDoc | null {
     const interactive = VERIFY_DOC.test(markdown);
-    const lines = markdown.split('\n');
-    const src = source.split('\n');
+    const lines = markdown.split(/\r?\n/);
+    const src = source.split(/\r?\n/);
     const steps: VerifyStep[] = [];
     const groups: VerifyStep[][] = [];
     let group: VerifyStep[] | null = null;

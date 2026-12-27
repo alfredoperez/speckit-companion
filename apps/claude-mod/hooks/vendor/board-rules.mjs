@@ -1373,7 +1373,6 @@ function editorCommands(path, env = {}, line = null) {
   add("code");
   add("open", ["-t"]);
   if (!/\.desktop$/i.test(path)) add("xdg-open");
-  add("notepad");
   return commands;
 }
 export {

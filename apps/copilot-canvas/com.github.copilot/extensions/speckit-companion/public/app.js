@@ -696,7 +696,7 @@ function renderPanel(detail, tabId) {
 
 async function markStep(row, result, note) {
     try {
-        await api('/api/verify', { spec: state.selected, step: Number(row.dataset.step), line: Number(row.dataset.line), result, note });
+        await api('/api/verify', { spec: state.detail.spec.id, step: Number(row.dataset.step), line: Number(row.dataset.line), result, note });
         state.saying = null;
     } catch (error) {
         toast(`Could not mark the step: ${error.message}`);
@@ -731,7 +731,7 @@ function showMarkForm(body) {
 async function fixFailedSteps(button) {
     button.disabled = true;
     try {
-        await reportSend(await api('/api/verify/fix', { spec: state.selected }), 'the failed steps');
+        await reportSend(await api('/api/verify/fix', { spec: state.detail.spec.id }), 'the failed steps');
     } catch (error) {
         toast(`Could not send: ${error.message}`);
     } finally {
@@ -741,7 +741,7 @@ async function fixFailedSteps(button) {
 
 async function openFile({ filename, line }) {
     try {
-        const { opened } = await api('/api/open', { spec: state.selected, filename, line: Number(line) || null });
+        const { opened } = await api('/api/open', { spec: state.detail.spec.id, filename, line: Number(line) || null });
         toast(`Opened ${opened}`);
     } catch (error) {
         toast(error.message);
