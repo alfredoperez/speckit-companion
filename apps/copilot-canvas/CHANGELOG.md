@@ -4,6 +4,8 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-27
+
 ### Added
 
 - **Read bugs and ideas on the board.** A switch above the list shows them, each with a button that runs its next step. <!-- area: spec-viewer -->
