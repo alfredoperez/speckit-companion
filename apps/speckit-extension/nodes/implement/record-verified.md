@@ -27,6 +27,8 @@ reads: [implement-exec]
    ```
    `ran` is who checked the requirements: `worker` when a fresh one returned a verdict on every requirement, `session` when you did any of it yourself, `skipped` when the check did not run. `found` is how many `missing`, `at risk` and `conflict` lines the **first** answer had, before you fixed any: `0` completes the spec at the close below, without converge. Leave it out when the check was skipped. It says nothing about the risk tier in step 8.
 
+   When this run solved a concern an earlier step recorded, close it so nobody weighs it again: `python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --resolve-concern "<its note, or enough of its start>" "<how it was solved>"`, once per concern.
+
    Every suite, build and lint goes through `--verify-run`, which runs the command and keeps its exit code. When one fails, the call prints its last lines and the file with the whole output: read that file, never run the command again only to see why. `verified` is only for what cannot be run, a manual pass or a judgement. A check you could not run is a `concerns` entry naming what was skipped; do **not** record a `--verified` for it. Finish every edit, changelog included, before the `--verify-run` calls: a later non-spec edit marks the checks out of date in the receipts.
 
 8. **Set the review depth from the risk tier** in the same breath:

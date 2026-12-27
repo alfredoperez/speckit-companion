@@ -2204,6 +2204,20 @@
 :where(.sk-viewer) .run-strip__pr:hover {
   text-decoration: underline;
 }
+:where(.sk-viewer) .run-strip__link {
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 0;
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+:where(.sk-viewer) .run-strip__link:hover {
+  text-decoration-style: solid;
+}
 @container viewer (max-width: 1100px) {
   :where(.sk-viewer) .run-strip__fact[data-fact=timing],
   :where(.sk-viewer) .run-strip__fact[data-fact=checks],
@@ -9568,21 +9582,6 @@
 :where(.sk-viewer) .activity-list li:last-child {
   margin-bottom: 0;
 }
-:where(.sk-viewer) .activity-task-chip {
-  display: inline-block;
-  font-family: var(--sk-font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--sk-text-secondary);
-  padding: 1px 6px;
-  border: 1px solid var(--sk-border);
-  border-radius: var(--sk-radius-sm);
-  margin-right: var(--sk-space-2);
-  background: var(--sk-bg-primary);
-}
-:where(.sk-viewer) .activity-concern__note {
-  color: var(--sk-text-body);
-}
 :where(.sk-viewer) .activity-files {
   list-style: none;
   margin: 0;
@@ -10347,6 +10346,28 @@
   font-family: var(--sk-font-mono);
   font-size: 11px;
   overflow-wrap: anywhere;
+}
+:where(.sk-viewer) .dossier-concerns {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.sk-viewer) .dossier-concerns li {
+  padding: var(--sk-space-3) 0;
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: var(--sk-space-3);
+  border-top: 1px solid var(--sk-border);
+  color: var(--sk-text-body);
+}
+:where(.sk-viewer) .dossier-concerns p {
+  margin: 0;
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+}
+:where(.sk-viewer) .dossier-concerns__from {
+  color: var(--sk-text-label);
+  font-size: 12px;
 }
 :where(.sk-viewer) .dossier-decision {
   padding: var(--sk-space-4) 0;

@@ -59,6 +59,26 @@ class CaptureFieldTests(unittest.TestCase):
         # Coercion strips surrounding whitespace before wrapping the raw text.
         self.assertEqual(_ctx(self.fd)["concerns"][0]["note"], '{"broken":')
 
+    def test_a_concern_closes_with_how_and_opens_when_recorded_again(self) -> None:
+        wc.append_capture_entries(self.fd, "concerns", "note", ['{"note": "Saved twice", "task": "T009"}', "Slow list"])
+        wc.resolve_concern(self.fd, "Saved", "a unique index")
+        first, second = _ctx(self.fd)["concerns"]
+        self.assertEqual((first["note"], first["task"], first["resolved"]["how"]), ("Saved twice", "T009", "a unique index"))
+        self.assertNotIn("resolved", second)
+        wc.append_capture_entries(self.fd, "concerns", "note", ["Saved twice"])
+        self.assertEqual(_ctx(self.fd)["concerns"], [{"note": "Saved twice", "task": "T009"}, {"note": "Slow list"}])
+
+    def test_a_note_that_names_no_single_open_concern_closes_nothing(self) -> None:
+        path = self.fd / ".spec-context.json"
+        path.write_text(json.dumps({"concerns": ["Slow list", "Slow save", {"note": "Old", "resolved": {"how": "done"}}]}))
+        before = path.read_text()
+        for note in ("Slow", "Old", "Nothing", ""):
+            with self.assertRaises(ValueError):
+                wc.resolve_concern(self.fd, note, "x")
+        self.assertEqual(path.read_text(), before)
+        wc.resolve_concern(self.fd, "Slow list", "paged")
+        self.assertEqual(_ctx(self.fd)["concerns"][0]["note"], "Slow list")
+
     def test_json_without_identity_key_wraps_raw_text(self) -> None:
         raw = json.dumps({"why": "orphan rationale"})
         wc.append_capture_entries(self.fd, "decisions", "decision", [raw])

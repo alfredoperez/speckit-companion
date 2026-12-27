@@ -1,4 +1,4 @@
-import { useRef, useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useRef, useEffect, useLayoutEffect } from 'preact/hooks';
 import { releaseOutline } from './toc';
 import { NavigationBar } from './components/NavigationBar';
 import { PageChrome } from './components/PageChrome';
@@ -20,10 +20,9 @@ export function App() {
     const moved = specMoved.value;
     const showOverview = showingOverview.value && !moved;
 
-    const [hasMountedActivity, setHasMountedActivity] = useState(false);
-    useEffect(() => {
-        if (showOverview) setHasMountedActivity(true);
-    }, [showOverview]);
+    // Drawn in the same pass that shows it, so a link to one of its sections finds the section.
+    const hasMountedActivity = useRef(false);
+    if (showOverview) hasMountedActivity.current = true;
 
     // Every page shares one scroller, so one opened from another starts at its top. The first page keeps the place the host restores.
     const page = showOverview ? '' : ns?.currentDoc;
@@ -91,7 +90,7 @@ export function App() {
                         {moved && (
                             <div class="empty-state">This spec folder was moved or deleted. Open it again from the sidebar.</div>
                         )}
-                        {hasMountedActivity && (
+                        {hasMountedActivity.current && (
                             <div class="overview-pane" hidden={!showOverview}>
                                 <ActivityErrorBoundary>
                                     <ActivityPanel />

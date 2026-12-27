@@ -93,6 +93,7 @@ from capture import (  # noqa: E402,F401
     append_string_list,
     append_verification_runs,
     record_plan_check,
+    resolve_concern,
     set_classification,
     set_fields,
     set_request,
@@ -945,9 +946,11 @@ def mark_spec_complete(feature_dir: Path, by: str) -> Path | None:
     ctx["currentTask"] = None
     if str(ctx.get("last_action") or "").startswith(HAND_CHECK_WAITS):
         ctx.pop("last_action")
-    if not _has_entries(ctx.get("verified")) and not ctx.get("concerns"):
+    concerns = ctx.get("concerns")
+    solved = [c for c in concerns if isinstance(c, dict) and c.get("resolved")] if isinstance(concerns, list) else []
+    if not _has_entries(ctx.get("verified")) and (not concerns or concerns == solved):
         # Added to the record this function is about to publish, so the status and its caveat land in one write.
-        ctx["concerns"] = [{"note": UNVERIFIED_NOTE, "step": "implement"}]
+        ctx["concerns"] = [*solved, {"note": UNVERIFIED_NOTE, "step": "implement"}]
         print(
             f"[companion] Warning: {target} completed with nothing verified and no "
             f'concern explaining why; recorded "{UNVERIFIED_NOTE}".',
@@ -1085,6 +1088,11 @@ def _main() -> int:
              "JSON object with a 'note' key (plus step/kind), or bare text. Repeatable.",
     )
     parser.add_argument(
+        "--resolve-concern", dest="resolved_concerns", nargs=2, action="append", default=None, metavar=("NOTE", "HOW"),
+        help="Close a recorded concern with how it was solved. NOTE is its text, or enough of its "
+             "start to name one. Recording the concern again opens it. Repeatable.",
+    )
+    parser.add_argument(
         "--amend", dest="amendments", action="append", default=None, metavar="JSON|TEXT",
         help="Append an amendment to amendments[] (never de-duped). JSON object with a 'what' key "
              "(plus why/by/replanned), or bare text. Never moves status. Repeatable.",
@@ -1193,7 +1201,7 @@ def _main() -> int:
     # Terminal state belongs in `status`, not `currentStep`. Skipped in task-sync
     # mode, which always operates on the implement step.
     capture_mode = bool(
-        args.decisions or args.verified or args.verify_runs or args.concerns or args.amendments or args.expectations
+        args.decisions or args.verified or args.verify_runs or args.concerns or args.resolved_concerns or args.amendments or args.expectations
         or args.coverage_req or args.assumes or args.risk or args.risk_raise or args.mutation_report or args.step_summary or args.classification or args.context_entries
         or args.batch or args.request
     )
@@ -1378,6 +1386,12 @@ def _main() -> int:
         if args.concerns:
             target = append_capture_entries(feature_dir, "concerns", "note", args.concerns)
             captured.append(f"[companion] Recorded {len(args.concerns)} concern(s) in {target}")
+        for note, how in args.resolved_concerns or []:
+            try:
+                target = resolve_concern(feature_dir, note, how)
+                captured.append(f"[companion] Closed a concern in {target}")
+            except ValueError as exc:
+                declined.append(f"no concern was closed: {exc}")
         if args.amendments:
             target = append_amendments(feature_dir, args.amendments)
             if target:
@@ -1635,7 +1649,7 @@ _OP_FLAGS = (
 
 _CAPTURE_FLAGS = (
     "--batch",
-    "--decision", "--verified", "--concern", "--amend", "--expectation", "--context",
+    "--decision", "--verified", "--concern", "--resolve-concern", "--amend", "--expectation", "--context",
     "--coverage-req", "--step-summary", "--classification",
     "--request", "--assumes", "--risk", "--risk-raise", "--mutation-report",
 )

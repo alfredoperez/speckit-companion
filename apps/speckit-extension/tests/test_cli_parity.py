@@ -48,6 +48,7 @@ MATRIX: list[tuple[str, list[str]]] = [
     ("verified-text", ["--verified", "tests pass"]),
     ("verified-json", ["--verified", '{"what": "suite", "result": "green"}']),
     ("concern-text", ["--concern", "flaky on windows"]),
+    ("concern-closed", ["--concern", "flaky on windows", "--resolve-concern", "flaky", "waits for the port"]),
     ("amend-json", ["--amend", '{"what": "dropped the export button", "why": "out of scope", "replanned": true}']),
     ("expectation", ["--expectation", "no version bump"]),
     ("context", ["--context", "area: scripts/"]),

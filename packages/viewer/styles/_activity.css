@@ -236,7 +236,7 @@
 .task-row__concerns li { margin-bottom: 2px; }
 
 /* ============================================
-   Decisions / Concerns lists
+   Lists
    ============================================ */
 
 .activity-list {
@@ -251,23 +251,6 @@
 
 .activity-list li:last-child {
     margin-bottom: 0;
-}
-
-.activity-task-chip {
-    display: inline-block;
-    font-family: var(--sk-font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--sk-text-secondary);
-    padding: 1px 6px;
-    border: 1px solid var(--sk-border);
-    border-radius: var(--sk-radius-sm);
-    margin-right: var(--sk-space-2);
-    background: var(--sk-bg-primary);
-}
-
-.activity-concern__note {
-    color: var(--sk-text-body);
 }
 
 /* ============================================

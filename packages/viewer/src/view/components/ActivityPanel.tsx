@@ -5,6 +5,7 @@ import {
     IntentSection,
     ExpectationsSection,
     VerifiedSection,
+    ConcernsSection,
     DecisionsSection,
     EarlierDecisionsSection,
     CoverageSection,
@@ -13,7 +14,6 @@ import { RoadmapSection } from './RoadmapSection';
 import { SpecChainSection } from './SpecChainSection';
 import { PhasesCard } from './cards/PhasesCard';
 import { TasksCard } from './cards/TasksCard';
-import { ConcernsCard } from './cards/ConcernsCard';
 import { FilesCard } from './cards/FilesCard';
 import { CommentsCard } from './cards/CommentsCard';
 import { useViewerSlots } from '../slots';
@@ -55,7 +55,6 @@ function hasRunLogData(state: ViewerState): boolean {
         (state.history?.length ?? 0) > 0 ||
         Object.keys(state.stepHistory ?? {}).length > 0 ||
         Object.keys(state.taskSummaries ?? {}).length > 0 ||
-        (state.concerns?.length ?? 0) > 0 ||
         (state.filesModified?.length ?? 0) > 0 ||
         (state.reviewComments?.length ?? 0) > 0 ||
         !!state.lastAction
@@ -87,6 +86,7 @@ export function ActivityPanel() {
             <SpecChainSection state={state} />
             <ExpectationsSection state={state} />
             <VerifiedSection state={state} />
+            <ConcernsSection state={state} />
             <DecisionsSection state={state} />
             <EarlierDecisionsSection state={state} />
             <CoverageSection state={state} />
@@ -100,7 +100,6 @@ export function ActivityPanel() {
                         <LatestFeed />
                         <PhasesCard state={state} />
                         <TasksCard state={state} />
-                        <ConcernsCard state={state} />
                         <FilesCard state={state} />
                         <CommentsCard state={state} />
                     </div>

@@ -240,10 +240,20 @@ def record_lowered_bar(feature_dir: Path) -> Path | None:
     kept = [c for c in prior if not (isinstance(c, dict) and c.get("source") == "scan")]
     if not found and len(kept) == len(prior):
         return None
+    # A closed hit stays closed when the lines above it change, so it is matched without its line number.
+    def place(c: dict) -> str:
+        return re.sub(r":\d+`", "`", str(c.get("note")))
+    solved = [c for c in prior if isinstance(c, dict) and c.get("source") == "scan" and c.get("resolved")]
+    for concern in found:
+        same = next((c for c in solved if place(c) == place(concern)), None)
+        if same:
+            solved.remove(same)
+            concern["resolved"] = same["resolved"]
     ctx["concerns"] = kept + found
     atomic_write(target, ctx)
     for concern in found:
-        print(f"[companion] {concern['note']}", file=sys.stderr)
+        if not concern.get("resolved"):
+            print(f"[companion] {concern['note']}", file=sys.stderr)
     return target
 
 
@@ -335,7 +345,8 @@ def append_capture_entries(
     """De-duped additive append onto ctx[field] (decisions/verified/concerns).
 
     With `replace`, a new entry takes the place of an earlier one with the same
-    identity: a check that was run again reports its latest result.
+    identity: a check that was run again reports its latest result. So does a
+    concern recorded again after it was closed: it is open again.
 
     Preserves first-seen order, normalizes pre-existing duplicates, never
     touches lifecycle keys. Bare strings already
@@ -355,12 +366,40 @@ def append_capture_entries(
         ident = _entry_identity(item, identity_key)
         if ident is not None:
             if ident in seen:
+                held = merged[seen[ident]]
+                closed = isinstance(held, dict) and held.get("resolved")
                 if replace and index >= len(stored):
                     merged[seen[ident]] = item
+                elif closed and index >= len(stored):
+                    merged[seen[ident]] = {**{k: v for k, v in held.items() if k != "resolved"}, **item}
                 continue
             seen[ident] = len(merged)
         merged.append(item)
     ctx[field] = merged
+    atomic_write(target, ctx)
+    return target
+
+
+def resolve_concern(feature_dir: Path, note: str, how: str) -> Path:
+    """Close the open concern with this note, or the only one that starts with it, keeping how it was solved.
+
+    Raises ValueError when none or several match, so a mistyped note never reads as closed."""
+    note, how = note.strip(), how.strip()
+    if not note or not how:
+        raise ValueError("a concern closes with its note and how it was solved")
+    target = feature_dir / ".spec-context.json"
+    ctx = read_ctx(target)
+    stored = ctx.get("concerns") if isinstance(ctx.get("concerns"), list) else []
+    still_open = {i: _entry_identity(c, "note") or "" for i, c in enumerate(stored)
+                  if not (isinstance(c, dict) and c.get("resolved"))}
+    found = ([i for i, text in still_open.items() if text == note]
+             or [i for i, text in still_open.items() if text.startswith(note)])
+    if len(found) != 1:
+        raise ValueError(f"{len(found) or 'no'} open concern(s) match {note!r}. Open: "
+                         + ("; ".join(t for t in still_open.values() if t) or "none"))
+    held = stored[found[0]]
+    stored[found[0]] = {**(held if isinstance(held, dict) else {"note": held}),
+                        "resolved": {"how": how, "by": "ai", "at": _now_iso()}}
     atomic_write(target, ctx)
     return target
 

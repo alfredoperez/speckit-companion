@@ -679,7 +679,14 @@ function pickConcerns(ctx) {
     } else if (entry && typeof entry === "object") {
       const e = entry;
       if (typeof e.note === "string") {
-        out.push({ task: typeof e.task === "string" ? e.task : void 0, note: e.note });
+        const r = e.resolved;
+        const how = r && typeof r === "object" ? optString(r.how) : void 0;
+        out.push({
+          task: optString(e.task),
+          step: optString(e.step),
+          note: e.note,
+          ...how && { resolved: { how, by: optString(r.by), at: optTime(r.at) } }
+        });
       }
     }
   }

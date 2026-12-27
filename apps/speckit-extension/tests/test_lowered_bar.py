@@ -58,6 +58,15 @@ class LoweredBar(unittest.TestCase):
         self.record_checks()
         self.assertEqual(self.notes(), ["Lowered the bar: skipped test at `app.test.ts:4`, no reason given"])
 
+    def test_a_closed_hit_stays_closed_when_its_line_moves(self):
+        self.put("app.test.ts", f"{SKIP}('adds', () => {{}});\n")
+        self.record_checks()
+        subprocess.run([sys.executable, str(WRITER), "--feature-dir", str(self.spec),
+                        "--resolve-concern", "Lowered the bar", "agreed with the owner"], cwd=self.root, check=True, capture_output=True)
+        self.put("app.test.ts", f"\n{SKIP}('adds', () => {{}});\n")
+        self.record_checks()
+        self.assertEqual([(c["line"], c["resolved"]["how"]) for c in self.concerns()], [(2, "agreed with the owner")])
+
     def test_a_clean_change_adds_no_concern(self):
         self.put("app.ts", "export const one = 1;\nexport function two() { return 2; }\nconst skipWhitespace = (s) => s.trim();\n")
         self.record_checks()
