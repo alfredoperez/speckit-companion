@@ -4,6 +4,8 @@ Changes to the **Claude Code mod** are listed here. It is versioned on its own i
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-27
+
 ### Added
 
 - **See where a run needs you.** A waiting plan shows its question, and after **Implement** the pane names **Converge** as your next step. <!-- area: pipeline -->
