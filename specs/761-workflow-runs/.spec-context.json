@@ -1,0 +1,132 @@
+{
+  "workflow": "companion",
+  "specName": "A workflow run that waits or fails shows where a person looks",
+  "branch": "1270-workflow-runs",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:30:32.967Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:30:34.925Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:30:35.136Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:30:35.137Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:30:35.138Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:30:35.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:30:35.256Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:30:35.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:30:35.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:30:35.429Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:30:35.429Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:30:35.457Z"
+    }
+  ],
+  "request": "Workflow runs: buttons in a worktree, and a run that fails early",
+  "unattended": true,
+  "size": "simple",
+  "source": "#1270",
+  "intent": "A run that waits or fails shows where a person looks",
+  "currentTask": "T004",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Worktree runs take answers, and an early failure is told once",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Worktree runs take answers, and an early failure is told once",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Worktree runs take answers, and an early failure is told once",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Worktree runs take answers, and an early failure is told once",
+      "wave": "T001-T004"
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 35 more"
+    ]
+  }
+}

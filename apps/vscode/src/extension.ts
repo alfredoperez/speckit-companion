@@ -43,7 +43,7 @@ import { startWhenTrusted } from './core/workspaceTrust';
 import { BUG_SET } from './features/bugs/bugReports';
 import { bugsPaneConfig } from './features/bugs/bugsPane';
 import { WORKFLOW_RUNS_DIR } from './features/bugs/engineRuns';
-import { watchRunTerminals } from './features/workflow-runs/runCommands';
+import { tellFailedRun, watchRunTerminals } from './features/workflow-runs/runCommands';
 import { ideaSetOf } from './features/ideas/ideaReports';
 import { ideasPaneConfig, ideasViewDescription } from './features/ideas/ideasPane';
 import { ProcessPaneProvider } from './features/processes/processPaneProvider';
@@ -410,8 +410,12 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
             void specViewer.refreshReportPanels('bugs');
             void specViewer.refreshOpenPanels();
         }, 300);
-        workflowRunsWatcher.onDidCreate(refreshBugs.call);
-        workflowRunsWatcher.onDidChange(refreshBugs.call);
+        const onRun = (uri: vscode.Uri) => {
+            refreshBugs.call();
+            void tellFailedRun(root, path.basename(path.dirname(uri.fsPath)));
+        };
+        workflowRunsWatcher.onDidCreate(onRun);
+        workflowRunsWatcher.onDidChange(onRun);
         workflowRunsWatcher.onDidDelete(refreshBugs.call);
         watching.push(workflowRunsWatcher, refreshBugs);
         return watching;

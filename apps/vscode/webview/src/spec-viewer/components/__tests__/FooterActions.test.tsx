@@ -16,6 +16,7 @@
 import { render } from 'preact';
 import { FooterActions } from '../FooterActions';
 import { navState, pendingRefinements, viewerState } from '../../signals';
+import type { WorkflowRunView } from 'speckit-viewer/contract';
 import { updateRefineButton } from '../../editor';
 import { mockNavState } from '../__stories__/mockData';
 import type { ViewerState } from '../../types';
@@ -73,6 +74,10 @@ describe('FooterActions — single source (viewerState)', () => {
         Array.from(c.querySelectorAll('button')).at(-1)!.click();
         expect(sent).toEqual([{ type: 'workflowRunAction', runId: 'a1', step: 'review-spec', choice: 'approve' }]);
         cleanup(c);
+        navState.value = { ...mockNavState(), otherWorktree: 'feat', workflowRun: run };
+        const worktree = renderInto();
+        expect(labels(worktree)).toEqual(['Leave this run', 'Reject', 'Approve']);
+        cleanup(worktree);
         navState.value = { ...mockNavState(), workflowRun: { ...run, elsewhere: true } };
         const away = renderInto();
         expect(labels(away)).toEqual(['Leave this run']);
@@ -328,9 +333,9 @@ describe('FooterActions with pending comments', () => {
         pendingRefinements.value = [];
     });
 
-    const refineIn = (otherWorktree?: string) => {
+    const refineIn = (otherWorktree?: string, workflowRun?: WorkflowRunView) => {
         viewerState.value = vs({});
-        navState.value = mockNavState({ otherWorktree });
+        navState.value = mockNavState({ otherWorktree, workflowRun });
         const container = renderInto();
         pendingRefinements.value = [{ id: 'a', lineNum: 1, lineContent: 'x', comment: 'c', lineType: 'paragraph', status: 'pending' }];
         updateRefineButton();
@@ -345,6 +350,13 @@ describe('FooterActions with pending comments', () => {
 
     it('offers nothing on a spec from another worktree', () => {
         expect(refineIn('feat/700-x')).toEqual([]);
+    });
+
+    it('leaves Refine off that spec when its run waits for an answer', () => {
+        document.body.dataset.readOnly = 'true';
+        const shown = refineIn('feat/700-x', { runId: 'a1', workflow: 'Mini', step: 'plan', state: 'failed', message: '', choices: [] });
+        delete document.body.dataset.readOnly;
+        expect(shown.filter(Boolean)).toEqual(['Leave this run', 'Resume']);
     });
 });
 

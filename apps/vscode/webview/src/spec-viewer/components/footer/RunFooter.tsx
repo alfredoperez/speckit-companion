@@ -18,9 +18,9 @@ function line({ workflow, state, step, message, rejected, elsewhere }: WorkflowR
 
 /** The footer while the spec's workflow run waits for a person: the review's own answers, or Resume after a failure. */
 export function RunFooter({ run }: { run: WorkflowRunView }) {
-    const { runId, step, state, choices, elsewhere } = run;
+    const { runId, step, stamp, state, choices, elsewhere } = run;
     const send = (more: { choice?: string; leave?: boolean }) => () =>
-        vscode.postMessage({ type: 'workflowRunAction', runId, step, ...more });
+        vscode.postMessage({ type: 'workflowRunAction', runId, step, stamp, ...more });
     const text = line(run);
     // The answer that goes on sits last, where every footer has it.
     const ordered = [...choices.filter(choice => NO.test(choice)), ...choices.filter(choice => !NO.test(choice)).reverse()];

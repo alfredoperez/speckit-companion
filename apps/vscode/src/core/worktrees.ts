@@ -61,6 +61,11 @@ export function otherCheckoutOf(projectRoot: string, dir: string): string | unde
 export function projectRootIn(projectRoot: string, dir: string): string {
     const checkout = otherCheckoutOf(projectRoot, dir);
     if (!checkout) return projectRoot;
+    // The spec's own project says so itself, also when this window has another project of the same repository open.
+    for (let d = path.resolve(dir); d.startsWith(checkout); d = path.dirname(d)) {
+        if (fs.existsSync(path.join(d, '.specify'))) return d;
+        if (samePath(d, checkout)) break;
+    }
     let top = path.resolve(projectRoot);
     while (!fs.existsSync(path.join(top, '.git')) && path.dirname(top) !== top) top = path.dirname(top);
     const counterpart = path.join(checkout, path.relative(top, projectRoot));

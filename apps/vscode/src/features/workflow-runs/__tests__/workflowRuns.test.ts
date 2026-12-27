@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { answerRun, startRun, watchRunTerminals, withoutKeyboard } from '../runCommands';
+import { answerRun, startRun, tellFailedRun, watchRunTerminals, withoutKeyboard } from '../runCommands';
 import { gatesOf, inputsOf } from '../runDefinition';
 import { readSpecRun } from '../specRuns';
 
@@ -95,13 +95,20 @@ it('gives a review its input only when the run can put it to no other one', () =
 });
 
 describe('answering it', () => {
-    const answer = (runId: string, step: string, choice?: string) => answerRun(root, spec(), { runId, step, choice });
+    const told = vscode.window.showInformationMessage as jest.Mock;
+    /** What the person is told, or nothing when the answer went out. */
+    const answer = async (runId: string, step: string, choice?: string, stamp?: number) => {
+        told.mockClear();
+        await answerRun(root, spec(), { runId, step, choice, stamp });
+        return told.mock.calls[0]?.[0];
+    };
+    const ELSEWHERE = expect.stringContaining('already answered, maybe in another window');
 
     it('answers a review through its own input, once', async () => {
         paused('aaa', 'review-spec');
-        expect(await answer('aaa', 'review-plan', 'approve')).toBe(false);
-        expect(await answer('aaa', 'review-spec', 'maybe')).toBe(false);
-        expect(await answer('aaa', 'review-spec', 'approve')).toBe(true);
+        expect(await answer('aaa', 'review-plan', 'approve')).toEqual(ELSEWHERE);
+        expect(await answer('aaa', 'review-spec', 'maybe')).toContain('was not given');
+        expect(await answer('aaa', 'review-spec', 'approve')).toBeUndefined();
         await answer('aaa', 'review-spec', 'approve');
         expect(ran).toEqual(['specify workflow resume aaa --input "ok_spec=approve" < /dev/null']);
     });
@@ -115,10 +122,20 @@ describe('answering it', () => {
     it('gives nothing when the run moves on while the terminal starts, and can be pressed again', async () => {
         paused('ddd', 'review-spec');
         mockReady = () => paused('ddd', 'review-plan');
-        expect(await answer('ddd', 'review-spec', 'approve')).toBe(false);
+        expect(await answer('ddd', 'review-spec', 'approve')).toEqual(ELSEWHERE);
         expect([ran, typed]).toEqual([[], []]);
         mockReady = () => undefined;
-        expect(await answer('ddd', 'review-plan', 'approve')).toBe(true);
+        expect(await answer('ddd', 'review-plan', 'approve')).toBeUndefined();
+    });
+
+    it('sends nothing when the run waits at the same review again, after another window turned it down', async () => {
+        run('fff', { status: 'paused', current_step_id: 'review-spec', updated_at: '2026-01-01T00:01:00Z' });
+        const shown = readSpecRun(root, spec())!;
+        run('fff', { status: 'paused', current_step_id: 'review-spec', updated_at: '2026-01-01T00:02:00Z', n: 1 });
+        expect(await answer('fff', 'review-spec', 'approve', shown.stamp)).toEqual(ELSEWHERE);
+        expect(ran).toEqual([]);
+        expect(await answer('fff', 'review-spec', 'approve', readSpecRun(root, spec())!.stamp)).toBeUndefined();
+        expect(ran).toHaveLength(1);
     });
 
     it('types only into the terminal that very run asks in', async () => {
@@ -131,9 +148,9 @@ describe('answering it', () => {
         const terminal = { show: jest.fn(), sendText: (text: string) => typed.push(text) };
         started({ terminal, execution: { commandLine: { value: 'specify workflow resume other' } }, shellIntegration: { cwd: { fsPath: root } } });
         run('eee', { status: 'running', current_step_id: 'review-spec' }, { event: 'step_started', step_id: 'review-spec' });
-        expect(await answer('eee', 'review-spec', 'reject')).toBe(false);
+        expect(await answer('eee', 'review-spec', 'reject')).toContain('was not given');
         started({ terminal, execution: { commandLine: { value: 'specify workflow resume eee' } }, shellIntegration: { cwd: { fsPath: root } } });
-        expect(await answer('eee', 'review-spec', 'reject')).toBe(true);
+        expect(await answer('eee', 'review-spec', 'reject')).toBeUndefined();
         expect(typed).toEqual(['2']);
         Object.assign(listen, saved);
     });
@@ -141,8 +158,33 @@ describe('answering it', () => {
     it('resumes a failed run', async () => {
         run('ccc', { status: 'failed', current_step_id: 'build', error: 'It broke' });
         expect(readSpecRun(root, spec())).toMatchObject({ state: 'failed', message: 'It broke' });
-        expect(await answer('ccc', 'build')).toBe(true);
+        expect(await answer('ccc', 'build')).toBeUndefined();
         expect(ran).toEqual(['specify workflow resume ccc < /dev/null']);
+    });
+});
+
+describe('a run that failed before it wrote a spec', () => {
+    const shown = vscode.window.showErrorMessage as jest.Mock;
+    const failed = (id: string, more: object = {}) => run(id, { status: 'failed', current_step_id: 'specify', error: 'No key', step_results: {}, ...more });
+    beforeEach(() => shown.mockReset());
+
+    it('is told once, with a Resume that runs it again', async () => {
+        failed('early');
+        shown.mockResolvedValue('Resume');
+        await tellFailedRun(root, 'early');
+        await tellFailedRun(root, 'early');
+        expect(shown.mock.calls).toEqual([['Mini failed at specify: No key', 'Resume']]);
+        expect(ran).toEqual(['specify workflow resume early < /dev/null']);
+    });
+
+    it('says nothing for a run with a spec to show it on, a bug run, or one that did not fail', async () => {
+        fs.mkdirSync(spec(), { recursive: true });
+        fs.writeFileSync(path.join(spec(), 'spec.md'), '# A');
+        failed('late', { step_results: { place: { output: { data: { dir: 'specs/001-a' } } } } });
+        failed('bug', { workflow_id: 'bugfix' });
+        failed('going', { status: 'running' });
+        for (const id of ['late', 'bug', 'going', '../late']) { await tellFailedRun(root, id); }
+        expect(shown).not.toHaveBeenCalled();
     });
 });
 

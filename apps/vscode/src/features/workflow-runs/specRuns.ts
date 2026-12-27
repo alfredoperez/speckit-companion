@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { WorkflowRunView } from 'speckit-viewer/contract';
-import { WORKFLOW_RUNS_DIR, readJson } from '../bugs/engineRuns';
+import { BUGFIX_WORKFLOW, WORKFLOW_RUNS_DIR, readJson } from '../bugs/engineRuns';
 import { Gate, gatesOf, isDoc, readDefinition } from './runDefinition';
 
 type Doc = Record<string, unknown>;
@@ -119,4 +119,16 @@ export function readSpecRun(root: string, specDirectory: string): SpecRun | null
         .sort((one, two) => time(two.state.created_at) - time(one.state.created_at))
         .find(({ folder, state }) => specOf(root, folder, state) === path.resolve(specDirectory));
     return newest ? viewOf(newest.folder, newest.state) : null;
+}
+
+/** A failed run no spec page can show, because it wrote no spec document. A bug run has the bug's own page. */
+export function readFailedRun(root: string, runId: string): SpecRun | null {
+    if (!RUN_ID.test(runId)) { return null; }
+    const folder = path.join(root, WORKFLOW_RUNS_DIR, runId);
+    const state = stateOf(folder);
+    if (!state || state.workflow_id === BUGFIX_WORKFLOW) { return null; }
+    const run = viewOf(folder, state);
+    if (run?.state !== 'failed') { return null; }
+    const spec = specOf(root, folder, state);
+    try { return spec && fs.readdirSync(spec).some(name => name.endsWith('.md')) ? null : run; } catch { return run; }
 }

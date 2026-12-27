@@ -355,6 +355,31 @@ describe('messageHandlers - a spec from another worktree', () => {
         expect(vscode.commands.executeCommand).toHaveBeenCalledWith('speckit.companion.openReadme');
     });
 
+    it('answers its workflow run in that worktree, and says so when the run moved on', async () => {
+        const base = fs.mkdtempSync(path.join(os.tmpdir(), 'worktree-run-'));
+        const [here, there] = ['here', 'there'].map(name => path.join(base, name));
+        fs.mkdirSync(path.join(here, '.git'), { recursive: true });
+        const run = path.join(there, '.specify/workflows/runs/aaa');
+        fs.mkdirSync(run, { recursive: true });
+        fs.writeFileSync(path.join(there, '.git'), 'gitdir: x');
+        fs.writeFileSync(path.join(run, 'state.json'), JSON.stringify({ status: 'failed', current_step_id: 'plan', step_results: { place: { output: { data: { dir: 'specs/001-a' } } } } }));
+        (vscode.workspace as any).workspaceFolders = [{ uri: vscode.Uri.file(here), name: 'here', index: 0 }];
+        (vscode.window.createTerminal as jest.Mock).mockReturnValue({ show: jest.fn(), sendText: jest.fn() });
+        const sent = jest.spyOn(require('../../../core/utils/terminalUtils'), 'runInTerminal').mockResolvedValue({});
+        const press = (step: string) => createMessageHandlers(path.join(there, 'specs/001-a'), createMockDeps({ readOnly: true }))({ type: 'workflowRunAction', runId: 'aaa', step });
+        try {
+            await press('tasks');
+            expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(expect.stringContaining('already answered, maybe in another window'));
+            expect(vscode.window.createTerminal).not.toHaveBeenCalled();
+            await press('plan');
+            expect(vscode.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({ cwd: there }));
+        } finally {
+            sent.mockRestore();
+            (vscode.workspace as any).workspaceFolders = undefined;
+            fs.rmSync(base, { recursive: true, force: true });
+        }
+    });
+
     it.each([
         [{ type: 'runDocRefinement', doc: 'spec' }],
         [{ type: 'regenerate' }],

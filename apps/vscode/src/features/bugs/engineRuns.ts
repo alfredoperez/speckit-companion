@@ -81,7 +81,7 @@ function stepsOf(events: unknown[]): EngineStep[] {
     return [...steps.values()];
 }
 
-const BUGFIX_WORKFLOW = 'bugfix';
+export const BUGFIX_WORKFLOW = 'bugfix';
 
 interface CachedRun {
     key: string;

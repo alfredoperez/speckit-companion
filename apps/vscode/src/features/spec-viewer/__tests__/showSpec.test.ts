@@ -282,6 +282,29 @@ describe('SpecViewerProvider.showSpec', () => {
             expect(payload.navState.otherWorktree).toBe(lastRender()[OTHER_WORKTREE_ARG]);
         });
 
+        it('shows the review its own workflow run waits at', async () => {
+            const projects = tempProjects();
+            const here = projects.make('here', '.specify', '.git');
+            const there = projects.make('there', 'specs/001-a', '.specify/workflows/runs/aaa');
+            projects.open(here);
+            fs.writeFileSync(path.join(there, '.git'), 'gitdir: x');
+            const runFolder = path.join(there, '.specify/workflows/runs/aaa');
+            fs.writeFileSync(path.join(runFolder, 'workflow.yml'), JSON.stringify({ workflow: { name: 'Mini' }, steps: [{ id: 'review-spec', type: 'gate', message: 'Look.', options: ['approve', 'reject'] }] }));
+            fs.writeFileSync(path.join(runFolder, 'state.json'), JSON.stringify({
+                status: 'paused', current_step_id: 'review-spec', step_results: { place: { output: { data: { dir: 'specs/001-a' } } } },
+            }));
+            (scanDocuments as jest.Mock).mockResolvedValue([coreDoc('spec', true)]);
+            const spec = path.join(there, 'specs/001-a');
+            (provider as any).context.workspaceState = { get: (_key: string, fallback: unknown) => fallback };
+            try {
+                await provider.showSpec(spec);
+                const payload = await (provider as any).buildViewerPayload(spec, 'spec');
+                expect(payload.navState.workflowRun).toMatchObject({ runId: 'aaa', step: 'review-spec', choices: ['approve', 'reject'] });
+            } finally {
+                projects.dispose();
+            }
+        });
+
         it('leaves a spec of another open project editable, since it is no worktree copy', async () => {
             const projects = tempProjects();
             const web = projects.make('web', '.specify', 'specs/001-login');
