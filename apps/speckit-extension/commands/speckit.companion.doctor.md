@@ -53,11 +53,9 @@ Each check reports whether it **ran**, was **skipped** (always with a reason), o
 
 Every capture call records itself to `specs/<NNN>/.trace.jsonl` — one line, success or failure, with the reason verbatim. This costs no extra call and adds nothing to any command body; the scripts the pipeline already runs write it from the inside. The file is size-capped, ignores itself on first write, and is read by nothing but this command. Deleting it is safe; a missing trace is a skipped check, never an error.
 
-## Debug mode
+## Time each part of a step
 
-Setting `debug: true` in `.specify/companion.yml` is read by the body renderers, but **the renderers are build-time tools and are not part of a release** — so on an installed project this switch currently does nothing. Treat it as a maintainer tool: from a source checkout, `python3 speckit-extension/scripts/build.py --debug` renders the bodies with per-section timing instrumentation, and a plain rebuild removes it again. Never commit an instrumented body.
-
-To instrument a run on an installed project today, attach the instruction as a node hook in your own `.specify/companion.yml` — that mechanism ships and takes effect on the next dispatched command. See the `debug-timing` hook in this repository's own config for the wording.
+When the report cannot say where a step's time went, the developer can attach `{ type: node, ref: debug-timing }` as a hook on that step in `.specify/companion.yml` and build the pipeline again. The step then records when each of its named parts ended.
 
 ## Reporting
 
