@@ -7,8 +7,13 @@ Changes to the **Claude Code mod** are listed here. It is versioned on its own i
 ### Added
 
 - **See where a run needs you.** A waiting plan shows its question, and after **Implement** the pane names **Converge** as your next step. <!-- area: pipeline -->
-- **Follow a change across specs.** The **Overview** lists linked specs, amendments and the slices of a split change. <!-- area: overview -->
-- **See who checked the requirements.** The **Overview** names the reviewer and shows what the assistant is least sure about. <!-- area: overview -->
+- **Follow a change across specs.** The **Overview** lists linked specs, amendments and the slices of a split change, and names the slice to open next. <!-- area: overview -->
+- **See who checked the requirements.** The **Overview** names the reviewer, shows what the assistant is least sure about and leaves out solved concerns. <!-- area: overview -->
+
+### Fixed
+
+- **The same counts as everywhere else.** Requirements and checks count as they do in VS Code and on the board. <!-- area: overview -->
+- **A build stays open until its checks end.** After the last task, the pane says its checks still run. <!-- area: pipeline -->
 
 ## [0.3.0] - 2026-11-24
 

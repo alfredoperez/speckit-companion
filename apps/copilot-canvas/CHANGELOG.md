@@ -8,19 +8,21 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 - **Read what changes first.** A spec opens with two sentences on the change and a preview of your request, with counts beside the section headings. <!-- area: spec-viewer -->
 - **Answer a waiting plan.** Read the question where the plan stops and press the answer you want it to use. <!-- area: spec-viewer -->
-- **Read the checks before you build.** See which assumptions need review, which options the plan offers and which steps need a person to check them. <!-- area: spec-viewer -->
+- **Send a failed check to be fixed.** Mark a check failed with what went wrong, send it to the assistant, and use **Say more** to guide any step. <!-- area: spec-viewer -->
+- **Open files and help from the board.** File names open in your editor, IDs open the document that defines them, and a link opens the docs. <!-- area: spec-viewer -->
+- **Read the checks before you build.** See which assumptions need review, what each requirement state means and which steps need a person to check them. <!-- area: spec-viewer -->
 - **Follow linked specs from the Overview.** Open the specs before and after yours, or use the roadmap to see each slice's status in build order. <!-- area: overview -->
-- **See what still needs review.** The **Overview** shows who checked the requirements, what **Converge** found and which checks are out of date. <!-- area: overview -->
+- **See what still needs review.** The **Overview** shows who checked the requirements, the concerns still open and which checks are out of date. <!-- area: overview -->
 - **Go from building to checking.** Choose **Converge** after **Implement** and open a spec's contracts in their own tabs. <!-- area: pipeline -->
 
 ### Changed
 
-- **Keep your place as you read.** The outline keeps your selection, jumps mark the heading you chose and each new document opens at the top. <!-- area: spec-viewer -->
+- **Keep your place as you read.** The outline keeps your selection, **Hide done** filters tasks and a phase stays open when its tasks update. <!-- area: spec-viewer -->
 - **Find your way around the Overview.** Scan plain headings, see your active time once and check how many items a shortened list holds. <!-- area: overview -->
 
 ### Fixed
 
-- **Task filters and folds work on the board.** Filter by story, use **Hide done** and keep a phase open when its tasks update. <!-- area: spec-viewer -->
+- **Done means done on the board.** A clean converge completes a plain Spec Kit spec, and a build isn't done while its checks still run. <!-- area: pipeline -->
 
 ## [0.3.1] - 2026-12-09
 
