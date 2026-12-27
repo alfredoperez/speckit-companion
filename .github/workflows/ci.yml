@@ -173,6 +173,66 @@ jobs:
         if: needs.changes.outputs.mod == 'true'
         run: npm run test:mod
 
+  # The extension is offered to people on Windows. A test built on Unix paths or a Unix shell is skipped there.
+  windows:
+    runs-on: windows-latest
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [app, canvas, python]
+    env:
+      npm_config_script_shell: 'C:\Program Files\Git\bin\bash.exe'
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Nothing here to test
+        if: needs.changes.outputs.code != 'true'
+        run: echo "No code, test or config change, so the suites have nothing to assert."
+
+      - name: Checkout code
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: needs.changes.outputs.code == 'true' && matrix.suite != 'python'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Setup Python
+        if: needs.changes.outputs.code == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: needs.changes.outputs.code == 'true' && matrix.suite != 'python'
+        run: npm ci
+
+      # These machines give the temp folder by its short name (RUNNER~1), and git answers with the long one.
+      - name: Use the temp folder's long name
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          echo "TEMP=$(cygpath -wl "$TEMP")" >> "$GITHUB_ENV"
+          echo "TMP=$(cygpath -wl "$TEMP")" >> "$GITHUB_ENV"
+
+      - name: Run tests
+        if: needs.changes.outputs.code == 'true' && matrix.suite == 'app'
+        run: npm run compile && npm test
+
+      - name: Run Copilot canvas tests
+        if: needs.changes.outputs.code == 'true' && matrix.suite == 'canvas'
+        run: npm run test:canvas
+
+      # The tests read UTF-8; the scripts they start keep Windows' own code page, as a person's do.
+      - name: Run capture tests
+        if: needs.changes.outputs.code == 'true' && matrix.suite == 'python'
+        run: python -X utf8 -m unittest discover -s apps/speckit-extension/tests -p "test_*.py"
+
   capture-suite:
     runs-on: ubuntu-latest
     needs: changes

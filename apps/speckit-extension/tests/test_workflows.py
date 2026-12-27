@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import importlib
 import json as _json
+import os
 import sys
 import tempfile
 import unittest
@@ -423,7 +424,7 @@ class AnEditGoesWhereTheConfigurationLives(unittest.TestCase):
     def test_on_a_workflow_it_is_that_workflow_s_file(self):
         with project("workflow: bugfix\n", {"bugfix": "commands: {}\n"}) as root:
             self.assertTrue(
-                config_write.config_path(root).endswith("workflows/bugfix.yml"))
+                config_write.config_path(root).endswith(os.path.join("workflows", "bugfix.yml")))
 
     def test_on_shipped_there_is_nowhere_to_write_and_it_says_so(self):
         with project("workflow: shipped\n") as root:

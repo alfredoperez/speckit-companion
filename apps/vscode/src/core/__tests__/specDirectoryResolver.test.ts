@@ -1,3 +1,4 @@
+import { itPosix } from './helpers/posix';
 import * as vscode from 'vscode';
 import {
     resolveSpecDirectories,
@@ -213,6 +214,12 @@ describe('isInsideSpecDirectory', () => {
             .toBe('apps/a/specs/001-x');
     });
 
+    it('reads a setting written with Windows backslashes', () => {
+        mockConfig(['apps\\*\\specs\\']);
+        expect(isInsideSpecDirectory('/workspace/apps/a/specs/001-x/spec.md', WORKSPACE))
+            .toBe('apps/a/specs/001-x');
+    });
+
     it('attributes a file to the spec folder inside a glob ending in a plain name', () => {
         mockConfig(['apps/*/specs']);
         expect(isInsideSpecDirectory('/workspace/apps/a/specs/001-x/checklists/requirements.md', WORKSPACE))
@@ -284,7 +291,7 @@ describe('deriveChangeRoot', () => {
 });
 
 describe('directoryHasMarkdown (tested indirectly via resolveSpecDirectories)', () => {
-    it('includes directory when it contains .md files', async () => {
+    itPosix('includes directory when it contains .md files', async () => {
         const readDir = mockWorkspace.fs.readDirectory as jest.Mock;
         readDir.mockReset();
         readDir.mockImplementation(async (uri: vscode.Uri) => {

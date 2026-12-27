@@ -61,23 +61,10 @@ class LegacyConsole(unittest.TestCase):
             result = subprocess.run([sys.executable, str(STATUS), "--feature-dir", str(spec)],
                                     cwd=root, capture_output=True, env=env)
             self.assertEqual(result.returncode, 0, result.stderr)
-            text = result.stdout.decode("cp1252")
+            text = result.stdout.decode("utf-8")
             line = next(l for l in text.splitlines() if l.startswith("RESOLUTION: "))
             self.assertEqual(json.loads(line[len("RESOLUTION: "):])["currentStep"], "plan")
-            self.assertIn("->", text)
-
-    def test_utf8_output_keeps_the_arrow(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-            spec = root / "specs" / "001-x"
-            spec.mkdir(parents=True)
-            subprocess.run([sys.executable, str(WRITER), "--feature-dir", str(spec), "--step", "plan", "--status", "planning"],
-                           cwd=root, check=True, capture_output=True)
-            env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
-            out = subprocess.run([sys.executable, str(STATUS), "--feature-dir", str(spec)],
-                                 cwd=root, capture_output=True, env=env).stdout.decode("utf-8")
-            self.assertIn("→", out)
+            self.assertIn("→", text)
 
 
 if __name__ == "__main__":

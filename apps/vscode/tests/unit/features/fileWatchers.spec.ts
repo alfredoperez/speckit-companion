@@ -1,3 +1,4 @@
+import { itPosix } from '../../../src/core/__tests__/helpers/posix';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
@@ -170,7 +171,7 @@ describe('setupWorktreeWatchers', () => {
             .filter(w => w.pattern instanceof vscode.RelativePattern && w.pattern.base === base);
     }
 
-    it('watches git\'s worktree list and each worktree\'s spec records', async () => {
+    itPosix('watches git\'s worktree list and each worktree\'s spec records', async () => {
         await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
 
         expect(watchersUnder('/repo/.git').map(w => w.pattern.pattern)).toEqual(['worktrees/*/HEAD']);
@@ -189,7 +190,7 @@ describe('setupWorktreeWatchers', () => {
         expect(specExplorer.refresh).toHaveBeenCalled();
     });
 
-    it('a removed worktree drops its watchers', async () => {
+    itPosix('a removed worktree drops its watchers', async () => {
         await setupWorktreeWatchers(context, specExplorer, specViewer, { appendLine: jest.fn() } as any, git);
         const [specWatcher] = watchersUnder('/wt/feat');
         (listOtherWorktrees as jest.Mock).mockResolvedValue([]);
@@ -201,7 +202,7 @@ describe('setupWorktreeWatchers', () => {
         expect(specWatcher.dispose).toHaveBeenCalled();
     });
 
-    it('watches the worktrees of every open project, and stops when one closes', async () => {
+    itPosix('watches the worktrees of every open project, and stops when one closes', async () => {
         const projects = tempProjects();
         const [api, web] = ['api', 'web'].map(name => projects.make(name, '.specify'));
         const output = { appendLine: jest.fn() } as any;

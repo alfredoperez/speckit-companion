@@ -310,7 +310,7 @@ class CodeBlockErrors(Repo):
         self.malformed(code("ts sketch src/a.ts", "let a;", pins=("pin " + "9" * 5000 + ": hi",)))
 
     def test_a_path_too_long_to_open_never_crashes(self):
-        self.assertEqual(self.rules(code("ts " + "a" * 300 + ".ts:1-1", "x")), [("WARNING", "unreadable")])
+        self.assertEqual(self.rules(code("ts " + "a" * 300 + ".ts:1-1", "x")), [("ERROR", "missing-file") if sys.platform == "win32" else ("WARNING", "unreadable")])
 
     def test_a_first_word_the_viewer_draws_its_own_way_is_not_a_code_block(self):
         for word in ("code", "Calls", "title=x"):

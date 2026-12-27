@@ -59,14 +59,15 @@ function warnLockUnavailable(target: string, reason: unknown): void {
     );
 }
 
-/** Python's `Path.resolve()`: symlinks followed as far as the path exists. */
+/** Python's `Path.resolve()`: symlinks followed as far as the path exists, and on Windows the spelling on disk. */
 function realPath(target: string): string {
+    const real = process.platform === 'win32' ? fs.realpathSync.native : fs.realpathSync;
     const abs = path.resolve(target);
     const trailing: string[] = [];
     let head = abs;
     for (;;) {
         try {
-            return path.join(fs.realpathSync(head), ...trailing);
+            return path.join(real(head), ...trailing);
         } catch {
             const parent = path.dirname(head);
             if (parent === head) {
@@ -195,13 +196,14 @@ function lockOwnerIsGone(owner: string): boolean {
  * replaced or momentarily unreadable, and deleting it there would drop a lock
  * another process now legitimately holds — the lost write this exists to stop.
  */
-async function reclaimLock(lock: string, owner: string | null): Promise<void> {
+async function reclaimLock(lock: string, owner: string | null, mine = false): Promise<void> {
     if (owner === null) return;
     try {
         if ((await readLockOwner(lock)) !== owner) {
             return;
         }
-        await fs.promises.unlink(lock);
+        // Windows refuses while a waiter reads the lock. Only our own is tried again (`rm` does, but only with `recursive`): by the next try, another waiter may have taken the one we saw.
+        await (mine ? fs.promises.rm(lock, { recursive: true, maxRetries: 10, retryDelay: 20 }) : fs.promises.unlink(lock));
     } catch {
         /* someone else got there first, or it is not ours to remove */
     }
@@ -256,13 +258,23 @@ async function acquireContextLock(target: string): Promise<string | null> {
     }
     const token = `${process.pid}:${pidScope()}:${crypto.randomBytes(8).toString('hex')}`;
     const giveUpAt = Date.now() + lockTiming.maxWaitMs;
+    let deniedSince: number | undefined;
     for (;;) {
         try {
             await fs.promises.writeFile(lock, token, { flag: 'wx' });
             startLockRefresh(lock, token);
             return token;
         } catch (err) {
-            if ((err as NodeJS.ErrnoException)?.code !== 'EEXIST') {
+            const code = (err as NodeJS.ErrnoException)?.code;
+            // Windows answers EPERM for a lock that is being removed this moment. After a second it is a folder we may not write to.
+            if (process.platform === 'win32' && code === 'EPERM') {
+                deniedSince ??= Date.now();
+                if (Date.now() - deniedSince < 1000) {
+                    await new Promise(resolve => setTimeout(resolve, lockTiming.pollMs));
+                    continue;
+                }
+            }
+            if (code !== 'EEXIST') {
                 warnLockUnavailable(target, (err as Error)?.message ?? err);
                 return null;
             }
@@ -293,7 +305,7 @@ async function releaseContextLock(target: string, token: string | null): Promise
     if (token) {
         const lock = specContextLockPath(target);
         stopLockRefresh(lock);
-        await reclaimLock(lock, token);
+        await reclaimLock(lock, token, true);
     }
 }
 

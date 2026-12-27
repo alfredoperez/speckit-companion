@@ -20,7 +20,7 @@ console.log(JSON.stringify({
 
 describe('the package in plain Node', () => {
     beforeAll(() => {
-        execFileSync('npm', ['run', 'build', '-w', 'speckit-viewer'], { cwd: root, stdio: 'ignore' });
+        execFileSync('npm', ['run', 'build', '-w', 'speckit-viewer'], { cwd: root, stdio: 'ignore', shell: process.platform === 'win32' });
     }, 120_000);
 
     it('imports /contract and /core by name, parses a record and renders a spec', () => {

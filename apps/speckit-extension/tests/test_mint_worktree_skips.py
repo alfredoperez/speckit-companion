@@ -1,5 +1,6 @@
 """--worktree steps aside where a new worktree makes no sense, and the spec is made in place."""
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -26,7 +27,7 @@ class WorktreeSkips(unittest.TestCase):
 
     def run_mint(self, cwd):
         return subprocess.run([sys.executable, str(MINT), "--short-name", "x", "--worktree"], cwd=cwd,
-                              capture_output=True, text=True, env={"PATH": "/usr/bin:/bin", "GIT_CEILING_DIRECTORIES": str(self.base)})
+                              capture_output=True, text=True, env={**os.environ, "GIT_CEILING_DIRECTORIES": str(self.base)})
 
     def siblings(self):
         return sorted(p.name for p in self.base.iterdir())

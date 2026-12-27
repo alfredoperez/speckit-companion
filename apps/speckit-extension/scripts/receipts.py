@@ -46,7 +46,7 @@ def changed_since(feature_dir: Path, tree: str, now: str | None) -> int | None:
         return 0
     try:
         out = subprocess.run(["git", "-C", str(feature_dir), "diff-tree", "-r", "--name-only", "-z", tree, now, *SCOPE],
-                             capture_output=True, text=True, check=True, timeout=20).stdout
+                             capture_output=True, encoding="utf-8", errors="replace", check=True, timeout=20).stdout
     except Exception:  # noqa: BLE001
         return None
     return len([n for n in out.split("\0") if n])
@@ -161,4 +161,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

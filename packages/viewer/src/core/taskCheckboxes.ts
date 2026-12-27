@@ -41,7 +41,7 @@ export function taskEntries(content: string): Array<{ id: string; checked: boole
 function* proseLinePairs(content: string): Generator<{ prose: string; raw: string }> {
     let openFence: string | null = null;
 
-    for (const rawLine of content.split('\n')) {
+    for (const rawLine of content.split(/\r?\n/)) {
         const fence = rawLine.match(FENCE_PATTERN)?.[1];
         if (openFence) {
             if (fence && fence[0] === openFence[0] && fence.length >= openFence.length) openFence = null;

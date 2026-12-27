@@ -84,7 +84,7 @@ def emission_paths(project_root: str, command: str) -> list:
     """
     found = []
     for area in sorted(KNOWN_AREAS):
-        path = os.path.join(project_root, area, entry_for(command, area))
+        path = os.path.normpath(os.path.join(project_root, area, entry_for(command, area)))
         if os.path.isfile(path):
             found.append(path)
     return found
@@ -194,7 +194,7 @@ def _sibling(project_root: str, area: str, exclude: str):
     seven agent formats from a spec nobody wrote down, and one of them is TOML;
     copying a file the installer actually produced is not a guess.
     """
-    directory = os.path.join(project_root, area)
+    directory = os.path.normpath(os.path.join(project_root, area))
     if not os.path.isdir(directory):
         return None
     style, _suffix = KNOWN_AREAS[area]
@@ -301,7 +301,7 @@ def create_command(project_root: str, command: str, built_body: str,
         header, sibling_entry = found
         sibling = (sibling_entry[len(DASHED_PREFIX):] if sibling_entry.startswith(DASHED_PREFIX)
                    else sibling_entry[len(PREFIX):].split(".")[0])
-        path = os.path.join(project_root, area, entry_for(command, area))
+        path = os.path.normpath(os.path.join(project_root, area, entry_for(command, area)))
         if os.path.exists(path):
             continue
         try:
@@ -366,16 +366,20 @@ def describe(written: list, created: list, unreached: list, project_root: str,
         # Named one by one on purpose. This file keeps the pipeline it had
         # before the edit, and a count would let somebody read "built 5
         # commands" as "every agent has the new one".
-        out.append(f"[build] left {os.path.relpath(path, project_root)} alone — this "
+        out.append(f"[build] left {_shown(path, project_root)} alone — this "
                    "format is not one the build can rewrite yet, so it still "
                    "carries the pipeline it had")
     return out
 
 
+def _shown(path: str, project_root: str) -> str:
+    return os.path.relpath(path, project_root).replace(os.sep, "/")
+
+
 def _area_of(path: str, project_root: str) -> str:
     """Which known area a written emission belongs to."""
-    rel = os.path.relpath(path, project_root)
+    rel = _shown(path, project_root)
     for area in KNOWN_AREAS:
-        if rel.startswith(area + os.sep):
+        if rel.startswith(area + "/"):
             return area
     return os.path.dirname(rel)

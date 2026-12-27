@@ -1,3 +1,4 @@
+import { itPosix } from '../../core/__tests__/helpers/posix';
 import * as fs from 'fs';
 import * as vscode from 'vscode';
 import { Timing } from '../../core/constants';
@@ -58,7 +59,7 @@ describe('a terminal provider dispatching into a shell that is still starting', 
         expect(terminal.__commands()).toEqual([expect.stringMatching(/^claude .*"\/speckit-constitution"$/)]);
     });
 
-    it('Run Setup types nothing past the old one-minute cap, and sends the whole command when Run is clicked', async () => {
+    itPosix('Run Setup types nothing past the old one-minute cap, and sends the whole command when Run is clicked', async () => {
         jest.useFakeTimers();
         try {
             const provider = new ClaudeCodeProvider({} as vscode.ExtensionContext, { appendLine: jest.fn() } as unknown as vscode.OutputChannel);

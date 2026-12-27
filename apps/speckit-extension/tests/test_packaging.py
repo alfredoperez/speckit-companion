@@ -133,7 +133,7 @@ class TestGateFailsOnDrift(unittest.TestCase):
     def test_a_command_file_the_manifest_declares_but_disk_lacks_fails(self):
         declared = pm.declared_command_files() + [str(SCRIPTS.parent / "commands" / "gone.md")]
         with mock.patch.object(pm, "declared_command_files", lambda: declared):
-            self.assertProblem(pm.check(), "command file absent: commands/gone.md")
+            self.assertProblem(pm.check(), "command file absent: " + os.path.join("commands", "gone.md"))
 
     def test_a_negation_removed_from_vscodeignore_is_stripped_from_the_vsix(self):
         widened = frozenset(pm.vsix_closure() | {"ghost-sibling.py"})

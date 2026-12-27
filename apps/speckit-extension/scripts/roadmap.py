@@ -155,8 +155,6 @@ def main() -> int:
     parser.add_argument("--feature-dir", required=True, help="the spec folder that becomes the parent")
     parser.add_argument("--answer", required=True, help="what the person said when asked to split")
     args = parser.parse_args()
-    for stream in (sys.stdin, sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
     root = wc._repo_root()
     try:
         parent = wc.resolve_feature_dir(root, args.feature_dir)
@@ -183,4 +181,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

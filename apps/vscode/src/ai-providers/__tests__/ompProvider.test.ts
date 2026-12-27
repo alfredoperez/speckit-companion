@@ -1,3 +1,4 @@
+import { itPosix } from '../../core/__tests__/helpers/posix';
 import * as vscode from 'vscode';
 import { MARKER_CLOSE, MARKER_OPEN } from '../promptPreamble';
 import { OmpProvider } from '../ompProvider';
@@ -22,7 +23,7 @@ describe('OmpProvider', () => {
         });
     });
 
-    it('dispatches an interactive positional message and isolates the context preamble', async () => {
+    itPosix('dispatches an interactive positional message and isolates the context preamble', async () => {
         (createTempFile as jest.Mock)
             .mockResolvedValueOnce('/tmp/prompt.md')
             .mockResolvedValueOnce('/tmp/system.md');
@@ -42,7 +43,7 @@ describe('OmpProvider', () => {
         expect(plan.tempFiles).toEqual(['/tmp/prompt.md', '/tmp/system.md']);
     });
 
-    it('uses print mode for headless dispatch', async () => {
+    itPosix('uses print mode for headless dispatch', async () => {
         (createTempFile as jest.Mock).mockResolvedValueOnce('/tmp/background-prompt.md');
         const provider = new OmpProvider({} as any, {} as any) as OmpDispatchInternals;
 

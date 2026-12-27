@@ -1,3 +1,4 @@
+import { itPosix } from '../../../core/__tests__/helpers/posix';
 import * as vscode from 'vscode';
 import { registerSpecKitCommands } from '../specCommands';
 
@@ -253,7 +254,7 @@ describe('bulk status command handlers', () => {
         contextValue,
     });
 
-    it('markCompleted on 3-item selection calls setStatus 3x, refreshes once, shows plural toast', async () => {
+    itPosix('markCompleted on 3-item selection calls setStatus 3x, refreshes once, shows plural toast', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.markCompleted')!;
@@ -282,7 +283,7 @@ describe('bulk status command handlers', () => {
         expect(NotificationUtils.showAutoDismissNotification).toHaveBeenCalledWith('1 spec marked as completed');
     });
 
-    it('archive follows bulk semantics', async () => {
+    itPosix('archive follows bulk semantics', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.archive')!;
@@ -333,7 +334,7 @@ describe('bulk status command handlers', () => {
         expect(lastMockExplorer.refresh).not.toHaveBeenCalled();
     });
 
-    it('reactivate on a mixed [active, completed] selection only reactivates the completed target', async () => {
+    itPosix('reactivate on a mixed [active, completed] selection only reactivates the completed target', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.reactivate')!;
@@ -383,7 +384,7 @@ describe('bulk status command handlers', () => {
         expect(NotificationUtils.showAutoDismissNotification).toHaveBeenCalledWith('3 specs archived');
     });
 
-    it('a group action reaches the slices under a parent', async () => {
+    itPosix('a group action reaches the slices under a parent', async () => {
         const handlers = captureCommandHandlers(createMockContext(), { selection: [] });
         (readSpecContextSyncSafe as jest.Mock)
             .mockReturnValueOnce({ status: 'draft' })
@@ -425,7 +426,7 @@ describe('speckit.specs.setStatus command handler', () => {
         expect(handlers.has('speckit.specs.setStatus')).toBe(true);
     });
 
-    it('on pick + confirm: writes the chosen status through forceStatus authored by:user, then refreshes', async () => {
+    itPosix('on pick + confirm: writes the chosen status through forceStatus authored by:user, then refreshes', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.setStatus')!;
@@ -565,7 +566,7 @@ describe('speckit.specs.reveal command handler', () => {
         expect(handlers.has('speckit.specs.reveal')).toBe(true);
     });
 
-    it('calls revealFileInOS with absolute folder URI resolved from specPath', async () => {
+    itPosix('calls revealFileInOS with absolute folder URI resolved from specPath', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -580,7 +581,7 @@ describe('speckit.specs.reveal command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/my-spec');
     });
 
-    it('falls back to specs/<label> when specPath is undefined', async () => {
+    itPosix('falls back to specs/<label> when specPath is undefined', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -595,7 +596,7 @@ describe('speckit.specs.reveal command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/foo');
     });
 
-    it('shows error and does not call revealFileInOS when folder is missing', async () => {
+    itPosix('shows error and does not call revealFileInOS when folder is missing', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -613,7 +614,7 @@ describe('speckit.specs.reveal command handler', () => {
         );
     });
 
-    it('calls revealFileInOS with file URI when item has filePath', async () => {
+    itPosix('calls revealFileInOS with file URI when item has filePath', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -628,7 +629,7 @@ describe('speckit.specs.reveal command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/080-foo/spec.md');
     });
 
-    it('falls back to specPath when filePath is undefined', async () => {
+    itPosix('falls back to specPath when filePath is undefined', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -643,7 +644,7 @@ describe('speckit.specs.reveal command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/080-foo');
     });
 
-    it('shows error when filePath does not exist', async () => {
+    itPosix('shows error when filePath does not exist', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.reveal')!;
@@ -693,7 +694,7 @@ describe('speckit.specs.revealInExplorer command handler', () => {
         expect(handlers.has('speckit.specs.revealInExplorer')).toBe(true);
     });
 
-    it('calls revealInExplorer with file URI when item has filePath', async () => {
+    itPosix('calls revealInExplorer with file URI when item has filePath', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.revealInExplorer')!;
@@ -708,7 +709,7 @@ describe('speckit.specs.revealInExplorer command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/080-foo/spec.md');
     });
 
-    it('falls back to specPath when filePath is undefined', async () => {
+    itPosix('falls back to specPath when filePath is undefined', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.revealInExplorer')!;
@@ -723,7 +724,7 @@ describe('speckit.specs.revealInExplorer command handler', () => {
         expect(revealCall![1].fsPath).toBe('/ws/specs/080-foo');
     });
 
-    it('shows error when target does not exist', async () => {
+    itPosix('shows error when target does not exist', async () => {
         const context = createMockContext();
         const handlers = captureCommandHandlers(context);
         const handler = handlers.get('speckit.specs.revealInExplorer')!;

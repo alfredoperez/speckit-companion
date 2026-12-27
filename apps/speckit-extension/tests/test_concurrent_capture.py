@@ -77,6 +77,7 @@ class APidOnlySpeaksInsideItsOwnScope(unittest.TestCase):
         # pid : scope : nonce — the reader needs all three to judge the first.
         self.assertIn(self.sc._pid_scope(), f"1:{self.sc._pid_scope()}:abc")
 
+    @unittest.skipIf(sys.platform == "win32", "Windows has no safe way to ask, so nothing is ever claimed gone")
     def test_a_dead_pid_in_our_own_scope_is_gone(self):
         import os
 
@@ -96,6 +97,21 @@ class APidOnlySpeaksInsideItsOwnScope(unittest.TestCase):
 
 
 class AnUnreadableOwnerIsNotAReasonToReclaim(unittest.TestCase):
+    def test_a_refused_delete_never_removes_the_next_writers_lock(self):
+        from unittest import mock
+
+        sys.path.insert(0, str(EXT / "scripts"))
+        import spec_context
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "x.lock"
+            lock.write_text("dead", encoding="utf-8")
+
+            unlink = mock.Mock(side_effect=[PermissionError("another process has it open"), None])
+            with mock.patch.object(Path, "unlink", unlink), mock.patch.object(spec_context.os, "name", "nt"):
+                spec_context._reclaim_lock(lock, "dead")
+            self.assertEqual(unlink.call_count, 1)
+
     def test_reclaim_does_nothing_without_an_owner(self):
         sys.path.insert(0, str(EXT / "scripts"))
         import spec_context

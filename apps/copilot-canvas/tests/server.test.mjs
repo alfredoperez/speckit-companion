@@ -1177,7 +1177,7 @@ describe('the board\'s own record writer', () => {
     it('takes the lock the other writers take, and stands back while a live writer holds it', () => {
         const { root, file, spec, read } = project(SPECIFIED);
         const lock = recordLockPath(file);
-        assert.match(lock, /speckit-companion-locks\/[0-9a-f]{32}\.lock$/);
+        assert.match(lock.replaceAll('\\', '/'), /speckit-companion-locks\/[0-9a-f]{32}\.lock$/);
         mkdirSync(join(lock, '..'), { recursive: true });
         writeFileSync(lock, `${process.pid}:some-other-scope:abc`);
         try {

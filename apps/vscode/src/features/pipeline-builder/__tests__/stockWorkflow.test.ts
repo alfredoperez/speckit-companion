@@ -85,7 +85,7 @@ describe('the stock workflow read from a project', () => {
             id: 'speckit',
             name: 'Full SDD Cycle',
             description: 'Runs specify → plan with a review gate',
-            path: path.join('.specify', 'workflows', 'speckit', 'workflow.yml'),
+            path: path.posix.join('.specify', 'workflows', 'speckit', 'workflow.yml'),
             drawn: true,
         }]);
     });
@@ -261,7 +261,7 @@ describe('the stock workflow read from a project', () => {
             .toEqual(['spec-template.md', 'plan-template.md', 'house-template.md']);
         expect(view.templates[0]).toMatchObject({
             label: 'Spec',
-            path: path.join('.specify', 'templates', 'spec-template.md'),
+            path: path.posix.join('.specify', 'templates', 'spec-template.md'),
             command: 'speckit.specify',
         });
         expect(view.templates[0].note).not.toContain('speckit');
@@ -362,9 +362,9 @@ describe('the files the board will open', () => {
         write(root, '.specify/workflows/speckit/workflow.yml', WORKFLOW);
 
         for (const rel of [
-            path.join('.specify', 'templates', 'spec-template.md'),
-            path.join('.specify', 'extensions.yml'),
-            path.join('.specify', 'workflows', 'speckit', 'workflow.yml'),
+            path.posix.join('.specify', 'templates', 'spec-template.md'),
+            path.posix.join('.specify', 'extensions.yml'),
+            path.posix.join('.specify', 'workflows', 'speckit', 'workflow.yml'),
         ]) {
             expect(stockFileToOpen(root, rel)).toBe(path.join(root, rel));
         }
@@ -390,9 +390,9 @@ describe('the files the board will open', () => {
         write(root, 'package.json', '{}');
 
         for (const rel of [
-            path.join('.specify', 'companion.yml'),
+            path.posix.join('.specify', 'companion.yml'),
             'package.json',
-            path.join('.specify', 'templates', '..', '..', 'package.json'),
+            path.posix.join('.specify', 'templates', '..', '..', 'package.json'),
             path.join('..', 'elsewhere', 'secrets.env'),
             '',
         ]) {
@@ -450,7 +450,7 @@ describe('which template layer is in force', () => {
         expect(template(root, 'spec-template.md')).toMatchObject({
             inForce: 'core',
             layers: [{ kind: 'core', source: '', strategy: 'replace',
-                path: path.join('.specify', 'templates', 'spec-template.md') }],
+                path: path.posix.join('.specify', 'templates', 'spec-template.md') }],
         });
     });
 
@@ -462,7 +462,7 @@ describe('which template layer is in force', () => {
         const spec = template(root, 'spec-template.md');
         expect(spec.inForce).toBe('override');
         expect(spec.layers!.map(layer => layer.kind)).toEqual(['override', 'preset', 'core']);
-        expect(spec.path).toBe(path.join('.specify', 'templates', 'spec-template.md'));
+        expect(spec.path).toBe(path.posix.join('.specify', 'templates', 'spec-template.md'));
     });
 
     it('is the preset with the lowest priority that replaces it', () => {
@@ -516,7 +516,7 @@ describe('which template layer is in force', () => {
 
         const review = template(root, 'review-template.md');
         expect(review).toMatchObject({ inForce: 'override', label: 'review' });
-        expect(review.path).toBe(path.join('.specify', 'templates', 'overrides', 'review-template.md'));
+        expect(review.path).toBe(path.posix.join('.specify', 'templates', 'overrides', 'review-template.md'));
         expect(stockFileToOpen(root, review.path)).not.toBeNull();
     });
 });

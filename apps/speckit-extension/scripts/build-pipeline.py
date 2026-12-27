@@ -979,7 +979,7 @@ def main() -> int:
         fh.write("\n")
 
     print(f"[build] wrote {len(bodies)} command bodies + the manifest to "
-          f"{os.path.relpath(out_dir, project)}")
+          f"{out_dir if args.out else DEFAULT_OUT_REL}")
 
     # The bodies above are the extension's copy, and nothing dispatches it. What
     # an assistant loads is the emission the installer rendered into that agent's
@@ -1000,4 +1000,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    from spec_context import utf8_streams
+
+    utf8_streams()
     sys.exit(main())

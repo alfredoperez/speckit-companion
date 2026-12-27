@@ -16,12 +16,21 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 _spec = importlib.util.spec_from_file_location("capture", SCRIPTS / "capture.py")
 capture = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(capture)
+
+
+def py(*lines: str) -> str:
+    """A command that runs these lines, the same in `sh` and in Windows' `cmd`."""
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as script:
+        script.write("\n".join(lines))
+    unittest.addModuleCleanup(Path(script.name).unlink)
+    return f'"{sys.executable}" "{script.name}"'
 
 
 class RunningAVerification(unittest.TestCase):
@@ -42,7 +51,7 @@ class RunningAVerification(unittest.TestCase):
     def test_a_failure_shows_why_so_nobody_runs_the_suite_again_to_find_out(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            capture.run_verification("Suite", "for i in $(seq 1 99); do echo line $i; done; exit 1")
+            capture.run_verification("Suite", py("for i in range(1, 100): print('line', i)", "raise SystemExit(1)"))
         shown = err.getvalue()
         self.assertIn("line 99", shown)
         self.assertNotIn("line 50\n", shown)
@@ -56,16 +65,19 @@ class RunningAVerification(unittest.TestCase):
         self.assertNotEqual(v["exitCode"], 0)
 
     def test_output_is_kept_as_a_tail_not_a_log(self):
-        v = capture.run_verification("Chatty", "for i in $(seq 1 200); do echo line $i; done")
+        v = capture.run_verification("Chatty", py("for i in range(1, 201): print('line', i)"))
         self.assertLessEqual(len(v["result"]), 300)
         self.assertIn("line 200", v["result"])
 
     def test_the_home_folder_stays_out_of_the_record(self):
-        v = capture.run_verification("Prints a path", 'echo "failed in $HOME/app/a.test.ts"; exit 1')
+        v = capture.run_verification("Prints a path", py(
+            "from pathlib import Path", "print(f'failed in {Path.home()}/app/a.test.ts')", "raise SystemExit(1)"))
         self.assertEqual(v["result"], "failed in ~/app/a.test.ts")
         home = str(Path.home())
         v = capture.run_verification("Names a path", f"echo {home}/app {home}2/app")
         self.assertEqual(v["command"], f"echo ~/app {home}2/app")
+        with mock.patch.object(capture.Path, "home", return_value="C:\\Users\\sam"):
+            self.assertEqual(capture._without_home(r"C:\Users\sam\app C:/Users/sam/app C:\\Users\\sam\\app C:/Users/sam2"), r"~\app ~/app ~\\app C:/Users/sam2")
 
     def test_a_failure_keeps_the_reason_printed_above_the_totals(self):
         v = capture.run_verification("Suite", "echo the-reason; for i in 1 2 3 4 5; do echo total $i; done; exit 1")
@@ -76,7 +88,7 @@ class RunningAVerification(unittest.TestCase):
         self.assertTrue(v["result"].endswith("second-step-failed"))
 
     def test_it_times_out_rather_than_hanging_the_run(self):
-        v = capture.run_verification("Hangs", "echo got-this-far; sleep 30", timeout=1)
+        v = capture.run_verification("Hangs", py("import time; print('got-this-far', flush=True); time.sleep(30)"), timeout=1)
         self.assertEqual(v["exitCode"], 124)
         self.assertEqual(v["result"], "got-this-far · timed out after 1s")
 

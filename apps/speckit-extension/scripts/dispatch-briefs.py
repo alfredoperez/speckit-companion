@@ -331,6 +331,9 @@ def main() -> int:
 
 if __name__ == "__main__":
     try:
+        from spec_context import utf8_streams
+
+        utf8_streams()
         sys.exit(main())
     except Exception as exc:  # noqa: BLE001 — a dispatch helper must never fail the step
         print(f"[dispatch-briefs] skipped: {exc}", file=sys.stderr)
