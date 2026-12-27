@@ -591,6 +591,8 @@ export type DocReviewAction =
           choice: 'keep' | 'overrule' | 'answer';
           lineNum: number;
           lineContent: string;
+          /** The person's words, which Overrule and Answer need. */
+          text?: string;
       }
     // A pick on the decision card; `option` is its letter
     | {
@@ -599,7 +601,7 @@ export type DocReviewAction =
           lineNum: number;
           lineContent: string;
       }
-    // An answer to the question the plan stopped at; without one, the host asks for the person's own words
+    // An answer to the question the plan stopped at; a host without a text box of its own sends none
     | {
           type: 'answerPlan';
           answer?: string;
@@ -610,6 +612,8 @@ export type DocReviewAction =
           step: number;
           result: 'pass' | 'fail' | 'skip' | 'none';
           lineNum: number;
+          /** What did not work, or why it was skipped, which Fail and Skip need. */
+          note?: string;
       }
     // Send the failed verify.md steps to the assistant
     | {

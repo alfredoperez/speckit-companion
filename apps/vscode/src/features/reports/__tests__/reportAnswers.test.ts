@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { buildAnswerPrompt, stageReportAnswer } from '../reportAnswers';
+import { buildAnswerPrompt, sentAnswersOf, stageReportAnswer } from '../reportAnswers';
 
 describe('stageReportAnswer', () => {
     let root: string;
@@ -31,6 +31,15 @@ describe('stageReportAnswer', () => {
         expect(fs.readFileSync(path.join(root, first), 'utf8')).toContain('Since the March release.');
 
         expect(fs.readFileSync(path.join(root, staged), 'utf8')).toBe('## Question\nWho asked?\n\n## Answer\nSupport, twice.\n\n');
+    });
+
+    it('still knows an answer after the page was closed, for a day, and only for its own item', () => {
+        const documents = ['assessment', 'fix'];
+        answer('Since when?', 'Since March.\n\nMaybe earlier.');
+        stageReportAnswer(root, { kind: 'bug', slug: 'total-wrong-again', document: 'fix', question: 'Who asked?', answer: 'Support.' });
+
+        expect(sentAnswersOf(root, 'bug', 'total-wrong', documents)).toEqual({ 'since when': 'Since March.\n\nMaybe earlier.' });
+        expect(sentAnswersOf(root, 'bug', 'total-wrong', documents, Date.now() + 25 * 60 * 60 * 1000)).toEqual({});
     });
 
     it('refuses to write through a cache folder that links outside the project', () => {

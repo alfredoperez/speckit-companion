@@ -728,7 +728,7 @@ describe('messageHandlers - answering an open question on a report', () => {
     it.each([
         ['empty', ''],
         ['only spaces', '   '],
-        ['over 500 characters', 'q'.repeat(501)],
+        ['over 4000 characters', 'q'.repeat(4001)],
         ['not text', 12],
     ])('drops a question that is %s', async (_name, question) => {
         const dir = makeItem('bugs', 'total-wrong', { assessment: BUG_ASSESSMENT });

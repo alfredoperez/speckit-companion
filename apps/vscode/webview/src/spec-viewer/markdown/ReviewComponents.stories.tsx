@@ -110,6 +110,21 @@ export const SpecDecisionsNeeded: Story = {
     args: { md: specReview },
 };
 
+export const AnswerInTheRow: Story = {
+    name: 'Decisions needed: the answer box open',
+    args: { md: specReview, press: '[data-rf-choice="answer"]' },
+};
+
+export const AnswerInTheRowNarrow: Story = {
+    name: 'Decisions needed: the answer box in a narrow pane',
+    args: { md: specReview, press: '[data-rf-choice="overrule"]', width: 380 },
+};
+
+export const FailInTheRow: Story = {
+    name: 'Verify checklist: Fail asks in its row',
+    args: { md: steps(['x', ' ', ' ', ' ']), press: '[data-step="2"] [data-vc-result="fail"]' },
+};
+
 export const PlanDecisionsNeeded: Story = {
     name: 'Decisions needed: plan with its approach settled',
     args: { md: planReview },

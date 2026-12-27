@@ -55,14 +55,36 @@ function field(fields: ReportField[], term: string): string {
     return fields.find((entry) => entry.term.toLowerCase().startsWith(term))?.text ?? '';
 }
 
-/** The questions that block a decision as rows. One the file marks as open can be answered. */
-function blockingQuestions(text: string, elsewhere: AskedElsewhere): { questionsHtml?: string; questionCount: number } {
+function blockingItems(text: string): string[] {
     const lines = text.split('\n');
     const list = lines.findIndex(line => /^\s*(?:[-*+]|\d+[.)])\s/.test(line));
     const before = filled((list < 0 ? lines : lines.slice(0, list)).join('\n'));
-    const items = [...new Set([before, ...parseItems(text)].map(item => item.replace(/\s+/g, ' ').trim()).filter(item => item && !/^\[NEEDS CLARIFICATION:?\s*\]$/i.test(item)))];
+    return [...new Set([before, ...parseItems(text)].map(item => item.replace(/\s+/g, ' ').trim()).filter(item => item && !/^\[NEEDS CLARIFICATION:?\s*\]$/i.test(item)))];
+}
+
+const MARKED = /\[NEEDS CLARIFICATION/i;
+
+/** The items that ask without a marker. Beside a marked one, only a line that ends in a question mark asks: the others are notes. A line that leads into the list and "None" ask nothing. */
+function askedUnmarked(items: string[]): string[] {
+    const beside = items.some(item => MARKED.test(item));
+    return items.filter(item => !MARKED.test(item) && (beside ? /\?$/.test(item) : !/:$/.test(item) && !/^(?:none|n\/a)\b[^?]*$/i.test(item)));
+}
+
+const clarificationSection = (doc: ReportDoc) => findSection(doc, 'If needs-clarification') ?? findSection(doc, 'If needs clarification');
+
+/** The questions a decision waits on that its file does not mark as open, as the page's Answer sends them. */
+export function unmarkedBlockingQuestions(text: string): string[] {
+    if (knownValue(IDEA_VERDICTS, parseReportHeader(text).fields.get('verdict')) !== 'needs-clarification') return [];
+    const section = clarificationSection(parseReportDoc(text));
+    return section ? askedUnmarked(blockingItems(field(parseFields(section.body), 'blocking question'))) : [];
+}
+
+/** The questions that block a decision as rows, each with an Answer. */
+function blockingQuestions(text: string, elsewhere: AskedElsewhere): { questionsHtml?: string; questionCount: number } {
+    const items = blockingItems(text);
     if (!items.length) return { questionCount: 0 };
-    const { html, rows, asked } = questionListHtml(items, elsewhere);
+    const unmarked = askedUnmarked(items);
+    const { html, rows, asked } = questionListHtml(items, elsewhere, item => unmarked.includes(item));
     return { questionsHtml: html, questionCount: asked || rows };
 }
 
@@ -80,7 +102,7 @@ function closingFor(doc: ReportDoc, verdict: IdeaVerdict, elsewhere: AskedElsewh
         return fields.length ? { verdict, fields } : undefined;
     }
     if (verdict === 'needs-clarification') {
-        const section = findSection(doc, 'If needs-clarification') ?? findSection(doc, 'If needs clarification');
+        const section = clarificationSection(doc);
         const fields = section ? parseFields(section.body) : [];
         const questions = blockingQuestions(field(fields, 'blocking question'), elsewhere);
         const revisit = revisitStage(field(fields, 'revisit stage'));

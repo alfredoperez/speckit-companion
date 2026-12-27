@@ -7887,6 +7887,14 @@
 :where(.sk-viewer) #markdown-content .sk-rf-row > .line-comment-slot {
   grid-column: 1 / -1;
 }
+:where(.sk-viewer) #markdown-content .sk-answer-slot {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+:where(.sk-viewer) #markdown-content .sk-answer-slot .inline-editor {
+  width: 100%;
+  margin: 0;
+}
 :where(.sk-viewer) #markdown-content .sk-rf-row[data-field=unknown],
 :where(.sk-viewer) #markdown-content .sk-rf-row[data-field=unknown]:hover {
   background: var(--sk-warning-subtle);

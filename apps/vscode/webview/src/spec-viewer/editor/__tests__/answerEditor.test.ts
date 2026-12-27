@@ -151,13 +151,20 @@ describe('answering an open question on a read-only report', () => {
         expect(document.querySelectorAll('.rp-question__answer')).toHaveLength(1);
     });
 
-    it('shows an answer already sent on a page drawn later', () => {
+    it('shows an answer already sent on a page drawn later, and lets the person answer again', async () => {
         navState.value = { currentDoc: 'intake', report: { kind: 'idea', sent: { 'since when': 'March.' } } } as never;
         showReport();
         showSentAnswers();
 
-        expect(question(1).querySelector('.rp-question__reply')?.textContent).toBe('March.');
-        expect(answerButton(0)).not.toBeNull();
+        expect(question(1).querySelector('.rp-question__reply')?.textContent).toBe('March. Answer again');
+        expect(answerButton(0).textContent).toBe('Answer');
+
+        answerButton(1).click();
+        await typeAnswer('April.');
+        (document.querySelector('.editor-add') as HTMLButtonElement).click();
+        expect(postMessage).toHaveBeenCalledWith(expect.objectContaining({ question: 'since when?', answer: 'April.' }));
+        expect(question(1).querySelectorAll('.rp-question__reply')).toHaveLength(1);
+        expect(question(1).querySelector('.rp-question__reply')?.textContent).toBe('April.');
     });
 
     it('answers a question shown on the Story in the test it comes from', async () => {

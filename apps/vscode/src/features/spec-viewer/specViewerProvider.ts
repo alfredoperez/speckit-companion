@@ -85,6 +85,7 @@ import { isReportPath, reportDirectoryOf, reportDocuments, type ReportSet } from
 import { REPORT_SETS, readReportPanel, specsFromIdea, type ReportSetId } from "./reportPanels";
 import { askedElsewhere } from "../reports/asking";
 import { drawReport } from "../reports/drawReport";
+import { sentAnswersOf } from "../reports/reportAnswers";
 import { featureSpecPath } from "../specs/featureSpecPath";
 import { noteSpecDispatch, resolveSpecAssistant } from "../specs/specAssistant";
 import { getSpecTerminal } from "../specs/specTerminals";
@@ -811,7 +812,7 @@ export class SpecViewerProvider {
       undefined,     // assistantName
       false,         // hasTerminal
       report?.actions ?? [],
-      report ? { kind: report.kind, page, results: report.results, sent: instance.state.sentAnswers, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
+      report ? { kind: report.kind, page, results: report.results, sent: { ...(projectRoot && sentAnswersOf(projectRoot, report.kind, report.slug, set.kinds)), ...instance.state.sentAnswers }, ...(report.badgeTone && { badgeTone: report.badgeTone }), ...(specs.length > 0 && { specs }) } : { kind: reportSet === "ideas" ? "idea" : "bug" },
     );
 
     this.outputChannel.appendLine(
@@ -1408,7 +1409,7 @@ export class SpecViewerProvider {
           : undefined;
         const derivedVs = deriveViewerState(specCtx, active, wfSteps, converge);
         derivedVs.openQuestions = openQuestionsOf(
-          await fs.promises.readFile(path.join(specDirectory, "spec.md"), "utf-8").catch(() => "")
+          await fs.promises.readFile(featureSpecPath(specDirectory), "utf-8").catch(() => "")
         );
         derivedVs.planQuestion = openPlanQuestion(specDirectory, specCtx);
         // Coverage is the same shape of enrichment: the derivation cannot open a

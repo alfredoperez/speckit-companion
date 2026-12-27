@@ -116,17 +116,6 @@ describe('a person reviews a spec or a plan', () => {
         expect(changed(doc)).toBe(true);
     });
 
-    it('an answer typed after switching tabs counts for the document it answers', async () => {
-        const state = { currentDocument: 'spec' };
-        (vscode.window.showInputBox as jest.Mock).mockImplementation(async () => {
-            state.currentDocument = 'plan';
-            return 'Two teams share them.';
-        });
-        await send({ type: 'reviewChoice', field: 'assumption', choice: 'overrule', lineContent: '- **Check this assumption:** Nobody shares filters today.', lineNum: 5 }, state);
-        expect(Object.keys(record().reviews ?? {})).toEqual(['spec']);
-        expect(record().reviewComments).toContainEqual(expect.objectContaining({ doc: 'spec', comment: 'Overrule: Two teams share them.' }));
-    });
-
     it('records nothing for tasks, or on a read-only spec', async () => {
         await send({ type: 'markReviewed' }, 'tasks');
         await send({ type: 'markReviewed' }, 'spec', true);

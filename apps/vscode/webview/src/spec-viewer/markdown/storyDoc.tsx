@@ -3,6 +3,7 @@ import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setT
 import { setupDocControls } from 'speckit-viewer/view/docControls';
 import { applyHighlighting, initializeMermaid } from '../highlighting';
 import { resolveLedgerRefs } from './ledger/refs';
+import { setupAnswerActions } from '../editor/answerEditor';
 import { setupLedgerRefs } from '../ledgerRefs';
 import { applySavedChoices, setupDocReview, type SavedChoices } from 'speckit-viewer/view/docReview';
 
@@ -20,9 +21,11 @@ export interface MarkdownDocProps {
     saved?: { doc: string } & SavedChoices;
     /** Opens this option's picture. */
     openOption?: string;
+    /** Presses this button, such as Answer, which opens its text box. */
+    press?: string;
 }
 
-export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOption }: MarkdownDocProps) {
+export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOption, press }: MarkdownDocProps) {
     setCurrentTask(currentTask ?? null);
     setHasSpecContext(false);
     setTaskSummaries(summaries ?? null);
@@ -33,6 +36,7 @@ export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOpti
         setupLedgerRefs();
         setupDocControls();
         setupDocReview();
+        setupAnswerActions();
         const id = requestAnimationFrame(() => {
             applyHighlighting();
             initializeMermaid();
@@ -41,6 +45,7 @@ export function MarkdownDoc({ md, summaries, currentTask, width, saved, openOpti
             resolveLedgerRefs(root);
             if (saved) applySavedChoices(root, saved, saved.doc);
             if (openOption) root.querySelector<HTMLButtonElement>(`[data-dc-open="${openOption}"]`)?.click();
+            if (press) root.querySelector<HTMLElement>(press)?.click();
         });
         return () => cancelAnimationFrame(id);
     }, [html]);
