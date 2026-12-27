@@ -27,7 +27,7 @@ import type { RecordStage } from 'speckit-viewer/node/bugs/bugRecord';
 import type { ReportNav, LinkedSpec } from 'speckit-viewer/core/reports/reportPageModel';
 import { BUG_FIX_STATUSES, BUG_TEST_RESULTS, BUG_VERDICTS } from 'speckit-viewer/core/bugs/bugValues';
 import { IDEA_STAGES, IDEA_VERDICTS } from 'speckit-viewer/core/ideas/ideaValues';
-import { bugActions, ideaActions, type ReportAction } from '../../../../src/features/processes/processActions';
+import { bugActions, ideaActions, type ReportAction } from 'speckit-viewer/node/reports/reportActions';
 
 import cartAssessment from '../../../../tests/fixtures/bug-reports/.specify/bugs/cart-total-skips-first/assessment.md?raw';
 import cartFix from '../../../../tests/fixtures/bug-reports/.specify/bugs/cart-total-skips-first/fix.md?raw';

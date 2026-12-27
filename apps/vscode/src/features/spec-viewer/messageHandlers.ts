@@ -68,7 +68,8 @@ import { keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, s
 import { isFeatureSpecFile, stepDocType } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";
-import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../processes/processActions";
+import { commandForAction, isPromptSafeSlug, reportPrompt } from "speckit-viewer/node/reports/reportActions";
+import { specDescriptionOf } from "speckit-viewer/node/reports/reportPanel";
 import { reportFile } from "speckit-viewer/node/reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
 import { lineageFor, resolveSpecLink, roadmapOf } from "../specs/specLineage";
@@ -1124,26 +1125,6 @@ async function showFileBeside(
   }
 }
 
-/** A folder name that is safe to place in a prompt as it stands. */
-const PROMPT_SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-
-function firstRationaleParagraph(decisionPath: string | undefined): string {
-  if (!decisionPath) return "";
-  let lines: string[];
-  try {
-    lines = fs.readFileSync(decisionPath, "utf-8").split(/\r?\n/);
-  } catch {
-    return "";
-  }
-  const heading = lines.findIndex(line => /^##\s+Verdict & Rationale\s*$/.test(line));
-  if (heading === -1) return "";
-  const rest = lines.slice(heading + 1);
-  const start = rest.findIndex(line => line.trim() !== "");
-  if (start === -1 || rest[start].startsWith("#")) return "";
-  const end = rest.findIndex((line, i) => i > start && (line.trim() === "" || line.startsWith("#")));
-  return rest.slice(start, end === -1 ? undefined : end).join(" ").trim();
-}
-
 /** A bug or idea page's footer button. The id is checked against what the item's files offer right now. */
 async function handleReportAction(
   specDirectory: string,
@@ -1179,30 +1160,20 @@ async function handleReportAction(
   }
 
   if (action.id === "idea.createSpec") {
-    const decision = item.kind === "idea" ? (item.page as IdeaDecision | undefined) : undefined;
-    const description = ideaSpecDescription({
-      title: item.title,
-      folder: item.folder,
-      rationale: [decision?.lead, decision?.rationale].filter(Boolean).join(" ") || firstRationaleParagraph(item.decisionPath),
-      decision,
-    });
-    await vscode.commands.executeCommand("speckit.openSpecEditor", description, getProjectRootForPath(state.specDirectory));
+    await vscode.commands.executeCommand("speckit.openSpecEditor", specDescriptionOf(item), getProjectRootForPath(state.specDirectory));
     return;
   }
 
   const command = commandForAction(action.id);
   if (!command) return drop("no command is mapped to that action");
-  if (!PROMPT_SAFE_SLUG.test(item.slug)) {
+  if (!isPromptSafeSlug(item.slug)) {
     drop("the folder name cannot be sent as a slug");
     vscode.window.showWarningMessage(
       `The folder "${item.slug}" has characters in its name that Companion will not send to a terminal. Rename it using only letters, digits and dashes.`,
     );
     return;
   }
-  const step = `/${formatCommandForProvider(command, undefined, dispatchRoot(state.specDirectory))} slug=${item.slug}`;
-  await deps.executeInTerminal(
-    repeatsFromFolder(action.id) ? `${step} Start again from the existing reports in ${item.folder}.` : step,
-  );
+  await deps.executeInTerminal(reportPrompt(action.id, formatCommandForProvider(command, undefined, dispatchRoot(state.specDirectory)), item));
 }
 
 const MAX_QUESTION_LENGTH = 4000;
@@ -1225,7 +1196,7 @@ async function handleReportAnswer(
   const setId = state.reportSet ?? "bugs";
   const item = readReportPanel(setId, state.specDirectory);
   if (!item) return drop("the item has no reports on disk");
-  if (!PROMPT_SAFE_SLUG.test(item.slug)) return drop("the folder name cannot be sent as a slug");
+  if (!isPromptSafeSlug(item.slug)) return drop("the folder name cannot be sent as a slug");
 
   const set = REPORT_SETS[setId];
   const document = typeof msg.document === "string" && set.kinds.includes(msg.document) ? msg.document : undefined;

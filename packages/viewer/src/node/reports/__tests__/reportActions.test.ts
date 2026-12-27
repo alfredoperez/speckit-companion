@@ -1,4 +1,4 @@
-import { bugActions, commandForAction, ideaActions, ideaSpecDescription, repeatsFromFolder, ReportActionId } from '../processActions';
+import { bugActions, commandForAction, ideaActions, ideaSpecDescription, repeatsFromFolder, ReportActionId } from '../reportActions';
 
 const labels = (actions: { label: string; primary: boolean }[]) =>
     actions.map(action => `${action.primary ? 'main' : 'secondary'}: ${action.label}`);

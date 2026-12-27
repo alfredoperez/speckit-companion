@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ProcessPaneProvider } from '../../processes/processPaneProvider';
-import { bugActions } from '../../processes/processActions';
+import { bugActions } from 'speckit-viewer/node/reports/reportActions';
 import { textHash } from 'speckit-viewer/node/textHash';
 import { referenceFreshness, worstFreshness } from 'speckit-viewer/node/bugs/bugFreshness';
 import { readBugReport, readBugReports, staleReports } from 'speckit-viewer/node/bugs/bugReports';

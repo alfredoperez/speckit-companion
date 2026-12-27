@@ -26,7 +26,7 @@ import {
     Freshness,
     RecordStage,
 } from '../../core/bugs/bugValues';
-import { EngineRun, readEngineRuns } from './engineRuns';
+import { EngineRun, gateLabel, readEngineRuns } from './engineRuns';
 import { recordStages } from './bugRecord';
 import { referenceFreshness, worstFreshness } from './bugFreshness';
 
@@ -49,16 +49,15 @@ export const BUG_SET: ReportSet<BugReportKind> = {
     overview: { type: 'story', label: 'Story' },
 };
 
-export {
-    BUG_VERDICTS,
-    BUG_SEVERITIES,
-    BUG_FIX_STATUSES,
-    BUG_TEST_RESULTS,
-    BUG_CHECK_RESULTS,
-} from '../../core/bugs/bugValues';
-export type { BugVerdict, BugSeverity, BugFixStatus, BugTestResult, BugCheckResult } from '../../core/bugs/bugValues';
-
 export type BugState = 'in-review' | 'to-fix' | 'to-test' | 'verified' | 'closed';
+
+export const BUG_STATE_LABELS: Record<BugState, string> = {
+    'in-review': 'Waiting for your review',
+    'to-fix': 'To fix',
+    'to-test': 'To test',
+    verified: 'Verified',
+    closed: 'Closed',
+};
 
 export type BugReportFile = ReportFile<BugReportKind>;
 
@@ -174,6 +173,17 @@ export function bugDirectoryOf(filePath: string): string | undefined {
 /** The reports whose stored assessment key no longer matches the assessment. */
 export function staleReports(bug: Pick<BugReport, 'freshness'>): Array<'fix' | 'test'> {
     return (['fix', 'test'] as const).filter(kind => bug.freshness[kind] === 'stale');
+}
+
+/** The latest thing a bug's files say about it, in a few words. */
+export function bugOutcome(bug: BugReport): string | undefined {
+    if (bug.engine?.pausedAt) return `paused at ${gateLabel(bug.engine.pausedAt)}`;
+    const old = staleReports(bug);
+    if (old.length > 0) return `old ${old.join(' and ')}`;
+    if (bug.testResult) return bug.testResult === 'verified' ? 'verified' : `test ${bug.testResult}`;
+    if (bug.stages.includes('test')) return 'test result unclear';
+    if (bug.fixStatus) return `fix ${bug.fixStatus === 'not-applied' ? 'not applied' : bug.fixStatus}`;
+    return bug.verdict;
 }
 
 export function bugReportKindOf(filePath: string): BugReportKind | undefined {

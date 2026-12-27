@@ -12,9 +12,6 @@ import {
 import { buildIdeaDecision } from '../../core/reports/ideaDecision';
 import { IDEA_STAGES, IDEA_VERDICTS, IdeaStage, IdeaVerdict } from '../../core/ideas/ideaValues';
 
-export { IDEA_RATINGS, IDEA_STAGES, IDEA_VERDICTS } from '../../core/ideas/ideaValues';
-export type { IdeaRating, IdeaStage, IdeaVerdict } from '../../core/ideas/ideaValues';
-
 export const IDEAS_DIR = path.join('.specify', 'assessments');
 
 /** The configured assessments folder relative to `root`, or the default when it is empty, not text, or leaves the project. */

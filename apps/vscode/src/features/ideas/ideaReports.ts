@@ -13,7 +13,7 @@ import { ConfigKeys } from '../../core/constants';
 import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 
 export { IDEAS_DIR, readIdeaReport, resolveIdeasDir } from 'speckit-viewer/node/ideas/ideaReports';
-export type { IdeaReport, IdeaReportFile, IdeaState } from 'speckit-viewer/node/ideas/ideaReports';
+export type { IdeaReport } from 'speckit-viewer/node/ideas/ideaReports';
 export type { IdeaStage, IdeaVerdict } from 'speckit-viewer/core/ideas/ideaValues';
 
 /** The folder the Ideas pane reads, relative to the project root. */

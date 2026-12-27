@@ -1,6 +1,7 @@
-import type { BugReport } from 'speckit-viewer/node/bugs/bugReports';
-import type { IdeaReport, IdeaStage } from '../ideas/ideaReports';
-import type { IdeaDecision } from 'speckit-viewer/core/reports/reportPageModel';
+import type { BugReport } from '../bugs/bugReports';
+import type { IdeaStage } from '../../core/ideas/ideaValues';
+import type { IdeaReport } from '../ideas/ideaReports';
+import type { IdeaDecision } from '../../core/reports/reportPageModel';
 
 export type ReportActionId =
     | 'bug.assess'
@@ -40,6 +41,17 @@ const REPEATS_FROM_FOLDER: ReadonlySet<ReportActionId> = new Set(['bug.assess', 
 
 export function repeatsFromFolder(id: ReportActionId): boolean {
     return REPEATS_FROM_FOLDER.has(id);
+}
+
+/** The only folder names a prompt carries, since it can end up on a terminal's command line. */
+const PROMPT_SAFE_SLUG = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+export const isPromptSafeSlug = (slug: string): boolean => PROMPT_SAFE_SLUG.test(slug);
+
+/** The line an action sends to the assistant; `command` is spelled the way the host's assistant takes it. */
+export function reportPrompt(id: ReportActionId, command: string, item: { slug: string; folder: string }): string {
+    const step = `/${command} slug=${item.slug}`;
+    return repeatsFromFolder(id) ? `${step} Start again from the existing reports in ${item.folder}.` : step;
 }
 
 const main = (id: ReportActionId, label: string): ReportAction => ({ id, label, primary: true });
