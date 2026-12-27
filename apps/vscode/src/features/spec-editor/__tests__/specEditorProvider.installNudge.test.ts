@@ -21,7 +21,7 @@ import { buildWorkflowChoices } from '../../workflows';
 
 const BUILDER_CHOICES = [
     { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true, entryCommand: 'speckit.specify' },
-    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 60–68% leaner, same correctness', installed: false, supportsAuto: true, entryCommand: 'speckit.companion.specify' },
+    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: false, supportsAuto: true, entryCommand: 'speckit.companion.specify' },
 ];
 
 function createProvider(declinedBefore = false): SpecEditorProvider {
@@ -55,7 +55,7 @@ describe('Create Spec — Companion install nudge', () => {
         expect(companion!.installed).toBe(false);
         // The card renders the install state separately — the name carries no suffix.
         expect(companion!.displayName).toBe('SpecKit Companion');
-        expect(companion!.description).toBe('specs 60–68% leaner, same correctness');
+        expect(companion!.description).toBe('specs 28% shorter, 76% with Turbo');
     });
 
     it('passes the shared predicate result through when the extension is present', () => {

@@ -26,7 +26,7 @@ What a change can invalidate:
 
 All paths are under `apps/vscode/webview/src/`.
 
-- **The `STORIES` list in `capture-docs-images.mjs` is the authority** for which story writes which file. Two mappings are not guessable from the names: `pipeline-stats.png` quotes its numbers from the site's configuration reference, and `banner-install-engine.png` / `banner-install-vscode.png` are the cross-promo pair, the first for the root README and the second for the extension README.
+- **The `STORIES` list in `capture-docs-images.mjs` is the authority** for which story writes which file. Two mappings are not guessable from the names: `pipeline-stats.png` quotes its numbers from the site's steps page (`steps/index.mdx`), and `banner-install-engine.png` / `banner-install-vscode.png` are the cross-promo pair, the first for the root README and the second for the extension README.
 - **The builder guide set** re-shoots alone with `node tooling/scripts/capture-docs-images.mjs --only builder-`. A story's `out` filename never changes when the story is renamed. Each capture box is sized to its content, so a component that grows needs its `parameters.capture.height` raised or the shot clips.
 - **The `GIFS` array in `build-clip-gifs.mjs` is the authority** for which compositions publish a GIF and at what settings. `overview` and `run-in-flight` use lighter settings because nearly every frame is a camera move and the standard ones overshoot the 4 MB target. `overview.gif` renders from the `overview` composition, not `overview-readme`.
 

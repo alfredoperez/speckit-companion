@@ -28,7 +28,7 @@ If any of those settings change shape, this composition is stale and must be re-
 
 ## What it is careful not to say
 
-The claim ledger governs every word here. No template claim, no suggestion of a visual workflow builder, and no wording that implies the extension executes anything: the honest verbs are "offers", "records", "resolves" and "dispatches", and the clip uses those. The built-in Companion description is not quoted, because it carries a blocked number.
+The claim ledger governs every word here. No template claim, no suggestion of a visual workflow builder, and no wording that implies the extension executes anything: the honest verbs are "offers", "records", "resolves" and "dispatches", and the clip uses those. The built-in Companion description is not quoted, because it quotes a benchmark that would date the clip.
 
 ## Art direction
 

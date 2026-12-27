@@ -1,7 +1,7 @@
 {
   "name": "speckit-companion",
   "displayName": "SpecKit Companion",
-  "description": "See and steer everything your AI builds. Specs 60-68% leaner, same correctness. Live pipeline and per-phase timing for GitHub SpecKit with Copilot, Claude, Gemini, and more.",
+  "description": "See and steer everything your AI builds. Specs 28% shorter than stock Spec Kit, 76% with Turbo. Live pipeline and per-phase timing for GitHub SpecKit with Copilot, Claude, Gemini, and more.",
   "version": "0.43.0",
   "license": "MIT",
   "publisher": "alfredoperez",

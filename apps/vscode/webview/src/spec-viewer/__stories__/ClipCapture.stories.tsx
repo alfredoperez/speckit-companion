@@ -41,12 +41,10 @@
  * a panel that the product does not draw.
  *
  * ONE DELIBERATE FIXTURE CHOICE, RECORDED FOR THE STORYBOARDS
- *  The Companion workflow card's shipping description is the pinned
- *  "specs 60–68% leaner" line (`workflowManager.ts` COMPANION_WORKFLOW).
- *  The claim ledger lists that number as unsourced and bans it from
- *  published material, so the G group renders the card with a cleared
- *  description instead. The product string is what needs fixing; a clip is
- *  not the place to publish it again.
+ *  The Companion workflow card's shipping description quotes a benchmark,
+ *  "specs 28% shorter, 76% with Turbo" (`workflowManager.ts`
+ *  COMPANION_WORKFLOW). A new benchmark would date the clip, so the G group
+ *  renders the card with a description that carries no number.
  */
 
 import type { Meta, StoryObj } from '@storybook/preact';
@@ -490,7 +488,7 @@ export const F3MenuOpenTasks: Story = {
 // carry one.
 //
 // The Companion description is NOT the shipping string. See the file header:
-// the shipping one carries a benchmark number the claim ledger bans.
+// the shipping one quotes a benchmark, which would date the clip.
 
 const CLIP_WORKFLOWS: MockWorkflowChoice[] = [
     {

@@ -29,7 +29,7 @@ const PLACEHOLDER = 'Describe the problem, audience, and desired outcome — or 
 
 export const MOCK_WORKFLOWS: MockWorkflowChoice[] = [
     { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
-    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 60–68% leaner, same correctness', installed: true, projectWorkflow: { name: 'shipped', built: true } },
+    { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: true, projectWorkflow: { name: 'shipped', built: true } },
 ];
 
 const isCustomWorkflow = (name: string) => name !== 'speckit' && name !== 'companion';
