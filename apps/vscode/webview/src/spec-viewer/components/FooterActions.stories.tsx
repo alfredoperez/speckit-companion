@@ -201,6 +201,17 @@ export const Completed: Story = {
     },
 };
 
+export const SplitIntoSlices: Story = {
+    name: 'Split into slices',
+    render: () => {
+        navState.value = mockNavState({ specStatus: 'draft' });
+        viewerState.value = baseViewerState('draft', 'specify', [
+            { id: 'open-slice', label: 'Open the next slice', scope: 'spec', tooltip: 'This spec is split into slices, and each one runs its own steps' },
+        ]);
+        return <FooterActions initialSpecStatus="draft" />;
+    },
+};
+
 export const Archived: Story = {
     name: 'Archived',
     render: () => {

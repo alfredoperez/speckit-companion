@@ -145,11 +145,42 @@ def _next_unchecked_task(feature_dir: Path) -> str | None:
     return None
 
 
+def _was_split(ctx: dict) -> bool:
+    """Whether a person split this change; "Keep one spec" has the same id. Mirrors isRoadmapParent in packages/viewer/src/core/specLineage.ts."""
+    return any(d.get("id") == "roadmap" and str(d.get("why") or "").startswith("Split into: ") for d in decision_entries(ctx))
+
+
+def _open_slice(parent: Path) -> str | None:
+    """The first slice of a split change that is not done, in build order."""
+    for folder in sorted(p for p in parent.parent.iterdir() if p.is_dir()):
+        ctx = wc.read_ctx(folder / ".spec-context.json")
+        if ctx and ctx.get("parent") == parent.name and ctx.get("status") not in CROSS_STEP_TERMINAL:
+            return f"{parent.parent.name}/{folder.name}"
+    return None
+
+
 def resolve(feature_dir: Path) -> dict:
     """Build the ResumeResolution for a feature directory."""
     target = feature_dir / ".spec-context.json"
     ctx = wc.read_ctx(target)
     source = "state"
+
+    # A change split into slices is never planned or built itself.
+    if _was_split(ctx):
+        one = _open_slice(feature_dir)
+        return {
+            "source": source,
+            "empty": False,
+            "specName": ctx.get("specName") or wc._spec_name(feature_dir),
+            "currentStep": ctx.get("currentStep"),
+            "status": ctx.get("status"),
+            "decisions": _decisions(ctx),
+            "nextStep": None,
+            "nextCommand": None,
+            "nextActionLabel": f"Split into slices. Open {one}" if one else "Pipeline complete",
+            "nextTask": None,
+            "complete": one is None,
+        }
 
     if not ctx or not ctx.get("currentStep"):
         # Missing or malformed/empty state — reconstruct from files (research R4).

@@ -52,6 +52,8 @@ class Roadmap(unittest.TestCase):
         self.assertIn("specs/002-shared-list", done.stdout.splitlines()[-1])
         parent = self.ctx("001-team-workspaces")
         self.assertEqual([(d["decision"], d["by"]) for d in parent["decisions"]], [("A, go", "you")])
+        # The apps tell a parent from one kept whole by these words.
+        self.assertTrue(parent["decisions"][0]["why"].startswith("Split into: "))
         self.assertEqual([h["kind"] for h in parent["history"]], ["start", "complete"])
         self.assertNotIn("parent", parent)
         self.assertFalse((self.parent / "spec.md").exists())
@@ -60,6 +62,20 @@ class Roadmap(unittest.TestCase):
         self.assertEqual({self.ctx(name)["status"] for name in slices}, {"draft"})
         self.assertEqual(self.run_script("write-context.py", "--hook", "finish", "--step", "specify").returncode, 0)
         self.assertEqual(self.ctx("001-team-workspaces")["status"], "draft")
+
+    def test_resume_on_the_parent_points_at_the_next_slice_and_runs_nothing(self):
+        self.split()
+        where = lambda: json.loads(self.run_script("status-context.py", "--feature-dir", "specs/001-team-workspaces").stdout.split("RESOLUTION: ")[1])
+        self.assertEqual((where()["nextCommand"], where()["complete"]), (None, False))
+        self.assertIn("specs/002-shared-list", where()["nextActionLabel"])
+        done = self.root / "specs" / "002-shared-list" / ".spec-context.json"
+        done.write_text(json.dumps({**self.ctx("002-shared-list"), "status": "completed"}), encoding="utf-8")
+        self.assertIn("specs/003-roles", where()["nextActionLabel"])
+
+    def test_a_spec_with_a_roadmap_file_that_was_never_split_still_resumes(self):
+        (self.parent / "roadmap.md").write_text("# Ours\n", encoding="utf-8")
+        self.run_script("write-context.py", "--decision", '{"decision": "Keep one spec", "id": "roadmap", "by": "you"}')
+        self.assertIn("speckit.", self.run_script("status-context.py", "--feature-dir", "specs/001-team-workspaces").stdout.split('"nextCommand": ')[1][:12])
 
     def test_nothing_is_made_without_a_person_or_from_slices_that_do_not_fit(self):
         later = {**PLAN, "slices": [{**PLAN["slices"][0], "needs": [2]}, PLAN["slices"][1]]}

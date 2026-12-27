@@ -289,3 +289,22 @@ it('keeps the forward button after a checklist, which sits later in the order bu
     } as unknown as SpecContext;
     expect(deriveViewerState(ctx, 'plan', WORKFLOW_STEPS).footer.map(a => a.id)).toContain('approve');
 });
+
+describe('a spec split into slices', () => {
+    const parent = (decision: NonNullable<SpecContext['decisions']>[number]): SpecContext => ({
+        workflow: 'companion', specName: 'Checkout', branch: 'main', currentStep: 'specify', status: 'draft',
+        history: [
+            { step: 'specify', substep: null, kind: 'start', by: 'extension', at: '2026-12-01T10:00:00Z' },
+            { step: 'specify', substep: null, kind: 'complete', by: 'extension', at: '2026-12-01T10:05:00Z' },
+        ],
+        decisions: [decision],
+    });
+
+    it('offers its next slice, and no step of its own', () => {
+        expect(footerIds(parent({ decision: 'A, go', id: 'roadmap', by: 'you', why: 'Split into: 011-pay, 012-refund' }))).toEqual(['open-slice']);
+    });
+
+    it('still offers Plan when the person kept one spec', () => {
+        expect(footerIds(parent({ decision: 'Keep one spec', id: 'roadmap', by: 'you' }))).toContain('approve');
+    });
+});

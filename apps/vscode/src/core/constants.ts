@@ -303,6 +303,7 @@ export const FooterActionIds = {
     IMPLEMENT_GAPS: 'implement-gaps',
     OPEN_TASKS: 'open-tasks',
     AMEND: 'amend',
+    OPEN_SLICE: 'open-slice',
 } as const;
 
 /**

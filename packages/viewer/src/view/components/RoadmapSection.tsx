@@ -1,5 +1,5 @@
 import type { SpecChainNode, ViewerState } from '../../contract';
-import { slicesDone, specNumber } from '../../core/specChain';
+import { nextSlice, slicesDone, specNumber } from '../../core/specChain';
 import { formatStatusLabel } from '../../core/statuses';
 import { onAction } from '../host';
 import { SectionHead } from './OverviewDossier';
@@ -17,12 +17,14 @@ export function RoadmapSection({ state }: { state: ViewerState }) {
     if (!roadmap) return null;
     const { open, parent, slices } = roadmap;
     const onParent = open === parent.folder;
+    const next = onParent ? nextSlice(slices) : undefined;
 
     return (
         <section class="dossier-section" aria-label="Roadmap">
             <SectionHead title="Roadmap"
                 count={`${slicesDone(slices.map(s => (s.folder === open ? state.status : s.status)))} of ${slices.length} done`} />
             {!onParent && <p class="spec-chain__part-of">Part of <SpecLink spec={parent} /></p>}
+            {next && <p class="spec-chain__part-of">Each slice runs its own steps. Open <SpecLink spec={next} /></p>}
             <ol class="spec-chain">
                 {slices.map(slice => {
                     const isOpen = slice.folder === open;

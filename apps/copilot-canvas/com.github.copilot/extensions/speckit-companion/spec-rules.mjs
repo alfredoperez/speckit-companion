@@ -1,9 +1,9 @@
 // The board's rules with no IO, ported from the VS Code viewer and bundled into apps/claude-mod by its build.
 
 import { countTaskCheckboxes, firstHeading as documentTitle, hasCheckboxLine, listTasks, phaseProgress } from './tasks.mjs';
-import { DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, layoutSpecChain, linksOf, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
+import { DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, clarificationsIn, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, isRoadmapParent, layoutSpecChain, linksOf, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
 
-export { countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState, layoutSpecChain, linksOf, requirementsCheckLine, slicesDone, specNumber };
+export { countTaskCheckboxes, listTasks, phaseProgress, formatElapsed, deriveViewerState, layoutSpecChain, linksOf, nextSlice, requirementsCheckLine, slicesDone, specNumber };
 
 export const PIPELINE_STEPS = [...DEFAULT_PIPELINE_STEPS];
 export const DEFAULT_SPEC_DIRS = ['specs', '.specify/specs'];
@@ -242,6 +242,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         ? ctx.reviewComments.filter(c => c?.status !== 'applied').length
         : 0;
     const converging = Boolean(ctx) && !done && isConverging(ctx);
+    const split = Boolean(ctx) && isRoadmapParent(ctx);
 
     return {
         id,
@@ -251,7 +252,8 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         title: (typeof ctx?.specName === 'string' && ctx.specName) || firstHeading(specText) || name,
         planQuestion,
         converging,
-        next: nextStep({ done, planQuestion, converging, steps, tasks }),
+        split,
+        next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks }),
         openQuestions: specText ? clarificationsIn(specText).length : 0,
         workflow: typeof ctx?.workflow === 'string' ? ctx.workflow : null,
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,

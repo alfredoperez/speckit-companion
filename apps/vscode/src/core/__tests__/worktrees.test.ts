@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
-import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout, otherWorktreeTag } from '../worktrees';
+import { parseWorktreeList, listOtherWorktrees, isInOtherCheckout, otherWorktreeTag, projectRootIn } from '../worktrees';
 import { resolveWorktreeSpecs } from '../specDirectoryResolver';
 import { makeDefaultGitRunner, type GitRunner } from 'speckit-viewer/node/git';
 import { tempProjects } from './helpers/projects';
@@ -109,6 +109,21 @@ describe('isInOtherCheckout', () => {
         expect(isInOtherCheckout(root, path.join(root, 'specs/700-x'))).toBe(false);
         expect(isInOtherCheckout(root, path.join(nested, 'specs/700-x'))).toBe(true);
         expect(isInOtherCheckout(root, path.join(outside, 'specs/700-x'))).toBe(true);
+    });
+});
+
+describe('projectRootIn', () => {
+    it('is the same subfolder of the worktree a spec is in, and the project for its own specs', () => {
+        const repo = tmp();
+        fs.mkdirSync(path.join(repo, '.git'));
+        const project = path.join(repo, 'apps/web');
+        fs.mkdirSync(project, { recursive: true });
+        const other = tmp();
+        fs.writeFileSync(path.join(other, '.git'), 'gitdir: x\n');
+        fs.mkdirSync(path.join(other, 'apps/web/specs/700-x'), { recursive: true });
+
+        expect(projectRootIn(project, path.join(project, 'specs/700-x'))).toBe(project);
+        expect(projectRootIn(project, path.join(other, 'apps/web/specs/700-x'))).toBe(path.join(other, 'apps/web'));
     });
 });
 

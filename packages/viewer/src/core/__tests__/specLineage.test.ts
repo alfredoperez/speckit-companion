@@ -1,4 +1,4 @@
-import { linksOf } from '../specLineage';
+import { isRoadmapParent, linksOf } from '../specLineage';
 
 const locate = (folder: string) => folder.replace(/^\.\//, '').replace(/\/+$/, '');
 const spec = (name: string, record: Record<string, unknown> | null) => ({ name, path: `specs/${name}`, record });
@@ -56,5 +56,13 @@ describe('linksOf', () => {
         expect(linksOf('b/specs/002-pay', twins, locate)?.roadmap).toMatchObject({ parent: { folder: 'b/specs/001-checkout' }, slices: [{ folder: 'b/specs/002-pay' }] });
         const loop = [spec('001-a', { parent: '002-b' }), spec('002-b', { parent: '001-a' })];
         expect(linksOf('specs/001-a', loop, locate)?.roadmap).toBeUndefined();
+    });
+});
+
+describe('isRoadmapParent', () => {
+    it('is true for a spec split into slices, and false for one a person kept whole', () => {
+        expect(isRoadmapParent({ decisions: [{ decision: 'A, go', id: 'roadmap', by: 'you', why: 'Split into: 011-pay, 012-refund' }] })).toBe(true);
+        expect(isRoadmapParent({ decisions: [{ decision: 'Keep one spec', id: 'roadmap', by: 'you' }] })).toBe(false);
+        expect(isRoadmapParent({})).toBe(false);
     });
 });

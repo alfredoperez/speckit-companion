@@ -83,6 +83,11 @@ export function chainOf(nodes: Map<string, SpecChainNode>, open: string): SpecCh
     return specs.length > 1 ? { open, specs } : undefined;
 }
 
+/** Whether this spec was split into slices, so it is a list and never planned or built. "Keep one spec" is recorded under the same id. */
+export function isRoadmapParent(record: Pick<SpecContext, 'decisions'>): boolean {
+    return pickDecisions(record)?.some(d => d.id === 'roadmap' && d.why?.startsWith('Split into: ')) ?? false;
+}
+
 /** The slices of the change this spec is the parent or one slice of, or undefined when it is neither. */
 export function roadmapOf(nodes: Map<string, SpecChainNode>, open: string): Roadmap | undefined {
     const parent = nodes.get(nodes.get(open)?.parent ?? open);

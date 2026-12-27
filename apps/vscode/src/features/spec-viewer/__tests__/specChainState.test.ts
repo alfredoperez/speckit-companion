@@ -69,4 +69,20 @@ describe('the chain the viewer receives', () => {
             ],
         });
     });
+
+    it('holds the roadmap of a spec in another worktree, from that worktree', async () => {
+        const worktree = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'chain-worktree-')));
+        fs.mkdirSync(path.join(root, '.git'));
+        fs.writeFileSync(path.join(worktree, '.git'), 'gitdir: x\n');
+        for (const [name, record] of Object.entries({ '010-checkout': {}, '011-pay': { parent: '010-checkout' } })) {
+            fs.mkdirSync(path.join(worktree, 'specs', name), { recursive: true });
+            fs.writeFileSync(path.join(worktree, 'specs', name, 'spec.md'), '# Spec\n');
+            fs.writeFileSync(path.join(worktree, 'specs', name, '.spec-context.json'), JSON.stringify({ specName: name, status: 'draft', currentStep: 'specify', history: [], ...record }));
+        }
+        (resolveSpecDirectories as jest.Mock).mockImplementation(async (dir: string) =>
+            (dir === worktree ? ['010-checkout', '011-pay'] : ['001-a']).map(name => ({ name, path: `specs/${name}` })));
+        const state = await show(path.relative(path.join(root, 'specs'), path.join(worktree, 'specs/010-checkout')));
+        expect(state.roadmap).toMatchObject({ open: 'specs/010-checkout', slices: [{ folder: 'specs/011-pay' }] });
+        fs.rmSync(worktree, { recursive: true, force: true });
+    });
 });

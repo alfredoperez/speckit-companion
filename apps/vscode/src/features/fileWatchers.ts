@@ -125,8 +125,12 @@ async function watchWorktreesOf(
         treeTimer = setTimeout(() => specExplorer.refresh(), 300);
     };
     const onChange = (uri: vscode.Uri) => {
+        invalidateLineage();
         refreshTree();
         void specViewer.refreshIfDisplaying(uri.fsPath);
+        if (path.basename(uri.fsPath) !== FEATURE_CONTEXT_FILE) return;
+        const parent = readSpecContextSyncSafe(path.dirname(uri.fsPath))?.parent;
+        if (typeof parent === 'string') specViewer.refreshRoadmap(path.dirname(uri.fsPath), parent.trim());
     };
     const onDelete = (uri: vscode.Uri) => {
         refreshTree();

@@ -425,7 +425,9 @@ function byAge(a, b) {
   const [x, y] = [order(a), order(b)];
   return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
 }
-var slicesDone = (statuses) => statuses.filter((status) => status === "completed" || status === "archived").length;
+var isDone = (status) => status === "completed" || status === "archived";
+var slicesDone = (statuses) => statuses.filter(isDone).length;
+var nextSlice = (slices) => slices.find((slice) => !isDone(slice.status));
 function layoutSpecChain(chain) {
   const specs = [...chain.specs].sort(byAge);
   const byFolder = new Map(specs.map((s) => [s.folder, s]));
@@ -1026,6 +1028,9 @@ function chainOf(nodes, open) {
   const specs = [...found].flatMap((f) => nodes.get(f) ?? []);
   return specs.length > 1 ? { open, specs } : void 0;
 }
+function isRoadmapParent(record) {
+  return pickDecisions(record)?.some((d) => d.id === "roadmap" && d.why?.startsWith("Split into: ")) ?? false;
+}
 function roadmapOf(nodes, open) {
   const parent = nodes.get(nodes.get(open)?.parent ?? open);
   if (!parent || parent.parent) return void 0;
@@ -1111,10 +1116,12 @@ export {
   deriveTimingSummary,
   deriveViewerState,
   formatElapsed,
+  isRoadmapParent,
   isStalenessRelevant,
   layoutSpecChain,
   linksOf,
   markMissingTests,
+  nextSlice,
   planAnswerText,
   planQuestionOf,
   requirementsCheckLine,

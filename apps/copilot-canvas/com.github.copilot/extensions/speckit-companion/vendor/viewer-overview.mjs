@@ -2087,7 +2087,9 @@ function byAge(a6, b4) {
   const [x4, y4] = [order(a6), order(b4)];
   return x4 === y4 ? folderName(a6).localeCompare(folderName(b4)) : x4 - y4;
 }
-var slicesDone = (statuses) => statuses.filter((status) => status === "completed" || status === "archived").length;
+var isDone = (status) => status === "completed" || status === "archived";
+var slicesDone = (statuses) => statuses.filter(isDone).length;
+var nextSlice = (slices) => slices.find((slice) => !isDone(slice.status));
 function layoutSpecChain(chain) {
   const specs = [...chain.specs].sort(byAge);
   const byFolder = new Map(specs.map((s5) => [s5.folder, s5]));
@@ -2193,6 +2195,7 @@ function RoadmapSection({ state }) {
   if (!roadmap) return null;
   const { open, parent, slices } = roadmap;
   const onParent = open === parent.folder;
+  const next = onParent ? nextSlice(slices) : void 0;
   return /* @__PURE__ */ u3("section", { class: "dossier-section", "aria-label": "Roadmap", children: [
     /* @__PURE__ */ u3(
       SectionHead,
@@ -2204,6 +2207,10 @@ function RoadmapSection({ state }) {
     !onParent && /* @__PURE__ */ u3("p", { class: "spec-chain__part-of", children: [
       "Part of ",
       /* @__PURE__ */ u3(SpecLink, { spec: parent })
+    ] }),
+    next && /* @__PURE__ */ u3("p", { class: "spec-chain__part-of", children: [
+      "Each slice runs its own steps. Open ",
+      /* @__PURE__ */ u3(SpecLink, { spec: next })
     ] }),
     /* @__PURE__ */ u3("ol", { class: "spec-chain", children: slices.map((slice) => {
       const isOpen = slice.folder === open;

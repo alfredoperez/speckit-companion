@@ -482,6 +482,7 @@ function specCommands() {
 function nextAction(spec) {
     const { commands } = specCommands();
     if (spec.planQuestion) return { title: 'The plan waits for your answer', why: spec.planQuestion.question, command: null };
+    if (spec.split && !spec.done) return { title: 'This spec is split into slices', why: 'Each slice runs its own steps. Open the next one from the Roadmap on the Overview.', command: null };
     const running = STEPS.find(s => spec.steps[s] === 'in-progress');
     if (running && running !== 'specify') {
         return { title: `${STEP_LABELS[running]} is running`, why: 'Watch the pipeline move here, or pick the run back up if it stopped.', command: commands.includes('resume') ? 'resume' : running, label: commands.includes('resume') ? 'Resume' : `Run ${running}` };
@@ -548,7 +549,7 @@ function renderNext(spec) {
         : null;
     const more = SECONDARY
         .filter(([command]) => command === 'ask' || commands.includes(command))
-        .filter(([command]) => command !== next.command && !(command === 'resume' && spec.done) && !(command === 'mark-complete' && (spec.done || spec.steps.implement !== 'completed')))
+        .filter(([command]) => command !== next.command && !(command === 'resume' && (spec.done || spec.split)) && !(command === 'mark-complete' && (spec.done || spec.steps.implement !== 'completed')))
         .map(([command, label, title]) => el('button', { class: 'btn btn-chip', type: 'button', title, onclick: (e) => run(command, e.currentTarget) }, label));
     const questions = spec.openQuestions ?? 0;
     if (questions > 0 && commands.includes('clarify')) {
@@ -578,7 +579,7 @@ function tabsFor(detail) {
         label: doc.label,
         count: doc.type === 'tasks' && detail.spec.tasks ? `${detail.spec.tasks.checked}/${detail.spec.tasks.total}` : null,
     })));
-    for (const step of ['plan', 'tasks']) {
+    for (const step of detail.spec.split ? [] : ['plan', 'tasks']) {
         if (!detail.documents.some(d => d.type === step)) tabs.push({ id: `missing:${step}`, label: STEP_LABELS[step], missing: true });
     }
     tabs.push({ id: 'activity', label: 'Activity', count: detail.history.length ? String(detail.history.length) : null });
