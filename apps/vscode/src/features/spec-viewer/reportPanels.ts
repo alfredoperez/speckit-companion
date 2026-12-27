@@ -1,19 +1,19 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { BUG_SET, readBugReport, staleReports, type BugReport } from '../bugs/bugReports';
+import { BUG_SET, readBugReport, staleReports, type BugReport } from 'speckit-viewer/node/bugs/bugReports';
 import { IDEA_SET, ideasDir, readIdeaReport } from '../ideas/ideaReports';
-import type { ReportFile, ReportSet } from '../reports/reportSet';
-import { buildBugStory } from '../reports/bugStory';
-import { askedElsewhere } from '../reports/asking';
-import { buildIdeaDecision } from '../reports/ideaDecision';
-import type { BugStory, IdeaDecision, LinkedSpec } from '../reports/reportPageModel';
+import type { ReportFile, ReportSet } from 'speckit-viewer/node/reports/reportSet';
+import { buildBugStory } from 'speckit-viewer/core/reports/bugStory';
+import { askedElsewhere } from 'speckit-viewer/core/reports/asking';
+import { buildIdeaDecision } from 'speckit-viewer/core/reports/ideaDecision';
+import type { BugStory, IdeaDecision, LinkedSpec } from 'speckit-viewer/core/reports/reportPageModel';
 import { resolveSpecDirectories } from '../../core/specDirectoryResolver';
 import { readSpecContextSyncSafe } from '../specs/specContextReader';
 import { featureSpecPath } from '../specs/featureSpecPath';
 import { bugActions, ideaActions, type ReportAction } from '../processes/processActions';
 import { getProjectRootForPath } from '../../core/projectRoot';
 import type { ReportBadgeTone } from 'speckit-viewer/contract/viewer';
-import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from '../reports/pageResults';
+import { bugPageResults, bugTone, ideaPageResults, ideaTone, type PageResults } from 'speckit-viewer/core/reports/pageResults';
 import { processExtensionInfo, type ProcessExtensionId } from '../../speckit/processExtensions';
 
 export type ReportSetId = ReportSet<string>['id'];

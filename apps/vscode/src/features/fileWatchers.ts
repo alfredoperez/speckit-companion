@@ -28,7 +28,7 @@ import {
 } from '../core/telemetry';
 import { getConfiguredProviderType } from '../ai-providers/aiProvider';
 import { getOpenProjects, onDidChangeOpenProjects } from '../core/projectRoot';
-import { WORKFLOW_RUNS_DIR } from './bugs/engineRuns';
+import { WORKFLOW_RUNS_DIR } from 'speckit-viewer/node/bugs/engineRuns';
 import { tellFailedRun } from './workflow-runs/runCommands';
 import { listOtherWorktrees, WORKTREES_TIMEOUT_MS } from '../core/worktrees';
 import { makeDefaultGitRunner, type GitRunner } from 'speckit-viewer/node/git';

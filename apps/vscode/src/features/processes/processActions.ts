@@ -1,6 +1,6 @@
-import type { BugReport } from '../bugs/bugReports';
+import type { BugReport } from 'speckit-viewer/node/bugs/bugReports';
 import type { IdeaReport, IdeaStage } from '../ideas/ideaReports';
-import type { IdeaDecision } from '../reports/reportPageModel';
+import type { IdeaDecision } from 'speckit-viewer/core/reports/reportPageModel';
 
 export type ReportActionId =
     | 'bug.assess'

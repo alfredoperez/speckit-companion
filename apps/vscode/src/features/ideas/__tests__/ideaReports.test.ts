@@ -2,8 +2,8 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { IDEA_SET, ideaDirectoryOf, readIdeaReport, readIdeaReports } from '../ideaReports';
-import { isReportPath, reportDocuments, reportKindOf } from '../../reports/reportSet';
-import { bugDirectoryOf } from '../../bugs/bugReports';
+import { isReportPath, reportDocuments, reportKindOf } from 'speckit-viewer/node/reports/reportSet';
+import { bugDirectoryOf } from 'speckit-viewer/node/bugs/bugReports';
 
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../tests/fixtures/idea-reports');
 const FIXTURE_IDEAS = path.join(FIXTURE_ROOT, '.specify', 'assessments');

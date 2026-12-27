@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import type { ProcessPaneConfig } from '../processes/processPaneProvider';
-import { BUG_SET, BugReport, BugReportKind, BugState, readBugReports, staleReports } from './bugReports';
-import { formatSeconds, gateLabel } from './engineRuns';
+import { BUG_SET, BugReport, BugReportKind, BugState, readBugReports, staleReports } from 'speckit-viewer/node/bugs/bugReports';
+import { formatSeconds, gateLabel } from 'speckit-viewer/node/bugs/engineRuns';
 
 const STATE_COLOURS: Record<BugState, string | undefined> = {
     'in-review': 'charts.purple',

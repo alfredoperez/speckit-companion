@@ -1,0 +1,128 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import {
+    ReportFile,
+    ReportFolder,
+    ReportSet,
+    knownValue,
+    readReportFolder,
+    readReportFolders,
+    reportDirectoryOf,
+} from '../reports/reportSet';
+import { buildIdeaDecision } from '../../core/reports/ideaDecision';
+import { IDEA_STAGES, IDEA_VERDICTS, IdeaStage, IdeaVerdict } from '../../core/ideas/ideaValues';
+
+export { IDEA_RATINGS, IDEA_STAGES, IDEA_VERDICTS } from '../../core/ideas/ideaValues';
+export type { IdeaRating, IdeaStage, IdeaVerdict } from '../../core/ideas/ideaValues';
+
+export const IDEAS_DIR = path.join('.specify', 'assessments');
+
+/** The configured assessments folder relative to `root`, or the default when it is empty, not text, or leaves the project. */
+export function resolveIdeasDir(root: string | undefined, configured: unknown): string {
+    if (typeof configured !== 'string' || configured.trim() === '') return IDEAS_DIR;
+    const value = configured.trim();
+    let relative = value;
+    if (path.isAbsolute(value)) {
+        if (!root) return IDEAS_DIR;
+        relative = path.relative(root, value);
+    }
+    const normal = path.normalize(relative).replace(/[\\/]+$/, '');
+    if (normal === '' || normal === '.' || path.isAbsolute(normal) || path.win32.isAbsolute(normal)) return IDEAS_DIR;
+    if (normal.split(/[\\/]/).includes('..')) return IDEAS_DIR;
+    return normal;
+}
+
+/** The idea reports, whose folder a project may configure. */
+export const ideaSet = (dir = IDEAS_DIR): ReportSet<IdeaStage> => ({
+    id: 'ideas',
+    dir,
+    kinds: IDEA_STAGES,
+    labels: { intake: 'Intake', research: 'Research', problem: 'Problem', concept: 'Concept', decision: 'Decision' },
+    titlePrefixes: {
+        intake: 'Idea Intake:',
+        research: 'Idea Research:',
+        problem: 'Problem Definition:',
+        concept: 'Concept:',
+        decision: 'Decision:',
+    },
+    panelPrefix: 'Idea',
+    fallbackBadge: 'IDEA',
+});
+
+export type IdeaState = 'assessing' | 'decided';
+
+export type IdeaReportFile = ReportFile<IdeaStage>;
+
+export interface IdeaReport {
+    slug: string;
+    directory: string;
+    title: string;
+    reports: Record<IdeaStage, IdeaReportFile>;
+    stages: IdeaStage[];
+    /** The furthest stage written so far. */
+    latestStage: IdeaStage;
+    verdict?: IdeaVerdict;
+    /** The stage the decision asks to revisit, when it needs clarification. */
+    revisit?: IdeaStage;
+    state: IdeaState;
+}
+
+function revisitOf(report: IdeaReportFile): IdeaStage | undefined {
+    try {
+        const closing = buildIdeaDecision(fs.readFileSync(report.path, 'utf-8'))?.closing;
+        return closing?.verdict === 'needs-clarification' ? closing.revisit : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
+function toIdeaReport(folder: ReportFolder<IdeaStage>): IdeaReport {
+    const { slug, directory, title, reports, stages } = folder;
+    const verdict = knownValue(IDEA_VERDICTS, folder.fields.decision.get('verdict'));
+    const revisit = verdict === 'needs-clarification' ? revisitOf(reports.decision) : undefined;
+    return {
+        slug,
+        directory,
+        title,
+        reports,
+        stages,
+        latestStage: stages[stages.length - 1]!,
+        verdict,
+        ...(revisit && { revisit }),
+        state: stages.includes('decision') ? 'decided' : 'assessing',
+    };
+}
+
+export function readIdeaReport(directory: string): IdeaReport | undefined {
+    const folder = readReportFolder(ideaSet(), directory);
+    return folder ? toIdeaReport(folder) : undefined;
+}
+
+/** Every idea under `dir` of `workspaceRoot`, ordered by slug. Empty when the folder is absent. */
+export function readIdeaReports(workspaceRoot: string, dir = IDEAS_DIR): IdeaReport[] {
+    return readReportFolders(ideaSet(dir), workspaceRoot).map(toIdeaReport);
+}
+
+/**
+ * The report file that opens an idea's page, latest stage first, when `folder` (relative to
+ * `root`) is an idea folder of `ideasDir` whose real path stays inside the project. Undefined otherwise.
+ */
+export function ideaPageFile(root: string, folder: string, ideasDir = IDEAS_DIR): string | undefined {
+    const real = (p: string): string | undefined => {
+        try {
+            return fs.realpathSync(p);
+        } catch {
+            return undefined;
+        }
+    };
+    const realRoot = real(root);
+    if (!realRoot || folder.includes(':')) return undefined;
+    const dir = path.resolve(root, folder);
+    return [...IDEA_STAGES].reverse().map(kind => path.join(dir, `${kind}.md`)).find(file => {
+        const target = real(file);
+        if (!reportDirectoryOf(ideaSet(ideasDir), file) || !target) return false;
+        const rel = path.relative(realRoot, target);
+        if (rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)) return false;
+        return fs.statSync(target, { throwIfNoEntry: false })?.isFile() ?? false;
+    });
+}

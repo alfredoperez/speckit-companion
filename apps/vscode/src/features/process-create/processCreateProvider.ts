@@ -6,7 +6,7 @@ import { dispatchRoot, elsewhereNote, formatCommandForProvider, getConfiguredPro
 import { getOpenProjects, isInWindow, projectName } from '../../core/projectRoot';
 import { escapeHtml } from 'speckit-viewer/core';
 import { CACHE_ROOT, ensureCacheFolder } from '../../core/companionCache';
-import { BUGS_DIR, readBugReports } from '../bugs/bugReports';
+import { BUGS_DIR, readBugReports } from 'speckit-viewer/node/bugs/bugReports';
 import { IDEAS_DIR, ideasDir, readIdeaReports } from '../ideas/ideaReports';
 import { generateNonce } from '../spec-viewer/utils';
 import {

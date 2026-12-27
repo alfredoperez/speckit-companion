@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { runInTerminal } from '../../core/utils/terminalUtils';
-import { gateChoice, resumeCommand, type EngineRun, type GateVerdict } from './engineFormat';
+import { gateChoice, resumeCommand, type EngineRun, type GateVerdict } from 'speckit-viewer/core/bugs/engineFormat';
 
 export function coerceGateVerdict(value: unknown): GateVerdict | undefined {
     return value === 'approve' || value === 'reject' ? value : undefined;

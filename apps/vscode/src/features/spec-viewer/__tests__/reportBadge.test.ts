@@ -1,4 +1,4 @@
-import { ideaPageResults, ideaTone } from '../../reports/pageResults';
+import { ideaPageResults, ideaTone } from 'speckit-viewer/core/reports/pageResults';
 import { bugBadge } from '../reportPanels';
 
 describe('the header badge of a bug page', () => {

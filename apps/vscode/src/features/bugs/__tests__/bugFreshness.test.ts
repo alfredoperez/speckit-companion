@@ -5,8 +5,8 @@ import * as vscode from 'vscode';
 import { ProcessPaneProvider } from '../../processes/processPaneProvider';
 import { bugActions } from '../../processes/processActions';
 import { textHash } from 'speckit-viewer/node/textHash';
-import { referenceFreshness, worstFreshness } from '../bugFreshness';
-import { readBugReport, readBugReports, staleReports } from '../bugReports';
+import { referenceFreshness, worstFreshness } from 'speckit-viewer/node/bugs/bugFreshness';
+import { readBugReport, readBugReports, staleReports } from 'speckit-viewer/node/bugs/bugReports';
 import { bugsPaneConfig } from '../bugsPane';
 
 const temps: string[] = [];

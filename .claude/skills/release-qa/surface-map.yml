@@ -86,6 +86,8 @@ surfaces:
       - "apps/vscode/src/features/ideas/**"
       - "apps/vscode/src/features/processes/**"
       - "apps/vscode/src/features/reports/**"
+      - "packages/viewer/src/{core,node}/{bugs,ideas,reports}/**"
+      - "packages/viewer/src/view/reports/**"
       - "apps/vscode/src/speckit/processExtensions.ts"
     checks: [jest, process-panes]
 

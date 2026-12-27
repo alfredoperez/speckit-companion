@@ -2,7 +2,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import type { WorkflowRunView } from 'speckit-viewer/contract';
-import { BUGFIX_WORKFLOW, WORKFLOW_RUNS_DIR, readJson } from '../bugs/engineRuns';
+import { BUGFIX_WORKFLOW, WORKFLOW_RUNS_DIR, readJson } from 'speckit-viewer/node/bugs/engineRuns';
 import { Gate, gatesOf, isDoc, readDefinition } from './runDefinition';
 
 type Doc = Record<string, unknown>;

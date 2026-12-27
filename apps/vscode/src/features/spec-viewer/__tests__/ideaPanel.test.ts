@@ -1,11 +1,11 @@
-import { drawReport } from '../../reports/drawReport';
+import { drawReport } from 'speckit-viewer/core/reports/drawReport';
 import * as os from 'os';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { SpecViewerProvider } from '../specViewerProvider';
 import type { SpecDocument } from '../types';
-import type { IdeaDecision } from '../../reports/reportPageModel';
+import type { IdeaDecision } from 'speckit-viewer/core/reports/reportPageModel';
 
 jest.mock('../../../extension', () => ({
     getAIProvider: jest.fn(),
