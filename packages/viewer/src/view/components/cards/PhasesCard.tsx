@@ -1,5 +1,5 @@
 import type { ViewerState, HistoryEntry, StepHistoryEntry } from '../../../contract';
-import { mergeStepEvents, buildHistoryIndex, TimelineEventModel } from '../../../core/timelineEvents';
+import { mergeStepEvents, buildHistoryIndex, type TimelineEventModel } from '../../../core/timelineEvents';
 import { sideStepRuns } from '../../../core/stepHistoryDerivation';
 import { Badge } from '../Badge';
 import { TimelineEvent } from '../TimelineEvent';

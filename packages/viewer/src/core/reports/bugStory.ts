@@ -6,14 +6,14 @@ import {
     BUG_SEVERITIES,
     BUG_TEST_RESULTS,
     BUG_VERDICTS,
-    BugFixStatus,
-    BugTestResult,
-    BugVerdict,
-    Freshness,
-    RecordStage,
+    type BugFixStatus,
+    type BugTestResult,
+    type BugVerdict,
+    type Freshness,
+    type RecordStage,
 } from '../bugs/bugValues';
-import { ReportDoc, fencedBlocks, findSection, parseItems, parseReportDoc, parseTable, sectionProse } from './reportDoc';
-import { EngineRun, formatSeconds, gateChoice, gateLabel, resumeCommand } from '../bugs/engineFormat';
+import { type ReportDoc, fencedBlocks, findSection, parseItems, parseReportDoc, parseTable, sectionProse } from './reportDoc';
+import { type EngineRun, formatSeconds, gateChoice, gateLabel, resumeCommand } from '../bugs/engineFormat';
 import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStory, ChangedFile, DiffBlock, EngineStepView } from './reportPageModel';
 import { bugPageResults } from './pageResults';
 import { knownValue, parseReportHeader } from './reportValues';

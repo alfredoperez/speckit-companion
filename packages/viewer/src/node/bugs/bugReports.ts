@@ -2,9 +2,9 @@ import * as fs from 'fs';
 import * as path from 'path';
 import type { SpecDocument } from '../../contract/viewer';
 import {
-    ReportFile,
-    ReportFolder,
-    ReportSet,
+    type ReportFile,
+    type ReportFolder,
+    type ReportSet,
     isReportPath,
     knownValue,
     readReportFolder,
@@ -19,14 +19,14 @@ import {
     BUG_SEVERITIES,
     BUG_TEST_RESULTS,
     BUG_VERDICTS,
-    BugFixStatus,
-    BugSeverity,
-    BugTestResult,
-    BugVerdict,
-    Freshness,
-    RecordStage,
+    type BugFixStatus,
+    type BugSeverity,
+    type BugTestResult,
+    type BugVerdict,
+    type Freshness,
+    type RecordStage,
 } from '../../core/bugs/bugValues';
-import { EngineRun, gateLabel, readEngineRuns } from './engineRuns';
+import { type EngineRun, gateLabel, readEngineRuns } from './engineRuns';
 import { recordStages } from './bugRecord';
 import { referenceFreshness, worstFreshness } from './bugFreshness';
 

@@ -1,16 +1,16 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import {
-    ReportFile,
-    ReportFolder,
-    ReportSet,
+    type ReportFile,
+    type ReportFolder,
+    type ReportSet,
     knownValue,
     readReportFolder,
     readReportFolders,
     reportDirectoryOf,
 } from '../reports/reportSet';
 import { buildIdeaDecision } from '../../core/reports/ideaDecision';
-import { IDEA_STAGES, IDEA_VERDICTS, IdeaStage, IdeaVerdict } from '../../core/ideas/ideaValues';
+import { IDEA_STAGES, IDEA_VERDICTS, type IdeaStage, type IdeaVerdict } from '../../core/ideas/ideaValues';
 
 export const IDEAS_DIR = path.join('.specify', 'assessments');
 
