@@ -166,11 +166,11 @@ describe('IdeChatProvider', () => {
     });
 
     describe('dispatch when no chat target is resolvable', () => {
-        it('does not throw, warns the user, and never calls executeCommand', async () => {
+        it('fails, warns the user, and never calls executeCommand', async () => {
             mockAvailableCommands([]);
             (vscode.env as any).uriScheme = 'someotherfork';
 
-            await expect(provider.executeInTerminal('hello')).resolves.toBeUndefined();
+            await expect(provider.executeInTerminal('hello')).rejects.toThrow('did not open');
             expect(vscode.window.showWarningMessage).toHaveBeenCalledTimes(1);
             expect(vscode.commands.executeCommand).not.toHaveBeenCalled();
         });

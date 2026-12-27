@@ -3,14 +3,14 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { dispatchStep, resetCompanionFallbackWarnings } from '../dispatchStep';
-import { resolveDispatchWithFallback } from '../profileDispatch';
+import { resolveDispatchForRoot } from '../profileDispatch';
 import { noteSpecDispatch } from '../specAssistant';
 import { sendTelemetryEvent } from '../../../core/telemetry';
 import { buildPrompt } from '../../../ai-providers/promptBuilder';
 import { formatCommandForProvider } from '../../../ai-providers/aiProvider';
 
 jest.mock('../specAssistant', () => ({ noteSpecDispatch: jest.fn() }));
-jest.mock('../profileDispatch', () => ({ resolveDispatchWithFallback: jest.fn() }));
+jest.mock('../profileDispatch', () => ({ resolveDispatchForRoot: jest.fn() }));
 jest.mock('../../../core/telemetry', () => ({
     sendTelemetryEvent: jest.fn(),
     getSpecTelemetryContext: jest.fn(() => ({ specInstanceId: 'spec-1' })),
@@ -25,7 +25,7 @@ jest.mock('../../../ai-providers/aiProvider', () => ({
     getConfiguredProviderType: jest.fn(() => 'claude'),
 }));
 
-const resolved = resolveDispatchWithFallback as jest.Mock;
+const resolved = resolveDispatchForRoot as jest.Mock;
 const outputChannel = { appendLine: jest.fn() } as unknown as vscode.OutputChannel;
 
 function deps(run = jest.fn().mockResolvedValue('terminal')) {
@@ -76,6 +76,12 @@ describe('dispatchStep', () => {
         expect(sent.startsWith(`${stops ? '' : 'WRAPPED:'}/team:tasks /ws/specs/001-x`)).toBe(true);
         expect(sent.includes('Write no tasks and no code')).toBe(stops);
         fs.rmSync(dir, { recursive: true });
+    });
+
+    it('looks for Companion in the project the command runs in, not the one holding the spec', async () => {
+        resolved.mockReturnValue({ command: 'speckit.plan', fellBack: false });
+        await dispatchStep(request, deps());
+        expect(resolved).toHaveBeenCalledWith('speckit.companion.plan', '/project');
     });
 
     it('records the dispatch once, with the spec it belongs to', async () => {
@@ -160,6 +166,7 @@ describe('dispatchStep', () => {
 
         const result = await dispatchStep(request, d);
 
+        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining('was not sent'), 'Install spec-kit Extension');
         expect(d.run).not.toHaveBeenCalled();
         expect(sendTelemetryEvent).not.toHaveBeenCalled();
         expect(result).toBeNull();

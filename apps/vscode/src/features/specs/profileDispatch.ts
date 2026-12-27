@@ -1,5 +1,3 @@
-import * as fs from 'fs';
-import * as path from 'path';
 import { isCompanionInstalled } from '../settings/companionPresetReconciler';
 
 /** Prefix every Companion-namespaced command shares. */
@@ -70,35 +68,4 @@ export function resolveDispatchForRoot(
     // Extension missing: downgrade to the stock twin, or suppress (null) when the
     // companion command has no stock equivalent (mark-complete / classify).
     return { command: STOCK_COMMAND_BY_COMPANION[command] ?? null, fellBack: true };
-}
-
-/**
- * Spec-directory variant of {@link resolveDispatchForRoot}: walks up to the
- * workspace root from a spec directory, then applies the missing-extension
- * fallback. Used by every existing-spec dispatch path (viewer footer, sidebar
- * resume, command palette).
- */
-export function resolveDispatchWithFallback(
-    command: string,
-    specDirectory: string
-): DispatchResolution {
-    return resolveDispatchForRoot(command, findWorkspaceRoot(specDirectory));
-}
-
-/**
- * Walk up from a spec directory to the workspace root — the nearest ancestor
- * holding a `.specify` directory. Undefined when none is found.
- */
-function findWorkspaceRoot(specDirectory: string): string | undefined {
-    let dir = path.resolve(specDirectory);
-    for (;;) {
-        if (fs.existsSync(path.join(dir, '.specify'))) {
-            return dir;
-        }
-        const parent = path.dirname(dir);
-        if (parent === dir) {
-            return undefined;
-        }
-        dir = parent;
-    }
 }

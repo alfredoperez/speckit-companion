@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import * as fs from 'fs';
 import * as path from 'path';
 import { ConfigKeys } from './constants';
 
@@ -29,7 +30,7 @@ export async function resolveWorktreeSpecs(
  * Check if a pattern contains glob wildcards
  */
 function hasGlob(pattern: string): boolean {
-    return pattern.includes('*') || pattern.includes('?') || pattern.includes('{');
+    return /[*?{]/.test(pattern);
 }
 
 /**
@@ -44,11 +45,44 @@ function toRelativePath(absolutePath: string, workspaceRoot: string): string {
     return normalized;
 }
 
-/**
- * Convert a single glob segment (e.g. "spec-*") to a RegExp that matches one path segment.
- */
-function globSegmentToRegex(segment: string): RegExp {
-    return new RegExp('^' + segment.replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+/** A folder glob as regex source, read the way VS Code reads one: `**` crosses folders, `{a,b}` is either, `[a-c]` is one letter. */
+function globSource(glob: string): string {
+    let open = 0;
+    const source = glob.replace(/\*\*\/|\*\*|\[[^\]/]+\]|[*?{},.+^$()|[\]\\]/g, token => {
+        switch (token) {
+            case '**/': return '(?:[^/]+/)*?';
+            case '**': return '.+';
+            case '*': return '[^/]*';
+            case '?': return '[^/]';
+            case '{': open++; return '(?:';
+            case '}': return open > 0 ? (open--, ')') : '\\}';
+            case ',': return open > 0 ? '|' : ',';
+        }
+        return token.length > 1 ? token.replace(/^\[!/, '[^') : `\\${token}`;
+    });
+    return source + ')'.repeat(open);
+}
+
+/** A pattern with a typo, such as `[z-a]`, matches nothing, as it does in VS Code. */
+function matchGlob(source: string, relativePath: string): RegExpExecArray | null {
+    try {
+        return new RegExp(`^${source}`).exec(relativePath);
+    } catch {
+        return null;
+    }
+}
+
+/** The folder at the start of a path that a pattern names, when the path goes on inside it. */
+function folderOf(relativePath: string, pattern: string): string | undefined {
+    return matchGlob(`${globSource(pattern)}(?=/)`, relativePath)?.[0];
+}
+
+/** A pattern ending in `**` names every folder below it, so the spec is the nearest one up that holds a spec. */
+function nearestSpec(workspaceRoot: string, folder: string, pattern: string): string {
+    for (let at = folder; folderOf(`${at}/`, pattern); at = path.posix.dirname(at)) {
+        if (['spec.md', '.spec-context.json'].some(file => fs.existsSync(path.join(workspaceRoot, at, file)))) return at;
+    }
+    return folder;
 }
 
 /**
@@ -59,7 +93,7 @@ export function getConfiguredPatterns(): string[] {
     // Keep this fallback in sync with the package.json `specDirectories` default;
     // it is only reached when the contribution isn't loaded (bare config), and a
     // divergence would silently drop `.specify/specs` and reintroduce #270.
-    return config.get<string[]>('specDirectories', ['specs', '.specify/specs']).map(p => p.replace(/\/+$/, '')).filter(Boolean);
+    return config.get<string[]>('specDirectories', ['specs', '.specify/specs']).map(p => p.replace(/\\/g, '/').replace(/\/+$/, '')).filter(Boolean);
 }
 
 /** Configured patterns as spec folders: a glob ending in a plain name reads as its children. */
@@ -203,21 +237,15 @@ async function expandGlobPattern(workspaceRoot: string, pattern: string): Promis
     const deepFilePattern = new vscode.RelativePattern(workspaceRoot, `${pattern}/**/*.md`);
     const deepFiles = await vscode.workspace.findFiles(deepFilePattern, '**/node_modules/**');
     for (const file of deepFiles) {
-        // Walk up to find the directory that matches the pattern depth
-        const patternDepth = pattern.split('/').length;
-        const fileRelative = path.relative(workspaceRoot, file.fsPath).replace(/\\/g, '/');
-        const fileParts = fileRelative.split('/');
-        if (fileParts.length > patternDepth) {
-            const dirParts = fileParts.slice(0, patternDepth);
-            const dirAbsolute = path.join(workspaceRoot, ...dirParts);
-            if (!seenDirs.has(dirAbsolute)) {
-                // Only include if the directory itself has .md files or .spec-context.json
-                const hasContent = await directoryHasMarkdown(dirAbsolute) || await directoryHasSpecContext(dirAbsolute);
-                if (hasContent) {
-                    seenDirs.add(dirAbsolute);
-                    const relativePath = dirParts.join('/');
-                    results.push({ name: dirParts[dirParts.length - 1], path: relativePath });
-                }
+        const relativePath = folderOf(path.relative(workspaceRoot, file.fsPath).replace(/\\/g, '/'), pattern);
+        if (!relativePath) continue;
+        const dirAbsolute = path.join(workspaceRoot, relativePath);
+        if (!seenDirs.has(dirAbsolute)) {
+            // Only include if the directory itself has .md files or .spec-context.json
+            const hasContent = await directoryHasMarkdown(dirAbsolute) || await directoryHasSpecContext(dirAbsolute);
+            if (hasContent) {
+                seenDirs.add(dirAbsolute);
+                results.push({ name: path.basename(dirAbsolute), path: relativePath });
             }
         }
     }
@@ -271,53 +299,15 @@ export function deriveChangeRoot(specDirAbsolute: string, workspaceRoot: string)
         // A folder of specs (apps/<glob>/specs) sits in a project, not a change: no change root.
         if (!hasGlob(pattern) || asSpecFolderPattern(pattern) !== pattern) continue;
 
-        // Check if this pattern matches the spec dir
-        const matched = matchGlobAsPrefix(relativePath, pattern);
-        if (!matched) continue;
+        const specsAt = pattern.indexOf('/specs/');
+        if (specsAt <= 0) continue;
 
-        // Find the `/specs/` literal segment in the pattern
-        const patternParts = pattern.split('/');
-        const specsIndex = patternParts.indexOf('specs');
-        if (specsIndex <= 0) continue;
-
-        // The change root is the matched path segments up to the specs boundary
-        const pathParts = relativePath.split('/');
-        const changeRootRelative = pathParts.slice(0, specsIndex).join('/');
-        return path.join(workspaceRoot, changeRootRelative);
+        const [change, inside] = [pattern.slice(0, specsAt), pattern.slice(specsAt)];
+        const matched = matchGlob(`(${globSource(change)})${globSource(inside)}(?:/|$)`, relativePath);
+        if (matched) return path.join(workspaceRoot, matched[1]);
     }
 
     return null;
-}
-
-/**
- * Try to match a relative directory path against a glob spec pattern (as prefix).
- * Unlike matchGlobSpecDir which requires the path to be deeper than the pattern,
- * this checks if the path matches exactly the pattern depth.
- */
-function matchGlobAsPrefix(relativePath: string, pattern: string): boolean {
-    const patternParts = pattern.split('/');
-    const pathParts = relativePath.split('/');
-
-    if (pathParts.length < patternParts.length) {
-        return false;
-    }
-
-    for (let i = 0; i < patternParts.length; i++) {
-        const patternPart = patternParts[i];
-        if (patternPart === '*' || patternPart === '**') {
-            continue;
-        } else if (patternPart.includes('*') || patternPart.includes('?')) {
-            if (!globSegmentToRegex(patternPart).test(pathParts[i])) {
-                return false;
-            }
-        } else {
-            if (pathParts[i] !== patternPart) {
-                return false;
-            }
-        }
-    }
-
-    return true;
 }
 
 /**
@@ -336,9 +326,9 @@ export function isInsideSpecDirectory(filePath: string, workspaceRoot: string): 
     for (const pattern of patterns) {
         if (hasGlob(pattern)) {
             // For glob patterns, try to match the directory structure
-            const result = matchGlobSpecDir(relativePath, pattern);
+            const result = folderOf(relativePath, pattern);
             if (result) {
-                return result;
+                return pattern.endsWith('**') ? nearestSpec(workspaceRoot, result, pattern) : result;
             }
         } else {
             // Simple pattern: check if file is under pattern/specName/
@@ -354,47 +344,6 @@ export function isInsideSpecDirectory(filePath: string, workspaceRoot: string): 
     }
 
     return undefined;
-}
-
-/**
- * Try to match a relative file path against a glob spec pattern.
- * Returns the spec directory relative path if matched.
- */
-function matchGlobSpecDir(relativePath: string, pattern: string): string | undefined {
-    // Convert glob pattern to regex segments
-    const patternParts = pattern.split('/');
-    const pathParts = relativePath.split('/');
-
-    if (pathParts.length <= patternParts.length) {
-        // File must be deeper than the pattern (inside the spec dir)
-        return undefined;
-    }
-
-    // Try to match each pattern segment against path segments
-    let pathIdx = 0;
-    for (let i = 0; i < patternParts.length; i++) {
-        if (pathIdx >= pathParts.length) {
-            return undefined;
-        }
-        const patternPart = patternParts[i];
-        if (patternPart === '*' || patternPart === '**') {
-            // Wildcard matches any single segment
-            pathIdx++;
-        } else if (patternPart.includes('*') || patternPart.includes('?')) {
-            if (!globSegmentToRegex(patternPart).test(pathParts[pathIdx])) {
-                return undefined;
-            }
-            pathIdx++;
-        } else {
-            if (pathParts[pathIdx] !== patternPart) {
-                return undefined;
-            }
-            pathIdx++;
-        }
-    }
-
-    // The matched portion is the spec directory
-    return pathParts.slice(0, patternParts.length).join('/');
 }
 
 /**

@@ -60,15 +60,14 @@ describe('a terminal provider dispatching into a shell that is still starting', 
 
     it('Run Setup types nothing past the old one-minute cap, and sends the whole command when Run is clicked', async () => {
         jest.useFakeTimers();
-        let click!: (choice: string) => void;
-        (vscode.window.showInformationMessage as jest.Mock).mockReturnValueOnce(new Promise(resolve => { click = resolve; }));
         try {
             const provider = new ClaudeCodeProvider({} as vscode.ExtensionContext, { appendLine: jest.fn() } as unknown as vscode.OutputChannel);
             const dispatched = provider.executeInTerminal('/speckit-constitution', 'SpecKit - Constitution');
             await jest.advanceTimersByTimeAsync(90_000);
             expect(terminal.__typed()).toEqual([]);
 
-            click('Run');
+            const { command } = (vscode.window.createStatusBarItem as jest.Mock).mock.results.at(-1)!.value;
+            (vscode.commands.registerCommand as jest.Mock).mock.calls.find(([id]) => id === command)![1]();
             await dispatched;
             expect(terminal.sendText).toHaveBeenCalledTimes(1);
             expect(terminal.sendText).toHaveBeenCalledWith('claude "$(cat "/tmp/prompt.md")"', true);

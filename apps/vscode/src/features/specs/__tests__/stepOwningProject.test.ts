@@ -78,6 +78,31 @@ describe('a step on a spec from the second open project', () => {
     });
 });
 
+describe('a command on a spec that sits inside a change', () => {
+    it.each([
+        ['analyze', 'openspec/changes/nav', 'proposal.md', 'openspec\\/changes\\/nav'],
+        ['converge', 'openspec/changes/nav', 'proposal.md', 'openspec\\/changes\\/nav'],
+        ['analyze', 'apps/web', 'README.md', 'apps\\/web\\/specs\\/sidebar'],
+    ])('%s in %s, which holds %s, works on %s and is recorded on the spec', async (step, holder, file, target) => {
+        const change = path.join(web, holder);
+        const spec = path.join(change, 'specs/sidebar');
+        fs.rmSync(path.join(web, '.specify/extensions'), { recursive: true });
+        fs.mkdirSync(spec, { recursive: true });
+        fs.writeFileSync(path.join(change, file), '# Nav');
+        const getConfiguration = vscode.workspace.getConfiguration as jest.Mock;
+        const before = getConfiguration.getMockImplementation();
+        getConfiguration.mockReturnValue({ get: (key: string, fallback: unknown) => (key === 'specDirectories' ? ['openspec/changes/*/specs/*', 'apps/*/specs/*'] : fallback), inspect: jest.fn() });
+        try {
+            await handlers.get(`speckit.${step}`)!(spec);
+        } finally {
+            getConfiguration.mockImplementation(before);
+        }
+        expect(sentPrompts[0]).toMatch(new RegExp(`${target}(\\s|\\.|$)`));
+        expect(fs.existsSync(path.join(spec, '.spec-context.json'))).toBe(true);
+        expect(fs.existsSync(path.join(change, '.spec-context.json'))).toBe(false);
+    });
+});
+
 describe('the checkpoints after Implement', () => {
     const context = { featureName: '001-login', branchName: 'main' };
 

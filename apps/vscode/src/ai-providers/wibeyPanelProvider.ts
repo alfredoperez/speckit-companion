@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { AIProviders } from '../core/constants';
-import { IAIProvider, AIExecutionResult, toSlashCommand } from './aiProvider';
+import { IAIProvider, AIExecutionResult, toSlashCommand, chatTook } from './aiProvider';
 import { splitContextPreamble, cleanCommandArg } from './promptBuilder';
 
 /** Extension ID of the Wibey VS Code extension. */
@@ -154,17 +154,17 @@ export class WibeyPanelProvider implements IAIProvider {
     }
 
     async executeInTerminal(prompt: string, _title?: string): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToPanel(prompt);
+        chatTook(await this.dispatchToPanel(prompt), 'the Wibey panel');
         return undefined;
     }
 
     async executeHeadless(prompt: string): Promise<AIExecutionResult> {
-        await this.dispatchToPanel(prompt);
+        chatTook(await this.dispatchToPanel(prompt), 'the Wibey panel');
         return { exitCode: undefined };
     }
 
     async executeSlashCommand(command: string, _title?: string, _autoExecute?: boolean): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToPanel(toSlashCommand(command));
+        chatTook(await this.dispatchToPanel(toSlashCommand(command)), 'the Wibey panel');
         return undefined;
     }
 }

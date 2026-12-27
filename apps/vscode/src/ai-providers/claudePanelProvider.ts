@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { AIProviders } from '../core/constants';
 import { getProjectRootUri } from '../core/projectRoot';
-import { IAIProvider, AIExecutionResult, toSlashCommand } from './aiProvider';
+import { IAIProvider, AIExecutionResult, toSlashCommand, chatTook } from './aiProvider';
 import { splitContextPreamble, cleanCommandArg } from './promptBuilder';
 
 /** Extension id of the Claude Code GUI extension. */
@@ -140,7 +140,7 @@ export class ClaudePanelProvider implements IAIProvider {
      * IAIProvider return type.
      */
     async executeInTerminal(prompt: string, _title?: string): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToPanel(prompt);
+        chatTook(await this.dispatchToPanel(prompt), 'the Claude Code panel');
         return undefined;
     }
 
@@ -150,7 +150,7 @@ export class ClaudePanelProvider implements IAIProvider {
      * success.
      */
     async executeHeadless(prompt: string): Promise<AIExecutionResult> {
-        await this.dispatchToPanel(prompt);
+        chatTook(await this.dispatchToPanel(prompt), 'the Claude Code panel');
         return { exitCode: undefined };
     }
 
@@ -159,7 +159,7 @@ export class ClaudePanelProvider implements IAIProvider {
      * text to the panel like any other prompt. Returns `undefined`.
      */
     async executeSlashCommand(command: string, _title?: string, _autoExecute?: boolean): Promise<vscode.Terminal | undefined> {
-        await this.dispatchToPanel(toSlashCommand(command));
+        chatTook(await this.dispatchToPanel(toSlashCommand(command)), 'the Claude Code panel');
         return undefined;
     }
 }

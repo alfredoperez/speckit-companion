@@ -220,6 +220,42 @@ describe('isInsideSpecDirectory', () => {
     });
 });
 
+describe('a folder pattern names the same folders everywhere it is read', () => {
+    it.each([
+        ['several levels', 'apps/**/specs/*', 'apps/a/b/specs/001-x/spec.md', 'apps/a/b/specs/001-x'],
+        ['no level at all', 'apps/**/specs/*', 'apps/specs/001-x/spec.md', 'apps/specs/001-x'],
+        ['either of two names', 'apps/{web,api}/specs/*', 'apps/api/specs/001-x/checklists/a.md', 'apps/api/specs/001-x'],
+        ['a choice holding a folder', '{apps/web,libs}/specs/*', 'apps/web/specs/001-x/spec.md', 'apps/web/specs/001-x'],
+        ['Windows separators', 'openspec\\changes\\*', 'openspec/changes/nav/proposal.md', 'openspec/changes/nav'],
+        ['a plain folder with Windows separators', 'docs\\specs\\', 'docs/specs/001-x/spec.md', 'docs/specs/001-x'],
+        ['a folder whose own name has brackets', 'app/[locale]/specs', 'app/[locale]/specs/001-x/spec.md', 'app/[locale]/specs/001-x'],
+        ['a dot that is only a dot', 'v1.0/*', 'v1.0/001-x/spec.md', 'v1.0/001-x'],
+    ])('%s', (_name, pattern, file, folder) => {
+        mockConfig([pattern]);
+        expect(isInsideSpecDirectory(`/workspace/${file}`, WORKSPACE)).toBe(folder);
+    });
+
+    it('matches nothing, and does not fail, for a pattern with a typo', () => {
+        mockConfig(['apps/[z-a]/*']);
+        expect(isInsideSpecDirectory('/workspace/apps/a/001-x/spec.md', WORKSPACE)).toBeUndefined();
+    });
+
+    it('takes the nearest folder that holds a spec when the pattern names every folder', () => {
+        const fs = jest.requireActual('fs') as typeof import('fs');
+        const root = fs.mkdtempSync(`${(jest.requireActual('os') as typeof import('os')).tmpdir()}/every-`);
+        fs.mkdirSync(`${root}/specs/team/001-x/checklists`, { recursive: true });
+        fs.writeFileSync(`${root}/specs/team/001-x/spec.md`, '# X');
+        mockConfig(['specs/**']);
+        expect(isInsideSpecDirectory(`${root}/specs/team/001-x/checklists/a.md`, root)).toBe('specs/team/001-x');
+        fs.rmSync(root, { recursive: true });
+    });
+
+    it('leaves out a name the choice does not hold', () => {
+        mockConfig(['apps/{web,api}/specs/*']);
+        expect(isInsideSpecDirectory('/workspace/apps/docs/specs/001-x/spec.md', WORKSPACE)).toBeUndefined();
+    });
+});
+
 describe('deriveChangeRoot', () => {
     const fs = jest.requireActual('fs') as typeof import('fs');
     const os = jest.requireActual('os') as typeof import('os');
@@ -233,6 +269,12 @@ describe('deriveChangeRoot', () => {
         mockConfig(['features/*/specs/*']);
         expect(deriveChangeRoot(path.join(root, 'features/login/specs/form'), root))
             .toBe(path.join(root, 'features/login'));
+    });
+
+    it('finds the change folder below several levels', () => {
+        mockConfig(['**/changes/*/specs/*']);
+        expect(deriveChangeRoot(path.join(root, 'apps/web/changes/login/specs/form'), root))
+            .toBe(path.join(root, 'apps/web/changes/login'));
     });
 
     it('does not treat a project holding a folder of specs as a change root', () => {

@@ -5,7 +5,7 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { ClaudeCodeProvider } from '../../src/ai-providers/claudeCodeProvider';
-import { RUN_ANYWAY, runInTerminal, WAITING_FOR_ANSWER_NOTICE } from '../../src/core/utils/terminalUtils';
+import { runInTerminal } from '../../src/core/utils/terminalUtils';
 import { registerSpecKitCommands } from '../../src/features/specs/specCommands';
 
 let provider: ClaudeCodeProvider;
@@ -144,7 +144,7 @@ describeWithZsh('dispatching into a real zsh that asks a question at startup', (
         await jest.advanceTimersByTimeAsync(90_000);
         await delay(500);
         expect(shell.terminal.__typed()).toEqual([]);
-        expect(showInformationMessage).toHaveBeenCalledWith(WAITING_FOR_ANSWER_NOTICE, RUN_ANYWAY);
+        expect(vscode.window.withProgress).toHaveBeenCalled();
 
         shell.press('n');
         const run = await pending;
@@ -194,7 +194,7 @@ describeWithZsh('dispatching into a real zsh that asks a question at startup', (
 
             expect(createTerminal).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'SpecKit - Constitution' }));
             expect(shell.terminal.__typed()).toEqual([]);
-            expect(showInformationMessage).toHaveBeenCalledWith(WAITING_FOR_ANSWER_NOTICE, RUN_ANYWAY);
+            expect(vscode.window.withProgress).toHaveBeenCalled();
 
             shell.press('n');
             await runSetup;
@@ -210,8 +210,6 @@ describeWithZsh('dispatching into a real zsh that asks a question at startup', (
     }, 30_000);
 
     it('runs the command intact when the user answers and then clicks Run on a shell that never reports ready', async () => {
-        let click!: (choice: string) => void;
-        showInformationMessage.mockReturnValueOnce(new Promise(resolve => { click = resolve; }));
         shell = startShell({ integration: false });
         await shell.waitFor(/Would you like to update\?/);
         useFakeClock();
@@ -222,7 +220,8 @@ describeWithZsh('dispatching into a real zsh that asks a question at startup', (
 
         shell.press('n');
         await shell.waitFor(/\x1b\[\?2004h/);
-        click(RUN_ANYWAY);
+        const { command } = (vscode.window.createStatusBarItem as jest.Mock).mock.results.at(-1)!.value;
+        registerCommand.mock.calls.find(([id]) => id === command)![1]();
         const run = await pending;
         expect(run.via).toBe('send-text');
         await shell.waitFor(/\nDISPATCH-42/);

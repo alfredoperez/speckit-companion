@@ -24,6 +24,7 @@ jest.mock('../../../core/utils/notificationUtils', () => ({
 }));
 
 jest.mock('../../../core/specDirectoryResolver', () => ({
+    deriveChangeRoot: jest.fn(() => null),
     isInsideSpecDirectory: jest.fn(),
     getFileWatcherPatterns: jest.fn().mockReturnValue({
         specs: [],

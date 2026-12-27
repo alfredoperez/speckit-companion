@@ -22,7 +22,7 @@ import { PLAN_WAITS } from '../../ai-providers/promptPreamble';
 import { getProjectRoot, getProjectRootForPath } from '../../core/projectRoot';
 import { getSpecTelemetryContext, phaseTelemetryId, sendTelemetryEvent } from '../../core/telemetry';
 import { waitsOnPlan } from './planQuestion';
-import { resolveDispatchWithFallback } from './profileDispatch';
+import { resolveDispatchForRoot } from './profileDispatch';
 
 export interface StepDispatchRequest {
     /** The command the spec's workflow resolves for this step, before fallback. */
@@ -36,10 +36,9 @@ export interface StepDispatchRequest {
     /** Extra text appended to the command line (the viewer's refinement context). */
     refinementContext?: string;
     /**
-     * What the lifecycle preamble is told the spec directory is. The two
-     * surfaces genuinely differ here — the sidebar passes a workspace-relative
-     * path, the viewer the change root it dispatched against — so it stays the
-     * caller's to state rather than being guessed from `targetPath`.
+     * What the lifecycle preamble is told the spec directory is, where the run
+     * is recorded. The sidebar passes it relative to the project; neither passes
+     * `targetPath`, which can be the change that holds the spec.
      */
     promptSpecDir: string;
 }
@@ -86,8 +85,12 @@ export function warnCompanionFallback(projectRoot = getProjectRoot()): void {
     const now = Date.now();
     if (lastWarnedAt !== 0 && now - lastWarnedAt < WARN_COOLDOWN_MS) return;
     lastWarnedAt = now;
+    offerInstall(COMPANION_FALLBACK_WARNING, projectRoot);
+}
+
+function offerInstall(message: string, projectRoot: string | undefined): void {
     void vscode.window
-        .showWarningMessage(COMPANION_FALLBACK_WARNING, INSTALL_ACTION)
+        .showWarningMessage(message, INSTALL_ACTION)
         .then(choice => {
             if (choice === INSTALL_ACTION) {
                 void vscode.commands.executeCommand('speckit.companion.installSpecKitExtension', projectRoot);
@@ -106,15 +109,17 @@ export function resolveDispatchCommand(
     outputChannel: vscode.OutputChannel,
     logPrefix: string,
 ): string | null {
-    const resolution = resolveDispatchWithFallback(baseCommand, specDirectory);
-    if (resolution.fellBack) {
-        const suffix = resolution.command
-            ? `running stock ${resolution.command}`
-            : 'no stock equivalent — skipping';
+    // An editor chat runs in the window's project, whichever project holds the spec.
+    const root = dispatchRoot(specDirectory);
+    const resolution = resolveDispatchForRoot(baseCommand, root);
+    if (resolution.fellBack && !resolution.command) {
+        outputChannel.appendLine(`[${logPrefix}] ${baseCommand} not sent — spec-kit extension not installed, and Spec Kit has no command like it.`);
+        offerInstall(`${baseCommand} was not sent. It needs the companion spec-kit extension, which is not installed.`, root);
+    } else if (resolution.fellBack) {
         outputChannel.appendLine(
-            `[${logPrefix}] Companion command unavailable — spec-kit extension not installed; ${suffix}.`,
+            `[${logPrefix}] Companion command unavailable — spec-kit extension not installed; running stock ${resolution.command}.`,
         );
-        warnCompanionFallback(getProjectRootForPath(specDirectory));
+        warnCompanionFallback(root);
     }
     return resolution.command;
 }

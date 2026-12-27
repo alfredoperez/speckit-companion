@@ -202,7 +202,6 @@ describe('a step whose command runs', () => {
 
     it('watches nothing when the user clicked Run and the command was typed without shell integration', async () => {
         jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
-        (vscode.window.showInformationMessage as jest.Mock).mockResolvedValueOnce('Run');
         try {
             const terminal = mock.createMockTerminal({ shellIntegration: false });
             const watch = watchStepDispatch({ specDir, step: 'plan', fromStep: 'specify' });
@@ -210,6 +209,8 @@ describe('a step whose command runs', () => {
             watch.started();
             const pending = runInTerminal(terminal, 'claude');
             await jest.advanceTimersByTimeAsync(120_000);
+            const { command } = (vscode.window.createStatusBarItem as jest.Mock).mock.results.at(-1)!.value;
+            (vscode.commands.registerCommand as jest.Mock).mock.calls.find(([id]) => id === command)![1]();
             await pending;
             await watch.attach(terminal);
         } finally {
@@ -218,6 +219,18 @@ describe('a step whose command runs', () => {
         await settle();
         expect(readRecord().status).toBe('planning');
         expect(showErrorMessage).not.toHaveBeenCalled();
+    });
+});
+
+describe('a step whose command is not installed where it would run', () => {
+    beforeEach(() => writeRecord({ currentStep: 'specify', status: 'specified', history: [boundary('specify', 'start', 0), boundary('specify', 'complete', 5)] }));
+
+    it('is not left running, since nothing was sent', async () => {
+        const watch = watchStepDispatch({ specDir, step: 'plan', fromStep: 'specify' });
+        await startStep(specDir, 'plan', 'extension');
+        watch.started();
+        await watch.run(async () => null);
+        expect(readRecord()).toMatchObject({ status: 'specified', currentStep: 'specify' });
     });
 });
 

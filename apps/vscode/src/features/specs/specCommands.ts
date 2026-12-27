@@ -8,7 +8,7 @@ import type { SpecTreeItem } from '../../core/types/config';
 import { Commands, ConfigKeys, SpecStatuses, WorkflowSteps } from '../../core/constants';
 import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
 import { buildPrompt } from '../../ai-providers/promptBuilder';
-import { isInsideSpecDirectory, getFileWatcherPatterns } from '../../core/specDirectoryResolver';
+import { deriveChangeRoot, isInsideSpecDirectory, getFileWatcherPatterns } from '../../core/specDirectoryResolver';
 import { getOpenProjects, getProjectRoot, getProjectRootForPath, projectName } from '../../core/projectRoot';
 import {
     getOrSelectWorkflow,
@@ -48,6 +48,13 @@ function promptSpecPath(specDir: string): string {
     const root = dispatchRoot(specDir);
     const rel = root && getProjectRootForPath(specDir) === root ? path.relative(root, specDir) : '';
     return (rel && !rel.startsWith('..') && !path.isAbsolute(rel) ? rel : specDir).split(path.sep).join('/');
+}
+
+/** What a command about a spec works on: the change that holds the spec and its documents, else the spec itself. In `apps/<name>/specs` the holder is an app, which has none. */
+function commandTarget(specDir: string): string {
+    const root = getProjectRootForPath(specDir);
+    const change = root && deriveChangeRoot(specDir, root);
+    return change && ['proposal.md', 'plan.md', 'tasks.md'].some(file => fs.existsSync(path.join(change, file))) ? change : specDir;
 }
 
 export function convergeCommandLine(formattedCommand: string, targetDir: string): string {
@@ -707,7 +714,7 @@ function registerPhaseCommands(
                     undefined,
                     dispatchRoot(targetDir),
                 );
-                let prompt = optionalCommandLine(cmd.name, formattedCmd, targetDir);
+                let prompt = optionalCommandLine(cmd.name, formattedCmd, commandTarget(targetDir));
                 if (refinementContext) {
                     prompt += refinementContext;
                 }
@@ -744,7 +751,7 @@ function registerPhaseCommands(
             const root = getProjectRootForPath(targetDir);
             const assistant = getConfiguredProviderType();
             const terminal = await getAIProvider().executeInTerminal(
-                convergeCommandLine(formatCommandForProvider('speckit.converge', undefined, dispatchRoot(targetDir)), targetDir),
+                convergeCommandLine(formatCommandForProvider('speckit.converge', undefined, dispatchRoot(targetDir)), commandTarget(targetDir)),
                 'SpecKit - Converge',
                 { specDir: targetDir },
             );

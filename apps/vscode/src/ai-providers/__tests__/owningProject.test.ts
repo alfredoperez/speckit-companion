@@ -99,22 +99,19 @@ describe('a provider running a spec from the second open project', () => {
         expect(toSlashCommand('speckit.plan', undefined, dispatchRoot(path.join(api, 'specs/001-login')))).toBe('/speckit.plan');
     });
 
-    it('Wibey keeps one terminal per project', async () => {
+    it('Wibey keeps one terminal per spec, and one for commands about no spec', async () => {
         const wibey = new WibeyCliProvider(context, output);
         await wibey.executeInTerminal('/speckit-plan', 'Plan', { specDir: path.join(api, 'specs/001-login') });
         await wibey.executeInTerminal('/speckit-plan', 'Plan', { specDir: webSpec });
         await wibey.executeInTerminal('/speckit-tasks', 'Tasks', { specDir: webSpec });
         await wibey.executeInTerminal('/speckit-constitution');
-        expect(cwds()).toEqual([api, web]);
+        expect(cwds()).toEqual([api, web, api]);
     });
 
-    it('Wibey reuses a restored terminal that cannot say its folder only with one project open', async () => {
+    it('Wibey never reuses a restored terminal, whose shell may still hold another spec', async () => {
         live.push(mock.createMockTerminal({ name: 'SpecKit - Wibey', shellIntegration: true }));
         const wibey = new WibeyCliProvider(context, output);
         projects.open(api);
-        await wibey.executeInTerminal('/speckit-constitution');
-        expect(cwds()).toEqual([]);
-        projects.open(api, web);
         await wibey.executeInTerminal('/speckit-constitution');
         expect(cwds()).toEqual([api]);
     });
@@ -165,5 +162,23 @@ describe('an editor panel, which cannot change folder', () => {
     it('is still given the short name of a spec in the window\'s project', async () => {
         await new ClaudePanelProvider(context, output).executeInTerminal(`/speckit-plan ${path.join(api, 'specs/001-login')}`);
         expect(opened()).toMatch(/\/speckit-plan 001-login$/);
+    });
+});
+
+describe("Wibey's session, which stays open between commands", () => {
+    it('is reused for the same spec and never for another one', async () => {
+        const wibey = new WibeyCliProvider(context, output);
+        const send = async (specDir?: string) => {
+            const sent = wibey.executeInTerminal('/speckit-plan', 'Plan', specDir ? { specDir } : { projectRoot: web });
+            await jest.advanceTimersByTimeAsync(10_000);
+            return sent;
+        };
+        const login = await send(webSpec);
+        const search = await send(path.join(web, 'specs/002-search'));
+        expect(search).not.toBe(login);
+        expect(await send()).not.toBe(login);
+        expect(await send(webSpec)).toBe(login);
+        expect(createTerminal.mock.calls.map(([options]) => options.env?.SPECIFY_FEATURE_DIRECTORY))
+            .toEqual(['specs/001-login', 'specs/002-search', undefined]);
     });
 });
