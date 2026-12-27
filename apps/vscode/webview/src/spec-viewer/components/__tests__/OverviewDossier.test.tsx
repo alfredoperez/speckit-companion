@@ -718,6 +718,12 @@ describe('ConcernsSection', () => {
         expect(host.querySelector('details:not([open])')?.textContent).toContain('Solved a unique index');
     });
 
+    it('draws a code span in a note as code', () => {
+        const host = mount(['Lint is off at `src/a.test.ts:35`, no reason given']);
+        expect(host.querySelector('p code')?.textContent).toBe('src/a.test.ts:35');
+        expect(host.textContent).not.toContain('`');
+    });
+
     it('draws nothing without concerns', () => {
         expect(mount([]).innerHTML).toBe('');
     });

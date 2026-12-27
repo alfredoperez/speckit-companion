@@ -188,7 +188,13 @@
     text-decoration: line-through;
 }
 
-.dossier-converge__tasks code {
+.dossier-code {
+    font-family: var(--sk-font-mono);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+}
+
+.dossier-converge__tasks li > code {
     flex: none;
     padding: 1px 5px;
     color: var(--sk-text-body);

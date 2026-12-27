@@ -3143,6 +3143,7 @@ try {
         const items = webview().locator('[role="menu"] [role="menuitem"]');
         await items.first().waitFor({ timeout: 5000 });
         const count = await items.count();
+        await webview().locator('[role="menu"] [role="menuitem"]:focus').waitFor({ timeout: 5000 });
         await page.keyboard.press('Escape');
         await webview().locator('[role="menu"]').first().waitFor({ state: 'detached', timeout: 5000 });
         return `${count} entries`;
@@ -3669,7 +3670,7 @@ try {
         await freshSpecs();
         await openSpec('Demo — Tasked');
         const badge = () => webview().locator('.spec-header-badges').first().innerText();
-        const footer = async () => (await webview().locator('footer.actions').first().innerText()).match(/(Next|Step)[^\n]*/)?.[0] ?? '';
+        const footer = async () => (await webview().locator('footer.actions button.primary').first().innerText()).trim();
         const before = [await badge(), await footer()];
         if (!before[1]) throw new Error('the footer names no step');
         const titled = async (label) => {
@@ -3915,6 +3916,7 @@ try {
         await mark(3, 'skip').click();
         await answerInput('No team filter exists yet.');
         await wrote(/## Skipped[\s\S]*No team filter exists yet/);
+        await webview().locator('.sk-vc [data-vc-counts]', { hasText: /1 skipped/ }).waitFor({ timeout: 5000 });
         return (await expectText(webview().locator('.sk-vc [data-vc-counts]'), /1 pass.*1 fail.*1 skipped/s)).replace(/\s+/g, ' ');
     }, { needs: 'fixtures', check: true });
 
