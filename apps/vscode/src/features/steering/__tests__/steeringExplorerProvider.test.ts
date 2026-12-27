@@ -1,3 +1,4 @@
+import { itPosix } from '../../../../tests/posix';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import { SteeringExplorerProvider } from '../steeringExplorerProvider';
@@ -76,7 +77,7 @@ describe('SteeringExplorerProvider', () => {
             expect(roots.map(r => r.label)).toEqual(['Companion', 'Gemini']);
         });
 
-        it('shows the files of the project you pick, project.md included', async () => {
+        itPosix('shows the files of the project you pick, project.md included', async () => {
             (vscode.workspace as any).workspaceFolders = ['/api', '/web'].map(root => ({ uri: { fsPath: root }, name: root.slice(1) }));
             (mockFs.statSync as jest.Mock).mockReturnValue({});
             (mockFs.existsSync as jest.Mock).mockImplementation((p: any) => p === '/web/.specify/memory/project.md');

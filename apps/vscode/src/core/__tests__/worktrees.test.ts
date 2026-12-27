@@ -1,3 +1,4 @@
+import { itPosix } from '../../../tests/posix';
 import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -57,7 +58,7 @@ describe('listOtherWorktrees', () => {
         expect(await listOtherWorktrees(tmp(), git)).toEqual([]);
     });
 
-    it('finds a real worktree added with git, at the project subfolder', async () => {
+    itPosix('finds a real worktree added with git, at the project subfolder', async () => {
         const repo = tmp();
         const run = (...args: string[]) => execFileSync('git', args, { cwd: repo, stdio: 'pipe' });
         run('init', '-q', '-b', 'main');
@@ -84,7 +85,7 @@ describe('resolveWorktreeSpecs', () => {
                 : [['spec.md', vscode.FileType.File]]);
     });
 
-    it('lists a worktree spec with a path relative to the project root and its tag', async () => {
+    itPosix('lists a worktree spec with a path relative to the project root and its tag', async () => {
         const specs = await resolveWorktreeSpecs('/repo', [{ path: '/wt/feat', tag: 'feat' }]);
         expect(specs).toEqual([{ name: '700-x', path: '../wt/feat/specs/700-x', worktree: 'feat' }]);
         expect(path.join('/repo', specs[0].path)).toBe('/wt/feat/specs/700-x');

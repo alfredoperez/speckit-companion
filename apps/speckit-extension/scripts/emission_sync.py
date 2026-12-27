@@ -84,7 +84,7 @@ def emission_paths(project_root: str, command: str) -> list:
     """
     found = []
     for area in sorted(KNOWN_AREAS):
-        path = os.path.join(project_root, area, entry_for(command, area))
+        path = os.path.normpath(os.path.join(project_root, area, entry_for(command, area)))
         if os.path.isfile(path):
             found.append(path)
     return found
@@ -194,7 +194,7 @@ def _sibling(project_root: str, area: str, exclude: str):
     seven agent formats from a spec nobody wrote down, and one of them is TOML;
     copying a file the installer actually produced is not a guess.
     """
-    directory = os.path.join(project_root, area)
+    directory = os.path.normpath(os.path.join(project_root, area))
     if not os.path.isdir(directory):
         return None
     style, _suffix = KNOWN_AREAS[area]
@@ -301,7 +301,7 @@ def create_command(project_root: str, command: str, built_body: str,
         header, sibling_entry = found
         sibling = (sibling_entry[len(DASHED_PREFIX):] if sibling_entry.startswith(DASHED_PREFIX)
                    else sibling_entry[len(PREFIX):].split(".")[0])
-        path = os.path.join(project_root, area, entry_for(command, area))
+        path = os.path.normpath(os.path.join(project_root, area, entry_for(command, area)))
         if os.path.exists(path):
             continue
         try:

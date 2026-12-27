@@ -1,3 +1,4 @@
+import { itPosix } from '../../../tests/posix';
 import * as vscode from 'vscode';
 import { promisify } from 'util';
 import { SpecKitDetector } from '../detector';
@@ -272,13 +273,13 @@ describe('SpecKitDetector', () => {
                 expect(lastSentText()).toBe('specify init --here --force --integration claude');
             });
 
-            it('re-adds Companion after the agents when it is installed', async () => {
+            itPosix('re-adds Companion after the agents when it is installed', async () => {
                 disk.existsSync.mockImplementation((target: string) => target.endsWith('.specify/extensions/companion'));
                 await SpecKitDetector.getInstance().upgradeProject();
                 expect(lastSentText()).toMatch(/specify integration upgrade copilot; specify extension add companion.* --force$/);
             });
 
-            it('runs Upgrade All as self upgrade, the uv fallback, then each agent', async () => {
+            itPosix('runs Upgrade All as self upgrade, the uv fallback, then each agent', async () => {
                 await SpecKitDetector.getInstance().upgradeAll();
                 expect(lastSentText()).toBe(
                     'specify self upgrade || uv tool install --force specify-cli' +
@@ -326,7 +327,7 @@ describe('SpecKitDetector', () => {
             });
         });
 
-        it('starts in the folder that holds the Spec Kit files, not the first one', async () => {
+        itPosix('starts in the folder that holds the Spec Kit files, not the first one', async () => {
             (vscode.workspace as any).workspaceFolders = [
                 { uri: { fsPath: '/tmp/source' }, name: 'source' },
                 { uri: { fsPath: '/tmp/kit' }, name: 'kit' },

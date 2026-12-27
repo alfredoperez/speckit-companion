@@ -77,6 +77,7 @@ class APidOnlySpeaksInsideItsOwnScope(unittest.TestCase):
         # pid : scope : nonce — the reader needs all three to judge the first.
         self.assertIn(self.sc._pid_scope(), f"1:{self.sc._pid_scope()}:abc")
 
+    @unittest.skipIf(sys.platform == "win32", "Windows has no safe way to ask, so nothing is ever claimed gone")
     def test_a_dead_pid_in_our_own_scope_is_gone(self):
         import os
 

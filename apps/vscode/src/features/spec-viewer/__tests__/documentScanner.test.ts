@@ -1,3 +1,4 @@
+import { itPosix } from '../../../../tests/posix';
 import * as vscode from 'vscode';
 import { scanDocuments } from '../documentScanner';
 import type { WorkflowStepConfig } from '../../workflows/types';
@@ -136,7 +137,7 @@ describe('scanDocuments - parentStep assignment for orphan related docs', () => 
         expect(randomDoc!.parentStep).toBe('plan');
     });
 
-    it('should not reassign parentStep for docs already assigned via subDir scan', async () => {
+    itPosix('should not reassign parentStep for docs already assigned via subDir scan', async () => {
         const steps: WorkflowStepConfig[] = [
             { ...baseSteps[0], subDir: 'sub-specs' },
             { ...baseSteps[1], includeRelatedDocs: true },
@@ -232,7 +233,7 @@ describe("a project's added step in the rail", () => {
     const { resolveCompanionSteps } = require('../../workflows/pipelineResolution');
     const steps: WorkflowStepConfig[] = resolveCompanionSteps(path.join(FIXTURES, 'project-steps'));
 
-    it('opens the document the step declared it writes (FR-004)', async () => {
+    itPosix('opens the document the step declared it writes (FR-004)', async () => {
         mockFileExists(`${SPEC_DIR}/review.md`);
         const docs = await scanDocuments(SPEC_DIR, outputChannel, steps);
         const review = docs.find(d => d.type === 'code-review');
@@ -286,7 +287,7 @@ describe('a custom workflow whose specify step declares no file', () => {
     });
     afterEach(() => fsReal.rmSync(dir, { recursive: true, force: true }));
 
-    it('opens the feature spec as the Specification step, not as a related document', async () => {
+    itPosix('opens the feature spec as the Specification step, not as a related document', async () => {
         const docs = await scanDocuments(dir, outputChannel, steps);
         expect(docs.find(d => d.type === 'spec')).toMatchObject({
             label: 'Specification',

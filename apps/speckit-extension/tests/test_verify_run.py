@@ -24,6 +24,14 @@ capture = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(capture)
 
 
+def py(*lines: str) -> str:
+    """A command that runs these lines, the same in `sh` and in Windows' `cmd`."""
+    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as script:
+        script.write("\n".join(lines))
+    unittest.addModuleCleanup(Path(script.name).unlink)
+    return f'"{sys.executable}" "{script.name}"'
+
+
 class RunningAVerification(unittest.TestCase):
     def test_a_passing_command_is_recorded_as_derived(self):
         v = capture.run_verification("Echo works", "echo hello")
@@ -42,7 +50,7 @@ class RunningAVerification(unittest.TestCase):
     def test_a_failure_shows_why_so_nobody_runs_the_suite_again_to_find_out(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
-            capture.run_verification("Suite", "for i in $(seq 1 99); do echo line $i; done; exit 1")
+            capture.run_verification("Suite", py("for i in range(1, 100): print('line', i)", "raise SystemExit(1)"))
         shown = err.getvalue()
         self.assertIn("line 99", shown)
         self.assertNotIn("line 50\n", shown)
@@ -56,7 +64,7 @@ class RunningAVerification(unittest.TestCase):
         self.assertNotEqual(v["exitCode"], 0)
 
     def test_output_is_kept_as_a_tail_not_a_log(self):
-        v = capture.run_verification("Chatty", "for i in $(seq 1 200); do echo line $i; done")
+        v = capture.run_verification("Chatty", py("for i in range(1, 201): print('line', i)"))
         self.assertLessEqual(len(v["result"]), 300)
         self.assertIn("line 200", v["result"])
 
@@ -76,7 +84,7 @@ class RunningAVerification(unittest.TestCase):
         self.assertTrue(v["result"].endswith("second-step-failed"))
 
     def test_it_times_out_rather_than_hanging_the_run(self):
-        v = capture.run_verification("Hangs", "echo got-this-far; sleep 30", timeout=1)
+        v = capture.run_verification("Hangs", py("import time; print('got-this-far', flush=True); time.sleep(30)"), timeout=1)
         self.assertEqual(v["exitCode"], 124)
         self.assertEqual(v["result"], "got-this-far · timed out after 1s")
 

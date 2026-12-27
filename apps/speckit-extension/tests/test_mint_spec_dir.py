@@ -1,6 +1,7 @@
 """Spec folders are minted under a lock, numbered the way the project chose."""
 import json
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -120,7 +121,7 @@ class MintInWorktree(unittest.TestCase):
         done = self.run_mint()
         self.assertEqual(done.returncode, 0, done.stderr)
         tree = self.root.parent / "proj-008-saved-filters"
-        self.assertEqual(done.stdout.strip(), str(tree / "specs" / "008-saved-filters"))
+        self.assertEqual(done.stdout.strip(), (tree / "specs" / "008-saved-filters").as_posix())
         self.assertTrue((tree / "specs" / "008-saved-filters").is_dir())
         self.assertEqual(git(tree, "branch", "--show-current"), "008-saved-filters")
         pointer = json.loads((tree / ".specify" / "feature.json").read_text(encoding="utf-8"))
@@ -151,7 +152,7 @@ class MintInWorktree(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         project = self.root.parent / "proj-001-x" / "apps" / "web"
         self.assertTrue((project / "specs" / "001-x").is_dir())
-        self.assertIn(f"Open it: code {project}", done.stderr)
+        self.assertIn(f"Open it: code {project}", done.stderr.replace("'", ""))
 
     def test_spec_kit_commands_that_git_ignores_reach_the_worktree(self):
         (self.root / ".gitignore").write_text(".claude/\n.kilo/\n", encoding="utf-8")
@@ -169,6 +170,7 @@ class MintInWorktree(unittest.TestCase):
         self.assertTrue((tree / ".kilo/workflows/speckit.plan.md").is_file())
         self.assertFalse((tree / ".claude/skills/mine").exists())
 
+    @unittest.skipIf(os.name == "nt", "Windows has no file mode that makes the copy fail")
     def test_a_setup_failure_removes_the_worktree_and_branch_so_a_retry_works(self):
         locked = self.root / ".specify" / "secret.txt"
         locked.write_text("x", encoding="utf-8")

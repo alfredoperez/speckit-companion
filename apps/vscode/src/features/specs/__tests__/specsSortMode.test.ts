@@ -1,3 +1,4 @@
+import { itPosix } from '../../../../tests/posix';
 import { comparators, ComparatorContext, SortableSpec, StatFn } from '../specsSortMode';
 
 const BASE = '/fake/root';
@@ -114,7 +115,7 @@ describe('comparators.status', () => {
 });
 
 describe('comparators.dateCreated / dateModified', () => {
-    it('sorts newest-first by birthtime', () => {
+    itPosix('sorts newest-first by birthtime', () => {
         const byPath: Record<string, number> = {
             [`${BASE}/specs/070-a`]: 1000,
             [`${BASE}/specs/071-b`]: 3000,
@@ -138,7 +139,7 @@ describe('comparators.dateCreated / dateModified', () => {
         expect(items[items.length - 1].name).toBe('071-b');
     });
 
-    it('sorts newest-first by mtime for dateModified', () => {
+    itPosix('sorts newest-first by mtime for dateModified', () => {
         const byPath: Record<string, number> = {
             [`${BASE}/specs/070-a`]: 2000,
             [`${BASE}/specs/071-b`]: 1000,

@@ -567,14 +567,14 @@ describe('context writer path', () => {
         writeFileSync(join(withScript, '.specify/extensions/companion/scripts/write-context.py'), '');
         assert.equal(writerPath(withScript), '.specify/extensions/companion/scripts/write-context.py');
         const without = writerPath(workspace({ companion: false }));
-        assert.match(without, /apps\/speckit-extension\/scripts\/write-context\.py$/);
+        assert.match(without.replaceAll('\\', '/'), /apps\/speckit-extension\/scripts\/write-context\.py$/);
         assert.ok(without.startsWith('/'));
         assert.ok(existsSync(without));
     });
 
     it('names the checkout script in a stock run\'s preamble when the workspace has none', () => {
         const { preamble } = buildSpecifyPrompt({ description: 'x', workflow: 'speckit', root: workspace({ companion: false }), now: AT });
-        assert.match(preamble, /python3 "\/[^"]+apps\/speckit-extension\/scripts\/write-context\.py"/);
+        assert.match(preamble.replaceAll('\\', '/'), /python3 "(?:[A-Z]:)?\/[^"]+apps\/speckit-extension\/scripts\/write-context\.py"/);
     });
 });
 

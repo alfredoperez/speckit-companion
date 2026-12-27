@@ -1,3 +1,4 @@
+import { itPosix } from '../posix';
 import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -24,13 +25,13 @@ describe('the anti-slop lint', () => {
         fs.rmSync(dir, { recursive: true, force: true });
     });
 
-    it('passes on the repository as it stands', () => {
+    itPosix('passes on the repository as it stands', () => {
         const run = lint('apps', 'packages');
         expect(run.stdout + run.stderr).not.toContain('anti-slop(');
         expect(run.status).toBe(0);
     }, 120000);
 
-    it('fails on a chained type assertion and names the rule', () => {
+    itPosix('fails on a chained type assertion and names the rule', () => {
         const file = path.join(dir, 'chained.ts');
         fs.writeFileSync(file, 'const raw: object = {};\nexport const n = raw as unknown as number;\n');
         const run = lint(file);
@@ -38,7 +39,7 @@ describe('the anti-slop lint', () => {
         expect(run.stdout).toContain('anti-slop(no-chained-type-assertions)');
     }, 60000);
 
-    it.each([
+    itPosix.each([
         ['no-reflect-apply', 'export const r = Reflect.apply(Math.max, undefined, [1, 2]);\n'],
         ['no-reflect-get', 'export const g = Reflect.get({ a: 1 }, "a");\n'],
         ['no-reduce-accumulator-copy', 'export const r = [1, 2].reduce((acc: number[], x) => acc.concat(x), []);\n'],

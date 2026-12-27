@@ -498,6 +498,7 @@ class AtomicWriteTextTests(unittest.TestCase):
             cc.atomic_write_text(str(target), "body\n")
         self.assertTrue(synced, "a rename that outruns the data blocks leaves a zero-length file")
 
+    @unittest.skipIf(os.name == "nt", "Windows keeps no owner-only file mode")
     def test_existing_permissions_survive_the_replace(self):
         target = self.root / "cfg.yml"
         target.write_text("a\n", encoding="utf-8")

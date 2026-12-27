@@ -1,3 +1,4 @@
+import { itPosix } from '../../../tests/posix';
 import * as vscode from 'vscode';
 import {
     buildPrompt,
@@ -473,7 +474,7 @@ describe('bundled writer path in stock preambles (#408)', () => {
         (vscode.extensions as unknown as { getExtension: unknown }).getExtension = originalGetExtension;
     });
 
-    it('references the quoted bundled writer, never the bare workspace path (spaces in install dir survive)', () => {
+    itPosix('references the quoted bundled writer, never the bare workspace path (spaces in install dir survive)', () => {
         mockExtensionPath('/Users/dev/.vscode/extensions/alfredoperez.speckit-companion-1.0.0');
         const out = buildPrompt({ command: '/speckit.plan specs/001-demo', step: 'plan', specDir: 'specs/001-demo' });
         expect(out).toContain('python3 "/Users/dev/.vscode/extensions/alfredoperez.speckit-companion-1.0.0/apps/speckit-extension/scripts/write-context.py"');

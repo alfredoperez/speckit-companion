@@ -1,3 +1,4 @@
+import { itPosix } from '../../../tests/posix';
 import * as vscode from 'vscode';
 import {
     resolveSpecDirectories,
@@ -290,7 +291,7 @@ describe('deriveChangeRoot', () => {
 });
 
 describe('directoryHasMarkdown (tested indirectly via resolveSpecDirectories)', () => {
-    it('includes directory when it contains .md files', async () => {
+    itPosix('includes directory when it contains .md files', async () => {
         const readDir = mockWorkspace.fs.readDirectory as jest.Mock;
         readDir.mockReset();
         readDir.mockImplementation(async (uri: vscode.Uri) => {

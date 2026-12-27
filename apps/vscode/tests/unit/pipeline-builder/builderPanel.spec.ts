@@ -109,7 +109,7 @@ beforeEach(() => {
 afterEach(() => {
     panel.__fireDispose();
     fs.rmSync(workspace, { recursive: true, force: true });
-    fs.rmSync(extensionPath, { recursive: true, force: true });
+    fs.rmSync(extensionPath, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('a message the panel does not know', () => {
@@ -863,7 +863,7 @@ describe('adding a step of the project\'s own', () => {
         await panel.__receive(ADD);
         const opened = (vscode.window.showTextDocument as jest.Mock).mock.calls[0][0];
         expect(String(opened.fsPath ?? opened.path)).toContain(
-            path.join('.specify', 'companion', 'nodes', 'review', 'review-work.md'));
+            path.posix.join('.specify', 'companion', 'nodes', 'review', 'review-work.md'));
     });
 
     it('opens nothing when the writer refused', async () => {
@@ -1285,7 +1285,7 @@ describe('what the stock board can change', () => {
     beforeEach(() => { panel = stockProject(); });
 
     it('opens a template without reading anything back or writing to it', async () => {
-        const template = path.join('.specify', 'templates', 'spec-template.md');
+        const template = path.posix.join('.specify', 'templates', 'spec-template.md');
         const before = fs.readFileSync(path.join(workspace, template), 'utf8');
 
         await panel.__receive({ type: 'openStockFile', path: template });
@@ -1299,8 +1299,8 @@ describe('what the stock board can change', () => {
     it('refuses to open a path the board never drew', async () => {
         fs.writeFileSync(path.join(workspace, 'secrets.env'), 'TOKEN=1', 'utf8');
 
-        for (const asked of ['secrets.env', path.join('.specify', 'companion.yml'),
-            path.join('.specify', 'templates', '..', '..', 'secrets.env')]) {
+        for (const asked of ['secrets.env', path.posix.join('.specify', 'companion.yml'),
+            path.posix.join('.specify', 'templates', '..', '..', 'secrets.env')]) {
             await panel.__receive({ type: 'openStockFile', path: asked });
             expect(panel.__lastPosted('notice').text).toContain('not one this board drew');
         }
@@ -1385,7 +1385,7 @@ describe('what the stock board can change', () => {
         const [template] = panel.__lastPosted('stock').view.templates;
         expect(template.inForce).toBe('override');
         expect(template.layers[0].path)
-            .toBe(path.join('.specify', 'templates', 'overrides', 'spec-template.md'));
+            .toBe(path.posix.join('.specify', 'templates', 'overrides', 'spec-template.md'));
     });
 
     it('hands the constitution to the command that owns it', async () => {
@@ -1399,7 +1399,7 @@ describe('what the stock board can change', () => {
         const view = panel.__lastPosted('stock').view;
         expect(view.templates).toHaveLength(1);
         expect(view.templates[0].path)
-            .toBe(path.join('.specify', 'templates', 'spec-template.md'));
+            .toBe(path.posix.join('.specify', 'templates', 'spec-template.md'));
         // Dashed, because the mocked host is the one that registers dashes.
         expect(view.templates[0].command).toBe('speckit-specify');
         expect(view.templates[0].note).not.toContain('speckit');
