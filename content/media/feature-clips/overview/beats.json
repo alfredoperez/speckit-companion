@@ -3,10 +3,10 @@
   "shots": ["clip-overview-intent", "clip-overview-timing", "clip-overview-expectations", "clip-overview-verified", "clip-overview-decisions", "clip-overview-coverage"],
   "beats": [
     { "shot": "clip-overview-intent", "part": "region", "noun": "Intent", "rest": "what was asked, in one place" },
-    { "shot": "clip-overview-timing", "part": "region", "noun": "Timing", "rest": "where the time went" },
-    { "shot": "clip-overview-expectations", "part": "region", "noun": "Expectations", "rest": "what the run set out to do" },
-    { "shot": "clip-overview-verified", "part": "region", "noun": "Verified", "rest": "what was checked" },
+    { "shot": "clip-overview-timing", "part": "region", "noun": "Steps", "rest": "where the time went" },
+    { "shot": "clip-overview-expectations", "part": "region", "noun": "Scope", "rest": "what must hold, and what was left out" },
+    { "shot": "clip-overview-verified", "part": "region", "noun": "Checks", "rest": "what ran, and whether it passed" },
     { "shot": "clip-overview-decisions", "part": "region", "noun": "Decisions", "rest": "the calls made on the way" },
-    { "shot": "clip-overview-coverage", "part": "region", "noun": "Coverage", "rest": "every requirement to its test" }
+    { "shot": "clip-overview-coverage", "part": "region", "noun": "Requirements", "rest": "each with its tasks and tests" }
   ]
 }

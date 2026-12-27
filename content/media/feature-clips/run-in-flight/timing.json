@@ -13,13 +13,13 @@
     },
     {
       "t": 9.32,
-      "noun": "Tasks",
-      "rest": "tick off as the AI works"
+      "noun": "Progress",
+      "rest": "how far the run has got"
     },
     {
       "t": 12.78,
-      "noun": "Timing",
-      "rest": "how far the run has got"
+      "noun": "Tasks",
+      "rest": "what's left, the running one first"
     },
     {
       "t": 16.24,

@@ -69,6 +69,13 @@ export function reveal(row: Element): void {
         Object.assign(filters, { story: '', hideDone: false });
         applyTaskFilters(root, filters);
     }
+    openFolds(row);
+}
+
+/** Opens every fold around a row, and keeps them open after a live update until the reader closes one. */
+export function openFolds(row: Element): void {
+    const root = row.closest<HTMLElement>('#markdown-content');
+    if (!root) return;
     foldKeys(root).forEach((key, fold) => {
         if (fold.open || !fold.contains(row)) return;
         fold.open = true;

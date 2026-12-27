@@ -11,6 +11,7 @@ import { currentDoc } from './currentDoc';
 import { closeInlineEditor, openInlineEditor } from './editorHost';
 import { isReadOnly } from './readOnly';
 import { markStruckRows } from './callsStrike';
+import { openFolds } from 'speckit-viewer/view/docControls';
 import { InlineComment } from '../components/InlineComment';
 import { InlineEditor } from '../components/InlineEditor';
 
@@ -27,6 +28,9 @@ const commentContainers = new Map<string, HTMLElement>();
 
 /** Every mounted comment, pending AND applied — `pendingRefinements` stays pending-only because it drives the Refine count. */
 const mounted = new Map<string, MountedComment>();
+
+/** Comments whose folds were opened once: the footer counts them, so a reader must see them. A fold the reader closes again stays closed. */
+const unfolded = new Set<string>();
 
 export function addRefinement(lineNum: number, comment: string, lineEl: HTMLElement): void {
     const id = `ref-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
@@ -98,6 +102,10 @@ export function addRestoredRefinement(comment: ReviewComment, lineEl: HTMLElemen
 function renderComment(targetEl: HTMLElement, ref: Refinement, mode: 'line' | 'row'): void {
     targetEl.classList.add('has-refinement');
     mounted.set(ref.id, { ref, target: targetEl, mode });
+    if (ref.status === 'pending' && !unfolded.has(ref.id)) {
+        unfolded.add(ref.id);
+        openFolds(targetEl);
+    }
 
     const props = {
         refinement: ref,

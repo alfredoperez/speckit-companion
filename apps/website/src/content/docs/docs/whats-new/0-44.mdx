@@ -44,11 +44,14 @@ The Spec page opens with two sentences about what changes, followed by your requ
 />
 
 - **Sections and stories.** Spec, Plan and Research headings carry counts, stories show task counts, and IDs appear only where the document supplies them.
-- **Coverage.** A requirement says **Covered** once every task that names it is done and says nothing when the tasks name no requirement, and scenario text uses the full row when there's no status.
-- **Plan files.** The plan counts new and modified files separately, draws folders as a tree, wraps full call names and paths, preserves label case and gives sketches a neutral mark.
-- **Tasks.** Story filters, **Hide done**, folds and ID buttons work in VS Code and on the Copilot board, and open phases stay open through updates.
+- **Coverage.** A requirement says **Covered**, **Planned** or **Untested** once the tasks name requirements, and pressing a state on the States card shows what it means.
+- **IDs and commands.** An ID opens the document that defines it from any page, and a command in the text reads in full instead of turning into a file link.
+- **Plan.** The page shows its whole summary and folds a passed constitution check. It counts new and modified files separately, draws folders as a tree, wraps full call names and paths, preserves label case and gives sketches a neutral mark.
+- **Tasks.** The page opens with the tasks still to do and counts every phase, the last one too. Story filters, **Hide done**, folds and ID buttons work in VS Code and on the Copilot board, and open phases stay open through updates.
+- **Failed checks and concerns.** The Overview names each failed check and opens its output. The concerns still open are listed below, and the header's count takes you there.
 - **Overview.** Read the same two-line request, follow the spec chain and reach every work area under plain headings, with one active time and counts on shortened lists.
 - **Navigation.** Jumps mark their target and move keyboard focus there, the outline keeps your selection, new documents open at the top and only live runs pulse.
+- **Easier to read.** Diffs wrap, small grey text has more contrast, and tables, checkboxes and buttons have names a screen reader can say.
 
 ## Answer and review on the page
 
@@ -60,6 +63,8 @@ The Specs list, header and footer say when a plan waits for you, with a button f
   caption="Press the answer you want the plan to use."
 />
 
+- **Type in the row.** **Answer**, **Overrule**, **Fail** and **Skip** open a text box under the row you pressed, and your words stay if the page changes.
+- **Buttons that work.** The footer offers only what works at that moment, says why **Regenerate** waits, and leaves an archived spec read-only.
 - **Review in place.** Keep or overrule a finding, answer a question, tick a checklist item or see **Changed since review** on a spec or plan edited after approval.
 - **Guide a step.** Open the arrow beside its button to add instructions, or use **Implement** for one phase or story and return to the remaining task count.
 - **Revise a plan.** Choose **Other actions** and **Change this spec** to say what should change after planning.
@@ -91,6 +96,8 @@ A clean requirements check can finish a build without Converge, but a spec that 
   caption="The spec stays Implemented until every manual check passes or is skipped."
 />
 
+- **Running and done.** A step reads as running only when its assistant opened. After the last task, a build says its checks still run until they end.
+- **Concerns.** A run can close a concern with how it was solved, so nobody weighs it again.
 - **Checks.** Implement asks before building with open checklist items, and **Fix failed steps** sends manual failures to the assistant.
 - **Project rules.** Every step follows your constitution, Plan asks about conflicts, and the requirements check names earlier decisions the change would break.
 - **Contracts and tasks.** Plans cover events, libraries, file formats and plugins, and tasks name the data model and constrained fields so Analyze recognizes them.
@@ -111,7 +118,7 @@ A clean requirements check can finish a build without Converge, but a spec that 
 - **Choose a workflow.** Compare added or folded steps and documents before selecting a template, or change the workflow named in **New Spec**.
 - **Roadmap.** Specify proposes two to six linked specs for approval, then the parent and each slice show build order, status, progress and links. In the Specs list, the slices sit beneath their parent.
 - **Optional steps.** The picker explains each step, the site lists all 20 with their templates, and More checks asks about open choices and marks unchecked plan claims.
-- **Run and review.** **Run** opens the workflow's form, and the spec footer offers **Approve**, **Reject** or **Resume** after a failure.
+- **Run and review.** **Run** opens the workflow's form, and the spec footer offers **Approve**, **Reject** or **Resume** after a failure, also for a spec in another worktree or a run that failed before it had a spec.
 - **Follow the run.** It follows your routing, worktree and custom steps, pauses at questions and builds and rechecks work Converge adds.
 - **Read the board.** **Draw** shows a stock workflow with distinct step cards, nested branches, loops, hooks, overlay changes and disabled workflows.
 
@@ -139,12 +146,21 @@ The Copilot board and Claude Code mod both offer **Converge** after Implement an
 />
 
 - **Board and viewer.** See Converge results, stale checks and changed documents, answer a waiting plan on the board and open its contracts as tabs.
+- **Bugs and ideas on the board.** A switch above the list shows them. A bug opens on its story, an idea on its decision, each with the button for its next step.
+- **Act from the board.** Use **Say more** on a step, mark a check failed, press **Fix failed steps**, and open files and the docs.
+- **Same counts.** Requirements, checks and concerns count the same in VS Code, on the board and in Claude Code.
 - **Claude Code.** The Overview shows amendments, the spec chain, who checked the requirements and what's in doubt, and a waiting plan shows its question.
+
+## On Windows
+
+Building a workflow, changed templates and task titles work on Windows, and the tests run there on every change.
 
 ## Known limits
 
-- The board lists only specs and lacks the guidance form, help link and **Fix failed steps**. File names in its Tasks don't open.
-- Editor-panel assistants stay in the first folder, so the prompt names the project.
+- One answer reaches every report that asks the question with the same first sentence. A report that words it differently keeps its question open.
+- The board can't answer a report's open question or approve a paused bug workflow. Do that in VS Code.
+- Assistants in an editor panel stay in the first folder, so the prompt names the project.
+- The tests cover Windows, but nobody has worked through every screen there by hand.
 
 ## Every change
 
@@ -173,6 +189,13 @@ The Copilot board and Claude Code mod both offer **Converge** after Implement an
 | Reading | Preserve task controls, story order, wave brackets and phase headings | [#1234](https://github.com/alfredoperez/speckit-companion/issues/1234) |
 | Reading | Simplify Overview headings, time and lists | [#1235](https://github.com/alfredoperez/speckit-companion/issues/1235) |
 | Reading | Keep selection and keyboard focus at jump targets | [#1236](https://github.com/alfredoperez/speckit-companion/issues/1236) |
+| Reading | Name failed checks, list open concerns and close solved ones | [#1262](https://github.com/alfredoperez/speckit-companion/issues/1262) |
+| Reading | Open Tasks on unfinished work and count every phase | [#1263](https://github.com/alfredoperez/speckit-companion/issues/1263) |
+| Reading | Show the whole plan summary and fold a passed constitution check | [#1264](https://github.com/alfredoperez/speckit-companion/issues/1264) |
+| Reading | Open an ID where it is defined and keep commands whole | [#1265](https://github.com/alfredoperez/speckit-companion/issues/1265) |
+| Reading | Wrap diffs, keep nested lists and use one word per check result | [#1267](https://github.com/alfredoperez/speckit-companion/issues/1267) |
+| Reading | Use one colour for running and one mark for every fold | [#1268](https://github.com/alfredoperez/speckit-companion/issues/1268) |
+| Reading | Name controls for screen readers and raise low contrast | [#1290](https://github.com/alfredoperez/speckit-companion/issues/1290) |
 | Review | Answer, overrule and mark checks in place | [#1102](https://github.com/alfredoperez/speckit-companion/issues/1102) |
 | Review | Identify reviewers, uncertainty and conflicting decisions | [#1105](https://github.com/alfredoperez/speckit-companion/issues/1105) |
 | Review | Flag edits since approval | [#1106](https://github.com/alfredoperez/speckit-companion/issues/1106) |
@@ -182,6 +205,9 @@ The Copilot board and Claude Code mod both offer **Converge** after Implement an
 | Review | Tick checklist items and confirm outstanding work | [#1158](https://github.com/alfredoperez/speckit-companion/issues/1158) |
 | Review | Guide steps, build part or amend | [#1164](https://github.com/alfredoperez/speckit-companion/issues/1164) |
 | Review | Answer a waiting plan | [#1165](https://github.com/alfredoperez/speckit-companion/issues/1165) |
+| Review | Type an answer in its own row and keep the words | [#1271](https://github.com/alfredoperez/speckit-companion/issues/1271) |
+| Review | Offer only the footer buttons that work | [#1272](https://github.com/alfredoperez/speckit-companion/issues/1272) |
+| Review | Keep a comment on its requirement after edits | [#1281](https://github.com/alfredoperez/speckit-companion/issues/1281) |
 | Bugs and ideas | Lead with report facts | [#1219](https://github.com/alfredoperez/speckit-companion/issues/1219) |
 | Bugs | Compare returned and expected values | [#1220](https://github.com/alfredoperez/speckit-companion/issues/1220) |
 | Bugs and ideas | Put failures first and mark research confidence | [#1221](https://github.com/alfredoperez/speckit-companion/issues/1221) |
@@ -209,6 +235,10 @@ The Copilot board and Claude Code mod both offer **Converge** after Implement an
 | Assistant | Log typed and button-triggered Clarify, Analyze and Checklist runs without moving specs | [#1163](https://github.com/alfredoperez/speckit-companion/issues/1163) |
 | Assistant | Write descriptive headings and pass plan checks on built files | [#1237](https://github.com/alfredoperez/speckit-companion/issues/1237) |
 | Assistant | Show failure output and its full log | [#1238](https://github.com/alfredoperez/speckit-companion/issues/1238) |
+| Assistant | Keep a build open until its checks end | [#1288](https://github.com/alfredoperez/speckit-companion/issues/1288) |
+| Assistant | Report running only when the assistant opened | [#1283](https://github.com/alfredoperez/speckit-companion/issues/1283) |
+| Assistant | Match records, risk levels and task counts to what happened | [#1282](https://github.com/alfredoperez/speckit-companion/issues/1282) |
+| Assistant | Time the parts of a step with the debug-timing hook | [#1277](https://github.com/alfredoperez/speckit-companion/issues/1277) |
 | Workflows | Add workflow templates | [#1104](https://github.com/alfredoperez/speckit-companion/issues/1104) |
 | Workflows | Honor bug approvals with reordered answers | [#1112](https://github.com/alfredoperez/speckit-companion/pull/1112) |
 | Workflows | Run from forms and review from footers | [#1147](https://github.com/alfredoperez/speckit-companion/issues/1147) |
@@ -219,13 +249,22 @@ The Copilot board and Claude Code mod both offer **Converge** after Implement an
 | Workflows | Honor routing and build follow-up work | [#1174](https://github.com/alfredoperez/speckit-companion/issues/1174) |
 | Workflows | Preview template purpose, documents and run size | [#1175](https://github.com/alfredoperez/speckit-companion/issues/1175) |
 | Workflows | Show workflow choice, separate Move links and restore board icons | [#1216](https://github.com/alfredoperez/speckit-companion/issues/1216) |
+| Workflows | Answer a run in another worktree and resume an early failure | [#1270](https://github.com/alfredoperez/speckit-companion/issues/1270) |
+| Workflows | Keep messages up their full time and read bundle catalogs from files | [#1273](https://github.com/alfredoperez/speckit-companion/issues/1273) |
 | Projects | Group specs and run steps in their project | [#1070](https://github.com/alfredoperez/speckit-companion/issues/1070) |
 | Projects | Explain untrusted folders in the sidebar | [#1097](https://github.com/alfredoperez/speckit-companion/issues/1097) |
 | Projects | Name the worktree for read-only specs | [#1098](https://github.com/alfredoperez/speckit-companion/issues/1098) |
 | Projects | Switch projects inside the Builder | [#1131](https://github.com/alfredoperez/speckit-companion/pull/1131) |
 | Projects | Discover nested projects and choose where work belongs | [#1168](https://github.com/alfredoperez/speckit-companion/issues/1168) |
 | Projects | Copy paths, reveal folders or delete bugs and ideas | [#1201](https://github.com/alfredoperez/speckit-companion/pull/1201) |
+| Projects | Open the next slice from a split spec, in worktrees too | [#1269](https://github.com/alfredoperez/speckit-companion/issues/1269) |
+| Projects | Work on Windows, with tests there | [#1279](https://github.com/alfredoperez/speckit-companion/issues/1279) |
 | Viewers | Show linked specs across viewers | [#1136](https://github.com/alfredoperez/speckit-companion/pull/1136) |
 | Viewers | Show roadmap slices together | [#1149](https://github.com/alfredoperez/speckit-companion/issues/1149) |
 | Viewers | Offer Converge and open board contracts as tabs | [#1166](https://github.com/alfredoperez/speckit-companion/issues/1166) |
 | Viewers | Show review changes, check results and spec history | [#1167](https://github.com/alfredoperez/speckit-companion/issues/1167) |
+| Viewers | Complete a clean plain spec and fit a narrow board | [#1275](https://github.com/alfredoperez/speckit-companion/issues/1275) |
+| Viewers | Guide steps, fail checks and open files on the board | [#1274](https://github.com/alfredoperez/speckit-companion/issues/1274) |
+| Viewers | Show bugs and ideas on the board | [#1278](https://github.com/alfredoperez/speckit-companion/issues/1278) |
+| Viewers | Show the same states and counts in every viewer | [#1266](https://github.com/alfredoperez/speckit-companion/issues/1266) |
+| Viewers | Match words and counts in Claude Code | [#1276](https://github.com/alfredoperez/speckit-companion/issues/1276) |

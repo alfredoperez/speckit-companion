@@ -25,9 +25,9 @@
               background:var(--ground) radial-gradient(circle, var(--ground-dot) 1.2px, transparent 1.2px) 0 0/40px 40px; }
       #stage, #anno { position:absolute; left:0; top:0; width:1836px; height:1164px; }
       #world { position:absolute; left:0; top:0; width:1836px; height:1164px; transform-origin:0 0; }
-      #card { position:absolute; left:201px; top:132px; width:1434px; height:900px; border-radius:12px; overflow:hidden;
+      #card { position:absolute; left:201px; top:187px; width:1434px; height:790px; border-radius:12px; overflow:hidden;
               box-shadow:0 24px 60px rgb(0 0 0/.5); }
-      .shot { position:absolute; left:0; top:0; width:1434px; height:900px; display:block; }
+      .shot { position:absolute; left:0; top:0; width:1434px; height:790px; display:block; }
       /* the dim covers the window except the part named: a hole whose shadow is clipped by the card */
       .hole { position:absolute; box-shadow:0 0 0 6000px var(--dim); }
       .ring { position:absolute; border:2px solid var(--ring); border-radius:10px; box-shadow:0 0 0 4px var(--ring-halo); }
@@ -59,9 +59,9 @@
     </div>
     <script>
       var T = {"intro":1,"move":0.9,"settle":0.5,"inDur":0.16,"pillDur":0.3,"hold":2.4,"outDur":0.16,"fade":0.3,"outro":1.2};
-      var FW = 1836, FH = 1164, K = 0.829861;
+      var FW = 1836, FH = 1164, K = 0.560156;
       var REST = {"x":0,"y":0,"z":1};
-      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-482.4,"y":-316.8,"z":2.4},"r":[53,118,289,154],"frame":{"x":105.55833333333328,"y":235.0166666666666,"w":575.5916666666667,"h":306.71666666666664}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-482.4,"y":-316.8,"z":2.4},"cam":{"x":-482.4,"y":-390.19,"z":2.4},"r":[53,272,289,44],"frame":{"x":105.55833333333328,"y":468.3433333333333,"w":575.5916666666667,"h":87.63333333333334}},{"i":2,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-482.4,"y":-390.19,"z":2.4},"cam":{"x":-482.4,"y":-316.8,"z":2.4},"r":[53,96,289,22],"frame":{"x":105.55833333333328,"y":191.2,"w":575.5916666666667,"h":43.81666666666667}}];
+      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-482.4,"y":-448.8,"z":2.4},"r":[53,118,289,154],"frame":{"x":71.25187499999993,"y":158.63624999999996,"w":388.524375,"h":207.03375}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-482.4,"y":-448.8,"z":2.4},"cam":{"x":-482.4,"y":-553.71,"z":2.4},"r":[53,426,289,66],"frame":{"x":71.25187499999993,"y":467.7937499999998,"w":388.524375,"h":88.72875}},{"i":2,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-482.4,"y":-553.71,"z":2.4},"cam":{"x":-482.4,"y":-448.8,"z":2.4},"r":[53,96,289,22],"frame":{"x":71.25187499999993,"y":129.06,"w":388.524375,"h":29.576249999999998}}];
       var END = 11.380;
       var EASE = "expo.out";
 

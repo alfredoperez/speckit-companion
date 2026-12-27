@@ -319,9 +319,9 @@
         "content/media/feature-clips/run-in-flight/renders/run-in-flight_2026-08-25_18-27-11.mp4"
       ],
       "alt": {
-        "docs/screenshots/generated/run-in-flight.gif": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with a task running, the phase count and the footer saying the step is running",
-        "content/media/web/run-in-flight-poster.png": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with a task running, the phase count and the footer saying the step is running",
-        "content/media/web/run-in-flight-x16x9.png": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with a task running, the phase count and the footer saying the step is running"
+        "docs/screenshots/generated/run-in-flight.gif": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with three of eight tasks done, the tasks that are left and the footer saying the step is running",
+        "content/media/web/run-in-flight-poster.png": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with three of eight tasks done, the tasks that are left and the footer saying the step is running",
+        "content/media/web/run-in-flight-x16x9.png": "A run in flight: the step rail and the next-step button after tasks, then mid-implement with three of eight tasks done, the tasks that are left and the footer saying the step is running"
       },
       "referencedBy": {
         "docs/screenshots/generated/run-in-flight.gif": [
