@@ -27,7 +27,7 @@ describe('ConstitutionCheck', () => {
         expect((out.match(/class="pl-gate-row /g) ?? []).length).toBe(2);
         expect(out).toContain('<span class="pl-gate-num">II</span>');
         expect(out).toContain('Composability &amp; Modularity');
-        expect(out).toContain('Gate passed');
+        expect(out).toContain('All 2 pass');
         expect(out).toContain('<h2 class="lg-heading">Constitution check <span class="lg-heading-count">2</span></h2>');
         expect(out).not.toContain('GATE: Must pass');
         expect(out).toContain('## Project Structure');
@@ -36,9 +36,30 @@ describe('ConstitutionCheck', () => {
     it('blocks the gate and counts the failing principle', () => {
         const md = '## Constitution Check\n\n| Principle | Status | Notes |\n|---|---|---|\n| I. A | ✅ Pass | ok |\n| II. B | ❌ Fail | broken |\n';
         const out = preprocessConstitution(md);
-        expect(out).toContain('Gate blocked');
-        expect(out).toContain('1 fails');
+        expect(out).toContain('1 of 2 fails');
         expect(out).toContain('pl-gate-row--fail');
+    });
+
+    it('folds a check that passed, with the text under it, and opens any other with what needs a look first', () => {
+        const table = (...rows: string[]) => renderMarkdown(`## Constitution Check\n\n| Principle | Status | Notes |\n|---|---|---|\n${rows.join('\n')}\n\nRe-checked after design.\n\n## Next\n`);
+        const passed = table('| I. A | ✅ Pass | ok |', '| II. B | N/A | none |');
+        expect(passed).toMatch(/<details class="pl-section pl-gate"[^>]*data-toc="Constitution check">/);
+        expect(passed).toContain('1 pass · 1 not applicable');
+        expect(passed.indexOf('Re-checked after design.')).toBeLessThan(passed.indexOf('</details>'));
+        const mixed = table('| I. A | ✅ Pass | ok |', '| II. B | ⚠️ Justified | why |', '| III. C | ❌ Fail | broken |');
+        expect(mixed).toContain('data-toc="Constitution check" open>');
+        expect([...mixed.matchAll(/pl-gate-row--(\w+)/g)].map((m) => m[1])).toEqual(['fail', 'justified', 'pass']);
+    });
+
+    it('reads a bold verdict, and never takes the names for the results', () => {
+        const out = preprocessConstitution('## Constitution Check\n\n| Principle (from the checklist) | Status |\n|---|---|\n| I. A | **PASS** — one module |\n');
+        expect(out).toContain('Pass</span><');
+        expect(out).toContain('>one module<');
+    });
+
+    it('closes after a fence whose comment looks like a heading', () => {
+        const out = preprocessConstitution('## Constitution Check\n\n- **I. A**: PASS. Fine.\n\n```bash\n# run tests\nnpm test\n```\n\n## Next\n');
+        expect(out.indexOf('npm test')).toBeLessThan(out.indexOf('</details>'));
     });
 
     it('marks a justified row and washes its reason', () => {
@@ -46,7 +67,7 @@ describe('ConstitutionCheck', () => {
         const out = preprocessConstitution(md);
         expect(out).toContain('pl-gate-row--justified');
         expect(out).toContain('pl-gate-note--why');
-        expect(out).toContain('Gate passed');
+        expect(out).toContain('1 justified');
     });
 
     it.each([
@@ -200,11 +221,15 @@ describe('SummaryLede', () => {
         PAGER_GATE,
     ].join('\n');
 
-    it('bolds the first sentence, folds the rest, and counts the gate', () => {
+    it('bolds the first sentence and reads in full, with no word about a check that passed', () => {
         const out = preprocessPlanSummary(plan);
-        expect(out).toContain('<strong>Implement stops building the whole phase itself.</strong>');
-        expect(out).toContain('Read the rest · 4 more sentences');
-        expect(out).toContain('Passed');
+        expect(out).toContain('<strong>Implement stops building the whole phase itself.</strong> The decision lives in the script. One more. Two more. Three more.');
+        expect(out).not.toMatch(/<details|pl-verdict/);
+    });
+
+    it('folds a long summary and says how much it holds', () => {
+        const out = preprocessPlanSummary(plan.replace('Three more.', 'Three more. Four more. Five more. Six more.'));
+        expect(out).toContain('Read the rest · 7 more sentences');
     });
 
     it('stays out of a document that is not a plan', () => {
@@ -231,6 +256,19 @@ describe('SummaryLede', () => {
     });
 });
 
+describe('the headings of the drawn blocks', () => {
+    const heading = (md: string) => renderMarkdown(`# Plan\n\n${md}`).match(/lg-heading">([^<]+)<span class="lg-heading-count">(\d+)/)?.slice(1).map((s) => s.trim());
+
+    it('counts call paths, and the states of a states card', () => {
+        expect(heading('## Call paths\n\n```calls One\n  a() @ a.ts:1\n``` \n\n```calls Two\n  b() @ b.ts:1\n```\n')).toEqual(['Call paths', '2']);
+        expect(heading('## States\n\n```states A todo\nPlain: No star. (start)\nStarred: A star.\nPlain -> Starred: press\ngrid:\nPlain | Starred\n```\n')).toEqual(['States', '2']);
+    });
+
+    it('leaves the heading of a block it cannot read as written', () => {
+        expect(heading('## States\n\n```states Broken\nnothing here\n```\n')).toBeUndefined();
+    });
+});
+
 describe('plain bullet plans', () => {
     it('reads "- Key: value" bullets as technical context facts', () => {
         const out = preprocessTechnicalContext('## Technical context\n\n- Rust 1.94, edition 2021.\n- Models: one per file.\n- Build/test: cargo nextest.\n');
@@ -254,7 +292,7 @@ describe('ConstitutionCheck verdict reading', () => {
     it('reads a fail that mentions justification as a fail', () => {
         const out = row('FAIL — needs justification');
         expect(out).toContain('pl-gate-row--fail');
-        expect(out).toContain('Gate blocked');
+        expect(out).toContain('1 of 1 fails');
     });
 
     it('keeps a row whose status it cannot classify', () => {

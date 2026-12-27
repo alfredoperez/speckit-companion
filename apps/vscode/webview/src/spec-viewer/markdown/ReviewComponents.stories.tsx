@@ -203,6 +203,11 @@ export const VerifyFoldedAfterPasses: Story = {
     args: { md: steps(['x', 'x', 'x', 'x', 'x', ' ', 'x', ' ', ' ']) + failNote(6, 'Board B showed board A\'s filter.') },
 };
 
+export const VerifyTwoLists: Story = {
+    name: 'Verify checklist: two long lists',
+    args: { md: `${steps(Array(6).fill(' '))}\n\n## The other pane\n\n${steps(Array(7).fill(' ')).replace(/^#.*$/m, '')}` },
+};
+
 export const VerifyNarrow: Story = {
     name: 'Verify checklist: narrow pane',
     args: { md: steps(['x', ' ', ' ', ' ']) + failNote(2, 'The filter reset to "All".'), width: 380 },

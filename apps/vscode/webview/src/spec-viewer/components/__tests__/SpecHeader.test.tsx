@@ -74,6 +74,16 @@ describe('the pulse of the status badge', () => {
         expect(pulses({ ...state(null), planQuestion: { question: 'Which?', answers: [] } } as unknown as ViewerState)).toBe(false);
         expect(pulses({ ...state(null), status: 'implemented' } as unknown as ViewerState)).toBe(false);
     });
+
+    it('marks a wait as waiting and running checks as running, never as the other', () => {
+        const badge = (over: object): string => {
+            navState.value = mockNavState({});
+            viewerState.value = { ...state(null), ...over } as unknown as ViewerState;
+            return renderInto().querySelector('.spec-badge')!.className;
+        };
+        expect(badge({ planQuestion: { question: 'Which?', answers: [] } })).toContain('spec-badge--waiting');
+        expect(badge({ status: 'implemented', checksRunning: true })).toContain('spec-badge--implementing');
+    });
 });
 
 describe('the title from the document', () => {

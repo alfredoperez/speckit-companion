@@ -30,8 +30,8 @@
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--sk-accent);
-  background: var(--sk-accent-subtle);
+  color: var(--sk-text-secondary);
+  background: var(--sk-bg-inset);
   border: none;
   padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius-sm);

@@ -70,8 +70,8 @@ function fieldLanes(ft: FieldTable, names: string[], self: string): string {
         const rule = ruleCols.map((i) => r[i]).filter(Boolean).join(' · ');
         return `<div class="lg-flane" role="row"><span class="lg-f-name" role="cell">${escapeHtml(plain(r[ft.name]!))}</span><span class="lg-f-type" role="cell">${linkType(r[ft.type]!, names, self)}</span><span class="lg-f-rule" role="cell">${parseInline(rule)}</span></div>`;
     }).join('');
-    const ruleHead = ruleCols.length ? plain(table.head[ruleCols[0]!]!) : '';
-    const head = `<div class="lg-flane lg-flane--head" role="row"><span>${escapeHtml(plain(table.head[0]!))}</span><span>${escapeHtml(plain(table.head[ft.type]!))}</span><span>${escapeHtml(ruleHead)}</span></div>`;
+    const ruleHead = ruleCols.length ? table.head[ruleCols[0]!]! : '';
+    const head = `<div class="lg-flane lg-flane--head" role="row">${[table.head[0]!, table.head[ft.type]!, ruleHead].map((text) => `<span role="columnheader">${escapeHtml(plain(text))}</span>`).join('')}</div>`;
     return `<div class="lg-fields" role="table">${head}${rows}</div>`;
 }
 
@@ -141,7 +141,7 @@ function entityCard(s: SectionCtx, names: string[]): string | null {
     const fileHtml = file ? `<span class="lg-entity__file">${fileChip(file)}</span>` : '';
     const lanes = fieldLanes(field, names, name);
     const grid = variants
-        ? `<details class="lg-entity__variants"><summary>${codicon('chevron-right')}Show ${count} ${unit}</summary>${lanes}</details>`
+        ? `<details class="lg-entity__variants"><summary>Show ${count} ${unit}</summary>${lanes}</details>`
         : lanes;
     const lead = renderBlocks(before);
     const tail = renderBlocks(after, { table: tableHook });

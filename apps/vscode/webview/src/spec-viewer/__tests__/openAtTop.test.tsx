@@ -21,3 +21,12 @@ it('opens another document at its top, and leaves a refreshed one where the read
     expect(scroller.scrollTop).toBe(0);
     render(null, host);
 });
+
+it('puts the outline before the document in the tab order', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    navState.value = mockNavState({ currentDoc: 'spec' });
+    act(() => render(<App />, host));
+    const outline = document.getElementById('spec-toc')!;
+    expect(outline.compareDocumentPosition(document.getElementById('markdown-content')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    render(null, host);
+});

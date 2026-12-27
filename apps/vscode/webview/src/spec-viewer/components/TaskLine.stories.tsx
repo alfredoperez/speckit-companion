@@ -157,7 +157,7 @@ export const TaskLineSingleLineIdle: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>
           Implement login form with email and password fields
         </span>
@@ -171,7 +171,7 @@ export const TaskLineSingleLineIdle: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>
           Write unit tests for form validation
         </span>
@@ -214,7 +214,7 @@ export const TaskLineSingleLineHover: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>
           Implement login form with email and password fields
         </span>
@@ -228,7 +228,7 @@ export const TaskLineSingleLineHover: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>
           Write unit tests for form validation
         </span>
@@ -263,7 +263,7 @@ export const TaskLineWrappingIdle: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>{WRAPPING_TEXT}</span>
         <div class="line-comment-slot"></div>
       </li>
@@ -275,7 +275,7 @@ export const TaskLineWrappingIdle: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>Short single-line task below</span>
         <div class="line-comment-slot"></div>
       </li>
@@ -316,7 +316,7 @@ export const TaskLineWrappingHover: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>{WRAPPING_TEXT}</span>
         <div class="line-comment-slot"></div>
       </li>
@@ -328,7 +328,7 @@ export const TaskLineWrappingHover: Story = {
         >
           <CommentIconSVG />
         </button>
-        <input type="checkbox" style={checkboxStyle} />
+        <input type="checkbox" aria-label="Task done" style={checkboxStyle} />
         <span class="task-text line-content" style={taskTextStyle}>Short single-line task below</span>
         <div class="line-comment-slot"></div>
       </li>

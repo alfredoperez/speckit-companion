@@ -2246,6 +2246,26 @@
     border-bottom: 1px solid var(--sk-border);
     flex-shrink: 0;
     scrollbar-width: none;
+    --cut-start: #000;
+    --cut-end: #000;
+    -webkit-mask-image:
+      linear-gradient(
+        90deg,
+        var(--cut-start),
+        #000 40px calc(100% - 40px),
+        var(--cut-end));
+    mask-image:
+      linear-gradient(
+        90deg,
+        var(--cut-start),
+        #000 40px calc(100% - 40px),
+        var(--cut-end));
+  }
+  :where(.sk-viewer) .doc-rail[data-cut~=start] {
+    --cut-start: transparent;
+  }
+  :where(.sk-viewer) .doc-rail[data-cut~=end] {
+    --cut-end: transparent;
   }
   :where(.sk-viewer) .doc-rail .rail-overview {
     width: auto;
@@ -2353,10 +2373,12 @@
 }
 :where(.sk-viewer) .content-area > #markdown-content {
   grid-column: 1;
+  grid-row: 1;
   width: 100%;
 }
 :where(.sk-viewer) .content-area > aside.spec-toc {
   grid-column: 2;
+  grid-row: 1;
 }
 :where(.sk-viewer) .overview-pane {
   grid-column: 1 / -1;
@@ -2625,6 +2647,34 @@
   letter-spacing: normal;
   text-transform: none;
 }
+:where(.sk-viewer) summary {
+  list-style: none;
+}
+:where(.sk-viewer) summary::-webkit-details-marker {
+  display: none;
+}
+:where(.sk-viewer) summary:not(:has(.codicon-chevron-right))::before {
+  content: "\eab6";
+  display: inline-block;
+  margin-right: 4px;
+  font: normal 14px/1 codicon;
+  vertical-align: text-bottom;
+  color: var(--sk-text-muted);
+  transition: transform var(--sk-transition-fast);
+}
+:where(.sk-viewer) details[open] > summary:not(:has(.codicon-chevron-right))::before {
+  transform: rotate(90deg);
+}
+:where(.sk-viewer) summary:has(> .lg-heading) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  cursor: pointer;
+}
+:where(.sk-viewer) summary:has(> .lg-heading)::before {
+  align-self: center;
+  margin-bottom: var(--sk-space-3);
+}
 :where(.sk-viewer) #markdown-content .lg-heading {
   margin: 0 0 var(--sk-space-3);
 }
@@ -2678,12 +2728,6 @@
 :where(.sk-viewer) a.lg-chip:focus-visible {
   outline: 1px solid var(--sk-info);
   outline-offset: 0;
-}
-:where(.sk-viewer) .lg-chip--unresolved {
-  background: transparent;
-  color: var(--sk-text-muted);
-  text-decoration: underline dashed;
-  text-underline-offset: 3px;
 }
 :where(.sk-viewer) .lg-dot {
   display: inline-block;
@@ -3002,17 +3046,10 @@
   margin-top: var(--sk-space-3);
 }
 :where(.sk-viewer) #markdown-content .lg-turned > summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   cursor: pointer;
-  list-style: none;
   color: var(--sk-text-secondary);
   font-size: 0.9em;
   border-radius: var(--sk-radius-sm);
-}
-:where(.sk-viewer) #markdown-content .lg-turned > summary::-webkit-details-marker {
-  display: none;
 }
 :where(.sk-viewer) #markdown-content .lg-turned > summary:hover {
   color: var(--sk-text-primary);
@@ -3022,13 +3059,6 @@
 :where(.sk-viewer) #markdown-content .lg-entity__variants > summary:focus-visible {
   outline: 2px solid var(--sk-info);
   outline-offset: 2px;
-}
-:where(.sk-viewer) #markdown-content .lg-turned__chev {
-  display: inline-flex;
-  transition: transform 120ms;
-}
-:where(.sk-viewer) #markdown-content .lg-turned[open] .lg-turned__chev {
-  transform: rotate(90deg);
 }
 :where(.sk-viewer) #markdown-content .lg-turned__leans {
   color: var(--sk-text-secondary);
@@ -3082,7 +3112,7 @@
 }
 :where(.sk-viewer) #markdown-content .lg-evidence > summary {
   cursor: pointer;
-  color: var(--sk-info);
+  color: var(--sk-text-secondary);
   font-size: 0.9em;
   border-radius: var(--sk-radius-sm);
 }
@@ -3669,15 +3699,14 @@
 :where(.sk-viewer) #markdown-content .lg-toggle[aria-checked=true] .lg-toggle-track::after {
   transform: translateX(12px);
 }
-:where(.sk-viewer) #markdown-content .lg-phase-head,
-:where(.sk-viewer) #markdown-content .lg-wave-head {
+:where(.sk-viewer) #markdown-content details.line {
   position: relative;
 }
-:where(.sk-viewer) #markdown-content details.line:hover > summary > .line-add-btn {
+:where(.sk-viewer) #markdown-content details.line:hover > .line-add-btn {
   opacity: 0;
 }
-:where(.sk-viewer) #markdown-content details.line > summary:hover > .line-add-btn,
-:where(.sk-viewer) #markdown-content details.line > summary > .line-add-btn:focus-visible {
+:where(.sk-viewer) #markdown-content details.line > summary:hover ~ .line-add-btn,
+:where(.sk-viewer) #markdown-content details.line > .line-add-btn:is(:hover, :focus-visible) {
   opacity: 1;
 }
 :where(.sk-viewer) #markdown-content details.line:hover {
@@ -3686,7 +3715,7 @@
 :where(.sk-viewer) #markdown-content details.line.editing .line-add-btn {
   display: flex;
 }
-:where(.sk-viewer) #markdown-content details.line.editing > summary > .line-add-btn {
+:where(.sk-viewer) #markdown-content details.line.editing > .line-add-btn {
   display: none;
 }
 :where(.sk-viewer) #markdown-content .lg-phase {
@@ -3705,10 +3734,6 @@
   gap: var(--sk-space-3);
   padding: var(--sk-space-3) 0;
   cursor: pointer;
-  list-style: none;
-}
-:where(.sk-viewer) #markdown-content .lg-phase-head::-webkit-details-marker {
-  display: none;
 }
 :where(.sk-viewer) #markdown-content .lg-phase-head:focus-visible {
   outline: 1px solid var(--sk-info);
@@ -3824,13 +3849,9 @@
   gap: var(--sk-space-2);
   padding: 4px 0;
   cursor: pointer;
-  list-style: none;
   font-family: var(--sk-font-mono);
   font-size: 11px;
   color: var(--sk-text-muted);
-}
-:where(.sk-viewer) #markdown-content .lg-wave-head::-webkit-details-marker {
-  display: none;
 }
 :where(.sk-viewer) #markdown-content .lg-wave-head > .codicon {
   align-self: center;
@@ -3907,7 +3928,7 @@
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-body {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
   min-width: 0;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-title {
@@ -3926,7 +3947,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 10px 8px;
   font-family: var(--sk-font-mono);
   font-size: 11px;
   color: var(--sk-text-muted);
@@ -4270,7 +4291,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 4px;
   text-align: right;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-row {
@@ -4424,17 +4445,10 @@
   cursor: pointer;
   color: var(--sk-text-muted);
   font-size: var(--sk-text-sm);
-  list-style: none;
   padding: var(--sk-space-1) 0;
-}
-:where(.sk-viewer) #markdown-content .lg-sp-fold > summary::-webkit-details-marker {
-  display: none;
 }
 :where(.sk-viewer) #markdown-content .lg-sp-fold > summary:hover {
   color: var(--sk-text-primary);
-}
-:where(.sk-viewer) #markdown-content .lg-sp-fold > summary .lg-sp-more::before {
-  content: "\203a  ";
 }
 :where(.sk-viewer) #markdown-content .lg-sp-fold > summary .lg-sp-less {
   display: none;
@@ -4444,9 +4458,6 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-fold[open] > summary .lg-sp-less {
   display: inline;
-}
-:where(.sk-viewer) #markdown-content .lg-sp-fold[open] > summary .lg-sp-less::before {
-  content: "\2303  ";
 }
 :where(.sk-viewer) #markdown-content .lg-sp-fold[open] > .lg-sp-scn {
   margin-top: var(--sk-space-2);
@@ -4465,13 +4476,6 @@
 }
 :where(.sk-viewer) #markdown-content .lg-sp-clars {
   margin: var(--sk-space-5) 0 var(--sk-space-3);
-}
-:where(.sk-viewer) #markdown-content .lg-sp-clarfold > summary {
-  cursor: pointer;
-  list-style: none;
-}
-:where(.sk-viewer) #markdown-content .lg-sp-clarfold > summary::-webkit-details-marker {
-  display: none;
 }
 @container lgsp (max-width: 520px) {
   :where(.sk-viewer) #markdown-content .lg-sp-grid {
@@ -4650,9 +4654,9 @@
   color: var(--sk-warning);
 }
 :where(.sk-viewer) .step-tab.in-flight .step-status {
-  background: var(--sk-accent-subtle);
-  border-color: var(--sk-accent);
-  color: var(--sk-accent);
+  background: var(--sk-info-subtle);
+  border-color: var(--sk-info);
+  color: var(--sk-info);
   font-size: 11px;
   font-weight: 700;
 }
@@ -4667,7 +4671,7 @@
   border-color: transparent;
 }
 :where(.sk-viewer) .step-tab.in-flight .step-status__sync {
-  color: var(--sk-accent);
+  color: var(--sk-info);
   font-size: 14px;
   line-height: 1;
   animation: spin 1.5s linear infinite;
@@ -4686,8 +4690,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: color-mix(in srgb, color-mix(in srgb, var(--sk-warning) calc((1 - min(var(--impl-progress, 0) * 2, 1)) * 100%), var(--sk-warning)) calc((1 - max((var(--impl-progress, 0) - 0.5) * 2, 0)) * 100%), var(--sk-success));
-  transition: color var(--sk-transition-fast);
+  color: var(--sk-info);
 }
 :where(.sk-viewer) .step-tab.locked,
 :where(.sk-viewer) .step-tab[aria-disabled=true] {
@@ -4907,9 +4910,9 @@
   border: 1px solid var(--sk-success);
 }
 :where(.sk-viewer) .meta-status-in-progress {
-  background: var(--sk-accent-subtle);
-  color: var(--sk-accent);
-  border: 1px solid var(--sk-accent);
+  background: var(--sk-info-subtle);
+  color: var(--sk-info);
+  border: 1px solid var(--sk-info);
 }
 :where(.sk-viewer) .meta-date {
   color: var(--sk-text-secondary);
@@ -4933,6 +4936,11 @@
   color: color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary));
   text-decoration: none;
   transition: color var(--sk-transition-fast);
+}
+:where(.sk-viewer) #markdown-content a:is(:not([class]), .rp-meta__link) {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+  text-underline-offset: 3px;
 }
 :where(.sk-viewer) #markdown-content a:hover {
   text-decoration: underline;
@@ -5138,6 +5146,7 @@
   background: var(--sk-error-subtle);
   color: var(--sk-error);
 }
+:where(.sk-viewer) .spec-badge--waiting,
 :where(.sk-viewer) .spec-badge--report-partial,
 :where(.sk-viewer) .spec-badge--report-to-fix {
   background: var(--sk-warning-subtle);
@@ -5161,8 +5170,8 @@
 :where(.sk-viewer) .spec-badge--planning,
 :where(.sk-viewer) .spec-badge--tasking,
 :where(.sk-viewer) .spec-badge--implementing {
-  background: var(--sk-warning-subtle);
-  color: var(--sk-warning);
+  background: var(--sk-info-subtle);
+  color: var(--sk-info);
 }
 :where(.sk-viewer) .spec-badge.is-working {
   animation: spec-badge-working 2.5s ease-in-out infinite;
@@ -5269,20 +5278,6 @@
   font-weight: 650;
   cursor: pointer;
   user-select: none;
-  list-style: none;
-}
-:where(.sk-viewer) .spec-toc-summary::-webkit-details-marker {
-  display: none;
-}
-:where(.sk-viewer) .spec-toc-summary::before {
-  content: "\25b8";
-  display: inline-block;
-  margin-right: 8px;
-  color: var(--sk-text-muted);
-  transition: transform var(--sk-transition-fast);
-}
-:where(.sk-viewer) .spec-toc-disclosure[open] .spec-toc-summary::before {
-  transform: rotate(90deg);
 }
 :where(.sk-viewer) .spec-toc--compact .spec-toc-header {
   padding: 0 12px 7px;
@@ -5577,7 +5572,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:where(.sk-viewer) .hljs {
+:where(.sk-viewer) .hljs:not(pre.code-block > code) {
   background: transparent !important;
 }
 :where(.sk-viewer) pre.code-block code.hljs {
@@ -6261,8 +6256,28 @@
   container-type: inline-size;
   overflow-x: auto;
   padding: var(--sk-space-1) 0;
-  background: var(--sk-bg-code);
   color: var(--sk-code-text);
+}
+:where(.sk-viewer) #markdown-content :is(.code-lines, pre.code-block code, pre.tree-structure) {
+  --cut: color-mix(in srgb, var(--sk-code-text) 32%, transparent);
+  background:
+    linear-gradient(
+      90deg,
+      var(--sk-bg-code) 40%,
+      transparent) 0 0 / 48px 100% local no-repeat,
+    linear-gradient(
+      270deg,
+      var(--sk-bg-code) 40%,
+      transparent) 100% 0 / 48px 100% local no-repeat,
+    linear-gradient(
+      90deg,
+      var(--cut),
+      transparent) 0 0 / 16px 100% scroll no-repeat,
+    linear-gradient(
+      270deg,
+      var(--cut),
+      transparent) 100% 0 / 16px 100% scroll no-repeat,
+    var(--sk-bg-code);
 }
 :where(.sk-viewer) #markdown-content .code-lines .component-line {
   margin: 0;
@@ -7037,8 +7052,8 @@
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--sk-accent);
-  background: var(--sk-accent-subtle);
+  color: var(--sk-text-secondary);
+  background: var(--sk-bg-inset);
   border: none;
   padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius-sm);
@@ -7195,6 +7210,12 @@
   opacity: 0;
   cursor: inherit;
 }
+:where(.sk-viewer) #markdown-content .ck-intro {
+  margin: 0;
+  padding: var(--sk-space-2) var(--sk-space-4);
+  font-size: var(--sk-text-sm);
+  color: var(--sk-text-muted);
+}
 :where(.sk-viewer) #markdown-content .ck-tick:focus-visible + .ck-box {
   outline: 2px solid var(--sk-accent);
   outline-offset: 2px;
@@ -7237,8 +7258,8 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--sk-accent);
-  background: var(--sk-accent-subtle);
+  color: var(--sk-text-secondary);
+  background: var(--sk-bg-inset);
   border: none;
   padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius-sm);
@@ -7262,15 +7283,6 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--sk-text-muted);
-}
-:where(.sk-viewer) #markdown-content .decision-label--decision {
-  color: var(--sk-accent);
-}
-:where(.sk-viewer) #markdown-content .decision-label--rationale {
-  color: var(--sk-text-secondary);
-}
-:where(.sk-viewer) #markdown-content .decision-label--alternatives {
-  color: var(--sk-warning);
 }
 :where(.sk-viewer) #markdown-content .decision-val {
   font-size: var(--sk-text-sm);
@@ -7337,31 +7349,6 @@
   font-size: var(--sk-text-xs);
   color: var(--sk-text-muted);
   margin-bottom: var(--sk-space-1);
-}
-:where(.sk-viewer) #markdown-content details.md-collapsible {
-  margin: var(--sk-space-4) 0;
-}
-:where(.sk-viewer) #markdown-content details.md-collapsible > summary.md-collapsible__summary {
-  cursor: pointer;
-  font-size: var(--sk-text-lg);
-  font-weight: 600;
-  color: var(--sk-text-primary);
-  padding: var(--sk-space-2) 0;
-  list-style: none;
-}
-:where(.sk-viewer) #markdown-content details.md-collapsible > summary::-webkit-details-marker {
-  display: none;
-}
-:where(.sk-viewer) #markdown-content details.md-collapsible > summary.md-collapsible__summary::before {
-  content: "\25b8";
-  display: inline-block;
-  width: 1em;
-  margin-right: var(--sk-space-1);
-  color: var(--sk-text-muted);
-  transition: transform var(--sk-transition-fast, 150ms);
-}
-:where(.sk-viewer) #markdown-content details.md-collapsible[open] > summary.md-collapsible__summary::before {
-  transform: rotate(90deg);
 }
 :where(.sk-viewer) #markdown-content .tech-grid {
   display: grid;
@@ -7557,27 +7544,12 @@
 }
 :where(.sk-viewer) #markdown-content details.pl-more > summary {
   cursor: pointer;
-  min-height: 28px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+  padding: 4px 0;
   font-size: var(--sk-text-sm);
   color: var(--sk-text-secondary);
-  list-style: none;
-}
-:where(.sk-viewer) #markdown-content details.pl-more > summary::-webkit-details-marker {
-  display: none;
-}
-:where(.sk-viewer) #markdown-content details.pl-more > summary::before {
-  content: "\25b8";
-  color: var(--sk-text-muted);
-  transition: transform var(--sk-transition-fast, 150ms);
-}
-:where(.sk-viewer) #markdown-content details.pl-more[open] > summary::before {
-  transform: rotate(90deg);
 }
 :where(.sk-viewer) #markdown-content details.pl-more > summary:hover {
-  color: var(--sk-info);
+  color: var(--sk-text-primary);
 }
 :where(.sk-viewer) #markdown-content .pl-lede-rest {
   display: block;
@@ -7635,6 +7607,13 @@
   align-items: start;
   padding: var(--sk-space-3) 0;
   border-top: 1px solid var(--sk-border);
+}
+:where(.sk-viewer) #markdown-content .pl-gate > summary {
+  justify-content: flex-start;
+  column-gap: 0;
+}
+:where(.sk-viewer) #markdown-content .pl-gate > summary > .pl-verdict {
+  margin-left: var(--sk-space-3);
 }
 :where(.sk-viewer) #markdown-content .pl-gate-num {
   justify-self: start;
@@ -7805,8 +7784,17 @@
   color: var(--sk-warning);
 }
 @container (max-width: 480px) {
+  :where(.sk-viewer) #markdown-content .pl-tree-row {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 2px;
+  }
   :where(.sk-viewer) #markdown-content .pl-tree-note {
-    display: none;
+    order: 1;
+    flex: 1 0 100%;
+    margin-left: 20px;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }
 :where(.sk-viewer) #markdown-content > :is(.pl-section, .pl-card, .calls-card, .code-card, .lg-strip, .lg-decision, .lg-followups, .lg-entity, .lg-contract, .lg-trans, .lg-rel, .table-scroll, pre) {
@@ -8299,6 +8287,7 @@
 }
 :where(.sk-viewer) #markdown-content .sk-vc-counts {
   display: inline-flex;
+  margin-left: auto;
   align-items: center;
   gap: 10px;
   font-family: var(--sk-font-mono);
@@ -8310,18 +8299,6 @@
 }
 :where(.sk-viewer) #markdown-content .sk-vc-count[data-kind=fail] {
   color: var(--sk-error);
-}
-:where(.sk-viewer) #markdown-content .sk-vc-count[data-kind=open] {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border: 1px solid var(--sk-warning);
-  border-radius: 999px;
-  background: var(--sk-warning-subtle);
-  color: var(--sk-warning);
-  font-family: var(--sk-font-family);
-  font-weight: 600;
 }
 :where(.sk-viewer) #markdown-content .sk-vc-empty {
   margin: 0 0 var(--sk-space-3);
@@ -8391,6 +8368,10 @@
 }
 :where(.sk-viewer) #markdown-content .sk-vc-notrun {
   display: none;
+  white-space: nowrap;
+  margin-left: var(--sk-space-2);
+  font-size: 13px;
+  color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .sk-vc[data-started=true] .sk-vc-row[data-state=""] .sk-vc-notrun {
   display: inline;
@@ -8468,6 +8449,7 @@
   font-size: 13px;
   color: var(--sk-text-body);
 }
+:where(.sk-viewer) #markdown-content .sk-vc[data-all=true] .sk-vc-showall,
 :where(.sk-viewer) #markdown-content .sk-vc[data-all=true] .sk-vc-fold,
 :where(.sk-viewer) #markdown-content .sk-vc[data-all=true] .sk-vc-foot {
   display: none;
@@ -8475,17 +8457,14 @@
 :where(.sk-viewer) #markdown-content .sk-vc-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: 10px 16px;
   font-size: 13px;
+  color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .sk-vc-fix {
   display: flex;
   justify-content: flex-end;
   padding-top: 12px;
-}
-:where(.sk-viewer) #markdown-content .sk-vc-more {
-  color: var(--sk-text-muted);
 }
 :where(.sk-viewer) #markdown-content .sk-vc-showall {
   padding: 0;
@@ -8493,6 +8472,7 @@
   background: none;
   color: var(--sk-text-primary);
   font: inherit;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -9031,7 +9011,7 @@
   gap: 6px;
   max-width: calc(100vw - 40px);
 }
-:where(.sk-viewer) .actions:not(:has(button)):not(:has(.footer-generating-chip)) {
+:where(.sk-viewer) .actions:not(:has(button)) {
   display: none;
 }
 :where(.sk-viewer) .footer-context {
@@ -9247,27 +9227,6 @@
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
-}
-:where(.sk-viewer) .actions .footer-generating-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--sk-accent) 50%, transparent);
-  background: color-mix(in srgb, var(--sk-accent) 12%, transparent);
-  color: var(--sk-accent);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  user-select: none;
-  pointer-events: none;
-  flex-shrink: 0;
-}
-:where(.sk-viewer) .actions .footer-generating-chip .btn-spinner {
-  width: 11px;
-  height: 11px;
-  border-width: 2px;
 }
 :where(.sk-viewer) .action-toast {
   position: absolute;
@@ -9514,26 +9473,6 @@
   background: var(--sk-bg-secondary);
   color: var(--sk-text-secondary);
   line-height: 1.4;
-}
-:where(.sk-viewer) .activity-actor-badge.is-extension {
-  color: color-mix(in srgb, var(--sk-accent) 75%, var(--sk-text-primary));
-  border-color: color-mix(in srgb, var(--sk-accent) 60%, transparent);
-  background: color-mix(in srgb, var(--sk-accent) 15%, transparent);
-}
-:where(.sk-viewer) .activity-actor-badge.is-cli {
-  color: var(--sk-warning);
-  border-color: color-mix(in srgb, var(--sk-warning) 50%, transparent);
-  background: color-mix(in srgb, var(--sk-warning) 12%, transparent);
-}
-:where(.sk-viewer) .activity-actor-badge.is-sdd {
-  color: var(--sk-success);
-  border-color: color-mix(in srgb, var(--sk-success) 50%, transparent);
-  background: color-mix(in srgb, var(--sk-success) 12%, transparent);
-}
-:where(.sk-viewer) .activity-actor-badge.is-ai {
-  color: var(--sk-purple);
-  border-color: color-mix(in srgb, var(--sk-purple) 50%, transparent);
-  background: color-mix(in srgb, var(--sk-purple) 12%, transparent);
 }
 :where(.sk-viewer) .activity-actor-badge.is-user {
   color: var(--sk-text-primary);
@@ -9917,9 +9856,6 @@
   justify-content: space-between;
   gap: var(--sk-space-3);
 }
-:where(.sk-viewer) .dossier-timing__head .dossier-kicker {
-  color: var(--sk-accent);
-}
 :where(.sk-viewer) .dossier-timing__head strong {
   color: var(--sk-text-body);
   font-family: var(--sk-font-mono);
@@ -9956,7 +9892,7 @@
   background: var(--sk-success);
 }
 :where(.sk-viewer) .dossier-timing__phase.is-in-flight .dossier-timing__dot {
-  background: var(--sk-accent);
+  background: var(--sk-info);
 }
 :where(.sk-viewer) .dossier-timing__phase.is-live .dossier-timing__dot {
   animation: activity-dot-pulse 2s ease-in-out infinite;
@@ -10005,7 +9941,7 @@
 }
 :where(.sk-viewer) .dossier-timing__phase.is-waiting .dossier-timing__dot {
   background: transparent;
-  box-shadow: inset 0 0 0 2px var(--sk-accent);
+  box-shadow: inset 0 0 0 2px var(--sk-warning);
 }
 :where(.sk-viewer) .dossier-converge {
   max-width: 72ch;
@@ -10080,9 +10016,6 @@
   margin-bottom: 0;
   border-bottom: 0;
 }
-:where(.sk-viewer) .dossier-intent > .dossier-kicker {
-  color: var(--sk-purple);
-}
 :where(.sk-viewer) .dossier-intent__request {
   max-width: 72ch;
   margin: 0 0 var(--sk-space-4);
@@ -10108,12 +10041,6 @@
 :where(.sk-viewer) .dossier-intent__meta > div {
   padding: var(--sk-space-4) var(--sk-space-5);
   background: var(--sk-bg-secondary);
-}
-:where(.sk-viewer) .dossier-intent__approach .dossier-meta-label {
-  color: var(--sk-accent);
-}
-:where(.sk-viewer) .dossier-intent__context .dossier-meta-label {
-  color: var(--sk-accent);
 }
 :where(.sk-viewer) .dossier-intent__context p {
   overflow-wrap: anywhere;
@@ -10160,7 +10087,6 @@
 }
 :where(.sk-viewer) .dossier-intent__living-specs .dossier-meta-label {
   margin-bottom: 7px;
-  color: var(--sk-purple);
 }
 :where(.sk-viewer) .dossier-intent__living-specs .living-specs-chip {
   background: var(--sk-bg-inset);
@@ -10424,7 +10350,7 @@
   border-top: 1px solid var(--sk-border);
 }
 :where(.sk-viewer) .dossier-decision__num {
-  color: var(--sk-accent);
+  color: var(--sk-text-label);
   font-family: var(--sk-font-mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
@@ -10516,9 +10442,14 @@
   align-items: center;
   gap: 4px;
 }
-:where(.sk-viewer) .dossier-coverage__tasks > span:not(.lg-chip) {
+:where(.sk-viewer) .dossier-coverage__tasks > span {
   color: var(--sk-text-body);
   font-size: 12px;
+}
+:where(.sk-viewer) .dossier-section .lg-id {
+  color: var(--sk-text-primary);
+  font-family: var(--sk-font-mono);
+  font-size: 0.8em;
 }
 :where(.sk-viewer) .dossier-coverage__state {
   font-size: 12px;
@@ -10809,27 +10740,13 @@
   position: relative;
   width: fit-content;
   padding: 6px 0 6px 75px;
-  list-style: none;
   cursor: pointer;
   user-select: none;
 }
-:where(.sk-viewer) .spec-chain__fold summary::-webkit-details-marker {
-  display: none;
-}
 :where(.sk-viewer) .spec-chain__fold summary::before {
-  content: "";
   position: absolute;
-  top: 13px;
-  left: 36px;
-  width: 6px;
-  height: 6px;
-  border: solid var(--sk-text-label);
-  border-width: 0 1.5px 1.5px 0;
-  transform: rotate(-45deg);
-}
-:where(.sk-viewer) .spec-chain__fold details[open] > summary::before {
-  top: 11px;
-  transform: rotate(45deg);
+  top: 8px;
+  left: 32px;
 }
 :where(.sk-viewer) .spec-chain__fold summary:hover {
   text-decoration: underline;
@@ -11655,10 +11572,10 @@
 }
 @keyframes spec-badge-working {
   0%, 100% {
-    border-color: color-mix(in srgb, var(--sk-warning) 35%, transparent);
+    border-color: color-mix(in srgb, var(--sk-info) 35%, transparent);
   }
   50% {
-    border-color: color-mix(in srgb, var(--sk-warning) 70%, transparent);
+    border-color: color-mix(in srgb, var(--sk-info) 70%, transparent);
   }
 }
 :where(.sk-viewer) .step-tab__substep {

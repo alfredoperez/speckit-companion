@@ -20,6 +20,11 @@ export function linkifyIds(html: string): string {
         .join('');
 }
 
+/** The row anchors a drawn document holds. */
+export function anchorsIn(html: string): string[] {
+    return [...html.matchAll(/\bid="(ref-[a-z0-9-]+)"/g)].map((m) => m[1]!);
+}
+
 /** The document that defines an id, or undefined for a decision, which research or the plan may hold. */
 export function homeOf(id: string): 'spec' | 'tasks' | undefined {
     if (/^(FR|SC|US)/i.test(id)) return 'spec';

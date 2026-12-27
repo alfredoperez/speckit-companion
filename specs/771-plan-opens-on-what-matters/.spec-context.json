@@ -1,0 +1,245 @@
+{
+  "workflow": "companion",
+  "specName": "The Plan page opens on what matters, not on a passed gate",
+  "branch": "1266-same-facts",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:09:36.783Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.404Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.557Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.558Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.559Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.560Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:10:42.659Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:16:57.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:16:57.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:16:57.573Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:16:57.596Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:17:04.784Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:17:04.990Z"
+    }
+  ],
+  "request": "#1264 The Plan page opens on what matters, not on a passed gate\n\nPart of #1261.\n\nA passed check fills the first screen of a plan while the summary and the file notes are cut.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| A passed constitution check is always open and says \"passed\" three ways | `packages/viewer/src/core/markdown/ledger/plan.ts:186-207, 437` |\n| A four-sentence summary hides three | `plan.ts:418` |\n| In a narrow pane the file tree drops every file's note | `packages/viewer/styles/_ledger-plan.css:242-244` |\n| \"Call paths\" and \"States\" have no count beside them, as the other headings do | `packages/viewer/src/core/markdown/statesCard.ts:375`, `callsCard.ts:117` |\n| Long code lines are cut with no sign that there is more | `packages/viewer/styles/_code-card.css` |\n\n## Done when\n\n- A passed gate is one line, such as \"Constitution check · 5 principles · all pass\", and unfolds. A failed or justified one is open, that row first, with its reason. No constitution, no line.\n- The whole summary reads without a click, or the fold says how much it holds.\n- File notes show at every width.\n- A long code line shows there is more.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- The other headings use the shared section heading from #1231.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Plans with no check, and sections the viewer cannot read"
+  ],
+  "context": [
+    "area: packages/viewer/src/core/markdown/ledger/plan.ts"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A passed check is one line; any other is open, worst first",
+      "tests": [
+        "ledgerPlan.test.ts::folds a check that passed",
+        "with the text under it",
+        "and opens any other with what needs a look first"
+      ]
+    },
+    "FR-002": {
+      "title": "A short summary reads without a press",
+      "tests": [
+        "ledgerPlan.test.ts::bolds the first sentence and reads in full",
+        "with no word about a check that passed"
+      ]
+    },
+    "FR-003": {
+      "title": "File notes show at every width"
+    },
+    "FR-004": {
+      "title": "Call paths, states and screens carry a count",
+      "tests": [
+        "ledgerPlan.test.ts::counts call paths",
+        "and the states of a states card"
+      ]
+    },
+    "FR-005": {
+      "title": "A cut code line shows there is more"
+    }
+  },
+  "classification": {
+    "projectedFiles": 5,
+    "projectedTasks": 3,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The Plan page opens on the plan, not on a check that passed.",
+  "size": "simple",
+  "source": "#1264",
+  "approach": "Fold the check, count the blocks, and stop cutting in silence.",
+  "workingBranch": "1264-plan-page",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Folded a passed check, showed the whole summary, added counts, narrow notes and the cut edge",
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Folded a passed check, showed the whole summary, added counts, narrow notes and the cut edge",
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Folded a passed check, showed the whole summary, added counts, narrow notes and the cut edge",
+      "wave": "T001-T003"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest ledgerPlan preprocessors renderer --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.3,
+      "result": "Snapshots:   0 total · Time:        1.525 s, estimated 4 s · Ran all test suites matching /ledgerPlan|preprocessors|renderer/i.",
+      "commit": "ac5abdeb",
+      "tree": "2226f29e3d2bbab3a1396afe44496081406ef73d"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.0,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "ac5abdeb",
+      "tree": "2226f29e3d2bbab3a1396afe44496081406ef73d"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "ac5abdeb",
+      "tree": "2226f29e3d2bbab3a1396afe44496081406ef73d"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "A passed check is one line that opens on a press",
+      "why": "good news filled the first screen while the summary was cut",
+      "rejected": "one line naming every principle, or rows that are always open",
+      "by": "agent",
+      "at": "2026-12-27T03:17:04.058Z"
+    },
+    {
+      "decision": "The summary folds only past seven sentences",
+      "why": "a few sentences are read faster than they are opened",
+      "rejected": "cutting after the first sentence",
+      "by": "agent",
+      "at": "2026-12-27T03:17:04.058Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Plan page opens on the summary; a passed check is one line."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether the shade at a cut line is strong enough in every theme.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 43 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:17:04.820Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:17:04.862Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:17:05.061Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

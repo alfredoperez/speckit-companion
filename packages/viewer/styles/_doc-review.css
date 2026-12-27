@@ -403,6 +403,7 @@
 
 #markdown-content .sk-vc-counts {
   display: inline-flex;
+  margin-left: auto;
   align-items: center;
   gap: 10px;
   font-family: var(--sk-font-mono);
@@ -412,19 +413,6 @@
 
 #markdown-content .sk-vc-count[data-kind="pass"] { color: var(--sk-success); }
 #markdown-content .sk-vc-count[data-kind="fail"] { color: var(--sk-error); }
-
-#markdown-content .sk-vc-count[data-kind="open"] {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border: 1px solid var(--sk-warning);
-  border-radius: 999px;
-  background: var(--sk-warning-subtle);
-  color: var(--sk-warning);
-  font-family: var(--sk-font-family);
-  font-weight: 600;
-}
 
 #markdown-content .sk-vc-empty {
   margin: 0 0 var(--sk-space-3);
@@ -474,7 +462,7 @@
 #markdown-content .sk-vc-do { margin: 0; font-size: 15px; line-height: 1.5; color: var(--sk-text-primary); }
 #markdown-content .sk-vc-see { margin: 0; font-size: 14px; line-height: 1.5; color: var(--sk-text-body); }
 
-#markdown-content .sk-vc-notrun { display: none; }
+#markdown-content .sk-vc-notrun { display: none; white-space: nowrap; margin-left: var(--sk-space-2); font-size: 13px; color: var(--sk-text-muted); }
 #markdown-content .sk-vc[data-started="true"] .sk-vc-row[data-state=""] .sk-vc-notrun { display: inline; }
 
 #markdown-content .sk-vc-actions { display: flex; gap: 6px; }
@@ -542,15 +530,16 @@
   color: var(--sk-text-body);
 }
 
+#markdown-content .sk-vc[data-all="true"] .sk-vc-showall,
 #markdown-content .sk-vc[data-all="true"] .sk-vc-fold,
 #markdown-content .sk-vc[data-all="true"] .sk-vc-foot { display: none; }
 
 #markdown-content .sk-vc-foot {
   display: flex;
   align-items: center;
-  gap: 8px;
   padding: 10px 16px;
   font-size: 13px;
+  color: var(--sk-text-muted);
 }
 
 #markdown-content .sk-vc-fix {
@@ -559,14 +548,13 @@
   padding-top: 12px;
 }
 
-#markdown-content .sk-vc-more { color: var(--sk-text-muted); }
-
 #markdown-content .sk-vc-showall {
   padding: 0;
   border: 0;
   background: none;
   color: var(--sk-text-primary);
   font: inherit;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;

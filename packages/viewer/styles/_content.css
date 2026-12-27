@@ -90,9 +90,9 @@
 }
 
 .meta-status-in-progress {
-    background: var(--sk-accent-subtle);
-    color: var(--sk-accent);
-    border: 1px solid var(--sk-accent);
+    background: var(--sk-info-subtle);
+    color: var(--sk-info);
+    border: 1px solid var(--sk-info);
 }
 
 .meta-date {
@@ -124,6 +124,13 @@
     color: color-mix(in srgb, var(--sk-accent) 60%, var(--sk-text-primary));
     text-decoration: none;
     transition: color var(--sk-transition-fast);
+}
+
+/* A link in a sentence: colour alone doesn't tell it from the words around it. The drawn parts have classes and marks of their own. */
+#markdown-content a:is(:not([class]), .rp-meta__link) {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 50%, transparent);
+    text-underline-offset: 3px;
 }
 
 #markdown-content a:hover {
@@ -425,6 +432,7 @@ body[data-spec-status="completed"] .spec-badge {
     color: var(--sk-error);
 }
 
+.spec-badge--waiting,
 .spec-badge--report-partial,
 .spec-badge--report-to-fix {
     background: var(--sk-warning-subtle);
@@ -452,13 +460,13 @@ body[data-spec-status="tasks-done"] .spec-badge {
 }
 
 /* In-progress statuses — specifying / planning / tasking / implementing.
-   Warm working tint; the border breathes only while a run is going. */
+   The running colour, as on the rail and on Tasks; the border breathes only while a run is going. */
 .spec-badge--specifying,
 .spec-badge--planning,
 .spec-badge--tasking,
 .spec-badge--implementing {
-    background: var(--sk-warning-subtle);
-    color: var(--sk-warning);
+    background: var(--sk-info-subtle);
+    color: var(--sk-info);
 }
 
 .spec-badge.is-working {

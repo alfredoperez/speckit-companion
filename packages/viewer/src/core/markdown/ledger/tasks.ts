@@ -165,8 +165,8 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
     const goal = p.goal ? `<p class="lg-phase-goal"><span>Goal</span> ${parseInline(p.goal)}</p>` : '';
     return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ''}${done ? '' : 'open'}>` +
         `<summary class="lg-phase-head"><span class="lg-phase-lane">${lane}</span>` +
-        `<span class="lg-phase-title">${codicon('chevron-right')}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress}` +
-        `${addButton(at, `phase ${p.key}: ${p.title}`)}</summary>` +
+        `<span class="lg-phase-title">${codicon('chevron-right')}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress}</summary>` +
+        addButton(at, `phase ${p.key}: ${p.title}`) +
         `<div class="lg-phase-body"><div class="line-comment-slot"></div>${bits ? `<p class="lg-phase-meta">${bits}</p>` : ''}${goal}`;
 }
 
@@ -182,7 +182,8 @@ function waveOpen(p: LgPhase, w: LgWave, sourceLine: string): string {
     const meta = [what, done ? 'all done' : gate].filter(Boolean).join(' · ');
     return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? 'done' : 'open'}"${done ? '' : ' open'}>` +
         `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span>` +
-        `<span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span>${addButton(at, `wave ${num} of phase ${p.key}`)}</summary>` +
+        `<span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span></summary>` +
+        addButton(at, `wave ${num} of phase ${p.key}`) +
         `<div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
 

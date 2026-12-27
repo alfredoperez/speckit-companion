@@ -102,6 +102,8 @@
   cursor: inherit;
 }
 
+#markdown-content .ck-intro { margin: 0; padding: var(--sk-space-2) var(--sk-space-4); font-size: var(--sk-text-sm); color: var(--sk-text-muted); }
+
 #markdown-content .ck-tick:focus-visible + .ck-box {
   outline: 2px solid var(--sk-accent);
   outline-offset: 2px;
@@ -151,8 +153,8 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--sk-accent);
-  background: var(--sk-accent-subtle);
+  color: var(--sk-text-secondary);
+  background: var(--sk-bg-inset);
   border: none;
   padding: 2px var(--sk-space-2);
   border-radius: var(--sk-radius-sm);
@@ -180,10 +182,6 @@
   letter-spacing: 0.05em;
   color: var(--sk-text-muted);
 }
-
-#markdown-content .decision-label--decision { color: var(--sk-accent); }
-#markdown-content .decision-label--rationale { color: var(--sk-text-secondary); }
-#markdown-content .decision-label--alternatives { color: var(--sk-warning); }
 
 #markdown-content .decision-val {
   font-size: var(--sk-text-sm);

@@ -367,27 +367,6 @@ describe('StepTab — #229 in-flight sync glyph', () => {
             cleanup(c);
         }
     });
-
-    it('ramps the percentage label color via the --impl-progress ratio', () => {
-        viewerState.value = { highlights: ['specify', 'plan'], activeSubstep: null } as any;
-        const c = renderTab(baseProps({
-            doc: doc('tasks', true, 'Tasks'),
-            index: 2,
-            currentStep: 'implement',
-            taskCompletionPercent: 95,
-            currentDoc: 'tasks',
-            stepHistory: {},
-            isPercentHost: true,
-        }));
-        try {
-            const pct = c.querySelector('.step-tab__percent') as HTMLElement;
-            expect(pct).not.toBeNull();
-            // 0→1 ratio drives the CSS color-mix ramp toward the success color.
-            expect(pct.style.getPropertyValue('--impl-progress')).toBe('0.95');
-        } finally {
-            cleanup(c);
-        }
-    });
 });
 
 describe('StepTab — converge in flight on the percent host', () => {

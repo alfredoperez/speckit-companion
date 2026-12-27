@@ -39,21 +39,9 @@ function lineAttr(n: number): string {
 }
 
 
-export type UnverifiedState = 'no-check' | 'not-run';
-
-const UNVERIFIED_WORD: Record<UnverifiedState, string> = {
-    'no-check': 'unverified',
-    'not-run': 'not run',
-};
-
-const UNVERIFIED_TITLE: Record<UnverifiedState, string> = {
-    'no-check': 'Nothing checks this yet',
-    'not-run': 'A check exists but has no result yet',
-};
-
 /** One amber pill with a hollow dot: the dot keeps it readable without color. */
-export function unverifiedPill(state: UnverifiedState): string {
-    return `<span class="sk-unverified" data-unverified="${state}" title="${UNVERIFIED_TITLE[state]}"><span class="sk-unverified-dot" aria-hidden="true"></span>${UNVERIFIED_WORD[state]}</span>`;
+function unverifiedPill(): string {
+    return '<span class="sk-unverified" title="Nothing checks this yet"><span class="sk-unverified-dot" aria-hidden="true"></span>unverified</span>';
 }
 
 const UNVERIFIED_TEXT = /\s*\(unverified\)/gi;
@@ -68,7 +56,7 @@ export function markUnverified(html: string): string {
             else if (/^<\/(pre|code)>/i.test(part)) inCode = Math.max(0, inCode - 1);
             return part;
         }
-        return inCode ? part : part.replace(UNVERIFIED_TEXT, ` ${unverifiedPill('no-check')}`);
+        return inCode ? part : part.replace(UNVERIFIED_TEXT, ` ${unverifiedPill()}`);
     }).join('');
 }
 
@@ -346,7 +334,7 @@ export function verifyCounts(steps: VerifyStep[]): { pass: number; fail: number;
 function countsHtml(steps: VerifyStep[]): string {
     const c = verifyCounts(steps);
     if (!c.started) return `${steps.length} steps · 0 checked`;
-    const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} pass</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} fail</span>`];
+    const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} passed</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} failed</span>`];
     if (c.skip) parts.push(`<span class="sk-vc-count" data-kind="skip">${c.skip} skipped</span>`);
     if (c.open) parts.push(`<span class="sk-vc-count" data-kind="open">${c.open} not run</span>`);
     return parts.join('');
@@ -366,7 +354,7 @@ function stepRow(s: VerifyStep, interactive: boolean, folded: boolean): string {
     const note = s.note
         ? `<div class="sk-vc-note sk-vc-note--${skipped ? 'skip' : 'fail'}"><span class="sk-vc-note-label">${skipped ? 'Skipped' : 'What did not work'}</span><p>${parseInline(s.note)}</p></div>`
         : '';
-    const notRun = interactive ? `<span class="sk-vc-notrun">${unverifiedPill('not-run')}</span>` : '';
+    const notRun = interactive ? `<span class="sk-vc-notrun">Not run</span>` : '';
     const actions = interactive
         ? `<div class="sk-vc-actions"><button type="button" class="secondary sk-vc-btn" data-vc-result="pass" aria-pressed="${s.state === 'pass'}">${PASS_ICON}Pass</button><button type="button" class="secondary sk-vc-btn" data-vc-result="fail" aria-pressed="${s.state === 'fail'}">${FAIL_ICON}Fail</button><button type="button" class="secondary sk-vc-btn" data-vc-result="skip" aria-pressed="${skipped}">Skip</button></div>`
         : '';
@@ -377,6 +365,9 @@ function stepRow(s: VerifyStep, interactive: boolean, folded: boolean): string {
 export function renderVerifyChecklists(groups: VerifyStep[][], interactive: boolean, looseNotes: string[] = []): string[] {
     const all = groups.flat();
     const begun = verifyCounts(all).started;
+    const showAll = interactive && groups.some((steps) => foldedSteps(steps).size)
+        ? `<button type="button" class="sk-vc-showall" data-vc-showall>Show all ${all.length} steps</button>`
+        : '';
     return groups.map((steps, g) => {
         const first = g === 0;
         const last = g === groups.length - 1;
@@ -390,7 +381,7 @@ export function renderVerifyChecklists(groups: VerifyStep[][], interactive: bool
                 let end = s;
                 for (let j = i + 1; j < steps.length && folded.has(steps[j]!.n); j++) end = steps[j]!;
                 const span = end === s ? `${pad(s.n)} passed` : `${pad(s.n)} to ${pad(end.n)} passed`;
-                rows.push(`<li class="sk-vc-fold"><span class="sk-vc-fold-text">${span}</span><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button></li>`);
+                rows.push(`<li class="sk-vc-fold">${span}</li>`);
             }
             rows.push(stepRow(s, interactive, isFolded));
         }
@@ -400,14 +391,12 @@ export function renderVerifyChecklists(groups: VerifyStep[][], interactive: bool
         const loose = last && looseNotes.length
             ? `<div class="sk-vc-note sk-vc-note--loose"><span class="sk-vc-note-label">What did not work</span>${looseNotes.map((n) => `<p>${parseInline(n)}</p>`).join('')}</div>`
             : '';
-        const more = folded.size
-            ? `<div class="sk-vc-foot"><button type="button" class="sk-vc-showall" data-vc-showall>Show all ${steps.length} steps</button><span class="sk-vc-more">${started ? `${verifyCounts(steps).pass} passed` : `${folded.size} more`}</span></div>`
-            : '';
+        const more = folded.size && !started ? `<div class="sk-vc-foot">${folded.size} more</div>` : '';
         const fix = last && interactive && all.some((s) => s.state === 'fail')
             ? '<div class="sk-vc-fix"><button type="button" class="secondary" data-vc-fix>Fix failed steps</button></div>'
             : '';
         const counts = interactive ? `<span class="sk-vc-counts" data-vc-counts>${countsHtml(all)}</span>` : `<span class="sk-vc-counts">${all.length} steps</span>`;
-        const head = first ? `<div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}</div>` : '';
+        const head = first ? `<div class="sk-vc-head"><span class="sk-vc-title">Check by hand</span>${counts}${showAll}</div>` : '';
         const anchor = first ? ' id="check-by-hand" data-toc="Check by hand"' : '';
         return `<section class="sk-vc"${anchor} data-interactive="${interactive}" data-started="${begun}">${head}${empty}<ol class="sk-vc-list">${rows.join('')}</ol>${more}${loose}${fix}</section>`;
     });

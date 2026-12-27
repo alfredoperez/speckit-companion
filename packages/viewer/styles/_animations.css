@@ -31,13 +31,13 @@
 
 /* Gentle border breath for in-progress spec badges (specifying / planning /
    tasking / implementing). Subtle enough to coexist with multiple badges in
-   a list view — border only, no glow. Breathes the working (warning) hue. */
+   a list view — border only, no glow. Breathes the running colour. */
 @keyframes spec-badge-working {
     0%, 100% {
-        border-color: color-mix(in srgb, var(--sk-warning) 35%, transparent);
+        border-color: color-mix(in srgb, var(--sk-info) 35%, transparent);
     }
     50% {
-        border-color: color-mix(in srgb, var(--sk-warning) 70%, transparent);
+        border-color: color-mix(in srgb, var(--sk-info) 70%, transparent);
     }
 }
 

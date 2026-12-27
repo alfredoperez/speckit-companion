@@ -4,7 +4,7 @@ import type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer'
 import type { SpecFacts, SpecLinks, ViewerState } from '../contract/viewerState';
 import { buildNavState } from '../core/navState';
 import { deriveViewerState } from '../core/stateDerivation';
-import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setTaskSummaries } from '../core/markdown/index';
+import { escapeHtml, renderMarkdown, setCurrentTask, setHasSpecContext, setSpecLedgerTasks, setSpecRequest, setTaskSummaries } from '../core/markdown/index';
 import { withFacts } from '../core/specFacts';
 import { specTitleOf } from '../core/specTitle';
 import { App } from '../view/App';
@@ -17,6 +17,7 @@ import { setupDocControls } from '../view/docControls';
 import { setupDocReview } from '../view/docReview';
 import { setupFileRefClickHandler } from '../view/fileRefs';
 import { resolveLedgerRefs, setupLedgerRefs } from '../view/ledgerRefs';
+import { setupStatesSelect } from '../view/statesSelect';
 
 export type { SpecContext } from '../contract/specContext';
 export type { SpecDocument, TaskCounts, ViewerAction } from '../contract/viewer';
@@ -50,6 +51,7 @@ export class SpeckitViewerElement extends HTMLElement {
     #landing: 'overview' | 'document' = 'overview';
     #live = false;
     #taskCounts: TaskCounts | null = null;
+    #tasksMarkdown: string | null = null;
     #specTitle: string | null = null;
     #links: SpecLinks | null = null;
     #facts: SpecFacts | null = null;
@@ -88,6 +90,10 @@ export class SpeckitViewerElement extends HTMLElement {
     get taskCounts(): TaskCounts | null { return this.#taskCounts; }
     set taskCounts(value: TaskCounts | null) { this.#taskCounts = value ?? null; this.#update(); }
 
+    /** The text of tasks.md, which says whether each requirement is Covered, Planned or Untested; null shows no such word. */
+    get tasksMarkdown(): string | null { return this.#tasksMarkdown; }
+    set tasksMarkdown(value: string | null) { this.#tasksMarkdown = value ?? null; this.#update(); }
+
     /** The spec's own title; read from spec.md when the host does not give one. */
     get specTitle(): string | null { return this.#specTitle; }
     set specTitle(value: string | null) { this.#specTitle = value ?? null; this.#update(); }
@@ -123,6 +129,7 @@ export class SpeckitViewerElement extends HTMLElement {
             setupDocControls();
             setupFileRefClickHandler();
             setupLedgerRefs();
+            setupStatesSelect();
             linksWired = true;
         }
         setActionHandler((action) => this.#handle(action));
@@ -182,6 +189,7 @@ export class SpeckitViewerElement extends HTMLElement {
         setCurrentTask(nav.currentTask ?? null);
         setTaskSummaries(vs?.taskSummaries ?? null);
         setSpecRequest(vs?.request);
+        setSpecLedgerTasks(this.#tasksMarkdown);
         this.#shell!.dataset.hasSpecContext = String(!!this.#record);
         this.#shell!.dataset.specStatus = nav.specStatus ?? 'active';
 

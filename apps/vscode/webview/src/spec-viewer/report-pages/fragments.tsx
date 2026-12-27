@@ -1,8 +1,20 @@
 import { parseInline } from 'speckit-viewer/core/markdown/inline';
-import { toBlocks } from 'speckit-viewer/core/markdown/blocks';
+import { listItems, toBlocks } from 'speckit-viewer/core/markdown/blocks';
+import { diffLines, isDiff } from 'speckit-viewer/core/markdown/diff';
 
 export function Inline({ md }: { md: string }) {
     return <span dangerouslySetInnerHTML={{ __html: parseInline(md, false) }} />;
+}
+
+export function CodeBlock({ language, code }: { language?: string; code: string }) {
+    if (isDiff(language)) {
+        return <pre class="code-block" data-language="diff"><code class="rp-diff" dangerouslySetInnerHTML={{ __html: diffLines(code) }} /></pre>;
+    }
+    return (
+        <pre class="code-block" data-language={language || undefined}>
+            <code class={language ? `language-${language}` : undefined}>{code}</code>
+        </pre>
+    );
 }
 
 export function Prose({ md }: { md?: string }) {
@@ -12,22 +24,11 @@ export function Prose({ md }: { md?: string }) {
         <>
             {toBlocks(md).map((block, index) => {
                 if (block.kind === 'code') {
-                    const language = block.language || undefined;
-                    return (
-                        <pre key={index} class="code-block" data-language={language}>
-                            <code class={language ? `language-${language}` : undefined}>{block.text}</code>
-                        </pre>
-                    );
+                    return <CodeBlock key={index} language={block.language} code={block.text} />;
                 }
                 if (block.kind === 'list') {
                     const List = block.ordered ? 'ol' : 'ul';
-                    return (
-                        <List key={index}>
-                            {block.items.map((item, itemIndex) => (
-                                <li key={itemIndex} dangerouslySetInnerHTML={{ __html: parseInline(item, false) }} />
-                            ))}
-                        </List>
-                    );
+                    return <List key={index} dangerouslySetInnerHTML={{ __html: listItems(block, (text) => parseInline(text, false)) }} />;
                 }
                 if (block.strong) {
                     return (

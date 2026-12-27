@@ -1,4 +1,4 @@
-import { homeOf, restoreDocControls, reveal, setupDocControls, slugForId } from '/doc-controls.mjs';
+import { anchorsIn, navState, resolveLedgerRefs, restoreDocControls, reveal, setupDocControls, slugForId } from '/doc-controls.mjs';
 import { selectState, setupStatesSelect } from '/states-select.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -292,7 +292,7 @@ function relativeTime(iso) {
 }
 
 function statusPill(spec) {
-    const tier = spec.planQuestion || spec.checksRunning ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
+    const tier = spec.planQuestion ? 'waiting' : spec.checksRunning ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
     return el('span', { class: `pill tier-${tier}`, title: spec.status ? `Status: ${spec.statusLabel}` : 'No .spec-context.json: position read from the files' }, spec.statusLabel);
 }
 
@@ -650,15 +650,15 @@ function tabsFor(detail) {
     return tabs;
 }
 
-const STATES_LAYOUT = /^(left|top|width|height|max-width|aspect-ratio|--w)$/;
+const DRAWN_LAYOUT = /^(left|top|width|height|max-width|aspect-ratio|flex-grow|--w|--d)$/;
 
 function viewerScope(...children) {
     const scope = el('div', { class: 'viewer-scope' }, el('main', { class: 'content-area' }, children));
-    // The page's policy drops style attributes in markup, so the states diagram's own layout is set again as properties, and nothing else is.
-    for (const node of scope.querySelectorAll('.states-stage[style], .states-stage > .states-state[style]')) {
+    // The page's policy drops style attributes in markup, so the sizes and places of what the viewer draws are set again as properties, and nothing else is.
+    for (const node of scope.querySelectorAll('.states-stage[style], .states-stage > .states-state[style], .lg-seg[style], .lg-sp-bar > i[style], .pl-tree [style]')) {
         for (const rule of node.getAttribute('style').split(';')) {
             const [name, value] = rule.split(':').map(part => part.trim());
-            if (STATES_LAYOUT.test(name) && /^[\d.\s/%px]+$/.test(value ?? '')) node.style.setProperty(name, value);
+            if (DRAWN_LAYOUT.test(name) && /^[\d.\s/%px]+$/.test(value ?? '')) node.style.setProperty(name, value);
         }
     }
     return scope;
@@ -679,6 +679,7 @@ function renderPanel(detail, tabId) {
     if (tabId === 'overview') {
         const dossier = el('div');
         dossier.innerHTML = detail.overviewHtml;
+        resolveLedgerRefs(dossier);
         return viewerScope(dossier.firstElementChild ?? dossier);
     }
     if (tabId.startsWith('missing:')) {
@@ -690,6 +691,7 @@ function renderPanel(detail, tabId) {
     body.innerHTML = doc?.html ?? '';
     // The board saves no tick, so the keyboard must not make one either.
     body.querySelectorAll('input[type="checkbox"]').forEach(box => { box.disabled = true; });
+    resolveLedgerRefs(body, doc?.type);
     showMarkForm(body);
     restoreDocControls(body, `${detail.spec.id}/${doc?.type}`);
     return viewerScope(body);
@@ -749,20 +751,17 @@ async function openFile({ filename, line }) {
     }
 }
 
-/** An id in a document goes to the row that defines it, in this document or in another of the spec's. */
+/** An id goes to the row that defines it, in this document or in another of the spec's. */
 function openRef(chip) {
-    const rowOf = () => document.getElementById(slugForId(chip.dataset.ref));
-    const doc = chip.dataset.doc ?? (rowOf() ? null : homeOf(chip.dataset.ref));
-    const tab = `doc:${doc}`;
-    if (doc && tab !== state.tab && state.detail.documents.some(d => d.type === doc)) {
-        state.tab = tab;
+    const { ref, to } = chip.dataset;
+    if (to) {
+        state.tab = `doc:${to}`;
         renderDetail();
     }
-    const row = rowOf();
-    if (row) {
-        reveal(row);
-        row.scrollIntoView({ block: 'center' });
-    } else if (doc) chip.classList.add('lg-chip--unresolved');
+    const row = document.getElementById(slugForId(ref));
+    if (!row) return;
+    reveal(row);
+    row.scrollIntoView({ block: 'center' });
 }
 
 function historyLine(entry) {
@@ -858,6 +857,7 @@ async function loadDetail() {
         if (state.detail && key === state.detailKey) return;
         state.detailKey = key;
         state.detail = detail;
+        navState.value = { coreDocs: detail.documents.map(d => ({ type: d.type, exists: true, defines: anchorsIn(d.html ?? '') })) };
     } catch {
         if (request !== state.detailRequest) return;
         state.detail = null;
@@ -983,7 +983,7 @@ els.detail.addEventListener('click', (event) => {
     const mark = event.target.closest?.('[data-vc-result]');
     if (mark) return onMark(mark);
     const all = event.target.closest?.('[data-vc-showall]');
-    if (all) all.closest('.sk-vc').dataset.all = 'true';
+    if (all) for (const list of all.closest('#markdown-content').querySelectorAll('.sk-vc')) list.dataset.all = 'true';
     const fix = event.target.closest?.('[data-vc-fix]');
     if (fix) fixFailedSteps(fix);
 });
@@ -1081,7 +1081,7 @@ els.newSpec.addEventListener('submit', async (event) => {
 setupStatesSelect();
 setupDocControls();
 document.addEventListener('click', (e) => {
-    const chip = e.target.closest?.('#markdown-content a.lg-chip[data-ref]');
+    const chip = e.target.closest?.('a.lg-chip[data-ref]');
     if (!chip) return;
     e.preventDefault();
     openRef(chip);

@@ -1,5 +1,5 @@
 import type { BugEngineView, BugLead, BugMeta, BugReportName, BugStep, BugStepId, BugStory, ChangedFile } from '../../../../src/features/reports/reportPageModel';
-import { Inline, Prose } from './fragments';
+import { CodeBlock, Inline, Prose } from './fragments';
 import { safeUrl } from 'speckit-viewer/core/markdown/inline';
 import type { VSCodeApi } from '../types';
 
@@ -69,27 +69,6 @@ function FileRow({ file }: { file: ChangedFile }) {
     );
 }
 
-/** A diff with its signs in a column of their own, so a long line wraps under its text. */
-function Diff({ code }: { code: string }) {
-    const lines = code.split('\n');
-    return (
-        <pre class="code-block" data-language="diff">
-            <code class="rp-diff">
-                {lines.map((line, index) => {
-                    const names = (/^--- /.test(line) && /^\+\+\+ /.test(lines[index + 1] ?? '')) || (/^\+\+\+ /.test(line) && /^--- /.test(lines[index - 1] ?? ''));
-                    const sign = !names && /^[+\- ]/.test(line) ? line[0] : '';
-                    const tone = sign === '+' ? ' rp-diff__line--add' : sign === '-' ? ' rp-diff__line--del' : '';
-                    return (
-                        <span key={index} class={`rp-diff__line${tone}`}>
-                            <span class="rp-diff__sign">{sign}</span>{line.slice(sign.length)}
-                        </span>
-                    );
-                })}
-            </code>
-        </pre>
-    );
-}
-
 function Step({ step, nextAction }: { step: BugStep; nextAction?: string }) {
     const { anchor, title, stage, missing } = STEPS[step.id];
     const next = step.state === 'next';
@@ -120,11 +99,7 @@ function Step({ step, nextAction }: { step: BugStep; nextAction?: string }) {
                     {step.files.map((file, index) => <FileRow key={index} file={file} />)}
                 </ul>
             ) : null}
-            {step.diffs?.map((diff, index) => /^(?:diff|patch)$/i.test(diff.language ?? '') ? <Diff key={index} code={diff.code} /> : (
-                <pre key={index} class="code-block" data-language={diff.language || undefined}>
-                    <code class={diff.language ? `language-${diff.language}` : undefined}>{diff.code}</code>
-                </pre>
-            ))}
+            {step.diffs?.map((diff, index) => <CodeBlock key={index} language={diff.language} code={diff.code} />)}
             {step.checksHtml ? <div dangerouslySetInnerHTML={{ __html: step.checksHtml }} /> : null}
             {step.call ? <p class="rp-lead"><Inline md={step.call} /></p> : null}
             <Prose md={step.reason} />

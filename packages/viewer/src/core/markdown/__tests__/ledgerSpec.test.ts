@@ -107,6 +107,11 @@ describe('Ledger spec document', () => {
             expect(card).toBeGreaterThan(html.indexOf('lg-sp-header'));
             expect(card).toBeLessThan(html.indexOf('lg-sp-index'));
         });
+        it('gives one story its heading and no list of one', () => {
+            const one = preprocessSpecLedger(SPEC.replace(/### User Story 2[\s\S]*?(?=### Edge Cases)/, ''));
+            expect(lines(one, 'lg-sp-index')[0]).toContain('User stories');
+            expect(one).not.toContain('lg-sp-index-row');
+        });
         it('prints a story priority as written', () => {
             const out = preprocessSpecLedger(SPEC.replace('(Priority: P2)', '(P4)'));
             expect(lines(out, 'lg-sp-index')[0]).toContain('<span>P4</span>');
@@ -172,7 +177,7 @@ describe('Ledger spec document', () => {
             setSpecLedgerTasks('- [x] T001 [US1] a FR-001\n- [ ] T002 [US1] b\n- [x] T003 [US1] c');
             const withTasks = lines(preprocessSpecLedger(SPEC), 'lg-sp-story');
             expect(withTasks[0]).toContain('2/3');
-            expect(withTasks[0]).toContain('T001 – T003');
+            for (const id of ['T001', 'T002', 'T003']) expect(withTasks[0]).toContain(`data-ref="${id}"`);
             expect(withTasks[1]).toContain('Built by no tasks yet');
         });
     });

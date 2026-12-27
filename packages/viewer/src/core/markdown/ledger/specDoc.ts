@@ -10,10 +10,10 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
+import { idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
 import { renderRequest } from './request';
 import {
-    emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, taskRange, unwrapInput,
+    emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, unwrapInput,
     type SpecAssumption, type SpecEdge, type SpecModel, type SpecStory, type SpecTask,
 } from './specModel';
 
@@ -77,9 +77,7 @@ function chips(ids: string[], limit = 6): string {
     return shown.join(' ') + rest;
 }
 
-function taskChip(list: SpecTask[]): string {
-    return `<span class="lg-chip">${codicon('tasklist')}${escapeHtml(taskRange(list))}</span>`;
-}
+const taskIds = (list: SpecTask[]): string[] => list.map((t) => t.id).sort();
 
 function mentions(text: string, id: string): boolean {
     return new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(text);
@@ -142,11 +140,12 @@ export function renderStoryIndex(model: SpecModel): string {
     if (model.stories.length === 0) return '';
     const p1 = model.stories.filter((s) => s.priority === 1).length;
     const tail = partOf(p1, model.stories.length, `${p1 === 1 ? 'one is' : `${p1} are`} P1`);
-    const rows = model.stories.map((s) => {
+    // A list of one repeats the card right under it.
+    const rows = model.stories.length === 1 ? '' : model.stories.map((s) => {
         return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-fam-story"><span class="lg-chip">${escapeHtml(s.id)}</span></span>` +
             `<span class="lg-sp-rowtitle">${inl(s.title)}</span>${trailLane(s.priority ? priorityMark(s.priority) : '')}</a>`;
     }).join('');
-    return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading('User stories', model.stories.length, tail)}<div class="lg-sp-grid">${rows}</div></div>`;
+    return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading('User stories', model.stories.length, tail)}${rows && `<div class="lg-sp-grid">${rows}</div>`}</div>`;
 }
 
 /* ---------- story card ---------- */
@@ -179,7 +178,7 @@ export function renderStoryCard(story: SpecStory, model: SpecModel): string {
     const links: string[] = [];
     if (requires.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Requires</span> ${chips(requires)}</span>`);
     if (proves.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Proved by</span> ${chips(proves)}</span>`);
-    if (mine.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by</span> ${taskChip(mine)}</span>`);
+    if (mine.length) links.push(`<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by</span> ${chips(taskIds(mine), 3)}</span>`);
     else if (tasks.some((t) => t.story)) links.push('<span class="lg-sp-linkgroup"><span class="lg-sp-note">Built by no tasks yet</span></span>');
     return root('lg-sp-story lg-fam-story',
         `<div class="lg-sp-lane"><span class="lg-chip">${escapeHtml(story.id)}</span>${story.priority ? priorityMark(story.priority) : ''}</div>` +
@@ -196,7 +195,7 @@ function referencedBy(id: string, model: SpecModel): string {
     model.stories.filter((s) => mentions(s.raw, id)).forEach((s) => refs.push(idChip(s.id, { title: s.title })));
     model.criteria.filter((c) => c.id !== id && mentions(c.text, id)).forEach((c) => refs.push(idChip(c.id)));
     const t = tasks.filter((task) => task.refs.includes(id));
-    if (t.length) refs.push(taskChip(t));
+    if (t.length) refs.push(chips(taskIds(t), 3));
     return refs.length ? `<span class="lg-sp-note">Referenced by</span> ${refs.join(' ')}` : '';
 }
 

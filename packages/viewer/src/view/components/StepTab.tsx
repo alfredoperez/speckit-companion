@@ -167,7 +167,6 @@ export function StepTab(props: StepTabProps) {
             {showPercentLabel && (
                 <span
                     class="step-tab__percent"
-                    style={{ '--impl-progress': taskCompletionPercent / 100 } as Record<string, string | number>}
                     aria-label={`${taskCompletionPercent}% of tasks complete`}
                 >
                     {showSyncGlyph && (

@@ -4,37 +4,6 @@
  * emitted by preprocessTechnicalContext / preprocessConstitution.
  */
 
-/* ── Collapsible section (Technical Context, Constitution) ── */
-#markdown-content details.md-collapsible {
-  margin: var(--sk-space-4) 0;
-}
-
-#markdown-content details.md-collapsible > summary.md-collapsible__summary {
-  cursor: pointer;
-  font-size: var(--sk-text-lg);
-  font-weight: 600;
-  color: var(--sk-text-primary);
-  padding: var(--sk-space-2) 0;
-  list-style: none;
-}
-
-#markdown-content details.md-collapsible > summary::-webkit-details-marker {
-  display: none;
-}
-
-#markdown-content details.md-collapsible > summary.md-collapsible__summary::before {
-  content: "\25B8"; /* ▸ */
-  display: inline-block;
-  width: 1em;
-  margin-right: var(--sk-space-1);
-  color: var(--sk-text-muted);
-  transition: transform var(--sk-transition-fast, 150ms);
-}
-
-#markdown-content details.md-collapsible[open] > summary.md-collapsible__summary::before {
-  transform: rotate(90deg);
-}
-
 /* ── Technical Context grid ─────────────────────────────── */
 #markdown-content .tech-grid {
   display: grid;

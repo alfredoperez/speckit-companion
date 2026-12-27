@@ -117,30 +117,6 @@
     line-height: 1.4;
 }
 
-.activity-actor-badge.is-extension {
-    color: color-mix(in srgb, var(--sk-accent) 75%, var(--sk-text-primary));
-    border-color: color-mix(in srgb, var(--sk-accent) 60%, transparent);
-    background: color-mix(in srgb, var(--sk-accent) 15%, transparent);
-}
-
-.activity-actor-badge.is-cli {
-    color: var(--sk-warning);
-    border-color: color-mix(in srgb, var(--sk-warning) 50%, transparent);
-    background: color-mix(in srgb, var(--sk-warning) 12%, transparent);
-}
-
-.activity-actor-badge.is-sdd {
-    color: var(--sk-success);
-    border-color: color-mix(in srgb, var(--sk-success) 50%, transparent);
-    background: color-mix(in srgb, var(--sk-success) 12%, transparent);
-}
-
-.activity-actor-badge.is-ai {
-    color: var(--sk-purple);
-    border-color: color-mix(in srgb, var(--sk-purple) 50%, transparent);
-    background: color-mix(in srgb, var(--sk-purple) 12%, transparent);
-}
-
 .activity-actor-badge.is-user {
     color: var(--sk-text-primary);
     border-color: var(--sk-border-hover);

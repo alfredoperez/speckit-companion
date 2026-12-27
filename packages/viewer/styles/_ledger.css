@@ -28,6 +28,22 @@
     text-transform: none;
 }
 
+/* One mark for every fold: a chevron that turns as it opens. A phase or wave draws the same one inside its own row. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary:not(:has(.codicon-chevron-right))::before {
+    content: "\eab6";
+    display: inline-block;
+    margin-right: 4px;
+    font: normal 14px/1 codicon;
+    vertical-align: text-bottom;
+    color: var(--sk-text-muted);
+    transition: transform var(--sk-transition-fast);
+}
+details[open] > summary:not(:has(.codicon-chevron-right))::before { transform: rotate(90deg); }
+summary:has(> .lg-heading) { display: flex; flex-wrap: wrap; align-items: baseline; cursor: pointer; }
+summary:has(> .lg-heading)::before { align-self: center; margin-bottom: var(--sk-space-3); }
+
 /* A main section's heading is a plain h2: the count is light, the tail small. */
 #markdown-content .lg-heading { margin: 0 0 var(--sk-space-3); }
 
@@ -82,13 +98,6 @@ a.lg-chip:hover,
 a.lg-chip:focus-visible {
     outline: 1px solid var(--sk-info);
     outline-offset: 0;
-}
-
-.lg-chip--unresolved {
-    background: transparent;
-    color: var(--sk-text-muted);
-    text-decoration: underline dashed;
-    text-underline-offset: 3px;
 }
 
 .lg-dot {

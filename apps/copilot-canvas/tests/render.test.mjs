@@ -120,6 +120,12 @@ describe('overview dossier', () => {
         assert.match(html, /A plain concern/);
     });
 
+    it('folds a solved concern away from the open ones', () => {
+        const html = renderOverview({ intent: 'x', concerns: [{ note: 'Flaky on Windows', resolved: { how: 'Waits for the file' } }, { note: 'Slow start' }] }, null);
+        assert.match(html, /1 open · 1 solved/);
+        assert.equal(html.match(/Flaky on Windows/g).length, 1);
+    });
+
     it('lists the files the tasks recorded and reads the pull request', () => {
         const record = { intent: 'x', task_summaries: { T001: { files: ['src/a.ts'] }, T002: { files: ['src/a.ts', 'src/b.ts'] } }, prUrl: 'https://github.com/acme/app/pull/42' };
         const html = renderOverview(record, null);

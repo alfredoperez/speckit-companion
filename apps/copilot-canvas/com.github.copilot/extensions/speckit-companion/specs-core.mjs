@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'node:fs';
 import { join, basename, relative, resolve, sep } from 'node:path';
 import { listTasks, phaseProgress } from './tasks.mjs';
-import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecRequest, setTaskSummaries } from './vendor/viewer-markdown.mjs';
+import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecLedgerTasks, setSpecRequest, setTaskSummaries } from './vendor/viewer-markdown.mjs';
 import { pullRequestOf, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import { factsOf } from './vendor/viewer-node.mjs';
@@ -223,12 +223,13 @@ export function readSpecDetail(root, id, { html = true, facts = null } = {}) {
     setCurrentTask(currentTask(ctx));
     setTaskSummaries(ctx.task_summaries && typeof ctx.task_summaries === 'object' ? ctx.task_summaries : null);
     setSpecRequest(asText(ctx.request));
+    const tasksText = spec.files.tasks ? readText(join(dir, 'tasks.md')) ?? '' : '';
+    setSpecLedgerTasks(tasksText);
     const documents = listDocuments(dir, featureSpecName(dir)).map(doc => {
         const raw = readText(join(dir, doc.fileName));
         return html ? { ...doc, html: renderMarkdown(asMarkdown(doc.fileName, raw ?? '')) } : doc;
     });
     const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id), facts }) : undefined;
-    const tasksText = spec.files.tasks ? readText(join(dir, 'tasks.md')) ?? '' : '';
     const history = (Array.isArray(ctx.history) ? ctx.history : [])
         .filter(e => e && typeof e.step === 'string' && typeof e.at === 'string')
         .map(e => ({ step: e.step, substep: e.substep ?? null, task: e.task ?? null, kind: e.kind ?? null, by: e.by ?? null, at: e.at }));

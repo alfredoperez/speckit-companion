@@ -349,17 +349,17 @@ describe('phase and wave comment buttons', () => {
         return doc;
     };
 
-    it('puts a "+" in each phase and wave summary with its file line', () => {
+    it('puts a "+" beside each phase and wave summary, never inside, with its file line', () => {
         const d = render(OURS);
         const lineOf = (title: string) => OURS.split('\n').indexOf(title) + 1;
         const phase = d.querySelector<HTMLElement>('details.lg-phase.line')!;
         expect(phase.dataset.line).toBe(String(lineOf('## Phase 2: Foundational')));
-        const btn = phase.querySelector(':scope > summary > .line-add-btn') as HTMLElement;
+        const btn = phase.querySelector(':scope > .line-add-btn') as HTMLElement;
         expect(btn.dataset.line).toBe(phase.dataset.line);
         expect(phase.querySelector(':scope > .lg-phase-body > .line-comment-slot')).not.toBeNull();
         const wave = d.querySelector<HTMLElement>('details.lg-wave.line')!;
         expect(wave.dataset.line).toBe(String(lineOf('**Wave 1 — independent (different files):**')));
-        expect(wave.querySelector(':scope > summary > .line-add-btn')).not.toBeNull();
+        expect(wave.querySelector(':scope > .line-add-btn')).not.toBeNull();
         expect(wave.querySelector(':scope > .lg-wave-body > .line-comment-slot')).not.toBeNull();
     });
 

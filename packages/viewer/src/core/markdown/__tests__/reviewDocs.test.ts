@@ -5,7 +5,6 @@ import {
     preprocessOptions,
     preprocessReviewFirst,
     preprocessVerifyChecklist,
-    unverifiedPill,
     type VerifyStep,
 } from '../ledger/reviewDocs';
 import { renderMarkdown } from '../renderer';
@@ -189,7 +188,7 @@ describe('the decision card', () => {
 describe('the unverified marker', () => {
     it('swaps "(unverified)" for a pill with the same word', () => {
         const html = renderMarkdown('- Restores in 50 ms (unverified)');
-        expect(html).toMatch(/data-unverified="no-check"[^]*unverified<\/span>/);
+        expect(html).toMatch(/class="sk-unverified"[^]*unverified<\/span>/);
         expect(html).not.toContain('(unverified)');
     });
 
@@ -198,11 +197,6 @@ describe('the unverified marker', () => {
         expect(html.match(/sk-unverified"/g)).toHaveLength(1);
         expect(html).toContain('x (unverified)');
         expect(html).toContain('y (unverified)');
-    });
-
-    it('has a word for every state', () => {
-        expect(unverifiedPill('not-run')).toContain('not run');
-        expect(unverifiedPill('no-check')).toMatch(/>unverified<\/span>$/);
     });
 });
 
@@ -231,7 +225,7 @@ describe('the verify checklist', () => {
         const html = renderMarkdown(`${verifyDoc(['x', ' ', ' '])}\n## Skipped\n\n- **Step 2:** No shared link here.`);
         expect(html).toMatch(/data-step="2" data-state="skip"/);
         expect(html).toContain('<p>No shared link here.</p>');
-        expect(html).toContain('1 pass</span>');
+        expect(html).toContain('1 passed</span>');
         expect(html).toContain('1 skipped</span>');
         expect(html).toContain('1 not run</span>');
         expect(html).not.toContain('<h2');
@@ -280,7 +274,7 @@ describe('the verify checklist', () => {
         const html = renderMarkdown(verifyDoc([' ', ' ']) + more);
         expect(html.match(/<section class="sk-vc"/g)).toHaveLength(2);
         expect(html.match(/data-vc-counts/g)).toHaveLength(1);
-        expect(html).toContain('1 pass</span>');
+        expect(html).toContain('1 passed</span>');
         expect(html).toContain('2 not run</span>');
         expect(html).toMatch(/data-step="4" data-state="fail"/);
         expect(html.match(/data-vc-fix/g)).toHaveLength(1);
@@ -296,7 +290,15 @@ describe('the verify checklist', () => {
     it('draws a summary row for a folded run', () => {
         const html = renderMarkdown(verifyDoc(['x', 'x', 'x', ' ', ' ', ' ']));
         expect(html).toContain('02 to 03 passed');
-        expect(html).toContain('Show all 6 steps');
+        expect(html.match(/Show all 6 steps/g)).toHaveLength(1);
+    });
+
+    it('offers every step once, however many lists fold', () => {
+        const list = (n: number) => Array.from({ length: n }, () => '- [ ] **Do:** Try.').join('\n');
+        const html = renderMarkdown(`# Verify by hand\n\n${list(6)}\n\n## More\n\n${list(7)}`);
+        expect(html.match(/data-vc-showall/g)).toHaveLength(1);
+        expect(html).toContain('Show all 13 steps');
+        expect(html).toContain('4 more');
     });
 });
 

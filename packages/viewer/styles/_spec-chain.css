@@ -155,30 +155,14 @@
     position: relative;
     width: fit-content;
     padding: 6px 0 6px 75px;
-    list-style: none;
     cursor: pointer;
     user-select: none;
 }
 
-.spec-chain__fold summary::-webkit-details-marker {
-    display: none;
-}
-
 .spec-chain__fold summary::before {
-    content: '';
     position: absolute;
-    top: 13px;
-    left: 36px;
-    width: 6px;
-    height: 6px;
-    border: solid var(--sk-text-label);
-    border-width: 0 1.5px 1.5px 0;
-    transform: rotate(-45deg);
-}
-
-.spec-chain__fold details[open] > summary::before {
-    top: 11px;
-    transform: rotate(45deg);
+    top: 8px;
+    left: 32px;
 }
 
 .spec-chain__fold summary:hover {

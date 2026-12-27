@@ -188,9 +188,9 @@
 
 /* In-flight — the spinning sync glyph carries the signal */
 .step-tab.in-flight .step-status {
-    background: var(--sk-accent-subtle);
-    border-color: var(--sk-accent);
-    color: var(--sk-accent);
+    background: var(--sk-info-subtle);
+    border-color: var(--sk-info);
+    color: var(--sk-info);
     font-size: 11px;
     font-weight: 700;
 }
@@ -208,7 +208,7 @@
 }
 
 .step-tab.in-flight .step-status__sync {
-    color: var(--sk-accent);
+    color: var(--sk-info);
     font-size: 14px;
     line-height: 1;
     animation: spin 1.5s linear infinite;
@@ -219,11 +219,7 @@
     font-weight: 650;
 }
 
-/* Live implement-percentage label (#256).
-   Right-aligned within the rail button and color-ramping from the working
-   color toward success as the spec nears 100%. `--impl-progress` is a 0→1
-   ratio set inline per render from the live, file-watched
-   taskCompletionPercent — no capture write is needed for it to advance. */
+/* The live share of tasks done while implement runs. */
 .step-tab__percent {
     margin-left: auto;
     padding-left: 8px;
@@ -234,13 +230,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    color: color-mix(
-        in srgb,
-        color-mix(in srgb, var(--sk-warning) calc((1 - min(var(--impl-progress, 0) * 2, 1)) * 100%), var(--sk-warning))
-            calc((1 - max((var(--impl-progress, 0) - 0.5) * 2, 0)) * 100%),
-        var(--sk-success)
-    );
-    transition: color var(--sk-transition-fast);
+    color: var(--sk-info);
 }
 
 /* Locked (canonical): non-clickable, dimmed */

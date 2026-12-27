@@ -152,7 +152,7 @@ export function decisionCard(d: Decision): string {
         .join(' ');
     const turned = d.alts.length;
     const alts = turned
-        ? `<details class="lg-turned"><summary><span class="lg-turned__chev">${codicon('chevron-right')}</span>${turned} turned down${leans ? ` <span class="lg-turned__leans">leans on ${leans}</span>` : ''}</summary>` +
+        ? `<details class="lg-turned"><summary>${turned} turned down${leans ? ` <span class="lg-turned__leans">leans on ${leans}</span>` : ''}</summary>` +
           `<ul class="lg-turned__list">${d.alts.map((a) => `<li><span class="lg-turned__x">${codicon('close')}</span><span class="lg-turned__name">${parseInline(a.name)}</span>${a.why ? `<span class="lg-turned__why">${parseInline(a.why)}</span>` : ''}</li>`).join('')}</ul></details>`
         : leans ? `<div class="lg-leans">leans on ${leans}</div>` : '';
 

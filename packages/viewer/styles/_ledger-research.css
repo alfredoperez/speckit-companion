@@ -88,17 +88,12 @@
 #markdown-content .lg-turned { margin-top: var(--sk-space-3); }
 
 #markdown-content .lg-turned > summary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
     cursor: pointer;
-    list-style: none;
     color: var(--sk-text-secondary);
     font-size: 0.9em;
     border-radius: var(--sk-radius-sm);
 }
 
-#markdown-content .lg-turned > summary::-webkit-details-marker { display: none; }
 #markdown-content .lg-turned > summary:hover { color: var(--sk-text-primary); }
 #markdown-content .lg-turned > summary:focus-visible,
 #markdown-content .lg-evidence > summary:focus-visible,
@@ -107,8 +102,6 @@
     outline-offset: 2px;
 }
 
-#markdown-content .lg-turned__chev { display: inline-flex; transition: transform 120ms; }
-#markdown-content .lg-turned[open] .lg-turned__chev { transform: rotate(90deg); }
 #markdown-content .lg-turned__leans { color: var(--sk-text-secondary); }
 #markdown-content .lg-leans { margin-top: var(--sk-space-2); color: var(--sk-text-secondary); font-size: 0.9em; }
 
@@ -150,7 +143,7 @@
 
 #markdown-content .lg-evidence > summary {
     cursor: pointer;
-    color: var(--sk-info);
+    color: var(--sk-text-secondary);
     font-size: 0.9em;
     border-radius: var(--sk-radius-sm);
 }

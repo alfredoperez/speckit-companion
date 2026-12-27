@@ -30,6 +30,7 @@ import { renderCallsCard } from './callsCard';
 import { NOTE_LINE, indexScreens, renderScreenBlock } from './screenCard';
 import { isCodeCardInfo, renderCodeCard } from './codeCard';
 import { renderStatesCard } from './statesCard';
+import { diffLines, isDiff } from './diff';
 import { preprocessPlan } from './ledger/plan';
 import { preprocessSpecLedger, SPEC_LEDGER_LINE } from './ledger/specDoc';
 import { isReviewDocLine, markUnverified, preprocessOptions, preprocessReviewFirst, preprocessVerifyChecklist, resetReviewDocLines } from './ledger/reviewDocs';
@@ -414,6 +415,8 @@ export function renderMarkdown(markdown: string): string {
                 } else if (codeBlockLang === 'mermaid') {
                     const mermaidId = `mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
                     html += `<div class="mermaid-container"><pre class="mermaid" id="${mermaidId}">${escapeHtml(codeText)}</pre></div>\n`;
+                } else if (isDiff(codeBlockLang)) {
+                    html += `<pre class="code-block" data-language="diff"><code class="rp-diff">${diffLines(codeText)}</code></pre>\n`;
                 } else if (isTreeStructure(codeText) || codeBlockLang === 'text' || codeBlockLang === 'plaintext' || codeBlockLang === '') {
                     // Tree structure or plain text — light coloring for real trees.
                     const body = isTreeStructure(codeText) ? highlightTree(codeText) : escapeHtml(codeText);

@@ -117,21 +117,6 @@ aside.spec-toc.spec-toc--compact {
     font-weight: 650;
     cursor: pointer;
     user-select: none;
-    list-style: none;
-}
-
-.spec-toc-summary::-webkit-details-marker { display: none; }
-
-.spec-toc-summary::before {
-    content: "▸";
-    display: inline-block;
-    margin-right: 8px;
-    color: var(--sk-text-muted);
-    transition: transform var(--sk-transition-fast);
-}
-
-.spec-toc-disclosure[open] .spec-toc-summary::before {
-    transform: rotate(90deg);
 }
 
 .spec-toc--compact .spec-toc-header {

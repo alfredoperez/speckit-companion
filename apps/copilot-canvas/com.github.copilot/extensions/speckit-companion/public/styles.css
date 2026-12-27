@@ -254,8 +254,8 @@ a.btn { text-decoration: none; }
     background: var(--bg-inset);
     color: var(--text-body);
 }
-.pill.tier-info { background: var(--info-subtle); color: var(--info); }
-.pill.tier-active { background: var(--warning-subtle); color: var(--warning); }
+.pill:is(.tier-info, .tier-active) { background: var(--info-subtle); color: var(--info); }
+.pill.tier-waiting { background: var(--warning-subtle); color: var(--warning); }
 .pill.tier-success { background: var(--success-subtle); color: var(--success); }
 .pill.tier-done { background: var(--accent-subtle); color: var(--accent); }
 .pill.tier-review { background: var(--review-subtle); color: var(--review-ink); }
@@ -266,7 +266,7 @@ a.btn { text-decoration: none; }
 .mini-rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-width: 64px; max-width: 120px; }
 .mini-rail span { height: 4px; border-radius: 2px; background: var(--bg-inset); }
 .mini-rail span[data-state="completed"] { background: var(--accent); }
-.mini-rail span[data-state="in-progress"] { background: var(--warning); animation: pulse 1.6s ease-in-out infinite; }
+.mini-rail span[data-state="in-progress"] { background: var(--info); animation: pulse 1.6s ease-in-out infinite; }
 
 .mini-rail span[data-state="waiting"] { background: var(--warning); }
 
@@ -334,7 +334,7 @@ a.btn { text-decoration: none; }
     font-weight: 700;
 }
 .rail li[data-state="completed"] .rail-node { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-.rail li[data-state="in-progress"] .rail-node { border-color: var(--warning); color: var(--warning); animation: pulse 1.6s ease-in-out infinite; }
+.rail li[data-state="in-progress"] .rail-node { border-color: var(--info); color: var(--info); animation: pulse 1.6s ease-in-out infinite; }
 .rail li[data-state="waiting"] .rail-node { border-color: var(--warning); color: var(--warning); }
 .sb-rail-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .rail li[data-state="not-started"] .sb-rail-label { color: var(--text-body); }

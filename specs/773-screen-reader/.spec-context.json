@@ -1,0 +1,220 @@
+{
+  "workflow": "companion",
+  "specName": "The spec pages work with a screen reader",
+  "branch": "1290-screen-reader",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:25:55.874Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.264Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.412Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.413Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.414Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.415Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:31:36.516Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:33:08.313Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:33:08.314Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:33:08.341Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:33:27.911Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:33:28.188Z"
+    }
+  ],
+  "request": "#1290 The pages work with a screen reader and are readable at low contrast\n\nPart of #1261.\n\nAn automatic accessibility scan (axe) read all 1,376 stories on 26 December. Nobody had run one before.\n\n## What is wrong\n\n**Spec pages**\n\n| What a person meets | Where |\n|---|---|\n| Each task's checkbox has no name, so a screen reader says only \"checkbox\" | `.task-item > input`, 5 stories |\n| The field tables say they are tables, and their cells aren't | `.lg-fields[role=\"table\"]`, 2 stories |\n| A phase header is one button with other controls inside it, so the keyboard and a screen reader can't tell them apart | `summary.lg-phase-head`, 10 stories |\n| Links inside a sentence differ from the text only by colour | links to `plan.md`, `spec.md` and issues, 9 stories |\n| Requirement chips in one page are under 24 pixels and stand close together | `.lg-chip`, 1 story |\n\n**Workflow Builder and Project setup**\n\n| What a person meets | Where |\n|---|---|\n| Small grey text has about 3.3:1 contrast, where 4.5:1 is needed | `.pb-side-where`, `.pb-inspector-id`, `.pb-facts-note`, `.nudge-tag` and others, 116 stories |\n| Some buttons read out a name that differs from the words on them | `.pb-modal-close`, the hook menus, \"Open the repository of\", 57 stories |\n| The add-a-hook buttons are under 24 pixels and stand close together | `.pb-edge-add`, 10 stories |\n\n## Done when\n\n- A new scan has no critical or serious result left in the rows above, or the pull request says why one stays.\n- The contrast is checked in VS Code's own light and dark themes too. The stories use a stand-in palette, so a colour that comes from the theme is only fixed where our own CSS dims it.\n- Two pull requests: the spec pages, then the builder.",
+  "unattended": true,
+  "expectations": [
+    "Contrast, which the ticket lists for the builder"
+  ],
+  "context": [
+    "area: packages/viewer"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A fold header holds no other control",
+      "tests": [
+        "tasks.test.ts::puts a \"+\" beside each phase and wave summary",
+        "never inside",
+        "with its file line"
+      ]
+    },
+    "FR-002": {
+      "title": "Field tables have column headers"
+    },
+    "FR-003": {
+      "title": "Links in a sentence are underlined"
+    },
+    "FR-004": {
+      "title": "Chips have room for a press"
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 2,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The spec pages work with a screen reader.",
+  "size": "simple",
+  "source": "#1290",
+  "approach": "Separate the controls, name the roles, and mark links.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Moved the comment button, named the column headers, underlined links and spaced the chips",
+      "wave": "T001-T002"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Moved the comment button, named the column headers, underlined links and spaced the chips",
+      "wave": "T001-T002"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest ledger/__tests__/tasks docControls ledgerData --runInBand",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 5.0,
+      "result": "Snapshots:   0 total · Time:        4.001 s, estimated 5 s · Ran all test suites matching /ledger\\/__tests__\\/tasks|docControls|ledgerData/i.",
+      "commit": "17304a70",
+      "tree": "d277adcaa2527e337f0623b4ade42dded075540c"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 10.3,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "17304a70",
+      "tree": "d277adcaa2527e337f0623b4ade42dded075540c"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.6,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "17304a70",
+      "tree": "d277adcaa2527e337f0623b4ade42dded075540c"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "The comment button stands inside the fold, after its header",
+      "why": "a control inside another control cannot be told apart by a keyboard or a screen reader",
+      "rejected": "a wrapper around every fold, which keeps the button on a closed phase and touches every rule that styles a phase",
+      "by": "agent",
+      "at": "2026-12-27T03:33:26.602Z"
+    },
+    {
+      "decision": "Links in sentences get a soft underline",
+      "why": "colour alone does not mark them",
+      "rejected": "a stronger colour, which changes with each theme",
+      "by": "agent",
+      "at": "2026-12-27T03:33:26.602Z"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "A scan of 295 spec page stories has none of the five listed results left."
+    }
+  },
+  "last_action": "Ready for its pull request",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Contrast of small grey text, which this part of the ticket does not list.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 48 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T03:33:27.962Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:33:28.059Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:33:28.359Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

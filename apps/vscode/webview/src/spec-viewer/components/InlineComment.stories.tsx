@@ -293,7 +293,7 @@ export const TaskLine: Story = {
         class="task-item line"
         style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sk-space-2); padding: var(--sk-space-1) 0; position: relative;"
       >
-        <input type="checkbox" />
+        <input type="checkbox" aria-label="Task done" />
         <span class="task-text line-content">Implement the login form</span>
         <div class="line-comment-slot">
           <InlineComment
@@ -309,7 +309,7 @@ export const TaskLine: Story = {
         class="task-item line"
         style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sk-space-2); padding: var(--sk-space-1) 0; position: relative;"
       >
-        <input type="checkbox" />
+        <input type="checkbox" aria-label="Task done" />
         <span class="task-text line-content">Write unit tests for login validation</span>
         <div class="line-comment-slot"></div>
       </li>

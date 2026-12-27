@@ -167,44 +167,67 @@ export function preprocessEntities(markdown: string): string {
 }
 
 /**
- * Render a spec quality checklist (`# … Checklist`) as grouped cards a person ticks
- * cards — one per `## Section`, each with a pass count. Gated on the H1 naming a
+ * Render a spec quality checklist (`# … Checklist`) as grouped cards a person ticks,
+ * one per section, each with a pass count; items before any section stand in one of their own. Gated on the H1 naming a
  * checklist so tasks.md (whose checkboxes live under `## Phase`) is untouched.
  */
 export function preprocessChecklist(markdown: string, source = markdown): string {
     const h1 = markdown.match(/^#[ \t]+(.+)$/m);
-    if (!h1 || !/checklist/i.test(h1[1]!)) return markdown;
+    if (!h1 || !/^(?!tasks\b).*checklist/i.test(h1[1]!)) return markdown;
 
     const lines = markdown.split('\n');
     const sourceLines = source.split('\n');
     // The same text can stand outside a group, so a box takes the line with the same place among its equals.
     const seen = new Map<string, number>();
     const out: string[] = [];
-    let group: { name: string; items: string[]; pass: number; total: number } | null = null;
+    interface Group { name: string; head: string[]; intro: string[]; items: { text: string; ok: boolean; tick: string }[] }
+    let name = 'Checklist';
+    let group: Group | null = null;
+    let notes = false;
+    let fenced = false;
     const flush = () => {
-        if (group) {
-            out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group.name)}</span><span class="ck-count">${group.pass}/${group.total}</span></div>${group.items.join('')}</div>`);
-            group = null;
+        if (!group) return;
+        const { items, head, intro } = group;
+        if (items.length) {
+            const rows = items.map(({ text, ok, tick }) => `<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? ' checked' : ''}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(text)}</span></label>`);
+            const said = intro.filter(Boolean).join(' ');
+            const lead = said && `<p class="ck-intro">${parseInline(said)}</p>`;
+            out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group.name)}</span><span class="ck-count">${items.filter((item) => item.ok).length}/${items.length}</span></div>${lead}${rows.join('')}</div>`);
+        } else {
+            out.push(...head, ...intro);
         }
+        group = null;
     };
     for (const line of lines) {
-        const at = /^-[ \t]+\[/.test(line) ? sourceLines.indexOf(line, seen.get(line) ?? 0) : -1;
+        const at = /^[ \t]*-[ \t]+\[/.test(line) ? sourceLines.indexOf(line, seen.get(line) ?? 0) : -1;
         if (at >= 0) seen.set(line, at + 1);
-        let m: RegExpMatchArray | null;
-        if (m = line.match(/^##[ \t]+(.+)$/)) {
+        const fence = /^[ \t]*(?:```|~~~)/.test(line);
+        if (fence || fenced) {
             flush();
-            if (/^notes\b/i.test(m[1]!)) { out.push(line); }
-            else { group = { name: m[1]!, items: [], pass: 0, total: 0 }; }
+            if (fence) fenced = !fenced;
+            out.push(line);
             continue;
         }
-        if (group && (m = line.match(/^-[ \t]+\[([ xX])\][ \t]+(.+)$/))) {
-            const ok = m[1]!.toLowerCase() === 'x';
-            group.total++; if (ok) group.pass++;
-            const tick = at >= 0 ? `data-line="${at + 1}"` : 'disabled';
-            group.items.push(`<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? ' checked' : ''}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(m[2]!)}</span></label>`);
+        const heading = line.match(/^#{2,6}[ \t]+(.+)$/);
+        if (heading) {
+            flush();
+            name = heading[1]!;
+            notes = /^notes\b/i.test(name);
+            if (notes) out.push(line);
+            else group = { name, head: [line], intro: [], items: [] };
             continue;
         }
-        if (group && line.trim()) { flush(); }
+        const item = notes ? null : line.match(/^[ \t]*-[ \t]+\[([ xX])\][ \t]+(.+)$/);
+        if (item) {
+            group ??= { name, head: [], intro: [], items: [] };
+            group.items.push({ text: item[2]!, ok: item[1] !== ' ', tick: at >= 0 ? `data-line="${at + 1}"` : 'disabled' });
+            continue;
+        }
+        const open = group as Group | null;
+        const last = open?.items.at(-1);
+        if (last && /^[ \t]+\S/.test(line)) { last.text += ` ${line.trim()}`; continue; }
+        if (open && !last && /^$|^(?!\d+[.)] )[^\s<|>`*+-]|^\*\*/.test(line)) { open.intro.push(line); continue; }
+        if (line.trim()) flush();
         out.push(line);
     }
     flush();
@@ -308,14 +331,12 @@ function preprocessCalloutsRun(markdown: string): string {
     // - **Keyword:** and **Keyword**: formats (colon inside or outside bold)
     // - Optional emoji prefix (e.g., ⚠️ **CRITICAL**:)
     // - Optional leading whitespace
-    const patterns = [
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*Purpose:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'purpose', label: 'Purpose' },
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*CRITICAL:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'critical', label: 'Critical' },
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*Checkpoint:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'checkpoint', label: 'Checkpoint' },
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*Note:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'note', label: 'Note' },
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*Warning:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'warning', label: 'Warning' },
-        { regex: /(?:^|\n)\s*(?:[\u{1F300}-\u{1F9FF}]\s*)?\*\*Important:?\*\*:?\s*([^\n]+(?:\n(?!\n|\*\*|#|-).*)*)/giu, type: 'important', label: 'Important' },
-    ];
+    // The text runs on to a blank line, a bold label, a heading, a list, a table or a block already drawn.
+    const patterns = ['Purpose', 'Critical', 'Checkpoint', 'Note', 'Warning', 'Important'].map((label) => ({
+        regex: new RegExp(`(?:^|\\n)\\s*(?:[\\u{1F300}-\\u{1F9FF}]\\s*)?\\*\\*${label}:?\\*\\*:?\\s*([^\\n]+(?:\\n(?!\\n|\\*\\*|#|-|[ \\t]*(?:[-*+]|\\d+[.)]) |\\||<(?:details|div|section)\\b).*)*)`, 'giu'),
+        type: label.toLowerCase(),
+        label,
+    }));
 
     // Also handle GitHub-style admonitions > [!NOTE], > [!WARNING], etc.
     const admonitionPatterns = [
@@ -329,12 +350,12 @@ function preprocessCalloutsRun(markdown: string): string {
     // Process standard callout patterns
     for (const { regex, type, label } of patterns) {
         markdown = markdown.replace(regex, (_, content) => {
-            // Only the callout's own line is parsed: later lines keep their newlines, which the renderer counts as file lines.
-            const [first, ...rest] = content.trim().split('\n');
-            // A trailing HTML comment was already turned into a details block: that one line passes through as before.
-            const head = first.includes('<details class="template-instructions">') ? first : parseInline(first);
-            const body = [head, ...rest].join('\n');
-            return `\n<div class="callout callout-${type}"><span class="callout-icon"></span><div class="callout-content"><strong class="callout-label">${label}:</strong> ${body}</div></div>\n`;
+            const text = content.trim();
+            // A comment right after the label was already turned into a details block, which passes through as it is.
+            const body = text.startsWith('<details class="template-instructions">') ? text : parseInline(text.replace(/\n/g, ' '));
+            // Blank lines stand for the wrapped ones, since the renderer counts them as lines of the file.
+            const wrapped = body === text ? '' : '\n'.repeat(text.split('\n').length - 1);
+            return `\n<div class="callout callout-${type}"><span class="callout-icon"></span><div class="callout-content"><strong class="callout-label">${label}:</strong> ${body}</div></div>\n${wrapped}`;
         });
     }
 
