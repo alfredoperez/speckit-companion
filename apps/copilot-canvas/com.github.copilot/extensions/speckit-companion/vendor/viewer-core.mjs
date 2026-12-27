@@ -923,6 +923,208 @@ function withFacts(state, facts) {
   };
 }
 
+// packages/viewer/src/core/sayMore.ts
+function openParts(tasksMd) {
+  const parts = [];
+  let heading = "";
+  for (const line of proseLines(tasksMd)) {
+    const title = line.match(/^##\s+(.+?)\s*$/)?.[1];
+    if (title) heading = title;
+    if (taskCheckboxMarker(line) !== " ") continue;
+    const last = parts[parts.length - 1];
+    if (last?.heading === heading) last.open++;
+    else parts.push({ heading, open: 1 });
+  }
+  return parts;
+}
+function partLabel({ heading, open }) {
+  const name = heading.replace(/\s*\(Priority:.*$/i, "").replace(/^Phase \d+:\s*(?=User Story)/i, "");
+  return `${name}, ${open} open`;
+}
+var oneLine = (text) => text.replace(/\s+/g, " ").trim();
+function wordsFor(guidance, part) {
+  const said = [
+    part && `Build only this part of tasks.md, and leave the other tasks open: ${JSON.stringify(oneLine(part))}.`,
+    guidance && oneLine(guidance)
+  ].filter(Boolean).join(" ");
+  return said ? ` ${said}` : void 0;
+}
+
+// packages/viewer/src/core/verifySteps.ts
+var STEP = /^(\s*[-*][ \t]+)\[([ xX])\]([ \t]+\*\*Do:\*\*)/;
+var FAILED_HEADING = /^#{2,3}[ \t]+What did not work\b/i;
+var SKIPPED_HEADING = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
+var ANY_HEADING = /^#{1,6}[ \t]/;
+var PLACEHOLDER = /^\s*_?\(leave empty\b/i;
+var FENCE2 = /^\s*(```|~~~)/;
+var entryFor = (step) => new RegExp(`^\\s*[-*][ \\t]+\\*{0,2}Step\\s+${step}(?!\\d)\\*{0,2}\\s*[:.\u2014\u2013-]?`, "i");
+function applyVerifyResult(text, step, result, lineNum, note = "") {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const lines = text.split(/\r?\n/);
+  const at = lineNum - 1;
+  if (!STEP.test(lines[at] ?? "") || stepIndexAt(lines, at) !== step) return null;
+  lines[at] = lines[at].replace(STEP, (_m, lead, _box, rest) => `${lead}[${result === "pass" ? "x" : " "}]${rest}`);
+  const own = entryFor(step);
+  for (const section of [FAILED_HEADING, SKIPPED_HEADING]) {
+    const h = lines.findIndex((l) => section.test(l));
+    if (h >= 0) {
+      for (let i = sectionEnd(lines, h) - 1; i > h; i--) if (own.test(lines[i])) lines.splice(i, 1);
+    }
+  }
+  const skippedAt = lines.findIndex((l) => SKIPPED_HEADING.test(l));
+  if (skippedAt >= 0 && result !== "skip" && !lines.slice(skippedAt + 1, sectionEnd(lines, skippedAt)).some((l) => l.trim())) {
+    lines.splice(skippedAt, sectionEnd(lines, skippedAt) - skippedAt);
+    if (skippedAt > 0 && skippedAt < lines.length && !lines[skippedAt - 1].trim() && !lines[skippedAt].trim()) lines.splice(skippedAt - 1, 1);
+  }
+  if (result === "fail" || result === "skip") {
+    const title = result === "fail" ? "What did not work" : "Skipped";
+    let heading = lines.findIndex((l) => (result === "fail" ? FAILED_HEADING : SKIPPED_HEADING).test(l));
+    if (heading < 0) {
+      while (lines.length && !lines[lines.length - 1].trim()) lines.pop();
+      lines.push("", `## ${title}`, "");
+      heading = lines.length - 2;
+    }
+    for (let i = sectionEnd(lines, heading) - 1; i > heading; i--) if (PLACEHOLDER.test(lines[i])) lines.splice(i, 1);
+    let end = sectionEnd(lines, heading);
+    while (end > heading + 1 && !lines[end - 1].trim()) end--;
+    const entry = `- **Step ${step}:** ${note.replace(/\s+/g, " ").trim()}`;
+    const insert = end === heading + 1 ? ["", entry] : [entry];
+    lines.splice(end, 0, ...insert);
+    const after = end + insert.length;
+    if (after < lines.length && lines[after].trim()) lines.splice(after, 0, "");
+  }
+  return lines.join(eol);
+}
+var HAND_RESULT = "passed by hand";
+function recordHandChecks(ctx, steps) {
+  const prior = Array.isArray(ctx.verified) ? ctx.verified : [];
+  const kept = prior.filter((v) => typeof v === "string" || v.result !== HAND_RESULT);
+  const passed = steps.filter((s) => s.state === "pass");
+  const open = steps.filter((s) => s.state === "" || s.state === "fail").length;
+  return {
+    ...ctx,
+    verified: [...kept, ...passed.map((s) => ({ what: s.doText, result: HAND_RESULT }))],
+    last_action: open ? `Waits for a person's check: ${open} of ${steps.length} steps in verify.md are open` : `Checked by hand: ${passed.length} of ${steps.length} steps passed`
+  };
+}
+function failedStepsPrompt(target, steps) {
+  const failed = steps.filter((s) => s.state === "fail");
+  if (!failed.length) return null;
+  const rows = failed.map((s) => `- Step ${s.n}: ${s.doText}${s.see ? ` Expected: ${s.see}` : ""} What happened: ${s.note}`);
+  return `A person checked this spec by hand, and these steps of ${target} failed. Find the cause of each in the code and fix it, with a test where one can catch it. Leave ${target} as it is: the person checks each step again and marks it.
+
+${rows.join("\n")}`;
+}
+function stepIndexAt(lines, at) {
+  let n = 0;
+  let inFence = false;
+  for (let i = 0; i <= at; i++) {
+    if (FENCE2.test(lines[i])) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence && STEP.test(lines[i])) n++;
+  }
+  return n;
+}
+function sectionEnd(lines, heading) {
+  let i = heading + 1;
+  while (i < lines.length && !ANY_HEADING.test(lines[i])) i++;
+  return i;
+}
+
+// packages/viewer/src/contract/viewer.ts
+var REVIEW_FIELD_LABELS = {
+  problem: "Problem",
+  unknown: "Biggest unknown",
+  assumption: "Check this assumption",
+  decide: "Decide",
+  risky: "Riskiest file",
+  mustnot: "Must not break"
+};
+
+// packages/viewer/src/core/markdown/ledger/reviewDocs.ts
+var FENCE3 = /^\s*(```|~~~)/;
+var ANY_HEADING2 = /^#{1,6}[ \t]/;
+function lineOf(source, raw, from = 0) {
+  const want = raw.trim();
+  for (let i = from; i < source.length; i++) if (source[i].trim() === want) return i + 1;
+  for (let i = 0; i < from && i < source.length; i++) if (source[i].trim() === want) return i + 1;
+  return 0;
+}
+var FIELDS = [["problem", "understand"], ["unknown", "understand"], ["assumption", "understand"], ["decide", "solve"], ["risky", "solve"], ["mustnot", "solve"]].map(([id, kind]) => ({ id, label: REVIEW_FIELD_LABELS[id], kind }));
+var FIELD_LINE = new RegExp(`^\\s*(?:[-*+]\\s+)?\\*{0,2}(${FIELDS.map((f) => f.label).join("|")})\\*{0,2}\\s*:\\s*\\*{0,2}\\s*(.*)$`, "i");
+var STEP2 = /^\s*[-*][ \t]+\[([ xX])\][ \t]+\*\*Do:\*\*\s*(.*?)\s*(?:\*\*See:\*\*\s*(.*))?$/;
+var SEE = /^\s+\*\*See:\*\*\s*(.+)$/;
+var FAILED_HEADING2 = /^#{2,3}[ \t]+What did not work\b/i;
+var SKIPPED_HEADING2 = /^#{2,3}[ \t]+Skipped[ \t]*$/i;
+var FAILED_ENTRY = /^\s*[-*][ \t]+\*{0,2}Step\s+(\d+)\*{0,2}\s*[:.—–-]?\*{0,2}\s*(.+)$/i;
+var VERIFY_DOC = /^#[ \t]+Verify by hand\b/im;
+var CHECKLIST = "\0CHECKLIST\0";
+function readVerifyDoc(markdown, source = markdown) {
+  const interactive = VERIFY_DOC.test(markdown);
+  const lines = markdown.split("\n");
+  const src = source.split("\n");
+  const steps = [];
+  const groups = [];
+  let group = null;
+  let out = [];
+  let inFence = false;
+  let cursor = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    if (FENCE3.test(raw)) inFence = !inFence;
+    const m = inFence ? null : raw.match(STEP2);
+    if (!m) {
+      if (raw.trim()) group = null;
+      out.push(raw);
+      continue;
+    }
+    if (!group) {
+      groups.push(group = []);
+      out.push(CHECKLIST);
+    }
+    let see = (m[3] ?? "").trim();
+    const next = lines[i + 1]?.match(SEE);
+    if (next && !see) {
+      see = next[1].trim();
+      i++;
+    }
+    const line = lineOf(src, raw, cursor);
+    if (line) cursor = line;
+    const step = { n: steps.length + 1, doText: m[2].trim(), see, state: m[1] === " " ? "" : "pass", note: "", line };
+    steps.push(step);
+    group.push(step);
+  }
+  if (!groups.length) return null;
+  const looseNotes = [];
+  if (interactive) {
+    for (const [heading, state] of [[SKIPPED_HEADING2, "skip"], [FAILED_HEADING2, "fail"]]) {
+      const at = out.findIndex((l) => heading.test(l));
+      if (at < 0) continue;
+      let stop = at + 1;
+      while (stop < out.length && !ANY_HEADING2.test(out[stop])) stop++;
+      const unmatched = [];
+      for (const l of out.slice(at + 1, stop)) {
+        const f = l.match(FAILED_ENTRY);
+        const step = f ? steps[Number(f[1]) - 1] : void 0;
+        if (f && step) {
+          step.state = state;
+          step.note = f[2].trim();
+          continue;
+        }
+        const text = l.replace(/^\s*[-*][ \t]+/, "").trim();
+        if (!text || /^_?\(leave empty/i.test(text)) continue;
+        if (state === "fail" && l !== CHECKLIST) looseNotes.push(text);
+        else unmatched.push(l);
+      }
+      const kept = unmatched.length ? [out[at], "", ...unmatched, ""] : [];
+      out = [...out.slice(0, at), ...kept, ...out.slice(stop)];
+    }
+  }
+  return { steps, groups, looseNotes, interactive, out };
+}
+
 // packages/viewer/src/core/specDisplayName.ts
 var ACRONYMS = {
   cli: "CLI",
@@ -1126,12 +1328,14 @@ export {
   DEFAULT_PIPELINE_STEPS,
   STATUSES,
   STEP_STATUS,
+  applyVerifyResult,
   clarificationsIn,
   constitutionNeedsSetup,
   countTaskCheckboxes,
   deriveStepHistory,
   deriveTimingSummary,
   deriveViewerState,
+  failedStepsPrompt,
   formatElapsed,
   isRoadmapParent,
   isStalenessRelevant,
@@ -1139,11 +1343,16 @@ export {
   linksOf,
   markMissingTests,
   nextSlice,
+  openParts,
+  partLabel,
   planAnswerText,
   planQuestionOf,
+  readVerifyDoc,
+  recordHandChecks,
   requirementsCheckLine,
   slicesDone,
   specNumber,
   stalenessFrom,
-  withFacts
+  withFacts,
+  wordsFor
 };

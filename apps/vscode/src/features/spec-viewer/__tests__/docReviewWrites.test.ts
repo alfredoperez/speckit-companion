@@ -1,4 +1,5 @@
-import { applyVerifyResult, keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from '../docReviewWrites';
+import { applyVerifyResult } from 'speckit-viewer/core/verifySteps';
+import { keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from '../docReviewWrites';
 
 const VERIFY = [
     '# Verify by hand: Saved filters',

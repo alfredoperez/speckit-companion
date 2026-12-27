@@ -2,6 +2,8 @@
 
 import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
+export { editorCommands } from './vendor/board-rules.mjs'
+
 const SEP = ' · '
 // Optional Spec Kit phases, in the order they run around the pipeline; other history steps are not phases.
 const STEP_ORDER = ['specify', 'clarify', 'plan', 'tasks', 'analyze', 'implement', 'converge']
@@ -149,25 +151,6 @@ function fileNotes(step, row, folder, now, recorded, settledAt) {
 export function stepDocument(row, step) {
   const file = { specify: row.files?.spec, plan: row.files?.plan, tasks: row.files?.tasks, implement: row.files?.tasks }[step]
   return file ? `${row.id}/${file}` : null
-}
-
-const WINDOWED_EDITORS = ['code', 'code-insiders', 'codium', 'cursor', 'windsurf', 'zed', 'subl', 'mate', 'idea', 'webstorm', 'fleet']
-
-/** The commands that could open a file in an editor window, in the order to try them: $VISUAL or $EDITOR, the editor whose terminal this is, VS Code, then the system's opener. */
-export function editorCommands(path, env = {}) {
-  const commands = []
-  const add = argv => {
-    if (!commands.some(c => c[0] === argv[0])) commands.push(argv)
-  }
-  for (const set of [env.visual, env.editor]) {
-    const [bin, ...flags] = String(set ?? '').trim().split(/\s+/)
-    const name = bin.split(/[\\/]/).pop().replace(/\.(exe|cmd)$/i, '')
-    // vim and its kind need the terminal the pane is drawn in, so only an editor with a window of its own is run, and never told to wait.
-    if (WINDOWED_EDITORS.includes(name)) add([bin, ...flags.filter(f => f !== '-w' && f !== '--wait'), path])
-  }
-  if (/vscode|cursor/i.test(env.termProgram ?? '')) add([env.cursor || /cursor/i.test(env.termProgram) ? 'cursor' : 'code', path])
-  for (const bin of ['code', 'open', 'xdg-open']) add([bin, path])
-  return commands
 }
 
 /** A markdown link that shows a workspace path and points at the file itself, for a terminal that opens file links; null off POSIX paths. */

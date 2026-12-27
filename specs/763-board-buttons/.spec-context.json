@@ -1,0 +1,156 @@
+{
+  "workflow": "companion",
+  "specName": "The board does the four things people left it for",
+  "branch": "1274-board-buttons",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:45.741Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:47.974Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:48.142Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:48.143Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:48.144Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:55:48.145Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:55:48.414Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:55:48.590Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:55:48.744Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:55:48.875Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:55:49.030Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:55:49.053Z"
+    }
+  ],
+  "request": "The Copilot board gets the missing buttons\n\nPart of #1261.\n\nA person on the board has to go back to VS Code or the terminal for four things.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| No **Say more** beside a step's button | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs:516` takes text only as a plan's answer |\n| **Fix failed steps** is drawn and hidden | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css:432` |\n| File names in Tasks don't open | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js:592` turns every one off |\n| No link to the help pages | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/index.html` |\n\n## Done when\n\n- Say more works as it does in VS Code, with the same choices.\n- A step can be marked failed on the board, and Fix failed steps sends the same request VS Code sends.\n- A file name opens the file in the person's editor. A path outside the project is refused.\n- One help link to the docs page for the board.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Reuse `wordsFor` and `openParts` (`sayMore.ts`) and `failedStepsPrompt` (`docReviewWrites.ts:71`): move them to `packages/viewer/src/core`.\n- Opening files: a token-protected route that keeps the path inside the project and uses `execFile`, as `folder-picker.mjs` does. See `openInEditor` in `apps/claude-mod/hooks/register.js:284`. Check first whether the Copilot SDK can open a file.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "Bugs and ideas on the board",
+    "A setting for which editor opens"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Say more MUST offer the same choices as VS Code and send the same words."
+    },
+    "FR-002": {
+      "title": "A person MUST be able to mark a check passed, failed or skipped on the board."
+    },
+    "FR-003": {
+      "title": "Fix failed steps MUST send the same request VS Code sends."
+    },
+    "FR-004": {
+      "title": "A file name MUST open the file in the person's editor, and a path outside the project MUST be refused."
+    },
+    "FR-005": {
+      "title": "The board MUST have one link to its docs page."
+    }
+  },
+  "intent": "Let a person add words, mark a check, open a file and find help on the Copilot board",
+  "size": "simple",
+  "source": "#1274",
+  "currentTask": "T004",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Both apps read the parts, the words and the failed-step request from the viewer core",
+      "files": [
+        "packages/viewer/src/core/sayMore.ts",
+        "packages/viewer/src/core/verifySteps.ts"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The board takes words, marks and file names, and refuses a path outside the project",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/open-file.mjs"
+      ]
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "The form opens in the card and keeps its words through a redraw",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js"
+      ]
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "One test per missing action, and the docs name all four",
+      "files": [
+        "apps/copilot-canvas/tests/buttons.test.mjs"
+      ]
+    }
+  }
+}

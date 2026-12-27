@@ -377,7 +377,7 @@ describe('board page', { concurrency: false }, async () => {
         }
     });
 
-    it('picks a state in a plan\'s states card, and draws a file name as a name', async (t) => {
+    it('picks a state in a plan\'s states card, and offers to open a file name', async (t) => {
         if (skipWithoutChrome(t)) return;
         const planRoot = temp('canvas-page-plan-');
         const folder = join(planRoot, 'specs/001-review');
@@ -419,9 +419,8 @@ describe('board page', { concurrency: false }, async () => {
             await planPage.locator('.states-state').nth(2).click();
             assert.match((await card()).caption, /^Done: Merged\./, 'picking still works on the redrawn card');
 
-            const names = await planPage.locator('#markdown-content .file-ref').evaluateAll(buttons => buttons.map(b => [b.disabled, getComputedStyle(b).cursor, getComputedStyle(b).pointerEvents]));
-            assert.ok(names.length > 0, 'the plan draws a file name');
-            for (const name of names) assert.deepEqual(name, [true, 'default', 'none']);
+            await planPage.locator('#markdown-content .file-ref').first().click();
+            await planPage.waitForSelector('#toast-msg:has-text("src/review.ts is not in this project.")');
             assert.ok(await planPage.locator('.calls-card').count(), 'the plan draws a calls card');
             assert.ok(await planPage.locator('.calls-strike').count(), 'the calls card draws a strike button');
             assert.equal(await planPage.locator('.calls-strike:visible, .line-add-btn:visible').count(), 0, 'comment and strike stay hidden');

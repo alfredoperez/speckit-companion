@@ -135,13 +135,13 @@ export function writeRunInstructions(root, name, content) {
     return `${PROMPTS_DIR}/${safeName(name)}`;
 }
 
-/** The chat message a run button sends: the command as `spelling` has it, the path of its body, and the instruction file's sentence when there is one. */
-export function buildPrompt(command, specId, commandSet = 'companion', spelling = null, instructionsFile = null) {
+/** The chat message a run button sends: the command as `spelling` has it with the person's own `words`, the path of its body, and the instruction file's sentence when there is one. */
+export function buildPrompt(command, specId, commandSet = 'companion', spelling = null, instructionsFile = null, words = '') {
     if (!availableCommands(commandSet).includes(command)) {
         throw new Error(`Unknown command for the ${commandSet} command set: ${command}`);
     }
     const name = spelling?.name ?? dottedName(command, commandSet);
-    const text = `/${name} ${command === 'converge' ? convergeRequest(specId) : specId}${bodySentence(spelling, `for the spec in \`${specId}\``)}`;
+    const text = `/${name} ${command === 'converge' ? convergeRequest(specId) : specId}${words}${bodySentence(spelling, `for the spec in \`${specId}\``)}`;
     return instructionsFile ? `${text}\n\n${instructionsSentence(instructionsFile)}` : text;
 }
 

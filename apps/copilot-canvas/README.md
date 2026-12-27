@@ -41,10 +41,11 @@ A session that was open when you accepted never gets the board. After any change
 
 ## What the board writes
 
-The board never writes a spec document. It writes two things:
+The board writes three things:
 
 - Its own run instructions under `.speckit-companion/prompts/`, with a `.gitignore` beside them so they stay out of your commits.
-- In a stock project, the start and finish of each step it sent, in the spec's `.spec-context.json`. Where Companion is installed the board does not write that file. The commands it sends do.
+- What you mark on a step of `verify.md`: in that file, and in the spec's `.spec-context.json`.
+- In a stock project, the start and finish of each step it sent, in the spec's `.spec-context.json`. Where Companion is installed the board does not record steps. The commands it sends do.
 
 ## Known limits
 

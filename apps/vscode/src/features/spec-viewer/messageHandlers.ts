@@ -52,7 +52,7 @@ import type { WorkflowStepConfig } from "../workflows/types";
 import { nextWorkflowStep, workflowStepIndex } from "../workflows/stepSequence";
 import { shouldRecordStepStart } from "../workflows";
 import { isOptionalCommand } from "./optionalCommands";
-import { wordsFor } from "./sayMore";
+import { wordsFor } from "speckit-viewer/core/sayMore";
 import {
   addComment as addCommentToCtx,
   buildReviewComment,
@@ -63,7 +63,8 @@ import {
 } from "./reviewComments";
 import type { CoreDocumentType } from "./types";
 import { readVerifyDoc } from "speckit-viewer/core/markdown/ledger/reviewDocs";
-import { applyVerifyResult, failedStepsPrompt, keptDecisionText, pickDecisionText, recordDecision, recordHandChecks, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
+import { applyVerifyResult, failedStepsPrompt, recordHandChecks } from "speckit-viewer/core/verifySteps";
+import { keptDecisionText, pickDecisionText, recordDecision, reviewRowComment, setReviewRowComment } from "./docReviewWrites";
 import { isFeatureSpecFile, stepDocType } from "../specs/featureSpecPath";
 import { isSpecDocument } from "./utils";
 import { REPORT_SETS, readReportPanel } from "./reportPanels";

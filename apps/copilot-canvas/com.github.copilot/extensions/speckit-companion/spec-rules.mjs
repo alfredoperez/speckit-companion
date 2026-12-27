@@ -214,11 +214,21 @@ function addedByConvergeAreBuilt(tasksText) {
 }
 
 /** The step a finished run asks for next: tasks still open are built before converge checks the code. Null while a step runs, waits for a person, or the spec is complete. */
-function nextStep({ done, planQuestion, converging, steps, tasks }) {
+function nextStep({ done, planQuestion, converging, steps, tasks, paused }) {
+    if (paused && tasks && tasks.checked < tasks.total) return 'implement';
     if (done || planQuestion || converging || PIPELINE_STEPS.some(step => steps[step] === 'in-progress')) return null;
     const pending = PIPELINE_STEPS.find(step => steps[step] !== 'completed');
     if (pending) return pending;
     return tasks && tasks.checked < tasks.total ? 'implement' : 'converge';
+}
+
+/** A build of one part of tasks.md ended: implement finished a run, and the spec is still implementing. */
+function partBuilt(ctx) {
+    try {
+        return ctx?.status === 'implementing' && Boolean(stepTiming(ctx).implement?.completedAt);
+    } catch {
+        return false;
+    }
 }
 
 function isConverging(ctx) {
@@ -261,7 +271,7 @@ export function buildSpecRow({ id, ctx, specText, files, written = null, tasksTe
         planQuestion,
         converging,
         split,
-        next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks }),
+        next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks, paused: partBuilt(ctx) }),
         openQuestions: specText ? clarificationsIn(specText).length : 0,
         workflow: typeof ctx?.workflow === 'string' ? ctx.workflow : null,
         branch: typeof ctx?.branch === 'string' ? ctx.branch : null,
@@ -340,4 +350,29 @@ export function timingSummaryText(timings) {
     return timings.totalMs != null
         ? `${formatElapsed(timings.totalMs)} active`
         : `Time recorded for ${timings.measuredPhases} of ${timings.expectedPhases} steps`;
+}
+
+const WINDOWED_EDITORS = ['code', 'code-insiders', 'codium', 'cursor', 'windsurf', 'zed', 'subl', 'mate', 'idea', 'webstorm', 'fleet'];
+const GOTO_EDITORS = ['code', 'code-insiders', 'codium', 'cursor', 'windsurf'];
+
+/** The commands that could open a file in an editor window, in the order to try them: $VISUAL or $EDITOR, the editor whose terminal this is, VS Code, then the system's text editor, which never runs the file. */
+export function editorCommands(path, env = {}, line = null) {
+    const commands = [];
+    const nameOf = bin => bin.split(/[\\/]/).pop().replace(/\.(exe|cmd)$/i, '');
+    const add = (bin, flags = []) => {
+        if (commands.some(c => c[0] === bin)) return;
+        commands.push([bin, ...flags, ...(line && GOTO_EDITORS.includes(nameOf(bin)) ? ['-g', `${path}:${line}`] : [path])]);
+    };
+    for (const set of [env.visual, env.editor]) {
+        const [bin, ...flags] = String(set ?? '').trim().split(/\s+/);
+        // vim and its kind need a terminal of their own, so only an editor with a window is run, and never told to wait.
+        if (WINDOWED_EDITORS.includes(nameOf(bin))) add(bin, flags.filter(f => f !== '-w' && f !== '--wait'));
+    }
+    if (/vscode|cursor/i.test(env.termProgram ?? '')) add(env.cursor || /cursor/i.test(env.termProgram) ? 'cursor' : 'code');
+    add('code');
+    add('open', ['-t']);
+    // A desktop launcher would start its program instead of showing its text.
+    if (!/\.desktop$/i.test(path)) add('xdg-open');
+    add('notepad');
+    return commands;
 }
