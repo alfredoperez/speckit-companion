@@ -2,7 +2,7 @@ import { parseInline } from 'speckit-viewer/core/markdown/inline';
 import { toBlocks } from 'speckit-viewer/core/markdown/blocks';
 
 export function Inline({ md }: { md: string }) {
-    return <span dangerouslySetInnerHTML={{ __html: parseInline(md) }} />;
+    return <span dangerouslySetInnerHTML={{ __html: parseInline(md, false) }} />;
 }
 
 export function Prose({ md }: { md?: string }) {
@@ -24,7 +24,7 @@ export function Prose({ md }: { md?: string }) {
                     return (
                         <List key={index}>
                             {block.items.map((item, itemIndex) => (
-                                <li key={itemIndex} dangerouslySetInnerHTML={{ __html: parseInline(item) }} />
+                                <li key={itemIndex} dangerouslySetInnerHTML={{ __html: parseInline(item, false) }} />
                             ))}
                         </List>
                     );
@@ -32,11 +32,11 @@ export function Prose({ md }: { md?: string }) {
                 if (block.strong) {
                     return (
                         <p key={index}>
-                            <strong dangerouslySetInnerHTML={{ __html: parseInline(block.text) }} />
+                            <strong dangerouslySetInnerHTML={{ __html: parseInline(block.text, false) }} />
                         </p>
                     );
                 }
-                return <p key={index} dangerouslySetInnerHTML={{ __html: parseInline(block.text) }} />;
+                return <p key={index} dangerouslySetInnerHTML={{ __html: parseInline(block.text, false) }} />;
             })}
         </>
     );

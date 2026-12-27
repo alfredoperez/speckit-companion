@@ -756,32 +756,22 @@
 
 .dossier-coverage__req {
     display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-columns: 60px minmax(0, 1fr);
     gap: var(--sk-space-2);
 }
 
-.dossier-coverage__req b {
-    color: var(--sk-accent);
-    font-family: var(--sk-font-mono);
-    font-size: 12px;
-}
-
-.dossier-coverage__req span {
+.dossier-coverage__req > span {
     color: var(--sk-text-body);
 }
 
-.dossier-coverage__tasks code {
-    display: inline-block;
-    margin: 2px 4px 2px 0;
-    padding: 1px 5px;
-    color: var(--sk-text-body);
-    background: var(--sk-bg-elevated);
-    border-radius: var(--sk-radius-sm);
-    font-family: var(--sk-font-mono);
-    font-size: 11px;
+.dossier-coverage__tasks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
 }
 
-.dossier-coverage__tasks > span {
+.dossier-coverage__tasks > span:not(.lg-chip) {
     color: var(--sk-text-body);
     font-size: 12px;
 }

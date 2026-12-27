@@ -62,7 +62,7 @@ body[data-has-spec-context="true"] #markdown-content .line:has(> .lg-sp-header) 
 /* rows */
 #markdown-content .lg-sp-row { border-top: 1px solid var(--sk-border); padding: var(--sk-space-3) 0; }
 #markdown-content .lg-sp-row:hover { background: var(--sk-bg-hover); }
-#markdown-content .lg-sp-id { font-family: var(--sk-font-mono); font-size: var(--sk-text-xs); color: var(--sk-text-muted); }
+#markdown-content .lg-sp-id { font-family: var(--sk-font-mono); font-size: 0.8em; color: var(--sk-text-primary); }
 #markdown-content .lg-sp-id--missing { text-decoration: underline dashed; text-underline-offset: 3px; }
 #markdown-content .lg-sp-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 #markdown-content .lg-sp-row .lg-sp-main:last-child { grid-column: 2 / -1; }
@@ -81,7 +81,6 @@ body[data-has-spec-context="true"] #markdown-content .line:has(> .lg-sp-header) 
 /* story card */
 #markdown-content .lg-sp-story { padding: var(--sk-space-4) 0; border-top: 1px solid var(--sk-border); }
 #markdown-content .lg-sp-lane { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sk-space-2); }
-#markdown-content .lg-sp-own { color: var(--sk-fam-story); }
 #markdown-content .lg-sp-body { grid-column: 2 / -1; display: flex; flex-direction: column; gap: var(--sk-space-3); min-width: 0; }
 #markdown-content .lg-sp-storytitle { margin: 0; font-size: 1.1em; color: var(--sk-text-primary); }
 #markdown-content .lg-sp-body .lg-sp-titlerow { flex-wrap: nowrap; }

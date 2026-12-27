@@ -8,6 +8,8 @@ import { coverageState, isTraced } from '../../core/coverageState';
 import { STEP_NAMES } from '../../contract/specContext';
 import { safeUrl } from '../../core/markdown/inline';
 import { renderRequest } from '../../core/markdown/ledger/request';
+import { slugForId } from '../../core/markdown/ledger/primitives';
+import { docOfId, resolveLedgerRefs } from '../ledgerRefs';
 import { onAction } from '../host';
 import { runIsLive } from '../signals';
 
@@ -294,7 +296,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
             {hasIntentContent && <p class="dossier-kicker">Intent</p>}
             {intent && <p class="dossier-intent__statement">{intent}</p>}
             {request && (
-                <div class="dossier-intent__request" dangerouslySetInnerHTML={{ __html: renderRequest(request) }} />
+                <div class="dossier-intent__request" ref={(el) => { if (el) resolveLedgerRefs(el); }} dangerouslySetInnerHTML={{ __html: renderRequest(request) }} />
             )}
             <OverviewTiming state={state} />
             <ConvergeCard state={state} />
@@ -679,6 +681,13 @@ export function EarlierDecisionsSection({ state }: { state: ViewerState }) {
 const COVERAGE_SHOWN = 6;
 const TASK_CHIPS_SHOWN = 3;
 
+/** An id on the Overview: a chip when a document of the spec holds its row, plain text when none does. */
+function IdRef({ id }: { id: string }) {
+    const doc = docOfId(id);
+    if (!doc) return <span class="lg-chip">{id}</span>;
+    return <a class="lg-chip" href={`#${slugForId(id)}`} data-ref={id} data-to={doc}>{id}</a>;
+}
+
 function CoverageRow({ row }: { row: NonNullable<ViewerState['coverage']>[number] }) {
     // One hidden task would take the room of its own chip.
     const tasks = row.tasks.length === TASK_CHIPS_SHOWN + 1 ? row.tasks : row.tasks.slice(0, TASK_CHIPS_SHOWN);
@@ -686,13 +695,13 @@ function CoverageRow({ row }: { row: NonNullable<ViewerState['coverage']>[number
     return (
         <article class="dossier-coverage__row">
             <div class="dossier-coverage__req">
-                <b>{row.req}</b>
+                <div><IdRef id={row.req} /></div>
                 {row.title && <span>{row.title}</span>}
                 {row.weak && <span class="dossier-coverage__assumes">its test missed a bug put there on purpose</span>}
                 {row.assumes && <span class="dossier-coverage__assumes">{row.assumes}</span>}
             </div>
             <div class="dossier-coverage__tasks">
-                {tasks.map(task => <code key={task}>{task}</code>)}
+                {tasks.map(task => <IdRef key={task} id={task} />)}
                 {hidden.length > 0 && (
                     <span title={hidden.join(', ')}>
                         <span aria-hidden="true">+{hidden.length}</span>

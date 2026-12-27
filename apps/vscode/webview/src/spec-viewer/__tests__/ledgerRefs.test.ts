@@ -2,9 +2,12 @@
  * @jest-environment jsdom
  */
 
+import { h, render } from 'preact';
+import { CoverageSection, IntentSection } from '../components/OverviewDossier';
+import type { ViewerState } from '../types';
 import { navState } from '../signals';
 import { idChip, refAnchor } from 'speckit-viewer/core/markdown/ledger/primitives';
-import { hideBackPill, hideRefCard, setupLedgerRefs } from '../ledgerRefs';
+import { hideBackPill, hideRefCard, resolveLedgerRefs, setupLedgerRefs } from '../ledgerRefs';
 import type { NavState } from '../types';
 
 const posted: unknown[] = [];
@@ -31,6 +34,7 @@ beforeEach(() => {
     posted.length = 0;
     mount();
     navState.value = { currentDoc: 'tasks', coreDocs: [{ type: 'tasks', exists: true, filePath: '/s/tasks.md' }], relatedDocs: [{ type: 'research', exists: true, filePath: '/s/research.md' }] } as unknown as NavState;
+    resolveLedgerRefs(document.body, 'tasks');
 });
 
 afterEach(() => {
@@ -95,5 +99,20 @@ describe('jump and Back pill', () => {
         document.querySelector<HTMLElement>('#far a')!.click();
 
         expect(posted).toContainEqual({ type: 'switchDocument', documentType: 'research' });
+    });
+
+    it('opens the document from the Overview, even the one on the page behind it', () => {
+        const overview = document.createElement('div');
+        document.body.appendChild(overview);
+        const state = { request: 'Finish T003 for FR-404', coverage: [{ req: 'FR-404', title: 'x', tasks: ['T003'], tests: [] }] } as unknown as ViewerState;
+        render(h('div', null, h(IntentSection, { state }), h(CoverageSection, { state })), overview);
+        const links = Array.from(overview.querySelectorAll<HTMLElement>('a[href]'));
+        expect(links.map((a) => a.textContent)).toEqual(['T003', 'T003']);
+
+        for (const link of links) {
+            posted.length = 0;
+            link.click();
+            expect(posted).toEqual([{ type: 'stepperClick', phase: 'tasks' }]);
+        }
     });
 });

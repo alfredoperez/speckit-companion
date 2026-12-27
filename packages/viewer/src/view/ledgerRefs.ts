@@ -7,7 +7,7 @@ import { navState } from './signals';
 import { openDocumentAtFragment } from './documentLinks';
 import { landOn } from './land';
 import { slugForId } from '../core/markdown/ledger/primitives';
-import { homeOf, ownedBy } from '../core/markdown/ledger/refs';
+import { homeOf } from '../core/markdown/ledger/refs';
 
 const HOVER_DELAY_MS = 300;
 const HIDE_DELAY_MS = 120;
@@ -171,12 +171,11 @@ export function jumpToRef(chip: HTMLElement): void {
     const id = chip.dataset.ref;
     if (!id) return;
     hideRefCard();
-    const doc = chip.dataset.doc ?? (targetFor(chip) ? undefined : homeOf(id));
-    if (doc && doc !== navState.value?.currentDoc) {
-        if (!openDocumentAtFragment(doc, slugForId(id))) {
-            chip.classList.add('lg-chip--unresolved');
-            chip.title = `No ${doc}.md in this spec`;
-        }
+    // Off the document page the row can be in the hidden page behind, so its document is opened, not scrolled.
+    const here = chip.closest('#markdown-content') !== null;
+    const doc = chip.dataset.to;
+    if (doc && (!here || doc !== navState.value?.currentDoc)) {
+        openDocumentAtFragment(doc, slugForId(id));
         return;
     }
     const target = targetFor(chip);
@@ -187,17 +186,36 @@ export function jumpToRef(chip: HTMLElement): void {
     landOn(target, 'center');
 }
 
-/** After a render: a same-document chip whose target row is absent becomes an unresolved chip. */
+/** The document an id opens, or undefined when nothing in the spec defines it. `named` is the document the text itself names. */
+export function docOfId(id: string, named?: string): string | undefined {
+    const ns = navState.value;
+    const slug = slugForId(id);
+    const home = homeOf(id);
+    const usual = named ? [named] : home ? [home] : ['research', 'plan'];
+    const holders = [...(ns?.coreDocs ?? []), ...(ns?.relatedDocs ?? [])]
+        .filter((d) => d.exists && (d.defines ? d.defines.includes(slug) : usual.includes(d.type)))
+        .map((d) => d.type);
+    return usual.find((type) => holders.includes(type)) ?? holders[0];
+}
+
+/**
+ * After a render: a chip whose row is on another page opens that page, and an id nothing defines reads as plain text.
+ * The element stays, so a later pass can link it once a document that defines it is written.
+ */
 export function resolveLedgerRefs(root: ParentNode, currentDoc?: string): void {
-    root.querySelectorAll<HTMLAnchorElement>('a.lg-chip[data-ref]:not([data-doc])').forEach((chip) => {
-        if (currentDoc && !ownedBy(chip.dataset.ref ?? '', currentDoc)) return;
-        const slug = (chip.getAttribute('href') ?? '').slice(1);
-        if (root.querySelector(`[id="${slug.replace(/[^a-z0-9-]/g, '')}"]`)) return;
-        const span = document.createElement('span');
-        span.className = 'lg-chip lg-chip--unresolved';
-        span.title = 'Not found in this spec';
-        span.textContent = chip.textContent;
-        chip.replaceWith(span);
+    root.querySelectorAll<HTMLAnchorElement>('a:is(.lg-chip, .lg-id)[data-ref]').forEach((chip) => {
+        const { ref = '', doc: named } = chip.dataset;
+        const slug = slugForId(ref);
+        const here = root.querySelector(`[id="${slug}"]`) !== null;
+        const doc = here && (!named || named === currentDoc) ? undefined : docOfId(ref, named);
+        const away = doc && doc !== currentDoc ? doc : undefined;
+        if (away) chip.dataset.to = away;
+        else delete chip.dataset.to;
+        const lands = here || away !== undefined;
+        chip.classList.toggle('lg-chip', lands);
+        chip.classList.toggle('lg-id', !lands);
+        if (lands) chip.setAttribute('href', `#${slug}`);
+        else chip.removeAttribute('href');
     });
 }
 

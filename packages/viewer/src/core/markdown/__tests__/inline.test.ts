@@ -12,6 +12,12 @@ import { parseFragment } from 'parse5';
 import { parseInline } from '../inline';
 
 describe('parseInline', () => {
+    it('prints a command or a pattern in full, as code that opens nothing', () => {
+        for (const code of ['yarn test src/x.test.ts', 'node tooling/run.mjs', 'src/**/*.test.ts']) {
+            expect(parseInline(`Run \`${code}\``)).toBe(`Run <code>${code}</code>`);
+        }
+    });
+
     // -------------------------------------------------------------------------
     // Filename detected → button emitted
     // -------------------------------------------------------------------------
@@ -273,22 +279,22 @@ describe('parseInline', () => {
         it('escapes a double quote inside a file reference', () => {
             // The earlier pass escapes &, < and > but not ", so a quote here
             // closed data-filename and whatever followed became real markup.
-            const result = parseInline('`a" data-x="b.ts`');
+            const result = parseInline('`a"data-x="b.ts`');
 
             // The whole thing stays one attribute value; the injected text
             // survives only as inert characters inside it.
             expect(result).toBe(
-                '<button class="file-ref" data-filename="a&quot; data-x=&quot;b.ts">'
-                + '<code>a" data-x="b.ts</code></button>'
+                '<button class="file-ref" data-filename="a&quot;data-x=&quot;b.ts">'
+                + '<code>a"data-x="b.ts</code></button>'
             );
         });
 
         it('escapes a quote in the title attribute of a path reference', () => {
-            const result = parseInline('`src/a" onmouseover="x/b.ts`');
+            const result = parseInline('`src/a"onmouseover="x/b.ts`');
 
             expect(result).toBe(
-                '<button class="file-ref" data-filename="src/a&quot; onmouseover=&quot;x/b.ts"'
-                + ' title="src/a&quot; onmouseover=&quot;x/b.ts"><code>b.ts</code></button>'
+                '<button class="file-ref" data-filename="src/a&quot;onmouseover=&quot;x/b.ts"'
+                + ' title="src/a&quot;onmouseover=&quot;x/b.ts"><code>b.ts</code></button>'
             );
         });
 

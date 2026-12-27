@@ -68,19 +68,16 @@ export function refAnchor(id: string, opts: RefAnchorOptions = {}): string {
 }
 
 export interface IdChipOptions {
-    resolved?: boolean;
     /** A document the id lives in ("research" for `research.md R12`); the click switches to it. */
     doc?: string;
     status?: Status;
     title?: string;
 }
 
-/** A neutral id chip. Resolved ids are anchors to `#ref-<id>`; the hover card and Back pill attach by `data-ref`. */
+/** A neutral id chip. Ids are anchors to `#ref-<id>`; the hover card and Back pill attach by `data-ref`. */
 export function idChip(id: string, opts: IdChipOptions = {}): string {
     const safe = escapeHtml(id);
-    if (!ID_PATTERN.test(id) || opts.resolved === false) {
-        return `<span class="lg-chip lg-chip--unresolved" title="Not found in this spec">${safe}</span>`;
-    }
+    if (!ID_PATTERN.test(id)) return safe;
     const dot = opts.status ? statusDot(opts.status) : '';
     const title = opts.title ? ` title="${escapeHtml(opts.title).replace(/"/g, '&quot;')}"` : '';
     const doc = opts.doc && /^[a-z][a-z-]*$/.test(opts.doc) ? opts.doc : '';

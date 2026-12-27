@@ -59,6 +59,7 @@ import { hasOverview } from "../../core/utils/overviewAvailability";
 import type { CustomCommandConfig } from "../../core/types/config";
 import { deriveChangeRoot } from "../../core/specDirectoryResolver";
 import { resolveSpecDisplayName } from "speckit-viewer/core/specDisplayName";
+import { definedIds } from "speckit-viewer/core/definedIds";
 import { specTitleOf } from "speckit-viewer/core/specTitle";
 import { readSpecContext, SPEC_CONTEXT_FILENAME, SpecContextParseError } from "../specs/specContextReader";
 import { writeSpecContext } from "../specs/specContextWriter";
@@ -730,6 +731,8 @@ export class SpecViewerProvider {
     const documents = reportDocuments(set, bugDirectory);
     // The overview has no file: it exists only when its page could be built.
     for (const d of documents) if (!d.filePath) d.exists = !!report?.page;
+    // Switching reports reloads the page, so no id could land on another one.
+    for (const d of documents) d.defines = [];
     const reports = documents.filter(d => d.filePath);
     const wanted = documents.find(d => d.type === documentType);
     // The overview has no file, so it can only be shown as a built page.
@@ -888,6 +891,7 @@ export class SpecViewerProvider {
       // Read content + tasks.md (I/O)
       const { content, emptyMessage } = await this.readDocumentContent(doc);
       const tasksContent = await this.readTasksContent(doc, documents, content);
+      await this.readDefinedIds(documents);
 
       // Resolve enhancement buttons (vscode config + workflow defaults)
       const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(
@@ -1082,6 +1086,13 @@ export class SpecViewerProvider {
     return { content: "", emptyMessage };
   }
 
+  /** Tells the page which ids each document defines, so an id chip opens the right one. */
+  private async readDefinedIds(documents: SpecDocument[]): Promise<void> {
+    await Promise.all(documents.filter(d => d.exists && d.filePath.endsWith(".md")).map(async d => {
+      d.defines = definedIds((await this.readDocumentContent(d)).content);
+    }));
+  }
+
   /** The spec's own title from its spec document's H1, so the header keeps it on every tab. */
   private async readSpecTitle(
     activeDoc: SpecDocument | undefined,
@@ -1258,6 +1269,7 @@ export class SpecViewerProvider {
     if (!options?.skipContent) {
       ({ content } = await this.readDocumentContent(doc));
       tasksContent = await this.readTasksContent(doc, instance.state.availableDocuments, content);
+      await this.readDefinedIds(instance.state.availableDocuments);
     }
 
     // Tolerate transient read failures so a render pass during a concurrent
