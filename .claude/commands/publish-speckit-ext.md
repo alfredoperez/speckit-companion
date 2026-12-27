@@ -33,31 +33,31 @@ Release the **spec-kit extension** (`apps/speckit-extension/`, `id: companion`) 
 5. **Build the archive** — **allow-list, runtime files only**. Copy just what the installed extension runs (manifest, dispatched commands, the workflow, the runtime scripts and the plan-block parts `package-manifest.py --copy-to` lays beside them, license). Do NOT ship docs, CHANGELOG, ROADMAP, README, `examples/`, or the rest of the build-only `nodes/`+`presets/` sources — the catalog renders README/CHANGELOG from GitHub blob URLs, not the zip. (Don't "restore" a `tar --exclude` deny-list here: an allow-list is what keeps future doc/source additions out of the package.)
    ```bash
    V=<X.Y.Z>
-   rm -rf /tmp/cb && mkdir -p /tmp/cb/companion-$V/scripts
+   mkdir -p /tmp/cb-$V/companion-$V/scripts
    cd apps/speckit-extension
-   cp extension.yml LICENSE /tmp/cb/companion-$V/
-   cp -R commands workflows /tmp/cb/companion-$V/
-   python3 scripts/package-manifest.py --copy-to /tmp/cb/companion-$V/scripts
+   cp extension.yml LICENSE /tmp/cb-$V/companion-$V/
+   cp -R commands workflows /tmp/cb-$V/companion-$V/
+   python3 scripts/package-manifest.py --copy-to /tmp/cb-$V/companion-$V/scripts
    cd - >/dev/null
-   ( cd /tmp/cb && zip -rq companion-$V.zip companion-$V )
+   ( cd /tmp/cb-$V && zip -rq companion-$V.zip companion-$V )
    ```
    **Never hand-type the script list here.** `scripts/package-manifest.py` is the single source of truth; `--copy-to` fills the archive from it and refuses to copy from a failing list. Hand-enumerating the scripts here is what shipped an archive missing five of them (#432). If a command starts calling a new script, CI fails until the manifest carries it — there is nothing to update in this file.
 6. **Cut the release** (prefixed tag, attach the version-named zip for archival):
    ```bash
-   gh release create speckit-ext-v$V /tmp/cb/companion-$V.zip \
+   gh release create speckit-ext-v$V /tmp/cb-$V/companion-$V.zip \
      --title "SpecKit Companion spec-kit extension v$V" \
      --notes-file <[X.Y.Z] section of apps/speckit-extension/CHANGELOG.md> --target main
    ```
 7. **Refresh the stable `companion-latest` asset** — this is what the README/install docs point users at, so the install/update URL never changes between releases. Force-replace the **stable-named** `companion.zip` on a reusable `companion-latest` **prerelease** with the *same* build:
    ```bash
-   cp /tmp/cb/companion-$V.zip /tmp/cb/companion.zip
+   cp /tmp/cb-$V/companion-$V.zip /tmp/cb-$V/companion.zip
    if gh release view companion-latest >/dev/null 2>&1; then
      n=$(gh release view companion-latest --json assets -q '.assets[] | select(.name=="companion.zip") | .downloadCount')
      b=$(gh release view companion-latest --json body -q .body) && gh release edit companion-latest --notes "$b
    - $(date +%F), before v$V: ${n:-unknown} downloads"
-     gh release upload companion-latest /tmp/cb/companion.zip --clobber
+     gh release upload companion-latest /tmp/cb-$V/companion.zip --clobber
    else
-     gh release create companion-latest /tmp/cb/companion.zip \
+     gh release create companion-latest /tmp/cb-$V/companion.zip \
        --title "SpecKit Companion (latest)" \
        --notes 'Rolling stable download for the spec-kit extension. Always serves the newest `companion` build. Install/update: `specify extension add companion --from https://github.com/alfredoperez/speckit-companion/releases/download/companion-latest/companion.zip --force`' \
        --prerelease --target main

@@ -38,11 +38,12 @@ The layout their checks read is `plugin.json` at the plugin root and the board i
    ```bash
    V=<X.Y.Z>
    git push origin main
-   git tag -a "canvas-v$V" -m "Copilot canvas v$V" && git push origin "canvas-v$V"
+   git tag -a "canvas-v$V" -m "Copilot canvas v$V" <the release commit> && git push origin "canvas-v$V"
    SHA=$(git rev-parse "canvas-v$V^{commit}")
    ```
    - **Not listed yet:** open their [external plugin issue form](https://github.com/github/awesome-copilot/issues/new?template=external-plugin.yml) with the name `speckit-companion`, the description from `plugin.json`, the repository `alfredoperez/speckit-companion`, the path `apps/copilot-canvas`, the ref `canvas-v$V`, the SHA, the version, `MIT`, the author, the homepage and the keywords from `plugin.json` (`canvas` must be one). A pull request that adds a new entry to `plugins/external.json` is rejected: the form is the only way in. Their bots answer on the issue; after a fix here, tag again and comment `/rerun-intake`.
    - **Already listed:** an update is a pull request that edits our entry in `plugins/external.json`: `version`, `source.ref` and `source.sha`, nothing else. Branch from their `main` in the checkout under the sandbox root (`. .claude/sandboxes-env.sh`, then `$SANDBOXES_DIR/awesome-copilot`), run their `npm ci && npm start` so the generated files follow, push to the fork and open the pull request titled `Update SpecKit Companion canvas to v<X.Y.Z>`.
+   Tag the release commit from step 3, not `HEAD`: another release commit may sit on top of it by then. When their `ref/sha consistency` gate fails with `git fetch failed`, the fault is in their run, not in the board: edit the pull request description once, which runs their checks again, and report it if it fails a second time.
 7. **Report** the issue or pull request URL, the `canvas-v<X.Y.Z>` tag and SHA, the labels their bots set (`ready-for-review` or `requires-submitter-fixes`), and how people install it once listed: from **Customize → Canvas** in the Copilot app.
 
 ### Guardrails

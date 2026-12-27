@@ -11,6 +11,8 @@ checks:
   clips-check: { kind: auto, run: "npm run clips:check", pass: "0 broken" }
   docs-build: { kind: auto, run: "cd apps/website && npm run build && npx astro check" }
   speckit-ext-tests: { kind: auto, run: "python3 -m unittest discover -s apps/speckit-extension/tests -p 'test_*.py' && python3 apps/speckit-extension/scripts/check_shape_parity.py" }
+  ci-green: { kind: auto, run: "python3 .claude/skills/release-qa/ci-green.py", pass: "ci-green PASS", what: "GitHub's checks passed on every pull request since the last v* tag and on the commit under test" }
+  a11y-scan: { kind: auto, run: "npm run build-storybook -- -o \"$RESULTS/storybook\" && npm ci --prefix .claude/skills/release-qa/a11y && node .claude/skills/release-qa/a11y/scan.mjs \"$RESULTS/storybook\" \"$RESULTS/auto/a11y.json\"", pass: "a11y-scan PASS", what: "axe on every Storybook story in light and dark: no critical finding, and every story loads" }
   check-capture: { kind: auto-after, run: "python3 apps/speckit-extension/scripts/check_capture.py <spec dir>", after: terminal-run, note: "vscode-run and canvas-new-spec run it on their own spec inside their recipes" }
 
   # run: Bash drives it, no eyes needed. Timed with `timing.py`, surface `terminal`.
@@ -38,19 +40,21 @@ checks:
   canvas-open: { kind: desktop, recipe: "Copilot canvas pass › Bare open", what: "open the canvas three times without editing anything: the board checks pass on the first open, the board renders on the next two, and the sandbox `git status --short` never changes" }
   mod-terminal: { kind: run, run: "npm run check:terminal -- --recipe claude-mod-stock, then --recipe claude-mod, outside tmux", what: "a real Claude Code session with the mod: the band names the latest spec, the pane opens beside the transcript, its tabs and keys work, and a ticked task shows within seconds" }
   canvas-new-spec: { kind: desktop, recipe: "Copilot canvas pass › Full run", what: "New spec once per workflow (stock Spec Kit and Companion); the chat receives the matching command each time, in the spelling the project registers, plus one sentence naming the run-instructions file" }
+  same-counts: { kind: desktop, recipe: "Same counts", what: "one finished spec shows the same requirement, check and concern counts in VS Code, on the Copilot board and in the Claude Code mod" }
+  release-texts: { kind: desktop, recipe: "Release texts", what: "every Unreleased highlight is shown on the site, changed clips were rendered again, the five READMEs match what ships, and each changelog is ready" }
   site-pages: { kind: desktop, recipe: "Website pages", what: "serve with `npm run preview` in apps/website and look at each changed page in a browser" }
 
 # Runs on every release whatever the diff says.
-baseline: [vscode-run, terminal-run, first-open, stock-workspace, multi-root, themes]
+baseline: [ci-green, vscode-run, terminal-run, first-open, stock-workspace, multi-root, themes, release-texts]
 
 surfaces:
   - name: webview and feature UI
     paths: ["apps/vscode/webview/**", "apps/vscode/src/features/**"]
-    checks: [jest, clips-check, nav-matrix, themes, narrow-panel, popups, restricted-mode, review-parts, spec-links, find-in-panels]
+    checks: [jest, clips-check, a11y-scan, nav-matrix, themes, narrow-panel, popups, restricted-mode, review-parts, spec-links, find-in-panels]
 
   - name: viewer library
     paths: ["packages/viewer/**"]
-    checks: [jest, canvas-tests, clips-check, nav-matrix, themes, narrow-panel, review-parts, spec-links]
+    checks: [jest, canvas-tests, clips-check, a11y-scan, same-counts, nav-matrix, themes, narrow-panel, review-parts, spec-links]
 
   - name: AI providers
     paths: ["apps/vscode/src/ai-providers/**"]
@@ -62,11 +66,11 @@ surfaces:
 
   - name: Copilot canvas
     paths: ["apps/copilot-canvas/**", ".github/extensions/**"]
-    checks: [canvas-tests, canvas-open, canvas-new-spec]
+    checks: [canvas-tests, canvas-open, canvas-new-spec, same-counts]
 
   - name: Claude Code mod
     paths: ["apps/claude-mod/**", ".claude-plugin/**", "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs"]
-    checks: [mod-tests, mod-terminal]
+    checks: [mod-tests, mod-terminal, same-counts]
 
   - name: website
     paths: ["apps/website/**"]
@@ -106,6 +110,15 @@ surfaces:
   - name: QA harness
     paths: ["tooling/scripts/desktop-check.mjs", "tooling/scripts/lib/**"]
     checks: [nav-matrix, themes, narrow-panel, popups, provider-dispatch, builder, process-panes, multi-root, stock-workspace, restricted-mode, review-parts, spec-links, find-in-panels]
+
+# Who runs a check when the run is split across child chats (SKILL.md, "Lanes"). A check in no lane runs in the parent chat.
+lanes:
+  # Opens windows, so its checks run one after the other.
+  screen: [themes, nav-matrix, narrow-panel, popups, provider-dispatch, builder, process-panes, multi-root, stock-workspace, restricted-mode, review-parts, spec-links, find-in-panels, first-open, vscode-run, canvas-open, canvas-new-spec, same-counts]
+  # Waits on an assistant, not on this machine. The headless canvas checks run here too.
+  runs: [terminal-run, check-capture, mod-terminal]
+  # Bash and reading, nothing on screen.
+  suites: [jest, canvas-tests, mod-tests, clips-check, docs-build, speckit-ext-tests, ci-green, a11y-scan, site-pages, release-texts]
 
 # Changed paths that need no QA (not shipped, or covered by the baseline).
 ignore: [".claude/**", ".serena/**", "specs/**", "package-lock.json", "tooling/oxlint/**", ".oxlintrc.json"]

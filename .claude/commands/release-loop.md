@@ -29,7 +29,7 @@ Run `/fix-tickets` with the batch's issue numbers, so it does not stop to confir
 
 ## 3. QA
 
-Once the batch is merged, run `/release-qa` on the fresh `main`: the automated gates, the terminal run, the scripted real-window checks (viewer, navigation, builder, themes, graded by `grade-scripted.py`), the headless canvas checks, then `qa-stage.sh` until it prints READY. Hand the user the short click-only Claude Desktop handoff path to paste (first open, stock and two roots, the timed run, the GitHub Copilot app), and turn Desktop's reply into the QA report. A FAIL with an obvious fix goes back to step 2; one that needs a call becomes a step 4 question.
+Once the batch is merged, run `/release-qa` on the fresh `main`: the automated gates, the terminal run, the scripted real-window checks (viewer, navigation, builder, themes, graded by `grade-scripted.py`), the headless canvas checks, then `qa-stage.sh` until it prints READY. Hand the user the short click-only Claude Desktop handoff path to paste (first open, stock and two roots, the GitHub Copilot app, and the timed run when the scripted one was not used), and turn Desktop's reply into the QA report. A FAIL with an obvious fix goes back to step 2; one that needs a call becomes a step 4 question.
 
 ## 4. Decide (stop)
 
@@ -59,4 +59,8 @@ Open it in Obsidian, then stop and ask the user to approve it. Nothing is publis
 
 ## 8. Release
 
-Only after approval: `/publish-all`. It finds which of the four deliverables changed since their last release, asks every version in one question, and runs the spec-kit extension, the VS Code extension, the Claude Code mod and the Copilot canvas in that order. Its QA gate reads the step 6 report. The canvas pull request and the Anthropic directory submission still wait on the user: the first for an explicit go, the second for them to send it. Then run the follow-up the user chose: the catalog update (`/submit-catalog-update`, minor or major spec-kit releases only).
+Only after approval: `/publish-all`. It finds which of the four deliverables changed since their last release, asks every version in one question, and runs the spec-kit extension, the VS Code extension, the Claude Code mod and the Copilot canvas in that order. Its QA gate reads the step 6 report. The canvas pull request and the Anthropic directory submission still wait on the user: the first for an explicit go, the second for them to send it. Then the fifth deliverable, when `.changeset/` holds pending files: `/publish-viewer`, which puts `speckit-viewer` on npm. Then run the follow-up the user chose: the catalog update (`/submit-catalog-update`, minor or major spec-kit releases only). In a chat that can start child chats, the catalog draft starts in one as soon as the spec-kit extension is out, and so does any project that installs `speckit-viewer` from npm once npm shows the new version.
+
+## 9. Install what you use
+
+Publishing updates the stores, not this machine. Run `/install-local` in the main checkout, so its own copy of the commands matches what shipped: a copy one command behind fails `test_command_emissions`. Install the VS Code extension from the Marketplace (`code --install-extension alfredoperez.speckit-companion --force`). Then list the projects whose Companion is older than the release, leaving out sandboxes, worktrees and bench folders, which are rebuilt and never updated: `find ~/dev -maxdepth 6 -path '*/.specify/extensions/companion/extension.yml'`. Update a project only when the user names it.

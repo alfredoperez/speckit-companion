@@ -1,0 +1,8 @@
+{
+  "name": "release-qa-a11y",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "axe-core": "^4.14.1"
+  }
+}
