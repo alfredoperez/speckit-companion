@@ -11,7 +11,8 @@ npm install speckit-viewer
 - `speckit-viewer/contract`: the `.spec-context.json`, navigation-state, viewer-state and message types, with Zod schemas. `ViewerAction` is everything the view asks its host for.
 - `speckit-viewer/core`: `renderMarkdown`, the derivations the viewer draws from, and `buildNavState`. No framework, no DOM.
 - `speckit-viewer/node`: what takes the spec's files or git to tell, for a host that runs in Node. `factsOf` builds the element's `facts`.
-- `speckit-viewer/view`: the Preact view. `App` is the shell; `setActionHandler` receives every `ViewerAction`; `ViewerSlotsContext` lets a host add its own parts (banners, footer, report pages, install banner).
+- `speckit-viewer/view`: the Preact view, shipped as TypeScript source only. To import it, add `source` to your bundler's resolve conditions and compile its JSX with Preact (`jsxImportSource: 'preact'`). `App` is the shell; `setActionHandler` receives every `ViewerAction`; `ViewerSlotsContext` lets a host add its own parts (banners, footer, report pages, install banner).
+- `speckit-viewer/node/bugs/bugReports` and `speckit-viewer/node/ideas/ideaReports`: `readBugReports` and `readIdeaReports` list a project's bugs and ideas. `readReportPanel` in `speckit-viewer/node/reports/reportPanel` reads one, with its page and next steps, and `ReportPage` from `/view` draws that page.
 - `speckit-viewer/element`: registers `<speckit-viewer>`, one ES module with Preact and highlight.js inside.
 - `speckit-viewer/styles/viewer.css`, then one theme (`themes/vscode.css`, `themes/light.css`, `themes/dark.css` or `themes/ap-ui.css`), and `highlight/github-dark.css` for code colours.
 
@@ -83,7 +84,9 @@ The Preact view passes the same objects to `setActionHandler`, and these too, be
 | `answerPlan` | `answer?` | Answered the question a plan stopped at. Without `answer`, ask for their own words. |
 | `reviewChoice` | `field`, `choice`, `lineNum`, `lineContent`, `text?` | Pressed Keep, Overrule or Answer on a decision. Overrule or Answer without `text`: ask for their words. |
 | `pickOption` | `option`, `lineNum`, `lineContent` | Picked an option on the decision card |
-| `verifyResult` | `step`, `result`, `lineNum`, `note?` | Marked a check by hand as pass, fail or skip. Fail or skip without `note`: ask for their words. |
+| `verifyResult` | `step`, `result`, `lineNum`, `note?` | Marked a check by hand as pass, fail or skip, or cleared the mark (`none`). Fail or skip without `note`: ask for their words. |
+| `fixFailedSteps` | | Pressed Fix failed steps under the checks by hand |
+| `reportAction` | `id` | Approved (`bug.approve`) or rejected (`bug.reject`) a bug workflow that waits for a person |
 | `clarify` | `command?` | Pressed the open questions |
 | `openIdea` | `folder` | Pressed the idea a spec came from |
 | `showTerminal` | | Asked for the terminal of a run |
