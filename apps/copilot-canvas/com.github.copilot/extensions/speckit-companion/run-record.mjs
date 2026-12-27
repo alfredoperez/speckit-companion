@@ -1,7 +1,7 @@
 // The run record the board keeps where nothing else can: a step it sent, once that chat turn ended with the step's document written.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { PIPELINE_STEPS, deriveStepBadges, parseSpecContext, statusFromSteps, statusRank } from './spec-rules.mjs';
@@ -71,8 +71,7 @@ const read = (path) => {
     }
 };
 
-// Windows refuses while another writer reads the lock. `rmSync` tries again, but only with `recursive`.
-const remove = lock => rmSync(lock, { recursive: true, maxRetries: 10, retryDelay: 20 });
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 /** Take the lock the other writers take: a token to release it with, null to write unlocked, false when a live writer holds it. */
 function acquireLock(target) {
@@ -86,20 +85,25 @@ function acquireLock(target) {
         chmodSync(dirname(lock), 0o1777);
     } catch { /* not ours to change */ }
     const token = `${process.pid}:${pidScope()}:${randomBytes(8).toString('hex')}`;
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0, denied = 0; attempt < 2; attempt++) {
         try {
             writeFileSync(lock, token, { flag: 'wx' });
             return token;
         } catch (error) {
-            // Windows answers EPERM for a lock that is being removed this moment: taken, not unusable.
-            if (process.platform === 'win32' && error.code === 'EPERM') return false;
+            // Windows answers EPERM for a lock that is being removed this moment. After a second it is a folder we may not write to.
+            if (process.platform === 'win32' && error.code === 'EPERM' && denied++ < 50) {
+                pause(20);
+                attempt--;
+                continue;
+            }
             if (error.code !== 'EEXIST') return null;
         }
         const owner = read(lock);
         const abandoned = Date.now() - (statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) >= LOCK_ABANDONED_MS;
         if (owner === null || !(ownerIsGone(owner) || abandoned)) return false;
         try {
-            if (read(lock) === owner) remove(lock);
+            // Tried once: by a second try, another writer may have taken the lock.
+            if (read(lock) === owner) unlinkSync(lock);
         } catch { /* someone else reclaimed it first */ }
     }
     return false;
@@ -108,7 +112,8 @@ function acquireLock(target) {
 function releaseLock(target, token) {
     const lock = recordLockPath(target);
     try {
-        if (token && read(lock) === token) remove(lock);
+        // Windows refuses while another writer reads the lock. `rmSync` tries again, but only with `recursive`.
+        if (token && read(lock) === token) rmSync(lock, { recursive: true, maxRetries: 10, retryDelay: 20 });
     } catch { /* already gone */ }
 }
 
@@ -173,7 +178,14 @@ function updateRecord(root, id, change) {
         if (!next) return false;
         const temp = join(dir, `${FILE}.${process.pid}.tmp`);
         writeFileSync(temp, `${JSON.stringify(next, null, 2)}\n`);
-        renameSync(temp, target);
+        try {
+            renameSync(temp, target);
+        } catch (error) {
+            rmSync(temp, { force: true });
+            // Windows refuses while another program reads the record: the caller tries again.
+            if (process.platform === 'win32' && ['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) return BUSY;
+            throw error;
+        }
         return true;
     } finally {
         releaseLock(target, token);

@@ -561,7 +561,7 @@ def _owner_is_gone(owner: str) -> bool:
     return False
 
 
-def _reclaim_lock(lock: Path, owner: str | None) -> None:
+def _reclaim_lock(lock: Path, owner: str | None, mine: bool = False) -> None:
     """Remove the lock, but only while it still carries the token we saw.
 
     An unreadable owner is not a reason to reclaim. It means the file was
@@ -573,7 +573,11 @@ def _reclaim_lock(lock: Path, owner: str | None) -> None:
     try:
         if _read_lock_owner(lock) != owner:
             return
-        until_closed(lock.unlink, missing_ok=True)
+        # Only our own lock is tried again: by the next try, another waiter may have taken the one we saw.
+        if mine:
+            until_closed(lock.unlink, missing_ok=True)
+        else:
+            lock.unlink(missing_ok=True)
     except OSError:
         pass
 
@@ -700,7 +704,7 @@ def _release_lock(target: Path) -> None:
         return
     _stop_refresh(target)
     try:
-        _reclaim_lock(_lock_path(target), token)
+        _reclaim_lock(_lock_path(target), token, mine=True)
     except OSError:
         pass
 

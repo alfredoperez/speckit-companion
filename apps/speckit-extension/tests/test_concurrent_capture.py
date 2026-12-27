@@ -96,6 +96,21 @@ class APidOnlySpeaksInsideItsOwnScope(unittest.TestCase):
 
 
 class AnUnreadableOwnerIsNotAReasonToReclaim(unittest.TestCase):
+    def test_a_refused_delete_never_removes_the_next_writers_lock(self):
+        from unittest import mock
+
+        sys.path.insert(0, str(EXT / "scripts"))
+        import spec_context
+
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "x.lock"
+            lock.write_text("dead", encoding="utf-8")
+
+            unlink = mock.Mock(side_effect=[PermissionError("another process has it open"), None])
+            with mock.patch.object(Path, "unlink", unlink), mock.patch.object(spec_context.os, "name", "nt"):
+                spec_context._reclaim_lock(lock, "dead")
+            self.assertEqual(unlink.call_count, 1)
+
     def test_reclaim_does_nothing_without_an_owner(self):
         sys.path.insert(0, str(EXT / "scripts"))
         import spec_context
