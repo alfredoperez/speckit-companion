@@ -25,7 +25,7 @@ function actionVariant(id: string): ButtonVariant {
     if (id === 'refine') return 'enhancement';
     // `start` is forward motion like `approve` (FORWARD_MOTION_IDS, the context
     // line) — it must carry the same emphasis, not read as a secondary action.
-    if (id === 'approve' || id === 'start' || id === 'complete' || id === 'reactivate' || id === 'implement-gaps') return 'primary';
+    if (id === 'approve' || id === 'start' || id === 'complete' || id === 'reactivate' || id === 'implement-gaps' || id === 'open-slice') return 'primary';
     return 'secondary';
 }
 
@@ -62,7 +62,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
 
     const visible = vs.footer;
     const LEFT_IDS = new Set(['regenerate', 'converge', 'open-tasks']);
-    const RIGHT_IDS = new Set(['refine', 'approve', 'reactivate', 'archive', 'complete', 'start', 'implement-gaps']);
+    const RIGHT_IDS = new Set(['refine', 'approve', 'reactivate', 'archive', 'complete', 'start', 'implement-gaps', 'open-slice']);
     // While the current step is in flight, drop the forward-motion buttons
     // (Approve / next-step `start`) — the step hasn't settled. Closure/refine
     // actions (archive / complete / reactivate / refine) are unaffected.
@@ -75,7 +75,8 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     // Once the spec is at the closure gate (Mark complete / Reactivate are
     // offered), the optional refinement commands no longer make sense — gate
     // on the footer's actual closure actions rather than the status string.
-    const specClosureReady = visible.some((a) => a.id === 'complete' || a.id === 'reactivate');
+    const split = visible.some((a) => a.id === 'open-slice');
+    const specClosureReady = split || visible.some((a) => a.id === 'complete' || a.id === 'reactivate');
 
     // Changing the spec needs words first, so it lives in the menu and opens the form.
     const amend = stepInFlight || vs.planQuestion ? undefined : visible.find((a) => a.id === 'amend');
@@ -127,6 +128,7 @@ export function CatalogFooter({ vs, isActive, stepInFlight = false, enhancementB
     let context = '';
     if (vs.planQuestion) context = 'The plan waits for your answer';
     else if (stepInFlight) context = 'Step running, actions unlock when it settles';
+    else if (split) context = 'Split into slices';
     else if (openAdded > 0) context = `Converge added ${openAdded} task${openAdded === 1 ? '' : 's'}`;
     else if (settled) context = vs.status === 'archived' ? 'Archived, read-only' : 'Run complete';
     else if (forward) context = `Next: ${forward.label}`;

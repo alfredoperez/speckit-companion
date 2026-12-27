@@ -65,7 +65,7 @@ import { writeSpecContext } from "../specs/specContextWriter";
 import { synthesizeCustomProgress, stepHasOutput } from "../specs/customWorkflowProgress";
 import { makeDefaultGitRunner } from "speckit-viewer/node/git";
 import { changedSinceReview } from "speckit-viewer/node/documentReviews";
-import { isInOtherCheckout, otherWorktreeTag, WORKTREES_TIMEOUT_MS } from "../../core/worktrees";
+import { isInOtherCheckout, otherWorktreeTag, projectRootIn, WORKTREES_TIMEOUT_MS } from "../../core/worktrees";
 import { deriveStepHistory } from "../specs/stepHistoryDerivation";
 import { backfillMinimalContext } from "../specs/specContextBackfill";
 import { resetMalformedContext } from "../specs/specContextReset";
@@ -1410,21 +1410,20 @@ export class SpecViewerProvider {
           const wsRoot = getProjectRootForPath(specDirectory);
           derivedVs.sourceIsIdea = Boolean(wsRoot && ideaPageFile(wsRoot, derivedVs.source.trim()));
         }
-        if (!worktree) {
-          try {
-            const wsRoot = getProjectRootForPath(specDirectory);
-            if (wsRoot) {
-              const { index, nodes } = await lineageFor(wsRoot);
-              const self = resolveSpecLink(index, specDirectory);
-              if (self) {
-                derivedVs.specChain = chainOf(nodes, self.path);
-                derivedVs.roadmap = roadmapOf(nodes, self.path);
-              }
-              const earlier = earlierDecisions(index, specDirectory, specCtx);
-              if (earlier.length) derivedVs.earlierDecisions = earlier;
+        try {
+          const wsRoot = getProjectRootForPath(specDirectory);
+          if (wsRoot) {
+            // A worktree's specs link to each other, not to this window's copies.
+            const { index, nodes } = await lineageFor(projectRootIn(wsRoot, specDirectory));
+            const self = resolveSpecLink(index, specDirectory);
+            if (self) {
+              derivedVs.specChain = chainOf(nodes, self.path);
+              derivedVs.roadmap = roadmapOf(nodes, self.path);
             }
-          } catch { /* links stay plain text */ }
-        }
+            const earlier = earlierDecisions(index, specDirectory, specCtx);
+            if (earlier.length) derivedVs.earlierDecisions = earlier;
+          }
+        } catch { /* links stay plain text */ }
         {
           const trees = [...new Set((derivedVs.verified ?? []).flatMap(v => (v.source === 'derived' && v.tree ? [v.tree] : [])))];
           const wsRoot = getProjectRootForPath(specDirectory);

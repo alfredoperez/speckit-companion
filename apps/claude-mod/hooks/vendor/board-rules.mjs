@@ -415,7 +415,9 @@ function byAge(a, b) {
   const [x, y] = [order(a), order(b)];
   return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
 }
-var slicesDone = (statuses) => statuses.filter((status) => status === "completed" || status === "archived").length;
+var isDone = (status) => status === "completed" || status === "archived";
+var slicesDone = (statuses) => statuses.filter(isDone).length;
+var nextSlice = (slices) => slices.find((slice) => !isDone(slice.status));
 function layoutSpecChain(chain) {
   const specs = [...chain.specs].sort(byAge);
   const byFolder = new Map(specs.map((s) => [s.folder, s]));
@@ -970,6 +972,9 @@ function chainOf(nodes, open) {
   const specs = [...found].flatMap((f) => nodes.get(f) ?? []);
   return specs.length > 1 ? { open, specs } : void 0;
 }
+function isRoadmapParent(record) {
+  return pickDecisions(record)?.some((d) => d.id === "roadmap" && d.why?.startsWith("Split into: ")) ?? false;
+}
 function roadmapOf(nodes, open) {
   const parent = nodes.get(nodes.get(open)?.parent ?? open);
   if (!parent || parent.parent) return void 0;
@@ -1256,6 +1261,7 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
   const planQuestion = planText && !done && steps.tasks === "not-started" ? planQuestionOf(planText) ?? null : null;
   const pendingReviews = Array.isArray(ctx?.reviewComments) ? ctx.reviewComments.filter((c) => c?.status !== "applied").length : 0;
   const converging = Boolean(ctx) && !done && isConverging(ctx);
+  const split = Boolean(ctx) && isRoadmapParent(ctx);
   return {
     id,
     name,
@@ -1264,7 +1270,8 @@ function buildSpecRow({ id, ctx, specText, files, written = null, tasksText, pla
     title: typeof ctx?.specName === "string" && ctx.specName || firstHeading2(specText) || name,
     planQuestion,
     converging,
-    next: nextStep({ done, planQuestion, converging, steps, tasks }),
+    split,
+    next: split ? null : nextStep({ done, planQuestion, converging, steps, tasks }),
     openQuestions: specText ? clarificationsIn(specText).length : 0,
     workflow: typeof ctx?.workflow === "string" ? ctx.workflow : null,
     branch: typeof ctx?.branch === "string" ? ctx.branch : null,
@@ -1341,6 +1348,7 @@ export {
   layoutSpecChain,
   linksOf,
   listTasks,
+  nextSlice,
   parseSpecContext,
   parseSpecDirsSetting,
   phaseProgress,

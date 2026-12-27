@@ -1,6 +1,6 @@
 // What the band, the pane and the text replies say, from rows the shared board rules built. No IO.
 
-import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
+import { PIPELINE_STEPS, currentTask, deriveViewerState, formatElapsed, layoutSpecChain, listTasks, nextSlice, phaseTimings, requirementsCheckLine, slicesDone, specNumber, stepTiming, timingSummaryText } from './vendor/board-rules.mjs'
 
 const SEP = ' · '
 // Optional Spec Kit phases, in the order they run around the pipeline; other history steps are not phases.
@@ -57,6 +57,7 @@ export function bandParts(row, ctx, folder, now, settledAt = null) {
   const running = PIPELINE_STEPS.find(s => steps[s] === 'in-progress')
   const next = running ? null : PIPELINE_STEPS.find(s => steps[s] === 'not-started')
   if (row.planQuestion) return [{ text: 'Plan waits for your answer', running: false, next: true }]
+  if (row.split) return [{ text: 'Split into slices', running: false }]
   return [fact(done ? `${cap(done)} done` : null), count, live(running), upNext(next)].filter(Boolean)
 }
 
@@ -292,12 +293,13 @@ function chainLines(chain) {
 function roadmapLines(roadmap) {
   if (!roadmap) return null
   const { open, parent, slices } = roadmap
+  const next = open === parent.folder ? nextSlice(slices) : null
   return {
     count: `${slicesDone(slices.map(s => s.status))} of ${slices.length} done`,
     lines: [
       ...(open === parent.folder ? [] : [{ text: `Part of ${clip(parent.name)}`, open: false }]),
       ...slices.map(s => ({
-        text: [[specNumber(s), clip(s.name)].filter(Boolean).join(' ') + (s.folder === open ? ' (this spec)' : ''), s.status].filter(Boolean).join(SEP),
+        text: [[specNumber(s), clip(s.name)].filter(Boolean).join(' ') + (s.folder === open ? ' (this spec)' : ''), s.status, s === next ? 'open this one next' : null].filter(Boolean).join(SEP),
         open: s.folder === open,
       })),
     ],
@@ -669,6 +671,7 @@ export function fileOverview(folder) {
 /** "Next: /speckit-plan", the command for the step that comes next; converge after Implement, and null once the spec is complete or converge runs. */
 export function nextStepLine(row, ctx, companionSkills = false) {
   if (!row || row.done || row.converging) return null
+  if (row.split) return 'Split into slices: open the next one'
   if (row.planQuestion) return `The plan waits for your answer: ${oneLine(row.planQuestion.question)}`
   const running = PIPELINE_STEPS.findIndex(s => row.steps[s] === 'in-progress')
   // A recorded step in flight was already started, so the step after it is next; without a record nothing says a step is done but its file.

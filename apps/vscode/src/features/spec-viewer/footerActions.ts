@@ -25,6 +25,7 @@ import {
     STEP_NAMES,
 } from '../../core/types/specContext';
 import { SpecStatuses, FooterActionIds } from '../../core/constants';
+import { isRoadmapParent } from 'speckit-viewer/core/specLineage';
 import { deriveStepHistory } from '../specs/stepHistoryDerivation';
 import { isStepLevelEntry } from '../specs/historyHelpers';
 import type { WorkflowStepConfig } from '../workflows/types';
@@ -275,6 +276,16 @@ function convergeGapActions(openAdded: number, canImplement: boolean): FooterAct
     ];
 }
 
+/** What a spec that was split into slices offers instead of its own steps. */
+const OPEN_SLICE: FooterAction = {
+    id: FooterActionIds.OPEN_SLICE,
+    label: 'Open the next slice',
+    scope: 'spec',
+    tooltip: 'This spec is split into slices, and each one runs its own steps',
+    visibleWhen: (ctx) => !isTerminal(ctx.status),
+};
+const ROADMAP_ACTIONS = [...FOOTER_ACTIONS.filter(a => a.id === FooterActionIds.ARCHIVE || a.id === FooterActionIds.REACTIVATE), OPEN_SLICE];
+
 export function getFooterActions(
     ctx: SpecContext,
     step: StepName,
@@ -282,6 +293,7 @@ export function getFooterActions(
     stepHistory: DerivedHistory = deriveStepHistory(ctx.history ?? [], ctx.currentStep, ctx.status),
     converge?: ConvergeResult
 ): FooterAction[] {
+    if (isRoadmapParent(ctx)) return ROADMAP_ACTIONS.filter(a => a.visibleWhen(ctx, step, stepHistory, workflowSteps));
     const openAdded = converge?.openAdded ?? 0;
     const gaps = openAdded > 0 && ctx.status !== SpecStatuses.ARCHIVED;
     // A completed spec keeps its status after converge, so implement cannot restart it.

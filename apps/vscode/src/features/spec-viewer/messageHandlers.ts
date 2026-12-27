@@ -20,7 +20,7 @@ import {
   SpecStatuses,
 } from "../../core/constants";
 import { getProjectRoot, getProjectRootForPath } from "../../core/projectRoot";
-import { otherCheckoutOf } from "../../core/worktrees";
+import { otherCheckoutOf, projectRootIn } from "../../core/worktrees";
 import type { CustomCommandConfig } from "../../core/types/config";
 import {
   commandMatchesStep,
@@ -70,7 +70,8 @@ import { REPORT_SETS, readReportPanel } from "./reportPanels";
 import { commandForAction, ideaSpecDescription, repeatsFromFolder } from "../processes/processActions";
 import { reportFile } from "../reports/reportSet";
 import { ideaPageFile } from "../ideas/ideaReports";
-import { lineageFor, resolveSpecLink } from "../specs/specLineage";
+import { lineageFor, resolveSpecLink, roadmapOf } from "../specs/specLineage";
+import { nextSlice } from "speckit-viewer/core/specChain";
 import { recordReview } from "speckit-viewer/node/documentReviews";
 import type { ReviewedDoc } from "speckit-viewer/contract";
 import type { BugStory, IdeaDecision } from "../reports/reportPageModel";
@@ -145,6 +146,7 @@ const FOOTER_ACTION_HANDLERS: Record<
   [FooterActionIds.IMPLEMENT_GAPS]: (dir, deps, words) => handleImplementGaps(dir, deps, words),
   [FooterActionIds.AMEND]: (dir, deps, words) => handleAmend(dir, deps, words),
   [FooterActionIds.OPEN_TASKS]: (dir, deps) => handleSwitchDocument(dir, "tasks", deps),
+  [FooterActionIds.OPEN_SLICE]: (dir) => handleOpenSlice(dir),
 };
 
 /**
@@ -1026,11 +1028,23 @@ async function handleOpenIdea(specDirectory: string, folder: unknown): Promise<v
 
 /** A spec's Extends or Replaces row names another spec: open it, but only when the host resolves it inside the project. */
 async function handleOpenSpecFolder(specDirectory: string, folder: unknown): Promise<void> {
-  const root = getProjectRootForPath(specDirectory);
-  if (typeof folder !== "string" || !root) return;
+  const project = getProjectRootForPath(specDirectory);
+  if (typeof folder !== "string" || !project) return;
+  const root = projectRootIn(project, specDirectory);
   const spec = resolveSpecLink((await lineageFor(root)).index, folder);
   if (!spec) return;
   await vscode.commands.executeCommand("speckit.openSpec", path.join(root, spec.path));
+}
+
+/** From a spec that was split: open its first slice that is not done. */
+async function handleOpenSlice(specDirectory: string): Promise<void> {
+  const root = getProjectRootForPath(specDirectory);
+  if (!root) return;
+  const { index, nodes } = await lineageFor(root);
+  const self = resolveSpecLink(index, specDirectory);
+  const slice = nextSlice((self && roadmapOf(nodes, self.path)?.slices) ?? []);
+  if (slice) await vscode.commands.executeCommand("speckit.openSpec", path.join(index.root, slice.folder));
+  else void vscode.window.showInformationMessage("Every slice of this spec is done.");
 }
 
 function isInsideRoot(root: string, candidate: string): boolean {

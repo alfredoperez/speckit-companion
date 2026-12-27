@@ -804,3 +804,16 @@ describe('open questions and the clarify action', () => {
         }
     });
 });
+
+describe('a spec split into slices', () => {
+    const row = decision => buildSpecRow({ id: 'specs/010-checkout', files: {}, tasksText: null, ctx: { status: 'draft', currentStep: 'specify', history: [
+        { step: 'specify', substep: null, kind: 'start', at: '2026-12-01T10:00:00Z' }, { step: 'specify', substep: null, kind: 'complete', at: '2026-12-01T10:05:00Z' },
+    ], decisions: [decision] } });
+
+    it('has no next step, and one kept whole still leads to plan', () => {
+        const split = row({ decision: 'A, go', id: 'roadmap', why: 'Split into: 011-pay' });
+        assert.deepEqual([split.split, split.next], [true, null]);
+        const whole = row({ decision: 'Keep one spec', id: 'roadmap' });
+        assert.deepEqual([whole.split, whole.next], [false, 'plan']);
+    });
+});

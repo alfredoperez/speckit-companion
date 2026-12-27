@@ -57,6 +57,16 @@ export function otherCheckoutOf(projectRoot: string, dir: string): string | unde
     }
 }
 
+/** The project's folder in the checkout a spec is in: the project itself, or its counterpart in another worktree. */
+export function projectRootIn(projectRoot: string, dir: string): string {
+    const checkout = otherCheckoutOf(projectRoot, dir);
+    if (!checkout) return projectRoot;
+    let top = path.resolve(projectRoot);
+    while (!fs.existsSync(path.join(top, '.git')) && path.dirname(top) !== top) top = path.dirname(top);
+    const counterpart = path.join(checkout, path.relative(top, projectRoot));
+    return fs.existsSync(counterpart) ? counterpart : checkout;
+}
+
 export function isInOtherCheckout(projectRoot: string, dir: string): boolean {
     return otherCheckoutOf(projectRoot, dir) !== undefined;
 }

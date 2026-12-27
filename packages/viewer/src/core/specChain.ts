@@ -37,9 +37,13 @@ export function byAge(a: SpecChainNode, b: SpecChainNode): number {
     return x === y ? folderName(a).localeCompare(folderName(b)) : x - y;
 }
 
+const isDone = (status: string | undefined): boolean => status === 'completed' || status === 'archived';
+
 /** How many of these statuses end a spec. */
-export const slicesDone = (statuses: Array<string | undefined>): number =>
-    statuses.filter(status => status === 'completed' || status === 'archived').length;
+export const slicesDone = (statuses: Array<string | undefined>): number => statuses.filter(isDone).length;
+
+/** The slice to open from the parent: the first one that is not done. */
+export const nextSlice = (slices: SpecChainNode[]): SpecChainNode | undefined => slices.find(slice => !isDone(slice.status));
 
 /** The card's rows and folds, oldest first. Every spec in the chain lands in exactly one of them. */
 export function layoutSpecChain(chain: SpecChain): ChainItem[] {

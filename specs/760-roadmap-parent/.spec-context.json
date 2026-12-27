@@ -1,0 +1,145 @@
+{
+  "workflow": "companion",
+  "specName": "A spec split into slices is a list, not a spec to plan",
+  "branch": "1269-roadmap-parent",
+  "currentStep": "implement",
+  "status": "implemented",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:27:09.068Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.200Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.389Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.390Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.391Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.392Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:27:11.536Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.708Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.708Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.708Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.708Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.709Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:27:11.734Z"
+    }
+  ],
+  "request": "A roadmap parent stops offering Plan, and shows its card in a worktree",
+  "unattended": true,
+  "size": "simple",
+  "source": "#1269",
+  "intent": "A spec split into slices leads to its next slice",
+  "currentTask": "T005",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "One parent check for every app; worktree specs read from their own checkout",
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "One parent check for every app; worktree specs read from their own checkout",
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "One parent check for every app; worktree specs read from their own checkout",
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "One parent check for every app; worktree specs read from their own checkout",
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "One parent check for every app; worktree specs read from their own checkout",
+      "wave": "T001-T005"
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 35 more"
+    ]
+  }
+}

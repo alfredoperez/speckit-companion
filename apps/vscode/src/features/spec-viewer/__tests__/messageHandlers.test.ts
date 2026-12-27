@@ -1553,6 +1553,32 @@ describe('messageHandlers - openSpecFolder', () => {
         expect(opened()).toEqual([['speckit.openSpec', path.join(root, 'specs', '041-saved-filters')]]);
     });
 
+    const write = (dir: string, name: string, record: object) => {
+        fs.mkdirSync(path.join(dir, 'specs', name), { recursive: true });
+        fs.writeFileSync(path.join(dir, 'specs', name, 'spec.md'), '# Spec');
+        fs.writeFileSync(path.join(dir, 'specs', name, '.spec-context.json'), JSON.stringify(record));
+    };
+
+    it('from another worktree, opens that worktree\'s spec', async () => {
+        const worktree = path.join(root, 'trees', 'feat');
+        fs.mkdirSync(path.join(root, '.git'));
+        write(worktree, '010-checkout', {});
+        write(worktree, '011-pay', {});
+        fs.writeFileSync(path.join(worktree, '.git'), 'gitdir: x');
+        await createMessageHandlers(path.join(worktree, 'specs', '010-checkout'), createMockDeps())({ type: 'openSpecFolder', folder: 'specs/011-pay' } as any);
+        expect(opened()).toEqual([['speckit.openSpec', path.join(worktree, 'specs', '011-pay')]]);
+    });
+
+    it('opens the first slice that is not done', async () => {
+        const { readSpecContextSyncSafe } = require('../../specs/specContextReader');
+        (readSpecContextSyncSafe as jest.Mock).mockImplementation(dir => JSON.parse(fs.readFileSync(path.join(dir, '.spec-context.json'), 'utf8')));
+        write(root, '010-checkout', { status: 'draft' });
+        write(root, '011-pay', { status: 'completed', parent: '010-checkout' });
+        write(root, '012-refund', { status: 'draft', parent: '010-checkout' });
+        await createMessageHandlers(path.join(root, 'specs', '010-checkout'), createMockDeps())({ type: 'footerAction', id: 'open-slice' } as any);
+        expect(opened()).toEqual([['speckit.openSpec', path.join(root, 'specs', '012-refund')]]);
+    });
+
     it('refuses a missing folder, a parent path, a symlink out and a non-spec folder', async () => {
         const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'outside-spec-'));
         fs.writeFileSync(path.join(outside, 'spec.md'), '# Spec');
