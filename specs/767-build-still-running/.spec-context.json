@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "A build does not read as done while its checks still run",
   "branch": "1288-build-still-running",
-  "currentStep": "implement",
-  "status": "implemented",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -84,6 +84,20 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-27T03:31:46.933Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:36:58.927Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:36:59.127Z"
     }
   ],
   "request": "A build reads as done while its review still runs\n\nPart of #1261.\n\nFound by a real run through VS Code's buttons on 26 December. The assistant ticked the last three tasks, and the page at once offered **Mark complete**. The assistant was still working: it had just started the independent review and a check in the browser. Pressing the button closed the spec before the review came back.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| Closing the last task writes `implemented`, though the requirements check, the review and the close still have to run | `apps/speckit-extension/scripts/task_sync.py:207-209` |\n| The page then says \"Next: Mark complete\" | the footer reads the status |\n\nThe write is there on purpose: a run that stopped early must still be markable by hand.\n\n## Done when\n\n- While the assistant still works on a build whose tasks are all ticked, the page says so, for example \"All tasks done. Checks and review still running\", and Mark complete is not the main button.\n- A run that stopped there can still be marked complete by hand.\n- VS Code, the board and the mod say the same.\n- One test per fact fails before the fix.",
@@ -111,7 +125,7 @@
   "intent": "A build says its checks still run until the assistant closes the step",
   "size": "simple",
   "source": "#1288",
-  "currentTask": "T003",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -138,5 +152,27 @@
         "apps/claude-mod/hooks/board.js"
       ]
     }
-  }
+  },
+  "verified": [
+    {
+      "what": "Recorder, doctor, board, mod and viewer tests for the change",
+      "command": "python3 -m pytest -q apps/speckit-extension/tests/test_doctor.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "........................................................................ [ 88%] · .........                                                                [100%] · 81 passed in 0.29s",
+      "commit": "f70000f6",
+      "tree": "45048a3c70a68f6fb6096a72e61ba9348775fe16"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T03:36:58.975Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:36:59.032Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:36:59.205Z",
+      "added": [],
+      "completed": true
+    }
+  ]
 }

@@ -152,7 +152,7 @@ function isTrustedBoundaryWriter(by) {
 var SIDE_RUN_MAX_MS = 60 * 6e4;
 function checksStillRunning(ctx, now = Date.now()) {
   if (ctx?.status !== SpecStatuses.IMPLEMENTED || !Array.isArray(ctx.history)) return false;
-  const history = ctx.history;
+  const history = ctx.history.filter(Boolean);
   const last = history.filter((e) => isStepLevelEntry(e) && (e.step === "implement" || e.step === "converge")).at(-1);
   if (last?.step !== "implement" || entryKind(last) !== "start") return false;
   const touched = history.filter((e) => e.step === "implement").at(-1);
@@ -1229,10 +1229,11 @@ function statusFromSteps(steps) {
   return last ? DONE_STATUS[last] : "draft";
 }
 function withRunningStep(row, step) {
-  if (step === "converge") return { ...row, next: null, converging: true };
+  if (step === "implement" && row.checksRunning) return row;
+  if (step === "converge") return { ...row, next: null, checksRunning: false, converging: true };
   const steps = { ...row.steps, [step]: "in-progress" };
   const status = RUNNING_STATUS[step];
-  return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
+  return { ...row, planQuestion: null, checksRunning: false, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 function stepEvidence(row, step) {
   if (step === "implement") return Boolean(row.tasks && row.tasks.total > 0 && row.tasks.checked === row.tasks.total);

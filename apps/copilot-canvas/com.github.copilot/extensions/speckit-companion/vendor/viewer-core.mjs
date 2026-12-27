@@ -47,6 +47,10 @@ var SpecStatuses = {
   COMPLETED: "completed",
   ARCHIVED: "archived"
 };
+var CHECKS_RUNNING = {
+  label: "Checks running",
+  line: "All tasks done. Checks and review still running"
+};
 
 // packages/viewer/src/core/historyHelpers.ts
 function isStepLevelEntry(e) {
@@ -152,6 +156,14 @@ function isTrustedBoundaryWriter(by) {
   return by !== void 0 && TRUSTED_BOUNDARY_WRITERS.has(by);
 }
 var SIDE_RUN_MAX_MS = 60 * 6e4;
+function checksStillRunning(ctx, now = Date.now()) {
+  if (ctx?.status !== SpecStatuses.IMPLEMENTED || !Array.isArray(ctx.history)) return false;
+  const history = ctx.history.filter(Boolean);
+  const last = history.filter((e) => isStepLevelEntry(e) && (e.step === "implement" || e.step === "converge")).at(-1);
+  if (last?.step !== "implement" || entryKind(last) !== "start") return false;
+  const touched = history.filter((e) => e.step === "implement").at(-1);
+  return now - Date.parse(touched.at) <= SIDE_RUN_MAX_MS;
+}
 function sideStepRuns(history, step, now = Date.now()) {
   const runs = [];
   let open = null;
@@ -179,18 +191,19 @@ function sideStepRuns(history, step, now = Date.now()) {
   return runs;
 }
 function deriveStepHistory(transitions, currentStep, status) {
-  const out = derivePipelineHistory((transitions ?? []).filter((t) => !isSideStep(t.step)), currentStep, status);
+  const out = derivePipelineHistory((transitions ?? []).filter((t) => !isSideStep(t.step)), currentStep, status, checksStillRunning({ status, history: transitions }));
   for (const step of SIDE_STEPS) {
     const last = sideStepRuns(transitions ?? [], step).at(-1);
     if (last) out[step] = { startedAt: last.startedAt, completedAt: last.completedAt, durationTrusted: last.trusted };
   }
   return out;
 }
-function derivePipelineHistory(transitions, currentStep, status) {
+function derivePipelineHistory(transitions, currentStep, status, checksRunning) {
   const out = {};
   if (transitions.length === 0) return out;
   const deduped = dedupeConsecutive(transitions);
   const isTerminal = isTerminalStatus(status);
+  const buildStopped = status === SpecStatuses.IMPLEMENTED && !checksRunning;
   const groups = groupStepsInOrder(deduped);
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i];
@@ -227,7 +240,7 @@ function derivePipelineHistory(transitions, currentStep, status) {
     } else if (ownCompletion) {
       closeEntry = ownCompletion;
       completedAt = closeEntry.at;
-    } else if (isLastSeen && isCurrent && isTerminal) {
+    } else if (isLastSeen && isCurrent && (isTerminal || buildStopped && g.step === "implement")) {
       closeEntry = g.transitions[g.transitions.length - 1];
       completedAt = closeEntry.at;
     } else if (isLastSeen && isCurrent) {
@@ -832,6 +845,7 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
   return {
     status: ctx.status,
     activeStep,
+    checksRunning: checksStillRunning(ctx),
     steps: deriveStepBadges(ctx, stepHistory, workflowSteps),
     pulse: derivePulse(ctx, stepHistory),
     highlights: deriveHighlights(ctx, stepHistory),
@@ -1325,10 +1339,12 @@ function constitutionNeedsSetup(text) {
   return /\[PROJECT_NAME\]|\[PRINCIPLE_\d+_NAME\]|\[PLACEHOLDER\]/.test(body);
 }
 export {
+  CHECKS_RUNNING,
   DEFAULT_PIPELINE_STEPS,
   STATUSES,
   STEP_STATUS,
   applyVerifyResult,
+  checksStillRunning,
   clarificationsIn,
   constitutionNeedsSetup,
   countTaskCheckboxes,
