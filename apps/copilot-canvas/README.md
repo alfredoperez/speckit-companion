@@ -19,7 +19,7 @@ cp -R speckit-companion/apps/copilot-canvas/com.github.copilot/extensions/specki
 
 Open your project in the Copilot app, start a **new** session, and ask: **Open the SpecKit Companion canvas**. It's also in the session's **+** menu, under **Canvas** → **SpecKit Companion**.
 
-Open a spec to read its documents, and press the button on the card under the pipeline to run the next step. The button sends one command into the chat, and the board updates as the agent writes. When a plan stops at a question, the card shows it with a button for each answer.
+Open a spec to read its documents, and press the button on the card under the pipeline to run the next step. The button sends one command into the chat, and the board updates as the agent writes. When a plan stops at a question, the card shows it with a button for each answer it offers.
 
 A project with bugs or ideas from Spec Kit's `bug` and `assess` extensions gets a switch above the list. Read any of them there, and run its next step from a button.
 
