@@ -1,4 +1,5 @@
 /** @jest-environment jsdom */
+import { restoreDocControls, setupDocControls } from 'speckit-viewer/view/docControls';
 import { restoreComments } from '../restoreComments';
 import { clearAllRefinements, showInlineEditorForEdit } from '../refinements';
 import { navState, pendingRefinements, viewerState } from '../../signals';
@@ -53,6 +54,25 @@ describe('restoreComments', () => {
         expect(line.querySelector('.inline-comment')).not.toBeNull();
         expect(line.classList.contains('has-refinement')).toBe(true);
         expect(pendingRefinements.value.map(r => r.id)).toEqual(['c1']);
+    });
+
+    it('opens the folds around a pending comment once, and leaves them as the reader set them after a live update', () => {
+        setupDocControls();
+        const draw = (status: ReviewComment['status']) => {
+            clearAllRefinements();
+            renderDocument(['intro', 'the target line', 'outro']);
+            const root = document.getElementById('markdown-content')!;
+            root.innerHTML = `<details><summary>Phase</summary><details><summary>Wave</summary>${root.innerHTML}</details></details>`;
+            restoreDocControls(root, 'spec');
+            viewerState.value = { reviewComments: [comment({ id: 'folded', status })] } as never;
+            restoreComments();
+            return Array.from(document.querySelectorAll('details'), fold => fold.open);
+        };
+        expect(draw('applied')).toEqual([false, false]);
+        expect(draw('pending')).toEqual([true, true]);
+        expect(draw('pending')).toEqual([true, true]);
+        document.querySelector('summary')!.click();
+        expect(draw('pending')).toEqual([false, true]);
     });
 
     it('remounts an applied comment on its line but leaves the Refine count at zero', () => {

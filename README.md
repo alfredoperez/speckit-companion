@@ -58,7 +58,7 @@ The [Quickstart](https://speckit-companion.dev/docs/start/your-first-spec) follo
 
 - **A run you can watch.** One button always offers the next step, tasks tick over while implement runs, and the finished run opens on its Overview. [The steps](https://speckit-companion.dev/docs/steps) and [the Overview](https://speckit-companion.dev/docs/results/the-overview)
 
-  ![A run in flight: the step rail and the next-step button after tasks, then mid-implement with a task running, the phase count and the footer saying the step is running](docs/screenshots/generated/run-in-flight.gif)
+  ![A run in flight: the step rail and the next-step button after tasks, then mid-implement with three of eight tasks done, the tasks that are left and the footer saying the step is running](docs/screenshots/generated/run-in-flight.gif)
 
 - **A pipeline you can change.** The Workflow Builder draws the steps your project runs and lets you attach your own work before or after any of them. [Workflow Builder](https://speckit-companion.dev/docs/customize/workflow-builder)
 

@@ -166,7 +166,7 @@ All three need the [Companion Spec Kit extension](/docs/install) and work with a
 | Question | Command | What it does |
 | --- | --- | --- |
 | Where does this spec stand? | `/speckit.companion.status` | Reports the current step, its status, the decisions recorded so far and the next action. A script writes the answer and the assistant prints it as is. Changes nothing. |
-| I stopped halfway. How do I carry on? | `/speckit.companion.resume` | Finds the next step, carries the recorded decisions into scope and sends that step's command. In implement it continues at the next unchecked task. |
+| I stopped halfway. How do I carry on? | `/speckit.companion.resume` | Finds the next step, carries the recorded decisions into scope and sends that step's command. In implement it continues at the next unchecked task. On a change split into slices it names the next slice and starts nothing. |
 | Did the run do what it says it did? | `/speckit.companion.doctor` | Recomputes what happened and reports problems. Read-only. |
 
 Resume is also the play button on the row of a spec that isn't implemented yet. On a spec that's implemented, the command sends converge, which completes the spec or sends the work back to implement. On a spec that's already completed or archived, it reports that the run is complete and sends nothing.

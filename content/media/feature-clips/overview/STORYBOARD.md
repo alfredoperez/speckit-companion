@@ -7,11 +7,11 @@ This clip is now built by `tooling/scripts/build-caption-clip.mjs` from `beats.j
 | Beat | Picture · part | Pill |
 |---|---|---|
 | 1 | `clip-overview-intent` · region | **Intent** what was asked, in one place |
-| 2 | `clip-overview-timing` · region | **Timing** where the time went |
-| 3 | `clip-overview-expectations` · region | **Expectations** what the run set out to do |
-| 4 | `clip-overview-verified` · region | **Verified** what was checked |
+| 2 | `clip-overview-timing` · region | **Steps** where the time went |
+| 3 | `clip-overview-expectations` · region | **Scope** what must hold, and what was left out |
+| 4 | `clip-overview-verified` · region | **Checks** what ran, and whether it passed |
 | 5 | `clip-overview-decisions` · region | **Decisions** the calls made on the way |
-| 6 | `clip-overview-coverage` · region | **Coverage** every requirement to its test |
+| 6 | `clip-overview-coverage` · region | **Requirements** each with its tasks and tests |
 
 The landing page's **first tab**, so the first moving thing anyone sees: a fast, continuous read down the whole Overview page of a completed run. Ten regions in 23.5 seconds, top of the page to the bottom of the coverage table. Promoted to `docs/screenshots/generated/overview.gif`.
 

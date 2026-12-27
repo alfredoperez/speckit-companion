@@ -38,7 +38,7 @@ The toolbar has Refresh, Filter, Sort, Collapse All or Expand All, Open Workflow
 
 ### Status badges
 
-One stored status drives both the badge in the viewer's header and the beaker beside the spec.
+One stored status drives both the badge in the viewer's header and the beaker beside the spec. There's one exception: after the last task, while a build's checks still run, both say **Checks running** instead of Implemented.
 
 | Stored status | Header badge | Sidebar icon | Group |
 | --- | --- | --- | --- |
@@ -121,7 +121,7 @@ The arrow beside a step's button opens a small form. Type a line of guidance and
 
 When the spec still carries open questions, the header shows how many, like **2 open questions**; pressing it runs Clarify.
 
-While a step runs there's no forward button, **Regenerate** waits, and the footer reads "Step running, actions unlock when it settles". A finished spec reads "Run complete". After a converge that added tasks, the footer offers **Open tasks**, and **Implement N new tasks** unless the spec is already completed.
+While a step runs there's no forward button, **Regenerate** waits, and the footer reads "Step running, actions unlock when it settles". After the last task it reads "All tasks done. Checks and review still running", and **Mark complete** isn't the main button until they end. A finished spec reads "Run complete". After a converge that added tasks, the footer offers **Open tasks**, and **Implement N new tasks** unless the spec is already completed.
 
 ### How the markdown renders
 

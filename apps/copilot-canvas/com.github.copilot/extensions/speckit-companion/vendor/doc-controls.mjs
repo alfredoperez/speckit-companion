@@ -53,6 +53,11 @@ function reveal(row) {
     Object.assign(filters, { story: "", hideDone: false });
     applyTaskFilters(root, filters);
   }
+  openFolds(row);
+}
+function openFolds(row) {
+  const root = row.closest("#markdown-content");
+  if (!root) return;
   foldKeys(root).forEach((key, fold) => {
     if (fold.open || !fold.contains(row)) return;
     fold.open = true;

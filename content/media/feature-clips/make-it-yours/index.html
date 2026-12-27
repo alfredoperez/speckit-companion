@@ -25,9 +25,9 @@
               background:var(--ground) radial-gradient(circle, var(--ground-dot) 1.2px, transparent 1.2px) 0 0/40px 40px; }
       #stage, #anno { position:absolute; left:0; top:0; width:1836px; height:1164px; }
       #world { position:absolute; left:0; top:0; width:1836px; height:1164px; transform-origin:0 0; }
-      #card { position:absolute; left:201px; top:132px; width:1434px; height:900px; border-radius:12px; overflow:hidden;
+      #card { position:absolute; left:201px; top:187px; width:1434px; height:790px; border-radius:12px; overflow:hidden;
               box-shadow:0 24px 60px rgb(0 0 0/.5); }
-      .shot { position:absolute; left:0; top:0; width:1434px; height:900px; display:block; }
+      .shot { position:absolute; left:0; top:0; width:1434px; height:790px; display:block; }
       /* the dim covers the window except the part named: a hole whose shadow is clipped by the card */
       .hole { position:absolute; box-shadow:0 0 0 6000px var(--dim); }
       .ring { position:absolute; border:2px solid var(--ring); border-radius:10px; box-shadow:0 0 0 4px var(--ring-halo); }
@@ -63,9 +63,9 @@
     </div>
     <script>
       var T = {"intro":1,"move":0.9,"settle":0.5,"inDur":0.16,"pillDur":0.3,"hold":2.4,"outDur":0.16,"fade":0.3,"outro":1.2};
-      var FW = 1836, FH = 1164, K = 0.829861;
+      var FW = 1836, FH = 1164, K = 0.560156;
       var REST = {"x":0,"y":0,"z":1};
-      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-205.38,"y":-130.21,"z":1.2237},"r":[419,108,1224,90],"frame":{"x":466.07863645833345,"y":140.9925125,"w":1242.973275,"h":91.39509375}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-205.38,"y":-130.21,"z":1.2237},"cam":{"x":-205.38,"y":-130.21,"z":1.2237},"r":[419,198,1224,162],"frame":{"x":466.07863645833345,"y":232.38760625,"w":1242.973275,"h":164.51116875}},{"i":2,"shotIndex":1,"prevShot":0,"fadeAt":7.92,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-205.38,"y":-130.21,"z":1.2237},"cam":{"x":0,"y":0,"z":1},"r":[69,187,1429,865],"frame":{"x":258.2604166666667,"y":287.1840277777778,"w":1185.8715277777778,"h":717.8298611111112}},{"i":3,"shotIndex":1,"prevShot":1,"fadeAt":null,"start":11.38,"inAt":11.88,"outAt":14.580000000000002,"from":{"x":0,"y":0,"z":1},"cam":{"x":-482.4,"y":-930.93,"z":2.4},"r":[89,541,299,49],"frame":{"x":177.25833333333344,"y":463.36166666666657,"w":595.5083333333334,"h":97.59166666666667}}];
+      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-72.79,"y":-46.15,"z":1.0793},"r":[419,108,2056,90],"frame":{"x":397.46691242187495,"y":220.97337718749995,"w":1243.0095731249999,"h":54.411897656250005}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-72.79,"y":-46.15,"z":1.0793},"cam":{"x":-72.79,"y":-46.15,"z":1.0793},"r":[419,198,2056,162],"frame":{"x":397.46691242187495,"y":275.38527484375,"w":1243.0095731249999,"h":97.94141578125}},{"i":2,"shotIndex":1,"prevShot":0,"fadeAt":7.92,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-72.79,"y":-46.15,"z":1.0793},"cam":{"x":-260.83,"y":-173.25,"z":1.2977},"r":[77,196,1392,736],"frame":{"x":55.980136953125054,"y":211.89519406249997,"w":1011.86535375,"h":535.0092675000001}},{"i":3,"shotIndex":1,"prevShot":1,"fadeAt":null,"start":11.38,"inAt":11.88,"outAt":14.580000000000002,"from":{"x":-260.83,"y":-173.25,"z":1.2977},"cam":{"x":-482.4,"y":-799.73,"z":2.4},"r":[95,625,282,34],"frame":{"x":127.71562500000005,"y":489.30437499999994,"w":379.11375,"h":45.70875}}];
       var END = 14.840;
       var EASE = "expo.out";
 

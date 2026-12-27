@@ -2627,7 +2627,11 @@ try {
     await step('clip-run', 'Clip: the autosave run at tasks, then mid-implement, with the boxes of the rail, the tasks, the timing and the footer', async () => {
         await talkWindow();
         try {
-            await walkAutosave('tasked');
+            await walkAutosave('tasked', (folder) => {
+                // The sandbox's tasks.md is the finished one; before Implement nothing is ticked.
+                const file = join(folder, 'tasks.md');
+                writeFileSync(file, readFileSync(file, 'utf8').replaceAll('- [x]', '- [ ]'));
+            });
             await openTalkSpec(AUTOSAVE, 'Tasks');
             await clipShot('clip-run-tasked', {
                 rail: [webview().locator('.rail-overview'), webview().locator('.step-tab').last()],
@@ -2638,8 +2642,8 @@ try {
             const done = webview().locator('li, .task-item').filter({ has: webview().locator('input[type="checkbox"]:checked, .task-done, [data-done="true"]') });
             await clipShot('clip-run-implementing', {
                 rail: [webview().locator('.rail-overview'), webview().locator('.step-tab').last()],
-                timing: webview().getByText(/^Timing/).first(),
-                tasks: [webview().locator('li, .task-item', { hasText: 'T001' }), webview().locator('li, .task-item', { hasText: 'T004' })],
+                progress: [webview().locator('.lg-tasks-summary'), webview().locator('.lg-tasks-header .lg-bar')],
+                tasks: webview().locator('.lg-left').first(),
                 footer: webview().locator('footer.actions'),
             });
             return `${await done.count()} done task rows matched`;
@@ -2745,7 +2749,7 @@ try {
             await scrollTo(comment(), 'center', -60);
             await page.mouse.move(2, 2);
             await page.waitForTimeout(500);
-            return clipShot('clip-inline-open', {
+            return await clipShot('clip-inline-open', {
                 card: comment().locator('.line-comment-slot'),
                 actions: comment().locator('.comment-actions'),
             });

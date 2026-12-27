@@ -6,6 +6,7 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ### Added
 
+- **Read bugs and ideas on the board.** A switch above the list shows them, each with a button that runs its next step. <!-- area: spec-viewer -->
 - **Read what changes first.** A spec opens with two sentences on the change and a preview of your request, with counts beside the section headings. <!-- area: spec-viewer -->
 - **Answer a waiting plan.** Read the question where the plan stops and press the answer you want it to use. <!-- area: spec-viewer -->
 - **Send a failed check to be fixed.** Mark a check failed with what went wrong, send it to the assistant, and use **Say more** to guide any step. <!-- area: spec-viewer -->
