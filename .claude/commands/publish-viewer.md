@@ -24,7 +24,7 @@ Release **speckit-viewer** (`packages/viewer/`) to npm. Nothing here publishes: 
 4. **Build and test**, and stop on the first failure: `npm run viewer:build` and `npx jest packages/viewer`.
 5. **Commit and push** to `main` as `chore(viewer): release speckit-viewer v<X.Y.Z>`, with only `.changeset/` and `packages/viewer/` in it.
 6. **Tag and push** `speckit-viewer-v<X.Y.Z>`. Report the run with `gh run list --workflow=publish-viewer.yml --limit 1` and confirm with `gh run list --workflow=release.yml --limit 2` that no extension release started.
-7. **Report** the tag, the run URL and `npm install speckit-viewer@<X.Y.Z>`.
+7. **Report** the tag, the run URL and `npm install speckit-viewer@<X.Y.Z>`. npm takes a few minutes to show a new version, so `npm view` naming the old one right after a green run is not a failure. Ask `https://registry.npmjs.org/speckit-viewer/<X.Y.Z>` every twenty seconds, and treat it as failed only after five minutes.
 
 ### Guardrails
 
