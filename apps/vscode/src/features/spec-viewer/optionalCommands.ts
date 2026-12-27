@@ -6,10 +6,18 @@
  * the Command Palette.
  */
 
+import { isStepInFlight } from 'speckit-viewer/core/stepInFlight';
 import { Commands } from '../../core/constants';
+import type { HistoryEntry, Status, StepName } from '../../core/types/specContext';
+import { deriveStepHistory } from '../specs/stepHistoryDerivation';
 import { CORE_DOCUMENTS, DocumentType, EnhancementButton } from './types';
 import type { CustomCommandConfig } from '../../core/types/config';
 import { commandMatchesStep, normalizeCustomCommand } from './customCommands';
+
+/** Whether the tasks step is at work, so an issue made now could be for a task that changes or goes. */
+export function tasksStillWritten(ctx: { status?: string; currentStep?: string; history?: readonly unknown[] } | null | undefined): boolean {
+    return !!ctx && isStepInFlight('tasks', { status: ctx.status, stepHistory: deriveStepHistory((ctx.history ?? []) as HistoryEntry[], ctx.currentStep as StepName, ctx.status as Status) });
+}
 
 interface OptionalCommand {
     /** Registered VS Code command id (e.g. "speckit.clarify") */

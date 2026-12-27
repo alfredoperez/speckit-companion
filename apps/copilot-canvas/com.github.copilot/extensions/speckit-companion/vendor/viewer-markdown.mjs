@@ -1785,6 +1785,18 @@ function writtenQuestion(index2) {
 }
 
 // packages/viewer/src/core/markdown/sourceLines.ts
+var opening = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "").slice(0, 24);
+function rowSourceIndex(line, sourceLines, from2) {
+  if (!line.startsWith('<div class="lg-sp ')) return -1;
+  const [, kind, number] = /^<div [^>]* data-ref-target="(US|FR-|SC-)(\d+)"/.exec(line) ?? [];
+  if (kind) {
+    const written = kind === "US" ? new RegExp(`^#+\\s+User Story 0*${number}\\b`, "i") : new RegExp(`^\\s*[-*+]\\s+(?:\\[[ xX]\\]\\s*)?\\**${kind}${number}\\b`);
+    return sourceLines.findIndex((l, i) => i >= from2 && written.test(l));
+  }
+  if (!/^<div class="[^"]*lg-sp-(?:edge|assume|entity)\b/.test(line)) return -1;
+  const words = opening(line.replace(/<[^>]*>/g, ""));
+  return words ? sourceLines.findIndex((l, i) => i >= from2 && /^\s*[-*+]\s/.test(l) && opening(l) === words) : -1;
+}
 function mapToSourceLines(source, processed) {
   const processedLines = processed.split("\n");
   if (source === processed) return processedLines.map((_, i) => i + 1);
@@ -1794,7 +1806,8 @@ function mapToSourceLines(source, processed) {
   for (let i = 0; i < processedLines.length; i++) {
     const line = processedLines[i];
     if (!line.trim()) continue;
-    const found = sourceLines.indexOf(line, cursor);
+    const exact = sourceLines.indexOf(line, cursor);
+    const found = exact !== -1 ? exact : rowSourceIndex(line, sourceLines, cursor);
     if (found === -1) continue;
     map[i] = found + 1;
     cursor = found + 1;
@@ -3032,7 +3045,7 @@ function blockHtml(block) {
   const html = parseInline(block.text);
   return `<p>${block.strong ? `<strong>${html}</strong>` : html}</p>`;
 }
-function opening(blocks2) {
+function opening2(blocks2) {
   const said = blocks2.flatMap((b) => b.kind === "list" ? b.items : b.kind === "code" || b.strong || LABEL_ONLY.test(b.text) ? [] : [b.text]);
   return said.slice(0, (said[0] ?? "").length > SHORT / 2 ? 1 : 2);
 }
@@ -3040,7 +3053,7 @@ function renderRequest(input) {
   const text = input.trim();
   if (!text) return "";
   const blocks2 = toBlocks(text);
-  const first = opening(blocks2);
+  const first = opening2(blocks2);
   const whole = `<blockquote class="lg-request-quote">${blocks2.map(blockHtml).join("")}</blockquote>`;
   const short = blocks2.length <= 2 && text.length <= SHORT;
   return '<span class="lg-request-label">Your request, word for word</span>' + (short || !first.length ? whole : `<blockquote class="lg-request-quote lg-request-start">${first.map((t) => `<p>${parseInline(t)}</p>`).join("")}</blockquote><details class="lg-request-all"><summary><span class="lg-request-more">Show the full request</span><span class="lg-request-less">Hide the full request</span></summary>${whole}</details>`);

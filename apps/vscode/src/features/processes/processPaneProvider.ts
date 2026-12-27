@@ -1,6 +1,6 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { Commands, PROJECT_SETUP_COMMAND } from '../../core/constants';
+import { Commands, ConfigKeys, PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { BaseTreeDataProvider } from '../../core/providers/BaseTreeDataProvider';
 import { getOpenProjects, getProjectRoot, hasSpecKitMarker } from '../../core/projectRoot';
 import type { ReportFile, ReportSet } from '../reports/reportSet';
@@ -71,6 +71,10 @@ export class ProcessPaneProvider<K extends string, T extends ProcessItem<K>> ext
         outputChannel?: vscode.OutputChannel,
     ) {
         super(context, { name: `${config.name}Pane`, outputChannel });
+        // An empty pane names a command, spelled the way these settings say.
+        context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration('speckit.commandFormat') || e.affectsConfiguration(ConfigKeys.aiProvider)) this.refresh();
+        }));
     }
 
     getChildren(element?: ProcessRow): ProcessRow[] {

@@ -274,7 +274,7 @@ async function start(context: vscode.ExtensionContext): Promise<void> {
     registerCliCommands(context, specKitDetector);
     registerSpecKitExtensionInstallCommands(context);
     registerSteeringCommands(context, steeringManager, steeringExplorer, outputChannel);
-    registerSpecKitCommands(context, specExplorer, outputChannel, specsTreeView, filterState, sortState);
+    registerSpecKitCommands(context, specExplorer, outputChannel, specsTreeView, filterState, sortState, () => specViewer.activeSpecDirectory());
     registerProcessCommands(context, { bugs: bugsPane, ideas: ideasPane });
     registerProcessCreateCommands(context, new ProcessCreateProvider(context));
     registerUtilityCommands(context, updateChecker, outputChannel);

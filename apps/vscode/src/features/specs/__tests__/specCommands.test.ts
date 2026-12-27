@@ -78,7 +78,7 @@ import { readSpecContextSyncSafe } from '../specContextReader';
 const mockCommands = vscode.commands as jest.Mocked<typeof vscode.commands>;
 
 // Capture registered command handlers by name
-function captureCommandHandlers(context: vscode.ExtensionContext, specsTreeView?: any) {
+function captureCommandHandlers(context: vscode.ExtensionContext, specsTreeView?: any, specOnPage?: () => string | undefined) {
     const handlers = new Map<string, (...args: any[]) => any>();
 
     mockCommands.registerCommand.mockImplementation((name: string, handler: any) => {
@@ -86,10 +86,10 @@ function captureCommandHandlers(context: vscode.ExtensionContext, specsTreeView?
         return { dispose: jest.fn() };
     });
 
-    lastMockExplorer = { refresh: jest.fn(), expandAllSpecs: true } as any;
+    lastMockExplorer = { refresh: jest.fn(), setActiveSpec: jest.fn(), expandAllSpecs: true } as any;
     const mockOutputChannel = { appendLine: jest.fn() } as any;
 
-    registerSpecKitCommands(context, lastMockExplorer as any, mockOutputChannel, specsTreeView);
+    registerSpecKitCommands(context, lastMockExplorer as any, mockOutputChannel, specsTreeView, undefined, undefined, specOnPage);
 
     return handlers;
 }
@@ -1053,7 +1053,7 @@ describe('speckit.taskstoissues command handler', () => {
             'Create Issues'
         );
         expect(getAIProvider().executeInTerminal).not.toHaveBeenCalled();
-        expect((lastMockExplorer as any).setActiveSpec).toBeUndefined();
+        expect((lastMockExplorer as any).setActiveSpec).not.toHaveBeenCalled();
     });
 
     it('goes on to the dispatch once the developer confirms', async () => {
@@ -1138,5 +1138,28 @@ describe('speckit.tasks while the plan waits for an answer', () => {
         fs.rmSync(root, { recursive: true });
         expect(getAIProvider().executeInTerminal).toHaveBeenCalledTimes(1);
         expect(after.status).toBe(status);
+    });
+});
+
+describe('a command from the palette', () => {
+    const handlers = (page?: string) => captureCommandHandlers(createMockContext(), undefined, () => page);
+
+    it.each(['speckit.clarify', 'speckit.converge'])('%s runs on the spec open in the viewer', async (command) => {
+        const { getAIProvider } = jest.requireMock('../../../extension');
+        await handlers('/ws/specs/012-login').get(command)!();
+        expect(vscode.window.showErrorMessage).not.toHaveBeenCalled();
+        expect(getAIProvider().executeInTerminal).toHaveBeenCalledWith(expect.stringContaining('012-login'), expect.any(String), { specDir: '/ws/specs/012-login' });
+    });
+
+    it('says to open a spec when none is', async () => {
+        await handlers().get('speckit.clarify')!();
+        expect(vscode.window.showErrorMessage).toHaveBeenCalledWith(expect.stringContaining('No spec is open'));
+    });
+
+    it('makes no issues while the task list is being written', async () => {
+        (readSpecContextSyncSafe as jest.Mock).mockReturnValue({ status: 'tasking', history: [] });
+        await handlers('/ws/specs/012-login').get('speckit.taskstoissues')!();
+        expect(vscode.window.showWarningMessage).toHaveBeenCalledWith(expect.stringContaining('still being written'));
+        (readSpecContextSyncSafe as jest.Mock).mockReset();
     });
 });

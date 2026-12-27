@@ -6,7 +6,7 @@ import { ProcessPaneConfig, ProcessPaneProvider, ProcessRow } from '../processPa
 import { BUG_SET, BugReport, BugReportKind, readBugReports } from '../../bugs/bugReports';
 
 const FIXTURE_ROOT = path.resolve(__dirname, '../../../../tests/fixtures/bug-reports');
-const context = {} as vscode.ExtensionContext;
+const context = { subscriptions: [] } as unknown as vscode.ExtensionContext;
 
 const config: ProcessPaneConfig<BugReportKind, BugReport> = {
     name: 'Bugs',
@@ -199,6 +199,13 @@ describe('refreshing a process pane', () => {
         provider.refresh();
         expect(heard).toHaveBeenCalledTimes(1);
     });
+});
+
+it('redraws at once when the setting for command names changes, since an empty pane names one', () => {
+    const heard = jest.fn();
+    pane().onDidChangeTreeData(heard);
+    (vscode as unknown as { __fireConfigurationChange: (...keys: string[]) => void }).__fireConfigurationChange('speckit.commandFormat');
+    expect(heard).toHaveBeenCalledTimes(1);
 });
 
 describe('a process pane with several projects open', () => {

@@ -5,6 +5,7 @@ import * as vscode from 'vscode';
 import { isSettledStatus, type HistoryEntry, type SpecContext } from '../../../core/types/specContext';
 import { runInTerminal } from '../../../core/utils/terminalUtils';
 import { watchStepDispatch } from '../dispatchFailure';
+import { noteSpecDispatch } from '../specAssistant';
 import { startStep } from '../stepLifecycle';
 import { register, track, _resetForTests } from '../terminalStepTracker';
 import { getFooterActions } from '../../spec-viewer/footerActions';
@@ -85,6 +86,21 @@ describe('a step whose command fails before the run records anything', () => {
         // A settled status is the gate the viewer's in-flight check reads first; the rolled-back attempt derives no plan entry, so no timer or lock.
         expect(isSettledStatus(ctx.status)).toBe(true);
         expect(deriveStepHistory(ctx.history, ctx.currentStep, ctx.status).plan).toBeUndefined();
+    });
+
+    it('puts back the assistant the spec had, since the new one never ran', async () => {
+        writeRecord({ ...readRecord(), assistant: 'codex' });
+        const terminal = mock.createMockTerminal({ name: 'SpecKit - Claude Code' });
+        const { reported } = await approvePlan(terminal);
+        noteSpecDispatch(specDir, terminal, 'claude');
+        const named = async (name: string) => { for (let i = 0; i < 100 && readRecord().assistant !== name; i++) await new Promise(resolve => setTimeout(resolve, 10)); };
+        await named('claude');
+        expect(readRecord().assistant).toBe('claude');
+
+        mock.__fireShellExecutionEnd(terminal, terminal.executions[0], 127);
+        await reported;
+        await named('codex');
+        expect(readRecord()).toMatchObject({ assistant: 'codex', status: 'specified' });
     });
 
     it('keeps the dispatch start, because history only grows', async () => {

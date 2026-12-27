@@ -2,6 +2,7 @@ import {
     OPTIONAL_SPECKIT_COMMANDS,
     optionalCommandButtonsForTab,
     isOptionalCommand,
+    tasksStillWritten,
 } from '../optionalCommands';
 
 describe('optionalCommands - optionalCommandButtonsForTab', () => {
@@ -53,5 +54,15 @@ describe('optionalCommands - isOptionalCommand', () => {
         expect(isOptionalCommand('speckit.specify')).toBe(false);
         expect(isOptionalCommand('/speckit.implement')).toBe(false);
         expect(isOptionalCommand('')).toBe(false);
+    });
+});
+
+describe('making issues from the task list', () => {
+    const tasks = (kind: string) => ({ step: 'tasks', substep: null, kind, by: 'extension', at: '2026-01-01T00:00:00Z' });
+
+    it('waits while the tasks step writes it', () => {
+        expect(tasksStillWritten({ status: 'tasking', currentStep: 'tasks', history: [tasks('start')] })).toBe(true);
+        expect(tasksStillWritten({ status: 'ready-to-implement', currentStep: 'tasks', history: [tasks('start'), tasks('complete')] })).toBe(false);
+        expect(tasksStillWritten(null)).toBe(false);
     });
 });

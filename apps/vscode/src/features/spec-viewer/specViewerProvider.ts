@@ -50,8 +50,8 @@ import {
   SpecViewerState,
 } from "./types";
 import { getDocumentTypeFromPath, getSpecDirectoryFromPath } from "./utils";
-import { customCommandButtons, optionalCommandButtonsForTab } from "./optionalCommands";
-import { ConfigKeys, SpecStatuses } from "../../core/constants";
+import { customCommandButtons, optionalCommandButtonsForTab, tasksStillWritten } from "./optionalCommands";
+import { Commands, ConfigKeys, SpecStatuses } from "../../core/constants";
 import { getProjectRoot, getProjectRootForPath } from "../../core/projectRoot";
 import { readSpecContextSyncSafe } from "../specs/specContextReader";
 import { coerceLegacyBoolean } from "../../core/settingsMigration";
@@ -449,6 +449,14 @@ export class SpecViewerProvider {
         `[SpecViewer] refreshContextIfDisplaying failed: ${error}`,
       );
     }
+  }
+
+  /** The spec whose page has the focus. One from another worktree is only read here, so no command runs on it. */
+  public activeSpecDirectory(): string | undefined {
+    for (const [dir, { panel, state }] of this.panels) {
+      if (panel.active && !state.bug && !this.isWorktreeSpec(dir)) return dir;
+    }
+    return undefined;
   }
 
   /** A slice changed, so the open pages of its parent and of the other slices show its new status. */
@@ -878,7 +886,7 @@ export class SpecViewerProvider {
       // Resolve enhancement buttons (vscode config + workflow defaults)
       const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(
         doc?.type || CORE_DOCUMENTS.SPEC,
-        featureCtx?.currentStep,
+        featureCtx,
       );
 
       // Pure derivation: stepHistory, phases, status, badges, dates, footer
@@ -977,16 +985,17 @@ export class SpecViewerProvider {
    */
   private resolveEnhancementButtons(
     docType: DocumentType,
-    currentStep?: string,
+    featureCtx?: FeatureWorkflowContext,
   ): EnhancementButton[] {
     const config = vscode.workspace.getConfiguration(ConfigKeys.namespace);
     const rawCommands = config.get<Array<CustomCommandConfig | string>>("customCommands", []);
 
     const seenCommands = new Set<string>();
-    const buttons = customCommandButtons(rawCommands, docType, seenCommands, currentStep);
+    const buttons = customCommandButtons(rawCommands, docType, seenCommands, featureCtx?.currentStep);
 
     // Append built-in optional SpecKit command buttons for this tab, deduped
     // against the user's custom commands (which take precedence).
+    if (tasksStillWritten(featureCtx)) seenCommands.add(Commands.tasksToIssues);
     buttons.push(...optionalCommandButtonsForTab(docType, seenCommands));
 
     return buttons;
@@ -1256,7 +1265,7 @@ export class SpecViewerProvider {
       );
     }
 
-    const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(resolvedType, featureCtx?.currentStep);
+    const enhancementButtons = this.isWorktreeSpec(specDirectory) ? [] : this.resolveEnhancementButtons(resolvedType, featureCtx);
 
     const newestActivityMs = await this.computeNewestActivityMs(specDirectory);
     const derived = computePanelDerivedState(
