@@ -34,7 +34,7 @@ A lane groups its nodes into phases. Anything your project changed carries the s
 | A diamond | The node can stop the run |
 | **Held**, in a node's details | The node can't be reordered, because a later node reads what it writes |
 | `via <extension>` | A hook an installed extension attached |
-| `+` on a dashed rule | Attach a hook there, or open the phase menu |
+| **+ before**, **+ after**, when you point at a node | Add a hook there |
 
 The header's **⋯** menu counts the steps, phases, nodes and hooks of the whole workflow. **Review**, on the bar at the foot, lists each step that differs, with **Show** to go to it.
 
@@ -58,7 +58,7 @@ Click a node for its details, then **Edit node** to open its panel. **Edit** and
   caption="A node's panel: the instructions, then what it writes and what it needs."
 />
 
-To reorder, drag the node by its grip, or press **Move…** in the node's popover and pick a place. A place the run would refuse is greyed out with the reason, such as a node that reads the one above it. **Remove from the run** keeps the file, and the lane shows a struck row with **Undo** until the next change.
+To reorder, drag the node by its grip, or choose **More > Move…** in the node's popover and pick a place. A place the run would refuse is greyed out with the reason, such as a node that reads the one above it. **Remove from the run** keeps the file, and the lane shows a struck row with **Undo** until the next change.
 
 <DocFigure src="builder-move-to-phase.png" caption="The Order row on a node, with the phase list open." />
 
@@ -147,7 +147,7 @@ commands:
 
 `handoff` and `implement-exec` are the anchors. An anchor is a node id, a phase name or the step's own name. `background: true` starts a hook without waiting for it, which suits tests and notifications and nothing that writes the run record.
 
-The extension ships four nodes you can attach with `ref:`, covered in [Plan blocks](/docs/steps/plan-blocks).
+The extension ships five nodes you can attach with `ref:`. Four are covered in [Plan blocks](/docs/steps/plan-blocks). The fifth, `debug-timing`, times a step: attach it to that step and build, and each run records when every named part of the step ended. Take it out and build again to stop.
 
 Nothing executes `companion.yml`. Your assistant reads it at run time, so a check that must never be skipped belongs in CI.
 
@@ -164,7 +164,7 @@ Spec Kit's own lifecycle hooks (`before_plan`, `after_specify`) live in `.specif
 
 ## Where a verdict routes
 
-`specify` ends with `classify-size`, the one branch in the pipeline. As shipped, `simple` skips `plan` and `tasks`, and `oversized` prints a notice before running everything. **Change the routing**, at the foot of the lane, opens one row per answer and writes only what you changed:
+`specify` ends with `classify-size`, the one branch in the pipeline. As shipped, `simple` skips `plan` and `tasks`, and `oversized` prints a notice before running everything. Press **Routing** under that node's card, then **Change the routing**. It opens one row per answer and writes only what you changed:
 
 ```yaml
 commands:
@@ -227,7 +227,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
 
 ## Build
 
-The header counts the changes that are not built yet, and a bar at the foot of the board says the same. **Build**, on the bar or in the header, writes the command files your assistant loads. **Review** on the bar lists what changed and flags a hook that can't run. **Preview build**, in the header menu, lists which commands would change and writes nothing. When the build finishes the bar says **Built** for a few seconds. A failed build names the step and leaves the working commands as they were.
+The header says when changes are not built yet, and a bar at the foot of the board says the same. Before the first build it also counts them. **Build**, on the bar or in the header, writes the command files your assistant loads. **Review** on the bar lists what changed and flags a hook that can't run. **Preview build**, in the header menu, lists which commands would change and writes nothing. When the build finishes the bar says **Built** for a few seconds. A failed build names the step and leaves the working commands as they were.
 
 ## The pipeline's files
 
@@ -254,7 +254,7 @@ The header counts the changes that are not built yet, and a bar at the foot of t
 
 ## On a stock Spec Kit project
 
-Without the Companion extension for Spec Kit, the board draws the project's own workflow: `.specify/workflows/` when one is installed, otherwise the `/speckit.*` commands your assistant has. **Build** is disabled and nothing is written under `.specify/companion/`. A hook's checkbox sets `enabled` for it in `.specify/extensions.yml`, and a document shape row opens the Documents modal. **Override in this project** copies the template in use to `.specify/templates/overrides/` and opens your copy, **View** opens any other layer read-only, and **Remove override** deletes your copy after a confirm.
+Without the Companion extension for Spec Kit, the board draws the project's own workflow: `.specify/workflows/` when one is installed, otherwise the `/speckit.*` commands your assistant has. There is no **Build**: changes apply at once, and nothing is written under `.specify/companion/`. A hook's switch sets `enabled` for it in `.specify/extensions.yml`, and a file under **Documents** opens the Documents window. **Override in this project** copies the template in use to `.specify/templates/overrides/` and opens your copy, **View** opens any other layer read-only, and **Remove override** deletes your copy after a confirm.
 
 Each kind of step reads as what it is: a command, a prompt for your assistant, a shell line, a branch, a loop, or a review. A review shows its message, its answers and what a rejection does. A branch or a loop shows the steps it holds, with their hooks. A step one of your overlays under `.specify/workflows/overlays/` added, changed or removed says which overlay did it, and a workflow that is turned off says so.
 

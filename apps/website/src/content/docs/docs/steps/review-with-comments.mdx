@@ -18,9 +18,9 @@ It works the same on the spec, the plan and the task list, at any step.
 
 ## Comment on a line
 
-You can comment on paragraphs, headings, list items, tasks, blockquotes, requirement rows and acceptance scenarios. Code blocks, tables and Mermaid diagrams take no comments, so comment on the heading or paragraph above them. A paragraph wrapped over several lines in the file counts as one line.
+You can comment on paragraphs, headings, list items, tasks, blockquotes, requirement rows and acceptance scenarios. Plain code blocks, tables and Mermaid diagrams take no comments, so comment on the heading or paragraph above them. [Plan blocks](/docs/steps/plan-blocks) do take comments. A paragraph wrapped over several lines in the file counts as one line.
 
-The composer offers a quick action that fills in suggested wording for the kind of line you're on, such as **Suggest removing task**. On a task line, **Toggle** flips the task's checkbox.
+The composer has a quick action for the kind of line you're on, such as **Suggest removing task**. Press it and the comment is added as pending, with nothing to type. On a task line, **Toggle** flips the task's checkbox.
 
 Expand a card to **Edit** or **Delete** it. Editing keeps the comment's place and status.
 
@@ -28,7 +28,9 @@ Expand a card to **Edit** or **Delete** it. Editing keeps the comment's place an
 
 ## Send the pending comments
 
-**Refine (N)** shows in the footer once N comments are pending. **Refine** on any pending card does the same thing.
+**Refine (N)** shows in the footer once N comments are pending. **Refine** on a pending card sends only that comment, and the others stay pending.
+
+On a **Decisions needed** card, **Overrule** and **Answer** open a text box in the row you pressed. What you save becomes a pending comment, so press **Refine** to send it. **Keep** records your decision and sends nothing. The question a plan stopped at is different: its answer goes to your assistant at once.
 
 <p class="not-content"><img src={refine.src} width={Math.round(refine.width / 2)} height={Math.round(refine.height / 2)} alt="The viewer footer with Regenerate, a Refine (1) button and Plan." /></p>
 
@@ -40,6 +42,6 @@ The sent comments change to **Applied** and stay as history. Applied means sent,
 
 Comments are written to `.spec-context.json` in the spec's folder, so committing that file takes the review along with the branch. The viewer creates the file when the spec is first opened, and a comment can't be saved without it.
 
-A comment follows its block of text and not a line number. If the block is edited away, the comment stays listed with its status in the Activity list under Run log on [the Overview](/docs/results/the-overview).
+A comment follows its block of text and not a line number. If the block is edited away, the comment stays listed with its status in **Review comments**, under Run log on [the Overview](/docs/results/the-overview).
 
 A completed spec still takes comments and Refine, and stays completed. On an archived spec the cards stay readable, and Refine, Edit and Delete are gone.

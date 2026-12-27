@@ -46,7 +46,7 @@ Set its inputs as JavaScript properties, not HTML attributes.
 | `taskCounts` | `{ checked, total }` for the task bar |
 | `tasksMarkdown` | The text of `tasks.md`. With it, each requirement says Covered, Planned or Untested. `null` without one. |
 | `specTitle` | The spec's title. Read from `spec.md` when you leave it out. |
-| `links` | The specs this one extends, replaces or is followed by, and their decisions. Build it with `linksOf` from `speckit-viewer/core/specLineage`. |
+| `links` | The specs this one extends, replaces or is followed by, the decisions of the earlier ones, and the slices of a split change. Build it with `linksOf` from `speckit-viewer/core/specLineage`. |
 | `facts` | What converge found, which checks are out of date, which document changed since its review, and the question a plan stopped at. Build it in Node with `factsOf` from `speckit-viewer/node`. |
 
 The element moves between documents on its own. Everything else it says as a `speckit-action` event, with the action in `event.detail`.
