@@ -1,0 +1,154 @@
+{
+  "workflow": "companion",
+  "specName": "The Claude Code mod says and counts what the Overview does",
+  "branch": "1276-mod-words",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:14:51.773Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.058Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.398Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.399Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.400Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.401Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:14:55.625Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:14:55.899Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:14:56.260Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:14:56.298Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T03:15:49.093Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T03:15:49.530Z"
+    }
+  ],
+  "request": "The Claude Code mod uses the same words and counts\n\nPart of #1261.\n\nThe mod names two sections differently from every other place, and leaves out what is in doubt.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| It says \"Expectations\" and \"Verified\" where everything else says \"Scope\" and \"Checks\" | `apps/claude-mod/hooks/register.js:598-617` |\n| It counts requirements with tests, and not the assumed or weak ones | `apps/claude-mod/hooks/board.js:347` |\n\n## Done when\n\n- The same section names as the Overview.\n- The same counts as the Overview, from the same code.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Use the shared core that `spec-rules.mjs` builds. Do not count again.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "A list of the requirements in the mod"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The mod MUST use the Overview's names for the two sections."
+    },
+    "FR-002": {
+      "title": "The mod MUST take its requirement and check counts from the shared core."
+    },
+    "FR-003": {
+      "title": "The mod MUST name how many requirements are in doubt and why."
+    }
+  },
+  "intent": "Make the mod's Overview tab use the Overview's names and counts",
+  "size": "simple",
+  "source": "#1276",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The tab says Scope and Checks",
+      "files": [
+        "apps/claude-mod/hooks/register.js"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "The counts come from the shared core, with the ones in doubt named",
+      "files": [
+        "apps/claude-mod/hooks/board.js",
+        "apps/claude-mod/hooks/register.js"
+      ]
+    }
+  },
+  "verified": [
+    {
+      "what": "The mod counts what the Overview counts",
+      "command": "claude plugin test apps/claude-mod",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": " 78 pass ·  0 fail · Ran 78 tests across 9 files. [1.19s]",
+      "commit": "0fe8fe28",
+      "tree": "893830a0c29bbdb09c7f5574a9349662e4af34f1"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T03:15:49.176Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T03:15:49.297Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T03:15:49.732Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

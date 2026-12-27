@@ -429,6 +429,21 @@ function clarificationsIn(markdown) {
 }
 
 // packages/viewer/src/core/checkResults.ts
+function checkOutcome(check) {
+  if (check.source !== "derived") return "reported";
+  if (check.exitCode === void 0) return "ran";
+  return check.exitCode === 0 ? "passed" : "failed";
+}
+var ORDER = ["failed", "passed", "ran", "reported"];
+function checkCounts(checks) {
+  const counts = { failed: 0, passed: 0, ran: 0, reported: 0 };
+  for (const check of checks) counts[checkOutcome(check)]++;
+  return counts;
+}
+function checksSummary(checks) {
+  const counts = checkCounts(checks);
+  return ORDER.filter((o) => counts[o] > 0).map((o) => `${counts[o]} ${o}`).join(" \xB7 ");
+}
 var HOME = /(?<![\w.-])(?:(?:[A-Za-z]:|\/[a-z])?\/Users\/[^/\\\s:'"]+|\/home\/[^/\\\s:'"]+(?=\/)|[A-Za-z]:\\Users\\(?:[^\\/:&'"\n]+(?=\\)|[^\\/\s:'"]+))/g;
 function withoutHomeFolder(text) {
   return text.replace(HOME, "~");
@@ -897,6 +912,50 @@ function markStaleChecks(verified, counts) {
   );
 }
 
+// packages/viewer/src/core/coverageState.ts
+function coverageState(row) {
+  if (row.missingTests?.length) return "missing";
+  if (row.weak) return "weak";
+  if (row.tests.length > 0) return "tested";
+  return row.assumes ? "assumed" : "untraced";
+}
+function isTraced(row) {
+  return coverageState(row) !== "untraced";
+}
+
+// packages/viewer/src/core/activityHeroModel.ts
+function checksFact(checks) {
+  const { failed, passed, ran, reported } = checkCounts(checks);
+  const run = failed + passed + ran;
+  const noun = (n) => `${n} check${n === 1 ? "" : "s"}`;
+  if (failed > 0) return { value: run === failed ? `${noun(failed)} failed` : `${failed} of ${noun(run)} failed`, warning: true };
+  const stale = checks.filter((v) => (v.changedSince ?? 0) > 0).length;
+  if (passed > 0) return { value: `${noun(passed)} passed${stale > 0 ? `, ${stale} out of date` : ""}`, warning: stale > 0 };
+  if (ran > 0) return { value: `${noun(ran)} ran`, warning: false };
+  return { value: `${noun(reported)} reported`, warning: false };
+}
+function heroStats(state) {
+  const stats = {};
+  if (state.coverage && state.coverage.length > 0) {
+    stats.coverageTotal = state.coverage.length;
+    stats.covered = state.coverage.filter(isTraced).length;
+    stats.assumed = state.coverage.filter((row) => coverageState(row) === "assumed").length;
+  }
+  if (state.verified && state.verified.length > 0) {
+    stats.checks = checksFact(state.verified);
+  }
+  const open = (state.concerns ?? []).filter((c) => !c.resolved).length;
+  if (open > 0) stats.concerns = open;
+  let trusted = 0;
+  for (const entry of Object.values(state.stepHistory ?? {})) {
+    if (!entry.durationTrusted || !entry.completedAt) continue;
+    const span = new Date(entry.completedAt).getTime() - new Date(entry.startedAt).getTime();
+    if (Number.isFinite(span) && span > 0) trusted += span;
+  }
+  if (trusted > 0) stats.trustedActiveMs = trusted;
+  return stats;
+}
+
 // packages/viewer/src/core/planQuestion.ts
 var OPEN_DECIDE = /\bDecide\W.*?\[NEEDS CLARIFICATION:?\s*((?:[^[\]]|\[[^[\]]*\])*)/i;
 var RULE = /follow the rule or make an exception/i;
@@ -1345,14 +1404,17 @@ export {
   STEP_STATUS,
   applyVerifyResult,
   checksStillRunning,
+  checksSummary,
   clarificationsIn,
   constitutionNeedsSetup,
   countTaskCheckboxes,
+  coverageState,
   deriveStepHistory,
   deriveTimingSummary,
   deriveViewerState,
   failedStepsPrompt,
   formatElapsed,
+  heroStats,
   isRoadmapParent,
   isStalenessRelevant,
   layoutSpecChain,
