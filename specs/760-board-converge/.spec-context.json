@@ -2,8 +2,8 @@
   "workflow": "companion",
   "specName": "The Copilot board stops offering converge again, and fits when narrowed",
   "branch": "1275-board-converge",
-  "currentStep": "implement",
-  "status": "implemented",
+  "currentStep": "converge",
+  "status": "completed",
   "history": [
     {
       "step": "specify",
@@ -92,6 +92,20 @@
       "kind": "complete",
       "by": "ai",
       "at": "2026-12-27T02:24:35.087Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:26:50.018Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:26:58.542Z"
     }
   ],
   "request": "The Copilot board stops offering converge again, and fits when narrowed\n\nPart of #1261.\n\nTwo faults that show only on the board.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| In a plain Spec Kit project the board keeps offering converge after it ran | `apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs:214` |\n| The board is cut off after the pane is narrowed | `apps/copilot-canvas/README.md:49` lists it as a known limit |\n\n## Done when\n\n- After converge ran with nothing left to do, the board says the spec is done.\n- The board fits a pane that was narrowed. If that is a fault of the Copilot app, the pull request shows how that was checked.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- Stock converge adds tasks to `tasks.md` when it finds work. Decide what counts as \"ran\" from what stock Spec Kit writes.\n\n</details>",
@@ -116,7 +130,7 @@
   "intent": "The board says a spec is done after converge, and fits a narrowed pane",
   "size": "simple",
   "source": "#1275",
-  "currentTask": "T004",
+  "currentTask": null,
   "task_summaries": {
     "T001": {
       "status": "DONE",
@@ -165,6 +179,16 @@
       "result": "# skipped 0 · # todo 0 · # duration_ms 4266.393042",
       "commit": "b5273802",
       "tree": "f68e25cc03cf2b509225b3eb752d8238e2aef242"
+    }
+  ],
+  "convergeStartedAt": "2026-12-27T02:26:50.065Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T02:26:50.118Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T02:26:58.629Z",
+      "added": [],
+      "completed": true
     }
   ]
 }
