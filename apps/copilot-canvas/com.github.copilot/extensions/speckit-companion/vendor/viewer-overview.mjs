@@ -2770,6 +2770,9 @@ function OverviewTiming({ state }) {
     ] })
   ] });
 }
+function prose(text) {
+  return text.split(/`([^`]+)`/).map((part, i5) => i5 % 2 ? /* @__PURE__ */ u3("code", { class: "dossier-code", children: part }, i5) : part);
+}
 function plural(n3, word) {
   return `${n3} ${word}${n3 === 1 ? "" : "s"}`;
 }
@@ -2830,7 +2833,7 @@ function ConvergeCard({ state }) {
       /* @__PURE__ */ u3("p", { class: "dossier-converge__lead", children: "Converge checked the code against the spec, plan and tasks, and added these to the end of tasks.md. The spec did not change. Implement them, and converge runs again." }),
       /* @__PURE__ */ u3("ul", { class: "dossier-converge__tasks", children: c6.addedTasks.map((t4) => /* @__PURE__ */ u3("li", { class: t4.checked ? "is-done" : void 0, children: [
         /* @__PURE__ */ u3("code", { children: t4.id }),
-        /* @__PURE__ */ u3("span", { children: t4.title })
+        /* @__PURE__ */ u3("span", { children: prose(t4.title) })
       ] }, t4.id)) })
     ] });
   }
@@ -2888,7 +2891,7 @@ function IntentSection({ state }) {
   if (!hasIntentContent && !hasTiming) return null;
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Steps", children: [
     hasIntentContent && /* @__PURE__ */ u3("p", { class: "dossier-kicker", children: "Intent" }),
-    intent && /* @__PURE__ */ u3("p", { class: "dossier-intent__statement", children: intent }),
+    intent && /* @__PURE__ */ u3("p", { class: "dossier-intent__statement", children: prose(intent) }),
     request && /* @__PURE__ */ u3("div", { class: "dossier-intent__request", ref: (el) => {
       if (el) resolveLedgerRefs(el);
     }, dangerouslySetInnerHTML: { __html: renderRequest(request) } }),
@@ -2898,7 +2901,7 @@ function IntentSection({ state }) {
       (approach || livingSpecs && livingSpecsCount > 0) && /* @__PURE__ */ u3("div", { class: "dossier-intent__approach", children: [
         approach && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Approach" }),
-          /* @__PURE__ */ u3("p", { children: approach })
+          /* @__PURE__ */ u3("p", { children: prose(approach) })
         ] }),
         livingSpecs && livingSpecsCount > 0 && /* @__PURE__ */ u3("div", { class: "dossier-intent__living-specs", children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Living specs" }),
@@ -2912,7 +2915,10 @@ function IntentSection({ state }) {
         ] }),
         amendments && amendments.length > 0 && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Amended" }),
-          /* @__PURE__ */ u3("p", { children: `${amendments.length} ${amendments.length === 1 ? "time" : "times"} \xB7 last: ${amendments[amendments.length - 1]?.what ?? ""}` })
+          /* @__PURE__ */ u3("p", { children: [
+            `${amendments.length} ${amendments.length === 1 ? "time" : "times"} \xB7 last: `,
+            prose(amendments[amendments.length - 1]?.what ?? "")
+          ] })
         ] }),
         areas.length > 0 && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: areas.length === 1 ? "Working area" : "Working areas" }),
@@ -2949,11 +2955,11 @@ function ExpectationsSection({ state }) {
     /* @__PURE__ */ u3("div", { class: "dossier-fence-grid", children: [
       constraints.length > 0 && /* @__PURE__ */ u3("div", { class: "dossier-fence dossier-fence--scope", children: [
         /* @__PURE__ */ u3("h3", { children: "Must stay true" }),
-        /* @__PURE__ */ u3("ul", { children: constraints.map((item) => /* @__PURE__ */ u3("li", { children: item }, item)) })
+        /* @__PURE__ */ u3("ul", { children: constraints.map((item) => /* @__PURE__ */ u3("li", { children: prose(item) }, item)) })
       ] }),
       outOfScope.length > 0 && /* @__PURE__ */ u3("div", { class: "dossier-fence dossier-fence--out", children: [
         /* @__PURE__ */ u3("h3", { children: "Left out on purpose" }),
-        /* @__PURE__ */ u3("ul", { children: outOfScope.map((item) => /* @__PURE__ */ u3("li", { children: item }, item)) })
+        /* @__PURE__ */ u3("ul", { children: outOfScope.map((item) => /* @__PURE__ */ u3("li", { children: prose(item) }, item)) })
       ] })
     ] })
   ] });
@@ -2970,7 +2976,7 @@ function CloseOutLines({ state }) {
     state.leastSure && /* @__PURE__ */ u3("p", { children: [
       /* @__PURE__ */ u3("b", { children: "Least sure about" }),
       " ",
-      state.leastSure
+      prose(state.leastSure)
     ] })
   ] });
 }
@@ -3040,7 +3046,7 @@ function EvidenceRows({ items }) {
       /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS3[look] }),
       /* @__PURE__ */ u3("div", { class: "dossier-evidence__body", children: [
         /* @__PURE__ */ u3("h3", { children: [
-          v6.what,
+          prose(v6.what),
           isStale && /* @__PURE__ */ u3("span", { class: "dossier-evidence__stale", children: "OUT OF DATE" })
         ] }),
         line && /* @__PURE__ */ u3("p", { children: [
@@ -3064,11 +3070,11 @@ function ConcernRows({ items }) {
   return /* @__PURE__ */ u3("ul", { class: "dossier-concerns", children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
     /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
     /* @__PURE__ */ u3("div", { children: [
-      /* @__PURE__ */ u3("p", { children: c6.note }),
+      /* @__PURE__ */ u3("p", { children: prose(c6.note) }),
       c6.resolved && /* @__PURE__ */ u3("p", { children: [
         /* @__PURE__ */ u3("b", { children: "Solved" }),
         " ",
-        c6.resolved.how
+        prose(c6.resolved.how)
       ] })
     ] })
   ] }, i5)) });
@@ -3112,7 +3118,7 @@ function whoWhen(by, at) {
 }
 function Decision({ d: d5, num }) {
   const answered = d5.by ? whoWhen(d5.by, d5.at) : [];
-  const heading = /* @__PURE__ */ u3("h3", { children: d5.decision });
+  const heading = /* @__PURE__ */ u3("h3", { children: prose(d5.decision) });
   return /* @__PURE__ */ u3("article", { class: "dossier-decision", children: [
     /* @__PURE__ */ u3("span", { class: "dossier-decision__num", "aria-hidden": "true", children: /^D\d+$/.test(d5.id ?? "") ? d5.id : num }),
     /* @__PURE__ */ u3("div", { children: [
@@ -3123,15 +3129,15 @@ function Decision({ d: d5, num }) {
       d5.why && /* @__PURE__ */ u3("p", { children: [
         /* @__PURE__ */ u3("b", { children: "Why" }),
         " ",
-        d5.why
+        prose(d5.why)
       ] }),
       d5.rejected && /* @__PURE__ */ u3("p", { class: "dossier-decision__rejected", children: [
         /* @__PURE__ */ u3("b", { children: "Turned down" }),
         " ",
-        d5.rejected
+        prose(d5.rejected)
       ] }),
       d5.earlier && d5.earlier.length > 0 && /* @__PURE__ */ u3("ul", { class: "dossier-decision__earlier", children: d5.earlier.map((e4, i5) => /* @__PURE__ */ u3("li", { children: [
-        /* @__PURE__ */ u3("s", { children: e4.decision }),
+        /* @__PURE__ */ u3("s", { children: prose(e4.decision) }),
         /* @__PURE__ */ u3("span", { class: "dossier-decision__meta", children: ["before", ...whoWhen(e4.by, e4.at)].join(" \xB7 ") })
       ] }, i5)) })
     ] })
@@ -3196,7 +3202,7 @@ function CoverageRow({ row }) {
   return /* @__PURE__ */ u3("article", { class: "dossier-coverage__row", children: [
     /* @__PURE__ */ u3("div", { class: "dossier-coverage__req", children: [
       /* @__PURE__ */ u3("div", { children: /* @__PURE__ */ u3(IdRef, { id: row.req }) }),
-      row.title && /* @__PURE__ */ u3("span", { children: row.title }),
+      row.title && /* @__PURE__ */ u3("span", { children: prose(row.title) }),
       row.weak && /* @__PURE__ */ u3("span", { class: "dossier-coverage__assumes", children: "its test missed a bug put there on purpose" }),
       row.assumes && /* @__PURE__ */ u3("span", { class: "dossier-coverage__assumes", children: row.assumes })
     ] }),

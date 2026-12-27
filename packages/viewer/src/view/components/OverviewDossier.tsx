@@ -121,6 +121,11 @@ export function OverviewTiming({ state }: { state: ViewerState }) {
     );
 }
 
+/** Recorded text with its `code` spans drawn as code, as the documents draw them. */
+function prose(text: string): ComponentChildren {
+    return text.split(/`([^`]+)`/).map((part, i) => (i % 2 ? <code key={i} class="dossier-code">{part}</code> : part));
+}
+
 function plural(n: number, word: string): string {
     return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
@@ -203,7 +208,7 @@ export function ConvergeCard({ state }: { state: ViewerState }) {
                     {c.addedTasks.map(t => (
                         <li key={t.id} class={t.checked ? 'is-done' : undefined}>
                             <code>{t.id}</code>
-                            <span>{t.title}</span>
+                            <span>{prose(t.title)}</span>
                         </li>
                     ))}
                 </ul>
@@ -294,7 +299,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
     return (
         <section class="dossier-intent" aria-label={hasIntentContent ? 'Intent' : 'Steps'}>
             {hasIntentContent && <p class="dossier-kicker">Intent</p>}
-            {intent && <p class="dossier-intent__statement">{intent}</p>}
+            {intent && <p class="dossier-intent__statement">{prose(intent)}</p>}
             {request && (
                 <div class="dossier-intent__request" ref={(el) => { if (el) resolveLedgerRefs(el); }} dangerouslySetInnerHTML={{ __html: renderRequest(request) }} />
             )}
@@ -307,7 +312,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             {approach && (
                                 <>
                                     <span class="dossier-meta-label">Approach</span>
-                                    <p>{approach}</p>
+                                    <p>{prose(approach)}</p>
                                 </>
                             )}
                             {livingSpecs && livingSpecsCount > 0 && (
@@ -329,7 +334,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             {amendments && amendments.length > 0 && (
                                 <>
                                     <span class="dossier-meta-label">Amended</span>
-                                    <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: ${amendments[amendments.length - 1]?.what ?? ''}`}</p>
+                                    <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: `}{prose(amendments[amendments.length - 1]?.what ?? '')}</p>
                                 </>
                             )}
                             {areas.length > 0 && (
@@ -376,7 +381,7 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
                     <div class="dossier-fence dossier-fence--scope">
                         <h3>Must stay true</h3>
                         <ul>
-                            {constraints.map(item => <li key={item}>{item}</li>)}
+                            {constraints.map(item => <li key={item}>{prose(item)}</li>)}
                         </ul>
                     </div>
                 )}
@@ -384,7 +389,7 @@ export function ExpectationsSection({ state }: { state: ViewerState }) {
                     <div class="dossier-fence dossier-fence--out">
                         <h3>Left out on purpose</h3>
                         <ul>
-                            {outOfScope.map(item => <li key={item}>{item}</li>)}
+                            {outOfScope.map(item => <li key={item}>{prose(item)}</li>)}
                         </ul>
                     </div>
                 )}
@@ -404,7 +409,7 @@ function CloseOutLines({ state }: { state: ViewerState }) {
                     <b>Requirements check</b> {requirementsCheckLine(check)}
                 </p>
             )}
-            {state.leastSure && <p><b>Least sure about</b> {state.leastSure}</p>}
+            {state.leastSure && <p><b>Least sure about</b> {prose(state.leastSure)}</p>}
         </div>
     );
 }
@@ -504,7 +509,7 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
                         <span class={`dossier-check dossier-check--${look}`} aria-hidden="true">{look === 'ran' && v.result ? '–' : MARKS[look]}</span>
                         <div class="dossier-evidence__body">
                             <h3>
-                                {v.what}
+                                {prose(v.what)}
                                 {isStale && <span class="dossier-evidence__stale">OUT OF DATE</span>}
                             </h3>
                             {line && <p><b class={`dossier-evidence__word is-${outcome}`}>{line.word}</b>{line.rest}</p>}
@@ -538,8 +543,8 @@ function ConcernRows({ items }: { items: NonNullable<ViewerState['concerns']> })
                 <li key={i}>
                     <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>
                     <div>
-                        <p>{c.note}</p>
-                        {c.resolved && <p><b>Solved</b> {c.resolved.how}</p>}
+                        <p>{prose(c.note)}</p>
+                        {c.resolved && <p><b>Solved</b> {prose(c.resolved.how)}</p>}
                     </div>
                 </li>
             ))}
@@ -584,7 +589,7 @@ function whoWhen(by?: string, at?: string): string[] {
 
 function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]; num: number }) {
     const answered = d.by ? whoWhen(d.by, d.at) : [];
-    const heading = <h3>{d.decision}</h3>;
+    const heading = <h3>{prose(d.decision)}</h3>;
     return (
         <article class="dossier-decision">
             <span class="dossier-decision__num" aria-hidden="true">
@@ -597,13 +602,13 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
                         <span class="dossier-decision__meta">{answered.join(' · ')}</span>
                     </div>
                 ) : heading}
-                {d.why && <p><b>Why</b> {d.why}</p>}
-                {d.rejected && <p class="dossier-decision__rejected"><b>Turned down</b> {d.rejected}</p>}
+                {d.why && <p><b>Why</b> {prose(d.why)}</p>}
+                {d.rejected && <p class="dossier-decision__rejected"><b>Turned down</b> {prose(d.rejected)}</p>}
                 {d.earlier && d.earlier.length > 0 && (
                     <ul class="dossier-decision__earlier">
                         {d.earlier.map((e, i) => (
                             <li key={i}>
-                                <s>{e.decision}</s>
+                                <s>{prose(e.decision)}</s>
                                 <span class="dossier-decision__meta">
                                     {['before', ...whoWhen(e.by, e.at)].join(' · ')}
                                 </span>
@@ -696,7 +701,7 @@ function CoverageRow({ row }: { row: NonNullable<ViewerState['coverage']>[number
         <article class="dossier-coverage__row">
             <div class="dossier-coverage__req">
                 <div><IdRef id={row.req} /></div>
-                {row.title && <span>{row.title}</span>}
+                {row.title && <span>{prose(row.title)}</span>}
                 {row.weak && <span class="dossier-coverage__assumes">its test missed a bug put there on purpose</span>}
                 {row.assumes && <span class="dossier-coverage__assumes">{row.assumes}</span>}
             </div>

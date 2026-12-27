@@ -40,6 +40,7 @@
 }
 
 .editor-context-text {
+    color: var(--sk-text-secondary);
     font-style: italic;
 }
 
@@ -169,7 +170,7 @@
 .editor-cancel {
     background: transparent;
     border: none;
-    color: var(--sk-text-muted);
+    color: var(--sk-text-secondary);
 }
 
 .editor-cancel:hover {
