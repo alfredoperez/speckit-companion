@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { askedElsewhere } from '../asking';
 import type { IdeaDecision } from '../reportPageModel';
-import { buildIdeaDecision } from '../ideaDecision';
+import { buildIdeaDecision, unmarkedBlockingQuestions } from '../ideaDecision';
 
 const FIXTURES = path.resolve(__dirname, '../../../../tests/fixtures');
 
@@ -112,14 +112,25 @@ describe('buildIdeaDecision', () => {
                     '## Verdict & Rationale\n\nNot yet.\n\n## If needs-clarification\n\n- **Blocking questions**:\n  - Who asked?\n  - How often?\n- **Revisit stage**: shape'
                 )
             );
-            expect(rows(built?.closing)).toEqual(['Who asked?', 'How often?']);
+            expect(rows(built?.closing)).toEqual(['Who asked? Answer', 'How often? Answer']);
             expect(built?.closing).toMatchObject({ questionCount: 2, revisit: 'concept' });
+        });
+
+        it('names the questions its file does not mark, so an answer to one is accepted', () => {
+            const asks = (text: string) => unmarkedBlockingQuestions(decision('needs-clarification', `## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: ${text}\n- **Revisit stage**: define`));
+            expect(asks('Who asked?')).toEqual(['Who asked?']);
+            expect(asks('[NEEDS CLARIFICATION: Who?]\n  - it matters')).toEqual([]);
+            expect(asks('[NEEDS CLARIFICATION: Who?]\n  - it matters\n  - And when?')).toEqual(['And when?']);
+            expect(asks('None, or is there one?')).toEqual(['None, or is there one?']);
+            expect(asks('None so far.')).toEqual([]);
         });
 
         it.each([
             ['a question with its reasons under it', '[NEEDS CLARIFICATION: Who?]\n  - it matters', ['Who? Answer', 'it matters'], 1],
             ['questions between semicolons', '[NEEDS CLARIFICATION: Who?]; [NEEDS CLARIFICATION: Why?]', ['Who? Answer', 'Why? Answer'], 2],
-            ['an empty marker', '\n  - [NEEDS CLARIFICATION: ]\n  - Who?', ['Who?'], 1],
+            ['an empty marker', '\n  - [NEEDS CLARIFICATION: ]\n  - Who?', ['Who? Answer'], 1],
+            ['a question with brackets in it', 'Is [inferred] right?', ['Is [inferred] right? Answer'], 1],
+            ['a line that leads into the list', 'Two things:\n  - Who?\n  - Why?', ['Two things:', 'Who? Answer', 'Why? Answer'], 2],
         ])('reads %s', (_name, text, expected, count) => {
             const built = buildIdeaDecision(decision('needs-clarification', `## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: ${text}\n- **Revisit stage**: define`));
             expect(rows(built?.closing)).toEqual(expected);
@@ -140,7 +151,7 @@ describe('buildIdeaDecision', () => {
                     '## Scorecard\n\n## If needs-clarification\n\n- **Blocking questions**: Who asked?\n- **Revisit stage**: intake | research | define | shape'
                 )
             );
-            expect(rows(built?.closing)).toEqual(['Who asked?']);
+            expect(rows(built?.closing)).toEqual(['Who asked? Answer']);
             expect(built?.closing).not.toHaveProperty('revisit');
         });
 

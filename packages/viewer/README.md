@@ -78,9 +78,9 @@ The Preact view passes the same objects to `setActionHandler`, and these too, be
 | `type` | Payload | The reader |
 | --- | --- | --- |
 | `answerPlan` | `answer?` | Answered the question a plan stopped at. Without `answer`, ask for their own words. |
-| `reviewChoice` | `field`, `choice`, `lineNum`, `lineContent` | Pressed Keep, Overrule or Answer on a decision |
+| `reviewChoice` | `field`, `choice`, `lineNum`, `lineContent`, `text?` | Pressed Keep, Overrule or Answer on a decision. Overrule or Answer without `text`: ask for their words. |
 | `pickOption` | `option`, `lineNum`, `lineContent` | Picked an option on the decision card |
-| `verifyResult` | `step`, `result`, `lineNum` | Marked a check by hand as pass, fail or skip |
+| `verifyResult` | `step`, `result`, `lineNum`, `note?` | Marked a check by hand as pass, fail or skip. Fail or skip without `note`: ask for their words. |
 | `clarify` | `command?` | Pressed the open questions |
 | `openIdea` | `folder` | Pressed the idea a spec came from |
 | `showTerminal` | | Asked for the terminal of a run |

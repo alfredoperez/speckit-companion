@@ -81,6 +81,7 @@ import { answerReviewGate, coerceGateVerdict } from "../bugs/engineGate";
 import { answerRun, leaveRun } from "../workflow-runs/runCommands";
 import { questionKey } from "../reports/asking";
 import { clarificationsIn } from "../reports/clarifications";
+import { unmarkedBlockingQuestions } from "../reports/ideaDecision";
 import { buildAnswerPrompt, stageReportAnswer } from "../reports/reportAnswers";
 import type { ReviewComment, ReviewCommentDoc } from "../../core/types/specContext";
 import {
@@ -843,7 +844,13 @@ async function handleToggleCheckbox(
 
 type MessageOf<T extends ViewerToExtensionMessage["type"]> = Extract<ViewerToExtensionMessage, { type: T }>;
 
-/** Pass ticks the step, Fail asks what went wrong for "What did not work", Skip asks why for "Skipped", none clears them all. */
+/** What a person typed on the page, or undefined when nothing usable came. */
+function typedWords(value: unknown): string | undefined {
+  const text = typeof value === "string" ? value.trim() : "";
+  return text && text.length <= MAX_ANSWER_LENGTH ? text : undefined;
+}
+
+/** Pass ticks the step, Fail writes its note under "What did not work", Skip under "Skipped", none clears them all. */
 async function handleVerifyResult(
   specDirectory: string,
   msg: MessageOf<"verifyResult">,
@@ -858,20 +865,10 @@ async function handleVerifyResult(
   if (!doc?.exists || path.basename(doc.filePath) !== "verify.md" || !lineNum || !step) return;
   if (msg.result !== "pass" && msg.result !== "fail" && msg.result !== "skip" && msg.result !== "none") return;
 
-  let note = "";
-  if (msg.result === "fail" || msg.result === "skip") {
-    const fail = msg.result === "fail";
-    const answer = await vscode.window.showInputBox({
-      title: fail ? `What did not work in step ${step}?` : `Why skip step ${step}?`,
-      prompt: fail ? 'Written under "What did not work" in verify.md.' : 'Written under "Skipped" in verify.md. A skipped step never counts as passed.',
-      ignoreFocusOut: true,
-      validateInput: (value) => (value.trim() ? undefined : fail ? "Say what you saw." : "Say why it cannot be run."),
-    });
-    if (answer === undefined || !answer.trim()) {
-      await resend();
-      return;
-    }
-    note = answer;
+  const note = msg.result === "fail" || msg.result === "skip" ? typedWords(msg.note) : "";
+  if (note === undefined) {
+    await resend();
+    return;
   }
 
   try {
@@ -929,13 +926,8 @@ async function handleReviewChoice(
   }
 
   const overrule = msg.choice === "overrule";
-  const text = await vscode.window.showInputBox({
-    title: overrule ? "Why overrule this?" : "Your answer",
-    prompt: content,
-    ignoreFocusOut: true,
-    validateInput: (value) => (value.trim() ? undefined : "Write it, or press Escape."),
-  });
-  if (text === undefined || !text.trim()) {
+  const text = typedWords(msg.text);
+  if (text === undefined) {
     await putBack();
     return;
   }
@@ -978,13 +970,8 @@ async function handleAnswerPlan(
   const asked = readPlanQuestion(specDirectory);
   const step = (await deps.resolveWorkflowSteps()).find((s) => s.name === "plan");
   if (!deps.getInstance(specDirectory) || !asked || !step) return;
-  const answer = typeof msg.answer === "string" ? msg.answer : await vscode.window.showInputBox({
-    title: "Your answer",
-    prompt: asked.question,
-    ignoreFocusOut: true,
-    validateInput: (value) => (value.trim() ? undefined : "Write it, or press Escape."),
-  });
-  if (!answer?.trim()) return;
+  const answer = typedWords(msg.answer);
+  if (answer === undefined) return;
   const watch = watchStepDispatch({ specDir: specDirectory, step: step.name, label: step.label, outputChannel: deps.outputChannel });
   watch.started();
   await executeStepInTerminal(step, specDirectory, deps, watch, planAnswerText(answer));
@@ -1238,7 +1225,7 @@ async function handleReportAction(
   );
 }
 
-const MAX_QUESTION_LENGTH = 500;
+const MAX_QUESTION_LENGTH = 4000;
 const MAX_ANSWER_LENGTH = 4000;
 
 /** An answer to one open question on a report. The question must be one the report file still asks. */
@@ -1278,7 +1265,8 @@ async function handleReportAnswer(
   } catch {
     return drop(`${report.fileName} could not be read`);
   }
-  if (!clarificationsIn(text).includes(question)) return drop(`${report.fileName} does not ask that question`);
+  const unmarked = !clarificationsIn(text).includes(question);
+  if (unmarked && !(document === "decision" && unmarkedBlockingQuestions(text).includes(question))) return drop(`${report.fileName} does not ask that question`);
 
   const root = workspaceFolderOf(state.specDirectory) && getProjectRootForPath(state.specDirectory);
   if (!root) return drop("its project is not open in this window");
@@ -1302,11 +1290,12 @@ async function handleReportAnswer(
     }
   });
   try {
-    await deps.executeInTerminal(buildAnswerPrompt({ kind: item.kind, folder: item.folder, document, alsoIn, staged, reviseDecision }));
+    await deps.executeInTerminal(buildAnswerPrompt({ kind: item.kind, folder: item.folder, document, alsoIn, staged, unmarked, reviseDecision }));
   } catch {
+    // A staged answer reads as sent when the page opens again.
+    fs.rmSync(path.join(root, staged), { force: true });
     return drop("your assistant could not be started");
   }
-  // Kept with the panel only: closing it brings Answer back, should the assistant never write the answer in.
   // Read again, because the page may have been drawn anew while the terminal opened.
   const current = deps.getInstance(specDirectory)?.state;
   if (current) current.sentAnswers = { ...current.sentAnswers, [key]: answer };

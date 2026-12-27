@@ -68,6 +68,8 @@
 
 #markdown-content .sk-rf-row:hover { background: transparent; }
 #markdown-content .sk-rf-row > .line-comment-slot { grid-column: 1 / -1; }
+#markdown-content .sk-answer-slot { grid-column: 1 / -1; min-width: 0; }
+#markdown-content .sk-answer-slot .inline-editor { width: 100%; margin: 0; }
 
 #markdown-content .sk-rf-row[data-field="unknown"],
 #markdown-content .sk-rf-row[data-field="unknown"]:hover { background: var(--sk-warning-subtle); }

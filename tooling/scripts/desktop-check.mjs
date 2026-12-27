@@ -1393,10 +1393,8 @@ try {
             const list = webview().locator('#markdown-content .sk-vc').first();
             await list.waitFor({ timeout: 15000 });
             await list.locator('[data-step="3"] [data-vc-result="skip"]').click();
-            const reason = page.locator('.quick-input-widget input').first();
-            await reason.waitFor({ timeout: 5000 });
-            await reason.fill('No team filter exists on this board yet.');
-            await reason.press('Enter');
+            await list.locator('.sk-answer-slot .editor-textarea').fill('No team filter exists on this board yet.');
+            await list.locator('.sk-answer-slot .editor-add').click();
             await list.locator('.sk-vc-note--skip', { hasText: 'No team filter' }).waitFor({ timeout: 10000 });
             const written = readFileSync(join(built.project, 'specs', '004-saved-filters', 'verify.md'), 'utf8');
             if (!/## Skipped\n\n- \*\*Step 3:\*\* No team filter/.test(written)) throw new Error('verify.md does not hold the skip and its reason');
@@ -3824,10 +3822,9 @@ try {
         throw new Error(`the record never held ${what}`);
     };
     const answerInput = async (text) => {
-        const input = page.locator('.quick-input-widget input').first();
-        await input.waitFor({ timeout: 10000 });
-        await input.fill(text);
-        await input.press('Enter');
+        const box = webview().locator('.sk-answer-slot .inline-editor');
+        await box.locator('.editor-textarea').fill(text);
+        await box.locator('.editor-add').click();
     };
     const REVIEWED = '004-saved-filters';
     const addReviewed = async () => {

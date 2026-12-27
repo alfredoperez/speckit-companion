@@ -54,6 +54,13 @@ describe('the chain the viewer receives', () => {
         return (generateHtml as jest.Mock).mock.calls.at(-1).find((arg: { stepHistory?: unknown } | undefined) => arg?.stepHistory);
     };
 
+    it('counts the open questions of a spec named after its folder', async () => {
+        const dir = path.join(root, 'specs/003-c');
+        fs.renameSync(path.join(dir, 'spec.md'), path.join(dir, 'c.spec.md'));
+        fs.writeFileSync(path.join(dir, 'c.spec.md'), '# Spec\n\n[NEEDS CLARIFICATION: Who?]\n');
+        expect((await show('003-c')).openQuestions).toBe(1);
+    });
+
     it('is absent for a spec that only names itself', async () => {
         const state = await show('003-c');
         expect(state).toBeDefined();

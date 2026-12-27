@@ -1,4 +1,5 @@
-import { escapeHtml } from 'speckit-viewer/core/markdown/inline';
+import { questionHtml } from 'speckit-viewer/core/markdown/clarifications';
+import { escapeHtml, parseInline } from 'speckit-viewer/core/markdown/inline';
 import { alsoAsked, type AskedElsewhere } from './asking';
 import { replaceLists, replaceParagraphs } from './reportDoc';
 import { inline } from './reportInline';
@@ -13,12 +14,12 @@ function questionRowHtml(question: string, elsewhere: AskedElsewhere, trailing: 
     const end = sentenceEnd(asked);
     const more = [asked.slice(end).trim(), trailing.trim()].filter(Boolean).join(' ');
     const also = alsoAsked(asked, elsewhere);
-    return `<li class="rp-ask">${inline(`[NEEDS CLARIFICATION: ${asked}]`, asked.slice(0, end))}` +
+    return `<li class="rp-ask">${questionHtml(parseInline(asked.slice(0, end), false), asked)}` +
         `${more ? `<div class="rp-ask__more">${inline(more)}</div>` : ''}${also ? `<div class="rp-ask__also">${escapeHtml(also)}</div>` : ''}</li>`;
 }
 
-/** A list's items as rows, one for each question asked. `asked` is how many of them wait for an answer. */
-export function questionListHtml(items: string[], elsewhere: AskedElsewhere): { html: string; rows: number; asked: number } {
+/** A list's items as rows, one for each question asked. `asked` is how many of them wait for an answer; `alsoAsks` names an item that asks without a marker. */
+export function questionListHtml(items: string[], elsewhere: AskedElsewhere, alsoAsks: (item: string) => boolean = () => false): { html: string; rows: number; asked: number } {
     let asked = 0;
     const rows = items.flatMap(item => {
         const questions: string[] = [];
@@ -28,6 +29,10 @@ export function questionListHtml(items: string[], elsewhere: AskedElsewhere): { 
             rest = rest.slice(marker[0].length);
             const next = rest.replace(/^[;,]\s*/, '');
             if (LEADING.test(next)) rest = next;
+        }
+        if (!questions.length && alsoAsks(item)) {
+            questions.push(item);
+            rest = '';
         }
         asked += questions.length;
         if (!questions.length) return [`<li class="rp-ask"><div>${inline(item)}</div></li>`];

@@ -9,7 +9,7 @@ import { navState, markdownHtml } from './signals';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setReportMode, setSpecLedgerTasks } from 'speckit-viewer/core/markdown/index';
 import { applyHighlighting, initializeMermaid } from './highlighting';
 import { setupCallsStrike, setupLineActions, setupStatesSelect } from './editor';
-import { setupAnswerActions, showSentAnswers } from './editor/answerEditor';
+import { reopenAnswer, setupAnswerActions, showSentAnswers } from './editor/answerEditor';
 import { setupDocControls } from 'speckit-viewer/view/docControls';
 import { setupFileRefClickHandler } from 'speckit-viewer/view/fileRefs';
 import { setupCheckboxToggle } from './actions';
@@ -54,6 +54,7 @@ function updateContent(content: string): void {
 
     requestAnimationFrame(() => {
         showSentAnswers();
+        reopenAnswer();
         applyHighlighting();
         initializeMermaid();
         buildToc(
@@ -82,6 +83,7 @@ function saveCurrentState(): void {
     const activeTab = document.querySelector('.step-tab.current') as HTMLButtonElement;
     if (contentArea) {
         vscode.setState({
+            ...vscode.getState<object>(),
             currentDocument: activeTab?.dataset.phase || 'spec',
             scrollPosition: contentArea.scrollTop,
             specDirectory: ''

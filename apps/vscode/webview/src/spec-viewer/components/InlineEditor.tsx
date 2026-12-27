@@ -12,13 +12,16 @@ export interface InlineEditorProps {
     /** Pre-fills the textarea — the edit flow reuses this composer. */
     initialValue?: string;
     submitLabel?: string;
+    /** What the empty box asks, in place of the mode's own words. */
+    placeholder?: string;
+    onDraft?: (text: string) => void;
     onSubmit: (comment: string) => void;
     onCancel: () => void;
     onContextAction: (action: string) => void;
 }
 
 export function InlineEditor(props: InlineEditorProps) {
-    const { mode, lineNum, lineType, scenarioContent, initialValue, submitLabel, onSubmit, onCancel, onContextAction } = props;
+    const { mode, lineNum, lineType, scenarioContent, initialValue, submitLabel, placeholder, onDraft, onSubmit, onCancel, onContextAction } = props;
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const [draft, setDraft] = useState(initialValue ?? '');
 
@@ -67,11 +70,15 @@ export function InlineEditor(props: InlineEditorProps) {
                 <textarea
                     ref={textareaRef}
                     class="editor-textarea"
-                    aria-label={mode === 'answer' ? 'Your answer' : undefined}
-                    placeholder={mode === 'answer' ? 'Your answer…' : 'Add a comment or refinement instruction...'}
+                    aria-label={mode === 'answer' ? placeholder ?? 'Your answer' : undefined}
+                    placeholder={placeholder ?? (mode === 'answer' ? 'Your answer…' : 'Add a comment or refinement instruction...')}
                     maxLength={mode === 'answer' ? 4000 : undefined}
                     value={draft}
-                    onInput={(e) => setDraft((e.currentTarget as HTMLTextAreaElement).value)}
+                    onInput={(e) => {
+                        const text = (e.currentTarget as HTMLTextAreaElement).value;
+                        setDraft(text);
+                        onDraft?.(text);
+                    }}
                     onKeyDown={handleKeydown}
                 />
             </div>

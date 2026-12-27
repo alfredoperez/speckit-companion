@@ -76,9 +76,8 @@ describe('the review parts on the host', () => {
             await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'pass', lineNum: 3 });
             const passed = written.get();
             expect(passed.verified).toContainEqual({ what: 'reload the board', result: 'passed by hand' });
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('the filter reset');
             const again = captureWrite(passed);
-            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 });
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3, note: 'the filter reset' });
             expect(again.get().verified).not.toContainEqual(expect.objectContaining({ what: 'reload the board' }));
         });
 
@@ -91,23 +90,18 @@ describe('the review parts on the host', () => {
             expect(d.executeInTerminal).toHaveBeenCalledWith(expect.stringMatching(/Step 1: reload the board.*What happened: the filter reset/));
         });
 
-        it('asks for the note on fail and writes it under a new heading', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('the filter reset');
-            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 });
-            expect(vscode.window.showInputBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'What did not work in step 1?' }));
+        it('writes the note of a failed step under a new heading', async () => {
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'fail', lineNum: 3, note: 'the filter reset' });
             expect(read()).toContain('## What did not work\n\n- **Step 1:** the filter reset\n');
         });
 
-        it('asks why on skip and writes the reason under Skipped', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('no board here');
-            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'skip', lineNum: 3 });
-            expect(vscode.window.showInputBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'Why skip step 1?' }));
+        it('writes the reason of a skipped step under Skipped', async () => {
+            await createMessageHandlers(dir, deps(dir))({ type: 'verifyResult', step: 1, result: 'skip', lineNum: 3, note: 'no board here' });
             expect(read()).toContain('## Skipped\n\n- **Step 1:** no board here\n');
             expect(read()).toContain('- [ ] **Do:** reload the board');
         });
 
-        it.each(['fail', 'skip'] as const)('writes nothing when the %s note is cancelled, and puts the page back', async (result) => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
+        it.each(['fail', 'skip'] as const)('writes nothing when %s comes without its note, and puts the page back', async (result) => {
             const d = deps(dir);
             await createMessageHandlers(dir, d)({ type: 'verifyResult', step: 1, result, lineNum: 3 });
             expect(read()).toBe(VERIFY);
@@ -192,14 +186,11 @@ describe('the review parts on the host', () => {
             await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'keep', lineNum: 6, lineContent: 'Deep links.' });
             expect(written.get().decisions).toEqual([expect.objectContaining({ id: 'review-plan-must-not-break', decision: 'Kept: Deep links.', by: 'you' })]);
             expect(written.get().reviewComments).toEqual([]);
-            expect(vscode.window.showInputBox).not.toHaveBeenCalled();
         });
 
         it('turns Overrule into a pending review comment on the row line, with no decision', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('links change next sprint');
             const written = captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 6, lineContent: 'Deep links.' });
-            expect(vscode.window.showInputBox).toHaveBeenCalledWith(expect.objectContaining({ title: 'Why overrule this?' }));
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 6, lineContent: 'Deep links.', text: 'links change next sprint' });
             const [comment] = written.get().reviewComments;
             expect(comment).toEqual(expect.objectContaining({
                 doc: 'plan',
@@ -212,16 +203,14 @@ describe('the review parts on the host', () => {
         });
 
         it('turns Answer into a review comment that replaces the earlier pending one', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('The person');
             const stored: any = ctx();
             stored.reviewComments = [{ id: 'review-spec-biggest-unknown-old', doc: 'spec', anchor: { heading: null, blockText: 'b', line: 5 }, comment: 'Answer: the board', status: 'pending', createdAt: '2026-12-01T00:00:00Z' }];
             const written = captureWrite(stored);
-            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 5, lineContent: 'Who owns a filter?' });
+            await createMessageHandlers(dir, deps(dir, 'spec', 'spec.md'))({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 5, lineContent: 'Who owns a filter?', text: 'The person' });
             expect(written.get().reviewComments).toEqual([expect.objectContaining({ comment: 'Answer: The person', anchor: expect.objectContaining({ blockText: '- **Biggest unknown:** Who owns a filter?', line: 5 }) })]);
         });
 
-        it('writes nothing when the text is cancelled, and puts the page back', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue(undefined);
+        it('writes nothing when the choice comes without its text, and puts the page back', async () => {
             captureWrite(ctx());
             const d = deps(dir, 'spec', 'spec.md');
             await createMessageHandlers(dir, d)({ type: 'reviewChoice', field: 'unknown', choice: 'answer', lineNum: 5, lineContent: 'Who?' });
@@ -230,9 +219,8 @@ describe('the review parts on the host', () => {
         });
 
         it('writes nothing when the row line is gone', async () => {
-            (vscode.window.showInputBox as jest.Mock).mockResolvedValue('why');
             captureWrite(ctx());
-            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 99, lineContent: 'x' });
+            await createMessageHandlers(dir, deps(dir, 'plan', 'plan.md'))({ type: 'reviewChoice', field: 'mustnot', choice: 'overrule', lineNum: 99, lineContent: 'x', text: 'why' });
             expect(updateSpecContext).not.toHaveBeenCalled();
         });
 
