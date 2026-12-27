@@ -702,7 +702,7 @@ var STEP_NAMES = [
 ];
 
 // packages/viewer/src/core/markdown/ledger/primitives.ts
-var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-z]?$/;
+var ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-zA-Z]?$/;
 function slugForId(id) {
   const slug = id.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^us-?(\d)/, "us-$1");
   return `ref-${slug}`;
@@ -776,12 +776,10 @@ function escapeHtml(text) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 var basenameOf = (code) => code.slice(Math.max(code.lastIndexOf("/"), code.lastIndexOf("\\")) + 1);
+var isKnownFile = (name) => KNOWN_EXTENSIONS.has(name.match(/\.[a-zA-Z0-9]+$/)?.[0].toLowerCase() ?? "");
 var isLineNumber = (lineNo) => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
 function fileRefHtml(code, lineNo, label) {
-  const basename = basenameOf(code);
-  const extMatch = basename.match(/\.[a-zA-Z0-9]+$/);
-  const ext = extMatch ? extMatch[0].toLowerCase() : "";
-  if (!ext || !KNOWN_EXTENSIONS.has(ext)) return null;
+  if (!isKnownFile(basenameOf(code))) return null;
   const inAttr = code.replace(/"/g, "&quot;");
   const titleAttr = code.includes("/") ? ` title="${inAttr}"` : "";
   const lineAttr = isLineNumber(lineNo) ? ` data-line="${lineNo}"` : "";

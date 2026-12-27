@@ -18,7 +18,7 @@ const FAMILY_ICON: Record<Family, string> = {
     guard: 'shield',
 };
 
-const ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-z]?$/;
+const ID_PATTERN = /^[A-Z]{1,4}-?\d{1,4}[a-zA-Z]?$/;
 
 export function familyClass(family: Family): string {
     return `lg-fam-${family}`;

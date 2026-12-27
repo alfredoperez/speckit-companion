@@ -18,6 +18,8 @@ function applyTaskFilters(root, { story, hideDone }) {
     btn.setAttribute("aria-pressed", String((btn.dataset.lgStory ?? "") === story));
   });
   root.querySelectorAll(".lg-toggle").forEach((btn) => btn.setAttribute("aria-checked", String(hideDone)));
+  const none = root.querySelector(".lg-tasks-none");
+  if (none) none.hidden = !active || !!root.querySelector("li.task-item:not(.lg-hidden)");
 }
 function foldKeys(root) {
   const seen = /* @__PURE__ */ new Map();
@@ -40,7 +42,7 @@ function restoreDocControls(root, docKey) {
   });
   const storyGone = !Array.from(root.querySelectorAll(".lg-filter")).some((btn) => btn.dataset.lgStory === filters.story);
   if (docKey !== filtered || storyGone) filters.story = "";
-  if (docKey !== filtered) filters.hideDone = false;
+  if (docKey !== filtered || !root.querySelector(".lg-toggle")) filters.hideDone = false;
   filtered = docKey;
   if (filters.story || filters.hideDone) applyTaskFilters(root, filters);
 }
@@ -65,6 +67,14 @@ function setupDocControls() {
     const target = e.target instanceof Element ? e.target : null;
     const root = target?.closest("#markdown-content");
     if (!target || !root) return;
+    if (target.closest(".lg-open-all")) {
+      foldKeys(root).forEach((key2, fold2) => {
+        if (!fold2.matches(".lg-phase, .lg-wave")) return;
+        fold2.open = true;
+        folds.set(key2, true);
+      });
+      return;
+    }
     const filter = target.closest(".lg-filter");
     const toggle = target.closest(".lg-toggle");
     if (filter) filters.story = filter.dataset.lgStory ?? "";

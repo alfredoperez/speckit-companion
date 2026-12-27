@@ -54,14 +54,14 @@ export function escapeHtmlInScenario(text: string): string {
 
 const basenameOf = (code: string): string => code.slice(Math.max(code.lastIndexOf('/'), code.lastIndexOf('\\')) + 1);
 
-const isLineNumber = (lineNo: number): boolean => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
+/** A name with an extension the viewer opens. */
+export const isKnownFile = (name: string): boolean => KNOWN_EXTENSIONS.has(name.match(/\.[a-zA-Z0-9]+$/)?.[0].toLowerCase() ?? '');
+
+const isLineNumber =(lineNo: number): boolean => Number.isInteger(lineNo) && lineNo >= 1 && lineNo <= MAX_LINE;
 
 /** The clickable file chip, or null when the path is not a file the viewer opens. `code` and `label` arrive with `&`, `<` and `>` already escaped. */
 export function fileRefHtml(code: string, lineNo: number, label: string): string | null {
-    const basename = basenameOf(code);
-    const extMatch = basename.match(/\.[a-zA-Z0-9]+$/);
-    const ext = extMatch ? extMatch[0].toLowerCase() : '';
-    if (!ext || !KNOWN_EXTENSIONS.has(ext)) return null;
+    if (!isKnownFile(basenameOf(code))) return null;
     // A quote inside a code span would close the attribute it lands in and let whatever followed become markup of its own.
     const inAttr = code.replace(/"/g, '&quot;');
     const titleAttr = code.includes('/') ? ` title="${inAttr}"` : '';

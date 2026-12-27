@@ -3,7 +3,9 @@
  * stock spec-kit files (no run record) and on Companion files alike.
  */
 
-export type TaskState = 'done' | 'running' | 'blocked' | 'todo';
+import { isKnownFile } from '../inline';
+
+export type TaskState ='done' | 'running' | 'blocked' | 'todo';
 
 export interface LgTask {
     id: string | null;
@@ -28,8 +30,9 @@ export interface LgWave {
 }
 
 export interface LgPhase {
-    num: number;
     key: string;
+    /** "Phase 2" or "Final phase"; empty when the heading names itself only. */
+    label: string;
     title: string;
     story: string | null;
     storyTitle: string | null;
@@ -44,12 +47,18 @@ export interface LgPhase {
 
 export interface LgTasksModel {
     phases: LgPhase[];
+    /** The lines that open a phase, in the order of `phases`. */
+    headingLines: Set<number>;
     tasks: LgTask[];
     stories: Map<string, string>;
 }
 
 export const TASK_LINE = /^\s*[-*+]\s+\[([ xX])\]\s+(.*)$/;
-const PHASE_HEADING = /^##\s+Phase\s+(\d+)([a-z]?)\s*[:\-–—]\s*(.+?)\s*$/i;
+/** "Phase 2: Setup", stock Spec Kit's "Phase N: Polish", and "Final Phase: Polish". */
+const PHASE_HEADING = /^#{2,3}\s+(?:Phase\s+(\d+[a-z]?|[a-z])|((?:Final|Last)\s+Phase))\s*(?:[:\-–—]\s*(.+?))?\s*$/i;
+const ID_TASK = /^\s{0,1}[-*+]\s+\[[ xX]\]\s+(?:\*\*)?T\d+/i;
+/** A path or a file name inside a sentence; no part of a web address is one. */
+const PATH_IN_PROSE = /(?<![\w:/.@[\]-])\/?(?:[\w@.[\]-]+\/)*[\w@.[\]-]+\.[A-Za-z][A-Za-z0-9]{0,7}\b/g;
 const WAVE_LINE = /^\*\*Wave\s+(\d+)\s*[—–:-]?\s*(.*?):?\*\*\s*$/i;
 const WAIT_LINE = /^\*\*[^*]*\bWait for\b.*\*\*\s*$/i;
 const GOAL_LINE = /^\*\*Goal(?:\s*:)?\*\*\s*:?\s*(.+)$/i;
@@ -58,7 +67,7 @@ const CHECKPOINT_LINE = /^\*\*Checkpoint(?:\s*:)?\*\*\s*:?\s*(.*)$/i;
 const FENCE = /^\s*(```|~~~)/;
 const DONE_MARK = /\s*✅\s*/g;
 
-export const lineKinds = { WAVE_LINE, WAIT_LINE, GOAL_LINE, FILES_LINE, CHECKPOINT_LINE, PHASE_HEADING, FENCE };
+export const lineKinds = { WAVE_LINE, WAIT_LINE, GOAL_LINE, FILES_LINE, CHECKPOINT_LINE, FENCE };
 
 const looksLikePath = (s: string): boolean => /^[\w@.\-/\\]+\.[A-Za-z0-9]{1,8}$/.test(s) || /^[\w@.\-]+\/[\w@.\-/]+\/?$/.test(s);
 
@@ -154,7 +163,55 @@ export function isTasksDocument(lines: string[]): boolean {
     return !checklist && tasks > 0 && phases > 0;
 }
 
+/** Every line that opens a phase: a phase heading, or any other section that holds tasks with ids. */
+function phaseHeadings(lines: string[]): Map<number, Pick<LgPhase, 'key' | 'label'> & { text: string }> {
+    const found = new Map<number, Pick<LgPhase, 'key' | 'label'> & { text: string }>();
+    let inFence = false;
+    let open: { at: number; key: string; label: string; text: string; task: RegExp; counts: boolean } | null = null;
+    let named = false;
+    const settle = (): void => {
+        if (open?.counts) found.set(open.at, { key: open.key, label: open.label, text: open.text });
+        open = null;
+    };
+    lines.forEach((line, at) => {
+        if (FENCE.test(line)) inFence = !inFence;
+        if (inFence) return;
+        const section = line.match(/^##\s+(.+?)\s*$/);
+        const phase = line.match(PHASE_HEADING);
+        // A "### Phase 1" under a phase is that phase's own subheading; under "## Tasks" it is the phase.
+        if (phase && (section || !named)) {
+            settle();
+            named = !!section;
+            const id = phase[1]?.toLowerCase();
+            const label = id ? `Phase ${/^\d/.test(id) ? id : id.toUpperCase()}` : 'Final phase';
+            open = { at, key: id ?? 'final', label: phase[3] ? label : '', text: phase[3] ?? label, task: TASK_LINE, counts: named };
+        } else if (section) {
+            settle();
+            named = false;
+            const text = section[1]!;
+            open = { at, key: text.toLowerCase().replace(/[^a-z0-9]+/g, '-'), label: '', text, task: ID_TASK, counts: false };
+        } else if (open?.task.test(line)) {
+            open.counts = true;
+        }
+    });
+    settle();
+    return found;
+}
+
+/** "Node.js" in a sentence is a name, so a bare `.js` file counts only between backticks. */
+const isFileInProse = (name: string, desc: string): boolean =>
+    name.includes('/') || (isKnownFile(name) && (!name.endsWith('.js') || desc.includes(`\`${name}\``)));
+
+/** The files a phase and its tasks name, each once. A short name in a task's sentence gives way to the path that ends in it. */
+function phaseFiles(p: LgPhase): string[] {
+    const listed = new Set([...p.files, ...p.tasks.flatMap((t) => t.files)]);
+    const inProse = p.tasks.flatMap((t) => (t.desc.match(PATH_IN_PROSE) ?? []).filter((f) => isFileInProse(f, t.desc)));
+    const all = [...new Set([...listed, ...inProse])];
+    return all.filter((f) => listed.has(f) || !all.some((other) => other.endsWith(`/${f}`)));
+}
+
 export function parseTasksModel(lines: string[]): LgTasksModel {
+    const headings = phaseHeadings(lines);
     const phases: LgPhase[] = [];
     const tasks: LgTask[] = [];
     let cur: LgPhase | null = null;
@@ -162,12 +219,12 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
     let waitSeen = false;
     let inFence = false;
 
-    for (const line of lines) {
+    for (const [at, line] of lines.entries()) {
         if (FENCE.test(line)) { inFence = !inFence; continue; }
         if (inFence) continue;
-        const ph = line.match(PHASE_HEADING);
-        if (ph) {
-            cur = { num: Number(ph[1]), key: `${ph[1]}${ph[2]!.toLowerCase()}`, ...parsePhaseTitle(ph[3]!), goal: null, files: [], tasks: [], waves: [] };
+        const heading = headings.get(at);
+        if (heading) {
+            cur = { key: heading.key, label: heading.label, ...parsePhaseTitle(heading.text), goal: null, files: [], tasks: [], waves: [] };
             phases.push(cur);
             wave = null;
             waitSeen = false;
@@ -206,11 +263,12 @@ export function parseTasksModel(lines: string[]): LgTasksModel {
         if (files) { cur.files = splitPaths(files[1]!); continue; }
 
     }
+    for (const p of phases) p.files = phaseFiles(p);
 
     const stories = new Map<string, string>();
     for (const p of phases) if (p.story && p.storyTitle) stories.set(p.story, p.storyTitle);
     for (const [k, v] of parseStoryMapping(lines)) if (!stories.has(k)) stories.set(k, v);
-    return { phases, tasks, stories };
+    return { phases, headingLines: new Set(headings.keys()), tasks, stories };
 }
 
 export function taskState(t: LgTask, runningId: string | null): TaskState {

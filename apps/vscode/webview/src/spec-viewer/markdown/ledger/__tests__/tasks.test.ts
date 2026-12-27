@@ -71,7 +71,7 @@ describe('parseTasksModel', () => {
     const model = parseTasksModel(OURS.split('\n'));
 
     it('builds phases, waves and story titles', () => {
-        expect(model.phases.map((p) => p.num)).toEqual([2, 3, 4]);
+        expect(model.phases.map((p) => p.key)).toEqual(['2', '3', '4']);
         expect(model.phases[2].waves.map((w) => [w.num, w.after, w.tasks.length])).toEqual([[1, null, 1], [2, 1, 3]]);
         expect(model.stories.get('US2')).toBe('See when a check is out of date');
         expect(model.phases[0].files).toHaveLength(2);
@@ -110,14 +110,78 @@ describe('preprocessLedgerTasks', () => {
         expect(out).toContain('See when a check is out of date');
     });
 
-    it('keeps the progress bar to one line and goes proportional above 32 tasks', () => {
-        const many = ['# Tasks: big', '', '## Phase 1: Setup', ...Array.from({ length: 40 }, (_, i) => `- [${i < 30 ? 'x' : ' '}] T${String(i + 1).padStart(3, '0')} item`)].join('\n');
-        const out = preprocessLedgerTasks(many);
-        expect(out).toContain('lg-bar-group--prop');
-        expect(out).toContain('lg-seg--done" style="flex-grow:30"');
-        expect(out).toContain('lg-seg--todo" style="flex-grow:10"');
-        expect(out).not.toContain('lg-seg--blocked');
-        expect(preprocessLedgerTasks(OURS)).not.toContain('flex-grow');
+    it('draws progress as one proportional bar, however few the tasks', () => {
+        const list = (n: number, done: number) => ['# Tasks: x', '', '## Phase 1: Setup', ...Array.from({ length: n }, (_, i) => `- [${i < done ? 'x' : ' '}] T${String(i + 1).padStart(3, '0')} item`)].join('\n');
+        for (const [n, done] of [[40, 30], [4, 1]] as const) {
+            const bar = preprocessLedgerTasks(list(n, done)).match(/<div class="lg-bar"[^>]*>(.*?)<\/div>/)![1];
+            expect(bar).toBe(`<i class="lg-seg lg-seg--done" style="flex-grow:${done}"></i><i class="lg-seg lg-seg--todo" style="flex-grow:${n - done}"></i>`);
+        }
+    });
+
+    describe('what is left', () => {
+        const page = (md: string, running: string | null = null) => {
+            const host = document.createElement('div');
+            host.innerHTML = preprocessLedgerTasks(md, running);
+            return { left: host.querySelector('.lg-left'), hide: !!host.querySelector('.lg-toggle'), openAll: !!host.querySelector('.lg-open-all') };
+        };
+        const list = (...boxes: string[]) => ['# Tasks: x', '', '## Phase 1: Setup', ...boxes.map((b, i) => `- [${b}] T00${i + 1} task ${i + 1}`)].join('\n');
+
+        it('shows three open tasks, the running one first, and counts the rest', () => {
+            const { left, hide } = page(list('x', ' ', ' ', ' ', ' ', ' '), 'T004');
+            expect(left?.querySelector('.lg-left-head')?.textContent).toBe('5 tasks left');
+            expect(Array.from(left!.querySelectorAll('a[data-ref]')).map((a) => a.getAttribute('data-ref'))).toEqual(['T004', 'T002', 'T003']);
+            expect(left?.querySelector('.lg-left-more')?.textContent).toBe('+2 more');
+            expect(hide).toBe(true);
+        });
+
+        it('names only the next task when none is started, with nothing to hide', () => {
+            const { left, hide } = page(list(' ', ' ', ' '));
+            expect(left?.querySelector('.lg-left-head')?.textContent).toBe('Next');
+            expect(left?.querySelectorAll('li')).toHaveLength(1);
+            expect(hide).toBe(false);
+        });
+
+        it('names a next task that can start, not a blocked one', () => {
+            const md = ['# Tasks: x', '## Phase 1: Setup', '- [ ] T001 a, blocked by T002', '- [ ] T002 b'].join('\n');
+            expect(page(md).left?.querySelector('a')?.getAttribute('data-ref')).toBe('T002');
+        });
+
+        it('offers to open every phase of a finished list, never to hide it', () => {
+            expect(page(list('x', 'x'))).toEqual({ left: null, hide: false, openAll: true });
+        });
+    });
+
+    it('reads every section that holds tasks as a phase, whatever its heading says', () => {
+        const model = parseTasksModel([
+            '# Tasks: x', '## Phase 1: Setup', '- [x] T001 a', '### Phase 1 tests: extra', '- [ ] T002 b', '## Phase N: Polish & Cross-Cutting Concerns', '- [ ] T003 c',
+            '## Final Phase: Cleanup', '- [ ] T004 d', '## Release', '- [ ] T005 e', '## Notes', '- [ ] a box with no id',
+        ]);
+        expect(model.phases.map((p) => [p.label, p.title, p.tasks.length])).toEqual([
+            ['Phase 1', 'Setup', 2], ['Phase N', 'Polish & Cross-Cutting Concerns', 1], ['Final phase', 'Cleanup', 1], ['', 'Release', 1],
+        ]);
+    });
+
+    it('reads phases one level down when a plain section holds them', () => {
+        const model = parseTasksModel(['# Tasks: x', '## Tasks', '### Phase 1: Setup', '- [x] T001 a', '### Phase 2: Core', '- [ ] T002 b']);
+        expect(model.phases.map((p) => [p.key, p.tasks.length])).toEqual([['1', 1], ['2', 1]]);
+    });
+
+    it('counts every file a phase names, each once', () => {
+        const model = parseTasksModel([
+            '# Tasks: x', '## Phase 1: Setup', 'Files: `package.json`, `apps/web/package.json`',
+            '- [ ] T001 Create the model in src/models/user.py, then import user.py and apps/web/package.json', '- [ ] T002 Test it · tests/user_test.py',
+            '- [ ] T003 Read https://my-site.com/docs/page.html, use Node.js, set stepHistory.plan, update README.md, `index.js` and src/app/[id]/page.tsx',
+        ]);
+        expect(model.phases[0].files).toEqual([
+            'package.json', 'apps/web/package.json', 'tests/user_test.py', 'src/models/user.py', 'README.md', 'index.js', 'src/app/[id]/page.tsx',
+        ]);
+    });
+
+    it('leaves prose about phases out of the phases, and no task outside them', () => {
+        const model = parseTasksModel([
+            '# Tasks: x', '## Tasks', '- [ ] T001 a', '### Phase 1: Setup', '- [ ] T002 b', '## Implementation Strategy', '### Phase 1: Setup first', 'Ship it alone.',
+        ]);
+        expect(model.phases.map((p) => [p.title, p.tasks.length])).toEqual([['Tasks', 1], ['Setup', 1]]);
     });
 
     it('treats a lettered phase heading as a phase and strips the priority tag from titles', () => {
@@ -173,7 +237,7 @@ describe('preprocessLedgerTasks', () => {
     it('counts the tasks above and between the phases too', () => {
         const out = preprocessLedgerTasks(['# Tasks: x', '', '- [x] **T001** a', '- [ ] No id, not a task', '', '## Phase 1: S', '- [ ] T002 b', '', '## Final Phase: Polish', '- [ ] T003 c'].join('\n'));
         expect(out).toContain('<strong>1 of 3</strong>');
-        expect(out.match(/class="lg-bar-group"/g)).toHaveLength(3);
+        expect(out).toContain('tasks done · 2 phases');
     });
 
     it('prints a phase priority as written', () => {
