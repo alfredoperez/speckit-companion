@@ -246,7 +246,7 @@
   },
   "last_action": "Pull request opened",
   "requirements_check": {
-    "ran": "worker"
+    "ran": "skipped"
   },
   "least_sure": "Whether eight lines of a failing suite always hold its reason.",
   "risk": {
