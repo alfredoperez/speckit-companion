@@ -127,7 +127,7 @@ class MintInWorktree(unittest.TestCase):
         pointer = json.loads((tree / ".specify" / "feature.json").read_text(encoding="utf-8"))
         self.assertEqual(pointer, {"feature_directory": "specs/008-saved-filters"})
         self.assertTrue((tree / ".specify" / "extensions" / "companion" / "scripts" / "write-context.py").is_file())
-        self.assertIn(f"Open it: code {tree}", done.stderr)
+        self.assertIn(f"Open it: code {tree}", done.stderr.replace("'", ""))
         self.assertFalse((self.root / "specs" / "008-saved-filters").exists())
         self.assertFalse((self.root / ".specify" / "feature.json").exists())
         self.assertEqual(git(self.root, "branch", "--show-current"), "main")

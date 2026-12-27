@@ -1,4 +1,4 @@
-import { itPosix } from '../../../../tests/posix';
+import { itPosix } from '../../../core/__tests__/helpers/posix';
 import * as vscode from 'vscode';
 import { registerSpecKitCommands } from '../specCommands';
 

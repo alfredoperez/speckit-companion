@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, copyFileSync, writeFileSync, existsSync, readdirSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countTaskCheckboxes, listTasks, phaseProgress } from '../com.github.copilot/extensions/speckit-companion/tasks.mjs';
 import { buildSnapshot, deriveStepBadges, findSpec, listSpecFolders, readSpecDetail, readTemplates, recordLive, scanSpec, specStatusLabel } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
@@ -568,7 +568,7 @@ describe('context writer path', () => {
         assert.equal(writerPath(withScript), '.specify/extensions/companion/scripts/write-context.py');
         const without = writerPath(workspace({ companion: false }));
         assert.match(without.replaceAll('\\', '/'), /apps\/speckit-extension\/scripts\/write-context\.py$/);
-        assert.ok(without.startsWith('/'));
+        assert.ok(isAbsolute(without));
         assert.ok(existsSync(without));
     });
 

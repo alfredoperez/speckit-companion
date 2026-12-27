@@ -1,4 +1,4 @@
-import { itPosix } from '../../posix';
+import { itPosix } from '../../../src/core/__tests__/helpers/posix';
 import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';

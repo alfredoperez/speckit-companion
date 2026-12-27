@@ -1,4 +1,4 @@
-import { itPosix } from '../posix';
+import { itPosix } from '../../src/core/__tests__/helpers/posix';
 import { spawnSync } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';

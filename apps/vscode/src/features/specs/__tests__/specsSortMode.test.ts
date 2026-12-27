@@ -1,4 +1,4 @@
-import { itPosix } from '../../../../tests/posix';
+import { itPosix } from '../../../core/__tests__/helpers/posix';
 import { comparators, ComparatorContext, SortableSpec, StatFn } from '../specsSortMode';
 
 const BASE = '/fake/root';
