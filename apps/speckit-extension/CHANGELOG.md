@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-12-27
+
+Plan asks before it breaks a project rule, new templates set how much checking you get, and the code step stays in one session.
+
 ### Added
 
 - **Read what changes first.** A new spec opens with two sentences on what changes before you get to the stories and requirements. ([#1240](https://github.com/alfredoperez/speckit-companion/pull/1240)) <!-- area: pipeline -->
@@ -38,15 +42,3 @@ Four optional pieces for the pipeline: review sections, a worktree per spec, que
 - **Start a spec in its own worktree.** An optional specify node gives ==each new spec its own git worktree==, so two specs never edit the same files. ([#1091](https://github.com/alfredoperez/speckit-companion/pull/1091)) <!-- area: pipeline -->
 - **Ask before drafting an unclear request.** An optional specify node ==asks up to three questions first==, instead of writing a spec on a guess. ([#1092](https://github.com/alfredoperez/speckit-companion/pull/1092)) <!-- area: pipeline -->
 - **A project file for every spec.** A new command drafts ==your project's mission, non-goals and stack==, and an optional specify node reads it first. ([#1093](https://github.com/alfredoperez/speckit-companion/pull/1093)) <!-- area: pipeline -->
-
-## [0.30.0] - 2026-11-30
-
-Hooks record whether they ran, and a hands-off run ends on its summary.
-
-### Added
-- **Hooks record when they run.** The builder shows ==each hook's last run== and flags a skill hook that points at a skill you don't have. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
-
-### Fixed
-- **Auto ends on its summary.** A hands-off run ==names what is left== instead of closing with a question nobody is there to answer. ([#1074](https://github.com/alfredoperez/speckit-companion/pull/1074)) <!-- area: pipeline -->
-
-

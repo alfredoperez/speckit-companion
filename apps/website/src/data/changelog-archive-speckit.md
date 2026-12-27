@@ -2,6 +2,16 @@
 
 This holds the SpecKit Companion spec-kit extension release notes for every release but the two latest, moved out of `apps/speckit-extension/CHANGELOG.md` to keep that file to recent history; the two latest releases, plus Unreleased, live there.
 
+## [0.30.0] - 2026-11-30
+
+Hooks record whether they ran, and a hands-off run ends on its summary.
+
+### Added
+- **Hooks record when they run.** The builder shows ==each hook's last run== and flags a skill hook that points at a skill you don't have. ([#1069](https://github.com/alfredoperez/speckit-companion/pull/1069)) <!-- area: pipeline-builder -->
+
+### Fixed
+- **Auto ends on its summary.** A hands-off run ==names what is left== instead of closing with a question nobody is there to answer. ([#1074](https://github.com/alfredoperez/speckit-companion/pull/1074)) <!-- area: pipeline -->
+
 ## [0.29.0] - 2026-11-24
 
 Amend a spec after work starts, settle open questions before plan, and have implement check every requirement.
