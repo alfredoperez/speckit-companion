@@ -607,6 +607,7 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             await board.run(SPEC, 'converge');
             assert.equal(row().converging, true, 'it shows as running');
             board.began(sent.at(-1));
+            board.said('**✅ Converged — the implementation satisfies the spec, plan, and tasks.**');
             board.settle();
             assert.equal(row().status, 'completed');
             assert.equal(row().next, null);
@@ -616,17 +617,37 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         }
     });
 
-    it('does not complete the spec when converge was cut short, or added tasks', async () => {
-        const { board, row, write, context } = await open({ record: BUILT });
+    it('completes a spec whose record was left open on an early step', async () => {
+        const { board, sent, row, write, context } = await open();
+        try {
+            write('tasks.md', TICKED);
+            board.rescan();
+            await board.run(SPEC, 'converge');
+            board.began(sent.at(-1));
+            board.said('✅ Converged');
+            board.settle();
+            assert.equal(row().next, null);
+            assert.deepEqual(context(), { ...STALE, status: 'completed' }, 'no step gains a time nobody measured');
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('does not complete the spec when converge never said it converged, or added tasks', async () => {
+        const { board, sent, row, write, context } = await open({ record: BUILT });
         try {
             write('plan.md', '# Plan\n');
             write('tasks.md', TICKED);
             board.rescan();
             await board.run(SPEC, 'converge');
-            board.settle(undefined, { cutShort: true });
+            board.said('Converged, says a turn that began before the click');
+            board.began(sent.at(-1));
+            board.said('The prerequisite script failed.');
+            board.settle();
             assert.deepEqual(context(), BUILT);
             assert.equal(row().next, 'converge');
             await board.run(SPEC, 'converge');
+            board.began(sent.at(-1));
             write('tasks.md', `${TICKED}\n## Phase 2: Convergence\n\n- [ ] T003 Add the guard per FR-008 (missing)\n`);
             board.settle();
             assert.deepEqual(context(), BUILT);

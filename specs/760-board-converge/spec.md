@@ -34,13 +34,13 @@ A person narrows an open board and every line still fits.
 
 ### Edge Cases
 
-- A turn that was cancelled or failed does not complete the spec.
+- A turn that was cancelled, failed or stopped at a question does not complete the spec.
 - A project with Companion's recorder keeps its own record; the board writes nothing for converge there.
 
 ## Requirements
 
-- **FR-001**: The board MUST record a converge it sent as finished, and the spec as completed, when its turn ended normally with every task still ticked and `tasks.md` unchanged.
-- **FR-002**: The board MUST NOT complete a spec when the turn was cancelled or reported an error.
+- **FR-001**: The board MUST record a converge it sent as finished, and the spec as completed, when its turn reported "Converged" with every task still ticked and `tasks.md` unchanged.
+- **FR-002**: The board MUST NOT complete a spec when the turn ended without that report.
 - **FR-003**: A stock spec whose Convergence tasks are all ticked MUST show as completed.
 - **FR-004**: The Overview MUST have no sideways scroll at 360px.
 
@@ -63,11 +63,11 @@ A person narrows an open board and every line still fits.
 
 ## Assumptions
 
-- Stock converge writes nothing when it finds nothing, so the ended turn is the only sign that it ran.
+- Stock converge writes nothing when it finds nothing, so the line it must report in the chat is the only proof.
 
 ## Approach
 
 - `server.mjs` follows a converge it sent like any other step, and `run-record.mjs` writes its start, finish and `completed`.
 - `spec-rules.mjs` reads a ticked Convergence phase as converge done.
-- `extension.mjs` passes on whether the turn was cancelled or failed.
+- `extension.mjs` passes on what the agent said.
 - The Overview wraps long words, and the board's header hides its text label for the live dot when narrow.

@@ -309,13 +309,12 @@ session.on?.('session.context_changed', (event) => {
 session.on?.('user.message', (event) => {
     for (const entry of servers.values()) entry.began(event?.data?.content);
 });
-let failed = false;
-session.on?.('session.error', () => { failed = true; });
-session.on?.('session.idle', (event) => {
-    const cutShort = failed || Boolean(event?.data?.aborted);
-    failed = false;
+session.on?.('assistant.message', (event) => {
+    for (const entry of servers.values()) entry.said(event?.data?.content);
+});
+session.on?.('session.idle', () => {
     for (const entry of servers.values()) {
-        entry.settle(undefined, { cutShort });
+        entry.settle();
         entry.refreshChildren();
     }
 });

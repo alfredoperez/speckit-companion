@@ -130,8 +130,8 @@ function advanced(record, title, step, startedAt, endedAt) {
     const history = Array.isArray(existing?.history) ? existing.history : [];
     if (existing) {
         if (!mayAdvance(existing, step, status)) return null;
-        // An open step would be closed by this one's start and so gain a time nobody measured.
-        if (history.filter(stepLevel).at(-1)?.kind === 'start') return null;
+        // An open step would be closed by this one's start and so gain a time nobody measured. A clean converge still completes the spec, with no entry of its own.
+        if (history.filter(stepLevel).at(-1)?.kind === 'start') return step === 'converge' ? { ...existing, status } : null;
     }
     const base = existing ?? { workflow: 'speckit', specName: title, selectedAt: startedAt };
     return { ...base, currentStep: step, status, history: [...history, entry(step, 'start', startedAt), entry(step, 'complete', endedAt)] };
