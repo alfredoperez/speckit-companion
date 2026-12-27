@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
 import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
+import { checkCounts, checkOutcome, checkResultLine, checksSummary } from '../../core/checkResults';
 import { coverageState, isTraced } from '../../core/coverageState';
 import { STEP_NAMES } from '../../contract/specContext';
 import { safeUrl } from '../../core/markdown/inline';
@@ -264,7 +265,7 @@ function SourceValue({ source, isIdea }: { source: string; isIdea?: boolean }) {
 export function SectionHead({ title, count, tone }: {
     title: ComponentChildren;
     count?: string;
-    tone?: 'good' | 'warn';
+    tone?: 'good' | 'warn' | 'bad';
 }) {
     return (
         <header class="dossier-section__head">
@@ -416,11 +417,8 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
     // rather than an unknown, and rendering the two alike is what let a sentence wear a check.
     const checked = items.filter(v => v.source === 'derived');
     const reported = items.filter(v => v.source !== 'derived');
-    const failed = checked.filter(v => v.exitCode !== undefined && v.exitCode !== 0).length;
+    const { failed, passed } = checkCounts(items);
     const stale = checked.some(v => (v.changedSince ?? 0) > 0);
-    const count = reported.length === 0
-        ? `${checked.length} run`
-        : `${checked.length} run · ${reported.length} reported`;
     const raisedBy = risk?.raised && who(risk.raised.by);
     const depth = risk && (risk.raised
         ? `Review depth: ${risk.tier} · raised by ${raisedBy}: "${risk.raised.reason}"`
@@ -436,8 +434,8 @@ export function VerifiedSection({ state }: { state: ViewerState }) {
         <section class="dossier-section" aria-label="Checks">
             <SectionHead
                 title="Checks"
-                count={items.length > 0 ? count : undefined}
-                tone={failed > 0 || stale ? 'warn' : checked.length > 0 ? 'good' : undefined}
+                count={items.length > 0 ? checksSummary(items) : undefined}
+                tone={failed > 0 ? 'bad' : stale ? 'warn' : passed > 0 ? 'good' : undefined}
             />
             {depthLine}
             <CloseOutLines state={state} />
@@ -459,13 +457,34 @@ function breakAtSlashes(text: string): ComponentChildren {
     return text.split(/(?<=\/)/).map((part, i) => i === 0 ? part : [<wbr />, part]);
 }
 
+const MARKS = { failed: '✕', passed: '✓', ran: '?', warn: '⚠', reported: '\u201D' };
+
+/** What the command printed: open under a failure, folded under a pass. */
+function CheckOutput({ check }: { check: ViewerVerification }) {
+    const outcome = checkOutcome(check);
+    // Recorded in place of output when the command printed nothing.
+    if (!check.result || (outcome !== 'reported' && /^(no output|exit -?\d+)$/.test(check.result))) return null;
+    if (outcome === 'reported' || outcome === 'ran') return <p>{check.result}</p>;
+    const output = <pre class="dossier-evidence__output">{check.result.split(' · ').join('\n')}</pre>;
+    if (outcome === 'failed') return output;
+    return (
+        <details class="dossier-more">
+            <summary>Show output</summary>
+            {output}
+        </details>
+    );
+}
+
 function EvidenceRows({ items }: { items: ViewerVerification[] }) {
     return (
         <div class="dossier-evidence">
             {items.map((v, i) => {
-                const hasWarnings = !!(v.warnings && v.warnings.length > 0);
-                const claimed = v.source !== 'derived';
-                const mark = hasWarnings ? '⚠' : claimed ? '\u201D' : '✓';
+                const outcome = checkOutcome(v);
+                const claimed = outcome === 'reported';
+                // The result line already says the exit code.
+                const warnings = (v.warnings ?? []).filter(w => claimed || !/^exited -?\d+$/.test(w));
+                const look = warnings.length > 0 && outcome !== 'failed' ? 'warn' : outcome;
+                const line = checkResultLine(v);
                 const changed = !claimed ? v.changedSince ?? 0 : 0;
                 const isStale = changed > 0;
                 const atLine = !claimed && v.commit
@@ -478,22 +497,18 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
                     : isStale
                         ? 'dossier-evidence__row dossier-evidence__row--stale'
                         : 'dossier-evidence__row';
-                const checkClass = hasWarnings
-                    ? 'dossier-check dossier-check--warn'
-                    : claimed
-                        ? 'dossier-check dossier-check--claimed'
-                        : 'dossier-check';
                 return (
                     <article class={rowClass} key={i}>
-                        <span class={checkClass} aria-hidden="true">{mark}</span>
+                        <span class={`dossier-check dossier-check--${look}`} aria-hidden="true">{look === 'ran' && v.result ? '–' : MARKS[look]}</span>
                         <div class="dossier-evidence__body">
                             <h3>
                                 {v.what}
                                 {isStale && <span class="dossier-evidence__stale">OUT OF DATE</span>}
                             </h3>
-                            {v.result && <p>{v.result}</p>}
-                            {hasWarnings && (
-                                <p class="dossier-evidence__warnings">{v.warnings!.join('; ')}</p>
+                            {line && <p><b class={`dossier-evidence__word is-${outcome}`}>{line.word}</b>{line.rest}</p>}
+                            <CheckOutput check={v} />
+                            {warnings.length > 0 && (
+                                <p class="dossier-evidence__warnings">{warnings.join('; ')}</p>
                             )}
                             {atLine && <p class="dossier-evidence__at">{atLine}</p>}
                         </div>
@@ -523,7 +538,7 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
     return (
         <article class="dossier-decision">
             <span class="dossier-decision__num" aria-hidden="true">
-                {String(num).padStart(2, '0')}
+                {/^D\d+$/.test(d.id ?? '') ? d.id : num}
             </span>
             <div>
                 {answered.length > 0 ? (

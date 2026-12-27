@@ -31,6 +31,19 @@ describe('buildTransitionIndex', () => {
     });
 });
 
+describe('tasks closed in one call', () => {
+    it('are marked as recorded together, and a task closed alone is not', () => {
+        const task = (id: string, at: string) => tx({ step: 'implement', substep: null, task: id, at });
+        const history = [task('T001', '2026-04-29T00:05:00.100Z'), task('T002', '2026-04-29T00:05:00.140Z'), task('T003', '2026-04-29T00:09:00Z')];
+        const entry: StepHistoryEntry = {
+            startedAt: '2026-04-29T00:00:00Z',
+            completedAt: null,
+            substeps: history.map(t => ({ name: t.task!, startedAt: '2026-04-29T00:00:00Z', completedAt: t.at })),
+        };
+        expect(mergeStepEvents('implement', entry, history).map(e => e.together ?? false)).toEqual([true, true, false]);
+    });
+});
+
 describe('mergeStepEvents', () => {
     const history: StepHistoryEntry = {
         startedAt: '2026-04-29T00:00:00Z',

@@ -435,6 +435,24 @@ export const DossierStaleCheck: Story = {
     },
 };
 
+// A failed check with its reason, a pass with its output folded, one with no recorded result, and a claim.
+export const DossierFailedCheck: Story = {
+    render: () => {
+        viewerState.value = {
+            ...richReasoningState,
+            verified: [
+                { what: 'Unit tests', command: 'npm test', result: 'orders › keeps the filter after a reload · Expected: "open" · Received: undefined · Tests: 2 failed, 212 passed · Time: 17.2 s', source: 'derived', exitCode: 1, durationSeconds: 17.2, warnings: ['exited 1'], commit: '4f2c9a1', changedSince: 0 },
+                { what: 'Type check', command: 'npx tsc --noEmit', result: 'no output', source: 'derived', exitCode: 0, durationSeconds: 6.1, commit: '4f2c9a1', changedSince: 0 },
+                { what: 'Browser tests', command: 'npx playwright test', result: 'Running 12 tests using 4 workers · 12 passed (16.8s)', source: 'derived', exitCode: 0, durationSeconds: 17, commit: '4f2c9a1', changedSince: 0 },
+                { what: 'Load test', command: 'npm run load', source: 'derived' },
+                { what: 'Checked the empty state by hand', result: 'looked fine' },
+            ],
+        };
+        navState.value = { installPrompt: null } as NavState;
+        return <div style="max-width: 900px;"><ActivityPanel /></div>;
+    },
+};
+
 // The worker that checks the requirements failed, so the session did it, and says what it doubts.
 export const DossierCloseOut: Story = {
     render: () => {

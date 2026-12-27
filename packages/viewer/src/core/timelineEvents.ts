@@ -63,7 +63,12 @@ export interface TimelineEventModel {
     by?: string;
     /** Task id when this event is a per-task entry (T001…), else null. */
     task?: string | null;
+    /** Recorded in one call with its neighbour, so its time is not its own. */
+    together?: true;
 }
+
+/** Tasks closed in one call are stamped milliseconds apart; no two real finishes are this close. */
+const ONE_CALL_MS = 1000;
 
 export function buildHistoryIndex(
     history: HistoryEntry[]
@@ -131,5 +136,7 @@ export function mergeStepEvents(
     }
 
     out.sort((a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime());
-    return out;
+    const near = (a: TimelineEventModel, b: TimelineEventModel | undefined): boolean =>
+        !!b?.task && Math.abs(Date.parse(a.recordedAt) - Date.parse(b.recordedAt)) < ONE_CALL_MS;
+    return out.map((e, i) => (e.task && (near(e, out[i - 1]) || near(e, out[i + 1])) ? { ...e, together: true as const } : e));
 }

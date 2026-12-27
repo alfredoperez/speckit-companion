@@ -647,6 +647,37 @@ function LivingSpecLinks({ livingSpecs }) {
   ] }, group.label)) });
 }
 
+// packages/viewer/src/core/checkResults.ts
+function checkOutcome(check) {
+  if (check.source !== "derived") return "reported";
+  if (check.exitCode === void 0) return "ran";
+  return check.exitCode === 0 ? "passed" : "failed";
+}
+var ORDER = ["failed", "passed", "ran", "reported"];
+function checkCounts(checks) {
+  const counts = { failed: 0, passed: 0, ran: 0, reported: 0 };
+  for (const check of checks) counts[checkOutcome(check)]++;
+  return counts;
+}
+function checksSummary(checks) {
+  const counts = checkCounts(checks);
+  return ORDER.filter((o5) => counts[o5] > 0).map((o5) => `${counts[o5]} ${o5}`).join(" \xB7 ");
+}
+function checkResultLine(check) {
+  const seconds = check.durationSeconds;
+  const took = seconds === void 0 ? "" : formatElapsed(seconds * 1e3);
+  switch (checkOutcome(check)) {
+    case "failed":
+      return { word: "Failed", rest: `${took && ` after ${took}`}, exit code ${check.exitCode}` };
+    case "passed":
+      return { word: "Passed", rest: took && ` in ${took}` };
+    case "ran":
+      return { word: "Ran", rest: check.result ? "" : ", result not recorded" };
+    default:
+      return void 0;
+  }
+}
+
 // packages/viewer/src/core/coverageState.ts
 function coverageState(row) {
   if (row.missingTests?.length) return "missing";
@@ -1852,9 +1883,8 @@ function VerifiedSection({ state }) {
   if (items.length === 0 && !state.requirementsCheck && !state.leastSure) return null;
   const checked = items.filter((v6) => v6.source === "derived");
   const reported = items.filter((v6) => v6.source !== "derived");
-  const failed = checked.filter((v6) => v6.exitCode !== void 0 && v6.exitCode !== 0).length;
+  const { failed, passed } = checkCounts(items);
   const stale = checked.some((v6) => (v6.changedSince ?? 0) > 0);
-  const count = reported.length === 0 ? `${checked.length} run` : `${checked.length} run \xB7 ${reported.length} reported`;
   const raisedBy = risk?.raised && who(risk.raised.by);
   const depth = risk && (risk.raised ? `Review depth: ${risk.tier} \xB7 raised by ${raisedBy}: "${risk.raised.reason}"` : `Review depth: ${risk.tier}`);
   const depthLine = risk && /* @__PURE__ */ u3(
@@ -1870,8 +1900,8 @@ function VerifiedSection({ state }) {
       SectionHead,
       {
         title: "Checks",
-        count: items.length > 0 ? count : void 0,
-        tone: failed > 0 || stale ? "warn" : checked.length > 0 ? "good" : void 0
+        count: items.length > 0 ? checksSummary(items) : void 0,
+        tone: failed > 0 ? "bad" : stale ? "warn" : passed > 0 ? "good" : void 0
       }
     ),
     depthLine,
@@ -1886,25 +1916,42 @@ function VerifiedSection({ state }) {
 function breakAtSlashes(text) {
   return text.split(/(?<=\/)/).map((part, i5) => i5 === 0 ? part : [/* @__PURE__ */ u3("wbr", {}), part]);
 }
+var MARKS = { failed: "\u2715", passed: "\u2713", ran: "?", warn: "\u26A0", reported: "\u201D" };
+function CheckOutput({ check }) {
+  const outcome = checkOutcome(check);
+  if (!check.result || outcome !== "reported" && /^(no output|exit -?\d+)$/.test(check.result)) return null;
+  if (outcome === "reported" || outcome === "ran") return /* @__PURE__ */ u3("p", { children: check.result });
+  const output = /* @__PURE__ */ u3("pre", { class: "dossier-evidence__output", children: check.result.split(" \xB7 ").join("\n") });
+  if (outcome === "failed") return output;
+  return /* @__PURE__ */ u3("details", { class: "dossier-more", children: [
+    /* @__PURE__ */ u3("summary", { children: "Show output" }),
+    output
+  ] });
+}
 function EvidenceRows({ items }) {
   return /* @__PURE__ */ u3("div", { class: "dossier-evidence", children: items.map((v6, i5) => {
-    const hasWarnings = !!(v6.warnings && v6.warnings.length > 0);
-    const claimed = v6.source !== "derived";
-    const mark = hasWarnings ? "\u26A0" : claimed ? "\u201D" : "\u2713";
+    const outcome = checkOutcome(v6);
+    const claimed = outcome === "reported";
+    const warnings = (v6.warnings ?? []).filter((w5) => claimed || !/^exited -?\d+$/.test(w5));
+    const look = warnings.length > 0 && outcome !== "failed" ? "warn" : outcome;
+    const line = checkResultLine(v6);
     const changed = !claimed ? v6.changedSince ?? 0 : 0;
     const isStale = changed > 0;
     const atLine = !claimed && v6.commit ? isStale ? `at ${v6.commit}, ${changed} ${changed === 1 ? "file" : "files"} changed since` : `at ${v6.commit}` : void 0;
     const rowClass = claimed ? "dossier-evidence__row dossier-evidence__row--claimed" : isStale ? "dossier-evidence__row dossier-evidence__row--stale" : "dossier-evidence__row";
-    const checkClass = hasWarnings ? "dossier-check dossier-check--warn" : claimed ? "dossier-check dossier-check--claimed" : "dossier-check";
     return /* @__PURE__ */ u3("article", { class: rowClass, children: [
-      /* @__PURE__ */ u3("span", { class: checkClass, "aria-hidden": "true", children: mark }),
+      /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS[look] }),
       /* @__PURE__ */ u3("div", { class: "dossier-evidence__body", children: [
         /* @__PURE__ */ u3("h3", { children: [
           v6.what,
           isStale && /* @__PURE__ */ u3("span", { class: "dossier-evidence__stale", children: "OUT OF DATE" })
         ] }),
-        v6.result && /* @__PURE__ */ u3("p", { children: v6.result }),
-        hasWarnings && /* @__PURE__ */ u3("p", { class: "dossier-evidence__warnings", children: v6.warnings.join("; ") }),
+        line && /* @__PURE__ */ u3("p", { children: [
+          /* @__PURE__ */ u3("b", { class: `dossier-evidence__word is-${outcome}`, children: line.word }),
+          line.rest
+        ] }),
+        /* @__PURE__ */ u3(CheckOutput, { check: v6 }),
+        warnings.length > 0 && /* @__PURE__ */ u3("p", { class: "dossier-evidence__warnings", children: warnings.join("; ") }),
         atLine && /* @__PURE__ */ u3("p", { class: "dossier-evidence__at", children: atLine })
       ] }),
       v6.command && /* @__PURE__ */ u3("code", { children: breakAtSlashes(v6.command) })
@@ -1923,7 +1970,7 @@ function Decision({ d: d5, num }) {
   const answered = d5.by ? whoWhen(d5.by, d5.at) : [];
   const heading = /* @__PURE__ */ u3("h3", { children: d5.decision });
   return /* @__PURE__ */ u3("article", { class: "dossier-decision", children: [
-    /* @__PURE__ */ u3("span", { class: "dossier-decision__num", "aria-hidden": "true", children: String(num).padStart(2, "0") }),
+    /* @__PURE__ */ u3("span", { class: "dossier-decision__num", "aria-hidden": "true", children: /^D\d+$/.test(d5.id ?? "") ? d5.id : num }),
     /* @__PURE__ */ u3("div", { children: [
       answered.length > 0 ? /* @__PURE__ */ u3("div", { class: "dossier-decision__head", children: [
         heading,

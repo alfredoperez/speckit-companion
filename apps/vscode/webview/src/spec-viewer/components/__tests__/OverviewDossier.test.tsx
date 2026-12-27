@@ -797,6 +797,49 @@ describe('VerifiedSection', () => {
         expect(host.querySelector('.dossier-evidence__at')).toBeNull();
     });
 
+    describe('what each check came back with', () => {
+        const failed = { what: 'Jest', source: 'derived' as const, exitCode: 1, durationSeconds: 17.2, result: 'Tests: 2 failed · Time: 17 s', warnings: ['exited 1'] };
+        const passed = { what: 'tsc', source: 'derived' as const, exitCode: 0, durationSeconds: 17.2, result: 'clean' };
+        const unread = { what: 'Suite', source: 'derived' as const };
+
+        it('counts failures first, and never as run', () => {
+            const host = mount([failed, passed, unread, { what: 'By hand' }]);
+            expect(host.querySelector('.dossier-count')?.textContent).toBe('1 failed · 1 passed · 1 ran · 1 reported');
+        });
+
+        it('says a failure failed, with its reason open', () => {
+            const row = mount([failed]).querySelector('.dossier-evidence__row')!;
+            expect(row.textContent).toContain('Failed after 17s, exit code 1');
+            expect(row.querySelector('details')).toBeNull();
+            expect(row.querySelector('pre')?.textContent).toBe('Tests: 2 failed\nTime: 17 s');
+        });
+
+        it('folds the output of a pass', () => {
+            const row = mount([passed]).querySelector('.dossier-evidence__row')!;
+            expect(row.textContent).toContain('Passed in 17s');
+            expect(row.querySelector('details:not([open]) pre')?.textContent).toBe('clean');
+        });
+
+        it('gives no green check to a result nobody recorded', () => {
+            const row = mount([unread]).querySelector('.dossier-evidence__row')!;
+            expect(row.querySelector('.dossier-check')?.textContent).toBe('?');
+            expect(row.textContent).toContain('Ran, result not recorded');
+        });
+
+        it.each([
+            ['cd /Users/alice/app && npm test', 'cd ~/app && npm test'],
+            ['cd /Users/alice && npm test', 'cd ~ && npm test'],
+            ['cd /home/alice/app', 'cd ~/app'],
+            ['C:\\Users\\John Smith\\app ok', '~\\app ok'],
+            ['/c/Users/bob/app and C:/Users/bob/app', '~/app and ~/app'],
+            ['GET example.com/home/x/y, GET /home/login', 'GET example.com/home/x/y, GET /home/login'],
+        ])('leaves the home folder out of an older record: %s', (command, shown) => {
+            const verified = [{ what: 'Jest', source: 'derived', exitCode: 0, command, result: command }];
+            const state = deriveViewerState({ currentStep: 'implement', status: 'implemented', history: [], verified } as never) as unknown as ViewerState;
+            expect(state.verified?.[0]).toMatchObject({ command: shown, result: shown });
+        });
+    });
+
     it('leaves a reported row as it was', () => {
         const host = mount([{ what: 'By hand', result: 'looked fine' }]);
         expect(host.querySelector('.dossier-evidence__at')).toBeNull();

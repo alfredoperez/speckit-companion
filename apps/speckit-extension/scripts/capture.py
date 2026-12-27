@@ -136,6 +136,12 @@ def _code_at(path: Path) -> dict:
     return found
 
 
+def _without_home(text: str) -> str:
+    """The record is committed, so the home folder and its owner's name stay out of it."""
+    home = str(Path.home())
+    return text if home == "/" else re.sub(r"(?<![\w.-])" + re.escape(home) + r"(?![\w.-])", "~", text)
+
+
 def run_verification(what: str, command: str, timeout: int = 900, at: Path | None = None) -> dict:
     """Run a command and record what actually happened, rather than what anyone says did.
 
@@ -165,10 +171,11 @@ def run_verification(what: str, command: str, timeout: int = 900, at: Path | Non
         code, out = 127, f"could not run: {err}"
     took = round(time.monotonic() - started, 1)
 
-    tail = [ln for ln in out.strip().splitlines() if ln.strip()][-3:]
+    # A failure keeps more lines: a test runner prints its reason above the closing totals.
+    tail = [ln for ln in _without_home(out).strip().splitlines() if ln.strip()][-3 if code == 0 else -8:]
     entry = {
         "what": what,
-        "command": command,
+        "command": _without_home(command),
         "source": "derived",
         "exitCode": code,
         "durationSeconds": took,

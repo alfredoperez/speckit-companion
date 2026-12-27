@@ -1,0 +1,269 @@
+{
+  "workflow": "companion",
+  "specName": "The Overview says when a check failed",
+  "branch": "1262-checks-and-counts",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:26:09.576Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:26:11.948Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:26:12.162Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:26:12.163Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:26:12.164Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:26:12.165Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:26:12.289Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:31.808Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:31.809Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:31.809Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:31.809Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T02:29:31.837Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-27T02:29:42.728Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-27T02:29:43.067Z"
+    }
+  ],
+  "request": "#1262 The Overview says when a check failed, and shows its concerns\n\nPart of #1261.\n\nThe Overview softens or hides the facts a reader needs most: what failed, what was only claimed, and what is still in doubt.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| A failed check shows an amber mark and \"exited 1\". The pill reads \"4 run · 3 reported\" and never says one failed | `packages/viewer/src/view/components/OverviewDossier.tsx:419-423, 468` |\n| The header's \"7 checks\" includes ones the assistant only claimed | `packages/viewer/src/core/activityHeroModel.ts:34`, `view/components/RunStrip.tsx:47` |\n| A test whose result can't be read still gets a green check | the capture scripts and the Overview's check rows |\n| Check results are the raw end of the terminal output, home folder paths included | `apps/speckit-extension/scripts/capture.py:168-175`, `OverviewDossier.tsx:494` |\n| \"10 concerns\" is plain text. The list sits in the closed run log | `RunStrip.tsx:40`, `packages/viewer/src/view/components/ActivityPanel.tsx:91-104` |\n| A solved concern still counts, because nothing can close one | `activityHeroModel.ts:38`, `capture.py:325`, `write-context.py:1083` only add |\n| Two phases closed in one call each show the same time, as if both were measured | `apps/speckit-extension/scripts/task_sync.py:515` |\n| Risks are in metadata grey, and their command has about 4:1 contrast | `packages/viewer/styles/_overview-dossier.css:522-529` |\n| If the Overview fails to draw, it prints the raw error | `packages/viewer/src/view/components/ActivityErrorBoundary.tsx` |\n| Decisions are \"01\" on the Overview and \"D1\" in research | `OverviewDossier.tsx:526` |\n\n## Done when\n\n- A failed check says \"Failed\" with its reason, open. A passed one says \"Passed in 17s\". The terminal output folds under it, with the home folder left out.\n- The pill reads like \"1 failed · 3 passed · 3 reported\", and the header count agrees with it.\n- The Overview lists the open concerns after Checks, linked from the header's count, with solved ones folded. No concerns, no card and no count.\n- A run can close a concern with how it was solved. Old records still read.\n- Phases closed together say \"recorded together\". No time is made up.\n- Each fault was confirmed on `next` first. One that is already gone is named in the pull request.\n- One test per wrong fact fails before the fix. Looks need no test.\n\n<details><summary>Technical details</summary>\n\n- `exitCode` and `durationSeconds` are already recorded.\n- Do not refuse or split a close that spans phases: the real times can't be recovered, and the doctor's warning would go silent.\n- Two pull requests: checks and counts first, then concerns with the script change.\n\n</details>",
+  "unattended": true,
+  "expectations": [
+    "The concerns card and closing a concern: the next pull request"
+  ],
+  "context": [
+    "area: packages/viewer/src/core",
+    "area: apps/speckit-extension/scripts/capture.py",
+    "constraint: do not refuse or split a close that spans phases"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "A check row says Failed, Passed or Ran",
+      "tests": [
+        "OverviewDossier.test.tsx::what each check came back with"
+      ]
+    },
+    "FR-002": {
+      "title": "The count and the header lead with failures and keep claims apart",
+      "tests": [
+        "RunStrip.test.tsx::counts the checks"
+      ]
+    },
+    "FR-003": {
+      "title": "The home folder stays out of the record and the page",
+      "tests": [
+        "test_verify_run.py::test_the_home_folder_stays_out_of_the_record"
+      ]
+    },
+    "FR-004": {
+      "title": "Tasks closed in one call say recorded together",
+      "tests": [
+        "timelineEvents.test.ts::tasks closed in one call"
+      ]
+    },
+    "FR-005": {
+      "title": "An Overview that cannot be drawn says so in plain words",
+      "assumes": "the error boundary's own story"
+    }
+  },
+  "classification": {
+    "projectedFiles": 8,
+    "projectedTasks": 4,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The Overview says which checks failed, passed, or were only claimed.",
+  "size": "simple",
+  "source": "#1262",
+  "approach": "One set of rules in the viewer's core, used by the row, the count and the header.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Check results, counts, home folder and recorded together",
+      "wave": "T001-T004"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Check results, counts, home folder and recorded together",
+      "wave": "T001-T004"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Check results, counts, home folder and recorded together",
+      "wave": "T001-T004"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Check results, counts, home folder and recorded together",
+      "wave": "T001-T004"
+    }
+  },
+  "verified": [
+    {
+      "what": "Related tests",
+      "command": "npx jest OverviewDossier RunStrip activityModels timelineEvents",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.6,
+      "result": "Snapshots:   0 total · Time:        2.83 s, estimated 7 s · Ran all test suites matching /OverviewDossier|RunStrip|activityModels|timelineEvents/i.",
+      "commit": "b5273802",
+      "tree": "9fc6f54e86065d4d47d4ab6f19e1b9ab30751aa6"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.7,
+      "result": "npm notice run speckit-companion@0.43.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "b5273802",
+      "tree": "9fc6f54e86065d4d47d4ab6f19e1b9ab30751aa6"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.8,
+      "result": "npm notice run speckit-companion@0.43.0 lint · npm notice run oxlint apps packages",
+      "commit": "b5273802",
+      "tree": "9fc6f54e86065d4d47d4ab6f19e1b9ab30751aa6"
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Every check row keeps one shape and starts with its result",
+      "why": "a pass, a failure and an unread result compare down one column",
+      "rejected": "a red box for failures and one line for passes, which hides the proof behind a pass",
+      "by": "agent",
+      "at": "2026-12-27T02:29:41.258Z"
+    },
+    {
+      "decision": "A decision shows D1 only when its record carries that id",
+      "why": "a made-up D1 could point at another decision in the research",
+      "rejected": "numbering every Overview decision D1, D2, D3",
+      "by": "agent",
+      "at": "2026-12-27T02:29:41.258Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The spec record was written after the code, so its step times are the recorder's, not the work's",
+      "step": "implement"
+    },
+    {
+      "note": "The Claude Code mod still prints an older record's home folder path",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The Overview says which checks failed, passed, ran or were claimed."
+    }
+  },
+  "last_action": "Pull request opened",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether eight lines of a failing suite always hold its reason.",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches .github/workflows/ci.yml, .github/workflows/release.yml, apps/speckit-extension/scripts/capture.py and 35 more"
+    ]
+  },
+  "convergeStartedAt": "2026-12-27T02:29:42.781Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-27T02:29:42.885Z",
+      "by": "extension",
+      "finishedAt": "2026-12-27T02:29:43.208Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

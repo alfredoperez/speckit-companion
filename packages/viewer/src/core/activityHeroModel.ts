@@ -1,4 +1,5 @@
 import type { ViewerState } from './types';
+import { checkCounts } from './checkResults';
 import { coverageState, isTraced } from './coverageState';
 
 /**
@@ -12,10 +13,23 @@ export interface HeroStats {
     /** Traced only by an assumption, so no test protects them. */
     assumed?: number;
     coverageTotal?: number;
-    checks?: number;
+    /** The checks by outcome, in the header's words. */
+    checks?: { value: string; warning: boolean };
     concerns?: number;
     /** Milliseconds of extension-stamped (trusted) step time; undefined when none. */
     trustedActiveMs?: number;
+}
+
+/** One outcome for the header, the worst first: a claim never adds to the checks that were run. */
+function checksFact(checks: NonNullable<ViewerState['verified']>): NonNullable<HeroStats['checks']> {
+    const { failed, passed, ran, reported } = checkCounts(checks);
+    const run = failed + passed + ran;
+    const noun = (n: number) => `${n} check${n === 1 ? '' : 's'}`;
+    if (failed > 0) return { value: run === failed ? `${noun(failed)} failed` : `${failed} of ${noun(run)} failed`, warning: true };
+    const stale = checks.filter(v => (v.changedSince ?? 0) > 0).length;
+    if (passed > 0) return { value: `${noun(passed)} passed${stale > 0 ? `, ${stale} out of date` : ''}`, warning: stale > 0 };
+    if (ran > 0) return { value: `${noun(ran)} ran`, warning: false };
+    return { value: `${noun(reported)} reported`, warning: false };
 }
 
 export function heroStats(state: ViewerState): HeroStats {
@@ -28,7 +42,7 @@ export function heroStats(state: ViewerState): HeroStats {
     }
 
     if (state.verified && state.verified.length > 0) {
-        stats.checks = state.verified.length;
+        stats.checks = checksFact(state.verified);
     }
 
     if (state.concerns && state.concerns.length > 0) {

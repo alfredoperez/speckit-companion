@@ -56,9 +56,14 @@ describe('the header facts', () => {
         expect(fact('timing')).toBeUndefined();
     });
 
-    it('counts one check as one check', () => {
-        viewerState.value = finished;
-        expect(fact('checks')).toBe('1 check');
+    it.each([
+        ['a claim is not a check that ran', [{ what: 'a' }], '1 check reported'],
+        ['a failure leads', [{ what: 'a', source: 'derived', exitCode: 1 }, { what: 'b', source: 'derived', exitCode: 0 }, { what: 'c' }], '1 of 2 checks failed'],
+        ['a pass whose code moved on says so', [{ what: 'b', source: 'derived', exitCode: 0, changedSince: 2 }], '1 check passed, 1 out of date'],
+        ['a claim adds nothing to the passes', [{ what: 'b', source: 'derived', exitCode: 0 }, { what: 'c' }], '1 check passed'],
+    ])('counts the checks: %s', (_name, verified, text) => {
+        viewerState.value = { ...finished, verified } as unknown as ViewerState;
+        expect(fact('checks')).toBe(text);
     });
 });
 

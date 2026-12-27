@@ -402,6 +402,10 @@ function clarificationsIn(markdown) {
   }
   return questions;
 }
+var HOME = /(?<![\w.-])(?:(?:[A-Za-z]:|\/[a-z])?\/Users\/[^/\\\s:'"]+|\/home\/[^/\\\s:'"]+(?=\/)|[A-Za-z]:\\Users\\(?:[^\\/:&'"\n]+(?=\\)|[^\\/\s:'"]+))/g;
+function withoutHomeFolder(text) {
+  return text.replace(HOME, "~");
+}
 var PATH_SHOWN = 7;
 var BESIDE_OPEN = 2;
 var folderName = (spec) => spec.folder.split(/[\\/]/).filter(Boolean).pop() ?? "";
@@ -589,15 +593,19 @@ function pickPullRequest(ctx) {
 function hexSha(v) {
   return typeof v === "string" && /^[0-9a-f]{7,64}$/.test(v) ? v : void 0;
 }
+function homeless(v) {
+  const text = optString(v);
+  return text && withoutHomeFolder(text);
+}
 function pickVerified(ctx) {
   const raw = pickEntryList(ctx.verified, "what");
   return raw?.map((e) => {
-    const warnings = coerceNameList(e.warnings);
+    const warnings = coerceNameList(e.warnings).map(withoutHomeFolder);
     const derived = e.source === "derived";
     return {
       what: e.what,
-      result: optString(e.result),
-      command: optString(e.command),
+      result: homeless(e.result),
+      command: homeless(e.command),
       warnings: warnings.length > 0 ? warnings : void 0,
       source: derived ? "derived" : void 0,
       exitCode: derived && typeof e.exitCode === "number" ? e.exitCode : void 0,
