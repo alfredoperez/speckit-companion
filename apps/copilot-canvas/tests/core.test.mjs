@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countTaskCheckboxes, listTasks, phaseProgress } from '../com.github.copilot/extensions/speckit-companion/tasks.mjs';
 import { buildSnapshot, deriveStepBadges, findSpec, listSpecFolders, readSpecDetail, readTemplates, recordLive, scanSpec, specStatusLabel } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
-import { buildSpecRow, isWritten, parseSpecContext, phaseTimings, recordLiveIn, sortSpecs, statusFromSteps, timingSummaryText } from '../com.github.copilot/extensions/speckit-companion/spec-rules.mjs';
+import { buildSpecRow, isWritten, parseSpecContext, phaseTimings, recordLiveIn, sortSpecs, statusFromSteps, timingSummaryText, withRunningStep } from '../com.github.copilot/extensions/speckit-companion/spec-rules.mjs';
 import { INSTALL_COMMAND, OPEN_NOTE, PROMPTS_DIR, availableCommands, buildAskPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandInstructions, commandPattern, commandSetFor, detectCommandSet, instructionsSentence, nextSpecNumber, openStatus, resolveCommand, resolveSpecify, runInstructionsDoc, specifyChoices, specifyInstructionsName, stepInstructionsName, writeRunInstructions, writerPath } from '../com.github.copilot/extensions/speckit-companion/prompts.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -425,6 +425,9 @@ describe('a run record checked against the files', () => {
         const files = { spec: 'spec.md', plan: 'plan.md', tasks: 'tasks.md' };
         const got = row(open, files, { tasksText: '- [x] T001 one\n' });
         assert.deepEqual([got.checksRunning, got.statusLabel, got.steps.implement, got.next, got.status], [true, 'Checks running', 'in-progress', null, 'implemented']);
+        assert.equal(withRunningStep(got, 'implement').statusLabel, 'Checks running', 'the board that sent the step says the same');
+        assert.equal(withRunningStep(got, 'plan').checksRunning, false, 'a step sent again is what runs');
+        assert.equal(row({ ...open, history: [null, ...open.history] }, files).checksRunning, true, 'a damaged entry does not break the row');
         const closed = row({ ...open, history: [...open.history, { ...START, step: 'implement', kind: 'complete', at }] }, files, { tasksText: '- [x] T001 one\n' });
         assert.deepEqual([closed.checksRunning, closed.statusLabel, closed.steps.implement, closed.next], [false, 'Implemented', 'completed', 'converge']);
     });

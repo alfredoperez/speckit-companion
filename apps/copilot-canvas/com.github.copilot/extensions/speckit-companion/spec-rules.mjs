@@ -169,10 +169,11 @@ export function statusFromSteps(steps) {
 
 /** A row with one step shown as running: the step a caller knows is in flight, whatever the record or the files say. */
 export function withRunningStep(row, step) {
-    if (step === 'converge') return { ...row, next: null, converging: true };
+    if (step === 'implement' && row.checksRunning) return row;
+    if (step === 'converge') return { ...row, next: null, checksRunning: false, converging: true };
     const steps = { ...row.steps, [step]: 'in-progress' };
     const status = RUNNING_STATUS[step];
-    return { ...row, planQuestion: null, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
+    return { ...row, planQuestion: null, checksRunning: false, next: null, steps, status, statusLabel: specStatusLabel(status), done: false };
 }
 
 /** Whether the files show a step finished: its document written, or for implement every task ticked. */

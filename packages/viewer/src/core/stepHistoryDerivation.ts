@@ -312,7 +312,7 @@ const SIDE_RUN_MAX_MS = 60 * 60_000;
 /** Whether a build's last task closed and its step did not: the requirements check and the reviews still run. One left open for an hour stopped there. */
 export function checksStillRunning(ctx: { status?: string | null; history?: readonly HistoryEntry[] } | null | undefined, now = Date.now()): boolean {
     if (ctx?.status !== SpecStatuses.IMPLEMENTED || !Array.isArray(ctx.history)) return false;
-    const history: readonly HistoryEntry[] = ctx.history;
+    const history: readonly HistoryEntry[] = ctx.history.filter(Boolean);
     const last = history.filter(e => isStepLevelEntry(e) && (e.step === 'implement' || e.step === 'converge')).at(-1);
     if (last?.step !== 'implement' || entryKind(last) !== 'start') return false;
     const touched = history.filter(e => e.step === 'implement').at(-1)!;

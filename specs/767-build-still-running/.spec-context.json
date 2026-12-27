@@ -3,7 +3,7 @@
   "specName": "A build does not read as done while its checks still run",
   "branch": "1288-build-still-running",
   "currentStep": "implement",
-  "status": "implementing",
+  "status": "implemented",
   "history": [
     {
       "step": "specify",
@@ -53,6 +53,37 @@
       "kind": "start",
       "by": "extension",
       "at": "2026-12-27T03:24:19.277Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:31:46.555Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:31:46.708Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:31:46.908Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-27T03:31:46.933Z"
     }
   ],
   "request": "A build reads as done while its review still runs\n\nPart of #1261.\n\nFound by a real run through VS Code's buttons on 26 December. The assistant ticked the last three tasks, and the page at once offered **Mark complete**. The assistant was still working: it had just started the independent review and a check in the browser. Pressing the button closed the spec before the review came back.\n\n## What is wrong\n\n| What a person meets | Where |\n|---|---|\n| Closing the last task writes `implemented`, though the requirements check, the review and the close still have to run | `apps/speckit-extension/scripts/task_sync.py:207-209` |\n| The page then says \"Next: Mark complete\" | the footer reads the status |\n\nThe write is there on purpose: a run that stopped early must still be markable by hand.\n\n## Done when\n\n- While the assistant still works on a build whose tasks are all ticked, the page says so, for example \"All tasks done. Checks and review still running\", and Mark complete is not the main button.\n- A run that stopped there can still be marked complete by hand.\n- VS Code, the board and the mod say the same.\n- One test per fact fails before the fix.",
@@ -79,5 +110,33 @@
   },
   "intent": "A build says its checks still run until the assistant closes the step",
   "size": "simple",
-  "source": "#1288"
+  "source": "#1288",
+  "currentTask": "T003",
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "The recorder leaves the run open until the step closes",
+      "files": [
+        "apps/speckit-extension/scripts/task_sync.py",
+        "apps/speckit-extension/scripts/write-context.py"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "One rule reads the open run, with an hour's limit",
+      "files": [
+        "packages/viewer/src/core/stepHistoryDerivation.ts",
+        "packages/viewer/src/core/statuses.ts"
+      ]
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "VS Code, the board and the mod say the checks still run",
+      "files": [
+        "apps/vscode/webview/src/spec-viewer/components/footer/CatalogFooter.tsx",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs",
+        "apps/claude-mod/hooks/board.js"
+      ]
+    }
+  }
 }
