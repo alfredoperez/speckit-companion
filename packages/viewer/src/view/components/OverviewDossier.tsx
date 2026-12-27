@@ -334,7 +334,7 @@ export function IntentSection({ state }: { state: ViewerState }) {
                             {amendments && amendments.length > 0 && (
                                 <>
                                     <span class="dossier-meta-label">Amended</span>
-                                    <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: ${amendments[amendments.length - 1]?.what ?? ''}`}</p>
+                                    <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: `}{prose(amendments[amendments.length - 1]?.what ?? '')}</p>
                                 </>
                             )}
                             {areas.length > 0 && (
@@ -509,7 +509,7 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
                         <span class={`dossier-check dossier-check--${look}`} aria-hidden="true">{look === 'ran' && v.result ? '–' : MARKS[look]}</span>
                         <div class="dossier-evidence__body">
                             <h3>
-                                {v.what}
+                                {prose(v.what)}
                                 {isStale && <span class="dossier-evidence__stale">OUT OF DATE</span>}
                             </h3>
                             {line && <p><b class={`dossier-evidence__word is-${outcome}`}>{line.word}</b>{line.rest}</p>}
@@ -608,7 +608,7 @@ function Decision({ d, num }: { d: NonNullable<ViewerState['decisions']>[number]
                     <ul class="dossier-decision__earlier">
                         {d.earlier.map((e, i) => (
                             <li key={i}>
-                                <s>{e.decision}</s>
+                                <s>{prose(e.decision)}</s>
                                 <span class="dossier-decision__meta">
                                     {['before', ...whoWhen(e.by, e.at)].join(' · ')}
                                 </span>
@@ -701,7 +701,7 @@ function CoverageRow({ row }: { row: NonNullable<ViewerState['coverage']>[number
         <article class="dossier-coverage__row">
             <div class="dossier-coverage__req">
                 <div><IdRef id={row.req} /></div>
-                {row.title && <span>{row.title}</span>}
+                {row.title && <span>{prose(row.title)}</span>}
                 {row.weak && <span class="dossier-coverage__assumes">its test missed a bug put there on purpose</span>}
                 {row.assumes && <span class="dossier-coverage__assumes">{row.assumes}</span>}
             </div>

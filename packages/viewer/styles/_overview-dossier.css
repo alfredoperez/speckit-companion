@@ -520,7 +520,7 @@
     font-weight: 500;
 }
 
-.dossier-evidence__row--claimed code {
+.dossier-evidence__row--claimed > code {
     background: var(--sk-bg-inset);
 }
 
@@ -604,7 +604,7 @@
     white-space: nowrap;
 }
 
-.dossier-evidence__row code {
+.dossier-evidence__row > code {
     max-width: 280px;
     padding: 3px 6px;
     color: var(--sk-text-body);
@@ -910,7 +910,7 @@
         grid-template-columns: 24px minmax(0, 1fr);
     }
 
-    .dossier-evidence__row code {
+    .dossier-evidence__row > code {
         grid-column: 2;
         max-width: 100%;
     }
