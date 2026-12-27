@@ -2,7 +2,7 @@
 # Squash-merges a pull request once every check has passed. A pull request that changes what a person sees is refused until the owner has looked.
 # usage: tooling/scripts/merge-pr.sh <PR> [--seen]
 #   --seen   the owner has looked at this change and said so in the conversation. Never pass it on your own judgement.
-# exit: 0 merged, 1 a check did not pass or none appeared within five minutes, 2 bad usage, 3 visual change not yet seen
+# exit: 0 merged, 1 a conflict, a check that did not pass, or no test check within five minutes, 2 bad usage, 3 visual change not yet seen
 set -euo pipefail
 
 VISUAL='^(apps/website/src/(pages|components|layouts|styles)/|apps/vscode/webview/src/.*\.tsx$|apps/vscode/webview/.*\.css$|apps/vscode/src/features/.*(Pane|PaneProvider|Explorer|Provider)\.ts$|apps/copilot-canvas/public/|content/media/|docs/screenshots/|assets/)'
@@ -23,16 +23,21 @@ if [ -n "$visual" ] && [ -z "$seen" ]; then
 fi
 
 # Wait here and merge only when every check has passed: auto-merge waits for required checks only, and the test job is not one.
-# Just after a push GitHub reports no checks at all, and an empty list must not read as all passed.
+# The test check registers later than the others, and never on a conflict, so a list without it must not read as all passed.
 for _ in $(seq 1 20); do
-  [ -n "$(gh pr checks "$pr" 2>/dev/null)" ] && break
+  if [ "$(gh pr view "$pr" --json mergeable --jq .mergeable)" = CONFLICTING ]; then
+    echo "Not merged: #$pr conflicts with its base, so GitHub runs no tests on it." >&2
+    exit 1
+  fi
+  # Not a pipe: gh exits non-zero while a check is pending, and pipefail would hide the match.
+  grep -q $'^test\t' <<<"$(gh pr checks "$pr" 2>/dev/null)" && break
   sleep 15
 done
 sleep 30
 gh pr checks "$pr" --watch --interval 30 >/dev/null 2>&1 || true
 checks="$(gh pr checks "$pr" 2>/dev/null || true)"
-if [ -z "$checks" ] || echo "$checks" | grep -qv $'\tpass\t'; then
-  echo "Not merged: #$pr has no checks yet or a check that did not pass." >&2
+if ! echo "$checks" | grep -q $'^test\t' || echo "$checks" | grep -qv $'\tpass\t'; then
+  echo "Not merged: #$pr has no test check yet or a check that did not pass." >&2
   echo "$checks" | grep -v $'\tpass\t' >&2 || true
   exit 1
 fi
