@@ -20,7 +20,7 @@ const FULL = {
   concerns: [{ note: 'Not tried on Windows line endings', step: 'implement' }, 'Dates use the browser locale'],
   coverage: { 'FR-001': { tasks: ['T001'], tests: ['csv.test.ts'] }, 'FR-002': { tasks: ['T002'] }, 'FR-003': { tasks: ['T003'], tests: 'a.test.ts, b.test.ts' } },
 }
-const SECTIONS = ['Intent', 'Approach', 'Expectations', 'Decisions', 'Verified', 'Concerns']
+const SECTIONS = ['Intent', 'Approach', 'Scope', 'Decisions', 'Checks', 'Concerns']
 const living = (ctx: any) => ({ ...DEMO_SPECS, 'specs/_03_demo-living/.spec-context.json': JSON.stringify(ctx) })
 const follow = { store: new Map([['follow:' + ROOT, 'specs/_03_demo-living']]) }
 
@@ -30,7 +30,7 @@ test('shows every part of a full record, in order', async ($, on) => {
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
   await ui.press({ key: 'tab-overview' })
   for (const title of SECTIONS) expect((await ui.find({ type: 'Text', text: title.toUpperCase() })).props.bold).toBe(true)
-  expect((await ui.find({ type: 'Text', text: 'VERIFIED' })).props.color).toBe('success')
+  expect((await ui.find({ type: 'Text', text: 'CHECKS' })).props.color).toBe('success')
   expect(await ui.find({ type: 'Text', text: 'Export any list as a CSV file' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: 'One pure serializer, called from the list toolbar' })).toBeDefined()
   expect((await ui.find({ type: 'Text', text: 'Size: normal · Workflow: speckit-companion' })).props.dimColor).toBe(true)

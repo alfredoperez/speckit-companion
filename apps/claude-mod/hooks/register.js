@@ -53,9 +53,9 @@ const HEADING = {
   approach: C.title,
   'user stories': C.documents,
   'open questions': C.accent,
-  expectations: C.tasks,
+  scope: C.tasks,
   decisions: C.documents,
-  verified: C.done,
+  checks: C.done,
   concerns: C.accent,
   'spec chain': C.steps,
   roadmap: C.steps,
@@ -595,13 +595,13 @@ export function register(on) {
         stories()
         if (o.roadmap) body.push(...titled('Roadmap'), para(o.roadmap.count, { dimColor: true }), ...o.roadmap.lines.map(l => para('- ' + l.text, l.open ? { bold: true } : {})))
         if (o.chain.length) body.push(...titled('Spec chain'), ...o.chain.flatMap(c => [para('- ' + c.text, c.open ? { bold: true } : {}), ...(c.note ? [para('  ' + c.note, { dimColor: true })] : [])]))
-        if (o.expectations.length) body.push(...section('Expectations'), line('Out of scope', { dimColor: true }), ...o.expectations.map(item))
+        if (o.expectations.length) body.push(...section('Scope'), line('Left out on purpose', { dimColor: true }), ...o.expectations.map(item))
         if (o.decisions.length) {
           body.push(...section('Decisions'))
           for (const d of o.decisions) body.push(item(d.decision), ...(d.why ? [para('  ' + d.why, { dimColor: true })] : []))
         }
         if (o.verified.length) {
-          body.push(...section('Verified'))
+          body.push(...section('Checks'))
           for (const v of o.verified) {
             body.push(
               Box({
@@ -614,7 +614,7 @@ export function register(on) {
           }
         }
         const closeOut = [o.checkedBy, o.leastSure].filter(Boolean)
-        if (closeOut.length) body.push(...(o.verified.length ? [gap()] : section('Verified')), ...closeOut.map(text => para(text)))
+        if (closeOut.length) body.push(...(o.verified.length ? [gap()] : section('Checks')), ...closeOut.map(text => para(text)))
         if (o.concerns.length) body.push(...section('Concerns'), ...o.concerns.map(item))
         if (o.requirements) body.push(gap(), line(o.requirements))
       }
