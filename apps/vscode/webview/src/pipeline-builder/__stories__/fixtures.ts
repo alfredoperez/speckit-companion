@@ -95,11 +95,11 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'classic',
             label: 'Classic spec-kit',
-            summary: 'Stock spec-kit\'s document shapes: prioritized P1/P2/P3 user stories, and, on a full run, the Technical Context block in the plan.',
-            size: '',
+            summary: 'Every change, small ones too, gets a spec, a plan and a task list with exactly the sections of Spec Kit\'s own templates. Companion only adds things around them, such as the run record and the checks on the code.',
+            size: 'larger',
             folds: [],
             alsoWrites: [],
-            adds: [],
+            adds: ['Draft the spec from Spec Kit\'s template', 'Self-check the spec against Spec Kit\'s template', 'Finalise the spec for a full run', 'Hand off to plan', 'Write the plan from Spec Kit\'s template', 'Check against the constitution, in Spec Kit\'s plan', 'Write the design side files at any size', 'Write the task list from Spec Kit\'s template'],
         },
         {
             name: 'guided',

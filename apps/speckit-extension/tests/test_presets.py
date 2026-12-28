@@ -93,10 +93,10 @@ def stand_up_templates(project: Project, name: str) -> None:
     get these from `specify init` — a scratch one has to be handed them.
     """
     for command, entry in (preset_config(name).get("commands") or {}).items():
-        sections = ((entry.get("template") or {}).get("sections") or {})
-        if sections:
+        if entry.get("template"):
             project.template(
-                template_render.DEFAULT_TEMPLATE_BY_COMMAND[command], *sections)
+                template_render.DEFAULT_TEMPLATE_BY_COMMAND[command],
+                *(entry["template"].get("sections") or {}))
 
 
 class PresetCatalog(unittest.TestCase):
@@ -120,7 +120,7 @@ class PresetCatalog(unittest.TestCase):
         self.assertEqual(shown["guided"]["alsoWrites"], ["verify.md"])
         self.assertEqual(shown["guided"]["adds"], [
             "Open with what to review", "Ask about an open choice", "Verify it by hand"])
-        self.assertEqual(shown["classic"]["adds"], [])
+        self.assertIn("Write the plan from Spec Kit's template", shown["classic"]["adds"])
 
     def test_each_parses(self):
         for name in preset_names():
@@ -388,25 +388,32 @@ class WhatEachPresetChanges(unittest.TestCase):
         project.build_ok()
         self.assertIn("This project has changed how this step's verdict routes", project.body("specify"))
 
-    def resolved(self, project: Project, template: str) -> str:
-        """A template after the preset's fragments were spliced into it."""
-        return (project.root / ".specify" / "companion" / "built" / template).read_text(encoding="utf-8")
-
-    def test_classic_uses_the_stock_story_shape(self):
+    def test_classic_changes_the_documents_and_not_the_code_step(self):
         project = self.build_with("classic")
-        spec = self.resolved(project, "spec-template.md")
-        self.assertIn("Why this priority", spec)
-        self.assertNotIn("Shipped words here", spec)
+        for command, dropped in {
+            "specify": {"classify-size", "persist-size", "branch"},
+            "plan": {"size-budget", "pick-blocks"},
+            "tasks": {"size-budget"},
+            "implement": set(),
+        }.items():
+            with self.subTest(command=command):
+                self.assertEqual([n.removesuffix("-classic") for n in project.nodes_in(command)],
+                                 [n for n in assemble.default_order(command) if n not in dropped])
 
-    def test_classic_uses_the_stock_technical_context(self):
-        project = self.build_with("classic")
-        self.assertIn("**Language/Version**",
-                      self.resolved(project, "plan-template.md"))
-
-    def test_classic_leaves_the_nodes_alone(self):
-        """It changes what the documents look like, not what the run does."""
-        project = self.build_with("classic")
-        self.assertEqual(project.nodes_in("specify"), assemble.default_order("specify"))
+    def test_a_workflow_saved_from_the_old_classic_still_builds(self):
+        project = Project()
+        self.addCleanup(project.close)
+        project.template("spec-template.md", "User Scenarios & Testing")
+        project.template("plan-template.md", "Technical Context")
+        project.set_config(
+            "commands:\n  specify:\n    template:\n      sections:\n"
+            "        \"User Scenarios & Testing\": stories-classic\n"
+            "  plan:\n    template:\n      sections:\n"
+            "        \"Technical Context\": technical-context-classic\n")
+        project.build_ok()
+        built = project.root / ".specify" / "companion" / "built"
+        self.assertIn("Why this priority", (built / "spec-template.md").read_text(encoding="utf-8"))
+        self.assertIn("**Language/Version**", (built / "plan-template.md").read_text(encoding="utf-8"))
 
 
 class PresetsDoNotMoveTheBaseline(unittest.TestCase):

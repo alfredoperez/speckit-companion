@@ -33,7 +33,13 @@ optional:
   - verify
   - mark-claims
   - ask-choice
+  - plan-doc-classic
+  - constitution-check-classic
+  - side-files-classic
 
 # Which optional node stands in for which default one.
 variants:
   gather-context: [lean-plan]
+  plan-doc: [plan-doc-classic]
+  constitution-check: [constitution-check-classic]
+  side-files: [side-files-classic]

@@ -53,7 +53,11 @@ optional:
   - no-size
   - draft-spec-bugfix
   - draft-spec-lean
+  - draft-spec-classic
   - quality-checklist-blocking
+  - quality-checklist-classic
+  - finalize-classic
+  - handoff-classic
   - resolve-dir-git
   - resolve-dir-worktree
   - review-first
@@ -66,7 +70,9 @@ optional:
 
 variants:
   classify-size: [classify-size-simple]
-  draft-spec: [draft-spec-bugfix, draft-spec-lean]
+  draft-spec: [draft-spec-bugfix, draft-spec-lean, draft-spec-classic]
   branch: [no-size]
-  quality-checklist: [quality-checklist-blocking]
+  quality-checklist: [quality-checklist-blocking, quality-checklist-classic]
   resolve-dir: [resolve-dir-git, resolve-dir-worktree]
+  finalize: [finalize-classic]
+  handoff: [handoff-classic]
