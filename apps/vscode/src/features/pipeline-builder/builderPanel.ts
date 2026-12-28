@@ -101,14 +101,11 @@ function textOf(file: string): string | null {
     return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
 }
 
-/** Undo a write by its files' old text, unless something else changed one of them since. */
-function putBack(changes: FileChange[]): void {
-    const moved = changes.find(({ file, after }) => textOf(file) !== after);
-    if (moved) { throw new Error(`${path.basename(moved.file)} changed since`); }
-    for (const { file, before } of changes) {
-        if (before === null) { fs.rmSync(file, { force: true }); }
-        else { fs.writeFileSync(file, before, 'utf8'); }
-    }
+function putBack({ file, before, after }: FileChange): void {
+    if (before === after) { return; }
+    if (textOf(file) !== after) { throw new Error(`${path.basename(file)} changed since`); }
+    if (before === null) { fs.rmSync(file, { force: true }); }
+    else { fs.writeFileSync(file, before, 'utf8'); }
 }
 
 /** What the form's one value means for each kind: a skill's note rides in `text`. */
@@ -431,7 +428,7 @@ export class PipelineBuilderPanel {
                 undo: { token },
             });
             this.offerUndo(token, async () => {
-                putBack([{ file: own, before, after }]);
+                putBack({ file: own, before, after });
                 await this.send();
                 await this.sendBody(message.command, message.nodeId);
             });
@@ -954,39 +951,37 @@ export class PipelineBuilderPanel {
         return turn;
     }
 
-    /** A configuration write whose undo puts the files' exact text back, comments and all. */
+    /** A configuration write whose undo puts the file's exact text back, comments and all. */
     private async writeUndoable(
         token: string,
         run: (script: string) => Promise<string | null>,
         what: string,
         status: PipelineStatus,
     ): Promise<boolean> {
-        let changes: FileChange[] = [];
+        let change: FileChange | undefined;
         const ok = await this.write(async script => {
-            const before = this.configTexts();
+            const config = path.join(this.workspaceRoot, COMPANION_CONFIG_REL);
+            const selection = textOf(config);
+            const graphScript = resolveGraphScript(this.workspaceRoot, this.context.extensionPath);
+            const graph = graphScript && await readPipelineGraph(graphScript, this.workspaceRoot);
+            if (!graph || isGraphError(graph) || !graph.workflows || textOf(config) !== selection) { return run(script); }
+            const name = graph.workflows.active;
+            const file = name ? path.join(this.workspaceRoot, WORKFLOWS_REL, `${name}.yml`) : config;
+            const before = name ? textOf(file) : selection;
             const refused = await run(script);
-            const after = this.configTexts();
-            changes = [...new Set([...before.keys(), ...after.keys()])]
-                .map(file => ({ file, before: before.get(file) ?? null, after: after.get(file) ?? null }))
-                .filter(change => change.before !== change.after);
+            if (!name || textOf(config) === selection) { change = { file, before, after: textOf(file) }; }
             return refused;
         }, what, { ...status, undo: { token } });
-        if (ok) {
+        const written = change;
+        if (ok && written) {
             this.offerUndo(token, async () => {
                 await PipelineBuilderPanel.writing.get(this.workspaceRoot);
-                putBack(changes);
+                putBack(written);
             });
+        } else if (ok) {
+            this.sayStatus(status);
         }
         return ok;
-    }
-
-    /** Every file a configuration write can touch, by path. */
-    private configTexts(): Map<string, string | null> {
-        const workflows = path.join(this.workspaceRoot, WORKFLOWS_REL);
-        const saved = fs.existsSync(workflows)
-            ? fs.readdirSync(workflows).filter(name => name.endsWith('.yml')).map(name => path.join(workflows, name)) : [];
-        return new Map([path.join(this.workspaceRoot, COMPANION_CONFIG_REL), ...saved]
-            .map(file => [file, textOf(file)]));
     }
 
     /** A node's display name, a phase or step by its own name, or the id when the board has not drawn it. */

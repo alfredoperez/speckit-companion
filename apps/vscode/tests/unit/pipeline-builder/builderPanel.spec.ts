@@ -717,7 +717,22 @@ describe('taking back a configuration write', () => {
     const writes = (text: string) => async () => { fs.writeFileSync(config(), text, 'utf8'); return null; };
     const REMOVE = { type: 'removeHook', command: 'plan', anchor: 'draft', when: 'after', index: 1 };
 
-    beforeEach(() => { fs.writeFileSync(config(), BEFORE, 'utf8'); });
+    function drawsWorkflow(active: string) {
+        graph.readPipelineGraph.mockResolvedValue({
+            steps: [],
+            workflows: { active, available: active ? [active] : [] },
+            choices: { skills: [], nodes: [], fragments: [], presets: [] },
+            configured: true,
+            customised: true,
+            warnings: [],
+            counts: { steps: 0, phases: 0, nodes: 0, hooks: 0, stockHooks: 0 },
+        });
+    }
+
+    beforeEach(() => {
+        fs.writeFileSync(config(), BEFORE, 'utf8');
+        drawsWorkflow('');
+    });
 
     it('puts a removed hook back exactly as it was written, comments included', async () => {
         graph.removeHook.mockImplementation(writes('hooks:\n  plan: [one]\n'));
@@ -735,6 +750,26 @@ describe('taking back a configuration write', () => {
         await panel.__receive({ type: 'undo', token: 'remove-hook:plan:after:draft:1' });
         expect(panel.__lastPosted('notice').text).toContain('companion.yml changed since');
         expect(fs.readFileSync(config(), 'utf8')).toBe('typed since');
+    });
+
+    it('restores the active workflow without rolling back other edits made during the write', async () => {
+        const directory = path.join(workspace, '.specify', 'companion', 'workflows');
+        fs.mkdirSync(directory, { recursive: true });
+        const active = path.join(directory, '2026-12-28.yml');
+        const other = path.join(directory, 'other.yml');
+        fs.writeFileSync(config(), 'workflow: 2026-12-28\n');
+        drawsWorkflow('2026-12-28');
+        fs.writeFileSync(active, BEFORE);
+        fs.writeFileSync(other, '# old notes\n');
+        graph.removeHook.mockImplementation(async () => {
+            fs.writeFileSync(active, 'hooks:\n  plan: [one]\n');
+            fs.writeFileSync(other, '# new notes\n');
+            return null;
+        });
+        await panel.__receive(REMOVE);
+        await panel.__receive({ type: 'undo', token: 'remove-hook:plan:after:draft:1' });
+        expect(fs.readFileSync(active, 'utf8')).toBe(BEFORE);
+        expect(fs.readFileSync(other, 'utf8')).toBe('# new notes\n');
     });
 
     it('gives a replaced step its nodes back and keeps the document', async () => {
