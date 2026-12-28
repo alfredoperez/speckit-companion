@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 ### Changed
 
 - **A step named for what it does.** In the Workflow Builder, **Take the short or the full path** is the step that ==picks your path==. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline-builder -->
+- **See why a change got its size.** The size line names ==the test that decided==: understood, contained risk, or resumable from the diff. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline -->
 
 ## [0.44.0] - 2026-12-27
 

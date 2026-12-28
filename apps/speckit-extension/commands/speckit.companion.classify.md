@@ -31,11 +31,13 @@ ambiguous estimate never skips a phase.
 
 ## Output
 
-Print exactly one line so the size is visible in the run log:
+Print exactly one line so the size and why are visible in the run log:
 
 ```text
-[companion] size=<simple|normal|oversized>
+[companion] size=<simple|normal|oversized> (<reason>)
 ```
+
+The reason names the test that decided: `understood, contained risk, resumable from the diff` when all three hold, else the first that failed, as `not understood: <what is open>`, `risk not contained: touches <the item>` or `not resumable from the diff: <what is missing>`. For `oversized` it is `too big: about <n> files and <n> tasks`.
 
 The Companion workflow on the engine routes on the size specify recorded, read back
 by a shell step, not on this command's output. Routing contract:
