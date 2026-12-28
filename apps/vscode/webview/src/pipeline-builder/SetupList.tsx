@@ -13,8 +13,10 @@ export interface RowAction {
     run: () => void;
 }
 
-export function SetupRow({ item, narrow, note, status, action, menu, initialOpen }: {
+export function SetupRow({ item, icon, narrow, note, status, action, menu, initialOpen }: {
     item: SetupItem;
+    /** Its logo, before the name. */
+    icon?: ComponentChildren;
     narrow?: boolean;
     /** Said in place of a button, such as "On the board". */
     note?: string;
@@ -46,6 +48,7 @@ export function SetupRow({ item, narrow, note, status, action, menu, initialOpen
     return (
         <li class={['pb-su-row', item.enabled ? '' : 'pb-su-row--off', open ? 'pb-su-row--open' : ''].filter(Boolean).join(' ')}>
             <div class="pb-su-main">
+                {icon}
                 {more ? (
                     <button type="button" class="pb-su-text" aria-expanded={open} onClick={() => setOpen(!open)}>{text}</button>
                 ) : <div class="pb-su-text">{text}</div>}
@@ -94,7 +97,7 @@ const PAGE = 40;
 
 export type SetupGroup = 'installed' | 'available' | 'listed';
 
-export function SetupList({ items, catalog, noun, empty, onRetry, row }: {
+export function SetupList({ items, catalog, noun, empty, typed, onTyped, elsewhere, onRetry, row }: {
     items: SetupItem[];
     /** What can be added too; left out, the list is only what is installed. */
     catalog?: SetupCatalog;
@@ -102,11 +105,15 @@ export function SetupList({ items, catalog, noun, empty, onRetry, row }: {
     noun: string;
     /** Said when nothing of this kind is installed. */
     empty: ComponentChildren;
+    /** The search, kept by the window so it follows a person to another tab. */
+    typed: string;
+    onTyped: (typed: string) => void;
+    /** Where else the search finds something, asked when it finds nothing here. */
+    elsewhere: (query: string) => Array<{ label: string; go: () => void }>;
     /** Read the catalogs again. */
     onRetry?: () => void;
     row: (item: SetupItem, group: SetupGroup) => ComponentChildren;
 }) {
-    const [typed, setTyped] = useState('');
     const [folded, setFolded] = useState(false);
     const [limit, setLimit] = useState(FIRST);
     const query = typed.trim();
@@ -118,23 +125,26 @@ export function SetupList({ items, catalog, noun, empty, onRetry, row }: {
     return (
         <div class="pb-su-list">
             <div class="pb-su-list-head">
-                <h3 class="pb-su-label">{`Installed · ${shown.length}`}</h3>
+                <h3 class="pb-su-label">{query ? `Installed · ${shown.length}` : 'Installed'}</h3>
                 {(items.length > 0 || catalog) && (
                     <input class="pb-input pb-su-search" type="search" value={typed}
                         placeholder={`Search ${noun}`} aria-label={`Search ${noun}`}
-                        onInput={event => setTyped((event.target as HTMLInputElement).value)} />
+                        onInput={event => onTyped((event.target as HTMLInputElement).value)} />
                 )}
             </div>
             {shown.length > 0 && <ul class="pb-su-rows">{shown.map(item => row(item, 'installed'))}</ul>}
             {none ? (
                 <p class="pb-su-empty">
                     {`Nothing matches "${query}". `}
-                    <button type="button" class="builder-link" onClick={() => setTyped('')}>Clear search</button>
+                    {elsewhere(query).map(({ label, go }) => (
+                        <span key={label}><button type="button" class="builder-link" onClick={go}>{label}</button>{' · '}</span>
+                    ))}
+                    <button type="button" class="builder-link" onClick={() => onTyped('')}>Clear search</button>
                 </p>
             ) : !shown.length && !query && <p class="pb-su-empty">{empty}</p>}
             {catalog?.state === 'loading' && <p class="pb-su-empty" role="status">Reading Spec Kit's catalogs…</p>}
             {catalog?.failed && (
-                <p class="pb-su-empty pb-su-short">
+                <p class="pb-su-empty">
                     A catalog can't be reached, so there may be more to add than this shows.{' '}
                     <button type="button" class="builder-link" onClick={onRetry}>Retry</button>
                 </p>
@@ -148,8 +158,8 @@ export function SetupList({ items, catalog, noun, empty, onRetry, row }: {
             )}
             {listed.length > 0 && (
                 <>
-                    <h3 class="pb-su-label pb-su-group">{`Community · ${listed.length} · listed only`}</h3>
-                    <p class="pb-su-empty pb-su-short">{`Spec Kit shows these ${noun} and does not add them by name. Read the repository first.`}</p>
+                    <h3 class="pb-su-label pb-su-group">{`Community · ${listed.length}`}</h3>
+                    <p class="pb-su-empty">{`Spec Kit shows these ${noun} and does not add them by name. Read the repository first.`}</p>
                     <ul class="pb-su-rows">{listed.slice(0, page).map(item => row(item, 'listed'))}</ul>
                     {listed.length > page && (
                         <button type="button" class="pb-pop-button pb-ss-registry" onClick={() => setLimit(page + PAGE)}>

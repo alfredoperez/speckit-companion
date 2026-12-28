@@ -1,23 +1,25 @@
 // Project setup: what this project has installed, one tab per kind. It opens over either board.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { changeRuns, setupCommand } from '../../../src/protocol/setup';
+import { SETUP_KINDS, changeRuns, setupCommand } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupKind, SetupRequest, SetupTab, SetupVerb } from '../../../src/protocol/setup';
+import { AssistantLogo } from './AssistantLogo';
 import { KeepingSpecs } from './KeepingSpecs';
 import { MenuOption } from './Menu';
 import { RunDialog } from './RunDialog';
 import { SetupDialog } from './SetupDialog';
-import { RowAction, SetupGroup, SetupList, SetupRow } from './SetupList';
-import { changeLine, wordsOf } from './setupChanges';
+import { RowAction, SetupGroup, SetupList, SetupRow, matches } from './SetupList';
+import { again, changeLine, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
-const TABS: Array<{ kind: SetupTab; label: string }> = [
-    { kind: 'extension', label: 'Extensions' },
-    { kind: 'bundle', label: 'Bundles' },
-    { kind: 'workflow', label: 'Workflows' },
-    { kind: 'preset', label: 'Presets' },
-    { kind: 'assistant', label: 'Assistants' },
-    { kind: 'keeping', label: 'Keeping specs' },
+const TABS: Array<{ kind: SetupTab; label: string; says: string }> = [
+    { kind: 'extension', label: 'Extensions', says: 'An extension adds commands and hooks to Spec Kit.' },
+    { kind: 'bundle', label: 'Bundles', says: 'A bundle installs extensions, workflows and presets together, in one step.' },
+    { kind: 'workflow', label: 'Workflows', says: 'A workflow runs a set of steps in order.' },
+    { kind: 'preset', label: 'Presets', says: "A preset changes Spec Kit's own commands and templates." },
+    { kind: 'assistant', label: 'Assistants', says: 'An assistant is an AI tool that Spec Kit writes commands for.' },
+    { kind: 'keeping', label: 'Keeping specs', says: 'How this project keeps its specs' },
 ];
+const tabOf = (kind: SetupTab) => TABS.find(entry => entry.kind === kind)!;
 
 export interface ProjectSetupProps {
     /** Null until the host has read the project. */
@@ -106,9 +108,7 @@ function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProp
         action = {
             label: 'Retry', says: `Retry ${item.name}`, run: () => (gone
                 ? ask({ kind, id: item.id, verb: 'add' }, { ...item, priority: mine.priority })
-                : props.onChange({
-                    kind, id: item.id, verb: mine.verb, ...(mine.url !== undefined && { url: mine.url }), ...(mine.keep && { keep: true }), shown: mine.shown,
-                })),
+                : props.onChange(again(mine))),
         };
         menu = [terminal, { id: 'clear', label: 'Dismiss', run: props.onClearChange }];
     } else if (group === 'listed' && kind === 'extension' && item.id === 'companion') {
@@ -137,7 +137,8 @@ function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProp
         const main = verbs.find(verb => verb === 'update') ?? verbs.find(verb => verb === 'enable' || verb === 'default');
         const drawn = kind === 'workflow' && props.board?.drawn === item.id;
         const draw = kind === 'workflow' && !drawn && props.board?.drawable.includes(item.id) ? [{
-            id: 'draw', label: 'Draw', says: `Draw ${item.name} on the board`, run: () => props.board?.onDraw(item.id),
+            id: 'draw', label: 'Show on board', says: `Show on board: ${item.name}`,
+            run: () => { props.board?.onDraw(item.id); props.onClose(); },
         }] : [];
         const run = item.inputs && item.enabled ? [{ id: 'run', label: 'Run…', says: `Run ${item.name}`, run: () => start(item) }] : [];
         note = drawn ? 'On the board' : item.isDefault ? 'Default' : undefined;
@@ -148,22 +149,33 @@ function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProp
     }
     return (
         <SetupRow narrow={props.narrow} item={group === 'installed' ? item : {
-            ...item, facts: [item.author && `by ${item.author}`, item.facts].filter(Boolean).join(' · '),
-        }} note={note} action={action} menu={menu}
+            ...item, facts: [item.author && `by ${item.author}`, item.facts, item.description].filter(Boolean).join(' · '),
+        }} icon={kind === 'assistant' && <AssistantLogo id={item.id} name={item.name} />} note={note} action={action} menu={menu}
             status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
     );
 }
 
 const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
-    extension: { noun: 'extensions', empty: 'No extensions installed. An extension adds commands and hooks to Spec Kit.' },
-    bundle: { noun: 'bundles', empty: 'No bundles installed. A bundle adds an extension and its workflow together.' },
-    workflow: { noun: 'workflows', empty: 'No workflow file here, so the board draws the installed commands.' },
-    preset: { noun: 'presets', empty: "No presets installed. A preset replaces Spec Kit's own commands and templates." },
-    assistant: { noun: 'assistants', empty: "No assistant set up. Add one, and Spec Kit writes its commands for it." },
+    extension: { noun: 'extensions', empty: 'No extensions installed.' },
+    bundle: { noun: 'bundles', empty: 'No bundles installed.' },
+    workflow: { noun: 'workflows', empty: 'No workflows installed.' },
+    preset: { noun: 'presets', empty: 'No presets installed.' },
+    assistant: { noun: 'assistants', empty: 'No assistant set up.' },
 };
 
-function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask; start: Start; tab: SetupKind }) {
-    const { setup, tab, board } = props;
+/** The other tabs that hold something the search names. */
+function elsewhere({ setup, tab, onTab }: { setup: Setup; tab: SetupKind; onTab: (tab: SetupTab) => void }, query: string) {
+    return SETUP_KINDS.filter(kind => kind !== tab && !setup.unsupported.includes(kind)).flatMap(kind => {
+        const { available, listed } = setup.catalogs[kind];
+        const count = [...setup.installed[kind], ...available, ...listed].filter(item => matches(item, query)).length;
+        return count ? [{ label: `${count} in ${tabOf(kind).label}`, go: () => onTab(kind) }] : [];
+    });
+}
+
+function Panel(props: ProjectSetupProps & {
+    setup: Setup; ask: Ask; start: Start; tab: SetupKind; typed: string; onTyped: (typed: string) => void;
+}) {
+    const { setup, tab, board, typed, onTyped } = props;
     const { noun, empty } = LISTS[tab];
     if (setup.unsupported.includes(tab)) {
         return (
@@ -177,15 +189,15 @@ function Panel(props: ProjectSetupProps & { setup: Setup; ask: Ask; start: Start
     return (
         <>
             <SetupList key={tab} items={setup.installed[tab]} catalog={setup.catalogs[tab]} noun={noun} empty={empty}
-                onRetry={props.onReadCatalogs}
+                onRetry={props.onReadCatalogs} typed={typed} onTyped={onTyped} elsewhere={query => elsewhere(props, query)}
                 row={(item, group) => <ChangeRow key={item.id} {...props} kind={tab} item={item} group={group} />} />
             {tab === 'workflow' && board && (
-                <p class="pb-pop-empty">
-                    A run picks its workflow when it starts, with <span class="pb-mono">specify workflow run &lt;id&gt;</span>, so drawing one here changes no file.
+                <p class="pb-su-empty">
+                    A run picks its workflow when it starts, with <span class="pb-mono">specify workflow run &lt;id&gt;</span>, so showing one on the board changes no file.
                 </p>
             )}
             {tab === 'assistant' && setup.installed.assistant.length > 0 && (
-                <p class="pb-pop-empty">The default is the one Spec Kit writes for first, and the one Companion sends to when it can.</p>
+                <p class="pb-su-empty">The default is the one Spec Kit writes for first, and the one Companion sends to when it can.</p>
             )}
             {tab === 'extension' && setup.registry && (
                 <button type="button" class="pb-pop-button pb-ss-registry" onClick={props.onOpenRegistry}>
@@ -203,6 +215,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
     const [asking, setAsking] = useState<{ request: SetupRequest; item: SetupItem } | null>(null);
     const [starting, setStarting] = useState<SetupItem | null>(null);
     const ask: Ask = (request, item) => setAsking({ request, item });
+    const [typed, setTyped] = useState('');
     const missing = setup !== null && !setup.cli;
 
     return (
@@ -213,7 +226,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
                 <header class="pb-modal-head pb-dm-head pb-su-head">
                     <div class="pb-modal-heading">
                         <h2 class="pb-modal-title" id="pb-ss-title">Project setup</h2>
-                        <p class="pb-modal-where">{`What ${project ?? 'this project'} has installed`}</p>
+                        <p class="pb-modal-where">{[project, tabOf(tab).says].filter(Boolean).join(' · ')}</p>
                     </div>
                     <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onClose}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
@@ -236,7 +249,8 @@ export function ProjectSetup(props: ProjectSetupProps) {
                         <div class="pb-ss-body" role="tabpanel" id="pb-su-panel" aria-labelledby={`pb-su-tab-${tab}`}>
                             {!setup ? <p class="pb-su-empty" role="status">Reading the project…</p>
                                 : tab === 'keeping' ? <KeepingSpecs {...props} setup={setup} ask={ask} />
-                                    : <Panel {...props} tab={tab} setup={setup} ask={ask} start={setStarting} />}
+                                    : <Panel {...props} tab={tab} setup={setup} ask={ask} start={setStarting}
+                                        typed={typed} onTyped={setTyped} />}
                         </div>
                     </>
                 )}

@@ -162,7 +162,7 @@ export function asksInTerminal({ kind, verb, url }: SetupRequest): boolean {
     return url !== undefined || verb === 'update' && (kind === 'extension' || kind === 'workflow');
 }
 
-/** How the project keeps its specs once they are built, in Spec Kit's own four ways. */
+/** How the project keeps its specs once they are built, in one of the three ways Companion works with. */
 export interface SpecKeeping {
     /** A new spec for each change, changes written back into the spec, or no specs in git. */
     way: 'forward' | 'back' | 'constitution';

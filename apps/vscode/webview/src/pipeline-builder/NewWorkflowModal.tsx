@@ -1,6 +1,7 @@
 // A new workflow: a name, and what it starts from. Nothing builds until Build.
 import { useRef, useState } from 'preact/hooks';
 import { PipelinePreset } from '../../../src/protocol/pipeline';
+import { isDarkTheme } from './AssistantLogo';
 import { useModal } from './useModal';
 import { useLeave } from './Leave';
 
@@ -54,9 +55,6 @@ function Details({ start }: { start: Start }) {
         ...(preset?.alsoWrites ?? [])].join(', ');
     const base = document.body.dataset.pictures;
     const shows = preset && PICTURES[preset.name];
-    const theme = document.body.classList;
-    const dark = theme.contains('vscode-dark')
-        || (theme.contains('vscode-high-contrast') && !theme.contains('vscode-high-contrast-light'));
     return (
         <section class="pb-nw-details" tabIndex={0} aria-label="What this template does">
             <h3 class="pb-nw-details-title">{start.label}</h3>
@@ -72,7 +70,7 @@ function Details({ start }: { start: Start }) {
             {base && preset && shows && (
                 <figure class="pb-nw-figure">
                     <img class="pb-nw-picture" key={preset.name} width="720" height="494" alt=""
-                        src={`${base}/${preset.name}-${dark ? 'dark' : 'light'}.webp`} />
+                        src={`${base}/${preset.name}-${isDarkTheme() ? 'dark' : 'light'}.webp`} />
                     <figcaption class="pb-nw-caption">From a real run: {shows}.</figcaption>
                 </figure>
             )}

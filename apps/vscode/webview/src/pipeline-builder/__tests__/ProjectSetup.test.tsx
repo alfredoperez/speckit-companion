@@ -1,6 +1,12 @@
 /** @jest-environment jsdom */
+import * as fs from 'fs';
+import * as path from 'path';
+import { useState } from 'preact/hooks';
+import type { SetupTab } from '../../../../src/protocol/setup';
+import { logoFile } from '../AssistantLogo';
 import { NewWorkflowModal } from '../NewWorkflowModal';
 import { ProjectSetup, ProjectSetupProps } from '../ProjectSetup';
+import { RunDialog } from '../RunDialog';
 import { SetupDialog } from '../SetupDialog';
 import { SETUP } from '../__stories__/fixtures';
 import { flush, mount } from './support';
@@ -27,16 +33,19 @@ describe('Project setup', () => {
         expect(reading.textContent).toContain('Reading the project');
     });
 
-    it('draws a workflow from a stock board only', () => {
+    it('shows a workflow on a stock board only, and closes on it', () => {
         const drawn: string[] = [];
         const setup = { ...SETUP, installed: { ...SETUP.installed, workflow: SETUP.installed.workflow.map(item => ({ ...item, enabled: true })) } };
-        const stock = show({ setup, tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: id => drawn.push(id) } });
-        button(stock, 'Draw Guided Bug Fix on the board')!.click();
-        expect(drawn).toEqual(['bugfix']);
+        const stock = show({
+            setup, tab: 'workflow', onClose: () => drawn.push('closed'),
+            board: { drawn: 'speckit', drawable: ['speckit', 'bugfix'], onDraw: id => drawn.push(id) },
+        });
+        button(stock, 'Show on board: Guided Bug Fix')!.click();
+        expect(drawn).toEqual(['bugfix', 'closed']);
         expect(stock.textContent).toContain('On the board');
         const unreadable = show({ setup, tab: 'workflow', board: { drawn: 'speckit', drawable: ['speckit'], onDraw: noop } });
-        expect(button(unreadable, 'Draw Guided Bug Fix on the board')).toBeUndefined();
-        expect(button(show({ setup, tab: 'workflow' }), 'Draw Guided Bug Fix on the board')).toBeUndefined();
+        expect(button(unreadable, 'Show on board: Guided Bug Fix')).toBeUndefined();
+        expect(button(show({ setup, tab: 'workflow' }), 'Show on board: Guided Bug Fix')).toBeUndefined();
     });
 
     it('has no change for a workflow Spec Kit never added', () => {
@@ -72,6 +81,39 @@ describe('Project setup', () => {
         expect(host.querySelectorAll('.pb-su-row')).toHaveLength(all);
     });
 
+    it('names the tabs that do match, and keeps the words on the way there', async () => {
+        const Window = () => {
+            const [tab, setTab] = useState<SetupTab>('extension');
+            return (
+                <ProjectSetup setup={SETUP} tab={tab} onTab={setTab}
+                    onChange={noop} onShowTerminal={noop} onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onRunWorkflow={noop}
+                    onOpenLink={noop} onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} />
+            );
+        };
+        const host = mount(<Window />);
+        const search = host.querySelector<HTMLInputElement>('.pb-su-search')!;
+        search.value = 'pirate';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        button(host, '1 in Presets')!.click();
+        await flush();
+        expect(host.querySelector('[aria-selected="true"]')!.textContent).toContain('Presets');
+        expect(host.querySelector<HTMLInputElement>('.pb-su-search')!.value).toBe('pirate');
+        expect(host.querySelectorAll('.pb-su-row')).toHaveLength(1);
+    });
+
+    it('says what an extension you can add is for, not only who made it', () => {
+        expect(show().textContent).toContain('by spec-kit-core · Decide whether a proposed solution is worth building');
+    });
+
+    it('has a logo file for each assistant it names one for', () => {
+        const files = path.join(__dirname, '../../../../../../assets/icons/providers');
+        for (const id of ['claude', 'gemini', 'qwen', 'copilot', 'codex', 'opencode', 'cursor-agent', 'windsurf']) {
+            for (const dark of [true, false]) { expect(fs.existsSync(path.join(files, logoFile(id, dark)!))).toBe(true); }
+        }
+        expect(logoFile('goose', true)).toBeUndefined();
+    });
+
     it('takes Escape for itself, so a form under it keeps what was typed', () => {
         const closed: string[] = [];
         mount(<NewWorkflowModal taken={[]} hasProject active="shipped" presets={[]}
@@ -81,8 +123,92 @@ describe('Project setup', () => {
         expect(closed).toEqual(['setup']);
     });
 
-    it('names the project when several are open', () => {
-        expect(show({ project: 'payments-api' }).textContent).toContain('What payments-api has installed');
+    it('says what the tab is about, and names the project when several are open', () => {
+        const line = (over: Partial<ProjectSetupProps>) => show(over).querySelector('.pb-modal-where')!.textContent;
+        expect(line({ tab: 'workflow' })).toBe('A workflow runs a set of steps in order.');
+        expect(line({ tab: 'keeping', project: 'payments-api' })).toBe('payments-api · How this project keeps its specs');
+    });
+});
+
+describe('Keeping specs', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+    const reconcile = { ...SETUP.installed.extension[0], id: 'reconcile', name: 'Reconcile', enabled: false };
+
+    it('offers the terminal, a retry and a way to put it away after adding reconcile failed', () => {
+        const seen: unknown[] = [];
+        const change = { kind: 'extension' as const, id: 'reconcile', name: 'Reconcile', verb: 'add' as const, url: 'https://a.test/x.zip', shown: 'the command' };
+        const host = show({
+            tab: 'keeping', setup: { ...SETUP, change: { ...change, state: 'failed' } },
+            onChange: request => seen.push(request), onShowTerminal: () => seen.push('terminal'), onClearChange: () => seen.push('cleared'),
+        });
+        for (const label of ['Retry reconcile', 'Show terminal', 'Dismiss']) { button(host, label)!.click(); }
+        const { name: _, ...request } = change;
+        expect(seen).toEqual([request, 'terminal', 'cleared']);
+        const running = show({ tab: 'keeping', setup: { ...SETUP, change: { ...change, state: 'running' } } });
+        expect(button(running, 'Show terminal')).toBeDefined();
+        expect(button(running, 'Retry reconcile')).toBeUndefined();
+        expect(button(running, 'Dismiss')).toBeUndefined();
+    });
+
+    it('goes to Extensions when reconcile is off', () => {
+        const seen: string[] = [];
+        const host = show({
+            tab: 'keeping', onTab: tab => seen.push(tab),
+            setup: { ...SETUP, installed: { ...SETUP.installed, extension: [reconcile] } },
+        });
+        button(host, 'Turn it on in Extensions')!.click();
+        expect(seen).toEqual(['extension']);
+    });
+
+    it('says how to go back once git ignores the specs, and copies the command', async () => {
+        const writeText = jest.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        const host = show({ tab: 'keeping', setup: { ...SETUP, keeping: { ...SETUP.keeping, way: 'constitution', kept: [] } } });
+        expect(host.textContent).toContain('To go back, delete its line from .gitignore.');
+        button(host, 'Copy command')!.click();
+        await flush();
+        expect(writeText).toHaveBeenCalledWith('git rm -r --cached specs');
+        expect(host.textContent).toContain('Copied');
+    });
+});
+
+describe('text typed in a dialog of Project setup', () => {
+    afterEach(() => { document.body.innerHTML = ''; });
+    const escape = async () => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await flush();
+    };
+    const type = async (field: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+    };
+
+    it('asks before Escape or a click outside drops an address', async () => {
+        const onCancel = jest.fn();
+        const host = mount(<SetupDialog item={SETUP.catalogs.extension.listed[0]} onRun={noop} onCancel={onCancel}
+            request={{ kind: 'extension', id: 'ado', verb: 'add', url: '' }} />);
+        await type(host.querySelector<HTMLInputElement>('input[type="url"]')!, 'https://a.test');
+        await escape();
+        expect(onCancel).not.toHaveBeenCalled();
+        button(host, 'Keep editing')!.click();
+        await flush();
+        host.querySelector<HTMLElement>('.pb-modal-scrim')!.click();
+        await flush();
+        expect(onCancel).not.toHaveBeenCalled();
+        button(host, 'Discard')!.click();
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before Escape drops what a run was given, and says what is still missing', async () => {
+        const onCancel = jest.fn();
+        const host = mount(<RunDialog item={SETUP.installed.workflow[0]} onRun={noop} onCancel={onCancel} />);
+        expect(host.textContent).toContain('Fill in spec first.');
+        await type(host.querySelector('textarea')!, 'A login page');
+        expect(host.textContent).not.toContain('Fill in spec first.');
+        await escape();
+        expect(onCancel).not.toHaveBeenCalled();
+        expect(button(host, 'Discard')).toBeDefined();
     });
 });
 

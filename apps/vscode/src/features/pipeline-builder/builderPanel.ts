@@ -1446,6 +1446,8 @@ export class PipelineBuilderPanel {
         const tokens = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'tokens.css'));
         const pictures = webview.asWebviewUri(
             vscode.Uri.file(path.join(this.context.extensionPath, 'assets', 'templates')));
+        const logos = webview.asWebviewUri(
+            vscode.Uri.file(path.join(this.context.extensionPath, 'assets', 'icons', 'providers')));
         const id = nonce();
         return `<!DOCTYPE html>
 <html lang="en">
@@ -1457,7 +1459,7 @@ export class PipelineBuilderPanel {
 <link href="${styles}" rel="stylesheet">
 <title>Workflow Builder</title>
 </head>
-<body data-page="${this.page}" data-pictures="${pictures}"${this.fromMenu ? ' data-from-menu' : ''}>
+<body data-page="${this.page}" data-pictures="${pictures}" data-logos="${logos}"${this.fromMenu ? ' data-from-menu' : ''}>
 <div id="app-root"></div>
 <script nonce="${id}" src="${script}"></script>
 </body>

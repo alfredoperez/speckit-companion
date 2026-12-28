@@ -161,6 +161,14 @@ export const SetupKeepingIgnored: Story = {
     name: '32 · Keeping specs: constitution only, some still committed',
     render: () => show('keeping', { setup: keeping({ way: 'constitution', kept: [] }), narrow: true }),
 };
+export const SetupKeepingFailed: Story = {
+    name: '35 · Keeping specs: adding reconcile failed',
+    render: () => show('keeping', { setup: changing({ kind: 'extension', id: 'reconcile', name: 'Reconcile Extension', verb: 'add', state: 'failed' }) }),
+};
+export const SetupKeepingOff: Story = {
+    name: '36 · Keeping specs: reconcile turned off',
+    render: () => show('keeping', { setup: keeping({}, { ...SETUP.installed.extension[0], id: 'reconcile', name: 'Reconcile', enabled: false }) }),
+};
 export const SetupKeepingAsk: Story = {
     name: '33 · Asks before it ignores the specs folder',
     render: () => (

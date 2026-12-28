@@ -129,12 +129,12 @@ function bundles(root: string): SetupItem[] {
 }
 
 function presets(root: string, catalog: SetupCatalog | undefined, cli: string): SetupItem[] {
-    return readSpecPresets(root).map(preset => {
+    return readSpecPresets(root).map((preset, _, all) => {
         const replaces = preset.items
             .map(item => (item.strategy === 'replace' ? item.replaces : `${item.replaces} (${item.strategy})`)).join(', ');
         return {
             id: preset.id, name: preset.name || preset.id, version: preset.version, description: preset.description, author: '',
-            enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${preset.priority}`),
+            enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${preset.priority}${all.length > 1 ? ' (lower wins)' : ''}`),
             details: [
                 ...(replaces ? [{ label: 'Replaces', value: replaces }] : []),
                 { label: 'From', value: preset.source === 'local' && !preset.byName ? 'a folder or an address' : preset.source === 'local' ? 'Spec Kit' : `the ${preset.source} catalog` },

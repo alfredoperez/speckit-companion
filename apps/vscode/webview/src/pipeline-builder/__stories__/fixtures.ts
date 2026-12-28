@@ -387,7 +387,7 @@ export const SETUP: ProjectSetup = {
         ],
         preset: [
             setupItem({
-                id: 'lean', name: 'Lean Workflow', version: '1.0.0', latest: '1.1.0', priority: 10, facts: '5 files · priority 10',
+                id: 'lean', name: 'Lean Workflow', version: '1.0.0', latest: '1.1.0', priority: 10, facts: '5 files · priority 10 (lower wins)',
                 description: 'Minimal core workflow commands - just the prompt, just the artifact',
                 details: [
                     { label: 'Replaces', value: 'speckit.specify, speckit.plan, speckit.tasks' }, { label: 'From', value: 'Spec Kit' },
@@ -397,7 +397,7 @@ export const SETUP: ProjectSetup = {
             }),
             setupItem({
                 id: 'acme-house-style', name: 'Acme House Style', version: '1.2.0', enabled: false, priority: 20,
-                facts: '1 file · priority 20', description: "The team's own spec template.",
+                facts: '1 file · priority 20 (lower wins)', description: "The team's own spec template.",
                 details: [{ label: 'Replaces', value: 'spec-template (wrap)' }, { label: 'From', value: 'a folder or an address' }],
                 file: '.specify/presets/acme-house-style/preset.yml',
             }),
