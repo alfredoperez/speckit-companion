@@ -10,10 +10,12 @@
 
 import { Menu, MenuOption } from './Menu';
 import { SidePanel } from './SidePanel';
-import { MoveTarget } from './moves';
+import { MovePlaces, MoveTarget } from './moves';
 import { useState } from 'preact/hooks';
 import { PipelineNode } from '../../../src/protocol/pipeline';
 import { useDraft } from './useDraft';
+import { LeaveBar } from './Leave';
+import { Leaving } from './DecisionForm';
 
 interface Props {
     node: PipelineNode;
@@ -27,6 +29,8 @@ interface Props {
     onClose: () => void;
     /** An unsaved edit is open, or no longer is. */
     onDraft?: (open: boolean) => void;
+    /** Someone is leaving over an unsaved edit: keep it, or let it go. */
+    leaving?: Leaving | null;
     onOpenFile: () => void;
     onSave: (body: string) => void;
     onRestore: () => void;
@@ -37,6 +41,8 @@ interface Props {
     onRemove: () => void;
     /** Move it a place earlier or later in the step. */
     onMove: (direction: 'up' | 'down') => void;
+    /** Where it can go, and why not where it cannot. */
+    moves?: MovePlaces;
     /** The phases this node is not in, each with the edge it would land on. */
     moveTargets?: MoveTarget[];
     /** Put it in another phase. */
@@ -49,16 +55,30 @@ interface Props {
     onReplaceStep?: () => void;
 }
 
-/** What each kind of node is for, said once, here, instead of as an abbreviation. */
+/** What each kind of node does, in words a reader has. */
 const KIND_MEANS: Record<string, string> = {
-    investigate: 'reads context, writes no file',
-    author: 'writes a deliverable',
-    gate: 'a check that can stop or skip the run',
-    control: 'sets up, routes, or finishes',
+    investigate: 'Reads context, writes no file',
+    author: 'Writes a document',
+    gate: 'A check: it can stop the run or skip ahead',
+    control: 'Sets up, chooses what runs next, or finishes',
 };
 
-/** The order the legend reads in: strongest mark first, the two faint ones last. */
-const KINDS = ['author', 'gate', 'investigate', 'control'];
+/** Up or down, still there at an end so the reason can be read. */
+function MoveButton({ direction, moves, onMove }: {
+    direction: 'up' | 'down'; moves?: MovePlaces; onMove: (direction: 'up' | 'down') => void;
+}) {
+    const place = moves?.places.find(p => p.id === direction);
+    const blocked = !moves ? '' : place ? place.refused
+        : `Already ${direction === 'up' ? 'first' : 'last'} in its phase`;
+    return (
+        <button type="button" class="pb-order-move" title={blocked || undefined}
+            aria-disabled={blocked ? 'true' : undefined}
+            onClick={() => { if (!blocked) { onMove(direction); } }}>
+            {direction === 'up' ? 'Move up' : 'Move down'}
+            {blocked && <span class="sr-only">{`, ${blocked}`}</span>}
+        </button>
+    );
+}
 
 /** The step's own preamble reads in this panel, but it is not a node in a phase. */
 const FRAME = '_frame';
@@ -159,7 +179,7 @@ export function Inspector(props: Props) {
     // thing you had to do first are the same action.
     const [draft, setDraft] = useState<string | null>(null);
     const editing = draft !== null;
-    useDraft(editing, props.onDraft);
+    useDraft(editing && draft !== editable, props.onDraft);
 
     const frame = node.id === FRAME;
     const canRestore = Boolean(node.replaced && node.shipped);
@@ -170,7 +190,7 @@ export function Inspector(props: Props) {
         more.push({
             id: 'remove',
             label: 'Remove from the run',
-            note: 'Keeps the file — it stays on offer under Add node.',
+            note: `Keeps the file. You can add it again with Add to ${step}.`,
         });
     }
     if (frame && props.onReplaceStep) {
@@ -184,7 +204,7 @@ export function Inspector(props: Props) {
     if (canRestore) {
         more.push({
             id: 'shipped',
-            label: 'Use the shipped node',
+            label: 'Use the default node',
             note: 'Sends your copy to the trash. Undo in the status line puts it back.',
         });
     }
@@ -209,34 +229,15 @@ export function Inspector(props: Props) {
             onClose={props.onClose}
             where={<>
                 <span class="pb-inspector-id">{node.id}</span>
-                {' · '}{step}{' / '}{node.kind}{' · '}
-                {node.pinned && <>
-                    <span class="pb-node-gate" title={node.pinned}>held</span>{' · '}
-                </>}
+                {' · '}{step}{' · '}
                 <button class="pb-inspector-open" onClick={props.onOpenFile}>
                     Open the file
                 </button>
             </>}
         >
             <dl class="pb-facts">
-                <dt>Kind</dt>
-                <dd>
-                    <span class={`pb-kind-tick pb-kind-tick--${node.kind}`} aria-hidden="true" />
-                    {node.kind}{' · '}{KIND_MEANS[node.kind] ?? 'part of the step'}
-                    <span class="pb-facts-note">How the card in the run marks each kind:</span>
-                    <ul class="pb-kind-legend">
-                        {KINDS.map(kind => (
-                            <li key={kind}>
-                                <span class={`pb-kind-tick pb-kind-tick--${kind}`}
-                                    aria-hidden="true" />
-                                {kind === 'gate' && (
-                                    <span class="pb-kind-chip" aria-hidden="true">gate</span>
-                                )}
-                                <span class="pb-kind-legend-name">{kind}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </dd>
+                <dt>Does</dt>
+                <dd>{frame ? 'Opens the step: every node runs under it' : KIND_MEANS[node.kind] ?? 'Part of the step'}</dd>
 
                 {node.writes.length > 0 && (
                     <>
@@ -261,13 +262,10 @@ export function Inspector(props: Props) {
                 )}
                 <dt>Order</dt>
                 {/* Dragging is pointer-only, so this row is the keyboard's. */}
-                <dd>{node.pinned ? `held in place: ${node.pinned}` : (
+                <dd>{node.pinned ? `Can't move: ${node.pinned}` : (
                     <>
-                        free to move
-                        <button type="button" class="pb-order-move"
-                            onClick={() => props.onMove('up')}>Move up</button>
-                        <button type="button" class="pb-order-move"
-                            onClick={() => props.onMove('down')}>Move down</button>
+                        <MoveButton direction="up" moves={props.moves} onMove={props.onMove} />
+                        <MoveButton direction="down" moves={props.moves} onMove={props.onMove} />
                         {props.onMoveToPhase && targets.length > 0 && (
                             <Menu
                                 class="pb-order-move"
@@ -298,7 +296,7 @@ export function Inspector(props: Props) {
                     <span title={node.source}>
                         {node.replaced
                             ? <><span class="pb-yours">yours</span>{' '}this project replaced it</>
-                            : 'as shipped'}
+                            : 'Default'}
                     </span>
                 </dd>
             </dl>
@@ -317,7 +315,7 @@ export function Inspector(props: Props) {
                             {node.replaced
                                 ? 'Saving overwrites your copy of this node.'
                                 : 'Saving writes your own copy of this node. '
-                                  + 'The shipped one is left alone, and you can go back to it.'}
+                                  + 'The default one is left alone, and you can go back to it.'}
                             {parts.length > 0 && (
                                 <>
                                     {' '}Leave the <span class="pb-facts-mono">
@@ -351,11 +349,12 @@ export function Inspector(props: Props) {
             </div>
 
             <footer class="pb-inspector-actions">
+                {props.leaving && editing && <LeaveBar {...props.leaving} />}
                 {/* A move rearranges a board the screen reader is not on, so its outcome is said here. */}
                 <p class="pb-live" role="status" aria-live="polite">{props.announce ?? ''}</p>
                 {editing ? (
                     <>
-                        <button class="pb-inspector-action pb-inspector-action--yours"
+                        <button class="pb-inspector-action pb-inspector-action--primary"
                             onClick={() => { props.onSave(draft!); setDraft(null); }}>
                             Save
                         </button>
@@ -368,7 +367,7 @@ export function Inspector(props: Props) {
                         <button class="pb-inspector-action"
                             disabled={body === null}
                             onClick={() => setDraft(editable)}>
-                            Edit
+                            {frame ? 'Edit' : 'Edit node'}
                         </button>
                         <button class="pb-inspector-action"
                             onClick={props.onAttach}>Add hook</button>

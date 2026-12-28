@@ -396,6 +396,23 @@ describe('saving a node is what makes it yours', () => {
         expect(panel.__lastPosted('nodeBody').body).toBe('Ours now.');
     });
 
+    it('offers an undo that removes a first copy, and puts back the text of a later one', async () => {
+        const own = ownNode('specify', 'draft');
+        const save = (body: string) => panel.__receive({ type: 'saveNode', command: 'specify', nodeId: 'draft', body });
+        const undo = () => panel.__receive({ type: 'undo', token: 'save:specify:draft' });
+
+        await save('First.');
+        expect(panel.__lastPosted('status').status.undo.token).toBe('save:specify:draft');
+        await undo();
+        expect(fs.existsSync(own)).toBe(false);
+
+        await save('First.');
+        const first = fs.readFileSync(own, 'utf8');
+        await save('Second.');
+        await undo();
+        expect(fs.readFileSync(own, 'utf8')).toBe(first);
+    });
+
     it('says so rather than writing a node it cannot find', async () => {
         await panel.__receive({
             type: 'saveNode', command: 'specify', nodeId: 'ghost', body: 'anything',
@@ -440,7 +457,7 @@ describe('giving a node back', () => {
         await panel.__receive({ type: 'restoreNode', command: 'specify', nodeId: 'draft' });
 
         const status = panel.__lastPosted('status').status;
-        expect(status.text).toBe('draft runs the shipped node again');
+        expect(status.text).toBe('draft runs the default node again');
         expect(status.detail).toBe('Your copy went to the trash');
         expect(status.undo.token).toBe('restore:specify:draft');
     });
@@ -694,6 +711,42 @@ describe('changing the shape of a step\'s document', () => {
     });
 });
 
+describe('taking back a configuration write', () => {
+    const BEFORE = '# our notes\nhooks:\n  plan: [one, two]\n';
+    const config = () => path.join(workspace, '.specify', 'companion.yml');
+    const writes = (text: string) => async () => { fs.writeFileSync(config(), text, 'utf8'); return null; };
+    const REMOVE = { type: 'removeHook', command: 'plan', anchor: 'draft', when: 'after', index: 1 };
+
+    beforeEach(() => { fs.writeFileSync(config(), BEFORE, 'utf8'); });
+
+    it('puts a removed hook back exactly as it was written, comments included', async () => {
+        graph.removeHook.mockImplementation(writes('hooks:\n  plan: [one]\n'));
+        await panel.__receive(REMOVE);
+        const { undo } = panel.__lastPosted('status').status;
+        expect(undo.token).toBe('remove-hook:plan:after:draft:1');
+        await panel.__receive({ type: 'undo', token: undo.token });
+        expect(fs.readFileSync(config(), 'utf8')).toBe(BEFORE);
+    });
+
+    it('refuses to undo over a change made since, and leaves that change alone', async () => {
+        graph.removeHook.mockImplementation(writes('hooks:\n  plan: [one]\n'));
+        await panel.__receive(REMOVE);
+        fs.writeFileSync(config(), 'typed since', 'utf8');
+        await panel.__receive({ type: 'undo', token: 'remove-hook:plan:after:draft:1' });
+        expect(panel.__lastPosted('notice').text).toContain('companion.yml changed since');
+        expect(fs.readFileSync(config(), 'utf8')).toBe('typed since');
+    });
+
+    it('gives a replaced step its nodes back and keeps the document', async () => {
+        shippedNode('plan', 'draft', '---\nid: draft\n---\n\nWrite it down.\n');
+        graph.writePhases.mockImplementation(writes('steps: {}\n'));
+        await panel.__receive({ type: 'replaceStep', command: 'plan' });
+        await panel.__receive({ type: 'undo', token: 'replace:plan' });
+        expect(fs.readFileSync(config(), 'utf8')).toBe(BEFORE);
+        expect(fs.existsSync(ownNode('plan', 'plan-ours'))).toBe(true);
+    });
+});
+
 describe('handing a step to a document of your own', () => {
     beforeEach(() => {
         shippedNode('plan', '_frame', '---\nid: _frame\n---\n\nHow planning works.\n');
@@ -808,7 +861,7 @@ describe('opening a node in the editor', () => {
     it('says to build first when there is nothing to open at all', async () => {
         await panel.__receive({ type: 'openNode', command: 'specify', nodeId: 'draft' });
         expect(vscode.window.showInformationMessage).toHaveBeenCalledWith(
-            expect.stringContaining('Build the pipeline'));
+            expect.stringContaining('Build the workflow'));
     });
 });
 

@@ -14,6 +14,7 @@ import {
 import { changeSummary, changed, unbuiltLine } from './changes';
 import { StatusIcon, tally } from './Header';
 import { HookIcon } from './HookIcon';
+import { CloseIcon } from './SidePanel';
 
 /** How long the built confirmation stays before it leaves. */
 const BUILT_FOR = 4000;
@@ -145,16 +146,17 @@ export function BuildBar(props: Props) {
     let detail: string;
     if (failed) {
         headline = failed.dryRun ? 'The preview failed' : 'Not built. Nothing was written.';
-        detail = failed.warnings?.[0]
+        const reason = failed.warnings?.[0]
             ?? (failed.dryRun ? 'The configuration could not be read.'
                 : `The build failed at ${failed.at}.`);
+        detail = open || !failed.output ? reason : `${reason.replace(/\.$/, '')}. Press Review to see the log.`;
     } else if (waiting) {
         headline = waitingHeadline(graph, buildState);
         detail = problems.length
-            ? `Fix ${tally(problems.length, 'problem')} first. ${problems.length === 1
-                ? 'That hook would' : 'Those hooks would'} do nothing.`
+            ? `${tally(problems.length, 'hook')} would do nothing.${open ? ''
+                : ` Press Review to fix ${problems.length === 1 ? 'it' : 'them'}.`}`
             : buildState === 'never-built'
-                ? 'The assistant still reads the shipped commands'
+                ? 'The assistant still reads the default commands'
                 : 'The assistant still reads the old commands';
     } else {
         headline = 'Preview';
@@ -215,7 +217,7 @@ export function BuildBar(props: Props) {
                         {changedSteps.length > 0 && (
                             <li class="builder-bar-row builder-bar-row--label">
                                 <span class="builder-bar-text builder-bar-quiet">
-                                    Differs from what Companion ships
+                                    Differs from the Default workflow
                                 </span>
                             </li>
                         )}
@@ -254,7 +256,7 @@ export function BuildBar(props: Props) {
                 </div>
             )}
 
-            {!open && status && (
+            {status && (
                 <div class="builder-bar-status">
                     <StatusIcon tone={status.tone} />
                     <span class="builder-bar-text">{status.text}</span>
@@ -265,12 +267,12 @@ export function BuildBar(props: Props) {
                         </button>
                     )}
                     <button class="builder-bar-close" aria-label="Dismiss"
-                        title="Dismiss" onClick={props.onDismissStatus}>×</button>
+                        title="Dismiss" onClick={props.onDismissStatus}><CloseIcon /></button>
                 </div>
             )}
 
             <div class="builder-bar-main">
-                {failed && <StatusIcon tone="warning" />}
+                {failed && <StatusIcon tone="error" />}
                 <div class="builder-bar-says" role="status">
                     <span class="builder-bar-headline">{headline}</span>
                     <span class="builder-bar-detail">{detail}</span>
@@ -282,7 +284,7 @@ export function BuildBar(props: Props) {
                         {open ? 'Hide' : 'Review'}
                     </button>
                     {(waiting || failed) && (
-                        <button class="builder-action builder-action--primary"
+                        <button class={`builder-action builder-action--primary${building ? ' is-busy' : ''}`}
                             disabled={busy} onClick={props.onBuild}>
                             {building ? 'Building…' : failed ? 'Try again' : 'Build'}
                         </button>

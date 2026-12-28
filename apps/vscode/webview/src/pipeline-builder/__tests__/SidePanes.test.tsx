@@ -80,21 +80,21 @@ describe('the inspector reads a node here', () => {
             <Inspector node={node()} step="specify" body="x" parts={[]} {...actions} />);
         expect(shipped.textContent).toContain('Edit');
         expect(shipped.textContent).not.toContain('Make it mine');
-        expect(await moreOptions(shipped)).not.toContain('Use the shipped node');
+        expect(await moreOptions(shipped)).not.toContain('Use the default node');
 
         document.body.innerHTML = '';
         const ours = mount(
             <Inspector node={node({ replaced: true, shipped: true })} step="specify" body="x"
                 parts={[]} {...actions} />);
         expect(ours.textContent).toContain('Edit');
-        expect(await moreOptions(ours)).toContain('Use the shipped node');
+        expect(await moreOptions(ours)).toContain('Use the default node');
     });
 
     it('draws Edit as a plain button, keeping purple for what is actually yours', () => {
         const host = mount(
             <Inspector node={node()} step="specify" body="x" parts={[]} {...actions} />);
         const edit = Array.from(host.querySelectorAll('.pb-inspector-action'))
-            .find(el => el.textContent === 'Edit')!;
+            .find(el => el.textContent === 'Edit node')!;
         expect(edit.className).not.toContain('--yours');
     });
 
@@ -109,27 +109,14 @@ describe('the inspector reads a node here', () => {
         expect(opened).toHaveLength(1);
     });
 
-    // The tick on a node card is a colour; this row is where it is explained.
-    it('reads the kind as a phrase, with the card\'s mark beside it', () => {
-        const host = mount(
-            <Inspector node={node({ kind: 'author' })} step="specify" body="x" parts={[]}
-                {...actions} />);
-        const kind = host.querySelectorAll('.pb-facts dd')[0];
-        expect(kind.querySelector('.pb-kind-tick--author')).not.toBeNull();
-        expect(kind.textContent).toContain('author · writes a deliverable');
-        expect(kind.querySelector('.pb-facts-note')?.textContent)
-            .toContain('marks each kind');
-
-        // Four rows, so a mark is read against the other three rather than alone.
-        const rows = Array.from(kind.querySelectorAll('.pb-kind-legend li'));
-        expect(rows.map(el => el.querySelector('.pb-kind-legend-name')?.textContent))
-            .toEqual(['author', 'gate', 'investigate', 'control']);
-        for (const [i, k] of ['author', 'gate', 'investigate', 'control'].entries()) {
-            expect(rows[i].querySelector(`.pb-kind-tick--${k}`)).not.toBeNull();
-        }
-        // The chip belongs to the gate row and to no other.
-        expect(kind.querySelectorAll('.pb-kind-chip')).toHaveLength(1);
-        expect(rows[1].querySelector('.pb-kind-chip')?.textContent).toBe('gate');
+    it('says what each kind of node does, never the kind\'s internal name', () => {
+        const says = (kind: PipelineNode['kind']) => mount(
+            <Inspector node={node({ kind })} step="specify" body="x" parts={[]} {...actions} />)
+            .querySelector('.pb-facts dd')?.textContent;
+        expect(says('author')).toBe('Writes a document');
+        expect(says('gate')).toBe('A check: it can stop the run or skip ahead');
+        expect(says('investigate')).toBe('Reads context, writes no file');
+        expect(says('control')).toBe('Sets up, chooses what runs next, or finishes');
     });
 
     // Every other row is a fragment; Order was the one full sentence among them.
@@ -140,28 +127,19 @@ describe('the inspector reads a node here', () => {
             const host = mount(
                 <Inspector node={node({ writes: ['spec.md'], reads: ['resolve-dir'], ...over })}
                     step="specify" body="x" parts={[]} {...actions} />);
-            // The legend is a picture of every kind, not one of this node's
-            // facts; the two moves are an action sitting on the sentence.
-            for (const aside of Array.from(
-                host.querySelectorAll('.pb-facts-note, .pb-kind-legend, .pb-order-move'))) {
-                aside.remove();
-            }
             return Array.from(host.querySelectorAll('.pb-facts dd'))
                 .map(el => (el.textContent ?? '').trim());
         };
 
         const shipped = fragments({});
-        expect(shipped).toContain('free to move');
-        expect(shipped).toContain('as shipped');
+        expect(shipped).toContain('Move upMove down');
+        expect(shipped).toContain('Default');
         expect(fragments({ replaced: true })).toContain('yours this project replaced it');
         expect(fragments({ pinned: 'draft-spec has to run after it' }))
-            .toContain('held in place: draft-spec has to run after it');
+            .toContain('Can\'t move: draft-spec has to run after it');
 
-        for (const rows of [shipped, fragments({ replaced: true })]) {
-            for (const row of rows) {
-                expect(row).toBe(row[0].toLowerCase() + row.slice(1));
-                expect(row.endsWith('.')).toBe(false);
-            }
+        for (const row of [...shipped, ...fragments({ replaced: true })]) {
+            expect(row.endsWith('.')).toBe(false);
         }
     });
 
@@ -174,7 +152,7 @@ describe('the inspector reads a node here', () => {
                 onSave={(text: string) => saved.push(text)} />);
 
         (Array.from(host.querySelectorAll('.pb-inspector-action'))
-            .find(el => el.textContent === 'Edit') as HTMLButtonElement).click();
+            .find(el => el.textContent === 'Edit node') as HTMLButtonElement).click();
         await flush();
 
         const box = host.querySelector('.pb-doc-edit') as HTMLTextAreaElement;
@@ -192,10 +170,10 @@ describe('the inspector reads a node here', () => {
         const host = mount(
             <Inspector node={node()} step="specify" body="x" parts={[]} {...actions} />);
         (Array.from(host.querySelectorAll('.pb-inspector-action'))
-            .find(el => el.textContent === 'Edit') as HTMLButtonElement).click();
+            .find(el => el.textContent === 'Edit node') as HTMLButtonElement).click();
         await flush();
         expect(host.textContent).toContain('writes your own copy');
-        expect(host.textContent).toContain('shipped one is left alone');
+        expect(host.textContent).toContain('default one is left alone');
     });
 
     it('waits visibly rather than showing an empty body', () => {
@@ -204,22 +182,28 @@ describe('the inspector reads a node here', () => {
         expect(host.querySelector('.pb-doc-waiting')?.textContent).toBe('Reading…');
     });
 
-    // The padlock on the card said nothing; the where line says the word.
-    it('says a held node is held, in the line under its name', () => {
-        const host = mount(
+    it('says once that a node cannot move, and nothing of it on one that can', () => {
+        const held = mount(
             <Inspector node={node({ pinned: 'draft-spec has to run after it' })} step="specify"
                 body="x" parts={[]} {...actions} />);
-        const where = host.querySelector('.pb-side-where')!;
-        const chip = where.querySelector('.pb-node-gate')!;
-        expect(chip.textContent).toBe('held');
-        // The padlock this replaced carried the reason; the word has to too.
-        expect(chip.getAttribute('title')).toBe('draft-spec has to run after it');
+        expect(held.textContent?.match(/draft-spec has to run after it/g)).toHaveLength(1);
+        const free = mount(
+            <Inspector node={node()} step="specify" body="x" parts={[]} {...actions} />);
+        expect(free.textContent).not.toContain('Can\'t move');
     });
 
-    it('leaves the word off a node that is free to move', () => {
+    it('keeps Move up at the top of a phase, inert, with the reason', () => {
+        const moved: string[] = [];
         const host = mount(
-            <Inspector node={node()} step="specify" body="x" parts={[]} {...actions} />);
-        expect(host.querySelector('.pb-node-gate')).toBeNull();
+            <Inspector node={node()} step="specify" body="x" parts={[]} {...actions}
+                moves={{ places: [{ id: 'down', label: 'Down', direction: 'down', refused: '' }], held: [], pinned: '' }}
+                onMove={(d: 'up' | 'down') => moved.push(d)} />);
+        const [up, down] = Array.from(host.querySelectorAll<HTMLButtonElement>('.pb-order-move'));
+        expect(up.getAttribute('aria-disabled')).toBe('true');
+        expect(up.title).toBe('Already first in its phase');
+        up.click();
+        down.click();
+        expect(moved).toEqual(['down']);
     });
 });
 
@@ -287,7 +271,7 @@ describe('giving a node back to the shipped one', () => {
 
     it('offers it for a node this project rewrote', async () => {
         expect(await inspect({ replaced: true, shipped: true }))
-            .toContain('Use the shipped node');
+            .toContain('Use the default node');
     });
 
     // The bug this exists for: a step handed to one document, or a node someone
@@ -296,12 +280,12 @@ describe('giving a node back to the shipped one', () => {
     // broken with no way out from inside the panel.
     it('does not offer it for a node that ships nowhere', async () => {
         expect(await inspect({ id: 'specify-ours', replaced: true, shipped: false }))
-            .not.toContain('Use the shipped node');
+            .not.toContain('Use the default node');
     });
 
     it('does not offer it for a node the project never touched', async () => {
         expect(await inspect({ replaced: false, shipped: true }))
-            .not.toContain('Use the shipped node');
+            .not.toContain('Use the default node');
     });
 
     it('asks for it through the same handler the board used to', async () => {
@@ -314,7 +298,7 @@ describe('giving a node back to the shipped one', () => {
         );
         await moreOptions(host);
         (Array.from(host.querySelectorAll('.pb-more .pb-menu-option'))
-            .find(el => el.textContent?.startsWith('Use the shipped node')) as HTMLButtonElement)
+            .find(el => el.textContent?.startsWith('Use the default node')) as HTMLButtonElement)
             .click();
         expect(restored).toHaveLength(1);
     });
@@ -340,7 +324,7 @@ describe('everything else a node can do, in one menu', () => {
         expect(said.querySelector('[aria-live="polite"]')!.textContent)
             .toBe('draft-spec moved in specify');
         const order = Array.from(host.querySelectorAll('.pb-facts dd'))
-            .find(el => el.textContent?.startsWith('free to move'))!;
+            .find(el => el.textContent?.startsWith('Move up'))!;
         const buttons = Array.from(order.querySelectorAll('button'));
         expect(buttons.map(el => el.textContent)).toEqual(['Move up', 'Move down']);
         expect(buttons.every(el => el.tagName === 'BUTTON')).toBe(true);
@@ -362,7 +346,7 @@ describe('everything else a node can do, in one menu', () => {
             <Inspector node={node({ pinned: 'draft-spec has to run after it' })} step="specify"
                 body="x" parts={[]} {...actions} />);
         const order = Array.from(host.querySelectorAll('.pb-facts dd'))
-            .find(el => el.textContent?.startsWith('held in place'))!;
+            .find(el => el.textContent?.startsWith('Can\'t move'))!;
         expect(order.querySelectorAll('button')).toHaveLength(0);
         expect(host.querySelectorAll('.pb-order-move')).toHaveLength(0);
         expect(await moreOptions(host)).not.toContain('Move up');
@@ -374,7 +358,7 @@ describe('everything else a node can do, in one menu', () => {
             <Inspector node={node({ id: '_frame', replaced: true, shipped: true })}
                 step="specify" body="x" parts={[]} {...actions} onReplaceStep={() => undefined} />);
         expect(await moreOptions(host))
-            .toEqual(['Replace the whole step', 'Use the shipped node']);
+            .toEqual(['Replace the whole step', 'Use the default node']);
     });
 
     // The stylesheet paints the last entry purple, having no way to match one by
@@ -384,7 +368,7 @@ describe('everything else a node can do, in one menu', () => {
             <Inspector node={node({ replaced: true, shipped: true })} step="specify"
                 body="x" parts={[]} {...actions} />);
         const offered = await moreOptions(host);
-        expect(offered.at(-1)).toBe('Use the shipped node');
+        expect(offered.at(-1)).toBe('Use the default node');
         expect(host.querySelector('.pb-more--restore')).not.toBeNull();
     });
 
@@ -440,46 +424,6 @@ describe('replacing a whole step, from its frame', () => {
         const host = mount(
             <Inspector node={frame} step="specify" body="x" parts={[]} {...actions} />);
         expect(await moreOptions(host)).not.toContain('Remove from the run');
-    });
-});
-
-// The tick is a mark on a board that already spends colour on build state, so it
-// encodes by weight. Read from the stylesheet because jsdom resolves no cascade.
-describe('the kind tick is three steps of one neutral', () => {
-    const css = readFileSync(
-        join(__dirname, '..', '..', '..', 'styles', 'pipeline-builder.css'), 'utf8');
-    const rules = css.slice(css.indexOf('.pb-kind-tick'), css.indexOf('.pb-facts-note'));
-
-    it('spends no hue, so nothing competes with the stale-build amber', () => {
-        for (const hue of ['--info', '--warning', '--error', '--success', '--review',
-            '--accent', '--purple', '--gray']) {
-            expect(rules).not.toContain(hue);
-        }
-        expect(rules).not.toMatch(/#[0-9a-fA-F]{3,8}/);
-    });
-
-    // The legend describes the card, so these are the board lane's tokens and
-    // have to stay the board lane's tokens.
-    it('gives the four kinds three weights, the ones the card paints', () => {
-        const weight = (kind: string) =>
-            new RegExp(`--${kind}[^}]*background:\\s*var\\((--[a-z-]+)\\)`).exec(rules)?.[1];
-        expect(weight('author')).toBe('--text-body');
-        expect(weight('gate')).toBe('--text-secondary');
-        expect(weight('investigate')).toBe('--pb-mark');
-        expect(weight('control')).toBe('--pb-mark');
-        expect(rules).toMatch(/--investigate,\s*\n\.pb-kind-tick--control/);
-    });
-
-    // A chrome token is the colour of the thing behind the tick: `--border` sat at
-    // 1.06:1 on a dark panel, under the 3:1 a non-text indicator has to clear.
-    it('takes every weight off the foreground, never off the panel chrome', () => {
-        expect(rules).not.toContain('var(--border)');
-        expect(rules).not.toContain('var(--border-hover)');
-    });
-
-    // Two steps of grey at 3px is not a difference every eye makes.
-    it('gives the kind that can stop a run a word as well as a weight', () => {
-        expect(css).toContain('.pb-kind-chip');
     });
 });
 

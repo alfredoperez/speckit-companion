@@ -44,8 +44,6 @@ interface Props {
     onAddHook: () => void;
     onEditHook: (hook: PipelineHook) => void;
     onRemoveHook: (hook: PipelineHook) => void;
-    /** Move one of its hooks; the hook form is where its place is chosen. */
-    onMoveHook?: (hook: PipelineHook) => void;
     onAction: (action: NodeAction) => void;
     /** Render with More already open, for a story or a capture. */
     moreOpen?: boolean;
@@ -82,7 +80,7 @@ function MoveList({ moves, onPick }: { moves: MovePlaces; onPick: (id: string) =
         <section class="pb-pop-section" aria-label="Move to">
             <h3 class="pb-pop-label">Move to</h3>
             {moves.pinned ? (
-                <p class="pb-move-held"><Lock />{`Held in place: ${moves.pinned}.`}</p>
+                <p class="pb-move-held"><Lock />{`Can't move: ${moves.pinned}.`}</p>
             ) : (
                 <ul class="pb-move-list">
                     {moves.places.map(place => (
@@ -117,8 +115,8 @@ const EDGE = 8;
 const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /** The node actions that are not in the footer, said the same way. */
-export function moreOptions(props: Pick<Props, 'node'> & { removeBlocked?: string }): MenuOption[] {
-    const { node } = props;
+export function moreOptions(props: Pick<Props, 'node' | 'step'> & { removeBlocked?: string }): MenuOption[] {
+    const { node, step } = props;
     const options: MenuOption[] = [
         { id: 'move', label: 'Move…', note: 'Up, down, or into another phase.' },
         { id: 'open-file', label: 'Open the file', note: 'In the editor, frontmatter and all.' },
@@ -130,24 +128,25 @@ export function moreOptions(props: Pick<Props, 'node'> & { removeBlocked?: strin
     ];
     if (node.replaced && node.shipped) {
         options.push({
-            id: 'shipped', label: 'Use the shipped node',
+            id: 'shipped', label: 'Use the default node',
             note: 'Sends your copy to the trash. Undo in the status line puts it back.',
         });
     }
     options.push(props.removeBlocked
         ? { id: 'remove', label: 'Remove from the run', disabled: true, note: props.removeBlocked }
-        : { id: 'remove', label: 'Remove from the run', note: 'Keeps the file: it stays on offer under Add node.' });
+        : { id: 'remove', label: 'Remove from the run', note: keepsFile(step) });
     return options;
 }
 
-function HookCard({ hook, step, runs, hooksIn, onEdit, onRemove, onMove }: {
+const keepsFile = (step: string) => `Keeps the file. You can add it again with Add to ${step}.`;
+
+function HookCard({ hook, step, runs, hooksIn, onEdit, onRemove }: {
     hook: PipelineHook;
     step: string;
     runs?: HookRunsAnswer | null;
     hooksIn: string;
     onEdit: () => void;
     onRemove: () => void;
-    onMove: () => void;
 }) {
     const status = hookStatus(step, hook, runs);
     const name = hookName(hook);
@@ -170,9 +169,7 @@ function HookCard({ hook, step, runs, hooksIn, onEdit, onRemove, onMove }: {
                     <>
                         <button type="button" class="pb-pop-link" onClick={onEdit}
                             aria-label={`Edit ${name}`}>Edit</button>
-                        <button type="button" class="pb-pop-link" onClick={onMove}
-                            aria-label={`Move ${name}`}>Move</button>
-                        <button type="button" class="pb-pop-link" onClick={onRemove}
+                        <button type="button" class="pb-pop-link pb-pop-link--remove" onClick={onRemove}
                             aria-label={`Remove ${name}`}>Remove</button>
                     </>
                 )}
@@ -181,7 +178,7 @@ function HookCard({ hook, step, runs, hooksIn, onEdit, onRemove, onMove }: {
     );
 }
 
-/** A hook an installed extension runs here: named by its command, marked shipped, not edited. */
+/** A hook an installed extension runs here: named by its command and whose it is, not edited. */
 function StockHookCard({ hook, step, onSwitch }: { hook: StockHook; step: string; onSwitch?: Props['onSwitchStock'] }) {
     const row = { ...hook, step, enabled: hook.enabled !== false };
     const asks = [hook.optional && 'asks first', !row.enabled && 'off'].filter(Boolean).join(' · ');
@@ -196,7 +193,7 @@ function StockHookCard({ hook, step, onSwitch }: { hook: StockHook; step: string
             {hook.conditional && <p class="pb-pop-hook-reason">{CONDITION_SKIPS}</p>}
             <div class="pb-pop-hook-foot">
                 <span class="pb-pop-hook-where">
-                    {`Shipped, from ${hook.extension || 'an extension'}${asks ? ` · ${asks}` : ''}`}
+                    {`From ${hook.extension || 'an extension'}${asks ? ` · ${asks}` : ''}`}
                 </span>
                 {onSwitch && hook.index !== undefined && (
                     <HookSwitch hook={{ ...row, index: hook.index }}
@@ -329,7 +326,7 @@ export function NodePopover(props: Props) {
             <header class="pb-pop-head">
                 <h2 class="pb-pop-title" id={titleId}>{node.name}</h2>
                 <span class={`pb-pop-source${node.replaced ? ' pb-pop-source--yours' : ''}`}>
-                    {node.replaced ? 'Changed by you' : 'As shipped'}
+                    {node.replaced ? 'Changed by you' : 'Default'}
                 </span>
                 {narrow && moving && (
                     <button type="button" class="pb-pop-button pb-pop-back"
@@ -363,14 +360,14 @@ export function NodePopover(props: Props) {
                     )}
                     {node.kind === 'gate' && (
                         <>
-                            <dt>Gate</dt>
-                            <dd>It can stop the run.</dd>
+                            <dt>Check</dt>
+                            <dd>It can stop the run or skip ahead</dd>
                         </>
                     )}
                     {node.pinned && (
                         <>
-                            <dt>Held</dt>
-                            <dd>{node.pinned}</dd>
+                            <dt>Order</dt>
+                            <dd>{`Can't move: ${node.pinned}`}</dd>
                         </>
                     )}
                 </dl>
@@ -415,7 +412,6 @@ export function NodePopover(props: Props) {
                             <HookCard key={`${hook.when}-${hook.index}`} hook={hook} step={step}
                                 runs={runs} hooksIn={props.hooksIn}
                                 onEdit={() => props.onEditHook(hook)}
-                                onMove={() => (props.onMoveHook ?? props.onEditHook)(hook)}
                                 onRemove={() => props.onRemoveHook(hook)} />
                         ))}
                         {stockAfter.map((hook, i) => <StockHookCard key={`stock-a-${i}`} hook={hook} step={step} onSwitch={props.onSwitchStock} />)}
@@ -438,7 +434,7 @@ export function NodePopover(props: Props) {
                     </button>
                     <button type="button" class="pb-pop-remove"
                         aria-disabled={props.removeBlocked ? 'true' : undefined}
-                        title={props.removeBlocked || 'Keeps the file: it stays on offer under Add node.'}
+                        title={props.removeBlocked || keepsFile(step)}
                         onClick={() => { if (!props.removeBlocked) { props.onAction('remove'); } }}>
                         Remove from the run
                         {props.removeBlocked && <span class="sr-only">{`, ${props.removeBlocked}`}</span>}

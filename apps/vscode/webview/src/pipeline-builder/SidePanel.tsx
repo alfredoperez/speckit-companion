@@ -27,7 +27,7 @@ interface Props {
     children: ComponentChildren;
 }
 
-function CloseIcon() {
+export function CloseIcon() {
     return (
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
             stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false">

@@ -78,7 +78,7 @@ describe('the document a node writes', () => {
         const { host } = open();
         expect(Array.from(host.querySelectorAll('.pb-dm-heading')).map(el => el.textContent))
             .toEqual(['Summary', 'Constitution Check', 'Complexity Tracking']);
-        expect(row(host, 'Summary').querySelector('.pb-dm-status')?.textContent).toBe('Shipped');
+        expect(row(host, 'Summary').querySelector('.pb-dm-status')?.textContent).toBe('Default');
         expect(row(host, 'Constitution Check').querySelector('.pb-dm-status')?.textContent)
             .toBe('yours · house-rules');
     });
@@ -90,13 +90,13 @@ describe('the document a node writes', () => {
         expect(options.map(el => el.querySelector('.pb-dm-option-name')?.textContent))
             .toEqual(['house-rules', 'ears']);
         expect(options[0].getAttribute('aria-pressed')).toBe('true');
-        expect(row(host, 'Constitution Check').textContent).toContain('Restore shipped');
+        expect(row(host, 'Constitution Check').textContent).toContain('Restore default');
     });
 
     it('offers no Restore on a section still shipped', async () => {
         const { host } = open();
         await expand(host, 'Summary');
-        expect(row(host, 'Summary').textContent).not.toContain('Restore shipped');
+        expect(row(host, 'Summary').textContent).not.toContain('Restore default');
         expect(row(host, 'Summary').textContent).not.toContain('Not for plan');
     });
 
@@ -113,9 +113,9 @@ describe('the document a node writes', () => {
     it('restores the shipped section as an empty fragment', async () => {
         const { host, saved } = open();
         await expand(host, 'Constitution Check');
-        button(host, 'Restore shipped').click();
+        button(host, 'Restore default').click();
         await flush();
-        expect(row(host, 'Constitution Check').querySelector('.pb-dm-status')?.textContent).toBe('Shipped');
+        expect(row(host, 'Constitution Check').querySelector('.pb-dm-status')?.textContent).toBe('Default');
         button(host, 'Done').click();
         expect(saved).toEqual([[{ heading: 'Constitution Check', fragment: '' }]]);
     });
@@ -130,10 +130,28 @@ describe('the document a node writes', () => {
         expect(cancelled()).toBe(2);
     });
 
+    it('asks before a click outside drops a pick, and closes only on Discard', async () => {
+        const { host, saved, cancelled } = open();
+        await expand(host, 'Summary');
+        button(host, 'brief').click();
+        await flush();
+        host.querySelector<HTMLElement>('.pb-modal-scrim')!.click();
+        await flush();
+        expect(cancelled()).toBe(0);
+        button(host, 'Keep editing').click();
+        await flush();
+        expect(host.querySelector('.pb-leave')).toBeNull();
+        host.querySelector<HTMLElement>('.pb-modal-scrim')!.click();
+        await flush();
+        button(host, 'Discard').click();
+        expect(cancelled()).toBe(1);
+        expect(saved).toHaveLength(0);
+    });
+
     it('outlines the resulting document from the picks', async () => {
         const { host } = open();
         const bodies = () => Array.from(host.querySelectorAll('.pb-dm-block-body')).map(el => el.textContent);
-        expect(bodies()).toEqual(['As shipped', 'A house rules list', 'As shipped']);
+        expect(bodies()).toEqual(['Default text', 'A house rules list', 'Default text']);
         await expand(host, 'Summary');
         button(host, 'brief').click();
         await flush();
@@ -149,7 +167,7 @@ describe('the document a node writes', () => {
 
     it('says once when nothing but the shipped text is on offer', () => {
         const { host } = open({ fragments: [] });
-        expect(host.querySelector('.pb-dm-empty')?.textContent).toContain('Nothing but the shipped text');
+        expect(host.querySelector('.pb-dm-empty')?.textContent).toContain('Nothing but the default text');
     });
 
     it('splits Sections and Preview into tabs when narrow', async () => {

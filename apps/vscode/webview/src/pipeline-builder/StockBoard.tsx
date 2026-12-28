@@ -45,17 +45,15 @@ interface Props extends HookActions {
 /** The steps Companion runs its own version of. */
 const COMPANION_STEPS = ['specify', 'plan', 'tasks', 'implement'];
 
-interface Lane { step: StockStepRow; number?: number; gates: StockStepRow[] }
+interface Lane { step: StockStepRow; gates: StockStepRow[] }
 
 /** Command steps become lanes; a gate rides the join before the next lane, or after the last. */
 export function lanesOf(steps: StockStepRow[]): { lanes: Lane[]; tail: StockStepRow[] } {
     const lanes: Lane[] = [];
     let pending: StockStepRow[] = [];
-    let count = 0;
     for (const step of steps) {
         if (step.kind === 'gate') { pending.push(step); continue; }
-        const runs = step.overlay?.change !== 'removed';
-        lanes.push({ step, number: runs ? ++count : undefined, gates: pending });
+        lanes.push({ step, gates: pending });
         pending = [];
     }
     return { lanes, tail: pending };
@@ -138,8 +136,8 @@ export function StockBoard(props: Props) {
             <main class="pb-canvas pb-sb">
                 <div class="pb-sb-banner" role="note">
                     <p class="pb-sb-banner-text">
-                        This project runs stock Spec Kit. Hooks and templates work here. Add SpecKit
-                        Companion to shape nodes and phases.
+                        This project runs Spec Kit without Companion. You can add hooks and edit
+                        templates. Add Companion to change what happens inside each step.
                         {view.source === 'commands'
                             && ' It has no workflow file, so the lanes are its installed commands.'}
                     </p>
@@ -177,7 +175,7 @@ export function StockBoard(props: Props) {
                                     next={laneName(lane.step)}
                                     previous={lanes[at - 1]?.step} />
                             ),
-                            <StockLane key={`${lane.step.id} ${lane.number}`} step={lane.step} number={lane.number}
+                            <StockLane key={`${lane.step.id} ${at}`} step={lane.step}
                                 companion={lane.step.overlay?.change !== 'removed' && COMPANION_STEPS.includes(lane.step.hookStep ?? '')} open={hookOpen} onOpen={setOpen} onSetHook={onSetHook} />,
                         ])}
                         {tail.length > 0 && (

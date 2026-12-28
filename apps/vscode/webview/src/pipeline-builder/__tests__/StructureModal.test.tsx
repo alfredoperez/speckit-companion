@@ -82,18 +82,18 @@ describe('the add modal offers Hook, Node and Step from a lane', () => {
 });
 
 describe('Node lists what the step has on offer', () => {
-    it('names each node, says where it came from, and shows its id', async () => {
+    it('names each node and what it does, with no id', async () => {
         const { host } = modal();
         await choose(host, 'Node');
         const rows = Array.from(host.querySelectorAll('.pb-modal-row')).map(el => ({
             name: el.querySelector('.pb-modal-row-name')?.textContent,
             note: el.querySelector('.pb-modal-row-note')?.textContent,
-            id: el.querySelector('.pb-modal-row-id')?.textContent,
         }));
         expect(rows).toEqual([
-            { name: 'Take the short or the full path', note: 'Removed from this run · Sends the change down the path its size calls for', id: 'branch' },
-            { name: 'Review the gaps', note: 'Shipped, optional · Attacks the task list for gaps', id: 'review-gaps' },
+            { name: 'Take the short or the full path', note: 'Removed from this run · Sends the change down the path its size calls for' },
+            { name: 'Review the gaps', note: 'Attacks the task list for gaps' },
         ]);
+        expect(host.textContent).not.toContain('review-gaps');
         expect(host.querySelector('.pb-action--primary')?.textContent).toBe('Add node');
     });
 
@@ -101,8 +101,8 @@ describe('Node lists what the step has on offer', () => {
         const { host } = modal({ mode: 'node' });
         type(host.querySelector('.pb-modal-search input') as HTMLInputElement, 'gaps');
         await flush();
-        expect(Array.from(host.querySelectorAll('.pb-modal-row-id')).map(el => el.textContent))
-            .toEqual(['review-gaps']);
+        expect(Array.from(host.querySelectorAll('.pb-modal-row-name')).map(el => el.textContent))
+            .toEqual(['Review the gaps']);
     });
 
     it('adds the chosen node at the end of the phase it shows, which skips a phase ending on a held node', async () => {
@@ -141,9 +141,11 @@ describe('Step adds a lane of its own', () => {
 
     it('starts Runs after on the lane it was opened from, and sends the step', async () => {
         const { host, steps } = modal({ mode: 'step', stepForm: { ...FORM, after: 'tasks' } });
-        expect(host.querySelector('.pb-modal-select .pb-trigger-text')?.textContent).toBe('3 tasks');
+        expect(host.querySelector('.pb-modal-select .pb-trigger-text')?.textContent).toBe('tasks');
+        expect(host.querySelector('.pb-modal-missing')?.textContent).toBe('Name it first');
         type(name(host), 'review');
         await flush();
+        expect(host.querySelector('.pb-modal-missing')).toBeNull();
         submit(host);
         expect(steps).toEqual([{ name: 'review', label: '', after: 'tasks', writes: '' }]);
     });

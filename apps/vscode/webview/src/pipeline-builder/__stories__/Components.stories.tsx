@@ -840,6 +840,14 @@ export const HeaderFirstRun: Story = {
     ),
 };
 
+export const HeaderLegend: Story = {
+    name: 'Header · what the board shows, open',
+    render: () => (
+        <div style="height: 420px"><One><Header graph={graph([SPECIFY])} buildState="stale" barUp
+            busy={false} legendOpen {...HEAD} /></One></div>
+    ),
+};
+
 // ── Build bar ───────────────────────────────────────────
 
 export const BuildBarAppears: Story = {
@@ -1041,7 +1049,7 @@ export const MenuWithAnImpossibleRow: Story = {
                     { id: 'add-hook', label: 'Add hook', note: 'Attach work at this boundary' },
                     {
                         id: 'add-node', label: 'Add node', disabled: true,
-                        note: 'This step runs every node it ships, so there is none to put back',
+                        note: 'This step runs every node it has, so there is none to put back',
                     },
                     {
                         id: 'split', label: 'Split phase', disabled: true,
@@ -1182,6 +1190,22 @@ export const InspectorHeld: Story = {
             step="specify" body="Resolve the feature directory from the branch." parts={[]}
             editable="Resolve the feature directory from the branch." {...INSPECT} /></One>
     ),
+};
+
+export const InspectorLeaving: Story = {
+    name: 'Inspector · leaving with an edit not saved',
+    render: () => (
+        <One><Inspector
+            node={node('draft-spec', 'Draft the spec', { writes: ['spec.md'] })}
+            step="specify" body="Write the specification." parts={[]}
+            editable="Write the specification." {...INSPECT}
+            leaving={{ onKeep: noop, onDiscard: noop }} /></One>
+    ),
+    play: async ({ canvasElement }) => {
+        const edit = Array.from(canvasElement.querySelectorAll('button'))
+            .find(el => el.textContent?.trim() === 'Edit node');
+        edit?.click();
+    },
 };
 
 export const InspectorFrame: Story = {

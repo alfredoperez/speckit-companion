@@ -256,7 +256,7 @@ const CHANGED = graph([
 /**
  * The build bar's review, open.
  *
- * Each step that differs from the shipped pipeline is a row with the way to
+ * Each step that differs from the Default workflow is a row with the way to
  * it. There is no prop for the open state, so the story clicks Review.
  */
 export const WhatChanged: Story = {
@@ -264,7 +264,7 @@ export const WhatChanged: Story = {
     name: 'What this project changed',
     render: () => (
         <div class="builder builder--bar" style="height: 360px;">
-            <Header graph={CHANGED} buildState="stale" busy={false} {...HEAD} />
+            <Header graph={CHANGED} buildState="stale" barUp busy={false} {...HEAD} />
             <BuildBar graph={CHANGED} buildState="stale" busy={false}
                 report={null} status={null} {...BAR} />
         </div>
@@ -343,7 +343,7 @@ export const TheWayBack: Story = {
             <StatusLine
                 status={{
                     tone: 'done',
-                    text: 'draft-spec runs the shipped node again',
+                    text: 'draft-spec runs the default node again',
                     detail: 'Your copy went to the trash',
                     undo: { token: 'restore:specify:draft-spec' },
                 }}
@@ -393,24 +393,21 @@ export const ReplacingANode: Story = {
 };
 
 export const AddingANode: Story = {
-    parameters: { capture: { width: 440, height: 260 } },
+    parameters: { capture: { width: 440, height: 420 } },
     name: 'Adding a node',
     render: () => (
-        <div class="builder" style="width: 420px; padding: 16px">
-            <Menu
-                class="pb-inspector-action"
-                trigger="Add node"
-                title="Put a node in this phase"
-                defaultOpen
-                options={[
-                    { id: 'review-gaps', label: 'Review the task list for gaps',
-                      note: 'Attacks the task list for gaps before it runs · '
-                          + 'tasks ships this and does not run it' },
-                    { id: 'branch', label: 'Take the short or the full path',
-                      note: 'Sends the change down the path its size calls for · removed from this run' },
-                ]}
-                onPick={noop} />
-        </div>
+        <Pane>
+            <HookModal step={step('tasks', [phase('check', [node('write-tasks', 'Write the task list')])], {
+                dropped: ['review-gaps', 'branch'], addOns: ['review-gaps'],
+                offers: {
+                    'review-gaps': { name: 'Review the task list for gaps',
+                        summary: 'Attacks the task list for gaps before it runs' },
+                    branch: { name: 'Take the short or the full path',
+                        summary: 'Sends the change down the path its size calls for' },
+                },
+            })} anchor="check" choices={CHOICES} mode="node" modes={['hook', 'node', 'step']}
+            onCancel={noop} onAttach={noop} onAddNode={noop} />
+        </Pane>
     ),
 };
 
@@ -599,7 +596,7 @@ export const TheBuildIsBehind: Story = {
         const g = graph([SPECIFY], { configured: true, customised: true });
         return (
             <div class="builder builder--bar" style="height: 200px;">
-                <Header graph={g} buildState="stale" busy={false} {...HEAD} />
+                <Header graph={g} buildState="stale" barUp busy={false} {...HEAD} />
                 <BuildBar graph={g} buildState="stale" busy={false}
                     report={null} status={null} {...BAR} />
             </div>
@@ -652,9 +649,9 @@ export const WhenItCannotBeRead: Story = {
                       label: 'Remove the empty phase from specify',
                       detail: "Takes out 'author'. Every other change you made is kept." },
                     { id: 'reset-phases:specify',
-                      label: 'Use the shipped phases for specify',
+                      label: 'Use the default phases for specify',
                       detail: 'Drops the grouping you set for specify. Its hooks stay.' },
-                    { id: 'reset-all', label: 'Reset every step to the shipped pipeline',
+                    { id: 'reset-all', label: 'Reset every step to the default workflow',
                       destructive: true,
                       detail: 'Drops every node order and phase grouping in this workflow. '
                           + 'Your hooks are kept.' },

@@ -74,7 +74,7 @@ describe('the header is the name and the workflow', () => {
     it('names the menu for a screen reader, since it is drawn as a mark', () => {
         const host = mount(<Header graph={graph()} buildState="current" busy={false} {...HEAD} />);
         expect(host.querySelector('.builder-overflow button')?.getAttribute('aria-label'))
-            .toBe('More pipeline actions');
+            .toBe('More workflow actions');
     });
 
     it('runs every action it lists', async () => {
@@ -212,10 +212,10 @@ describe('switching workflows', () => {
 
         const options = Array.from(host.querySelectorAll('.pb-menu-option'));
         expect(options.map(el => el.textContent)).toEqual([
-            'ShippedNothing changed', 'bugfix', 'client',
-            'New workflow…Starts from Shipped, This project or a preset',
+            'DefaultThe workflow as it ships, unchanged', 'bugfix', 'client',
+            'New workflow…Start from Default, This project or a template',
         ]);
-        expect(host.querySelector('.pb-menu-group')?.textContent).toBe('Saved');
+        expect(host.querySelector('.pb-menu-group')?.textContent).toBe('Saved workflows');
     });
 
     it('reports the one someone picked', async () => {
@@ -291,7 +291,7 @@ describe('switching workflows', () => {
         it('says so, and says what is parked', () => {
             const { host } = header(shipped());
             const notice = host.querySelector('.builder-notice--warning')!;
-            expect(notice.textContent).toContain('as it ships');
+            expect(notice.textContent).toContain('Running the Default workflow');
             expect(notice.textContent).toContain('.specify/companion.yml');
             expect(notice.textContent).toContain('2 hooks of yours');
         });
@@ -347,7 +347,7 @@ describe('switching workflows', () => {
                 },
             }));
             const notice = host.querySelector('.builder-notice--warning')!;
-            expect(notice.textContent).toContain('as it ships');
+            expect(notice.textContent).toContain('Running the Default workflow');
             expect(notice.textContent).not.toContain('parked');
         });
 
@@ -383,9 +383,9 @@ describe('switching workflows', () => {
             await flush();
             expect(Array.from(host.querySelectorAll('.pb-menu-option'))
                 .map(el => el.textContent)).toEqual([
-                'ShippedNothing changedbuilt',
-                'This projectWhatever .specify/companion.yml says',
-                'New workflow…Starts from Shipped, This project or a preset',
+                'DefaultThe workflow as it ships, unchangedbuilt',
+                'This projectWhat this project’s companion.yml sets',
+                'New workflow…Start from Default, This project or a template',
             ]);
         });
 
@@ -395,7 +395,7 @@ describe('switching workflows', () => {
             expect(said.some(line => line.endsWith('no hooks running'))).toBe(true);
             expect(said).toContain('1 hook parked'
                 + 'Written by this project, kept, and not running while the '
-                + 'pipeline is the shipped one');
+                + 'workflow is Default');
         });
 
         it('still offers the parked file to open', async () => {
@@ -514,8 +514,23 @@ describe('the first time a project opens the board', () => {
             <Header graph={graph({ firstRun: true })} buildState="unconfigured"
                 busy={false} {...HEAD} />);
         const said = host.querySelector('.builder-notice--info')?.textContent ?? '';
-        expect(said).toContain('This is the pipeline as it ships');
-        expect(said).toContain('companion.yml');
+        expect(said).toContain('Press a node to read or change it.');
+        expect(said).toContain('Changes are saved as you make them');
+        expect(said).not.toContain('companion.yml');
+    });
+
+    it('explains the board\'s words and marks behind one "?", closed again by Escape', async () => {
+        const host = mount(
+            <Header graph={graph()} buildState="current" busy={false} {...HEAD} />);
+        expect(host.querySelector('.pb-legend-panel')).toBeNull();
+        const button = host.querySelector<HTMLButtonElement>('.pb-legend-button')!;
+        button.click();
+        await flush();
+        expect(Array.from(host.querySelectorAll('.pb-legend-row dt')).map(el => el.textContent))
+            .toEqual(['Step', 'Phase', 'Node', 'Hook', 'spec.md', 'check', 'yours', 'name']);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await flush();
+        expect(host.querySelector('.pb-legend-panel')).toBeNull();
     });
 
     it('says it once — not again after it has been read', () => {

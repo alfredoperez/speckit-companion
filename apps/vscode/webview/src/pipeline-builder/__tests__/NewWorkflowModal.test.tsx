@@ -38,14 +38,14 @@ const starts = (host: HTMLElement) =>
     Array.from(host.querySelectorAll('.pb-nw-start-label')).map(el => el.textContent);
 
 describe('a new workflow (FR-010)', () => {
-    it('starts from Normal, this project, or a preset the host offers', () => {
+    it('starts from Default, this project, or a preset the host offers', () => {
         const { host } = open();
-        expect(starts(host)).toEqual(['Normal', 'This project', 'Classic spec-kit', 'Guided', 'Turbo']);
+        expect(starts(host)).toEqual(['Default', 'This project', 'Classic spec-kit', 'Guided', 'Turbo']);
     });
 
     it('leaves This project out when the project has no configuration of its own', () => {
         const { host } = open({ hasProject: false });
-        expect(starts(host)).toEqual(['Normal', 'Classic spec-kit', 'Guided', 'Turbo']);
+        expect(starts(host)).toEqual(['Default', 'Classic spec-kit', 'Guided', 'Turbo']);
     });
 
     it('offers the saved workflow in force, and starts there', () => {
@@ -71,7 +71,7 @@ describe('a new workflow (FR-010)', () => {
         host.querySelector<HTMLInputElement>('input[value="preset:turbo"]')!.click();
         await flush();
         expect(Array.from(host.querySelectorAll('.pb-nw-facts dd')).map(el => el.textContent)).toEqual([
-            'Specify, Implement, Converge', 'spec.md with the plan in it, tasks.md', 'A smaller run than Normal']);
+            'Specify, Implement, Converge', 'spec.md with the plan in it, tasks.md', 'A smaller run than Default']);
     });
 
     it('claims no facts for a preset an older installed extension sent without them', async () => {
@@ -91,7 +91,7 @@ describe('a new workflow (FR-010)', () => {
         expect(created).toEqual([['tight', 'preset:guided']]);
     });
 
-    it('creates Normal from the shipped workflow', async () => {
+    it('creates Default from the shipped workflow', async () => {
         const { create, type, created } = open({ hasProject: false });
         await type('everyday');
         create().click();

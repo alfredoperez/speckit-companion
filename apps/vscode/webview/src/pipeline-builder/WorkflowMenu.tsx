@@ -7,7 +7,7 @@ export const NEW_WORKFLOW = '#new';
 
 export function workflowLabel(name: string): string {
     if (name === '') { return 'This project'; }
-    if (name === 'shipped') { return 'Shipped'; }
+    if (name === 'shipped') { return 'Default'; }
     return name;
 }
 
@@ -24,19 +24,19 @@ export function workflowOptions(available: string[], active: string, buildState:
     const row = (name: string): MenuOption => ({
         id: name,
         label: workflowLabel(name),
-        note: name === 'shipped' ? 'Nothing changed'
-            : name === '' ? 'Whatever .specify/companion.yml says' : undefined,
+        note: name === 'shipped' ? 'The workflow as it ships, unchanged'
+            : name === '' ? 'What this project’s companion.yml sets' : undefined,
         checked: name === active,
         trail: name === active && buildState === 'current' ? 'built' : undefined,
         mono: name !== '' && name !== 'shipped',
-        group: name !== '' && name !== 'shipped' ? 'Saved' : undefined,
+        group: name !== '' && name !== 'shipped' ? 'Saved workflows' : undefined,
     });
     const fixed = ['shipped', ''].filter(name => available.includes(name));
     const saved = available.filter(name => name !== '' && name !== 'shipped');
     return [
         ...fixed.map(row),
         ...saved.map(row),
-        { id: NEW_WORKFLOW, label: 'New workflow…', note: 'Starts from Shipped, This project or a preset', more: true, rule: true },
+        { id: NEW_WORKFLOW, label: 'New workflow…', note: 'Start from Default, This project or a template', more: true, rule: true },
     ];
 }
 

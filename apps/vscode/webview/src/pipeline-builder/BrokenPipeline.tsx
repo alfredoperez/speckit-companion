@@ -33,9 +33,9 @@ export function BrokenPipeline({
     return (
         <div class="builder-error">
             {projectMenu && <ProjectMenu {...projectMenu} />}
-            <h2>The pipeline could not be read</h2>
+            <h2>The workflow could not be read</h2>
             <p class="builder-error-detail">{error}</p>
-            <p>Nothing has been changed, and nothing runs from a pipeline in this state.</p>
+            <p>Nothing has been changed, and nothing runs from a workflow in this state.</p>
 
             {repairs.length > 0 && (
                 <div class="builder-repairs">

@@ -11,6 +11,7 @@ import { hookName } from './Canvas';
 import { Menu } from './Menu';
 import { AddedLine, WriteAnswer } from './AddedLine';
 import { useDraft } from './useDraft';
+import { useLeave } from './Leave';
 import { inFront } from './useModal';
 import { Attachment, boundaryOf } from './AttachForm';
 import {
@@ -199,8 +200,12 @@ export function HookModal(props: Props) {
     const [stepAfter, setStepAfter] = useState(
         form?.after ?? form?.sequence[form.sequence.length - 1] ?? '');
     const [stepWrites, setStepWrites] = useState('');
-    useDraft(Boolean(stepName || stepWrites)
-        || value !== (editing?.summary ?? '') || note !== (editing?.note ?? ''), props.onDraft);
+    const typed = Boolean(stepName || stepWrites)
+        || value !== (editing?.summary ?? '') || note !== (editing?.note ?? '');
+    useDraft(typed, props.onDraft);
+    const { leave, leaveBar } = useLeave(typed, onCancel);
+    const leaveNow = useRef(leave);
+    leaveNow.current = leave;
 
     const kind = KINDS.find(k => k.type === hookType)!;
     const all = places(step);
@@ -254,7 +259,7 @@ export function HookModal(props: Props) {
     const offers: Row[] = step.dropped.map(id => ({
         id,
         label: step.offers[id]?.name || id,
-        note: [step.addOns.includes(id) ? 'Shipped, optional' : 'Removed from this run',
+        note: [!step.addOns.includes(id) && 'Removed from this run',
             step.offers[id]?.summary].filter(Boolean).join(' · '),
     }));
     const nodeText = nodeQuery.trim().toLowerCase();
@@ -268,6 +273,10 @@ export function HookModal(props: Props) {
     const canAdd = mode === 'hook' ? ready
         : mode === 'node' ? Boolean(nodeCurrent)
             : Boolean(cleanName) && !stepProblem;
+    const missing = canAdd || editing ? ''
+        : mode === 'node' ? '' : mode === 'step' ? (cleanName ? '' : 'Name it first')
+            : { skill: 'Pick a skill first', node: 'Pick a file first',
+                prompt: 'Write the instruction first', command: 'Type the command first' }[hookType];
 
     const switchMode = (next: AddMode) => {
         setMode(next);
@@ -325,7 +334,7 @@ export function HookModal(props: Props) {
                 // An open menu inside takes Escape for itself.
                 if (box.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) { return; }
                 event.preventDefault();
-                onCancel();
+                leaveNow.current();
                 return;
             }
             if (event.key !== 'Tab' || !box.current) { return; }
@@ -344,7 +353,7 @@ export function HookModal(props: Props) {
         };
         document.addEventListener('keydown', onKey);
         return () => document.removeEventListener('keydown', onKey);
-    }, [onCancel]);
+    }, []);
 
     // The note goes with the value: only a skill hook has one.
     const pick = (type: HookType) => {
@@ -440,8 +449,8 @@ export function HookModal(props: Props) {
     const title = editing ? 'Edit hook'
         : props.title ?? (modes.length > 1 ? `Add to ${step.name}` : `Add ${when} ${placeLabel}`);
     const subtitle = editing ? `${when} ${placeLabel} · in ${step.name}`
-        : mode === 'node' ? 'Choose what to add. It goes at the end of its phase; drag it after.'
-            : mode === 'step' ? 'A step is a new lane with its own phases.'
+        : mode === 'node' ? ''
+            : mode === 'step' ? 'A step is a new command with its own phases.'
                 : modes.length > 1 ? `Runs ${when} ${placeLabel}, or anywhere you pick below.`
                     : `in ${step.name}`;
 
@@ -474,7 +483,7 @@ export function HookModal(props: Props) {
                         <input class="pb-modal-input" type="text" value={nodeQuery}
                             role="combobox" aria-expanded={nodeRows.length > 0}
                             aria-autocomplete="list" aria-controls={nodeListId}
-                            aria-label="Search nodes on offer" placeholder="Search nodes on offer"
+                            aria-label="Search nodes" placeholder="Search nodes"
                             aria-activedescendant={nodeCurrent
                                 ? `${nodeListId}-${nodeRows.indexOf(nodeCurrent)}` : undefined}
                             autocomplete="off" spellcheck={false}
@@ -495,10 +504,9 @@ export function HookModal(props: Props) {
                                 }
                             }} />
                     </div>
-                    <p class="pb-modal-section">On offer for {step.name}</p>
                     {nodeRows.length > 0 ? (
                         <ul class="pb-modal-results" id={nodeListId} role="listbox"
-                            aria-label={`Nodes on offer for ${step.name}`}>
+                            aria-label={`Nodes for ${step.name}`}>
                             {nodeRows.map((row, index) => {
                                 const on = row === nodeCurrent;
                                 return (
@@ -515,13 +523,12 @@ export function HookModal(props: Props) {
                                             </span>
                                             {row.note && <span class="pb-modal-row-note">{row.note}</span>}
                                         </span>
-                                        <span class="pb-modal-row-id">{row.id}</span>
                                     </li>
                                 );
                             })}
                         </ul>
                     ) : (
-                        <p class="pb-modal-hint">No node on offer matches that.</p>
+                        <p class="pb-modal-hint">No node matches that.</p>
                     )}
                     <p class="pb-modal-runs">
                         <span>Goes at the end of</span>
@@ -530,9 +537,6 @@ export function HookModal(props: Props) {
                             label={`Phase: ${nodePhase}`} title="The phase the node joins, at its end"
                             options={phaseNames.map(name => ({ id: name, label: name }))}
                             onPick={setNodePhase} />
-                    </p>
-                    <p class="pb-modal-hint">
-                        Only shipped optional nodes and ones removed from this run are on offer.
                     </p>
                 </>
             ) : (
@@ -546,7 +550,7 @@ export function HookModal(props: Props) {
     );
 
     const runsAfter = form ? [
-        ...form.sequence.map((name, at) => ({ id: name, label: `${at + 1} ${name}` })),
+        ...form.sequence.map(name => ({ id: name, label: name })),
         { id: '', label: 'Nothing, I launch it myself' },
     ] : [];
     const warning = form?.autoRuns?.length ? autoWarning(form.autoRuns, stepAfter) : null;
@@ -596,16 +600,16 @@ export function HookModal(props: Props) {
 
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal" role="dialog" aria-modal="true" aria-labelledby={titleId}>
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
                 <AddedLine pending={added} answer={props.answer} />
                 <header class="pb-modal-head">
                     <div class="pb-modal-heading">
                         <h2 class="pb-modal-title" id={titleId}>{title}</h2>
-                        <p class="pb-modal-where">{subtitle}</p>
+                        {subtitle && <p class="pb-modal-where">{subtitle}</p>}
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={leave}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>
@@ -619,7 +623,7 @@ export function HookModal(props: Props) {
                         {mode === 'hook' && <>
                         {searching ? <>{search}{kinds}</> : kinds}
                         {searching && rows.length > 0 && (
-                            <ul class="pb-modal-results" id={listId} role="listbox"
+                            <ul class="pb-modal-results pb-modal-results--slim" id={listId} role="listbox"
                                 aria-label={hookType === 'skill' ? 'Skills' : 'Node files'}>
                                 {rows.map((row, index) => {
                                     const on = row === current;
@@ -723,6 +727,7 @@ export function HookModal(props: Props) {
                         </>}
                     </div>
 
+                    {leaveBar}
                     <footer class="pb-modal-foot">
                         {editing ? (
                             props.onRemove && (
@@ -737,8 +742,10 @@ export function HookModal(props: Props) {
                             </label>
                         )}
                         <p class="pb-live" role="status" aria-live="polite">{props.announce ?? ''}</p>
+                        {missing && <span class="pb-modal-missing" id={`${listId}-missing`}>{missing}</span>}
                         <button class="pb-action pb-modal-cancel" type="button" onClick={onCancel}>Cancel</button>
-                        <button class="pb-action pb-action--primary" type="submit" disabled={!canAdd}>
+                        <button class="pb-action pb-action--primary" type="submit" disabled={!canAdd}
+                            aria-describedby={missing ? `${listId}-missing` : undefined}>
                             {editing ? 'Save' : mode === 'node' ? 'Add node'
                                 : mode === 'step' ? 'Add step' : 'Add'}
                         </button>

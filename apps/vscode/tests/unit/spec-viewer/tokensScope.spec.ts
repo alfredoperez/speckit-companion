@@ -19,7 +19,16 @@ describe('the shared webview tokens', () => {
     it('stay host-derived and carry none of the viewer palette', () => {
         expect(sharedTokens).toMatch(/--bg-primary:\s*var\(--vscode-editor-background/);
         expect(sharedTokens).toMatch(/--accent:\s*var\(--vscode-focusBorder/);
-        for (const literal of viewerLiterals) expect(sharedTokens).not.toContain(literal);
+        const besideBrand = sharedTokens.replace(/--brand(?:-ink|-hover)?:[^;]*;/g, '');
+        for (const literal of viewerLiterals) expect(besideBrand).not.toContain(literal);
+    });
+
+    it('paint the main button in the viewer\'s own green, dark then light', () => {
+        const values = (css: string, name: string) =>
+            [...css.matchAll(new RegExp(`${name}:\\s*([^;]+);`, 'g'))].map((m) => m[1]).slice(0, 2);
+        for (const part of ['', '-ink', '-hover']) {
+            expect(values(sharedTokens, `--brand${part}`)).toEqual(values(theme('vscode.css'), `--sk-accent${part}`));
+        }
     });
 
     it('enforce the hidden attribute for every webview', () => {
@@ -35,8 +44,8 @@ describe('the viewer package stylesheet', () => {
     it('reads only --sk-* tokens, beside the variables a rule or the renderer sets for itself', () => {
         const all = partials.map(read).join('\n');
         const local = new Set([...all.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
-        // Set inline by the renderer and the step tab: a bar's width, a lane's depth, implement progress.
-        for (const inline of ['--w', '--d', '--dc-order', '--dc-open-order']) local.add(inline);
+        // Set inline by the renderer and the step tab: a bar's width, a lane's depth, implement progress, a code note's word.
+        for (const inline of ['--w', '--d', '--dc-order', '--dc-open-order', '--from', '--length']) local.add(inline);
         const stray = [...all.matchAll(/var\(\s*(--[\w-]+)/g)].map((m) => m[1]).filter((t) => !t.startsWith('--sk-') && !local.has(t));
         expect([...new Set(stray)]).toEqual([]);
     });

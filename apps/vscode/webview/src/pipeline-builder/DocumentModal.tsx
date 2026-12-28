@@ -3,6 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { PipelineFragment, PipelineStep } from '../../../src/protocol/pipeline';
 import { documentFile, sectionsOf } from './documentNode';
 import { useModal } from './useModal';
+import { useLeave } from './Leave';
 
 export interface SectionPick { heading: string; fragment: string }
 
@@ -82,10 +83,11 @@ export function DocumentModal(props: Props) {
     const [picks, setPicks] = useState(start);
     const [open, setOpen] = useState<string | null>(props.openSection ?? null);
     const [tab, setTab] = useState<'sections' | 'preview'>(props.tab ?? 'sections');
-    useModal(box, props.onCancel, '.pb-dm-row-head');
 
     const file = documentFile(template.file);
     const sections = sectionsOf(step);
+    const { leave, leaveBar } = useLeave(sections.some(h => picks[h] !== start[h]), props.onCancel);
+    useModal(box, leave, '.pb-dm-row-head');
     const forStep = fragments.filter(f => !f.for || f.for === step.name);
     const optionsFor = (heading: string) => forStep.filter(f => f.section === heading);
     const anyOptions = sections.some(h => optionsFor(h).length > 0);
@@ -104,7 +106,7 @@ export function DocumentModal(props: Props) {
 
     const status = (heading: string) => {
         const value = picks[heading];
-        if (!value) { return <span class="pb-dm-status">Shipped</span>; }
+        if (!value) { return <span class="pb-dm-status">Default</span>; }
         return (
             <span class="pb-dm-status pb-dm-status--yours">
                 <span class="pb-dm-dot" aria-hidden="true" />
@@ -119,7 +121,7 @@ export function DocumentModal(props: Props) {
             hidden={narrow && tab !== 'sections' ? true : undefined}>
             {!narrow && <h3 class="pb-dm-label">Sections</h3>}
             {!anyOptions && (
-                <p class="pb-dm-empty">Nothing but the shipped text is written for any section of this document.</p>
+                <p class="pb-dm-empty">Nothing but the default text is written for any section of this document.</p>
             )}
             <ol class="pb-dm-rows">
                 {sections.map((heading, index) => {
@@ -168,7 +170,7 @@ export function DocumentModal(props: Props) {
                                     {value && (
                                         <button type="button" class="pb-dm-restore"
                                             onClick={() => pick(heading, '')}>
-                                            <RestoreIcon />Restore shipped
+                                            <RestoreIcon />Restore default
                                         </button>
                                     )}
                                 </div>
@@ -209,7 +211,7 @@ export function DocumentModal(props: Props) {
                                 {value && <span class="pb-dm-block-tag">{`replaces ${heading}`}</span>}
                             </div>
                             <p class="pb-dm-block-body">
-                                {!value ? 'As shipped'
+                                {!value ? 'Default text'
                                     : value === OWN ? 'Your own text for this section'
                                         : fragment?.summary || value}
                             </p>
@@ -226,7 +228,7 @@ export function DocumentModal(props: Props) {
 
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={props.onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal pb-dm" role="dialog" aria-modal="true"
                 aria-labelledby={titleId}>
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
@@ -241,7 +243,7 @@ export function DocumentModal(props: Props) {
                         </p>
                     </div>
                     <button type="button" class="pb-modal-close" aria-label="Close, Esc"
-                        onClick={props.onCancel}>
+                        onClick={leave}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>
@@ -262,6 +264,7 @@ export function DocumentModal(props: Props) {
                     {list}
                     {preview}
                 </div>
+                {leaveBar}
                 <footer class="pb-modal-foot">
                     <p class="pb-dm-foot-note">{`Saved to ${props.savesTo}. Build to use it.`}</p>
                     <button type="button" class="pb-action pb-modal-cancel"

@@ -169,7 +169,7 @@ describe("a node's popover", () => {
         const hooks = Array.from(popover()!.querySelectorAll('.pb-pop-hook--stock'));
         expect(hooks).toHaveLength(1);
         expect(hooks[0].querySelector('.pb-pop-hook-name')?.textContent).toBe('feature');
-        expect(hooks[0].textContent).toContain('Shipped, from git');
+        expect(hooks[0].textContent).toContain('From git');
         expect(hooks[0].textContent).toContain('Make the branch');
         expect(hooks[0].querySelectorAll('button')).toHaveLength(0);
     });
@@ -230,12 +230,46 @@ describe("a node's popover", () => {
         expect(posted.at(-1)).toEqual({ type: 'readNode', command: 'specify', nodeId: 'draft-spec' });
     });
 
+    it('asks before opening another node, or closing, drops an edit in the pane', async () => {
+        const pop = (label: string) => Array.from(popover()!.querySelectorAll<HTMLButtonElement>('.pb-pop-button'))
+            .find(el => el.textContent?.includes(label))!.click();
+        const inPane = (label: string) => Array.from(root.querySelectorAll<HTMLButtonElement>('.pb-inspector button'))
+            .find(el => el.textContent?.trim() === label)!;
+        await open();
+        pop('Edit node');
+        await flush();
+        await deliver({ type: 'nodeBody', command: 'specify', nodeId: 'draft-spec', body: 'Old.', editable: 'Old.', parts: [] });
+        inPane('Edit node').click();
+        await flush();
+        const box = root.querySelector<HTMLTextAreaElement>('.pb-doc-edit')!;
+        box.value = 'Typed.';
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+
+        await open('Resolve');
+        const before = posted.length;
+        pop('Edit node');
+        await flush();
+        expect(root.querySelector('.pb-leave')).not.toBeNull();
+        expect(posted.slice(before).some(m => (m as { type: string }).type === 'readNode')).toBe(false);
+        inPane('Keep editing').click();
+        await flush();
+        expect(root.querySelector<HTMLTextAreaElement>('.pb-doc-edit')!.value).toBe('Typed.');
+
+        root.querySelector<HTMLButtonElement>('.pb-side-close')!.click();
+        await flush();
+        expect(root.querySelector('.pb-inspector')).not.toBeNull();
+        inPane('Discard').click();
+        await flush();
+        expect(root.querySelector('.pb-inspector')).toBeNull();
+    });
+
     it('keeps every other action under More', async () => {
         await open();
         (await more('Open the file')).click();
         expect(posted.at(-1)).toEqual({ type: 'openNode', command: 'specify', nodeId: 'draft-spec' });
 
-        (await more('Use the shipped node')).click();
+        (await more('Use the default node')).click();
         expect(posted.at(-1)).toEqual({ type: 'restoreNode', command: 'specify', nodeId: 'draft-spec' });
 
         (await more('Replace with Lean draft')).click();
