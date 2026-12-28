@@ -70,7 +70,7 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
             <ul class="pb-kp-cards">
                 <Card title="Forward" on={way === 'forward'}
                     says="Each change gets its own spec. A finished spec stays as it was, and a later one builds on it.">
-                    <a class="builder-link" href={DOCS}>The Forward specs template</a>
+                    <a class="builder-link" href={DOCS}>The step that finds an earlier spec</a>
                 </Card>
                 <Card title="Back into the spec" on={way === 'back'}
                     says="When the code moves on, the community reconcile extension writes the change back into that spec.">

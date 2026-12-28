@@ -60,7 +60,7 @@ Except in Turbo, the Companion command sizes the change before it writes the spe
 | --- | --- | --- |
 | Simple | Understood, touches nothing risky (stored data, security, a contract others use, ordering, delivery, untested behavior), and someone could finish it from the request and the diff | Writes the spec with a short Approach and the task list in the same pass. The next step is implement. |
 | Normal | Anything else | Writes only the spec. You continue with plan, then tasks. |
-| Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal, with a notice. The [Roadmap template](/docs/steps#splitting-a-big-change) offers to split it. |
+| Oversized | Several parts of the code, or roughly 10+ files or 20+ tasks | Same as normal, with a notice. An [optional step](/docs/steps#splitting-a-big-change) offers to split it. |
 
 A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. A simple change still runs the required hooks other extensions put on plan and tasks, and names the optional ones it skipped. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Simple, about 6 files and 8 tasks expected`.
 
@@ -141,7 +141,7 @@ For a run that stopped, [Overview and progress](/docs/results/the-overview) has 
 
 ### Checking by hand
 
-The **More checks** and **Brownfield** templates turn on **Verify it by hand**. Implement then writes `verify.md`, a list of things to do and what you should see. Open it in the viewer and mark each step **Pass**, **Fail** or **Skip**. Pass is recorded as a check, and Fail and Skip ask for a line on why. When a step failed, **Fix failed steps** sends the failed ones to your assistant with what you saw.
+The **Guided** template turns on **Verify it by hand**, and you can add that step to any workflow. Implement then writes `verify.md`, a list of things to do and what you should see. Open it in the viewer and mark each step **Pass**, **Fail** or **Skip**. Pass is recorded as a check, and Fail and Skip ask for a line on why. When a step failed, **Fix failed steps** sends the failed ones to your assistant with what you saw.
 
 The spec stays at **Implemented** while a step is open or failed, in Auto too. When every step is passed or skipped, press **Mark complete** or run converge. **Mark complete** also closes a spec with open steps, because then it's you who decides.
 
@@ -168,7 +168,7 @@ Converge compares the code with one feature's own documents.
 
 ## Optional nodes
 
-These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/workflow-builder), swap it in with **Replace** when it stands in for a shipped node, or start from a template that has it.
+These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/workflow-builder), swap it in with **Replace** when it stands in for a shipped node, or start from a template that has it. **Ask about an open choice** needs **Open with what to review** before it in the same step.
 
 | Step | Node | What it does | Templates that turn it on |
 | --- | --- | --- | --- |
@@ -177,25 +177,25 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Specify | **Skip the size check** | Runs every change the same way, with no size check. Plan and tasks both run, each in a short form. | Turbo |
 | Specify | **Draft the spec as a fix contract** | Writes the spec for a bug as what happens today, what should happen and what must not change. | None |
 | Specify | **Quality checklist, blocking** | Holds the spec until every item on the quality checklist passes, and asks you about what it can't settle. | None |
-| Specify | **Resolve the spec folder, on a branch** | Creates the spec's folder and a git branch named after it, numbered past every branch's specs. | Brownfield |
+| Specify | **Resolve the spec folder, on a branch** | Creates the spec's folder and a git branch named after it, numbered past every branch's specs. | None |
 | Specify | **Resolve the spec folder, in its own worktree** | Starts the spec in a new git worktree beside the project, on a branch named after the spec, so two specs never edit the same files. | None |
-| Specify | **Open with what to review** | Opens the spec with the problem, the biggest unknown and one assumption for you to confirm. | More checks |
-| Specify | **List the open questions** | Lists what the code could not answer, and the tests and shared code this change touches. | More checks |
+| Specify | **Open with what to review** | Opens the spec with the problem, the biggest unknown and one assumption for you to confirm. | Guided |
+| Specify | **List the open questions** | Lists what the code could not answer, and the tests and shared code this change touches. | None |
 | Specify | **Ask first when unclear** | Asks up to three questions before drafting when the request is unclear, instead of writing on a guess. | None |
-| Specify | **Ask about an open choice** | On a small change, asks the one choice your request left open and waits for your answer. Larger changes ask it in the plan. | More checks |
+| Specify | **Ask about an open choice** | On a small change, asks the one choice your request left open and waits for your answer. Larger changes ask it in the plan. | Guided |
 | Specify | **Read the project file** | Reads the project's mission, non-goals and stack before drafting, and flags a spec that contradicts a non-goal. | None |
-| Specify | **Find the spec this change follows** | Finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting. | Forward specs |
-| Specify | **Split an oversized change** | When a change is too big for one spec, proposes smaller ones, waits for your yes, and links each to a roadmap. | Roadmap |
+| Specify | **Find the spec this change follows** | Finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting. | None |
+| Specify | **Split an oversized change** | When a change is too big for one spec, proposes smaller ones, waits for your yes, and links each to a roadmap. | None |
 | Plan | **Keep the plan short** | Takes one short look at the code and holds the plan to a summary, the files to change and the key decisions. | Turbo |
-| Plan | **Open with what to review** | Opens the plan with the one choice to make, the riskiest file and what must not break. | More checks |
-| Plan | **Name the approach and the ones not taken** | Names the chosen approach and why each obvious alternative lost. | More checks |
-| Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | More checks |
-| Plan | **Mark claims nobody checked** | Makes every claim in the plan about today's code cite a file and line, or say it is unverified. | More checks |
-| Plan | **Ask about an open choice** | Asks the plan's one open choice at the review stop, waits for your answer, and corrects the plan if you pick another option. | More checks |
+| Plan | **Open with what to review** | Opens the plan with the one choice to make, the riskiest file and what must not break. | Guided |
+| Plan | **Name the approach and the ones not taken** | Names the chosen approach and why each obvious alternative lost. | None |
+| Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | None |
+| Plan | **Mark claims nobody checked** | Makes every claim in the plan about today's code cite a file and line, or say it is unverified. | None |
+| Plan | **Ask about an open choice** | Asks the plan's one open choice at the review stop, waits for your answer, and corrects the plan if you pick another option. | Guided |
 | Tasks | **Write a short task list** | Writes one flat task list in build order, with a test for each requirement and no phases per story. | Turbo |
-| Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | Brownfield |
-| Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | More checks |
-| Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Brownfield, More checks |
+| Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | None |
+| Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | None |
+| Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Guided |
 
 ## Auto
 
@@ -219,7 +219,7 @@ Six things differ from running the steps yourself:
 - A change sized simple goes from specify straight to implement.
 - The run is marked unattended, so a [hook](/docs/customize/workflow-builder) that would stop and ask a person records the checkpoint and carries on.
 - Specify doesn't ask its open questions. It picks the most reasonable answer, writes it under Assumptions and records a concern for each, so you can check every guess afterwards.
-- It still stops at a choice only you can make: a request that breaks a project rule or, with **More checks**, an open choice. The summary has the question and its options.
+- It still stops at a choice only you can make: a request that breaks a project rule or, with **Guided**, an open choice. The summary has the question and its options.
 - A spec that needs a [check by hand](#checking-by-hand) ends at **Implemented** and says it waits for one.
 - You can't pause it from the editor. To stop it, stop your assistant.
 
@@ -259,11 +259,11 @@ Each spec's `.spec-context.json` can record four lineage fields:
 
 ### Starting from an earlier spec
 
-The **Forward specs** template in the [Workflow Builder](/docs/customize/workflow-builder) adds a step to Specify for a change that follows an earlier one. It looks through your finished specs, shows the one it found with the decisions to keep or change, and asks before it links it. The new spec then opens with a **Builds on** section that says which decisions it keeps and which it changes. In a hands-off run it links only a spec your request names.
+**Find the spec this change follows** is an [optional step](#optional-nodes) for a change that follows an earlier one. Add it to Specify in the [Workflow Builder](/docs/customize/workflow-builder), in the **gather** phase. It looks through your finished specs, shows the one it found with the decisions to keep or change, and asks before it links it. The new spec then opens with a **Builds on** section that says which decisions it keeps and which it changes. In a hands-off run it links only a spec your request names.
 
 ### Splitting a big change
 
-The **Roadmap** template in the [Workflow Builder](/docs/customize/workflow-builder) adds a step to Specify for a change too big for one spec. When the size check says **oversized**, it shows two to six smaller specs, each one something you can use by itself, and waits. Nothing is created before you say yes.
+**Split an oversized change** is an [optional step](#optional-nodes) for a change too big for one spec. Add it to Specify in the [Workflow Builder](/docs/customize/workflow-builder), in the **classify** phase. When the size check says **oversized**, it shows two to six smaller specs, each one something you can use by itself, and waits. Nothing is created before you say yes.
 
 After a yes, the folder you started keeps only a `roadmap.md` that lists the slices in order. Each slice gets its own numbered folder with a short draft that links back to the roadmap. Run specify on one to write it in full, then plan and build it like any other spec:
 

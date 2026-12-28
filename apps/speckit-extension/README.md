@@ -52,7 +52,7 @@ To use Companion's own pipeline, which writes shorter specs and sizes itself to 
 
 Then run plan, tasks and implement the same way, or all four at once with `/speckit.companion.auto`. To choose the size yourself, write `treat this as simple` or `run the full pipeline on this` in the request. A risky change still gets the full pipeline.
 
-For a request that is too big, the optional [Roadmap workflow](https://speckit-companion.dev/docs/customize/pick-a-workflow) offers to split it into two to six linked specs. It does not ask during `auto`.
+For a request that is too big, an [optional step](https://speckit-companion.dev/docs/steps/#splitting-a-big-change) offers to split it into two to six linked specs. It does not ask during `auto`.
 
 At any point `/speckit.companion.status` prints where the spec stands and `/speckit.companion.resume` continues from there.
 
