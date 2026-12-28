@@ -138,6 +138,8 @@ export const SpecContextSchema = z.looseObject({
         .looseObject({ ran: z.enum(REQUIREMENTS_CHECK_RUNS), worker_left: z.string().optional() })
         .optional(),
     least_sure: z.string().optional(),
+    workflow_name: z.string().optional(),
+    no_earlier_spec: z.boolean().optional(),
     source: z.string().optional(),
     extends: z.string().optional(),
     supersedes: z.string().optional(),

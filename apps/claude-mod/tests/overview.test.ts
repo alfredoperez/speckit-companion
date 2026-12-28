@@ -47,6 +47,7 @@ test('shows every part of a full record, in order', async ($, on) => {
   const model = overviewModel(buildSpecRow({ id: 'specs/_03_demo-living', ctx: FULL, specText: null, files: {}, tasksText: null, updatedAt: null }), FULL)
   expect(model.verified.map((v: any) => v.failed)).toEqual([false, true, true, false])
   expect(model.empty).toBe(false)
+  expect(overviewModel({ workflow: 'companion' }, { ...FULL, workflow_name: 'turbo' }).facts).toContain('Workflow: turbo')
 })
 
 test('counts requirements and checks as the Overview does, and names the ones in doubt', async ($, on) => {

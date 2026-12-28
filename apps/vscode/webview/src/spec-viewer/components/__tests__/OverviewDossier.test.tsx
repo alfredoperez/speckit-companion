@@ -628,6 +628,14 @@ describe('source ticket and amendments', () => {
         expect(mount(base(links)).children).toHaveLength(0);
     });
 
+    it('names the workflow that ran and an empty search for an earlier spec, and neither on an older record', () => {
+        const host = mount(base({ workflowName: 'turbo', noEarlierSpec: true }));
+        expect(row(host, 'Workflow')?.textContent).toBe('turbo');
+        expect(row(host, 'Earlier spec')?.textContent).toBe('None found');
+        const older = mount(base({ source: 'TODO-42' }));
+        for (const gone of ['Workflow', 'Earlier spec']) expect(row(older, gone)).toBeFalsy();
+    });
+
     it('shows how many times a spec was amended and the last change', () => {
         const host = mount(base({ amendments: [{ what: 'Add export' }, { what: 'Drop the limit' }] } as never));
         expect(row(host, 'Amended')?.textContent).toBe('2 times · last: Drop the limit');

@@ -49,7 +49,7 @@ The builder's step that picks a path is called "Take the short or the full path"
 
 ### Edge Cases
 
-- A project that names no workflow is recorded the way the builder's menu names it: `This project`, or `Shipped` when nothing is configured.
+- A project that names no workflow is recorded as `This project`, or as `Shipped` when nothing is configured.
 - An unreadable configuration never stops the write; the name is left out.
 - Switching the workflow after specify does not rename a run already recorded.
 

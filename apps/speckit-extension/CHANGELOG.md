@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Added
+
+- **Every run remembers its workflow.** The run record keeps ==the workflow's name== and notes when a search for an earlier spec finds nothing. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: run-record -->
+
 ### Changed
 
 - **A step named for what it does.** In the Workflow Builder, **Take the short or the full path** is the step that ==picks your path==. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline-builder -->
