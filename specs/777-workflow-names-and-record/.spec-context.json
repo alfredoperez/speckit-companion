@@ -1,0 +1,352 @@
+{
+  "workflow": "companion",
+  "specName": "Workflows say what they did",
+  "branch": "1334-workflow-names-messages-and-record",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:27:18.323Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.786Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.987Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.988Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.989Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.990Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:32.886Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.427Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.427Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:33:55.428Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:41:40.457Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:41:40.739Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:41:48.948Z"
+    }
+  ],
+  "request": "GitHub issue #1334 (Source: https://github.com/alfredoperez/speckit-companion/issues/1334), use spec number 777: Workflows: four small fixes to names, messages and the run record. (1) Rename the step \"Create the feature branch\" (nodes/specify/branch.md) to \"Take the short or the full path\", keep id `branch`, fix builder stories and tests. (2) The size check prints which of its three tests decided: is the change understood, is the risk contained, can someone resume from the diff. (3) At the end of specify, when steps were skipped, print one line naming what was skipped and how to ask for the full path. (4) Save the workflow's name in the run record at specify, for every workflow, and show it on the Overview; when the step that looks for an earlier spec finds nothing, save that too. Also: check the size bar for too-big requests against five runs that guessed 10-16 tasks and ended at 22-42. Each box has a test, changelog line for each visible change. Messages must not assume a size exists. One commit per box, one pull request, do not merge.",
+  "expectations": [
+    "The Turbo and Classic rewrites, and the shorter workflow menu",
+    "New numbers for the oversized bar: five runs are too few to pick them from"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify",
+    "area: apps/speckit-extension/scripts",
+    "area: packages/viewer",
+    "constraint: history only grows and one lock covers every writer"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The step branch is named \"Take the short or the full path\" and keeps its id",
+      "tests": [
+        "apps/speckit-extension/tests/test_nodes.py::test_the_step_that_picks_a_path_says_so"
+      ]
+    },
+    "FR-002": {
+      "title": "The size line names which of the three tests decided",
+      "tests": [
+        "apps/speckit-extension/tests/test_size_steps.py::test_the_reason_names_the_test_that_decided"
+      ]
+    },
+    "FR-003": {
+      "title": "Specify prints one line naming the skipped steps and how to get the full path, without assuming a size",
+      "tests": [
+        "apps/speckit-extension/tests/test_fold_plan_tasks.py::test_says_what_was_skipped_and_how_to_get_it_back"
+      ]
+    },
+    "FR-004": {
+      "title": "The run record keeps the workflow's name and the Overview shows it",
+      "tests": [
+        "apps/speckit-extension/tests/test_capture_fields.py::test_the_wrap_up_batch_records_it"
+      ]
+    },
+    "FR-005": {
+      "title": "An empty search for an earlier spec is recorded and shown",
+      "tests": [
+        "apps/speckit-extension/tests/test_follow_spec.py::test_an_empty_search_is_recorded"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 22,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Workflows say why a size was picked, what was skipped and which workflow ran",
+  "size": "simple",
+  "source": "https://github.com/alfredoperez/speckit-companion/issues/1334",
+  "approach": "Fix the names and messages in the nodes, print the skipped line from the fold, and carry two new record fields to the Overview",
+  "unattended": true,
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Renamed the path step, named the deciding size test, printed the skipped line, and recorded and showed the workflow's name",
+      "files": [
+        "apps/speckit-extension/nodes/specify/branch.md",
+        "apps/speckit-extension/nodes/specify/classify-size.md",
+        "apps/speckit-extension/scripts/write-context.py",
+        "apps/speckit-extension/scripts/capture.py",
+        "packages/viewer/src/view/components/OverviewDossier.tsx"
+      ],
+      "wave": "T001-T006"
+    }
+  },
+  "verified": [
+    {
+      "what": "type-check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "d24e191e",
+      "tree": "f48ecb86a73e93a9be10846da8d54f7be05ba3f0"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "d24e191e",
+      "tree": "f48ecb86a73e93a9be10846da8d54f7be05ba3f0"
+    },
+    {
+      "what": "all suites",
+      "command": "/usr/bin/lockf -k -t 3600 /tmp/speckit-companion-heavy.lock npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 340.3,
+      "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "d24e191e",
+      "tree": "f48ecb86a73e93a9be10846da8d54f7be05ba3f0"
+    },
+    {
+      "what": "The Overview story shows Workflow and Earlier spec",
+      "result": "seen in Storybook, light theme"
+    },
+    {
+      "what": "Claude Code mod tests",
+      "command": "claude plugin test apps/claude-mod",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 8.3,
+      "result": " 78 pass ·  0 fail · Ran 78 tests across 9 files. [7.91s]",
+      "commit": "d24e191e",
+      "tree": "80049875072c5d59347833eee3d633877a3aa6d7"
+    }
+  ],
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches apps/speckit-extension/scripts/capture.py, apps/speckit-extension/scripts/write-context.py"
+    ]
+  },
+  "decisions": [
+    {
+      "decision": "The fold script prints the skipped line",
+      "why": "It knows which steps it folded and whether a size was recorded",
+      "rejected": "A line worded in the step's prompt, which would have to assume a size",
+      "by": "agent",
+      "at": "2026-12-28T03:41:30.309Z"
+    },
+    {
+      "decision": "Leave the oversized bar at 20 tasks",
+      "why": "The five runs come from two requests, while 75 finished normal specs here guessed 11 tasks and ended with 12 (medians)",
+      "rejected": "A bar of about 40 tasks",
+      "by": "agent",
+      "at": "2026-12-28T03:41:30.309Z"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "A workflow that is selected but not built yet is recorded by its selected name",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Four fixes: the step name, the size reason, the skipped line and the workflow's name on the Overview"
+    }
+  },
+  "last_action": "All suites pass",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether an assistant repeats the new lines word for word; no real assistant run was made",
+  "convergeStartedAt": "2026-12-28T03:41:40.895Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-28T03:41:40.990Z",
+      "by": "extension",
+      "finishedAt": "2026-12-28T03:41:49.182Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "prUrl": "https://github.com/alfredoperez/speckit-companion/pull/1335"
+}

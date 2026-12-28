@@ -43,6 +43,10 @@ class NodeAssemblyParityTests(unittest.TestCase):
                     self.assertEqual(meta.get("command"), command)
                     self.assertIn(meta.get("kind"), {"investigate", "author", "gate", "control"})
 
+    def test_the_step_that_picks_a_path_says_so(self) -> None:
+        meta, _body = cp.read_node("specify", "branch")
+        self.assertEqual((meta["id"], meta["name"]), ("branch", "Take the short or the full path"))
+
 
 class RecipeOverrideTests(unittest.TestCase):
     """A recipe's node-list override changes assembly without touching the default."""

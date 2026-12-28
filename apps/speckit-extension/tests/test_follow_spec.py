@@ -65,6 +65,10 @@ class WhatItMayLink(unittest.TestCase):
         self.assertLess(unattended, asked)
         self.assertIn("not linked, nobody to ask", BODY[unattended:asked])
 
+    def test_an_empty_search_is_recorded(self):
+        empty = BODY[BODY.index("With no match"):BODY.index("With a match")]
+        self.assertIn("--set no_earlier_spec=true", empty)
+
     def test_writes_the_link_itself(self):
         self.assertIn("--set extends=<folder>", BODY)
 

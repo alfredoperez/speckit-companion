@@ -285,14 +285,14 @@ export function SectionHead({ title, count, tone }: {
 }
 
 export function IntentSection({ state }: { state: ViewerState }) {
-    const { intent, request, approach, context, classification, source, amendments } = state;
+    const { intent, request, approach, context, classification, source, amendments, workflowName, noEarlierSpec } = state;
     const areas = (context ?? []).filter(item => item.startsWith(AREA_PREFIX)).map(item => item.slice(AREA_PREFIX.length));
     // An area can run to several lines, so a longer list opens on a click; a second one is not worth it.
     const shownAreas = areas.length === 2 ? 2 : 1;
     const livingSpecs = state.livingSpecs;
     const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
     const hasTiming = phaseNames(state).length > 0;
-    const origin = Boolean(source || amendments?.length);
+    const origin = Boolean(source || amendments?.length || workflowName || noEarlierSpec);
     const hasIntentContent = Boolean(intent || request || approach || areas.length > 0 || classification || origin || livingSpecsCount > 0);
     if (!hasIntentContent && !hasTiming) return null;
 
@@ -335,6 +335,18 @@ export function IntentSection({ state }: { state: ViewerState }) {
                                 <>
                                     <span class="dossier-meta-label">Amended</span>
                                     <p>{`${amendments.length} ${amendments.length === 1 ? 'time' : 'times'} · last: `}{prose(amendments[amendments.length - 1]?.what ?? '')}</p>
+                                </>
+                            )}
+                            {workflowName && (
+                                <>
+                                    <span class="dossier-meta-label">Workflow</span>
+                                    <p>{workflowName}</p>
+                                </>
+                            )}
+                            {noEarlierSpec && (
+                                <>
+                                    <span class="dossier-meta-label">Earlier spec</span>
+                                    <p>None found</p>
                                 </>
                             )}
                             {areas.length > 0 && (

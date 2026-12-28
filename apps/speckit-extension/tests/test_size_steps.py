@@ -30,6 +30,14 @@ class SizeSteps(unittest.TestCase):
             self.assertIn("(<reason>).", body)
             self.assertIn("touches <the high-risk item>, so the full pipeline runs", body)
 
+    def test_the_reason_names_the_test_that_decided(self):
+        classify = (EXT / "commands" / "speckit.companion.classify.md").read_text(encoding="utf-8")
+        for body in (self.shipped, classify):
+            for reason in ("understood, contained risk, resumable from the diff", "not understood: <",
+                           "risk not contained: touches <", "not resumable from the diff: <"):
+                self.assertIn(f"`{reason}", body)
+        self.assertIn("`risk not contained: touches <", self.small)
+
     def test_the_shipped_step_takes_the_size_the_request_states(self):
         self.assertIn("A size the request states wins over this rule.", self.shipped)
         self.assertIn("a stated simple still runs the full pipeline", self.shipped)

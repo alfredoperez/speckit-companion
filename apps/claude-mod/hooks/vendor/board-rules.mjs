@@ -882,6 +882,8 @@ function deriveViewerState(ctx, activeStep = ctx.currentStep, workflowSteps, con
     risk: pickRisk(ctx),
     requirementsCheck: pickRequirementsCheck(ctx),
     leastSure: optString(ctx.least_sure),
+    workflowName: optString(ctx.workflow_name),
+    noEarlierSpec: ctx.no_earlier_spec === true && !ctx.extends && !ctx.supersedes || void 0,
     converge
   };
 }

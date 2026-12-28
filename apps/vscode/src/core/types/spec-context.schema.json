@@ -185,6 +185,8 @@
       }
     },
     "least_sure": { "type": "string" },
+    "workflow_name": { "type": "string" },
+    "no_earlier_spec": { "type": "boolean" },
     "risk": {
       "type": "object",
       "required": ["tier", "computed", "reasons"],

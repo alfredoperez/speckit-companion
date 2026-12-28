@@ -16,6 +16,7 @@ from datetime import datetime
 import re
 from pathlib import Path
 
+import companion_config
 from spec_context import (
     CANONICAL_STEPS,
     _git_branch,
@@ -45,9 +46,23 @@ def _coerce_value(raw: str):
 
 
 # `request` is write-once, so only `set_request` may write it.
-PROTECTED_SET_KEYS = frozenset({"history", "transitions", "status", "currentStep", "request", "hookRuns", "requirements_check"})
+PROTECTED_SET_KEYS = frozenset({"history", "transitions", "status", "currentStep", "request", "hookRuns", "requirements_check", "workflow_name"})
 # Kept exactly as written: a ticket named "42" or "none" is still that ticket.
 TEXT_SET_KEYS = frozenset({"source", "extends", "supersedes", "parent"})
+
+
+def workflow_name(feature_dir: Path) -> str | None:
+    """The selected workflow, "This project" for an unnamed configuration, "Shipped" for none; None when unreadable."""
+    root = next((p for p in feature_dir.resolve().parents if (p / ".specify").is_dir()), None)
+    if root is None:
+        return None
+    config, warnings = companion_config.load_config(str(root / companion_config.CONFIG_REL))
+    if warnings:
+        return None
+    chosen = config.get("workflow")
+    if isinstance(chosen, str) and chosen.strip() not in ("", "shipped"):
+        return chosen.strip()
+    return "This project" if config and not chosen else "Shipped"
 
 
 def set_fields(feature_dir: Path, pairs: list[str]) -> Path | None:
@@ -71,6 +86,11 @@ def set_fields(feature_dir: Path, pairs: list[str]) -> Path | None:
             print(f"[companion] Refusing --set '{key}' — lifecycle keys are managed by the capture/mark-complete writers.", file=sys.stderr)
             continue
         ctx[key] = raw.strip() if key in TEXT_SET_KEYS else _coerce_value(raw.strip())
+    # Only while specify is open: a later step's `workflow=companion` must not rename the run.
+    if ctx.get("workflow") == "companion" and ctx.get("currentStep") == "specify":
+        name = workflow_name(feature_dir)
+        if name:
+            ctx["workflow_name"] = name
     atomic_write(target, ctx)
     return target
 

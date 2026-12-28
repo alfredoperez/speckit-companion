@@ -317,7 +317,7 @@ export function overviewModel(row, ctx, links = null, missing = []) {
   const size = typeof ctx.size === 'string' ? ctx.size : typeof ctx.classification?.verdict === 'string' ? ctx.classification.verdict : null
   const facts = [
     size ? `Size: ${oneLine(size)}` : null,
-    row?.workflow ? `Workflow: ${oneLine(row.workflow)}` : null,
+    vs.workflowName || row?.workflow ? `Workflow: ${oneLine(vs.workflowName ?? row.workflow)}` : null,
     vs.source ? `Source: ${oneLine(vs.source)}` : null,
     vs.risk ? `Review depth: ${vs.risk.tier}` : null,
     vs.amendments ? `Amended ${vs.amendments.length} ${vs.amendments.length === 1 ? 'time' : 'times'}, last: ${oneLine(vs.amendments.at(-1).what)}` : null,

@@ -551,6 +551,8 @@ export function deriveViewerState<Footer = never, Step extends StepConfigLike = 
         risk: pickRisk(ctx),
         requirementsCheck: pickRequirementsCheck(ctx),
         leastSure: optString(ctx.least_sure),
+        workflowName: optString(ctx.workflow_name),
+        noEarlierSpec: (ctx.no_earlier_spec === true && !ctx.extends && !ctx.supersedes) || undefined,
         converge,
     };
 }

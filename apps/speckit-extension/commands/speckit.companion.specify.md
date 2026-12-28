@@ -94,7 +94,16 @@ Produce a feature specification: prioritized user stories with acceptance scenar
    [companion] Size: <simple|normal|oversized> (<reason>).
    ```
 
-   The reason is `you asked for it`, `touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did), or the test above that decided, in a few plain words about this change.
+   The reason names the test that decided, then why in a few plain words about this change:
+
+   - `you asked for it`, when the request states the size
+   - `understood, contained risk, resumable from the diff`, when all three hold
+   - `not understood: <what is still open>`
+   - `risk not contained: touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did)
+   - `not resumable from the diff: <what the diff would not show>`
+   - `too big: about <n> files and <n> tasks`, or `the request asks for a <rewrite, migration, …>` when only its wording decided
+
+   When several tests fail, name the first one in that order.
 <!-- /speckit-companion:node classify-size -->
 <!-- speckit-companion:node persist-size -->
 **Carry the size verdict into the wrap-up call**, so `plan` and `tasks` can right-size their output without re-deciding it. Do not record it on its own: the finalize step's single `--batch` takes it, with the classification's **inputs** so a later resume can judge whether the call was borderline or clear-cut. Add both to that call:
@@ -205,6 +214,8 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --fold plan,tasks --by extension
 ```
+The fold prints a `[companion] Skipped …` line: which steps were skipped and how to get the full path. End this step's summary with that line, word for word. No fold, no line.
+
 After a full fold, the spec sits at the **tasks** step with `status: ready-to-implement`; the developer triggers implement next. Do **not** write a `completed` status: the final completed gate stays a user action.
 <!-- /speckit-companion:node finalize -->
 <!-- speckit-companion:node handoff -->

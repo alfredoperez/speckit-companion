@@ -15,7 +15,7 @@ const OFFERING = step({
     name: 'implement',
     dropped: ['branch', 'review-gaps'], addOns: ['review-gaps'],
     offers: {
-        branch: { name: 'Create the feature branch', summary: 'Creates the feature branch' },
+        branch: { name: 'Take the short or the full path', summary: 'Sends the change down the path its size calls for' },
         'review-gaps': { name: 'Review the gaps', summary: 'Attacks the task list for gaps' },
     },
     phases: [
@@ -91,7 +91,7 @@ describe('Node lists what the step has on offer', () => {
             id: el.querySelector('.pb-modal-row-id')?.textContent,
         }));
         expect(rows).toEqual([
-            { name: 'Create the feature branch', note: 'Removed from this run · Creates the feature branch', id: 'branch' },
+            { name: 'Take the short or the full path', note: 'Removed from this run · Sends the change down the path its size calls for', id: 'branch' },
             { name: 'Review the gaps', note: 'Shipped, optional · Attacks the task list for gaps', id: 'review-gaps' },
         ]);
         expect(host.querySelector('.pb-action--primary')?.textContent).toBe('Add node');
