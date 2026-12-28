@@ -325,6 +325,8 @@ class WhatEachPresetChanges(unittest.TestCase):
     def test_turbo_checks_and_prints_its_plan_decisions(self):
         plan = self.build_with("turbo").body("plan")
         self.assertIn("**Check the decisions once, before you hand off.**", plan)
+        self.assertIn("Search for every place that changes the value the condition reads.", plan)
+        self.assertIn("`Checked: <the value> is changed by", plan)
         self.assertIn("**End your reply with the key decisions**", plan)
         self.assertIn("Do not wait for an answer.", plan)
 
