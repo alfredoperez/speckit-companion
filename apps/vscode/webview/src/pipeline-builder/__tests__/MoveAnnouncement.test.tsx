@@ -18,7 +18,7 @@ const SPECIFY = step({
         { name: 'gather', hooks: [], nodes: [node({ id: 'resolve-dir' })] },
         { name: 'classify', hooks: [], nodes: [node({ id: 'classify-size', name: 'Classify' })] },
         { name: 'wrap-up', hooks: [], nodes: [
-            node({ id: 'branch', name: 'Create the feature branch' }), node({ id: 'handoff' }),
+            node({ id: 'branch', name: 'Take the short or the full path' }), node({ id: 'handoff' }),
         ] },
     ],
 });
@@ -64,7 +64,7 @@ describe('a move is announced by what its write said', () => {
     beforeEach(async () => {
         await deliver({ type: 'graph', graph: graph({ steps: [SPECIFY] }), buildState: 'built' });
         Array.from(root.querySelectorAll<HTMLButtonElement>('.pb-node-main'))
-            .find(el => el.textContent?.includes('Create the feature branch'))!.click();
+            .find(el => el.textContent?.includes('Take the short or the full path'))!.click();
         await flush();
     });
 

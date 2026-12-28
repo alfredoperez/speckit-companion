@@ -362,8 +362,8 @@ export const MovingANodeToAnotherPhase: Story = {
         return (
             <Pane>
                 <Inspector node={branch} step="specify"
-                    body="Create the feature branch for this spec."
-                    editable="Create the feature branch for this spec." parts={[]}
+                    body="Take the short or the full path for this change."
+                    editable="Take the short or the full path for this change." parts={[]}
                     moveTargets={moveTargets(SPECIFY, branch.id)}
                     onMoveToPhase={noop} moveMenuOpen {...INSPECT} />
             </Pane>
@@ -406,8 +406,8 @@ export const AddingANode: Story = {
                     { id: 'review-gaps', label: 'Review the task list for gaps',
                       note: 'Attacks the task list for gaps before it runs · '
                           + 'tasks ships this and does not run it' },
-                    { id: 'branch', label: 'Create the feature branch',
-                      note: 'Creates the feature branch · removed from this run' },
+                    { id: 'branch', label: 'Take the short or the full path',
+                      note: 'Sends the change down the path its size calls for · removed from this run' },
                 ]}
                 onPick={noop} />
         </div>

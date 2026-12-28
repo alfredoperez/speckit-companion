@@ -1,0 +1,97 @@
+{
+  "workflow": "companion",
+  "specName": "Workflows say what they did",
+  "branch": "1334-workflow-names-messages-and-record",
+  "currentStep": "implement",
+  "status": "implementing",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:27:18.323Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.786Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.987Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.988Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.989Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:23.990Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:32.886Z"
+    }
+  ],
+  "request": "GitHub issue #1334 (Source: https://github.com/alfredoperez/speckit-companion/issues/1334), use spec number 777: Workflows: four small fixes to names, messages and the run record. (1) Rename the step \"Create the feature branch\" (nodes/specify/branch.md) to \"Take the short or the full path\", keep id `branch`, fix builder stories and tests. (2) The size check prints which of its three tests decided: is the change understood, is the risk contained, can someone resume from the diff. (3) At the end of specify, when steps were skipped, print one line naming what was skipped and how to ask for the full path. (4) Save the workflow's name in the run record at specify, for every workflow, and show it on the Overview; when the step that looks for an earlier spec finds nothing, save that too. Also: check the size bar for too-big requests against five runs that guessed 10-16 tasks and ended at 22-42. Each box has a test, changelog line for each visible change. Messages must not assume a size exists. One commit per box, one pull request, do not merge.",
+  "expectations": [
+    "The Turbo and Classic rewrites, and the shorter workflow menu",
+    "New numbers for the oversized bar: five runs are too few to pick them from"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/specify",
+    "area: apps/speckit-extension/scripts",
+    "area: packages/viewer",
+    "constraint: history only grows and one lock covers every writer"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "The step branch is named \"Take the short or the full path\" and keeps its id"
+    },
+    "FR-002": {
+      "title": "The size line names which of the three tests decided"
+    },
+    "FR-003": {
+      "title": "Specify prints one line naming the skipped steps and how to get the full path, without assuming a size"
+    },
+    "FR-004": {
+      "title": "The run record keeps the workflow's name and the Overview shows it"
+    },
+    "FR-005": {
+      "title": "An empty search for an earlier spec is recorded and shown"
+    }
+  },
+  "classification": {
+    "projectedFiles": 22,
+    "projectedTasks": 6,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Workflows say why a size was picked, what was skipped and which workflow ran",
+  "size": "simple",
+  "source": "https://github.com/alfredoperez/speckit-companion/issues/1334",
+  "approach": "Fix the names and messages in the nodes, print the skipped line from the fold, and carry two new record fields to the Overview",
+  "unattended": true
+}

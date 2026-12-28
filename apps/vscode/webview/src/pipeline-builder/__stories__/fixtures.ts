@@ -202,7 +202,7 @@ export const SPECIFY = step('specify', [
         node('persist-size', 'Record the size verdict', { reads: ['classify-size'] }),
     ]),
     phase('wrap-up', [
-        node('branch', 'Create the feature branch'),
+        node('branch', 'Take the short or the full path'),
         node('finalize', 'Finalise the spec', { reads: ['branch'] }),
         node('handoff', 'Hand off to the next step'),
     ]),
