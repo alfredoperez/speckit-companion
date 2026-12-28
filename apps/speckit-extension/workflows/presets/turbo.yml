@@ -4,19 +4,37 @@
 #
 # Not the retired `companion-turbo` preset, which activation still removes.
 preset: Turbo
-summary: For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step and no approvals, unless the change is risky.
+summary: For teams whose own agents and skills already check the work. All four steps run, each one short. No size check and no approvals.
 size: smaller
-folds: [plan, tasks]
 
 commands:
   specify:
-    nodes: [resolve-dir, classify-size-simple, persist-size, draft-spec, branch, finalize, handoff]
+    opening: "Produce a short feature specification in one file, `spec.md`."
+    nodes: [resolve-dir, draft-spec-lean, no-size, finalize, handoff]
     phases:
       - name: gather
         nodes: [resolve-dir]
-      - name: classify
-        nodes: [classify-size-simple, persist-size]
       - name: author
-        nodes: [draft-spec]
+        nodes: [draft-spec-lean]
       - name: wrap-up
-        nodes: [branch, finalize, handoff]
+        nodes: [no-size, finalize, handoff]
+
+  plan:
+    opening: "Produce a short implementation plan in one file, `plan.md`."
+    nodes: [lean-plan, plan-doc, handoff]
+    phases:
+      - name: gather
+        nodes: [lean-plan]
+      - name: author
+        nodes: [plan-doc]
+      - name: wrap-up
+        nodes: [handoff]
+
+  tasks:
+    opening: "Produce a short task list in one file, `tasks.md`, in build order."
+    nodes: [tasks-doc-lean, handoff]
+    phases:
+      - name: author
+        nodes: [tasks-doc-lean]
+      - name: wrap-up
+        nodes: [handoff]

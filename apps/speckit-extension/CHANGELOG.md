@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Added
+
+- **Set a step's opening line.** Add `opening` to a step in your workflow file to replace its first instruction. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: pipeline -->
+
+### Changed
+
+- **Turbo runs all four steps, each one short.** Every change gets a short spec, plan and task list, with no size check. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: pipeline -->
+
 ## [0.44.0] - 2026-12-27
 
 Plan asks before it breaks a project rule, new templates set how much checking you get, and the code step stays in one session.

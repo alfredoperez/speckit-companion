@@ -366,6 +366,8 @@ def build_graph(project_root: str, home: str = None) -> dict:
             "frame": {
                 "source": frame_source(command)[0],
                 "replaced": frame_source(command)[1],
+                # The workflow's own lead-in, which the frame file does not show.
+                "opening": entry["opening"],
             },
             # `auto` runs the others rather than taking a turn among them. Drawn
             # as a peer it reads like a fifth step, which it is not. A step the

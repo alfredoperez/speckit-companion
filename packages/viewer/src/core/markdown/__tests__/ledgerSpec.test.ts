@@ -172,6 +172,10 @@ describe('Ledger spec document', () => {
         it('says when a story has no independent test', () => {
             expect(lines(out, 'lg-sp-story')[1]).toContain('No independent test written.');
         });
+        it('says nothing about tests in a spec where no story has one', () => {
+            const short = SPEC.replace(/\*\*Independent Test\*\*.*\n/, '');
+            expect(preprocessSpecLedger(short)).not.toContain('No independent test written.');
+        });
         it('shows progress and built-by only when tasks are given', () => {
             expect(card).not.toContain('Built by');
             setSpecLedgerTasks('- [x] T001 [US1] a FR-001\n- [ ] T002 [US1] b\n- [x] T003 [US1] c');

@@ -1,0 +1,428 @@
+{
+  "workflow": "companion",
+  "specName": "Turbo runs all four steps, each one short",
+  "branch": "1331-turbo-runs-four-short-steps",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:28:24.691Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.074Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.284Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.285Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.286Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.287Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:01.420Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:29:01.593Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.289Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.290Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.291Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.291Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.291Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.291Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:32:25.291Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:37:49.196Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:46:51.011Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:46:51.152Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:47:07.569Z"
+    }
+  ],
+  "request": "Turbo: run all four steps, each one short (GitHub issue #1331, https://github.com/alfredoperez/speckit-companion/issues/1331). Use spec number 775.",
+  "expectations": [
+    "Warning that a change is too big",
+    "Moving saved copies of the earlier Turbo to the new one",
+    "Fewer templates in the menu (#1332)"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes, scripts and workflows/presets",
+    "area: packages/viewer spec cards",
+    "constraint: other workflows build byte for byte the same"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Turbo MUST run specify, plan, tasks and implement on every change, with no size check and no size in the run record.",
+      "tests": [
+        "test_presets.py::test_turbo_runs_every_step_and_sizes_nothing"
+      ]
+    },
+    "FR-002": {
+      "title": "Turbo's specify step MUST write only `spec.md`, with the sections the issue names.",
+      "tests": [
+        "test_presets.py::test_turbo_promises_three_documents"
+      ]
+    },
+    "FR-003": {
+      "title": "Turbo's plan step MUST write only `plan.md` with a summary, the files to change and key decisions, each naming the requirement it serves.",
+      "tests": [
+        "test_presets.py::test_turbo_promises_three_documents"
+      ]
+    },
+    "FR-004": {
+      "title": "Turbo's plan step MUST check its decisions against the requirements once, then print them without stopping.",
+      "tests": [
+        "test_presets.py::test_turbo_checks_and_prints_its_plan_decisions"
+      ]
+    },
+    "FR-005": {
+      "title": "Turbo's tasks step MUST write one flat `tasks.md` in build order with a test for every requirement.",
+      "tests": [
+        "test_presets.py::test_turbo_promises_three_documents"
+      ]
+    },
+    "FR-006": {
+      "title": "A workflow MUST be able to set its own opening line for a step.",
+      "tests": [
+        "test_presets.py::test_turbo_opens_each_step_with_its_own_line"
+      ]
+    },
+    "FR-007": {
+      "title": "The viewer MUST NOT warn about missing independent tests in a spec that has none at all.",
+      "tests": [
+        "ledgerSpec.test.ts::says nothing about tests in a spec where no story has one"
+      ]
+    },
+    "FR-008": {
+      "title": "A project with a saved copy of the earlier Turbo MUST still build, and its specs MUST still open.",
+      "tests": [
+        "test_presets.py::test_a_saved_copy_of_the_earlier_turbo_still_builds_and_routes"
+      ]
+    },
+    "FR-009": {
+      "title": "Every other workflow MUST build the same commands as before.",
+      "assumes": "The before and after comparison run by hand on this branch"
+    },
+    "FR-010": {
+      "title": "The site and the changelogs MUST describe the new Turbo.",
+      "tests": [
+        "docs-consistency.test.ts"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 20,
+    "projectedTasks": 9,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "Turbo runs all four steps, each one short",
+  "size": "simple",
+  "source": "#1331",
+  "unattended": true,
+  "approach": "Four short stand-in nodes and a per-workflow opening line; everything shared stays as it is.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Built all seven workflows from origin/main as the baseline"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Four short nodes, the opening line, Turbo rewired, viewer warning, window, docs and tests",
+      "files": [
+        "apps/speckit-extension/nodes",
+        "apps/speckit-extension/scripts",
+        "apps/speckit-extension/workflows/presets/turbo.yml",
+        "packages/viewer/src/core/markdown/ledger/specDoc.ts",
+        "apps/vscode/src/features/pipeline-builder/readableNode.ts"
+      ],
+      "wave": "T002-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Compared every workflow; suites run through verify-run"
+    }
+  },
+  "decisions": [
+    {
+      "decision": "A workflow sets its opening with one `opening` line",
+      "why": "The three trial openings differ from the shipped ones in that one paragraph",
+      "rejected": "A second full preamble file per workflow",
+      "by": "agent",
+      "at": "2026-12-28T03:37:48.410Z"
+    },
+    {
+      "decision": "The viewer warns only when another story in the same spec has a test",
+      "why": "The run record does not say which template wrote the spec",
+      "rejected": "Recording the template in the run record, which #1334 owns",
+      "by": "agent",
+      "at": "2026-12-28T03:37:48.410Z"
+    },
+    {
+      "decision": "Keep the earlier size node available",
+      "why": "Projects hold a saved copy of the earlier Turbo that names it",
+      "rejected": "Retiring it, which would change those projects' commands",
+      "by": "agent",
+      "at": "2026-12-28T03:37:48.410Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "Every workflow built from origin/main and from this branch, then compared",
+      "result": "The other six and the earlier Turbo are byte for byte the same; Turbo's specify, plan and tasks differ"
+    },
+    {
+      "what": "Turbo's commands compared with the trial's own build",
+      "result": "Same text, plus the plan's new decision check"
+    },
+    {
+      "what": "types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.3,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "dd336cab",
+      "tree": "35a360136d5eca9a43fa5a708b69a59de52fce5a"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "dd336cab",
+      "tree": "35a360136d5eca9a43fa5a708b69a59de52fce5a"
+    },
+    {
+      "what": "every suite",
+      "command": "/usr/bin/lockf -k -t 3600 /tmp/speckit-companion-heavy.lock npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 254.7,
+      "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "dd336cab",
+      "tree": "35a360136d5eca9a43fa5a708b69a59de52fce5a"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "No assistant run was done: the small, medium and large check and the plan's decision check are not proven live",
+      "step": "implement"
+    },
+    {
+      "note": "The new Turbo records no approach or plan decisions, so those Overview cards stay empty for it",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "Turbo runs four short steps with no size check"
+    }
+  },
+  "last_action": "Built and reviewed",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether an assistant on Auto reads the shared auto command's mention of research files as a reason to write them under Turbo",
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts, packages/viewer/src/core/markdown/ledger/specDoc.ts"
+    ]
+  },
+  "convergeStartedAt": "2026-12-28T03:46:51.202Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-28T03:46:51.258Z",
+      "by": "extension",
+      "finishedAt": "2026-12-28T03:47:07.664Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

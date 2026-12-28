@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { readableNode } from '../readableNode';
+import { readableNode, withOpening, withoutOpening } from '../readableNode';
 
 /**
  * The reason this exists: opening a node showed frontmatter and a stack of empty
@@ -98,5 +98,31 @@ describe('a node file read as instructions', () => {
 
         expect(body).toBe('');
         expect(parts).toContain('timing');
+    });
+});
+
+describe('a preamble under a workflow that sets its own opening', () => {
+    const frame = '---\ndescription: "x"\n---\n\n## User Input\n\n## Outline\n\nProduce the long form.\n';
+
+    it('reads and edits the line the build writes', () => {
+        const { body, editable } = readableNode(withOpening(frame, 'Produce a short plan.'));
+        expect(body).toContain('Produce a short plan.');
+        expect(editable).toContain('Produce a short plan.');
+        expect(body + editable).not.toContain('Produce the long form.');
+    });
+
+    it('saves the shared lead-in back when the opening was not edited', () => {
+        const opening = 'Produce a short plan.';
+        const edited = withOpening(frame, opening).replace('## User Input', '## Your words');
+        const saved = withoutOpening(edited, opening, frame);
+        expect(saved).toContain('## Your words');
+        expect(saved).toContain('Produce the long form.');
+        expect(saved).not.toContain(opening);
+        const rewritten = edited.replace(opening, 'Our own line.');
+        expect(withoutOpening(rewritten, opening, frame)).toBe(rewritten);
+    });
+
+    it('is left alone when the workflow sets none', () => {
+        expect(withOpening(frame, undefined)).toBe(frame);
     });
 });
