@@ -3,7 +3,7 @@ title: Pick a workflow
 description: Choose a Companion workflow for your next change, see which checks it runs, and switch workflows between specs.
 ---
 
-Start with **Normal** if you're unsure how much work a change needs. Pick **Turbo** when the change is clear and your project's own agents, reviewers or CI already check the work. Each project runs one workflow at a time, so choose one of the other five when you have a specific need.
+Start with **Normal** if you're unsure how much work a change needs. Pick **Turbo** when the change is clear and your project's own agents, reviewers or CI already check the work. Each project runs one workflow at a time, so choose **Guided** or **Classic spec-kit** when you have a specific need, or add a single step to Normal.
 
 ## By situation
 
@@ -12,22 +12,23 @@ Start with **Normal** if you're unsure how much work a change needs. Pick **Turb
 | You're changing a label or you're unsure of the scope | Normal |
 | You're migrating stored data or changing permissions | Normal |
 | The change is clear and your team already reviews the code | Turbo |
-| The ticket leaves a user-visible choice open | More checks |
-| Someone needs to try the result before completion | More checks or Brownfield |
-| A change could break how existing code saves or reloads data | Brownfield, with the full pipeline |
-| The request changes a decision in a finished spec | Forward specs |
-| The request contains several changes you could ship separately | Roadmap, in an interactive run |
+| The ticket leaves a user-visible choice open | Guided |
+| Someone needs to try the result before completion | Guided |
 | A reviewer or tool needs the Technical Context table | Classic spec-kit, with the full pipeline |
+| A change could break how existing code saves or reloads data | Guided, plus the step **Review the task list for gaps**, with the full pipeline |
+| The request changes a decision in a finished spec | Normal, plus the step **Find the spec this change follows** |
+| The request contains several changes you could ship separately | Normal, plus the step **Split an oversized change**, in an interactive run |
 
 ## What each one changes
 
 - **Normal** sizes the change and, on the full path, asks you to review the spec and plan before coding starts. A fresh worker checks each requirement against the code, and a clean check can complete the spec without a hand check.
 - **Turbo** runs all four steps on every change and keeps each one short. You get `spec.md`, `plan.md` and `tasks.md`, and nothing else is written before the code. It never checks the size, warns that a change is too big or stops for an answer: open points become assumptions in the spec, and the plan step prints its key decisions so you can object. The check of each requirement against the code always runs.
-- **More checks** asks you the most important open choice before coding, even in Auto. It also adds a [check by hand](/docs/steps#checking-by-hand), and the spec stays at **Implemented** while a step is open or failed.
-- **Brownfield** creates a Git branch for the spec and, on the full path, has up to three reviewers look for missing tasks before coding starts. It stops if uncommitted work would carry onto the branch, and it adds the same check by hand.
-- **Forward specs** finds the newest finished spec that covers the behavior you're changing and asks which decisions to keep. Sharing a screen with an earlier feature isn't enough to make it a match. In Auto it links only a spec your request names.
-- **Roadmap** proposes two to six smaller specs for an oversized request and lets you revise the split. Use it interactively because Auto records the possible slices and continues with the whole request.
+- **Guided** keeps you involved. The spec and the plan open with what to review first, and it asks you the most important open choice before coding, even in Auto. It also adds a [check by hand](/docs/steps#checking-by-hand), and the spec stays at **Implemented** while a step is open or failed.
 - **Classic spec-kit** uses Spec Kit's stock story format and adds the Technical Context table to the full plan. A simple change skips that table.
+
+## Add one step
+
+Any workflow can take one of the [optional steps](/docs/steps#optional-nodes), such as a git branch per spec, a review of the task list, a search for the [earlier spec this change follows](/docs/steps#starting-from-an-earlier-spec) or an offer to [split a big change](/docs/steps#splitting-a-big-change). Make a workflow from Normal, add the step in the [Workflow Builder](/docs/customize/workflow-builder) and press **Build**.
 
 ## Size matters too
 
@@ -40,6 +41,10 @@ On one measured feature, a whole run took 13 minutes and $2.69 with Turbo, and 2
 ### If you already use Turbo
 
 Your project keeps the copy of Turbo it saved, which still builds and still sizes the change. To get the four short steps, make a new workflow from Turbo and move your own hooks over.
+
+### If you made a workflow from More checks, Brownfield, Forward specs or Roadmap
+
+Those templates are no longer in the menu. The workflow you saved still builds the same commands, so there is nothing to do. Guided replaces More checks, and what the other three added is in the [optional steps](/docs/steps#optional-nodes).
 
 ## Switch
 

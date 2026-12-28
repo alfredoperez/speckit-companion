@@ -93,15 +93,6 @@ export const CHOICES: PipelineChoices = {
     // What `pipeline-graph.py` emits for the presets that ship.
     presets: [
         {
-            name: 'brownfield',
-            label: 'Brownfield',
-            summary: 'For changing a system that already exists. It works on its own branch, a full run\'s task list is challenged before it runs, and a person opens the result before it is called done.',
-            size: 'larger',
-            folds: [],
-            alsoWrites: ['verify.md'],
-            adds: ['Resolve the spec folder, on a branch', 'Review the task list for gaps', 'Verify it by hand'],
-        },
-        {
             name: 'classic',
             label: 'Classic spec-kit',
             summary: 'Stock spec-kit\'s document shapes: prioritized P1/P2/P3 user stories, and, on a full run, the Technical Context block in the plan.',
@@ -111,31 +102,13 @@ export const CHOICES: PipelineChoices = {
             adds: [],
         },
         {
-            name: 'forward-specs',
-            label: 'Forward specs',
-            summary: 'For a change that follows an earlier finished spec. It finds that spec, asks before linking it, and reads its decisions before drafting.',
-            size: '',
-            folds: [],
-            alsoWrites: [],
-            adds: ['Find the spec this change follows'],
-        },
-        {
-            name: 'more-checks',
-            label: 'More checks',
-            summary: 'For a change that needs a careful review. The spec and plan open with what to review first, open choices are asked, claims nobody checked are marked, and a person checks the result by hand before it is called done.',
+            name: 'guided',
+            label: 'Guided',
+            summary: 'For a change where you want a say along the way. The spec and plan open with what to review first, open choices are asked, and a person checks the result by hand before it is called done.',
             size: 'larger',
             folds: [],
             alsoWrites: ['verify.md'],
-            adds: ['Open with what to review', 'List the open questions', 'Ask about an open choice', 'Name the approach and the ones not taken', 'List how to check it by hand', 'Mark claims nobody checked', 'Put tests where the area\'s tests live', 'Verify it by hand'],
-        },
-        {
-            name: 'roadmap',
-            label: 'Roadmap',
-            summary: 'For a change too big for one spec. It proposes smaller specs, waits for your yes, and links each one to a roadmap.',
-            size: '',
-            folds: [],
-            alsoWrites: [],
-            adds: ['Split an oversized change'],
+            adds: ['Open with what to review', 'Ask about an open choice', 'Verify it by hand'],
         },
         {
             name: 'turbo',
