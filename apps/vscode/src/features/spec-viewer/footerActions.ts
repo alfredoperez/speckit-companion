@@ -3,8 +3,8 @@
  *
  * - Every action declares `scope: 'spec' | 'step'` (FR-009).
  * - Tooltips are auto-suffixed with a scope phrase at render time.
- * - The `Approve` button's visible label is the next step's label
- *   (e.g. `Plan`, `Tasks`, `Implement`) when a workflow definition is
+ * - The `Approve` button's visible label runs the next step
+ *   (e.g. `Run plan`, `Run tasks`) when a workflow definition is
  *   provided, falling back to `Approve` / `Mark complete`.
  * - `Archive` and `Mark complete` are gated by `isSpecDone(ctx)` so
  *   they only surface once the spec has reached the closure-eligible
@@ -174,7 +174,7 @@ function laterStepIsAhead(
 
 /**
  * Resolve the visible label for the `Approve` action based on the active
- * workflow's step ordering. Returns the next step's label, or `Mark complete`
+ * workflow's step ordering. Returns `Run <next step>`, or `Mark complete`
  * for the final step, or `Approve` if the workflow definition is missing.
  */
 export function getApproveLabel(
@@ -185,7 +185,9 @@ export function getApproveLabel(
     if (workflowStepIndex(workflowSteps, currentStep) < 0) return 'Approve';
     const next = nextWorkflowStep(workflowSteps, currentStep);
     if (!next) return 'Mark complete';
-    return next.label ?? capitalize(next.name);
+    const label = next.label ?? capitalize(next.name);
+    // A step the project added keeps the words the project gave it, which are often a verb already.
+    return (STEP_NAMES as readonly string[]).includes(next.name) ? `Run ${label.toLowerCase()}` : label;
 }
 
 function capitalize(s: string): string {

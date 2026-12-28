@@ -29,14 +29,14 @@ const ideas = path.join(FIXTURES, 'idea-reports', '.specify', 'assessments', 'sh
 
 describe('headerStrip', () => {
     it.each([
-        ['assessment', CART, '[neutral]Valid [3/4]High severity 2026-10-01 · pasted text · cart-total-skips-first'],
-        ['fix', CART, '[done]Applied 2026-10-01 · cart-total-skips-first'],
-        ['test', CART, '[done]Verified 2026-10-01 · cart-total-skips-first'],
-        ['intake', ideas, 'New capability 2026-10-03 · pasted text (repo: this tiny browser todo app) · shared-lists'],
-        ['research', ideas, '[1/3]Low confidence repo evidence is high; demand and market evidence is absent 2026-10-03 · shared-lists'],
-        ['problem', ideas, '2026-10-03 · shared-lists · from intake.md, research.md'],
-        ['concept', ideas, 'Recommended A — Do nothing for now not proceeding; revisit as Option B if a real requester appears 2026-10-03 · shared-lists'],
-        ['decision', ideas, '[neutral]Kill 2026-10-03 · shared-lists · reviewed intake.md, research.md, problem.md, concept.md'],
+        ['assessment', CART, '[neutral]Valid [3/4]High severity Oct 1, 2026 · pasted text · cart-total-skips-first'],
+        ['fix', CART, '[done]Applied Oct 1, 2026 · cart-total-skips-first'],
+        ['test', CART, '[done]Verified Oct 1, 2026 · cart-total-skips-first'],
+        ['intake', ideas, 'New capability Oct 3, 2026 · pasted text (repo: this tiny browser todo app) · shared-lists'],
+        ['research', ideas, '[1/3]Low confidence repo evidence is high; demand and market evidence is absent Oct 3, 2026 · shared-lists'],
+        ['problem', ideas, 'Oct 3, 2026 · shared-lists · from intake.md, research.md'],
+        ['concept', ideas, 'Recommended A — Do nothing for now not proceeding; revisit as Option B if a real requester appears Oct 3, 2026 · shared-lists'],
+        ['decision', ideas, '[neutral]Kill Oct 3, 2026 · shared-lists · reviewed intake.md, research.md, problem.md, concept.md'],
     ])('opens a %s with its own facts', (kind, dir, expected) => {
         expect(seen(headerStrip(kind, read(dir, `${kind}.md`)))).toBe(expected);
     });
@@ -68,7 +68,7 @@ describe('headerStrip', () => {
     });
 
     it('invents nothing for a missing line, and leaves an open question out', () => {
-        expect(strip('assessment', '- **Created**: 2026-10-01', '- **Severity**: [NEEDS CLARIFICATION: how bad?]')).toBe('2026-10-01');
+        expect(strip('assessment', '- **Created**: 2026-10-01', '- **Severity**: [NEEDS CLARIFICATION: how bad?]')).toBe('Oct 1, 2026');
     });
 });
 

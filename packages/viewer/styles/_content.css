@@ -414,7 +414,7 @@ body[data-has-spec-context="true"] #markdown-content h1:first-of-type {
 }
 
 .spec-badge--completed,
-body[data-spec-status="completed"] .spec-badge {
+body[data-spec-status="completed"] .spec-header .spec-badge {
     background: var(--sk-success-subtle);
     color: var(--sk-success);
     font-weight: 700;
@@ -448,13 +448,13 @@ body[data-spec-status="completed"] .spec-badge {
 }
 
 .spec-badge--archived,
-body[data-spec-status="archived"] .spec-badge {
+body[data-spec-status="archived"] .spec-header .spec-badge {
     background: var(--sk-bg-secondary);
     color: var(--sk-text-muted);
 }
 
 .spec-badge--tasks-done,
-body[data-spec-status="tasks-done"] .spec-badge {
+body[data-spec-status="tasks-done"] .spec-header .spec-badge {
     background: var(--sk-success-subtle);
     color: var(--sk-success);
 }

@@ -205,7 +205,8 @@ describe('BugStoryPage', () => {
             const code = '--- a/x.sql\n+++ b/x.sql\n@@ -1 +1 @@\n-- note\n+  two\n same';
             const container = renderPage({ ...bare, steps: [bare.steps[0], { id: 'changed', state: 'done', diffs: [{ language: 'diff', code }] }, bare.steps[2]] });
             const lines = Array.from(container.querySelectorAll('.rp-diff__line'), line => [line.firstElementChild?.textContent, line.lastChild?.textContent]);
-            expect(lines).toEqual([['', '--- a/x.sql'], ['', '+++ b/x.sql'], ['', '@@ -1 +1 @@'], ['-', '- note'], ['+', '  two'], [' ', 'same']]);
+            expect(lines).toEqual([['', '@@ -1 +1 @@'], ['-', '- note'], ['+', '  two'], [' ', 'same']]);
+            expect(container.querySelector('.code-tab')?.textContent).toContain('x.sql');
         });
     });
 

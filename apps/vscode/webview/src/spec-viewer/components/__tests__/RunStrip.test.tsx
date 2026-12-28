@@ -15,14 +15,6 @@ import type { ViewerState, ConvergeResult, SpecDocument } from '../../types';
     postMessage: () => undefined,
 };
 
-function tasksFact(): string | undefined {
-    const container = document.createElement('div');
-    render(<RunStrip />, container);
-    const text = container.querySelector('[data-fact="tasks"]')?.textContent ?? undefined;
-    render(null, container);
-    return text;
-}
-
 const journaled = (ids: string[]): ViewerState => ({
     status: 'implementing',
     activeStep: 'implement',
@@ -103,34 +95,15 @@ describe('the concerns fact', () => {
 });
 
 describe('the header task count', () => {
-    it('reads ticked boxes out of every task, not out of the tasks journaled so far', () => {
-        navState.value = mockNavState({ taskCompletionPercent: 50, taskCounts: { checked: 3, total: 6 } });
+    it.each([0, 50, 100])('is left to the Tasks step beside it, at %i%% done', (taskCompletionPercent) => {
+        navState.value = mockNavState({ taskCompletionPercent, taskCounts: { checked: 3, total: 6 } });
         viewerState.value = journaled(['T001', 'T002', 'T003']);
 
-        expect(tasksFact()).toBe('50% tasks');
-    });
-
-    it('uses the same percentage format when every task is done, with or without counts', () => {
-        navState.value = mockNavState({ taskCompletionPercent: 100, taskCounts: { checked: 62, total: 62 } });
-        viewerState.value = journaled(['T001']);
-        expect(tasksFact()).toBe('100% tasks');
-
-        navState.value = mockNavState({ taskCompletionPercent: 100 });
-        expect(tasksFact()).toBe('100% tasks');
-    });
-
-    it('falls back to the percentage the rail shows when no counts were sent', () => {
-        navState.value = mockNavState({ taskCompletionPercent: 50 });
-        viewerState.value = journaled(['T001', 'T002', 'T003']);
-
-        expect(tasksFact()).toBe('50% tasks');
-    });
-
-    it('says nothing about tasks before any exist', () => {
-        navState.value = mockNavState({ taskCompletionPercent: 0, taskCounts: { checked: 0, total: 0 } });
-        viewerState.value = journaled([]);
-
-        expect(tasksFact()).toBeUndefined();
+        const container = document.createElement('div');
+        render(<RunStrip />, container);
+        expect(container.querySelector('[data-fact="tasks"]')).toBeNull();
+        expect(container.textContent).not.toContain('tasks');
+        render(null, container);
     });
 });
 

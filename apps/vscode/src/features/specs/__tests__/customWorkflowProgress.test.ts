@@ -83,7 +83,7 @@ describe('synthesizeCustomProgress', () => {
             s => s.name === 'specify' || s.name === 'tickets');
         expect(out.currentStep).toBe('tickets');
         expect(getFooterActions(out, 'tickets' as StepName, TICKET_WORKFLOW_STEPS)
-            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Implement');
+            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Run implement');
     });
 
     it('does not regress when the context is already caught up with disk', () => {
@@ -117,7 +117,7 @@ describe('synthesizeCustomProgress', () => {
         // labeled with the next workflow step — this is the regression the fix targets.
         expect(hasFooter(out, 'tickets' as StepName, TICKET_WORKFLOW_STEPS, FooterActionIds.APPROVE)).toBe(true);
         expect(getFooterActions(out, 'tickets' as StepName, TICKET_WORKFLOW_STEPS)
-            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Implement');
+            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Run implement');
     });
 
     it('returns ctx unchanged when nothing has been produced yet', () => {
@@ -203,7 +203,7 @@ describe('built-in workflows are never treated as custom', () => {
 
         expect(ctx.currentStep).toBe('specify');
         expect(getFooterActions(ctx, ctx.currentStep as StepName, steps)
-            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Plan');
+            .find(a => a.id === FooterActionIds.APPROVE)?.label).toBe('Run plan');
     });
 });
 

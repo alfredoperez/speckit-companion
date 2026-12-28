@@ -173,6 +173,17 @@ describe('renderCodeCard: the card', () => {
         expect(html).toContain('pin 3: loose');
     });
 
+    it('points a pin at the word it names, and at the line start when it names none or one the line lacks', () => {
+        const at = (note: string) => attrs(byClass(renderMarkdown(fence('ts sketch a.ts', BODY, [note])), 'code-pin')[0]!).style;
+        const html = renderMarkdown(fence('ts sketch a.ts', BODY, ['pin 2 `a + b`: the sum']));
+
+        expect(byClass(html, 'code-word')).toHaveLength(1);
+        expect(byClass(html, 'code-text').map(text)).toEqual(BODY);
+        expect(byClass(html, 'code-pin-text').map(text)).toEqual(['the sum']);
+        expect(at('pin 2 `a + b`: x')).not.toBe(at('pin 2: x'));
+        expect(at('pin 2 `gone`: x')).toBe(at('pin 2: x'));
+    });
+
     it('reads a pin indented under a list item', () => {
         const html = renderMarkdown(fence('ts sketch a.ts', BODY, ['  pin 2: the sum']));
 

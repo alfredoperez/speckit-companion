@@ -118,7 +118,7 @@ function refreshCounts(list: HTMLElement): void {
     const counts = page.querySelector<HTMLElement>('[data-vc-counts]');
     if (!counts) return;
     if (!started) {
-        counts.textContent = `${rows.length} steps · 0 checked`;
+        counts.textContent = `0 of ${rows.length} checked`;
         return;
     }
     const parts = [count('pass', `${pass} passed`), count('fail', `${fail} failed`)];

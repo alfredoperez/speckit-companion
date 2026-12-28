@@ -23,17 +23,65 @@
     content: attr(data-language);
     display: block;
     padding: var(--sk-space-2) var(--sk-space-4);
+    font-family: var(--sk-font-mono);
     font-size: var(--sk-text-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--sk-text-muted);
+    color: color-mix(in srgb, var(--sk-code-text) 75%, transparent);
     background: var(--sk-bg-code-header);
     border-bottom: 1px solid var(--sk-border-code);
 }
 
-#markdown-content pre.code-block:not([data-language])::before {
+#markdown-content pre.code-block:is(:not([data-language]), :has(> .code-tabs))::before {
     display: none;
+}
+
+/* A block that names its file wears the name as a tab, in place of the language label. */
+#markdown-content .code-tabs {
+    display: flex;
+    justify-content: space-between;
+    background: var(--sk-bg-code-header);
+    border-bottom: 1px solid var(--sk-border-code);
+    font-family: var(--sk-font-mono);
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--sk-code-text);
+}
+
+#markdown-content .code-tab {
+    min-width: 0;
+    margin-bottom: -1px;
+    padding: 8px 14px;
+    background: var(--sk-bg-code);
+    border-right: 1px solid var(--sk-border-code);
+    box-shadow: inset 0 2px 0 var(--sk-accent);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#markdown-content .code-tab .codicon {
+    margin-right: 6px;
+    font-size: 13px;
+    vertical-align: text-bottom;
+}
+
+#markdown-content .code-tab__folder {
+    margin-left: 2px;
+    font-size: 11px;
+}
+
+#markdown-content .code-tab__folder,
+#markdown-content .code-tabs__kind {
+    color: color-mix(in srgb, var(--sk-code-text) 75%, transparent);
+}
+
+#markdown-content .code-tabs__kind {
+    flex: none;
+    padding: 8px 16px;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
 }
 
 #markdown-content pre.code-block code {
@@ -113,23 +161,22 @@
    against the owned theme.) */
 #markdown-content .file-ref {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 4px;
-    padding: 0 5px;
+    padding: 0 4px;
     border-radius: var(--sk-radius-sm);
     background: color-mix(in srgb, var(--sk-text-muted) 12%, transparent);
-    border: 1px solid transparent;
+    border: 0;
     cursor: pointer;
     text-decoration: none;
     color: var(--sk-text-body);
     font-size: 0.85em;
-    line-height: inherit;
+    line-height: 1.4;
     vertical-align: baseline;
     max-width: 100%;
     min-width: 0;
     white-space: nowrap;
-    transition: color var(--sk-transition-fast), background var(--sk-transition-fast),
-                border-color var(--sk-transition-fast);
+    transition: color var(--sk-transition-fast), background var(--sk-transition-fast);
 }
 
 /* File icon via codicon font */
@@ -145,7 +192,6 @@
 #markdown-content .file-ref:hover {
     color: var(--sk-accent);
     background: var(--sk-accent-subtle);
-    border-color: var(--sk-border-accent);
 }
 
 #markdown-content .file-ref:hover::before {

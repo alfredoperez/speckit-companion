@@ -26,6 +26,14 @@ function sectionHeading(label, count, tail = "") {
   const news = tail ? ` <span class="lg-heading-tail">\xB7 ${escapeHtml(tail)}</span>` : "";
   return `<h2 class="lg-heading">${escapeHtml(label)}${number}${news}</h2>`;
 }
+function foldSection(heading, body) {
+  return `<details open><summary>${heading}</summary>${body}</details>`;
+}
+var textChars = (id) => id.length;
+var chipChars = (id) => id.length + 1.5;
+function idColumn(...chars) {
+  return ` style="--sk-ledger-lane-id:${Math.max(1, ...chars) / 2}em"`;
+}
 function partOf(n, total, words) {
   return n > 0 && n < total ? words : "";
 }
@@ -56,6 +64,9 @@ function statusDot(status2) {
   return `<span class="lg-dot lg-dot--${status2}" aria-hidden="true"></span>`;
 }
 var bars = (on, of) => Array.from({ length: of }, (_, n) => `<i${n < on ? ' class="on"' : ""}></i>`).join("");
+function levelBars(on, of, alarm = false) {
+  return `<span class="lg-bars${alarm ? " lg-bars--alarm" : ""}" aria-hidden="true">${bars(on, of)}</span>`;
+}
 function priorityMark(priority) {
   return `<span class="lg-priority" aria-label="Priority ${priority}">${bars(Math.max(1, 4 - priority), 3)}<span>P${priority}</span></span>`;
 }
@@ -466,7 +477,7 @@ function decisionCard(d) {
   const st = statusOf(d);
   const leans = idsIn([...d.decision, ...d.why, ...d.finding].join(" ")).filter((id) => id !== d.id).map((id) => idChip(id)).join(" ");
   const turned = d.alts.length;
-  const alts = turned ? `<details class="lg-turned"><summary>${turned} turned down${leans ? ` <span class="lg-turned__leans">leans on ${leans}</span>` : ""}</summary><ul class="lg-turned__list">${d.alts.map((a) => `<li><span class="lg-turned__x">${codicon("close")}</span><span class="lg-turned__name">${parseInline(a.name)}</span>${a.why ? `<span class="lg-turned__why">${parseInline(a.why)}</span>` : ""}</li>`).join("")}</ul></details>` : leans ? `<div class="lg-leans">leans on ${leans}</div>` : "";
+  const alts = turned ? `<details class="lg-turned"><summary>${turned} turned down${leans ? ` <span class="lg-turned__leans">\xB7 leans on ${leans}</span>` : ""}</summary><ul class="lg-turned__list">${d.alts.map((a) => `<li><span class="lg-turned__x">${codicon("close")}</span><span class="lg-turned__name">${parseInline(a.name)}</span>${a.why ? `<span class="lg-turned__why">${parseInline(a.why)}</span>` : ""}</li>`).join("")}</ul></details>` : leans ? `<div class="lg-leans">leans on ${leans}</div>` : "";
   let body;
   if (d.kind === "question") {
     const finding = trimLines(d.finding);
@@ -481,7 +492,7 @@ function decisionCard(d) {
   }
   const intro = d.intro.length ? `<div class="lg-decision__intro">${blocks(d.intro)}</div>` : "";
   const empty = !d.why.length && !turned && d.kind === "decision" ? '<p class="lg-muted">No alternatives recorded. Nothing to unfold.</p>' : "";
-  return `<div class="lg-decision lg-fam-decision" ${refAnchor(d.id, { family: "decision", status: st.status, label: d.kind === "question" ? "Question" : "Decision" })} data-kind="${d.kind}" data-toc="${escapeHtml(`${d.id} ${d.title.replace(/[*`_]/g, "")}`).replace(/"/g, "&quot;")}"><div class="lg-decision__lane"><span class="lg-chip">${d.id}</span></div><div class="lg-decision__main"><div class="lg-decision__head"><span class="lg-decision__title">${parseInline(d.title)}</span><span class="lg-status">${statusDot(st.status)}${st.label}</span></div>${body}${intro}${empty}${alts}</div></div>`;
+  return `<div class="lg-decision lg-fam-decision" ${refAnchor(d.id, { family: "decision", status: st.status, label: d.kind === "question" ? "Question" : "Decision" })} data-kind="${d.kind}" data-toc="${escapeHtml(`${d.id} ${d.title.replace(/[*`_]/g, "")}`).replace(/"/g, "&quot;")}"${idColumn(chipChars(d.id))}><div class="lg-decision__lane"><span class="lg-chip">${d.id}</span></div><div class="lg-decision__main"><div class="lg-decision__head"><span class="lg-decision__title">${parseInline(d.title)}</span><span class="lg-status">${statusDot(st.status)}${st.label}</span></div>${body}${intro}${empty}${alts}</div></div>`;
 }
 function decisionsStrip(list) {
   const turned = list.reduce((n, d) => n + d.alts.length, 0);
@@ -490,14 +501,14 @@ function decisionsStrip(list) {
     const note = d.alts.length ? `${d.alts.length} turned down` : "";
     return `<a class="lg-strip__row" href="#${slugForId(d.id)}"><span class="lg-chip">${d.id}</span><span class="lg-strip__title">${escapeHtml(d.title.replace(/[*`]/g, ""))}</span><span class="lg-strip__meta">${note}</span></a>`;
   }).join("");
-  return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance">${sectionHeading("Decisions at a glance", list.length, news)}${rows}</div>`;
+  return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance"${idColumn(...list.map((d) => chipChars(d.id)))}>${foldSection(sectionHeading("Decisions at a glance", list.length, news), rows)}</div>`;
 }
 function followUps(s) {
   if (!/^follow[- ]?ups?\b|^follow-up work/i.test(s.heading.text)) return null;
   const items = s.direct.map((l) => l.match(BULLET)?.[1]).filter((t) => !!t);
   if (!items.length) return null;
   const rows = items.map((t, i) => `<div class="lg-follow"><span class="lg-chip">F${i + 1}</span><span class="lg-follow__text">${parseInline(t)}</span><span class="lg-status">${statusDot("todo")}Deferred</span></div>`).join("");
-  return `<div class="lg-followups" data-toc="Follow-ups">${sectionHeading("Follow-ups", items.length)}${rows}</div>`;
+  return `<div class="lg-followups" data-toc="Follow-ups"${idColumn(chipChars(`F${items.length}`))}>${foldSection(sectionHeading("Follow-ups", items.length), rows)}</div>`;
 }
 function keyDecisions(s) {
   if (!/^(?:phase 0\s*[—–-]\s*)?(?:key|design)\s+decisions\b/i.test(s.heading.text)) return null;
@@ -1137,7 +1148,7 @@ function parseLine(raw) {
 function parseScreen(body) {
   const roots = [];
   const stack = [];
-  const dots = [];
+  const dots2 = [];
   let count = 0;
   for (const raw of body.split("\n")) {
     const text = raw.replace(/ +$/, "");
@@ -1152,15 +1163,15 @@ function parseScreen(body) {
     (depth === 0 ? roots : stack[depth - 1].children).push(part);
     stack.push(part);
     count++;
-    if (part.dot !== null) dots.push(part.dot);
+    if (part.dot !== null) dots2.push(part.dot);
   }
   if (count === 0) return { ok: false, error: "an empty block" };
   if (count > MAX_PARTS) return { ok: false, error: `more than ${MAX_PARTS} parts` };
-  if (dots.length > MAX_DOTS) return { ok: false, error: `more than ${MAX_DOTS} dots` };
-  if (new Set(dots).size !== dots.length) return { ok: false, error: "the same dot twice" };
+  if (dots2.length > MAX_DOTS) return { ok: false, error: `more than ${MAX_DOTS} dots` };
+  if (new Set(dots2).size !== dots2.length) return { ok: false, error: "the same dot twice" };
   const emptyRow = (list) => list.some((p) => p.kind === "row" && !p.children.length || emptyRow(p.children));
   if (emptyRow(roots)) return { ok: false, error: "a row with nothing in it" };
-  return { ok: true, parts: roots, dots };
+  return { ok: true, parts: roots, dots: dots2 };
 }
 function parseNote(line) {
   const found = line.trim().match(/^(\d{1,2}):\s+(.+)$/);
@@ -1195,8 +1206,8 @@ function renderPart(part, notes, inRow = false) {
   const mark = part.mark ? ` screen-part--${part.mark}` : "";
   const hint = part.mark ? `<span class="screen-sr"> (${part.mark})</span>` : "";
   const dot = dotHtml(part, notes);
-  const inline = part.kind === "list" && inRow ? " screen-part--inline" : "";
-  const open = `<div class="screen-part screen-part--${part.kind}${inline}${mark}">`;
+  const inline2 = part.kind === "list" && inRow ? " screen-part--inline" : "";
+  const open = `<div class="screen-part screen-part--${part.kind}${inline2}${mark}">`;
   const text = escapeHtml(part.text);
   switch (part.kind) {
     case "row":
@@ -1576,7 +1587,8 @@ function verdictMark(v, label) {
   return `<span class="pl-verdict pl-verdict--${v}">${dot}${escapeHtml(label ?? VERDICT_WORD[v])}</span>`;
 }
 function section(cls, id, label, head, body) {
-  return `<div class="pl-section"${id ? ` id="${id}"` : ""} data-toc="${escapeHtml(label)}"><div class="pl-section-head">${head}</div><div class="pl-card ${cls}">${body}</div></div>`;
+  const [box, open, top] = head.includes("lg-heading-count") ? ["details", " open", "summary"] : ["div", "", "div"];
+  return `<${box} class="pl-section"${id ? ` id="${id}"` : ""} data-toc="${escapeHtml(label)}"${open}><${top} class="pl-section-head">${head}</${top}><div class="pl-card ${cls}">${body}</div></${box}>`;
 }
 function fencedLines(lines) {
   const inside = /* @__PURE__ */ new Set();
@@ -1742,8 +1754,8 @@ function gateOf(rows) {
   if (words.length) return { word: words.join(" \xB7 "), verdict: fail ? "fail" : justified ? "justified" : "pending" };
   return na ? { word: `${pass ? `${pass} pass \xB7 ` : ""}${na} not applicable`, verdict: "pass" } : { word: pass === 1 ? "Pass" : `All ${pass} pass`, verdict: "pass" };
 }
-function gateRowHtml(r) {
-  const num = r.numeral ? `<span class="pl-gate-num">${escapeHtml(r.numeral)}</span>` : '<span class="pl-gate-num"></span>';
+function gateRowHtml(r, numbered) {
+  const num = numbered ? `<span class="pl-gate-num">${escapeHtml(r.numeral)}</span>` : "";
   const note = r.note ? `<span class="pl-gate-note${r.verdict === "justified" ? " pl-gate-note--why" : ""}">${parseInline(r.note)}</span>` : "";
   return `<div class="pl-gate-row pl-gate-row--${r.verdict}">${num}<span class="pl-gate-body"><span class="pl-gate-name">${parseInline(r.name)}</span>${note}</span>${verdictMark(r.verdict)}</div>`;
 }
@@ -1769,7 +1781,7 @@ function preprocessConstitution(markdown) {
     }
     const gate = gateOf(rows);
     const sorted = [...rows].sort((a, b) => GATE_ORDER.indexOf(a.verdict) - GATE_ORDER.indexOf(b.verdict));
-    out.push(`<details class="pl-section pl-gate" id="plan-gate" data-toc="Constitution check"${gate.verdict === "pass" ? "" : " open"}><summary class="pl-section-head">${sectionHeading("Constitution check", rows.length)}${verdictMark(gate.verdict, gate.word)}</summary><div class="pl-card lg-fam-guard">${sorted.map(gateRowHtml).join("")}</div>`);
+    out.push(`<details class="pl-section pl-gate" id="plan-gate" data-toc="Constitution check"${gate.verdict === "pass" ? "" : " open"}><summary class="pl-section-head">${sectionHeading("Constitution check", rows.length)}${verdictMark(gate.verdict, gate.word)}</summary><div class="pl-card lg-fam-guard"${idColumn(...rows.map((r) => chipChars(r.numeral)))}>${sorted.map((r) => gateRowHtml(r, rows.some((row) => row.numeral))).join("")}</div>`);
     const keep = body.filter((l, k) => fenced.has(i + 1 + k) || l.trim() && !isTableLine2(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, "")));
     if (keep.length) out.push("", ...keep, "");
     out.push("</details>");
@@ -1800,8 +1812,8 @@ function preprocessComplexity(markdown) {
         const alt = (r[2] ?? "").trim();
         const v = why ? "justified" : "pending";
         const whyHtml = why ? `<span class="pl-cx-v pl-cx-why">${parseInline(why)}</span>` : '<span class="pl-cx-v pl-cx-missing">Why needed: missing</span>';
-        const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler alternative: missing</span>';
-        return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[0] || "Violation")}</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0])}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[1] || "Why needed")}</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[2] || "Simpler alternative")}</span>${altHtml}</div>${verdictMark(v, v === "pending" ? "Needs justification" : "Justified")}</div>`;
+        const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler way: missing</span>';
+        return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">Breaks</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0])}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">Why</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">Simpler way turned down</span>${altHtml}</div>${verdictMark(v, v === "pending" ? "Needs justification" : "Justified")}</div>`;
       });
       const open = real.filter((r) => !(r[1] ?? "").trim()).length;
       out.push(section("lg-fam-guard", "plan-complexity", "Complexity tracking", sectionHeading("Complexity tracking", real.length, open ? `${open} without a reason` : ""), cx.join("")));
@@ -1817,7 +1829,8 @@ function preprocessComplexity(markdown) {
 }
 var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
 var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
-var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+var DELETED = "DELETED|REMOVED|DELETE(?=\\s*(?:[:\\])*\u2014\u2013-]|$))";
+var MARK = `(?:(${NEW})|(${DELETED})|(?:${MODIFIED}))`;
 var CHANGE_MARKS = [
   new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
   new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
@@ -1825,11 +1838,11 @@ var CHANGE_MARKS = [
 ];
 var SAYS_OTHERWISE = /^\(?(?:unchanged|untouched|existing|as is|no change|keep|kept|delete[ds]?|remove[ds]?)\b/i;
 var FILE_NAME = /^[\w.@\-/*{}]+$/;
-var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
+var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${DELETED}|${MODIFIED})[\\])])`, "i");
 function readChange(note) {
   for (const mark of CHANGE_MARKS) {
     const m = note.match(mark);
-    if (m) return { change: m[1] ? "new" : "modified", note: note.replace(m[0], "").replace(/^(?:#|\/\/)\s*/, "") };
+    if (m) return { change: m[1] ? "new" : m[2] ? "deleted" : "modified", note: note.replace(m[0], "").replace(/^(?:#|\/\/)\s*/, "") };
   }
   return { change: "", note };
 }
@@ -1869,7 +1882,8 @@ function parseTree(codeLines) {
 }
 var CHANGE_LABEL = {
   new: { letter: "A", word: "New" },
-  modified: { letter: "M", word: "Modified" }
+  modified: { letter: "M", word: "Modified" },
+  deleted: { letter: "D", word: "Deleted" }
 };
 function treeIcon(e) {
   if (e.dir) return codicon("folder");
@@ -1887,11 +1901,12 @@ function treeHtml(entries, withId, title) {
   const files = entries.filter((e) => !e.dir);
   const added = files.filter((e) => e.change === "new").length;
   const changed = files.filter((e) => e.change === "modified").length;
-  const news = [added ? `${added} new` : "", changed ? `${changed} modified` : ""].filter(Boolean).join(" \xB7 ");
+  const deleted = files.filter((e) => e.change === "deleted").length;
+  const news = [added ? `${added} new` : "", changed ? `${changed} modified` : "", deleted ? `${deleted} deleted` : ""].filter(Boolean).join(" \xB7 ");
   const rows = entries.map((e) => {
     const note = e.note ? `<span class="pl-tree-note" title="${escapeHtml(e.note.replace(/`/g, "")).replace(/"/g, "&quot;")}">${parseInline(e.note)}</span>` : "";
     const stat = e.change && !e.dir ? `<span class="pl-tree-stat pl-tree-stat--${e.change}" title="${CHANGE_LABEL[e.change].word}"><span aria-hidden="true">${CHANGE_LABEL[e.change].letter}</span><span class="sr-only">${CHANGE_LABEL[e.change].word}</span></span>` : "";
-    const tone = e.change === "new" ? " pl-tree-row--new" : "";
+    const tone = e.dir || !news ? "" : ` pl-tree-row--${e.change || "same"}`;
     return `<div class="pl-tree-row${e.dir ? " pl-tree-row--dir" : ""}${tone}" style="--d:${e.depth}">${treeIcon(e)}${treeName(e)}${note}${stat}</div>`;
   }).join("");
   const id = withId ? "plan-structure" : null;
@@ -2695,20 +2710,14 @@ function counts(tasks2) {
   }
   return { done, running, blocked, total: tasks2.length };
 }
-var LEFT_SHOWN = 3;
-function whatIsLeft(model, started) {
-  const running = (t) => taskState(t, runningId) === "running";
-  const open = model.tasks.filter((t) => !t.done).sort((a, b) => Number(running(b)) - Number(running(a)));
-  if (!open.length) return "";
-  const shown = started ? open.slice(0, LEFT_SHOWN) : [open.find((t) => !t.blocked) ?? open[0]];
-  const rest = started ? open.length - shown.length : 0;
-  const rows = shown.map((t) => {
-    const state = taskState(t, runningId);
-    const id = t.id ? idChip(t.id, { status: state === "blocked" ? "fail" : state }) : statusDot("todo");
-    const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? "";
-    return `<li>${id}<span class="lg-left-text">${parseInline(t.desc)}</span><span class="lg-left-where">${escapeHtml(where)}</span></li>`;
-  }).join("");
-  return `<section class="lg-left" aria-label="What is left"><p class="lg-left-head">${started ? `${plural(open.length, "task")} left` : "Next"}</p><ul>${rows}</ul>${rest ? `<p class="lg-left-more">+${rest} more</p>` : ""}</section>`;
+function nextTask(model) {
+  const open = model.tasks.filter((t2) => !t2.done);
+  const t = open.find((task) => taskState(task, runningId) === "running") ?? open.find((task) => !task.blocked) ?? open[0];
+  if (!t) return "";
+  const state = taskState(t, runningId);
+  const id = t.id ? idChip(t.id, { status: state === "blocked" ? "fail" : state }) : statusDot("todo");
+  const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? "";
+  return `<p class="lg-next"><strong>Next</strong>${id}<span class="lg-next-text">${parseInline(t.desc)}</span><span class="lg-next-where">${escapeHtml(where)}</span></p>`;
 }
 function tasksHeader(model) {
   const c = counts(model.tasks);
@@ -2723,7 +2732,7 @@ function tasksHeader(model) {
     return `<button type="button" class="lg-filter" data-lg-story="${attr(id)}" aria-pressed="false"><code>${escapeHtml(id)}</code>${title ? ` ${escapeHtml(title)}` : ""}</button>`;
   }).join("") + `</div>` : "";
   const button2 = c.done === c.total ? `<button type="button" class="lg-open-all">Open every phase</button>` : c.done ? `<button type="button" class="lg-toggle" role="switch" aria-checked="false" data-lg-hide-done><span class="lg-toggle-track"></span>Hide done</button>` : "";
-  return `<div class="lg-tasks-header"><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` \xB7 ${plural(model.phases.length, "phase")}` : ""}</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${segments(model.tasks)}</div>` + whatIsLeft(model, c.done + c.running > 0) + (filters || button2 ? `<div class="lg-tasks-controls">${filters}${button2}</div>` : "") + `<p class="lg-tasks-none" hidden>Every task of this story is done.</p></div>`;
+  return `<div class="lg-tasks-header"><div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` \xB7 ${plural(model.phases.length, "phase")}` : ""}</span>${live}</div><div class="lg-bar" role="img" aria-label="${attr(label)}">${segments(model.tasks)}</div>` + nextTask(model) + (filters || button2 ? `<div class="lg-tasks-controls">${filters}${button2}</div>` : "") + `<p class="lg-tasks-none" hidden>Every task of this story is done.</p></div>`;
 }
 function phaseChips(p) {
   return p.mvp ? '<span class="lg-phase-chip">MVP</span>' : "";
@@ -2771,7 +2780,7 @@ function phaseOpen(p, sourceLine) {
     p.files.length ? `<span class="lg-phase-files" title="${p.files.map(attr).join("&#10;")}">${plural(p.files.length, "file")}</span>` : ""
   ].filter(Boolean).join(" \xB7 ");
   const goal = p.goal ? `<p class="lg-phase-goal"><span>Goal</span> ${parseInline(p.goal)}</p>` : "";
-  return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ""}${done ? "" : "open"}><summary class="lg-phase-head"><span class="lg-phase-lane">${lane}</span><span class="lg-phase-title">${codicon("chevron-right")}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress2}</summary>` + addButton(at, `phase ${p.key}: ${p.title}`) + `<div class="lg-phase-body"><div class="line-comment-slot"></div>${bits ? `<p class="lg-phase-meta">${bits}</p>` : ""}${goal}`;
+  return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ""}${done ? "" : "open"}${idColumn(...(active?.phases ?? [p]).map((each) => each.story ? chipChars(each.story) : textChars(each.label)))}><summary class="lg-phase-head"><span class="lg-phase-lane">${lane}</span><span class="lg-phase-title">${codicon("chevron-right")}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress2}</summary>` + addButton(at, `phase ${p.key}: ${p.title}`) + `<div class="lg-phase-body"><div class="line-comment-slot"></div>${bits ? `<p class="lg-phase-meta">${bits}</p>` : ""}${goal}`;
 }
 var PHASE_CLOSE = "</div></details>";
 function waveOpen(p, w, sourceLine) {
@@ -2840,7 +2849,8 @@ function dependencyChain(body, model) {
   if (known === 0) return null;
   const notes = bullets.filter((_, i) => i !== arrow).map((b) => `<li>${parseInline(b)}</li>`).join("");
   const arrowIcon = `<span class="lg-arrow" aria-hidden="true">${codicon("arrow-right")}</span>`;
-  return `<div class="lg-chain" data-toc="Execution order">${sectionHeading("Execution order", out.length)}<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ""}</div>`;
+  const chain = `<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ""}`;
+  return `<div class="lg-chain" data-toc="Execution order">${foldSection(sectionHeading("Execution order", out.length), chain)}</div>`;
 }
 function preprocessLedgerTasks(markdown, currentTaskId2 = null) {
   const lines = markdown.split("\n");
@@ -2957,7 +2967,7 @@ function renderTaskRow(input) {
   if (state === "running") classes.push("in-progress");
   const outside = !!task.story && task.story !== task.phaseStory;
   const storyChip = outside ? `<span class="lg-chip lg-task-story" title="${attr(active?.stories.get(task.story) ?? task.story)}">${escapeHtml(task.story)}</span>` : "";
-  const idMark = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : "";
+  const idMark = task.id ? `<span class="lg-chip lg-task-id">${escapeHtml(task.id)}</span>` : "";
   const files = task.files.map((f) => `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}"><code>${escapeHtml(f.split("/").pop() ?? f)}</code></button>`).join("");
   const waits = task.waitsOn ? `<span class="lg-task-waits">waits on ${escapeHtml(task.waitsOn)}</span>` : "";
   const meta = files || waits ? `<span class="lg-task-meta">${files}${waits}</span>` : "";
@@ -2971,7 +2981,7 @@ function renderTaskRow(input) {
 
 // packages/viewer/src/core/markdown/blockFences.ts
 var BLOCK_FENCES = ["calls", "code", "states", "screen"];
-var PIN_LINE = /^\s*pin\s+(\d{1,7}):\s*(.*)$/i;
+var PIN_LINE = /^\s*pin\s+(\d{1,7})(?:\s+`([^`]+)`)?\s*:\s*(.*)$/i;
 var renderers = /* @__PURE__ */ new Map();
 function isBlockFence(name) {
   return BLOCK_FENCES.includes(name);
@@ -3054,15 +3064,23 @@ function renderKind(info) {
   const label = info.to === null ? "sketch" : info.to === info.from ? `line ${info.from}` : `lines ${info.from}-${info.to}`;
   return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
 }
-function renderPin(pin, context) {
-  const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
+function pinSpot(pin, lineText) {
+  const at = pin.word ? lineText.indexOf(pin.word) : -1;
+  const from2 = at < 0 ? lineText.length - lineText.trimStart().length : at;
+  const column = [...lineText.slice(0, from2)].reduce((col, char) => char === "	" ? col - col % 4 + 4 : col + 1, 0);
+  return { from: column, length: at < 0 ? 2 : pin.word.length, onWord: at >= 0 };
+}
+var spotStyle = (spot) => ` style="--from:${spot.from};--length:${spot.length}"`;
+function renderPin(pin, lineText, context) {
+  const row = `<div class="code-pin" role="note"${spotStyle(pinSpot(pin, lineText))}><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
   return context.wrapLine(row, pin.sourceLine);
 }
 function renderLine(line, context) {
   const tint = `${line.highlighted ? " code-row--hl" : ""}${line.pins.length ? " code-row--pinned" : ""}`;
   const text = escapeHtml(line.text);
-  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
-  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join("");
+  const words = line.pins.map((pin) => pinSpot(pin, line.text)).filter((spot) => spot.onWord).map((spot) => `<span class="code-word"${spotStyle(spot)} aria-hidden="true"></span>`).join("");
+  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code>${words}<span class="line-content" hidden>${text}</span></div>`;
+  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, line.text, context)).join("");
 }
 function renderCodeCard(body, fence, context) {
   const info = parseCodeInfo(context.rawTitle);
@@ -3077,6 +3095,23 @@ function renderCodeCard(body, fence, context) {
 
 // packages/viewer/src/core/markdown/diff.ts
 var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
+var OLD_NAME = /^--- (.+)$/;
+var NEW_NAME = /^\+\+\+ (.+)$/;
+function namedFile(code) {
+  const lines = code.split("\n");
+  const at = lines.flatMap((line, index2) => OLD_NAME.test(line) && NEW_NAME.test(lines[index2 + 1] ?? "") ? [index2] : []);
+  if (at.length !== 1) return null;
+  const names = [NEW_NAME.exec(lines[at[0] + 1])[1], OLD_NAME.exec(lines[at[0]])[1]].map((name) => name.split("	")[0].trim());
+  const path = names.find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
+  return path ? { path, code: lines.filter((_line, index2) => index2 !== at[0] && index2 !== at[0] + 1).join("\n") } : null;
+}
+function diffHtml(code) {
+  const file = namedFile(code);
+  if (!file) return `<code class="rp-diff">${diffLines(code)}</code>`;
+  const cut = file.path.lastIndexOf("/") + 1;
+  const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(file.path.slice(0, cut - 1))}</span>` : "";
+  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(file.path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span><code class="rp-diff">${diffLines(file.code)}</code>`;
+}
 function diffLines(code) {
   const lines = code.split("\n");
   return lines.map((line, index2) => {
@@ -3087,15 +3122,59 @@ function diffLines(code) {
   }).join("");
 }
 
+// packages/viewer/src/core/bugs/bugValues.ts
+var BUG_VERDICTS = ["valid", "likely valid, needs reproduction", "invalid"];
+var BUG_SEVERITIES = ["critical", "high", "medium", "low"];
+var BUG_FIX_STATUSES = ["applied", "partial", "not-applied"];
+var BUG_TEST_RESULTS = ["verified", "partial", "failed"];
+var BUG_CHECK_RESULTS = ["pass", "fail", "not-run", "skipped"];
+
+// packages/viewer/src/core/ideas/ideaValues.ts
+var IDEA_VERDICTS = ["go", "needs-clarification", "kill"];
+var IDEA_RATINGS = ["strong", "adequate", "weak", "unknown"];
+
+// packages/viewer/src/core/reports/scale.ts
+var LEVELS = ["low", "medium", "high"];
+var APPETITES = ["small", "medium", "large"];
+var dots = (values, marks) => ({ values, mark: (value) => statusDot(marks[value]) });
+var bars2 = (values, smallestFirst, alarm) => ({
+  values,
+  mark: (value) => levelBars(smallestFirst.indexOf(value) + 1, values.length, value === alarm)
+});
+var SCALES = {
+  bugVerdict: dots(BUG_VERDICTS, { valid: "neutral", "likely valid, needs reproduction": "warn", invalid: "todo" }),
+  severity: bars2(BUG_SEVERITIES, [...BUG_SEVERITIES].reverse(), "critical"),
+  fixStatus: dots(BUG_FIX_STATUSES, { applied: "done", partial: "warn", "not-applied": "todo" }),
+  testResult: dots(BUG_TEST_RESULTS, { verified: "done", partial: "warn", failed: "fail" }),
+  check: dots(BUG_CHECK_RESULTS, { pass: "done", fail: "fail", skipped: "todo", "not-run": "todo" }),
+  ideaVerdict: dots(IDEA_VERDICTS, { go: "done", "needs-clarification": "warn", kill: "neutral" }),
+  rating: dots(IDEA_RATINGS, { strong: "done", adequate: "neutral", weak: "warn", unknown: "todo" }),
+  confidence: bars2(LEVELS, LEVELS),
+  appetite: bars2(APPETITES, APPETITES)
+};
+
+// packages/viewer/src/core/reports/reportMeta.ts
+var ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})(?![\d])/;
+function formatReportDate(raw) {
+  if (!raw) return void 0;
+  const value = raw.trim();
+  if (!/\b\d{4}\b/.test(value)) return void 0;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return void 0;
+  const iso = ISO_DAY.exec(value);
+  const noon = iso ? Date.UTC(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]), 12) : Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate(), 12);
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(noon);
+}
+
 // packages/viewer/src/core/markdown/blocks.ts
 var FENCE5 = /^\s*(`{3,}|~{3,})\s*([^\s`]*)/;
 var ITEM = /^(\s*)(?:[-*]|(\d+)[.)])\s+(.*)$/;
 var HEADING2 = /^\s*#{1,6}\s+(\S.*)$/;
 var QUOTE = /^\s*>\s?(.*)$/;
-function listItems(list, inline) {
-  return list.items.map((item) => `<li>${inline(item.text)}${item.lists.map((inner) => {
+function listItems(list, inline2) {
+  return list.items.map((item) => `<li>${inline2(item.text)}${item.lists.map((inner) => {
     const tag = inner.ordered ? "ol" : "ul";
-    return `<${tag}>${listItems(inner, inline)}</${tag}>`;
+    return `<${tag}>${listItems(inner, inline2)}</${tag}>`;
   }).join("")}</li>`).join("");
 }
 function toBlocks(md) {
@@ -3304,11 +3383,12 @@ var ANCHOR_KIND = [
   ["lg-sp-edge", "guard", "Edge case"],
   ["lg-sp-assume", "guard", "Assumption"]
 ];
-function root(cls, inner, id) {
+function root(cls, inner, id, column = "") {
   const kind = ANCHOR_KIND.find(([c]) => cls.split(" ").includes(c));
   const anchor = id ? ` ${refAnchor(id, kind ? { family: kind[1], label: kind[2] } : {})}` : "";
-  return `<div class="lg-sp ${cls}"${anchor}><div class="lg-sp-grid">${inner}</div></div>`;
+  return `<div class="lg-sp ${cls}"${anchor}><div class="lg-sp-grid"${column}>${inner}</div></div>`;
 }
+var columnFor = (rows, chars = textChars) => idColumn(...rows.map((row) => chars(row.id)));
 function from(html, line) {
   return html.replace("<div ", `<div data-src="${encodeURIComponent(line.trim()).replace(/\*/g, "%2A")}" `);
 }
@@ -3353,7 +3433,7 @@ function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 function renderSpecHeader(model) {
-  const meta = [model.branch, model.created ? `Created ${model.created}` : ""].filter(Boolean).map((text) => `<span>${escapeHtml(text)}</span>`).concat(model.status ? `<span class="lg-sp-statuschip">${escapeHtml(model.status)}</span>` : "").filter(Boolean).join(" \xB7 ");
+  const meta = [model.branch, model.created ? `Created ${formatReportDate(model.created) ?? model.created}` : ""].filter(Boolean).map((text) => `<span>${escapeHtml(text)}</span>`).concat(model.status ? `<span class="lg-sp-statuschip">${escapeHtml(model.status)}</span>` : "").filter(Boolean).join(" \xB7 ");
   return root(
     "lg-sp-header",
     `<h1 class="lg-sp-title" id="${slug(model.title) || "spec"}">${inl(model.title)}</h1>` + (meta && `<div class="lg-sp-meta">${meta}</div>`)
@@ -3374,7 +3454,9 @@ function renderStoryIndex(model) {
   const rows = model.stories.length === 1 ? "" : model.stories.map((s) => {
     return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-fam-story"><span class="lg-chip">${escapeHtml(s.id)}</span></span><span class="lg-sp-rowtitle">${inl(s.title)}</span>${trailLane(s.priority ? priorityMark(s.priority) : "")}</a>`;
   }).join("");
-  return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading("User stories", model.stories.length, tail)}${rows && `<div class="lg-sp-grid">${rows}</div>`}</div>`;
+  const heading = sectionHeading("User stories", model.stories.length, tail);
+  const list = `<div class="lg-sp-grid"${columnFor(model.stories, chipChars)}>${rows}</div>`;
+  return `<div class="lg-sp lg-sp-index" data-toc="User stories">${rows ? foldSection(heading, list) : heading}</div>`;
 }
 function scenarioHtml(scenario) {
   const rows = splitScenario(scenario).map((step) => {
@@ -3403,7 +3485,8 @@ function renderStoryCard(story, model) {
   return root(
     "lg-sp-story lg-fam-story",
     `<div class="lg-sp-lane"><span class="lg-chip">${escapeHtml(story.id)}</span>${story.priority ? priorityMark(story.priority) : ""}</div><div class="lg-sp-body"><div class="lg-sp-titlerow"><h3 class="lg-sp-storytitle">${inl(story.title)}</h3>${trail}</div>${story.desc ? `<div class="lg-sp-desc">${inl(story.desc)}</div>` : ""}${why}${test}${shown}${fold}${links.length ? `<div class="lg-sp-links">${links.join("")}</div>` : ""}</div>`,
-    story.id
+    story.id,
+    columnFor(model.stories, chipChars)
   );
 }
 function referencedBy(id, model) {
@@ -3420,14 +3503,15 @@ function renderRequirement(id, text, model) {
   const missing = t.length === 0 && tasks.some((task) => task.refs.some((ref) => !/^(?:SC|US)-/.test(ref)));
   let trail = "";
   if (t.length && done === t.length) trail = `${status("done", "Covered")}<span class="lg-sp-note">${plural2(t.length, "task")}</span>`;
-  else if (t.length) trail = `${status("todo", "Planned")}<span class="lg-sp-note">${done}/${plural2(t.length, "task")}</span>`;
+  else if (t.length) trail = `${status("todo", "Planned")}<span class="lg-sp-note">${done} of ${plural2(t.length, "task")}</span>`;
   else if (missing) trail = status("warn", "Untested");
   const by = referencedBy(id, model);
   const gap = missing ? ' <span class="lg-sp-note">\xB7 no task builds it</span>' : "";
   return root(
     "lg-sp-row lg-sp-req lg-fam-req",
     `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ""}</span>` + trailLane(trail),
-    id
+    id,
+    columnFor(model.reqs)
   );
 }
 function renderUnresolved(id, model) {
@@ -3435,7 +3519,9 @@ function renderUnresolved(id, model) {
   const named = by.length ? `Named by ${by.join(", ")} but not found in this spec.` : "Named but not found in this spec.";
   return root(
     "lg-sp-row lg-sp-unresolved",
-    `<span class="lg-sp-id lg-sp-id--missing">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${escapeHtml(named)}</span><span class="lg-sp-sub">Not a link: there is nowhere to jump to.</span></span><span class="lg-sp-trail"><span class="lg-sp-note">unresolved</span></span>`
+    `<span class="lg-sp-id lg-sp-id--missing">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${escapeHtml(named)}</span><span class="lg-sp-sub">Not a link: there is nowhere to jump to.</span></span><span class="lg-sp-trail"><span class="lg-sp-note">unresolved</span></span>`,
+    void 0,
+    columnFor([...model.reqs, { id }])
   );
 }
 function renderCriterion(id, text, model) {
@@ -3446,7 +3532,8 @@ function renderCriterion(id, text, model) {
   return root(
     `lg-sp-row lg-sp-sc lg-fam-req${withdrawn ? " lg-sp-withdrawn" : ""}`,
     `<span class="lg-sp-id">${escapeHtml(id)}</span><span class="lg-sp-main"><span class="lg-sp-text">${withdrawn ? body : emphasizeNumbers(body)}</span>${sub}</span>` + trailLane(withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ""),
-    id
+    id,
+    columnFor(model.criteria)
   );
 }
 function renderEdge(edge2, model) {
@@ -3455,7 +3542,8 @@ function renderEdge(edge2, model) {
   return root(
     "lg-sp-row lg-sp-edge lg-fam-guard",
     idLane(edge2.id) + `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge2.trigger)}</span>${edge2.outcome ? `<span class="lg-sp-sub">\u2192 ${inl(edge2.outcome)}</span>` : ""}</span>` + trailLane(trail),
-    edge2.id
+    edge2.id,
+    columnFor(model.edges)
   );
 }
 function renderAssumption(a, model) {
@@ -3465,7 +3553,8 @@ function renderAssumption(a, model) {
   return root(
     "lg-sp-row lg-sp-assume lg-fam-guard",
     idLane(id) + `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span>` + trailLane(trail),
-    id
+    id,
+    columnFor(model.assumptions)
   );
 }
 function renderEntity(name, desc, model) {
@@ -3474,20 +3563,22 @@ function renderEntity(name, desc, model) {
   const used = users.length ? `<span class="lg-sp-note">used by</span> ${chips(users, 4)}` : "";
   return root(
     "lg-sp-row lg-sp-entity lg-fam-data",
-    `<span class="lg-sp-id"><i class="lg-sp-square"></i></span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ""}</span>` + trailLane(used)
+    `<span class="lg-sp-id"><i class="lg-sp-square"></i></span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ""}</span>` + trailLane(used),
+    void 0,
+    idColumn()
   );
 }
 function renderClarifications(model) {
   return model.sessions.map((session) => {
     const answered = session.items.filter((q) => q.a !== void 0).length;
     const open = session.items.length - answered;
+    const column = columnFor(session.items.map((q) => ({ id: `Q${q.n}` })));
     const rows = session.items.map((q) => {
-      const refs = q.a ? idsIn2(q.a) : [];
-      const trail = q.a !== void 0 ? `${status("done", "Answered")}${refs.length ? `<span class="lg-sp-note">${chips(refs, 3)}</span>` : ""}` : status("warn", "Open");
+      const trail = q.a !== void 0 ? status("done", "Answered") : status("warn", "Open");
       const body = q.a !== void 0 ? `<span class="lg-sp-answer">${inl(q.a)}</span>` : '<span class="lg-sp-sub">No answer yet.</span>';
-      return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"><span class="lg-sp-id">Q${q.n}</span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(q.q)}</span>${body}</span><span class="lg-sp-trail">${trail}</span></div></div>`;
+      return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"${column}><span class="lg-sp-id">Q${q.n}</span><span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(q.q)}</span>${body}</span><span class="lg-sp-trail">${trail}</span></div></div>`;
     }).join("");
-    const news = [session.date ? `session ${session.date}` : "", open ? `${open} open` : ""].filter(Boolean).join(" \xB7 ");
+    const news = [session.date ? `session ${formatReportDate(session.date) ?? session.date}` : "", open ? `${open} open` : ""].filter(Boolean).join(" \xB7 ");
     const summary = sectionHeading("Clarifications", session.items.length, news);
     return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open || session.items.length === 1 ? " open" : ""}><summary>${summary}</summary>${rows}</details></div>`;
   });
@@ -4047,7 +4138,7 @@ function verifyCounts(steps) {
 }
 function countsHtml(steps) {
   const c = verifyCounts(steps);
-  if (!c.started) return `${steps.length} steps \xB7 0 checked`;
+  if (!c.started) return `0 of ${steps.length} checked`;
   const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} passed</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} failed</span>`];
   if (c.skip) parts.push(`<span class="sk-vc-count" data-kind="skip">${c.skip} skipped</span>`);
   if (c.open) parts.push(`<span class="sk-vc-count" data-kind="open">${c.open} not run</span>`);
@@ -4417,7 +4508,7 @@ function renderMarkdown(markdown) {
         for (let at = noteAt; isCodeCard && at < lines.length; at++) {
           const pin = lines[at].match(PIN_LINE);
           if (!pin) break;
-          pins.push({ line: Number(pin[1]), text: pin[2].trim(), sourceLine: sourceLineOf[at] ?? 0, source: lines[at] });
+          pins.push({ line: Number(pin[1]), word: pin[2], text: pin[3].trim(), sourceLine: sourceLineOf[at] ?? 0, source: lines[at] });
         }
         const block = inTemplateNote ? null : renderBlockFence(blockName, codeText, codeBlockInfo, {
           firstLine: codeFirstLine,
@@ -4438,7 +4529,7 @@ function renderMarkdown(markdown) {
           html += `<div class="mermaid-container"><pre class="mermaid" id="${mermaidId}">${escapeHtml(codeText)}</pre></div>
 `;
         } else if (isDiff(codeBlockLang)) {
-          html += `<pre class="code-block" data-language="diff"><code class="rp-diff">${diffLines(codeText)}</code></pre>
+          html += `<pre class="code-block" data-language="diff">${diffHtml(codeText)}</pre>
 `;
         } else if (isTreeStructure(codeText) || codeBlockLang === "text" || codeBlockLang === "plaintext" || codeBlockLang === "") {
           const body = isTreeStructure(codeText) ? highlightTree(codeText) : escapeHtml(codeText);

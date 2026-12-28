@@ -333,7 +333,7 @@ export function verifyCounts(steps: VerifyStep[]): { pass: number; fail: number;
 
 function countsHtml(steps: VerifyStep[]): string {
     const c = verifyCounts(steps);
-    if (!c.started) return `${steps.length} steps · 0 checked`;
+    if (!c.started) return `0 of ${steps.length} checked`;
     const parts = [`<span class="sk-vc-count" data-kind="pass">${c.pass} passed</span>`, `<span class="sk-vc-count" data-kind="fail">${c.fail} failed</span>`];
     if (c.skip) parts.push(`<span class="sk-vc-count" data-kind="skip">${c.skip} skipped</span>`);
     if (c.open) parts.push(`<span class="sk-vc-count" data-kind="open">${c.open} not run</span>`);

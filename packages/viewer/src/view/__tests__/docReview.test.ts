@@ -104,7 +104,7 @@ describe('the review parts on the page', () => {
         expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 passed1 failed1 not run');
         click(root.querySelector('[data-step="1"] [data-vc-result="fail"]'));
         expect(list.dataset.started).toBe('false');
-        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('2 steps · 0 checked');
+        expect(root.querySelector('[data-vc-counts]')!.textContent).toBe('0 of 2 checked');
         expect(seen).toEqual([
             { type: 'verifyResult', step: 1, result: 'fail', lineNum: 3 },
             { type: 'verifyResult', step: 1, result: 'none', lineNum: 3 },

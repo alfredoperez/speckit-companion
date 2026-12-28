@@ -176,7 +176,7 @@ describe('task lines — id and markers render as metadata chips', () => {
 
     it('lifts the task id out of the sentence into its own chip', () => {
         const html = renderMarkdown(TASK);
-        expect(html).toContain('lg-task-id"><span class="lg-dot lg-dot--done" aria-hidden="true"></span>T008</span>');
+        expect(html).toContain('lg-task-id">T008</span>');
         // The id no longer hides in a tooltip, and never repeats inside the text.
         expect(html).not.toContain('<strong>T008</strong>');
         expect(html).not.toContain('title="T008');
@@ -282,8 +282,18 @@ describe('a diff', () => {
 
     it('keeps its signs in a column of their own, with the text escaped', () => {
         const html = renderMarkdown('```diff\n--- a/x.ts\n+++ b/x.ts\n-old <b>\n+new\n```');
-        expect(html.match(/class="rp-diff__line"/g)).toHaveLength(2);
         expect(html).toContain('<span class="rp-diff__line rp-diff__line--del"><span class="rp-diff__sign">-</span>old &lt;b&gt;</span>');
+    });
+
+    it('names its one file in a tab, and keeps the file lines when it changes several', () => {
+        const one = renderMarkdown('```diff\n--- a/src/<b>/x.ts\n+++ b/src/<b>/x.ts\n-old\n+new\n```');
+        expect(one).toContain('code-tab');
+        expect(one).toContain('x.ts');
+        expect(one).toContain('&lt;b&gt;');
+        expect(one).not.toContain('+++');
+        const two = renderMarkdown('```diff\n--- a/x.ts\n+++ b/x.ts\n-old\n--- a/y.ts\n+++ b/y.ts\n+new\n```');
+        expect(two).toContain('+++ b/x.ts');
+        expect(two).toContain('+++ b/y.ts');
     });
 });
 

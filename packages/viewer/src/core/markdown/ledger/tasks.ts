@@ -6,7 +6,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { COMMENT_ICON_SVG, codicon, idChip, priorityMark, refAnchor, sectionHeading, statusDot } from './primitives';
+import { COMMENT_ICON_SVG, chipChars, codicon, foldSection, idChip, idColumn, priorityMark, refAnchor, sectionHeading, statusDot, textChars } from './primitives';
 import {
     type LgPhase,
     type LgTask,
@@ -56,23 +56,15 @@ function counts(tasks: LgTask[]): { done: number; running: number; blocked: numb
     return { done, running, blocked, total: tasks.length };
 }
 
-const LEFT_SHOWN = 3;
-
-/** What is still to do, before any phase: the running task first, then file order. A list nobody started shows its first task only. */
-function whatIsLeft(model: LgTasksModel, started: boolean): string {
-    const running = (t: LgTask): boolean => taskState(t, runningId) === 'running';
-    const open = model.tasks.filter((t) => !t.done).sort((a, b) => Number(running(b)) - Number(running(a)));
-    if (!open.length) return '';
-    const shown = started ? open.slice(0, LEFT_SHOWN) : [open.find((t) => !t.blocked) ?? open[0]!];
-    const rest = started ? open.length - shown.length : 0;
-    const rows = shown.map((t) => {
-        const state = taskState(t, runningId);
-        const id = t.id ? idChip(t.id, { status: state === 'blocked' ? 'fail' : state }) : statusDot('todo');
-        const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? '';
-        return `<li>${id}<span class="lg-left-text">${parseInline(t.desc)}</span><span class="lg-left-where">${escapeHtml(where)}</span></li>`;
-    }).join('');
-    return `<section class="lg-left" aria-label="What is left"><p class="lg-left-head">${started ? `${plural(open.length, 'task')} left` : 'Next'}</p>` +
-        `<ul>${rows}</ul>${rest ? `<p class="lg-left-more">+${rest} more</p>` : ''}</section>`;
+/** The one task to look at now: the running one, else the first that nothing blocks. */
+function nextTask(model: LgTasksModel): string {
+    const open = model.tasks.filter((t) => !t.done);
+    const t = open.find((task) => taskState(task, runningId) === 'running') ?? open.find((task) => !task.blocked) ?? open[0];
+    if (!t) return '';
+    const state = taskState(t, runningId);
+    const id = t.id ? idChip(t.id, { status: state === 'blocked' ? 'fail' : state }) : statusDot('todo');
+    const where = t.phaseStory ?? model.phases.find((p) => p.tasks.includes(t))?.label ?? '';
+    return `<p class="lg-next"><strong>Next</strong>${id}<span class="lg-next-text">${parseInline(t.desc)}</span><span class="lg-next-where">${escapeHtml(where)}</span></p>`;
 }
 
 function tasksHeader(model: LgTasksModel): string {
@@ -100,7 +92,7 @@ function tasksHeader(model: LgTasksModel): string {
     return `<div class="lg-tasks-header">` +
         `<div class="lg-tasks-summary"><span class="lg-tasks-count"><strong>${c.done} of ${c.total}</strong> tasks done${model.phases.length ? ` · ${plural(model.phases.length, 'phase')}` : ''}</span>${live}</div>` +
         `<div class="lg-bar" role="img" aria-label="${attr(label)}">${segments(model.tasks)}</div>` +
-        whatIsLeft(model, c.done + c.running > 0) +
+        nextTask(model) +
         (filters || button ? `<div class="lg-tasks-controls">${filters}${button}</div>` : '') +
         `<p class="lg-tasks-none" hidden>Every task of this story is done.</p></div>`;
 }
@@ -163,7 +155,7 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
         p.files.length ? `<span class="lg-phase-files" title="${p.files.map(attr).join('&#10;')}">${plural(p.files.length, 'file')}</span>` : '',
     ].filter(Boolean).join(' · ');
     const goal = p.goal ? `<p class="lg-phase-goal"><span>Goal</span> ${parseInline(p.goal)}</p>` : '';
-    return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ''}${done ? '' : 'open'}>` +
+    return `<details class="lg-phase line" data-line="${at}" data-phase="${attr(p.key)}" data-state="${state}" ${p.story ? `data-story="${attr(p.story)}" ` : ''}${done ? '' : 'open'}${idColumn(...(active?.phases ?? [p]).map((each) => each.story ? chipChars(each.story) : textChars(each.label)))}>` +
         `<summary class="lg-phase-head"><span class="lg-phase-lane">${lane}</span>` +
         `<span class="lg-phase-title">${codicon('chevron-right')}<span class="lg-phase-name line-content" id="phase-${attr(p.key)}" data-toc="">${parseInline(p.title)}</span>${phaseChips(p)}</span>${progress}</summary>` +
         addButton(at, `phase ${p.key}: ${p.title}`) +
@@ -249,8 +241,8 @@ function dependencyChain(body: string[], model: LgTasksModel): string | null {
     if (known === 0) return null;
     const notes = bullets.filter((_, i) => i !== arrow).map((b) => `<li>${parseInline(b)}</li>`).join('');
     const arrowIcon = `<span class="lg-arrow" aria-hidden="true">${codicon('arrow-right')}</span>`;
-    return `<div class="lg-chain" data-toc="Execution order">${sectionHeading('Execution order', out.length)}` +
-        `<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ''}</div>`;
+    const chain = `<div class="lg-chain-steps">${out.join(arrowIcon)}</div>${notes ? `<ul class="lg-chain-notes">${notes}</ul>` : ''}`;
+    return `<div class="lg-chain" data-toc="Execution order">${foldSection(sectionHeading('Execution order', out.length), chain)}</div>`;
 }
 
 /** Rewrite a tasks.md document into Ledger component lines; any other document passes through unchanged. */
@@ -380,7 +372,7 @@ export function renderTaskRow(input: TaskRowInput): string {
     const storyChip = outside
         ? `<span class="lg-chip lg-task-story" title="${attr(active?.stories.get(task.story!) ?? task.story!)}">${escapeHtml(task.story!)}</span>`
         : '';
-    const idMark = task.id ? `<span class="lg-chip lg-task-id">${stateIcon(state)}${escapeHtml(task.id)}</span>` : '';
+    const idMark = task.id ? `<span class="lg-chip lg-task-id">${escapeHtml(task.id)}</span>` : '';
     const files = task.files.map((f) =>
         `<button type="button" class="file-ref lg-chip lg-file" data-filename="${attr(f)}" title="${attr(f)}"><code>${escapeHtml(f.split('/').pop() ?? f)}</code></button>`).join('');
     const waits = task.waitsOn ? `<span class="lg-task-waits">waits on ${escapeHtml(task.waitsOn)}</span>` : '';

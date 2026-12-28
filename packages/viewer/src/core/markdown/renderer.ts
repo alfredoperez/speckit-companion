@@ -30,7 +30,7 @@ import { renderCallsCard } from './callsCard';
 import { NOTE_LINE, indexScreens, renderScreenBlock } from './screenCard';
 import { isCodeCardInfo, renderCodeCard } from './codeCard';
 import { renderStatesCard } from './statesCard';
-import { diffLines, isDiff } from './diff';
+import { diffHtml, isDiff } from './diff';
 import { preprocessPlan } from './ledger/plan';
 import { preprocessSpecLedger, SPEC_LEDGER_LINE } from './ledger/specDoc';
 import { isReviewDocLine, markUnverified, preprocessOptions, preprocessReviewFirst, preprocessVerifyChecklist, resetReviewDocLines } from './ledger/reviewDocs';
@@ -402,7 +402,7 @@ export function renderMarkdown(markdown: string): string {
                 for (let at = noteAt; isCodeCard && at < lines.length; at++) {
                     const pin = lines[at]!.match(PIN_LINE);
                     if (!pin) break;
-                    pins.push({ line: Number(pin[1]!), text: pin[2]!.trim(), sourceLine: sourceLineOf[at] ?? 0, source: lines[at]! });
+                    pins.push({ line: Number(pin[1]!), word: pin[2], text: pin[3]!.trim(), sourceLine: sourceLineOf[at] ?? 0, source: lines[at]! });
                 }
                 const block = inTemplateNote ? null : renderBlockFence(blockName, codeText, codeBlockInfo, {
                     firstLine: codeFirstLine, note, pins, rawTitle: codeRawTitle, numberedNotes: numbered.map((at) => lines[at]!), wrapLine: wrapComponentLine,
@@ -416,7 +416,7 @@ export function renderMarkdown(markdown: string): string {
                     const mermaidId = `mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
                     html += `<div class="mermaid-container"><pre class="mermaid" id="${mermaidId}">${escapeHtml(codeText)}</pre></div>\n`;
                 } else if (isDiff(codeBlockLang)) {
-                    html += `<pre class="code-block" data-language="diff"><code class="rp-diff">${diffLines(codeText)}</code></pre>\n`;
+                    html += `<pre class="code-block" data-language="diff">${diffHtml(codeText)}</pre>\n`;
                 } else if (isTreeStructure(codeText) || codeBlockLang === 'text' || codeBlockLang === 'plaintext' || codeBlockLang === '') {
                     // Tree structure or plain text — light coloring for real trees.
                     const body = isTreeStructure(codeText) ? highlightTree(codeText) : escapeHtml(codeText);

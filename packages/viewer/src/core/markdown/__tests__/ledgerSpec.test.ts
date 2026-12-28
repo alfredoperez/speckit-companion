@@ -93,7 +93,7 @@ describe('Ledger spec document', () => {
         const out = preprocessSpecLedger(SPEC);
         it('titles the page with what the header says, and no counts', () => {
             expect(out).toContain('<h1 class="lg-sp-title" id="new-monitor-interface">New Monitor Interface</h1>');
-            expect(lines(out, 'lg-sp-header')[0]!.replace(/<[^>]+>/g, '')).toBe('New Monitor Interface002-new-ui · Created 2026-10-09 · Clarified');
+            expect(lines(out, 'lg-sp-header')[0]!.replace(/<[^>]+>/g, '')).toBe('New Monitor Interface002-new-ui · Created Oct 9, 2026 · Clarified');
             expect(out).not.toContain('2 stories');
         });
         it('lists each story with a jump link and priority', () => {
@@ -128,7 +128,7 @@ describe('Ledger spec document', () => {
             const heads = [...out.matchAll(/<h2 class="lg-heading">(.*?)<\/h2>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, ''));
             expect(heads).toEqual([
                 'User stories 2 · one is P1', 'Edge cases 2', 'Requirements 3', 'Key entities 1',
-                'Success criteria 2 · 1 withdrawn', 'Assumptions 1', 'Clarifications 2 · session 2026-10-09 · 1 open',
+                'Success criteria 2 · 1 withdrawn', 'Assumptions 1', 'Clarifications 2 · session Oct 9, 2026 · 1 open',
             ]);
             expect(out).not.toContain('User Scenarios');
         });
@@ -222,9 +222,9 @@ describe('Ledger spec document', () => {
             setSpecLedgerTasks('- [ ] T001 [US1] build FR-001\n- [x] T002 test FR-002\n- [ ] T003 wire FR-002');
             const rows = lines(preprocessSpecLedger(SPEC), 'lg-sp-req ');
             expect(rows[0]).not.toContain('Covered');
-            expect(rows[0]).toContain('0/1 task');
+            expect(rows[0]).toContain('0 of 1 task');
             expect(rows[1]).not.toContain('Covered');
-            expect(rows[1]).toContain('1/2 tasks');
+            expect(rows[1]).toContain('1 of 2 tasks');
         });
         it('keeps no status lane on a row with no status', () => {
             expect(lines(out, 'lg-sp-req ')[1]).not.toContain('lg-sp-trail');

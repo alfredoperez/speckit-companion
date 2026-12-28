@@ -121,12 +121,14 @@
 }
 
 #markdown-content .code-row {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: var(--sk-space-3);
   padding: 0 40px 0 var(--sk-space-3);
   font-family: var(--sk-font-mono);
   font-size: 12px;
+  letter-spacing: 0;
   line-height: var(--sk-leading-relaxed);
 }
 
@@ -172,20 +174,60 @@
   contain: inline-size;
 }
 
+/* A note's row keeps the code's font, so 1ch is one column of the line above it. */
+#markdown-content :is(.code-pin, .code-word) {
+  --word-x: calc(var(--sk-space-3) + var(--code-num-w) + var(--sk-space-3) + var(--from) * 1ch);
+}
+
+#markdown-content .code-word {
+  position: absolute;
+  bottom: 1px;
+  left: var(--word-x);
+  width: calc(var(--length) * 1ch);
+  border-bottom: 1px solid var(--sk-code-text);
+}
+
 #markdown-content .code-pin {
-  margin: var(--sk-space-1) 40px var(--sk-space-1) calc(var(--sk-space-3) + var(--code-num-w) + var(--sk-space-3));
-  padding: var(--sk-space-1) var(--sk-space-3);
-  background: color-mix(in srgb, var(--sk-code-text) 10%, var(--sk-bg-code));
-  border-radius: var(--sk-radius-sm);
+  --pin-bg: color-mix(in srgb, var(--sk-code-text) 10%, var(--sk-bg-code));
+  --pin-edge: color-mix(in srgb, var(--sk-code-text) 32%, var(--sk-bg-code));
+  position: relative;
+  padding: 9px 40px var(--sk-space-2) min(var(--word-x), 100cqw - min(360px, 100cqw - var(--sk-space-3)));
+  font-family: var(--sk-font-mono);
+  font-size: 12px;
+}
+
+#markdown-content .code-pin-text {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: var(--sk-space-1) 10px;
+  border: 1px solid var(--pin-edge);
+  border-radius: var(--sk-radius-md);
+  background: var(--pin-bg);
+  overflow-wrap: anywhere;
   font-family: var(--sk-font-family);
   font-size: var(--sk-text-sm);
   font-weight: 400;
   color: var(--sk-code-text);
 }
 
+/* The arrow stands under the middle of the word, and stops short of the box's corners. */
+#markdown-content .code-pin::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: clamp(var(--sk-space-5), var(--word-x) + max(var(--length) * 0.5ch, 12px) - 4px, 100cqw - 60px);
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: solid var(--pin-edge);
+  border-width: 1px 0 0 1px;
+  background: var(--pin-bg);
+  transform: rotate(45deg);
+}
+
 @media (max-width: 480px) {
   #markdown-content .code-head { flex-wrap: wrap; }
-  #markdown-content .code-pin { margin-left: var(--sk-space-3); }
 }
 
 #markdown-content .code-pin strong,

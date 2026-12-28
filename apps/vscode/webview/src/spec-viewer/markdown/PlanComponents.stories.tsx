@@ -73,6 +73,7 @@ export const ProjectTree: Story = {
             'src/',
             '├── settings.rs          # MODIFY: Add pager and pagers fields',
             '├── pager.rs             # NEW: Pager configuration and selection logic',
+            '├── legacy_pager.rs      # DELETED: Replaced by pager/',
             '└── pager/',
             '    ├── mod.rs           # Module exports',
             '    └── tests.rs         # NEW: Unit tests',
@@ -254,7 +255,7 @@ const CODE_PINS = [
     '        return null;',
     '    }',
     '```',
-    'pin 45: an empty string is the renderer saying "not mine", and the fence stays plain code.',
+    'pin 45 `render`: an empty string is the renderer saying "not mine", and the fence stays plain code.',
     'pin 47: a renderer that throws never takes the page down with it.',
 ].join('\n');
 

@@ -114,18 +114,20 @@ export function activeDurationMs(
 }
 
 /**
- * Format an ISO timestamp as a compact absolute date+time (e.g. "May 21, 14:32").
+ * Format an ISO timestamp as a compact absolute date+time (e.g. "May 21, 2026, 14:32").
  * Used for the PHASES card overall start/end header. Invalid input → "unknown".
  */
 export function formatAbsolute(iso: string): string {
     if (!iso) return 'unknown';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return 'unknown';
-    return d.toLocaleString(undefined, {
+    return d.toLocaleString('en-US', {
         month: 'short',
         day: 'numeric',
+        year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
+        hourCycle: 'h23',
     });
 }
 

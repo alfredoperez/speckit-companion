@@ -10,7 +10,7 @@ export interface ExtractedBlock {
 }
 
 const CARD_FENCE = /^(calls(\s|$)|\S+\s+(sketch\s+\S|\S+:\d+-\d+(\s|$)))/i;
-const PIN_LINE = /^\s*pin\s+\d+:/i;
+const PIN_LINE = /^\s*pin\s+\d+(?:\s+`[^`]+`)?\s*:/i;
 
 /** Index of the opening line of the `calls` or code card fence that holds line `idx` strictly inside it, or -1. */
 function openCardFence(lines: string[], idx: number): number {

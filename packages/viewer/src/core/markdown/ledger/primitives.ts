@@ -43,6 +43,20 @@ export function sectionHeading(label: string, count?: number, tail = ''): string
     return `<h2 class="lg-heading">${escapeHtml(label)}${number}${news}</h2>`;
 }
 
+/** A section whose heading has a count: it folds, and starts open. */
+export function foldSection(heading: string, body: string): string {
+    return `<details open><summary>${heading}</summary>${body}</details>`;
+}
+
+/** How wide an id is, in characters: as text, and inside its chip. */
+export const textChars = (id: string): number => id.length;
+export const chipChars = (id: string): number => id.length + 1.5;
+
+/** Style attribute (leading space included) that fits a list's id column to its widest id. */
+export function idColumn(...chars: number[]): string {
+    return ` style="--sk-ledger-lane-id:${Math.max(1, ...chars) / 2}em"`;
+}
+
 /** A tail is news only when it covers some rows and not all: "1 withdrawn", never "0 withdrawn" or "5 unconfirmed" of 5. */
 export function partOf(n: number, total: number, words: string): string {
     return n > 0 && n < total ? words : '';

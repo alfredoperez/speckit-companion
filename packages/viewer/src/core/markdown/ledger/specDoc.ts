@@ -10,7 +10,8 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { idChip, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, type Family, type Status } from './primitives';
+import { formatReportDate } from '../../reports/reportMeta';
+import { chipChars, foldSection, idChip, idColumn, partOf, priorityMark, refAnchor, sectionHeading, slugForId, statusDot, textChars, type Family, type Status } from './primitives';
 import { renderRequest } from './request';
 import {
     emptyModel, idsIn, inputEnd, isSpecDocument, parseTasks, scenarioFor, splitScenario, unwrapInput,
@@ -48,11 +49,14 @@ const ANCHOR_KIND: [string, Family, string][] = [
     ['lg-sp-assume', 'guard', 'Assumption'],
 ];
 
-function root(cls: string, inner: string, id?: string): string {
+/** `column` is the row's id column, sized over its whole list so every row of it lines up. */
+function root(cls: string, inner: string, id?: string, column = ''): string {
     const kind = ANCHOR_KIND.find(([c]) => cls.split(' ').includes(c));
     const anchor = id ? ` ${refAnchor(id, kind ? { family: kind[1], label: kind[2] } : {})}` : '';
-    return `<div class="lg-sp ${cls}"${anchor}><div class="lg-sp-grid">${inner}</div></div>`;
+    return `<div class="lg-sp ${cls}"${anchor}><div class="lg-sp-grid"${column}>${inner}</div></div>`;
 }
+
+const columnFor = (rows: { id: string }[], chars = textChars): string => idColumn(...rows.map((row) => chars(row.id)));
 
 /** Names the file line a comment on this row goes to, for a row the page draws away from its place in the file. */
 function from(html: string, line: string): string {
@@ -118,7 +122,7 @@ function slug(text: string): string {
 }
 
 export function renderSpecHeader(model: SpecModel): string {
-    const meta = [model.branch, model.created ? `Created ${model.created}` : ''].filter(Boolean)
+    const meta = [model.branch, model.created ? `Created ${formatReportDate(model.created) ?? model.created}` : ''].filter(Boolean)
         .map((text) => `<span>${escapeHtml(text)}</span>`).concat(model.status ? `<span class="lg-sp-statuschip">${escapeHtml(model.status)}</span>` : '').filter(Boolean).join(' · ');
     return root('lg-sp-header',
         `<h1 class="lg-sp-title" id="${slug(model.title) || 'spec'}">${inl(model.title)}</h1>` +
@@ -145,7 +149,9 @@ export function renderStoryIndex(model: SpecModel): string {
         return `<a class="lg-sp-index-row" href="#${slugForId(s.id)}" data-ref="${escapeHtml(s.id)}"><span class="lg-fam-story"><span class="lg-chip">${escapeHtml(s.id)}</span></span>` +
             `<span class="lg-sp-rowtitle">${inl(s.title)}</span>${trailLane(s.priority ? priorityMark(s.priority) : '')}</a>`;
     }).join('');
-    return `<div class="lg-sp lg-sp-index" data-toc="User stories">${sectionHeading('User stories', model.stories.length, tail)}${rows && `<div class="lg-sp-grid">${rows}</div>`}</div>`;
+    const heading = sectionHeading('User stories', model.stories.length, tail);
+    const list = `<div class="lg-sp-grid"${columnFor(model.stories, chipChars)}>${rows}</div>`;
+    return `<div class="lg-sp lg-sp-index" data-toc="User stories">${rows ? foldSection(heading, list) : heading}</div>`;
 }
 
 /* ---------- story card ---------- */
@@ -186,7 +192,7 @@ export function renderStoryCard(story: SpecStory, model: SpecModel): string {
         `<div class="lg-sp-body"><div class="lg-sp-titlerow"><h3 class="lg-sp-storytitle">${inl(story.title)}</h3>${trail}</div>` +
         `${story.desc ? `<div class="lg-sp-desc">${inl(story.desc)}</div>` : ''}${why}${test}` +
         `${shown}${fold}${links.length ? `<div class="lg-sp-links">${links.join('')}</div>` : ''}</div>`,
-        story.id);
+        story.id, columnFor(model.stories, chipChars));
 }
 
 /* ---------- requirement, criteria ---------- */
@@ -207,14 +213,14 @@ export function renderRequirement(id: string, text: string, model: SpecModel): s
     const missing = t.length === 0 && tasks.some((task) => task.refs.some((ref) => !/^(?:SC|US)-/.test(ref)));
     let trail = '';
     if (t.length && done === t.length) trail = `${status('done', 'Covered')}<span class="lg-sp-note">${plural(t.length, 'task')}</span>`;
-    else if (t.length) trail = `${status('todo', 'Planned')}<span class="lg-sp-note">${done}/${plural(t.length, 'task')}</span>`;
+    else if (t.length) trail = `${status('todo', 'Planned')}<span class="lg-sp-note">${done} of ${plural(t.length, 'task')}</span>`;
     else if (missing) trail = status('warn', 'Untested');
     const by = referencedBy(id, model);
     const gap = missing ? ' <span class="lg-sp-note">· no task builds it</span>' : '';
     return root('lg-sp-row lg-sp-req lg-fam-req',
         `<span class="lg-sp-id">${escapeHtml(id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeModals(inl(text))}</span>${by || gap ? `<span class="lg-sp-sub">${by}${gap}</span>` : ''}</span>` +
-        trailLane(trail), id);
+        trailLane(trail), id, columnFor(model.reqs));
 }
 
 export function renderUnresolved(id: string, model: SpecModel): string {
@@ -223,7 +229,7 @@ export function renderUnresolved(id: string, model: SpecModel): string {
     return root('lg-sp-row lg-sp-unresolved',
         `<span class="lg-sp-id lg-sp-id--missing">${escapeHtml(id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text">${escapeHtml(named)}</span><span class="lg-sp-sub">Not a link: there is nowhere to jump to.</span></span>` +
-        '<span class="lg-sp-trail"><span class="lg-sp-note">unresolved</span></span>');
+        '<span class="lg-sp-trail"><span class="lg-sp-note">unresolved</span></span>', undefined, columnFor([...model.reqs, { id }]));
 }
 
 export function renderCriterion(id: string, text: string, model: SpecModel): string {
@@ -234,7 +240,7 @@ export function renderCriterion(id: string, text: string, model: SpecModel): str
     return root(`lg-sp-row lg-sp-sc lg-fam-req${withdrawn ? ' lg-sp-withdrawn' : ''}`,
         `<span class="lg-sp-id">${escapeHtml(id)}</span>` +
         `<span class="lg-sp-main"><span class="lg-sp-text">${withdrawn ? body : emphasizeNumbers(body)}</span>${sub}</span>` +
-        trailLane(withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ''), id);
+        trailLane(withdrawn ? '<span class="lg-sp-note">withdrawn</span>' : ''), id, columnFor(model.criteria));
 }
 
 /* ---------- edge cases, assumptions, entities ---------- */
@@ -248,7 +254,7 @@ export function renderEdge(edge: SpecEdge, model: SpecModel): string {
         idLane(edge.id) +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(edge.trigger)}</span>` +
         `${edge.outcome ? `<span class="lg-sp-sub">→ ${inl(edge.outcome)}</span>` : ''}</span>` +
-        trailLane(trail), edge.id);
+        trailLane(trail), edge.id, columnFor(model.edges));
 }
 
 export function renderAssumption(a: SpecAssumption, model: SpecModel): string {
@@ -259,7 +265,7 @@ export function renderAssumption(a: SpecAssumption, model: SpecModel): string {
     return root('lg-sp-row lg-sp-assume lg-fam-guard',
         idLane(id) +
         `<span class="lg-sp-main"><span class="lg-sp-text">${emphasizeNumbers(inl(text))}</span></span>` +
-        trailLane(trail), id);
+        trailLane(trail), id, columnFor(model.assumptions));
 }
 
 export function renderEntity(name: string, desc: string, model: SpecModel): string {
@@ -269,7 +275,7 @@ export function renderEntity(name: string, desc: string, model: SpecModel): stri
     return root('lg-sp-row lg-sp-entity lg-fam-data',
         '<span class="lg-sp-id"><i class="lg-sp-square"></i></span>' +
         `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(name)}</span>${desc ? `<span class="lg-sp-sub">${inl(desc)}</span>` : ''}</span>` +
-        trailLane(used));
+        trailLane(used), undefined, idColumn());
 }
 
 /* ---------- clarifications ---------- */
@@ -278,16 +284,14 @@ export function renderClarifications(model: SpecModel): string[] {
     return model.sessions.map((session) => {
         const answered = session.items.filter((q) => q.a !== undefined).length;
         const open = session.items.length - answered;
+        const column = columnFor(session.items.map((q) => ({ id: `Q${q.n}` })));
         const rows = session.items.map((q) => {
-            const refs = q.a ? idsIn(q.a) : [];
-            const trail = q.a !== undefined
-                ? `${status('done', 'Answered')}${refs.length ? `<span class="lg-sp-note">${chips(refs, 3)}</span>` : ''}`
-                : status('warn', 'Open');
+            const trail = q.a !== undefined ? status('done', 'Answered') : status('warn', 'Open');
             const body = q.a !== undefined ? `<span class="lg-sp-answer">${inl(q.a)}</span>` : '<span class="lg-sp-sub">No answer yet.</span>';
-            return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"><span class="lg-sp-id">Q${q.n}</span>` +
+            return `<div class="lg-sp-row lg-sp-clar"><div class="lg-sp-grid"${column}><span class="lg-sp-id">Q${q.n}</span>` +
                 `<span class="lg-sp-main"><span class="lg-sp-text lg-sp-strong">${inl(q.q)}</span>${body}</span><span class="lg-sp-trail">${trail}</span></div></div>`;
         }).join('');
-        const news = [session.date ? `session ${session.date}` : '', open ? `${open} open` : ''].filter(Boolean).join(' · ');
+        const news = [session.date ? `session ${formatReportDate(session.date) ?? session.date}` : '', open ? `${open} open` : ''].filter(Boolean).join(' · ');
         const summary = sectionHeading('Clarifications', session.items.length, news);
         return `<div class="lg-sp lg-sp-clars lg-fam-decision" data-toc="Clarifications"><details class="lg-sp-clarfold"${open || session.items.length === 1 ? ' open' : ''}><summary>${summary}</summary>${rows}</details></div>`;
     });

@@ -237,7 +237,7 @@ export const A1SpecJustSpecified: Story = {
                     workflowPhase: 'specify',
                     badgeText: 'SPECIFIED',
                 }}
-                vs={vsFromContext(ctxSpecified, pauseFooter('Plan'), {
+                vs={vsFromContext(ctxSpecified, pauseFooter('Run plan'), {
                     steps: steps('completed', 'not-started', 'not-started', 'not-started'),
                 })}
             />
@@ -267,7 +267,7 @@ export const A1bRequirements: Story = {
                         workflowPhase: 'specify',
                         badgeText: 'SPECIFIED',
                     }}
-                    vs={vsFromContext(ctxSpecified, pauseFooter('Plan'), {
+                    vs={vsFromContext(ctxSpecified, pauseFooter('Run plan'), {
                         steps: steps('completed', 'not-started', 'not-started', 'not-started'),
                     })}
                 />
@@ -345,7 +345,7 @@ export const A3PlannedFooterReadsTasks: Story = {
                     workflowPhase: 'plan',
                     badgeText: 'PLANNED',
                 }}
-                vs={vsFromContext(ctxPlanned, pauseFooter('Tasks'), {
+                vs={vsFromContext(ctxPlanned, pauseFooter('Run tasks'), {
                     steps: steps('completed', 'completed', 'not-started', 'not-started'),
                 })}
             />
@@ -371,7 +371,7 @@ export const A3bPlanDeletedWhileOpen: Story = {
                     badgeText: 'PLANNED',
                     removedDocument: 'Plan',
                 }}
-                vs={vsFromContext(ctxPlanned, pauseFooter('Tasks'), {
+                vs={vsFromContext(ctxPlanned, pauseFooter('Run tasks'), {
                     steps: steps('completed', 'completed', 'not-started', 'not-started'),
                 })}
             />
@@ -398,7 +398,7 @@ export const A4TasksNoneChecked: Story = {
                     specStatus: 'ready-to-implement',
                     badgeText: 'READY TO IMPLEMENT',
                 }}
-                vs={vsFromContext(ctxPlanned, pauseFooter('Implement'), {
+                vs={vsFromContext(ctxPlanned, pauseFooter('Run implement'), {
                     status: 'ready-to-implement',
                     activeStep: 'tasks',
                     steps: steps('completed', 'completed', 'completed', 'not-started'),

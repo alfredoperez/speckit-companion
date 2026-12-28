@@ -64,7 +64,7 @@ Except in Turbo, the Companion command sizes the change before it writes the spe
 
 A migration, deleted stored data, a contract other code depends on or a request that breaks a constitution rule is sized normal whatever its file count, so a risky change never skips plan and tasks, even when you ask for simple. A simple change still runs the required hooks other extensions put on plan and tasks, and names the optional ones it skipped. The verdict shows on [the Overview](/docs/results/the-overview) as a line such as `Simple, about 6 files and 8 tasks expected`.
 
-When specify settles, **Specification** is checked in the rail, the badge reads **Specified**, and the footer offers **Plan**. After a simple verdict, Plan and Tasks are checked too and the footer offers **Implement**.
+When specify settles, **Specification** is checked in the rail, the badge reads **Specified**, and the footer offers **Run plan**. After a simple verdict, Plan and Tasks are checked too and the footer offers **Run implement**.
 
 <DocFigure
   src="live-step-specify.png"
@@ -76,14 +76,14 @@ When specify settles, **Specification** is checked in the rail, the badge reads 
 
 <Actions>
   <CodeLine command="/speckit.companion.plan" prompt={false} />
-  <p>Or press <strong>Plan</strong> in the viewer footer.</p>
+  <p>Or press <strong>Run plan</strong> in the viewer footer.</p>
 </Actions>
 
 Plan always writes `plan.md`: a summary, a check against the constitution, and the project structure. The Companion command adds `research.md`, `data-model.md` and `contracts/` only when the size of the change warrants them, and can draw parts of the plan as [plan blocks](/docs/steps/plan-blocks).
 
 [Optional nodes](#optional-nodes) add more: a **Decisions needed** card near the top, the approach with the ones it skipped, and a do-this, see-that list to check by hand. **Verify it by hand**, in Implement, writes that list to its own `verify.md`, where [you mark each step](#checking-by-hand). The viewer draws each section when it is there and shows nothing when it is not.
 
-When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Tasks**.
+When plan settles, **Plan** is checked, the badge reads **Planned**, the supporting documents sit beside Plan in the rail, and the footer offers **Run tasks**.
 
 <DocFigure
   src="live-step-plan.png"
@@ -97,12 +97,12 @@ When plan settles, **Plan** is checked, the badge reads **Planned**, the support
 
 <Actions>
   <CodeLine command="/speckit.companion.tasks" prompt={false} />
-  <p>Or press <strong>Tasks</strong> in the viewer footer.</p>
+  <p>Or press <strong>Run tasks</strong> in the viewer footer.</p>
 </Actions>
 
 Tasks writes `tasks.md`, a checklist in the order the work has to happen. The Companion command makes one phase per user story after a shared setup, and splits each phase into waves. Tasks inside a wave don't depend on each other, and a wave has to finish before the next one starts. [The viewer and sidebar](/docs/navigate/viewer-and-sidebar) explains the markers on each task.
 
-When tasks settles, **Tasks** is checked, the badge reads **Tasks Created**, and the footer offers **Implement**.
+When tasks settles, **Tasks** is checked, the badge reads **Tasks Created**, and the footer offers **Run implement**.
 
 <DocFigure
   src="live-step-tasks.png"
@@ -120,7 +120,7 @@ It needs a GitHub remote and the GitHub MCP server in your assistant. Companion 
 
 <Actions>
   <CodeLine command="/speckit.companion.implement" prompt={false} />
-  <p>Or press <strong>Implement</strong> in the viewer footer.</p>
+  <p>Or press <strong>Run implement</strong> in the viewer footer.</p>
 </Actions>
 
 Implement works through `tasks.md` and writes the code. In the Companion workflow a clean requirements check completes the spec. Otherwise it ends at **Implemented** and hands off to converge, which decides whether the spec is done. It writes no document of its own, so it has no tab in the rail and its progress shows on the Tasks tab: a live percentage counted from the checked boxes. In the sidebar, the spec's row shows the last finished task and how long ago, like `T004 · 2h ago`.

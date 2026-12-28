@@ -110,7 +110,7 @@ export const Specified: Story = {
     name: 'Specified',
     render: () => {
         navState.value = mockNavState({ specStatus: 'specified' });
-        viewerState.value = baseViewerState('specified', 'specify', pauseFooter('Plan'));
+        viewerState.value = baseViewerState('specified', 'specify', pauseFooter('Run plan'));
         return <FooterActions initialSpecStatus="specified" />;
     },
 };
@@ -119,7 +119,7 @@ export const SpecifiedWithRefine: Story = {
     name: 'Specified With Refine',
     render: () => {
         navState.value = mockNavState({ specStatus: 'specified' });
-        viewerState.value = baseViewerState('specified', 'specify', pauseFooter('Plan'));
+        viewerState.value = baseViewerState('specified', 'specify', pauseFooter('Run plan'));
         return <FooterWithRefine status="specified" />;
     },
 };
@@ -128,7 +128,7 @@ export const Planned: Story = {
     name: 'Planned',
     render: () => {
         navState.value = mockNavState({ specStatus: 'planned' });
-        viewerState.value = baseViewerState('planned', 'plan', pauseFooter('Tasks'));
+        viewerState.value = baseViewerState('planned', 'plan', pauseFooter('Run tasks'));
         return <FooterActions initialSpecStatus="planned" />;
     },
 };
@@ -137,7 +137,7 @@ export const PlannedWithRefine: Story = {
     name: 'Planned With Refine',
     render: () => {
         navState.value = mockNavState({ specStatus: 'planned' });
-        viewerState.value = baseViewerState('planned', 'plan', pauseFooter('Tasks'));
+        viewerState.value = baseViewerState('planned', 'plan', pauseFooter('Run tasks'));
         return <FooterWithRefine status="planned" />;
     },
 };
@@ -146,7 +146,7 @@ export const TasksCreated: Story = {
     name: 'Tasks Created',
     render: () => {
         navState.value = mockNavState({ specStatus: 'ready-to-implement' });
-        viewerState.value = baseViewerState('ready-to-implement', 'tasks', pauseFooter('Implement'));
+        viewerState.value = baseViewerState('ready-to-implement', 'tasks', pauseFooter('Run implement'));
         return <FooterActions initialSpecStatus="ready-to-implement" />;
     },
 };
@@ -155,7 +155,7 @@ export const TasksCreatedWithRefine: Story = {
     name: 'Tasks Created With Refine',
     render: () => {
         navState.value = mockNavState({ specStatus: 'ready-to-implement' });
-        viewerState.value = baseViewerState('ready-to-implement', 'tasks', pauseFooter('Implement'));
+        viewerState.value = baseViewerState('ready-to-implement', 'tasks', pauseFooter('Run implement'));
         return <FooterWithRefine status="ready-to-implement" />;
     },
 };
@@ -231,7 +231,7 @@ export const InFlightPlanning: Story = {
     name: 'In-flight — Planning',
     render: () => {
         navState.value = mockNavState({ specStatus: 'planning' });
-        viewerState.value = inFlightViewerState('planning', 'plan', pauseFooter('Tasks'));
+        viewerState.value = inFlightViewerState('planning', 'plan', pauseFooter('Run tasks'));
         return <FooterActions initialSpecStatus="planning" />;
     },
 };
@@ -240,7 +240,7 @@ export const InFlightTasking: Story = {
     name: 'In-flight — Tasking',
     render: () => {
         navState.value = mockNavState({ specStatus: 'tasking' });
-        viewerState.value = inFlightViewerState('tasking', 'tasks', pauseFooter('Implement'));
+        viewerState.value = inFlightViewerState('tasking', 'tasks', pauseFooter('Run implement'));
         return <FooterActions initialSpecStatus="tasking" />;
     },
 };
@@ -258,7 +258,7 @@ export const RunningNarrowMenu: Story = {
     name: 'In-flight — narrow menu open',
     render: () => {
         navState.value = mockNavState({ specStatus: 'planning' });
-        viewerState.value = inFlightViewerState('planning', 'plan', pauseFooter('Tasks'));
+        viewerState.value = inFlightViewerState('planning', 'plan', pauseFooter('Run tasks'));
         useLayoutEffect(() => {
             document.querySelector<HTMLButtonElement>('.action-wrap > button')?.click();
         }, []);
@@ -324,7 +324,7 @@ export const NarrowMenu: Story = {
 const sayMoreFooter: FooterEntry[] = [
     { id: 'regenerate', label: 'Regenerate', scope: 'step', tooltip: 'Re-run only the current step', words: 'optional' },
     {
-        id: 'approve', label: 'Implement', scope: 'step', tooltip: 'Approve this step and continue', words: 'optional',
+        id: 'approve', label: 'Run implement', scope: 'step', tooltip: 'Approve this step and continue', words: 'optional',
         parts: [
             { id: 'Phase 2: Foundational', label: 'Phase 2: Foundational, 2 open' },
             { id: 'Phase 3: User Story 1 - Pay by card (Priority: P1)', label: 'User Story 1 - Pay by card, 5 open' },

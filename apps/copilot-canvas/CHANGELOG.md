@@ -8,6 +8,10 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 - **See which workflow ran.** The **Overview** names the workflow, such as `turbo`, that built your spec. <!-- area: overview -->
 
+### Changed
+
+- **Calmer pages.** Long sections fold, each check is one line that opens, and the tasks page names only the next task. <!-- area: spec-viewer -->
+
 ## [0.44.0] - 2026-12-27
 
 ### Added

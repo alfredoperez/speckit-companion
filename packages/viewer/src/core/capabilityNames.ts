@@ -1,6 +1,8 @@
-/** `commands-living-load` reads as `Commands Living Load`. */
+const INITIALS = /^(ai|api|ci|cli|css|db|html|http|id|ide|sdk|sql|ui|url|ux)$/i;
+
+/** `commands-living-load` reads as `Commands Living Load`, and `viewer-ui` as `Viewer UI`. */
 export function readableName(name: string): string {
-    return name.split(/[-_]+/).filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    return name.split(/[-_]+/).filter(Boolean).map(w => INITIALS.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 }
 
 /** Drops the leading words every label shares, keeping at least one word per label. */

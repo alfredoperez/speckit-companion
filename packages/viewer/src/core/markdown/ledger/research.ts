@@ -5,7 +5,7 @@
  */
 
 import { escapeHtml, parseInline } from '../inline';
-import { codicon, idChip, partOf, refAnchor, sectionHeading, slugForId, statusDot } from './primitives';
+import { chipChars, codicon, foldSection, idChip, idColumn, partOf, refAnchor, sectionHeading, slugForId, statusDot } from './primitives';
 import type { Status } from './primitives';
 import { docKind, idsIn, mapSections, renderBlocks, splitFields, type SectionCtx } from './blocks';
 
@@ -152,7 +152,7 @@ export function decisionCard(d: Decision): string {
         .join(' ');
     const turned = d.alts.length;
     const alts = turned
-        ? `<details class="lg-turned"><summary>${turned} turned down${leans ? ` <span class="lg-turned__leans">leans on ${leans}</span>` : ''}</summary>` +
+        ? `<details class="lg-turned"><summary>${turned} turned down${leans ? ` <span class="lg-turned__leans">· leans on ${leans}</span>` : ''}</summary>` +
           `<ul class="lg-turned__list">${d.alts.map((a) => `<li><span class="lg-turned__x">${codicon('close')}</span><span class="lg-turned__name">${parseInline(a.name)}</span>${a.why ? `<span class="lg-turned__why">${parseInline(a.why)}</span>` : ''}</li>`).join('')}</ul></details>`
         : leans ? `<div class="lg-leans">leans on ${leans}</div>` : '';
 
@@ -178,7 +178,7 @@ export function decisionCard(d: Decision): string {
     const intro = d.intro.length ? `<div class="lg-decision__intro">${blocks(d.intro)}</div>` : '';
     const empty = !d.why.length && !turned && d.kind === 'decision' ? '<p class="lg-muted">No alternatives recorded. Nothing to unfold.</p>' : '';
 
-    return `<div class="lg-decision lg-fam-decision" ${refAnchor(d.id, { family: 'decision', status: st.status, label: d.kind === 'question' ? 'Question' : 'Decision' })} data-kind="${d.kind}" data-toc="${escapeHtml(`${d.id} ${d.title.replace(/[*`_]/g, '')}`).replace(/"/g, '&quot;')}">` +
+    return `<div class="lg-decision lg-fam-decision" ${refAnchor(d.id, { family: 'decision', status: st.status, label: d.kind === 'question' ? 'Question' : 'Decision' })} data-kind="${d.kind}" data-toc="${escapeHtml(`${d.id} ${d.title.replace(/[*`_]/g, '')}`).replace(/"/g, '&quot;')}"${idColumn(chipChars(d.id))}>` +
         `<div class="lg-decision__lane"><span class="lg-chip">${d.id}</span></div>` +
         `<div class="lg-decision__main"><div class="lg-decision__head"><span class="lg-decision__title">${parseInline(d.title)}</span><span class="lg-status">${statusDot(st.status)}${st.label}</span></div>` +
         `${body}${intro}${empty}${alts}</div></div>`;
@@ -191,7 +191,7 @@ export function decisionsStrip(list: Decision[]): string {
         const note = d.alts.length ? `${d.alts.length} turned down` : '';
         return `<a class="lg-strip__row" href="#${slugForId(d.id)}"><span class="lg-chip">${d.id}</span><span class="lg-strip__title">${escapeHtml(d.title.replace(/[*`]/g, ''))}</span><span class="lg-strip__meta">${note}</span></a>`;
     }).join('');
-    return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance">${sectionHeading('Decisions at a glance', list.length, news)}${rows}</div>`;
+    return `<div class="lg-strip lg-fam-decision" data-toc="Decisions at a glance"${idColumn(...list.map((d) => chipChars(d.id)))}>${foldSection(sectionHeading('Decisions at a glance', list.length, news), rows)}</div>`;
 }
 
 function followUps(s: SectionCtx): string | null {
@@ -200,7 +200,7 @@ function followUps(s: SectionCtx): string | null {
     if (!items.length) return null;
     const rows = items.map((t, i) =>
         `<div class="lg-follow"><span class="lg-chip">F${i + 1}</span><span class="lg-follow__text">${parseInline(t)}</span><span class="lg-status">${statusDot('todo')}Deferred</span></div>`).join('');
-    return `<div class="lg-followups" data-toc="Follow-ups">${sectionHeading('Follow-ups', items.length)}${rows}</div>`;
+    return `<div class="lg-followups" data-toc="Follow-ups"${idColumn(chipChars(`F${items.length}`))}>${foldSection(sectionHeading('Follow-ups', items.length), rows)}</div>`;
 }
 
 /** plan.md "Key decisions": bold-led bullets become decision cards. */

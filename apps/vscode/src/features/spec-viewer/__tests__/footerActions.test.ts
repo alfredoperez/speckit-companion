@@ -67,11 +67,11 @@ describe('footer determinism', () => {
         const planned = FOOTER_MATRIX.find(r => r.name === 'planned')!;
 
         const before = deriveViewerState(ctxFor(specified), 'specify', WORKFLOW_STEPS).footer;
-        expect(before.find(a => a.id === 'approve')?.label).toBe('Plan');
+        expect(before.find(a => a.id === 'approve')?.label).toBe('Run plan');
 
         // Simulate an on-disk advance specify→plan (another tool / sidebar).
         const after = deriveViewerState(ctxFor(planned), 'plan', WORKFLOW_STEPS).footer;
-        expect(after.find(a => a.id === 'approve')?.label).toBe('Tasks');
+        expect(after.find(a => a.id === 'approve')?.label).toBe('Run tasks');
     });
 
     it('surfaces closure controls and hides the forward action at the implemented gate', () => {

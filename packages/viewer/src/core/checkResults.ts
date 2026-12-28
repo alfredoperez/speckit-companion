@@ -24,12 +24,23 @@ export function checksSummary(checks: readonly ViewerVerification[]): string {
     return ORDER.filter(o => counts[o] > 0).map(o => `${counts[o]} ${o}`).join(' · ');
 }
 
+/** The lines a check printed, as the recorder kept them. */
+export const outputLines = (result: string): string[] => result.split(' · ');
+
+/** The test a failed check names in its output: a suite path, or a line its runner marked as failed. */
+function failedTest(result: string | undefined): string | undefined {
+    const marked = /^\s*(?:[●✕✗×]|FAIL(?:ED)?:?)\s+/;
+    const line = outputLines(result ?? '').find(text => marked.test(text) || text.includes(' › '));
+    return line?.replace(marked, '').trim();
+}
+
 /** The first thing a row says about a check that was run; undefined for a reported one. */
 export function checkResultLine(check: ViewerVerification): { word: string; rest: string } | undefined {
     const seconds = check.durationSeconds;
     const took = seconds === undefined ? '' : formatElapsed(seconds * 1000);
+    const test = failedTest(check.result);
     switch (checkOutcome(check)) {
-        case 'failed': return { word: 'Failed', rest: `${took && ` after ${took}`}, exit code ${check.exitCode}` };
+        case 'failed': return { word: 'Failed', rest: `${took && ` after ${took}`}${test ? ` · ${test}` : ''}` };
         case 'passed': return { word: 'Passed', rest: took && ` in ${took}` };
         case 'ran': return { word: 'Ran', rest: check.result ? '' : ', result not recorded' };
         default: return undefined;

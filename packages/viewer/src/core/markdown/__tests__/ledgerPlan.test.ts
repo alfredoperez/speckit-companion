@@ -162,6 +162,12 @@ describe('ProjectTree', () => {
         expect(out).not.toContain('```');
     });
 
+    it('marks a deleted file and counts it', () => {
+        const out = preprocessProjectTree(['## Project Structure', '', '```text', ...fence, '└── old_pager.rs   # DELETED: replaced by pager.rs', '```', ''].join('\n'));
+        expect(out).toContain('pl-tree-row--deleted');
+        expect(out).toContain('· 1 new · 1 modified · 1 deleted');
+    });
+
     it('works on 2-space indented trees without box characters', () => {
         const entries = parseTree(['speckit-extension/', '  scripts/', '    a.py   # new: splitter']);
         expect(entries!.map((e) => e.depth)).toEqual([0, 1, 2]);

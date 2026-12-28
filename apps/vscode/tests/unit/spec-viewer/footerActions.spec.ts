@@ -187,7 +187,7 @@ describe('Approve advance button across the lifecycle', () => {
         const actions = getFooterActions(ctx, WorkflowSteps.SPECIFY, WORKFLOW_STEPS, sh);
         const approve = actions.find(a => a.id === FooterActionIds.APPROVE);
         expect(approve).toBeDefined();
-        expect(approve!.label).toBe('Plan');
+        expect(approve!.label).toBe('Run plan');
     });
 
     it("stays visible at status='planned' so user can click Tasks", () => {
@@ -203,7 +203,7 @@ describe('Approve advance button across the lifecycle', () => {
         const actions = getFooterActions(ctx, WorkflowSteps.PLAN, WORKFLOW_STEPS, sh);
         const approve = actions.find(a => a.id === FooterActionIds.APPROVE);
         expect(approve).toBeDefined();
-        expect(approve!.label).toBe('Tasks');
+        expect(approve!.label).toBe('Run tasks');
     });
 
     it("stays visible at status='ready-to-implement' so user can click Implement", () => {
@@ -220,7 +220,7 @@ describe('Approve advance button across the lifecycle', () => {
         const actions = getFooterActions(ctx, WorkflowSteps.TASKS, WORKFLOW_STEPS, sh);
         const approve = actions.find(a => a.id === FooterActionIds.APPROVE);
         expect(approve).toBeDefined();
-        expect(approve!.label).toBe('Implement');
+        expect(approve!.label).toBe('Run implement');
     });
 
     it("hides at status='implemented' (last step done, no later step exists)", () => {
@@ -293,7 +293,7 @@ describe('In-flight footer (the screenshot scenario)', () => {
         };
         const actions = getFooterActions(ctx, WorkflowSteps.PLAN, WORKFLOW_STEPS, sh);
         const approve = actions.find(a => a.id === FooterActionIds.APPROVE);
-        expect(approve!.label).toBe('Tasks');
+        expect(approve!.label).toBe('Run tasks');
         expect(actions.map(a => a.id)).not.toContain(FooterActionIds.ARCHIVE);
     });
 
@@ -306,9 +306,9 @@ describe('In-flight footer (the screenshot scenario)', () => {
 
 describe('getApproveLabel', () => {
     it('returns next step label when one exists', () => {
-        expect(getApproveLabel('specify', WORKFLOW_STEPS)).toBe('Plan');
-        expect(getApproveLabel('plan', WORKFLOW_STEPS)).toBe('Tasks');
-        expect(getApproveLabel('tasks', WORKFLOW_STEPS)).toBe('Implement');
+        expect(getApproveLabel('specify', WORKFLOW_STEPS)).toBe('Run plan');
+        expect(getApproveLabel('plan', WORKFLOW_STEPS)).toBe('Run tasks');
+        expect(getApproveLabel('tasks', WORKFLOW_STEPS)).toBe('Run implement');
     });
 
     it('returns "Mark complete" for the final step', () => {
@@ -329,7 +329,7 @@ describe('getApproveLabel', () => {
             { name: 'specify', command: 'x' },
             { name: 'plan', command: 'y' },
         ];
-        expect(getApproveLabel('specify', stepsNoLabel)).toBe('Plan');
+        expect(getApproveLabel('specify', stepsNoLabel)).toBe('Run plan');
     });
 });
 
@@ -344,7 +344,7 @@ describe('getFooterActions Approve label is dynamic', () => {
         const actions = getFooterActions(ctx, WorkflowSteps.SPECIFY, WORKFLOW_STEPS, sh);
         const approve = actions.find(a => a.id === FooterActionIds.APPROVE);
         expect(approve).toBeDefined();
-        expect(approve!.label).toBe('Plan');
+        expect(approve!.label).toBe('Run plan');
     });
 
     it('keeps default "Approve" label when no workflow steps are passed', () => {

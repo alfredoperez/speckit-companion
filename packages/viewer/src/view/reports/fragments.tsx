@@ -1,6 +1,6 @@
 import { parseInline } from '../../core/markdown/inline';
 import { listItems, toBlocks } from '../../core/markdown/blocks';
-import { diffLines, isDiff } from '../../core/markdown/diff';
+import { diffHtml, isDiff } from '../../core/markdown/diff';
 
 export function Inline({ md }: { md: string }) {
     return <span dangerouslySetInnerHTML={{ __html: parseInline(md, false) }} />;
@@ -8,7 +8,7 @@ export function Inline({ md }: { md: string }) {
 
 export function CodeBlock({ language, code }: { language?: string; code: string }) {
     if (isDiff(language)) {
-        return <pre class="code-block" data-language="diff"><code class="rp-diff" dangerouslySetInnerHTML={{ __html: diffLines(code) }} /></pre>;
+        return <pre class="code-block" data-language="diff" dangerouslySetInnerHTML={{ __html: diffHtml(code) }} />;
     }
     return (
         <pre class="code-block" data-language={language || undefined}>

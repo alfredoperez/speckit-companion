@@ -381,6 +381,11 @@ class CodeBlockWarnings(Repo):
         self.assertEqual(self.rules(code("js src/server.mjs:1-1", "// header", pins=("pin 1: why.",) * 4)),
                          [("WARNING", "too-many-pins")])
 
+    def test_a_pin_may_name_a_word_of_its_line(self):
+        self.assertEqual(self.rules(code("ts sketch src/a.ts", "return render(body);", pins=("pin 1 `render`: why.",))), [])
+        self.assertEqual(self.rules(code("ts sketch src/a.ts", "return render(body);", pins=("pin 1 `draw`: why.",))),
+                         [("WARNING", "pin-word-not-found")])
+
     def test_the_first_line_that_is_not_a_pin_ends_the_pins(self):
         self.assertEqual(self.rules(code("ts sketch src/a.ts", "a", pins=("pin 1: why.", "note: x", "pin 9:"))), [])
 

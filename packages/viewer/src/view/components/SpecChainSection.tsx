@@ -2,6 +2,7 @@ import type { ViewerState } from '../../contract';
 import { layoutSpecChain, type ChainFold, type ChainRow } from '../../core/specChain';
 import { formatStatusLabel } from '../../core/statuses';
 import { onAction } from '../host';
+import { Badge } from './Badge';
 import { SectionHead } from './OverviewDossier';
 
 function Row({ row, open, status }: { row: ChainRow; open: boolean; status: unknown }) {
@@ -24,7 +25,7 @@ function Row({ row, open, status }: { row: ChainRow; open: boolean; status: unkn
             </span>
             <span class="spec-chain__meta">
                 {row.links && <span class="spec-chain__links">{row.links}</span>}
-                {typeof status === 'string' && status && <span class="spec-chain__status">{formatStatusLabel(status)}</span>}
+                {typeof status === 'string' && status && <span class="spec-chain__status"><Badge text={formatStatusLabel(status)} status={status} /></span>}
                 {row.replaced && <span class="sr-only">Replaced by a later spec</span>}
             </span>
         </li>
