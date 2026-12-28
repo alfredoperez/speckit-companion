@@ -4,6 +4,10 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ## [Unreleased]
 
+### Added
+
+- **See which workflow ran.** The **Overview** names the workflow, such as `turbo`, that built your spec. <!-- area: overview -->
+
 ## [0.44.0] - 2026-12-27
 
 ### Added

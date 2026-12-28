@@ -25,4 +25,4 @@ reads: [resolve-dir]
    [companion] Size: <simple|normal> (<reason>).
    ```
 
-   The reason is `this workflow runs changes as small`, `touches <the high-risk item>, so the full pipeline runs`, or `you asked for the full pipeline`.
+   The reason is `this workflow runs changes as small`, `risk not contained: touches <the high-risk item>, so the full pipeline runs`, or `you asked for the full pipeline`.

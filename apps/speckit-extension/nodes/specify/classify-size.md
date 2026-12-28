@@ -29,4 +29,13 @@ reads: [resolve-dir]
    [companion] Size: <simple|normal|oversized> (<reason>).
    ```
 
-   The reason is `you asked for it`, `touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did), or the test above that decided, in a few plain words about this change.
+   The reason names the test that decided, then why in a few plain words about this change:
+
+   - `you asked for it`, when the request states the size
+   - `understood, contained risk, resumable from the diff`, when all three hold
+   - `not understood: <what is still open>`
+   - `risk not contained: touches <the high-risk item>, so the full pipeline runs` (add `although you asked for simple` when they did)
+   - `not resumable from the diff: <what the diff would not show>`
+   - `too big: about <n> files and <n> tasks`, or `the request asks for a <rewrite, migration, …>` when only its wording decided
+
+   When several tests fail, name the first one in that order.

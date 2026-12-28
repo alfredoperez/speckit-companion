@@ -1,6 +1,6 @@
 ---
 id: branch
-name: Create the feature branch
+name: Take the short or the full path
 summary: Sends the change down the path its size calls for, short or full.
 kind: control
 command: specify

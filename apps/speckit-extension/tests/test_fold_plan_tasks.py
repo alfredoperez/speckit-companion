@@ -62,6 +62,32 @@ class FoldPlanTasksTests(unittest.TestCase):
         self.assertTrue(all(h["by"] == "extension" for h in got))
         self.assertEqual((ctx["currentStep"], ctx["status"]), ("tasks", "ready-to-implement"))
 
+    def _printed(self, *argv: str) -> str:
+        out = io.StringIO()
+        with mock.patch.object(sys, "argv", ["write-context.py", "--feature-dir", str(self.fd), *argv]), \
+                contextlib.redirect_stdout(out):
+            wc.main()
+        return out.getvalue()
+
+    def test_says_what_was_skipped_and_how_to_get_it_back(self) -> None:
+        self._run("--set", "size=simple")
+        out = self._printed("--fold", "plan,tasks")
+        self.assertEqual(out.count("[companion] Skipped plan and tasks: this change was sized simple."), 1)
+        self.assertIn('"run the full pipeline on this"', out)
+        self.assertIn('"run the full pipeline on this"', (NODES / "specify" / "classify-size.md").read_text())
+
+    def test_a_fold_of_plan_alone_names_only_plan(self) -> None:
+        self._run("--set", "size=simple")
+        self.assertIn("[companion] Skipped plan: ", self._printed("--fold", "plan"))
+
+    def test_a_workflow_without_a_size_check_mentions_no_size(self) -> None:
+        out = self._printed("--fold", "plan,tasks")
+        self.assertIn("[companion] Skipped plan and tasks, as this workflow does.", out)
+        self.assertNotIn("sized", out)
+
+    def test_the_step_passes_the_skipped_line_on(self) -> None:
+        self.assertIn("[companion] Skipped", (NODES / "specify" / "finalize.md").read_text())
+
     def test_stamps_strictly_increase(self) -> None:
         self._run("--fold", "plan,tasks")
         stamps = [datetime.fromisoformat(h["at"].replace("Z", "+00:00")) for h in _boundaries(_ctx(self.fd))]

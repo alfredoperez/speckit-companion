@@ -660,6 +660,16 @@ def _record_pending_specify_start(args) -> None:
 FOLD_BOUNDARIES = (("plan", "start"), ("plan", "complete"), ("tasks", "start"), ("tasks", "complete"))
 
 
+def skipped_line(ctx: dict, folded: str) -> str:
+    """What the fold skipped and how to get it back. A workflow without a size check records no size."""
+    skipped = folded.replace(",", " and ")
+    if ctx.get("size"):
+        return (f"[companion] Skipped {skipped}: this change was sized {ctx['size']}. For the full path, start the "
+                'spec again and write "run the full pipeline on this" in the request.')
+    return (f"[companion] Skipped {skipped}, as this workflow does. For the full path, start the "
+            "spec again with a workflow that runs every step.")
+
+
 def fold_plan_tasks(feature_dir: Path, by: str, folded: str = "plan,tasks") -> Path | None:
     """Append the missing boundaries of the folded steps in order, 1 ms apart, in one write."""
     boundaries = [b for b in FOLD_BOUNDARIES if b[0] in folded.split(",")]
@@ -1608,6 +1618,7 @@ def _main() -> int:
             print(f"[companion] Advanced {args.step} in {target} (by={args.by})")
         elif args.fold:
             print(f"[companion] Folded {args.fold} in {target} (by={args.by})")
+            print(skipped_line(read_ctx(target), args.fold))
         elif args.materialize:
             print(f"[companion] Materialized append-log into {target}")
         elif args.close_task:

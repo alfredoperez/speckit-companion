@@ -2880,13 +2880,13 @@ function SectionHead({ title, count, tone }) {
   ] });
 }
 function IntentSection({ state }) {
-  const { intent, request, approach, context, classification, source, amendments } = state;
+  const { intent, request, approach, context, classification, source, amendments, workflowName, noEarlierSpec } = state;
   const areas = (context ?? []).filter((item) => item.startsWith(AREA_PREFIX)).map((item) => item.slice(AREA_PREFIX.length));
   const shownAreas = areas.length === 2 ? 2 : 1;
   const livingSpecs = state.livingSpecs;
   const livingSpecsCount = livingSpecs ? livingSpecChips(livingSpecs).length : 0;
   const hasTiming = phaseNames(state).length > 0;
-  const origin = Boolean(source || amendments?.length);
+  const origin = Boolean(source || amendments?.length || workflowName || noEarlierSpec);
   const hasIntentContent = Boolean(intent || request || approach || areas.length > 0 || classification || origin || livingSpecsCount > 0);
   if (!hasIntentContent && !hasTiming) return null;
   return /* @__PURE__ */ u3("section", { class: "dossier-intent", "aria-label": hasIntentContent ? "Intent" : "Steps", children: [
@@ -2919,6 +2919,14 @@ function IntentSection({ state }) {
             `${amendments.length} ${amendments.length === 1 ? "time" : "times"} \xB7 last: `,
             prose(amendments[amendments.length - 1]?.what ?? "")
           ] })
+        ] }),
+        workflowName && /* @__PURE__ */ u3(S, { children: [
+          /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Workflow" }),
+          /* @__PURE__ */ u3("p", { children: workflowName })
+        ] }),
+        noEarlierSpec && /* @__PURE__ */ u3(S, { children: [
+          /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: "Earlier spec" }),
+          /* @__PURE__ */ u3("p", { children: "None found" })
         ] }),
         areas.length > 0 && /* @__PURE__ */ u3(S, { children: [
           /* @__PURE__ */ u3("span", { class: "dossier-meta-label", children: areas.length === 1 ? "Working area" : "Working areas" }),

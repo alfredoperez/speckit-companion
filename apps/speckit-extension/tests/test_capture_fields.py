@@ -31,6 +31,52 @@ def _ctx(feature_dir: Path) -> dict:
     return json.loads((feature_dir / ".spec-context.json").read_text())
 
 
+class WorkflowNameTests(unittest.TestCase):
+    """Specify records which workflow ran."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.root = Path(self._tmp.name)
+        self.fd = self.root / "specs" / "001-x"
+        self.fd.mkdir(parents=True)
+        (self.root / ".specify").mkdir()
+        wc.update_context(self.fd, "specify", "specifying", "extension", "start")
+
+    def named(self, config: str | None, pair: str = "workflow=companion") -> str | None:
+        if config is not None:
+            (self.root / ".specify" / "companion.yml").write_text(config)
+        capture.set_fields(self.fd, [pair])
+        return _ctx(self.fd).get("workflow_name")
+
+    def test_a_named_workflow_keeps_its_name_without_a_size(self) -> None:
+        self.assertEqual(self.named("workflow: turbo\n"), "turbo")
+        self.assertNotIn("size", _ctx(self.fd))
+
+    def test_the_wrap_up_batch_records_it(self) -> None:
+        (self.root / ".specify" / "companion.yml").write_text("workflow: turbo\n")
+        capture.apply_batch(self.fd, '{"set": {"workflow": "companion"}}', "specify")
+        self.assertEqual(_ctx(self.fd)["workflow_name"], "turbo")
+
+    def test_an_unnamed_workflow_is_this_project_or_shipped(self) -> None:
+        self.assertEqual(self.named(None), "Shipped")
+        self.assertEqual(self.named("workflow: shipped\n"), "Shipped")
+        self.assertEqual(self.named("commands: { plan: { nodes: [plan-doc] } }\n"), "This project")
+
+    def test_an_unreadable_config_leaves_the_name_out_and_the_write_lands(self) -> None:
+        self.assertIsNone(self.named("workflow: [turbo\n  bad: : x\n"))
+        self.assertEqual(_ctx(self.fd)["workflow"], "companion")
+
+    def test_a_stock_run_has_no_name(self) -> None:
+        self.assertIsNone(self.named("workflow: turbo\n", "intent=x"))
+
+    def test_a_later_step_never_renames_the_run(self) -> None:
+        self.named("workflow: turbo\n")
+        wc.update_context(self.fd, "specify", "specified", "extension", "complete")
+        wc.update_context(self.fd, "implement", "implementing", "extension", "start")
+        self.assertEqual(self.named("workflow: roadmap\n"), "turbo")
+
+
 class CaptureFieldTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

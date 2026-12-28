@@ -144,6 +144,10 @@ export interface ViewerState extends SpecLinks {
     risk?: RiskEntry;
     requirementsCheck?: RequirementsCheckEntry;
     leastSure?: string;
+    /** The Companion workflow that ran. Absent on a stock or older record. */
+    workflowName?: string;
+    /** The run looked for an earlier spec and found none. */
+    noEarlierSpec?: boolean;
     /** Converge result; absent when converge never ran. */
     converge?: ConvergeResult;
 }

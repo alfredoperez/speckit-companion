@@ -271,6 +271,8 @@ const richReasoningState: ViewerState = {
     expectations: ['existing cards reused inside tabs', 'tab state in-memory only', 'color encodes state only'],
     approach: 'Three new components recomposing existing cards; signature elements as token-driven CSS and SVG.',
     classification: { projectedFiles: 12, projectedTasks: 11, scopeSignal: 'none', verdict: 'normal' },
+    workflowName: 'forward-specs',
+    noEarlierSpec: true,
     livingSpecs: { loaded: ['viewer-ui', 'spec-viewer'], synced: ['viewer-ui'] },
     decisions: [
         { decision: 'inline SVG stroke-dasharray donut', why: 'zero dependencies, token-colored', rejected: 'a chart library' },
@@ -328,6 +330,7 @@ export const DossierEarlierDecisions: Story = {
             ...richReasoningState,
             extends: 'specs/041-saved-filters',
             supersedes: 'specs/030-old-filters',
+            noEarlierSpec: undefined,
             earlierDecisions: [
                 {
                     folder: 'specs/041-saved-filters',

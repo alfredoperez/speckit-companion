@@ -147,7 +147,7 @@ describe('the Move to phase… list in a narrow panel', () => {
             { name: 'author', hooks: [], nodes: [node({ id: 'draft-spec' })] },
             { name: 'classify', hooks: [], nodes: [node({ id: 'classify-size' })] },
             { name: 'wrap-up', hooks: [], nodes: [
-                node({ id: 'branch', name: 'Create the feature branch' }), node({ id: 'handoff' }),
+                node({ id: 'branch', name: 'Take the short or the full path' }), node({ id: 'handoff' }),
             ] },
         ],
     });

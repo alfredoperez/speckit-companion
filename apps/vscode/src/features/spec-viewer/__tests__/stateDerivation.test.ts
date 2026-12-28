@@ -578,6 +578,14 @@ describe('reasoning-trail normalization', () => {
             expect(state.expectations).toEqual(['no undo', 'no redesign']);
         });
 
+        it('names the workflow, and says a search found no earlier spec only while none is linked', () => {
+            const found = deriveViewerState(makeContext({ workflow_name: 'turbo', no_earlier_spec: true } as never));
+            expect([found.workflowName, found.noEarlierSpec]).toEqual(['turbo', true]);
+            expect(deriveViewerState(makeContext({ no_earlier_spec: true, extends: 'specs/001-a' } as never)).noEarlierSpec).toBeUndefined();
+            const older = deriveViewerState(makeContext({ workflow_name: 7 } as never));
+            expect([older.workflowName, older.noEarlierSpec]).toEqual([undefined, undefined]);
+        });
+
         it('keeps classification only when it carries a verdict', () => {
             const good = deriveViewerState(makeContext({
                 classification: { projectedFiles: 9, projectedTasks: 11, scopeSignal: 'none', verdict: 'normal' },

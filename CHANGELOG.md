@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **See which workflow ran.** The Overview shows ==the workflow's name== and tells you when the run found no earlier spec to follow. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: overview -->
+
 ### Changed
 
 - **Four templates to pick from.** **New workflow** lists Normal, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline-builder -->

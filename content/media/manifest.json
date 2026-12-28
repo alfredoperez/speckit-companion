@@ -1020,7 +1020,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/generated/builder-move-to-phase.png": "The panel for the Create the feature branch node, its Order row offering Move up, Move down and Move to phase, with the phase list open on gather, author and classify, each marked Joins the end of it."
+        "docs/screenshots/generated/builder-move-to-phase.png": "The panel for the Take the short or the full path node, its Order row offering Move up, Move down and Move to phase, with the phase list open on gather, author and classify, each marked Joins the end of it."
       },
       "referencedBy": {},
       "notes": "Shot by capture-docs-images.mjs from the Workflow Builder Guide story 'Moving a node to another phase'. Shown on the site's customize/workflow-builder page."

@@ -109,6 +109,10 @@ export interface ViewerState {
     risk?: RiskEntry;
     requirementsCheck?: RequirementsCheckEntry;
     leastSure?: string;
+    /** The Companion workflow that ran. Absent on a stock or older record. */
+    workflowName?: string;
+    /** The run looked for an earlier spec and found none. */
+    noEarlierSpec?: boolean;
     /** Persisted inline review comments, surfaced for restore + Activity. */
     reviewComments?: ReviewComment[];
     /** Living specs loaded/synced for this feature (LS·7). Absent when none. */
