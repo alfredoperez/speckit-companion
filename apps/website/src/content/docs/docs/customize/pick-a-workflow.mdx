@@ -17,7 +17,7 @@ Start with **Normal** if you're unsure how much work a change needs. Pick **Turb
 | A change could break how existing code saves or reloads data | Brownfield, with the full pipeline |
 | The request changes a decision in a finished spec | Forward specs |
 | The request contains several changes you could ship separately | Roadmap, in an interactive run |
-| A reviewer or tool needs the Technical Context table | Classic spec-kit, with the full pipeline |
+| A reviewer or tool expects Spec Kit's own document sections | Classic spec-kit |
 
 ## What each one changes
 
@@ -27,11 +27,11 @@ Start with **Normal** if you're unsure how much work a change needs. Pick **Turb
 - **Brownfield** creates a Git branch for the spec and, on the full path, has up to three reviewers look for missing tasks before coding starts. It stops if uncommitted work would carry onto the branch, and it adds the same check by hand.
 - **Forward specs** finds the newest finished spec that covers the behavior you're changing and asks which decisions to keep. Sharing a screen with an earlier feature isn't enough to make it a match. In Auto it links only a spec your request names.
 - **Roadmap** proposes two to six smaller specs for an oversized request and lets you revise the split. Use it interactively because Auto records the possible slices and continues with the whole request.
-- **Classic spec-kit** uses Spec Kit's stock story format and adds the Technical Context table to the full plan. A simple change skips that table.
+- **Classic spec-kit** writes the spec, plan and task list from your project's Spec Kit templates, with the same headings in the same order and no others. It has no size check, so a small change runs every step and gets all three documents. As in Spec Kit, test tasks appear only when you ask for tests. Companion only adds what sits around the documents, such as the run record and the checks on the code.
 
 ## Size matters too
 
-A change sized *simple* has no separate plan or tasks step. Companion writes the approach and task list during specification, so extras that belong to the skipped steps don't run. If you need those extras, say "run the full pipeline on this" in your request. See [how a change is sized](/docs/steps#specify).
+Except on **Classic spec-kit**, a change sized *simple* has no separate plan or tasks step. Companion writes the approach and task list during specification, so extras that belong to the skipped steps don't run. If you need those extras, say "run the full pipeline on this" in your request. See [how a change is sized](/docs/steps#specify).
 
 ## What they cost
 
@@ -44,6 +44,6 @@ On one measured feature, working code cost $1.65 with Turbo and $4.02 with Norma
 3. Enter a **Name** using lowercase letters, digits or dashes. Pick a starting point under **Start from** and press **Create**.
 4. When the header says **Selected, not built**, press **Build**.
 
-**Build** rewrites the project's Companion commands, their manifest and the copies your assistant reads. **Classic spec-kit** also writes two document templates.
+**Build** rewrites the project's Companion commands, their manifest and the copies your assistant reads. **Classic spec-kit** also copies in the three document templates its steps follow.
 
 Switch between specs because the workflow belongs to the project. Choose a saved name, **This project** or **Shipped** for Normal, then press **Build**. See [New workflow](/docs/customize/workflow-builder#steps-and-workflows).

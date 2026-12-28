@@ -32,3 +32,12 @@ optional:
   - verify
   - mark-claims
   - ask-choice
+  - plan-doc-classic
+  - constitution-check-classic
+  - side-files-classic
+
+# Which of them stand in for a default node.
+variants:
+  plan-doc: [plan-doc-classic]
+  constitution-check: [constitution-check-classic]
+  side-files: [side-files-classic]

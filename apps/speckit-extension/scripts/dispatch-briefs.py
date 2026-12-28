@@ -48,7 +48,7 @@ DOCS = {
 
 #: Why a design document is left out when the spec does not call for it.
 SKIP_WHY = {"data-model.md": "the spec names no new entity", "contracts/": "the spec names no new or changed interface"}
-_ENTITIES_HEADING = re.compile(r"^#{2,4}\s+Key Entities\s*$", re.IGNORECASE)
+_ENTITIES_HEADING = re.compile(r"^#{2,4}\s+Key Entities\s*(?:\*\([^)]*\)\*)?\s*$", re.IGNORECASE)
 _EXISTING = re.compile(r"\(existing\)", re.IGNORECASE)
 _API = re.compile(r"\b(?:API|REST|GraphQL|gRPC|RPC|CLI)\b|(?i:\bapis?\b|\bendpoints?\b|\bwebhooks?\b|command[- ]line)"
                   r"|`--[\w-]+`|\b(?:GET|POST|PUT|PATCH|DELETE)\s+/"

@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+### Changed
+
+- **Classic writes Spec Kit's own documents.** Start a new **Classic spec-kit** workflow, and every change gets a spec, plan and task list with your templates' exact sections. ([#1337](https://github.com/alfredoperez/speckit-companion/pull/1337)) <!-- area: pipeline -->
+
 ## [0.44.0] - 2026-12-27
 
 Plan asks before it breaks a project rule, new templates set how much checking you get, and the code step stays in one session.

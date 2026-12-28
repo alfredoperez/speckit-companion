@@ -26,3 +26,8 @@ phases:
 optional:
   - review-gaps
   - tests-in-place
+  - tasks-doc-classic
+
+# Which of them stand in for a default node.
+variants:
+  tasks-doc: [tasks-doc-classic]

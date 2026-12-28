@@ -174,7 +174,11 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | --- | --- | --- | --- |
 | Specify | **Treat the change as small** | Runs the change as small, with one short spec and then the code. A high-risk change still runs the full pipeline. | Turbo |
 | Specify | **Draft the spec as a fix contract** | Writes the spec for a bug as what happens today, what should happen and what must not change. | None |
+| Specify | **Draft the spec from Spec Kit's template** | Writes the spec with exactly the sections of Spec Kit's own template. | Classic spec-kit |
 | Specify | **Quality checklist, blocking** | Holds the spec until every item on the quality checklist passes, and asks you about what it can't settle. | None |
+| Specify | **Self-check the spec against Spec Kit's template** | Checks the spec once against Spec Kit's template and a short quality list, fixes what fails and asks about open questions. | Classic spec-kit |
+| Specify | **Finalise the spec for a full run** | Saves what the step learned and closes it, with plan and tasks always to follow. | Classic spec-kit |
+| Specify | **Hand off to plan** | Closes the step and points to plan, whatever the size of the change. | Classic spec-kit |
 | Specify | **Resolve the spec folder, on a branch** | Creates the spec's folder and a git branch named after it, numbered past every branch's specs. | Brownfield |
 | Specify | **Resolve the spec folder, in its own worktree** | Starts the spec in a new git worktree beside the project, on a branch named after the spec, so two specs never edit the same files. | None |
 | Specify | **Open with what to review** | Opens the spec with the problem, the biggest unknown and one assumption for you to confirm. | More checks |
@@ -189,8 +193,12 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | More checks |
 | Plan | **Mark claims nobody checked** | Makes every claim in the plan about today's code cite a file and line, or say it is unverified. | More checks |
 | Plan | **Ask about an open choice** | Asks the plan's one open choice at the review stop, waits for your answer, and corrects the plan if you pick another option. | More checks |
+| Plan | **Write the plan from Spec Kit's template** | Writes the plan with exactly the sections of Spec Kit's own template. | Classic spec-kit |
+| Plan | **Check against the constitution, in Spec Kit's plan** | Fills Spec Kit's Constitution Check and Complexity Tracking sections, and asks you before building anything your request makes break a rule. | Classic spec-kit |
+| Plan | **Write the design side files at any size** | Writes the research, and the data model and contracts when the spec calls for them, for a change of any size. | Classic spec-kit |
 | Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | Brownfield |
 | Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | More checks |
+| Tasks | **Write the task list from Spec Kit's template** | Writes the task list with exactly the sections and line format of Spec Kit's own template. | Classic spec-kit |
 | Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Brownfield, More checks |
 
 ## Auto

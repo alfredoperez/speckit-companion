@@ -1,0 +1,515 @@
+{
+  "workflow": "companion",
+  "specName": "Classic matches Spec Kit's own templates",
+  "branch": "1333-classic-matches-spec-kit-templates",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:27:43.719Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T03:29:18.855Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:19.013Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:29:46.229Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:29:59.001Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:29:59.626Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T03:30:44.279Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T03:30:44.481Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.499Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.500Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.500Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.500Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.500Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.501Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.501Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.501Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.684Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:05:02.835Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:14:37.258Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-28T11:14:38.042Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-28T11:14:38.255Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-28T11:14:43.002Z"
+    }
+  ],
+  "unattended": true,
+  "request": "spec 776. GitHub issue #1333 in alfredoperez/speckit-companion: \"Classic: match Spec Kit's own templates exactly\". Problem: Classic promises stock Spec Kit's document shapes, but its documents differ from the stock templates (Spec Kit 1.5.1). spec.md adds Non-goals, Change-level rules, Verification plan, Verbatim Constraints. plan.md adds Call paths, States, Screens and misses Complexity Tracking and both parts of Project Structure. tasks.md misses Format, Path Conventions, the four parts under Dependencies, Parallel Example, Implementation Strategy, Notes. What changes: on a full run, spec.md, plan.md and tasks.md have the stock templates' sections, with the same headings in the same order, and nothing else. Classic may still add things around the documents, such as the size check, the run record and the checks on the code. Its summary says exactly that. To settle while building: what a small change writes, since today it skips the plan and tasks steps (the owner is being asked in the parent chat; do not guess). Done when: a test compares Classic's section headings with the stock templates and fails when they drift; a full run's three documents match the stock headings; update Classic's page on the site and the changelog.",
+  "expectations": [
+    "Turbo, workflow names and messages, menu size",
+    "A second way to set a step's opening line",
+    "A paid assistant run"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes",
+    "area: apps/speckit-extension/workflows/presets/classic.yml",
+    "constraint: other workflows build byte-identical commands",
+    "constraint: a dropped node needs a stand-in under variants:"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Classic spec has the stock headings only",
+      "tasks": [
+        "T002",
+        "T004",
+        "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py"
+      ]
+    },
+    "FR-002": {
+      "title": "Classic plan has the stock headings only",
+      "tasks": [
+        "T002",
+        "T003",
+        "T005",
+        "T007",
+        "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py"
+      ]
+    },
+    "FR-003": {
+      "title": "Classic task list has the stock headings and line format only",
+      "tasks": [
+        "T002",
+        "T006",
+        "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py"
+      ]
+    },
+    "FR-004": {
+      "title": "A rule question still stops the Classic plan, with no added heading",
+      "tasks": [
+        "T002",
+        "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py::test_a_waiting_question_leaves_no_heading_behind"
+      ]
+    },
+    "FR-005": {
+      "title": "A test compares Classic with Spec Kit 1.5.1 headings",
+      "tasks": [
+        "T001",
+        "T010"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py"
+      ]
+    },
+    "FR-006": {
+      "title": "Every other workflow builds the same commands",
+      "tasks": [
+        "T012"
+      ],
+      "assumes": "a one-time comparison of builds before and after"
+    },
+    "FR-007": {
+      "title": "A workflow saved from the old Classic still builds",
+      "tasks": [
+        "T002",
+        "T008"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_presets.py::test_a_workflow_saved_from_the_old_classic_still_builds"
+      ]
+    },
+    "FR-008": {
+      "title": "Classic's summary and site text say what it does",
+      "tasks": [
+        "T011"
+      ],
+      "assumes": "read by hand"
+    },
+    "FR-009": {
+      "title": "Every Classic change runs every step and gets all three documents",
+      "tasks": [
+        "T009"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_classic_headings.py::test_no_size_skips_a_step_or_writes_a_shorter_document"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 18,
+    "projectedTasks": 10,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "Classic's full-run documents have exactly Spec Kit's sections",
+  "size": "normal",
+  "source": "#1333",
+  "planBlocks": [],
+  "planBlocksPicked": [],
+  "decisions": [
+    {
+      "decision": "Classic's own nodes follow the project's Spec Kit template",
+      "why": "stock does the same, and a team template keeps working",
+      "rejected": "a heading list in each node",
+      "by": "agent",
+      "at": "2026-12-28T03:29:45.965Z"
+    },
+    {
+      "decision": "New variants beside the shipped nodes",
+      "why": "every other workflow must build the same text",
+      "rejected": "editing the shipped nodes",
+      "by": "agent",
+      "at": "2026-12-28T03:29:45.965Z"
+    },
+    {
+      "decision": "A rule question keeps its Decisions needed section until answered, then the section goes",
+      "why": "the viewer draws the answer buttons only there",
+      "rejected": "asking inside Constitution Check",
+      "by": "agent",
+      "at": "2026-12-28T03:29:45.965Z"
+    },
+    {
+      "decision": "Test tasks only when asked for",
+      "why": "the stock template's own rule",
+      "rejected": "one test task per requirement",
+      "by": "agent",
+      "at": "2026-12-28T03:29:45.965Z"
+    },
+    {
+      "decision": "Classic always writes all three documents, whatever the size, and has no size check",
+      "why": "the owner chose it on #1333; no recorded size already means a full run in every later step",
+      "rejected": "keeping the shortcut for small changes",
+      "by": "agent",
+      "at": "2026-12-28T11:05:02.342Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Five variant nodes, three templates, one heading test",
+      "key_finding": "the shipped nodes carry their own document shape, so swapping a section never removed the extras"
+    },
+    "tasks": {
+      "summary": "12 tasks: one foundation, three stories, polish"
+    },
+    "implement": {
+      "summary": "Classic writes Spec Kit's three documents at every size"
+    }
+  },
+  "approach": "Classic gets its own version of the nodes that write or check the documents. Each follows the stock template the build copies in, and a pinned copy of Spec Kit 1.5.1's templates backs a heading test.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Pinned the three Spec Kit 1.5.1 templates",
+      "files": [
+        "apps/speckit-extension/tests/fixtures/spec-kit-1.5.1/"
+      ]
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Classic has its own six nodes and follows the stock templates at every size",
+      "files": [
+        "apps/speckit-extension/nodes/",
+        "apps/speckit-extension/workflows/presets/classic.yml"
+      ],
+      "wave": "T002-T009"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Heading test against Spec Kit 1.5.1, proven with five deliberate breaks",
+      "files": [
+        "apps/speckit-extension/tests/test_classic_headings.py"
+      ]
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Site, picker fixture and changelog say what Classic does",
+      "files": [
+        "apps/website/src/content/docs/docs/customize/",
+        "apps/speckit-extension/CHANGELOG.md"
+      ]
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Six other builds identical to before; full suite passed",
+      "files": [
+        "apps/speckit-extension/tests/"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "26 files changed"
+    ]
+  },
+  "verified": [
+    {
+      "what": "types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.3,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "138125f1",
+      "tree": "253f45ff1f218484319d897da39a98354634509a"
+    },
+    {
+      "what": "lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 1.2,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "138125f1",
+      "tree": "253f45ff1f218484319d897da39a98354634509a"
+    },
+    {
+      "what": "full suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 316.7,
+      "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "138125f1",
+      "tree": "253f45ff1f218484319d897da39a98354634509a"
+    },
+    {
+      "what": "The default and five other workflows build the same commands as before",
+      "result": "zero differences"
+    },
+    {
+      "what": "Five deliberate heading breaks",
+      "result": "each failed the heading test"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "No real assistant run was made, so three finished documents were not compared with the templates",
+      "step": "implement"
+    },
+    {
+      "note": "The shared opening lines of plan and auto still describe Companion's own document shape",
+      "step": "implement"
+    }
+  ],
+  "requirements_check": {
+    "ran": "worker",
+    "found": 4
+  },
+  "least_sure": "Whether an assistant keeps every stock heading in a long task list, since only its instructions were tested",
+  "convergeStartedAt": "2026-12-28T11:14:38.312Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-28T11:14:38.371Z",
+      "by": "extension",
+      "finishedAt": "2026-12-28T11:14:43.101Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

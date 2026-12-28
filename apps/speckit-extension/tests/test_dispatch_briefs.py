@@ -147,6 +147,10 @@ class DispatchBriefs(unittest.TestCase):
         out = self._run(self._feature(entity_only, size="normal"), "--docs").stdout
         self.assertIn("write data-model.md yourself; skip contracts/", out)
 
+    def test_the_stock_key_entities_heading_counts(self):
+        spec = "# spec\n\n### Key Entities *(include if feature involves data)*\n\n- **Invoice**: a bill.\n"
+        self.assertEqual(dispatch_briefs.design_docs(self._feature(spec)), ["data-model.md"])
+
     def test_a_nested_bullet_under_an_existing_entity_is_not_a_new_entity(self):
         spec = "# spec\n\n### Key Entities\n\n- **Stage** *(existing)*: tasks.\n  - name: renamed\n"
         self.assertEqual(dispatch_briefs.design_docs(self._feature(spec)), [])
