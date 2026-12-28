@@ -22,13 +22,11 @@ const SHIPPED: PipelinePreset = {
 
 const STEPS = ['specify', 'plan', 'tasks', 'implement'];
 
-/** What each picture shows, from a real run of that template. */
+/** What each picture shows, from a real run of the same steps. */
 const PICTURES: Record<string, string> = {
     normal: 'the user stories in its spec',
-    'more-checks': 'the decisions it asks you to make',
-    'forward-specs': 'the spec that follows an earlier one',
     classic: 'the Technical Context block in its plan',
-    brownfield: 'the list you check by hand',
+    guided: 'what it asks you to review first',
 };
 
 const NAME = /^[a-z0-9][a-z0-9-]*$/;
