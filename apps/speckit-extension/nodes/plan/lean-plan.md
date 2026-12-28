@@ -20,6 +20,10 @@ The budget for the step below:
 
 Where the step below would produce something this budget skips, omit it. Do not produce it and then delete it.
 
-**Check the decisions once, before you hand off.** Take each key decision and read every requirement in `spec.md` against it. Ask: is there a case where following this decision breaks that requirement? A condition in a decision ("only if", "unless", "when") is where to look: name what else can make it true or false, not only the case you had in mind. Look in the code when you are not sure. Fix the decision when one breaks a requirement. When two requirements pull against each other, keep both by choosing a narrower condition.
+**Check the decisions once, before you hand off.** Take each key decision and read every requirement in `spec.md` against it. Ask: is there a case where following this decision breaks that requirement? A condition in a decision ("only if", "unless", "when", "unchanged") is where they break, so check each one in the code, after `plan.md` is written:
 
-**End your reply with the key decisions**, one line each, so the person sees them without opening the file. Do not wait for an answer.
+1. Search for every place that changes the value the condition reads. This search is on top of the six above.
+2. For each place found, not only the one you had in mind, ask what the person loses when it runs at the worst moment, and which requirement that breaks.
+3. Fix the decision in `plan.md` when one breaks a requirement. When two requirements pull against each other, keep both by testing a narrower value.
+
+**End your reply with the key decisions**, one line each, so the person sees them without opening the file. Under a decision with a condition, add one line: `Checked: <the value> is changed by <each file found>; <what that does>`. Do not wait for an answer.
