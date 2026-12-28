@@ -295,6 +295,13 @@ describe('a diff', () => {
         expect(two).toContain('+++ b/x.ts');
         expect(two).toContain('+++ b/y.ts');
     });
+
+    it('keeps changed lines that resemble file headers inside a hunk', () => {
+        const html = renderMarkdown('```diff\n@@ -1 +1 @@\n--- before\n+++ after\n```');
+        expect(html).not.toContain('code-tab');
+        expect(html).toContain('rp-diff__sign">-</span>-- before');
+        expect(html).toContain('rp-diff__sign">+</span>++ after');
+    });
 });
 
 describe('renderMarkdown: a hard-wrapped paragraph', () => {

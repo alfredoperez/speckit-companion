@@ -3097,26 +3097,40 @@ function renderCodeCard(body, fence, context) {
 var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
 var OLD_NAME = /^--- (.+)$/;
 var NEW_NAME = /^\+\+\+ (.+)$/;
-function namedFile(code) {
-  const lines = code.split("\n");
-  const at = lines.flatMap((line, index2) => OLD_NAME.test(line) && NEW_NAME.test(lines[index2 + 1] ?? "") ? [index2] : []);
-  if (at.length !== 1) return null;
-  const names = [NEW_NAME.exec(lines[at[0] + 1])[1], OLD_NAME.exec(lines[at[0]])[1]].map((name) => name.split("	")[0].trim());
-  const path = names.find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
-  return path ? { path, code: lines.filter((_line, index2) => index2 !== at[0] && index2 !== at[0] + 1).join("\n") } : null;
+var HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
+function fileHeaders(lines) {
+  const headers = [];
+  let remaining = 0;
+  for (const [index2, line] of lines.entries()) {
+    const hunk = HUNK.exec(line);
+    if (hunk) {
+      remaining = Number(hunk[1] ?? 1) + Number(hunk[2] ?? 1);
+    } else if (remaining > 0 && /^[+\- ]/.test(line)) {
+      remaining -= line.startsWith(" ") ? 2 : 1;
+    } else if (OLD_NAME.test(line) && NEW_NAME.test(lines[index2 + 1] ?? "")) {
+      headers.push(index2);
+    }
+  }
+  return headers;
 }
 function diffHtml(code) {
-  const file = namedFile(code);
-  if (!file) return `<code class="rp-diff">${diffLines(code)}</code>`;
-  const cut = file.path.lastIndexOf("/") + 1;
-  const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(file.path.slice(0, cut - 1))}</span>` : "";
-  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(file.path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span><code class="rp-diff">${diffLines(file.code)}</code>`;
-}
-function diffLines(code) {
   const lines = code.split("\n");
+  const headers = fileHeaders(lines);
+  const labels = new Set(headers.flatMap((index2) => [index2, index2 + 1]));
+  const header = headers.length === 1 ? headers[0] : void 0;
+  const names = header === void 0 ? [] : [lines[header + 1], lines[header]];
+  const path = names.map((line) => line.slice(4).split("	")[0].trim()).find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
+  const body = `<code class="rp-diff">${diffLines(lines, labels, Boolean(path))}</code>`;
+  if (!path) return body;
+  const cut = path.lastIndexOf("/") + 1;
+  const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(path.slice(0, cut - 1))}</span>` : "";
+  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span>${body}`;
+}
+function diffLines(lines, labels, hideLabels) {
   return lines.map((line, index2) => {
-    const names = /^--- /.test(line) && /^\+\+\+ /.test(lines[index2 + 1] ?? "") || /^\+\+\+ /.test(line) && /^--- /.test(lines[index2 - 1] ?? "");
-    const sign = !names && /^[+\- ]/.test(line) ? line[0] : "";
+    const name = labels.has(index2);
+    if (name && hideLabels) return "";
+    const sign = !name && /^[+\- ]/.test(line) ? line[0] : "";
     const tone = sign === "+" ? " rp-diff__line--add" : sign === "-" ? " rp-diff__line--del" : "";
     return `<span class="rp-diff__line${tone}"><span class="rp-diff__sign">${sign}</span>${escapeHtml(line.slice(sign.length))}</span>`;
   }).join("");
