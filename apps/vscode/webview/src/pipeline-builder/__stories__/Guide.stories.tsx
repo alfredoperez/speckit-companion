@@ -66,6 +66,11 @@ function Pane({ children }: { children: preact.ComponentChildren }) {
     );
 }
 
+/** A panel just wide enough to show a whole dialog. */
+function DialogFrame({ height, children }: { height: number; children: preact.ComponentChildren }) {
+    return <div class="builder" style={`width: 680px; height: ${height}px; transform: translateZ(0)`}>{children}</div>;
+}
+
 /** Click a control the story wants photographed open. */
 const meta: Meta = { title: 'VS Code Extension/Pipeline Builder/Guide' };
 export default meta;
@@ -393,10 +398,10 @@ export const ReplacingANode: Story = {
 };
 
 export const AddingANode: Story = {
-    parameters: { capture: { width: 440, height: 420 } },
+    parameters: { capture: { width: 680, height: 460 } },
     name: 'Adding a node',
     render: () => (
-        <Pane>
+        <DialogFrame height={460}>
             <HookModal step={step('tasks', [phase('check', [node('write-tasks', 'Write the task list')])], {
                 dropped: ['review-gaps', 'branch'], addOns: ['review-gaps'],
                 offers: {
@@ -407,7 +412,7 @@ export const AddingANode: Story = {
                 },
             })} anchor="check" choices={CHOICES} mode="node" modes={['hook', 'node', 'step']}
             onCancel={noop} onAttach={noop} onAddNode={noop} />
-        </Pane>
+        </DialogFrame>
     ),
 };
 
@@ -478,13 +483,13 @@ export const WorkAttachedToANode: Story = {
 };
 
 export const AttachingWork: Story = {
-    parameters: { capture: { width: 440, height: 500 } },
+    parameters: { capture: { width: 680, height: 580 } },
     name: 'Attaching work',
     render: () => (
-        <Pane>
+        <DialogFrame height={580}>
             <HookModal step={SPECIFY} anchor="author" choices={CHOICES}
                 onCancel={noop} onAttach={noop} />
-        </Pane>
+        </DialogFrame>
     ),
 };
 
@@ -554,10 +559,10 @@ export const StartingFromAPreset: Story = {
 };
 
 export const AddingAStep: Story = {
-    parameters: { capture: { width: 440, height: 620 } },
+    parameters: { capture: { width: 680, height: 540 } },
     name: 'Adding a step of your own',
     render: () => (
-        <Pane>
+        <DialogFrame height={540}>
             <HookModal step={IMPLEMENT} anchor={IMPLEMENT.phases[0]?.name ?? 'implement'}
                 choices={CHOICES} mode="step" modes={['step']} title="Add a step"
                 stepForm={{
@@ -566,7 +571,7 @@ export const AddingAStep: Story = {
                     autoRuns: ['specify', 'plan', 'tasks', 'implement'],
                 }}
                 onCancel={noop} onAttach={noop} onNewStep={noop} />
-        </Pane>
+        </DialogFrame>
     ),
 };
 
