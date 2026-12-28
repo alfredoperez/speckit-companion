@@ -5315,7 +5315,21 @@ body.vscode-high-contrast {
         padding-block: var(--space-3);
     }
 
-    .builder-header > :is(.builder-build, .pb-legend, .builder-overflow) { margin-top: var(--space-3); }}
+    .builder-header > :is(.builder-build, .pb-legend, .builder-overflow) { margin-top: var(--space-3); }
+
+    .builder-header > .builder-notice--warning[role="status"] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .builder-header > .builder-notice--warning[role="status"] .builder-link {
+        grid-column: 2;
+        justify-self: start;
+        white-space: normal;
+    }
+}
 
 /* ---- Lanes: 318px, a 40px join, scrolled sideways rather than squeezed ---- */
 
