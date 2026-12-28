@@ -194,6 +194,9 @@ describe('board page', { concurrency: false }, async () => {
         await page.click('.next-act [aria-label^="Say more"]');
         assert.equal(await page.inputValue('.say [name=words]'), 'keep the old receipt');
         await page.press('.say [name=words]', 'Escape');
+        await page.click('.next-act [aria-label^="Say more"]');
+        assert.equal(await page.inputValue('.say [name=words]'), 'keep the old receipt');
+        await page.click('.say button:has-text("Cancel")');
         await page.focus('.tab:has-text("Activity")');
         await page.keyboard.press('Enter');
         assert.match(await page.evaluate(() => document.activeElement.textContent), /^Activity/);

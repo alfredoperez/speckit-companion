@@ -556,11 +556,13 @@ function nextAction(spec) {
 async function run(command, button, answer, words = {}) {
     const spec = state.detail?.spec;
     if (!spec) return;
+    const draft = state.saying?.command === command && Object.hasOwn(words, 'guidance') ? state.saying : null;
+    const key = draft && draftKey(draft);
     button.disabled = true;
     try {
         const result = await api('/api/run', { spec: spec.id, command, answer, ...words });
-        if (state.saying?.command === command) unsay();
         if (result.sent) {
+            if (draft && draft.words === words.guidance && draft.part === words.part) forgetDraft(key, draft);
             button.classList.add('sent');
             setTimeout(() => button.classList.remove('sent'), 2400);
         }
@@ -586,9 +588,10 @@ function renderRail(spec, facts) {
 
 /** One button per answer the plan offers, and a line for the person's own words. */
 function answerForm({ id, planQuestion }) {
-    const own = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: planQuestion.answers.length ? 'Or answer in your own words' : 'Your answer', autocomplete: 'off', 'data-keep': 'answer', oninput: () => { state.answerDrafts[id] = own.value; } });
+    const key = JSON.stringify([state.snapshot.root, id]);
+    const own = el('input', { type: 'text', 'aria-label': 'Your answer', placeholder: planQuestion.answers.length ? 'Or answer in your own words' : 'Your answer', autocomplete: 'off', 'data-keep': 'answer', oninput: () => { state.answerDrafts[key] = own.value; } });
     // Every redraw builds the form again, so what was typed so far is put back.
-    own.value = state.answerDrafts[id] ?? '';
+    own.value = state.answerDrafts[key] ?? '';
     return el('form', {
         class: 'next-answer',
         onsubmit: (e) => {
@@ -608,12 +611,17 @@ function say(form) {
     if (form) els.detail.querySelector('.say [name=words]')?.focus();
 }
 
-const draftKey = ({ command, step, result }) => `${state.selected} ${command ?? `${step} ${result}`}`;
+const draftKey = ({ command, step, result }) => JSON.stringify([state.snapshot.root, state.selected, command, step, result]);
 
 /** Close the open form and forget what was typed in it. */
 function unsay() {
-    if (state.saying) delete state.sayDrafts[draftKey(state.saying)];
-    say(null);
+    if (state.saying) forgetDraft(draftKey(state.saying), state.saying);
+}
+
+function forgetDraft(key, draft) {
+    if (state.sayDrafts[key] !== draft) return;
+    delete state.sayDrafts[key];
+    if (state.saying === draft) say(null);
 }
 
 const sayLabel = (text, field) => el('label', {}, text, field);
@@ -625,7 +633,7 @@ function sayForm({ label, submit, required = false, onsubmit }, ...fields) {
     return el('form', {
         class: 'say',
         'aria-label': submit,
-        onkeydown: (e) => { if (e.key === 'Escape') unsay(); },
+        onkeydown: (e) => { if (e.key === 'Escape') say(null); },
         onsubmit: (e) => {
             e.preventDefault();
             if (!required || words.value.trim()) onsubmit(e.currentTarget.querySelector('[type=submit]'));
@@ -758,10 +766,11 @@ function renderPanel(detail, tabId) {
 }
 
 async function markStep(row, result, note) {
+    const draft = note === undefined ? null : state.saying;
+    const key = draft && draftKey(draft);
     try {
         await api('/api/verify', { spec: state.detail.spec.id, step: Number(row.dataset.step), line: Number(row.dataset.line), result, note });
-        if (state.saying) delete state.sayDrafts[draftKey(state.saying)];
-        state.saying = null;
+        if (draft && draft.words === note) forgetDraft(key, draft);
     } catch (error) {
         toast(`Could not mark the step: ${error.message}`);
     }
@@ -1048,6 +1057,7 @@ function renderSpecifyChoices() {
 function applySnapshot(snapshot) {
     if (state.snapshot && state.snapshot.root !== snapshot.root) {
         state.selected = null;
+        state.saying = null;
         state.detail = null;
         state.shown = null;
         state.detailRequest++;
@@ -1203,12 +1213,13 @@ els.newSpec.addEventListener('keydown', (event) => { if (event.key === 'Escape')
 
 els.newSpec.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const description = els.newSpecText.value.trim();
+    const draft = els.newSpecText.value;
+    const description = draft.trim();
     if (!description || els.newSpecSubmit.disabled) return;
     els.newSpecSubmit.disabled = true;
     try {
         const result = await api('/api/specify', { description, workflow: state.workflow });
-        if (result.sent) {
+        if (result.sent && els.newSpecText.value === draft) {
             els.newSpecText.value = '';
             openNewSpec(false);
         }
