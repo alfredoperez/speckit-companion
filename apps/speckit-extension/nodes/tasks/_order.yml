@@ -24,10 +24,11 @@ phases:
 # from the panel. They assemble like any other node once a recipe names them;
 # listing them here is what makes them offerable instead of a free-text box.
 optional:
+  - tasks-doc-lean
   - review-gaps
   - tests-in-place
   - tasks-doc-classic
 
-# Which of them stand in for a default node.
+# Which optional node stands in for which default one.
 variants:
-  tasks-doc: [tasks-doc-classic]
+  tasks-doc: [tasks-doc-lean, tasks-doc-classic]

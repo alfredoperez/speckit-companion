@@ -25,7 +25,6 @@ const STEPS = ['specify', 'plan', 'tasks', 'implement'];
 /** What each picture shows, from a real run of that template. */
 const PICTURES: Record<string, string> = {
     normal: 'the user stories in its spec',
-    turbo: 'the approach, inside the one short spec',
     'more-checks': 'the decisions it asks you to make',
     'forward-specs': 'the spec that follows an earlier one',
     classic: 'the Technical Context block in its plan',

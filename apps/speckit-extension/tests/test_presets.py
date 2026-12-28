@@ -31,6 +31,22 @@ import assemble_nodes as assemble  # noqa: E402
 
 PRESETS_DIR = EXT / "workflows" / "presets"
 
+#: What `turbo.yml` seeded before it ran all four steps.
+EARLIER_TURBO = """\
+commands:
+  specify:
+    nodes: [resolve-dir, classify-size-simple, persist-size, draft-spec, branch, finalize, handoff]
+    phases:
+      - name: gather
+        nodes: [resolve-dir]
+      - name: classify
+        nodes: [classify-size-simple, persist-size]
+      - name: author
+        nodes: [draft-spec]
+      - name: wrap-up
+        nodes: [branch, finalize, handoff]
+"""
+
 
 def preset_names() -> list:
     return [p["name"] for p in build.available_presets()]
@@ -70,7 +86,7 @@ class PresetCatalog(unittest.TestCase):
     def test_the_picker_reads_what_a_preset_does(self):
         graph = importlib.import_module("pipeline-graph")
         shown = {p["name"]: graph._preset(p) for p in build.available_presets()}
-        self.assertEqual(shown["turbo"]["folds"], ["plan", "tasks"])
+        self.assertEqual(shown["turbo"]["folds"], [])
         self.assertEqual(shown["turbo"]["size"], "smaller")
         self.assertEqual(shown["brownfield"]["alsoWrites"], ["verify.md"])
         self.assertIn("Verify it by hand", shown["brownfield"]["adds"])
@@ -245,31 +261,83 @@ class WhatEachPresetChanges(unittest.TestCase):
                 self.assertEqual([n for n in nodes if n not in additions], assemble.default_order(command))
                 self.assertEqual([n for n in nodes if n in additions], additions)
 
-    def test_turbo_goes_from_a_short_spec_to_the_code(self):
+    def test_turbo_runs_every_step_and_sizes_nothing(self):
         project = self.build_with("turbo")
-        nodes = project.nodes_in("specify")
-        self.assertIn("classify-size-simple", nodes)
-        self.assertNotIn("classify-size", nodes)
-        self.assertFalse([n for n in nodes if n.startswith("quality-checklist")])
-        specify = next(s for s in project.graph()["steps"] if s["name"] == "specify")
-        simple = next(v for v in specify["decisions"][0]["verdicts"] if v["name"] == "simple")
-        self.assertEqual(simple["folds"], ["plan", "tasks"])
+        self.assertEqual(project.nodes_in("specify"), ["resolve-dir", "draft-spec-lean", "no-size", "finalize", "handoff"])
+        self.assertEqual(project.nodes_in("plan"), ["lean-plan", "plan-doc", "handoff"])
+        self.assertEqual(project.nodes_in("tasks"), ["tasks-doc-lean", "handoff"])
+        self.assertEqual(project.nodes_in("implement"), assemble.default_order("implement"))
+        steps = {s["name"]: s for s in project.graph()["steps"]}
+        self.assertEqual(steps["specify"]["decisions"], [])
+        self.assertNotIn("[companion] Size:", project.body("specify"))
 
-    def test_turbo_can_take_a_step_back(self):
+    def test_turbo_promises_three_documents(self):
+        steps = {s["name"]: s for s in self.build_with("turbo").graph()["steps"]}
+        written = {name: steps[name]["artifacts"] for name in ("specify", "plan", "tasks")}
+        self.assertEqual(written, {"specify": ["spec.md"], "plan": ["plan.md"], "tasks": ["tasks.md"]})
+
+    def test_turbo_checks_and_prints_its_plan_decisions(self):
+        plan = self.build_with("turbo").body("plan")
+        self.assertIn("**Check the decisions once, before you hand off.**", plan)
+        self.assertIn("**End your reply with the key decisions**", plan)
+        self.assertIn("Do not wait for an answer.", plan)
+
+    def test_turbo_opens_each_step_with_its_own_line(self):
+        project = self.build_with("turbo")
+        for command, document in {"specify": "spec.md", "plan": "plan.md", "tasks": "tasks.md"}.items():
+            with self.subTest(command=command):
+                lead_in = project.body(command).split("## Outline\n", 1)[1].split("<!--", 1)[0]
+                self.assertIn(f"in one file, `{document}`", lead_in)
+                self.assertEqual(len(lead_in.strip().splitlines()), 1)
+        self.assertNotIn("then a quality checklist", project.body("specify"))
+
+    def test_editing_turbo_keeps_its_opening_line(self):
         project = self.build_with("turbo")
         project.write("--command", "specify", "--nodes",
-                      "resolve-dir,classify-size-simple,persist-size,draft-spec,quality-checklist,branch,finalize,handoff",
+                      "resolve-dir,draft-spec-lean,quality-checklist,no-size,finalize,handoff",
                       "--phases", json.dumps([
                           {"name": "gather", "nodes": ["resolve-dir"]},
-                          {"name": "classify", "nodes": ["classify-size-simple", "persist-size"]},
-                          {"name": "author", "nodes": ["draft-spec", "quality-checklist"]},
-                          {"name": "wrap-up", "nodes": ["branch", "finalize", "handoff"]},
+                          {"name": "author", "nodes": ["draft-spec-lean", "quality-checklist"]},
+                          {"name": "wrap-up", "nodes": ["no-size", "finalize", "handoff"]},
                       ]))
         project.build_ok()
         self.assertIn("quality-checklist", project.nodes_in("specify"))
+        self.assertIn("Produce a short feature specification", project.body("specify"))
 
-    def test_a_routing_change_reaches_a_turbo_build(self):
+    def test_a_project_s_own_preamble_wins_over_the_opening_line(self):
         project = self.build_with("turbo")
+        project.node("specify", "_frame", "## Outline\n\nOur own words.\n")
+        self.assertIn("opening skipped", project.build_ok())
+        self.assertIn("Our own words.", project.body("specify"))
+        self.assertNotIn("Produce a short feature specification", project.body("specify"))
+
+    def test_a_preamble_that_keeps_the_shipped_lead_in_still_takes_the_opening_line(self):
+        project = self.build_with("turbo")
+        shipped = (EXT / "nodes" / "specify" / "_frame.md").read_text(encoding="utf-8")
+        project.node("specify", "_frame", shipped.replace("## User Input", "## Your words"))
+        self.assertNotIn("opening skipped", project.build_ok())
+        self.assertIn("## Your words", project.body("specify"))
+        self.assertIn("Produce a short feature specification", project.body("specify"))
+
+    def test_an_opening_that_is_not_text_is_refused(self):
+        project = Project()
+        self.addCleanup(project.close)
+        project.set_config("commands:\n  plan:\n    opening: [a, b]\n")
+        done = project.build()
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("plan: opening is not a line of text", done.stderr)
+
+    def test_a_saved_copy_of_the_earlier_turbo_still_builds_and_routes(self):
+        """Projects hold a copy of the template, so its nodes and routing have to stay."""
+        project = Project()
+        self.addCleanup(project.close)
+        project.set_config(EARLIER_TURBO)
+        project.build_ok()
+        self.assertEqual(project.nodes_in("specify"), [
+            "resolve-dir", "classify-size-simple", "persist-size", "draft-spec", "branch", "finalize", "handoff"])
+        specify = next(s for s in project.graph()["steps"] if s["name"] == "specify")
+        simple = next(v for v in specify["decisions"][0]["verdicts"] if v["name"] == "simple")
+        self.assertEqual(simple["folds"], ["plan", "tasks"])
         project.write("--command", "specify", "--decision", "classify-size", "simple", "--folds", "tasks")
         project.build_ok()
         self.assertIn("This project has changed how this step's verdict routes", project.body("specify"))

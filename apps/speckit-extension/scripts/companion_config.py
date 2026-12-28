@@ -345,6 +345,17 @@ def resolve_order(config: dict, command: str, default_order: list) -> list:
     return list(nodes) if isinstance(nodes, list) and nodes else list(default_order)
 
 
+def resolve_opening(config: dict, command: str) -> str:
+    """A workflow's own `opening:` line for a command, or `""` for the shipped one."""
+    cmd = (config.get("commands") or {}).get(command) or {}
+    opening = cmd.get("opening")
+    if opening is None:
+        return ""
+    if not isinstance(opening, str) or not opening.strip():
+        raise ConfigError(f"{command}: opening is not a line of text")
+    return opening.strip()
+
+
 def node_hook_dirs(nodes_dir) -> list:
     """The directories a `type: node` ref is looked up in, in order.
 

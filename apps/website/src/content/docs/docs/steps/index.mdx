@@ -54,7 +54,7 @@ Specify creates a `specs/<number>-<name>/` folder and writes the spec in it, nam
 
 Where the brief leaves a question open, specify asks you before plan: up to three questions in one numbered table, each with options. Your answers go into the spec and onto the spec's record as your decisions. **Clarify**, under **Other actions** in the footer, runs a fresh round of questions on the spec whenever you want one.
 
-The Companion command sizes the change before it writes the spec, and prints the size with its reason. To choose the size yourself, say it in the request: "treat this as simple" or "run the full pipeline on this".
+Except in Turbo, the Companion command sizes the change before it writes the spec, and prints the size with its reason. To choose the size yourself, say it in the request: "treat this as simple" or "run the full pipeline on this".
 
 | Verdict | The bar | What specify does |
 | --- | --- | --- |
@@ -172,7 +172,9 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 
 | Step | Node | What it does | Templates that turn it on |
 | --- | --- | --- | --- |
-| Specify | **Treat the change as small** | Runs the change as small, with one short spec and then the code. A high-risk change still runs the full pipeline. | Turbo |
+| Specify | **Treat the change as small** | Runs the change as small, with one short spec and then the code. A high-risk change still runs the full pipeline. | None |
+| Specify | **Draft a short spec** | Writes a short spec. What changes, the stories, the requirements, what stays out and what was assumed. | Turbo |
+| Specify | **Skip the size check** | Runs every change the same way, with no size check. Plan and tasks both run, each in a short form. | Turbo |
 | Specify | **Draft the spec as a fix contract** | Writes the spec for a bug as what happens today, what should happen and what must not change. | None |
 | Specify | **Draft the spec from Spec Kit's template** | Writes the spec with exactly the sections of Spec Kit's own template. | Classic spec-kit |
 | Specify | **Quality checklist, blocking** | Holds the spec until every item on the quality checklist passes, and asks you about what it can't settle. | None |
@@ -188,6 +190,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Specify | **Read the project file** | Reads the project's mission, non-goals and stack before drafting, and flags a spec that contradicts a non-goal. | None |
 | Specify | **Find the spec this change follows** | Finds the finished spec this change follows, asks before linking it, and reads its decisions before drafting. | Forward specs |
 | Specify | **Split an oversized change** | When a change is too big for one spec, proposes smaller ones, waits for your yes, and links each to a roadmap. | Roadmap |
+| Plan | **Keep the plan short** | Takes one short look at the code and holds the plan to a summary, the files to change and the key decisions. | Turbo |
 | Plan | **Open with what to review** | Opens the plan with the one choice to make, the riskiest file and what must not break. | More checks |
 | Plan | **Name the approach and the ones not taken** | Names the chosen approach and why each obvious alternative lost. | More checks |
 | Plan | **List how to check it by hand** | Ends the plan with up to six checks a person can run by hand. | More checks |
@@ -196,6 +199,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Plan | **Write the plan from Spec Kit's template** | Writes the plan with exactly the sections of Spec Kit's own template. | Classic spec-kit |
 | Plan | **Check against the constitution, in Spec Kit's plan** | Fills Spec Kit's Constitution Check and Complexity Tracking sections, and asks you before building anything your request makes break a rule. | Classic spec-kit |
 | Plan | **Write the design side files at any size** | Writes the research, and the data model and contracts when the spec calls for them, for a change of any size. | Classic spec-kit |
+| Tasks | **Write a short task list** | Writes one flat task list in build order, with a test for each requirement and no phases per story. | Turbo |
 | Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | Brownfield |
 | Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | More checks |
 | Tasks | **Write the task list from Spec Kit's template** | Writes the task list with exactly the sections and line format of Spec Kit's own template. | Classic spec-kit |
@@ -287,7 +291,7 @@ A replaced spec reads "replaced by" and the newer spec's name in the Specs list.
 
 ## Stock or Companion, measured
 
-The same feature was built once with each workflow (2026-12-25). It's one run each, so read it as a direction.
+The same feature was built once with each workflow (2026-12-25). It's one run each, so read it as a direction. Turbo's figures are from before it ran all four steps; [Pick a workflow](/docs/customize/pick-a-workflow#what-they-cost) has a run of today's Turbo.
 
 | | Spec Kit | Companion, Normal | Companion, Turbo |
 | --- | --- | --- | --- |

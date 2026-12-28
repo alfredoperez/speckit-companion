@@ -83,6 +83,10 @@ class TheRunKnowsWhereItStands(unittest.TestCase):
         declared = decision_routes.decisions_for("specify", str(SCRIPT.parents[1] / "nodes"))[0]["verdicts"]
         self.assertEqual({v["name"]: {k: v[k] for k in ("folds", "warns") if v[k]} for v in declared}, state.SHIPPED_ROUTES)
 
+    def test_a_spec_with_no_size_runs_plan_and_tasks(self):
+        self._record(self.spec)
+        self.assertEqual([self._json("place")[s] for s in ("plan", "tasks")], [True, True])
+
     def test_a_step_already_recorded_is_not_run_again(self):
         done = [{"step": s, "substep": None, "kind": "complete", "by": "ai", "at": "2026-12-25T10:00:00Z"} for s in ("plan", "tasks")]
         self._record(self.spec, history=done)

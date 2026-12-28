@@ -50,7 +50,9 @@ decisions:
 # one is a pick rather than a rewrite.
 optional:
   - classify-size-simple
+  - no-size
   - draft-spec-bugfix
+  - draft-spec-lean
   - draft-spec-classic
   - quality-checklist-blocking
   - quality-checklist-classic
@@ -68,7 +70,8 @@ optional:
 
 variants:
   classify-size: [classify-size-simple]
-  draft-spec: [draft-spec-bugfix, draft-spec-classic]
+  draft-spec: [draft-spec-bugfix, draft-spec-lean, draft-spec-classic]
+  branch: [no-size]
   quality-checklist: [quality-checklist-blocking, quality-checklist-classic]
   resolve-dir: [resolve-dir-git, resolve-dir-worktree]
   finalize: [finalize-classic]

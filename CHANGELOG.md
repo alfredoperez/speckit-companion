@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+- **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: spec-viewer -->
+
 ## [0.44.0] - 2026-12-27
 
 Set up a project in one window, answer a plan on the page, and read bugs and ideas at a glance. Everything, with pictures: [What's new in 0.44](https://speckit-companion.dev/docs/whats-new/0-44).

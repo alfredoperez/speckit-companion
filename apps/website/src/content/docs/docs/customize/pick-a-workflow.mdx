@@ -22,7 +22,7 @@ Start with **Normal** if you're unsure how much work a change needs. Pick **Turb
 ## What each one changes
 
 - **Normal** sizes the change and, on the full path, asks you to review the spec and plan before coding starts. A fresh worker checks each requirement against the code, and a clean check can complete the spec without a hand check.
-- **Turbo** assumes the change is simple and records assumptions so work can start without clarification or approvals. Risk brings back the full plan, approvals and requirements check, but the spec still skips its self-check.
+- **Turbo** runs all four steps on every change and keeps each one short. You get `spec.md`, `plan.md` and `tasks.md`, and nothing else is written before the code. It never checks the size, warns that a change is too big or stops for an answer: open points become assumptions in the spec, and the plan step prints its key decisions so you can object. The check of each requirement against the code always runs.
 - **More checks** asks you the most important open choice before coding, even in Auto. It also adds a [check by hand](/docs/steps#checking-by-hand), and the spec stays at **Implemented** while a step is open or failed.
 - **Brownfield** creates a Git branch for the spec and, on the full path, has up to three reviewers look for missing tasks before coding starts. It stops if uncommitted work would carry onto the branch, and it adds the same check by hand.
 - **Forward specs** finds the newest finished spec that covers the behavior you're changing and asks which decisions to keep. Sharing a screen with an earlier feature isn't enough to make it a match. In Auto it links only a spec your request names.
@@ -31,11 +31,15 @@ Start with **Normal** if you're unsure how much work a change needs. Pick **Turb
 
 ## Size matters too
 
-Except on **Classic spec-kit**, a change sized *simple* has no separate plan or tasks step. Companion writes the approach and task list during specification, so extras that belong to the skipped steps don't run. If you need those extras, say "run the full pipeline on this" in your request. See [how a change is sized](/docs/steps#specify).
+Turbo and Classic spec-kit don't size a change. In the other workflows, a change sized *simple* has no separate plan or tasks step. Companion writes the approach and task list during specification, so extras that belong to the skipped steps don't run. If you need those extras, say "run the full pipeline on this" in your request. See [how a change is sized](/docs/steps#specify).
 
 ## What they cost
 
-On one measured feature, working code cost $1.65 with Turbo and $4.02 with Normal. See [the measured runs](/docs/steps#stock-or-companion-measured) for the times and for Spec Kit's own figures (one run each).
+On one measured feature, a whole run took 13 minutes and $2.69 with Turbo, and 26 minutes and $6.34 with Normal (one run each). See [the measured runs](/docs/steps#stock-or-companion-measured) for Spec Kit's own figures on another feature.
+
+### If you already use Turbo
+
+Your project keeps the copy of Turbo it saved, which still builds and still sizes the change. To get the four short steps, make a new workflow from Turbo and move your own hooks over.
 
 ## Switch
 

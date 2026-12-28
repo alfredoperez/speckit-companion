@@ -23,6 +23,7 @@ commands:
         nodes: [finalize-classic, handoff-classic]
 
   plan:
+    opening: "Produce an implementation plan in `plan.md` with every section of Spec Kit's plan template, then its research and design files."
     template:
       file: plan-template.md
     nodes: [gather-context, plan-doc-classic, constitution-check-classic, side-files-classic, handoff]
