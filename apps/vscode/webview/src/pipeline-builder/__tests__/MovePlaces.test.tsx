@@ -38,7 +38,7 @@ describe('where a node can be moved', () => {
     it('refuses a place that would shift a held node, and marks held nodes', () => {
         const { places, held } = movePlaces(plan(), 'check');
         expect(places.find(p => p.id === 'phase:wrap-up')!.refused).toBe('');
-        expect(held).toEqual(['Hand off is held in place: it hands off to the next step, so nothing can run after it.']);
+        expect(held).toEqual(['Hand off can\'t move: it hands off to the next step, so nothing can run after it.']);
 
         const across = step({
             phases: [
@@ -50,7 +50,7 @@ describe('where a node can be moved', () => {
         const xs = movePlaces(across, 'x').places;
         expect(xs.find(p => p.id === 'phase:b')!.refused).toBe('');
         expect(xs.find(p => p.id === 'phase:c')!.refused)
-            .toBe('Held is held in place, so nothing goes after it.');
+            .toBe('Held can\'t move, so nothing goes after it.');
     });
 
     it('offers no place for a held node, and says why', () => {

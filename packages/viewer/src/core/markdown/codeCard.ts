@@ -90,16 +90,29 @@ function renderKind(info: CodeInfo): string {
     return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
 }
 
-function renderPin(pin: BlockPin, context: BlockContext): string {
-    const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
+/** Where a note points, in columns of the code: its word, or the start of the line when it names none. */
+function pinSpot(pin: BlockPin, lineText: string): { from: number; length: number; onWord: boolean } {
+    const at = pin.word ? lineText.indexOf(pin.word) : -1;
+    const from = at < 0 ? lineText.length - lineText.trimStart().length : at;
+    // A tab is drawn four columns wide.
+    const column = [...lineText.slice(0, from)].reduce((col, char) => (char === '\t' ? col - (col % 4) + 4 : col + 1), 0);
+    return { from: column, length: at < 0 ? 2 : pin.word!.length, onWord: at >= 0 };
+}
+
+const spotStyle = (spot: { from: number; length: number }): string => ` style="--from:${spot.from};--length:${spot.length}"`;
+
+function renderPin(pin: BlockPin, lineText: string, context: BlockContext): string {
+    const row = `<div class="code-pin" role="note"${spotStyle(pinSpot(pin, lineText))}><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
     return context.wrapLine(row, pin.sourceLine);
 }
 
 function renderLine(line: CodeLine, context: BlockContext): string {
     const tint = `${line.highlighted ? ' code-row--hl' : ''}${line.pins.length ? ' code-row--pinned' : ''}`;
     const text = escapeHtml(line.text);
-    const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
-    return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join('');
+    const words = line.pins.map((pin) => pinSpot(pin, line.text)).filter((spot) => spot.onWord)
+        .map((spot) => `<span class="code-word"${spotStyle(spot)} aria-hidden="true"></span>`).join('');
+    const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code>${words}<span class="line-content" hidden>${text}</span></div>`;
+    return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, line.text, context)).join('');
 }
 
 export function renderCodeCard(body: string, fence: FenceInfo, context: BlockContext): string {

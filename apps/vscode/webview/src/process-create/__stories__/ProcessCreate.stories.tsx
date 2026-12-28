@@ -10,7 +10,7 @@ const meta: Meta = {
             description: {
                 component:
                     'The New Bug and New Idea screens, opened from the + on the Bugs and Ideas panes. ' +
-                    'The slug follows the first field until it is edited, and a slug that already names an item blocks sending.',
+                    'The folder name comes from the first field and shows as one line. Its own field opens on Change, or when the name is taken, which also blocks sending.',
             },
         },
     },
@@ -40,6 +40,7 @@ const story = (name: string, props: ProcessCreateMockProps): Story => ({
 
 export const BugEmpty = story('Bug: Empty', { kind: 'bug' });
 export const BugFilled = story('Bug: Filled', BUG);
+export const BugChangingFolder = story('Bug: Changing the Folder Name', { ...BUG, changing: true });
 export const BugSlugExists = story('Bug: Slug Exists (sending blocked)', { ...BUG, existingSlugs: [BUG.slug!] });
 export const BugSubmitting = story('Bug: Submitting', { ...BUG, submitting: true });
 export const BugError = story('Bug: Error (screen stays open)', {

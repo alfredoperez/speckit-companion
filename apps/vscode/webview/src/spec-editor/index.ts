@@ -62,6 +62,7 @@ function getElements() {
         installBannerSlot: document.getElementById('installBannerSlot') as HTMLElement,
         commandButtonsContainer: document.getElementById('commandButtons') as HTMLElement,
         keyboardHints: document.getElementById('keyboardHints') as HTMLElement,
+        assistantName: document.getElementById('assistantName') as HTMLElement,
         srStatus: document.getElementById('sr-status') as HTMLElement
     };
 }
@@ -619,7 +620,7 @@ function updateCommandButtons(workflowName: string): void {
     }
     const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement | null;
     if (submitBtn) {
-        submitBtn.textContent = needsInstall ? `Install ${workflow?.displayName ?? 'workflow'}` : 'Create Spec';
+        submitBtn.textContent = needsInstall ? `Install ${workflow?.displayName ?? 'workflow'}` : 'Create spec';
         submitBtn.dataset.installs = needsInstall ? 'true' : '';
         if (needsInstall) submitBtn.disabled = false;
         else updateSubmitState();
@@ -667,6 +668,7 @@ function handleMessage(event: MessageEvent): void {
         case 'init':
             initWorkflows(message.workflows, message.defaultWorkflow);
             getElements().installBannerSlot.innerHTML = message.installBanner;
+            getElements().assistantName.textContent = message.assistantName;
             if (message.prefill) {
                 applyPrefill(message.prefill);
             }

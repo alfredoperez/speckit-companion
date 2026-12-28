@@ -179,17 +179,20 @@ function catalogItem(kind: SetupKind, id: string, entry: Record<string, unknown>
         return Number.isInteger(count) && count > 0 ? [`${count} ${noun}${count === 1 ? '' : 's'}`] : [];
     });
     if (kind === 'assistant') {
-        const sends = sendsTo(id);
+        const sends = sendsTo(id) ? 'Companion can send to it' : "Companion can't send to it";
+        const description = word(entry.description);
         return {
-            id, name: word(entry.name) || id, version: '', description: word(entry.description), author: '', enabled: true,
-            facts: sends ? 'Companion can send to it' : "Companion can't send to it", details: [],
+            id, name: word(entry.name) || id, version: '', description, author: '', enabled: true,
+            facts: sends, details: description ? [{ label: 'Prompts', value: sends }] : [],
             ...(entry.download_url ? { external: true } : {}),
             ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),
         };
     }
+    const [description, facts] = [word(entry.description), counts.join(' · ')];
     return {
-        id, name: word(entry.name) || id, version: word(entry.version), description: word(entry.description),
-        author: word(entry.author), enabled: true, facts: counts.join(' · '), details: [],
+        id, name: word(entry.name) || id, version: word(entry.version), description, author: word(entry.author), enabled: true, facts,
+        // A bundle's own list of parts, read later, takes the place of the count.
+        details: description && facts && kind !== 'bundle' ? [{ label: 'Brings', value: facts }] : [],
         ...(archive ? { archive } : {}),
         ...(requires ? { requires } : {}), ...(entry.bundled ? { bundled: true } : {}),
         ...(/^https:\/\/\S+$/i.test(repository) ? { repository } : {}),

@@ -53,11 +53,12 @@ pin 41: this is the sum that drifts, and the line the sketch replaces.
 | File | A path from the repo root |
 | `hl=3,6-7` | Optional, and the only other word allowed. Numbers and low-to-high ranges split by commas, naming lines to highlight. |
 | `pin N: text` | A note under line N. Pins go straight after the fence, one a line, and a blank line before the first is fine. The first line that is not a pin ends them. |
+| ``pin N `word`: text`` | The same note, with its arrow at that word of the line. The word is copied from the line as it is; one that is not there leaves the arrow at the start of the line. |
 | Numbers | `hl` and `pin` use the numbers the card shows, so a citation of lines 40-42 pins with `pin 41:` |
 
 A pin may use inline markdown such as `code` and **bold**; any other markup typed in a pin shows as text.
 
-The viewer draws the block as a card. A small tag after the file path says `sketch` (green, new code) or the cited lines (neutral). A cited path opens the file, a sketch path is plain text. The code is syntax coloured like any other fence, a long line scrolls the code sideways while pin notes wrap in place, and each pin sits under the code column of its line.
+The viewer draws the block as a card. A small tag after the file path says `sketch` (green, new code) or the cited lines (neutral). A cited path opens the file, a sketch path is plain text. The code is syntax coloured like any other fence, a long line scrolls the code sideways while pin notes wrap in place, and each pin is a small box under its line, with an arrow at its word.
 
 The budget is 12 lines a sketch and 3 pins a block, sketch or citation. A code fence that names no file this way is left alone.
 

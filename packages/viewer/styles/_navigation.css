@@ -396,9 +396,9 @@
     gap: 8px;
     margin: 0 0 var(--sk-space-4);
     padding: 10px 12px;
-    border: 1px solid color-mix(in srgb, var(--sk-accent) 45%, var(--sk-border));
+    border: 1px solid color-mix(in srgb, var(--sk-warning) 45%, var(--sk-border));
     border-radius: var(--sk-radius-md);
-    background: var(--sk-accent-subtle);
+    background: var(--sk-warning-subtle);
     font-size: 0.8rem;
 }
 

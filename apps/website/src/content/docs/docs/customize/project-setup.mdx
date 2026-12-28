@@ -10,13 +10,15 @@ Each kind has a tab with a count of what is installed:
 | Tab | What it lists |
 | --- | --- |
 | **Extensions** | Commands and hooks added to Spec Kit, such as Git Branching Workflow or Companion itself |
-| **Bundles** | Sets that add an extension and its workflow together |
+| **Bundles** | Sets that install extensions, workflows and presets together |
 | **Workflows** | The run plans under `.specify/workflows/` |
 | **Presets** | Replacements for Spec Kit's commands and templates |
 | **Assistants** | The AI assistants Spec Kit wrote its commands for |
 | **Keeping specs** | What happens to a spec once it is built |
 
-Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
+Each row says what it does. Press one with an arrow to read the whole line, what it brings and who made it. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
+
+The search looks through one tab. When nothing there matches, it links the tabs that do, such as **2 in Bundles**.
 
 With several projects open, the window names the one it shows, and it changes only that one. In a folder you haven't trusted, **Project setup** says so first.
 
@@ -33,7 +35,7 @@ If your Spec Kit is too old for a tab, the tab says so and offers **Upgrade Spec
 
 ## Bundles
 
-A bundle adds an extension and its workflow in one step. Before you add one, the dialog names what it brings. Removing a bundle removes the parts it added, except the ones another bundle still needs; a part you had before it stays. The **Bugs** and **Ideas** panes link here while their extension is missing.
+A bundle installs extensions, workflows and presets together, in one step. Before you add one, the dialog names what it brings. Removing a bundle removes the parts it added, except the ones another bundle still needs; a part you had before it stays. The **Bugs** and **Ideas** panes link here while their extension is missing.
 
 ## Workflows
 
@@ -53,9 +55,9 @@ The run stops at each review. Open the spec it is working on: the footer shows t
 
 A run you start in a terminal shows the same buttons. In a terminal Spec Kit asks right there; if that terminal is in this window, the button answers it for you, and if not, the footer says to answer it where it runs.
 
-## Draw a workflow on the board
+## Show a workflow on the board
 
-In a stock Spec Kit project, **Draw** on the Workflows tab shows that workflow on the board. It changes no file: a run picks its workflow when it starts, with `specify workflow run <id>`.
+In a stock Spec Kit project, **Show on board** on the Workflows tab closes the window and shows that workflow on the board. It changes no file: a run picks its workflow when it starts, with `specify workflow run <id>`.
 
 ## Spec Kit presets
 
@@ -78,16 +80,14 @@ Spec Kit gives an extension's commands only to the default assistant. So **Add**
 
 ## Keeping specs
 
-Spec Kit names four ways to keep specs and has no setting for them. This tab marks the one your project uses, read from git and the installed extensions each time.
+Spec Kit names four ways to keep specs and has no setting for them. Companion works with three; the fourth, one living spec per product, doesn't fit its one spec per change. This tab marks the one your project uses, read from git and the installed extensions each time.
 
 | Way | Marked when | What the card does |
 | --- | --- | --- |
 | **Forward** | Neither of the next two is true | Links to the optional step that [finds an earlier spec](/docs/steps#starting-from-an-earlier-spec) |
 | **Back into the spec** | The `reconcile` extension is installed and on | Opens its repository, or adds it from an address you paste |
 | **Constitution only** | Git ignores the specs folder | Adds the folder to `.gitignore`, after it asks |
-| **Living spec** | Never | Says why Companion doesn't support it |
-
-Ignoring the folder changes `.gitignore` and nothing else. Specs you already committed stay in git; the card then shows the command that takes them out and keeps the files. To go back, delete the line from `.gitignore`. Companion never moves or deletes a spec from this tab.
+Ignoring the folder changes `.gitignore` and nothing else. Specs you already committed stay in git; the card then shows the command that takes them out and keeps the files, with a button that copies it. To go back, delete the line from `.gitignore`. Companion never moves or deletes a spec from this tab.
 
 ## Make a change
 
@@ -97,8 +97,8 @@ Every change asks first, in the window's own dialog, with what it does and the e
 - **Spec Kit asks again in the terminal:** the row says so. Answer it there.
 - **Nothing after 2 minutes:** the row says the terminal may be waiting for you. If VS Code can't tell when that terminal is done, **Stop waiting** in the **⋯** menu frees the other rows.
 
-## Available, or listed only
+## Available and Community
 
-**Available** holds what Spec Kit adds by name. **Community · listed only** holds what its community catalog shows and Spec Kit refuses to add by name. Those have **Open repository**, so you can read the source first. Each kind has its own catalog file in `.specify/`, such as `preset-catalogs.yml` or `extension-catalogs.yml`. It decides which catalogs are read and which of them can be added from. `bundle-catalogs.yml` adds to Spec Kit's own catalogs instead, and can name a file on your machine as well as an `https` address.
+**Available** holds what Spec Kit adds by name. **Community** holds what its community catalog shows and Spec Kit refuses to add by name. It starts folded, and a search opens it. Those have **Open repository**, so you can read the source first. Each kind has its own catalog file in `.specify/`, such as `preset-catalogs.yml` or `extension-catalogs.yml`. It decides which catalogs are read and which of them can be added from. `bundle-catalogs.yml` adds to Spec Kit's own catalogs instead, and can name a file on your machine as well as an `https` address.
 
 Companion reads the catalogs itself and keeps its copy outside the project, so opening the window adds no files to it.

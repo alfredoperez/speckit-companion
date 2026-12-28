@@ -151,12 +151,25 @@ describe('Review opens the list of changes', () => {
         expect(button('Undo')).toBeUndefined();
     });
 
+    it('keeps the last write and its Undo on screen while Review is open', async () => {
+        const { host, button } = bar({
+            status: { tone: 'done', text: 'Hook removed', undo: { token: 'remove-hook:1' } },
+        });
+        button('Review')!.click();
+        await flush();
+        expect(host.querySelector('.builder-bar-review')).not.toBeNull();
+        expect(host.querySelector('.builder-bar-status')?.textContent).toContain('Hook removed');
+        expect(button('Undo')).toBeDefined();
+    });
+
     it('lists a problem hook once, with its reason and its fixes (FR-006)', async () => {
         const { host, button, calls } = bar({ g: withProblem() });
         expect(host.querySelector('.builder-bar-detail')?.textContent)
-            .toBe('Fix 1 problem first. That hook would do nothing.');
+            .toBe('1 hook would do nothing. Press Review to fix it.');
+        expect(button('Build')!.disabled).toBe(false);
         button('Review')!.click();
         await flush();
+        expect(host.querySelector('.builder-bar-detail')?.textContent).toBe('1 hook would do nothing.');
         const problems = host.querySelectorAll('.builder-bar-row--problem');
         expect(problems).toHaveLength(1);
         expect(problems[0].textContent).toContain('No skill named house-check');
@@ -191,7 +204,7 @@ describe('Review opens the list of changes', () => {
         await flush();
         expect(host.textContent).toContain('reordered');
         expect(host.querySelector('.builder-bar-row--label')?.textContent?.trim())
-            .toBe('Differs from what Companion ships');
+            .toBe('Differs from the Default workflow');
         expect(host.textContent).toContain('Rewrites the specify and implement commands. 3 others stay as they are.');
         host.querySelector<HTMLButtonElement>('[aria-label="Show specify on the board"]')!.click();
         await flush();

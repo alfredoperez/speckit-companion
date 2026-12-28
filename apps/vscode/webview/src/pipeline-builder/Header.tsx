@@ -12,6 +12,7 @@ import { PipelineTotals, totals } from './counts';
 import { Menu, MenuOption } from './Menu';
 import { ProjectMenu, ProjectMenuProps } from './ProjectMenu';
 import { WorkflowMenu } from './WorkflowMenu';
+import { Legend } from './Legend';
 
 interface Props {
     graph: PipelineGraph;
@@ -38,6 +39,9 @@ interface Props {
     projectMenu?: ProjectMenuProps;
     /** Render the workflow list open, for a story or a capture. */
     workflowsOpen?: boolean;
+    legendOpen?: boolean;
+    /** The build bar is on screen and carries Build and what waits, so the header does not repeat them. */
+    barUp?: boolean;
 }
 
 /**
@@ -48,6 +52,16 @@ interface Props {
  * say the same three kinds of thing, in the same marks.
  */
 export function StatusIcon({ tone }: { tone: string }) {
+    if (tone === 'error') {
+        return (
+            <svg class="builder-notice-icon builder-notice-icon--error" width="14" height="14"
+                viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"
+                stroke-linecap="round" aria-hidden="true" focusable="false">
+                <circle cx="8" cy="8" r="6" />
+                <path d="M6 6l4 4M10 6l-4 4" />
+            </svg>
+        );
+    }
     if (tone === 'done') {
         return (
             <svg class="builder-notice-icon builder-notice-icon--done" width="14" height="14"
@@ -66,6 +80,14 @@ export function StatusIcon({ tone }: { tone: string }) {
             {tone === 'info'
                 ? <><path d="M8 7.2v3.6" /><path d="M8 5.1h.01" /></>
                 : <><path d="M8 5v3.5" /><path d="M8 10.8h.01" /></>}
+        </svg>
+    );
+}
+
+export function MoreIcon() {
+    return (
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" focusable="false">
+            <circle cx="2.5" cy="7" r="1.2" /><circle cx="7" cy="7" r="1.2" /><circle cx="11.5" cy="7" r="1.2" />
         </svg>
     );
 }
@@ -112,8 +134,8 @@ function tallyOptions(counts: PipelineTotals): MenuOption[] {
             id: 'parked',
             disabled: true,
             label: `${tally(counts.parked, 'hook')} parked`,
-            note: 'Written by this project, kept, and not running while the pipeline '
-                + 'is the shipped one',
+            note: 'Written by this project, kept, and not running while the workflow '
+                + 'is Default',
         });
     }
     if (counts.stockHooks) {
@@ -147,8 +169,8 @@ export function Header(props: Props) {
     const firstRun = graph.firstRun === true && !graph.configured && changedSteps === 0
         && !onShipped;
     const selected = Boolean(props.selectedNotBuilt) && !busy;
-    const waiting = needsBuild(buildState);
-    const quiet = busy || selected ? '' : waiting
+    const waiting = needsBuild(buildState) && !props.barUp;
+    const quiet = busy || selected || (props.barUp && needsBuild(buildState)) ? '' : waiting
         ? unbuiltLine(graph.steps, buildState === 'never-built') : quietState(buildState);
 
     return (
@@ -180,16 +202,17 @@ export function Header(props: Props) {
             </div>
 
             {waiting && props.onBuild && (
-                <button class="builder-action builder-action--primary builder-build"
+                <button class={`builder-action builder-action--primary builder-build${busy ? ' is-busy' : ''}`}
                     disabled={busy} onClick={props.onBuild}>
                     {busy ? 'Building…' : 'Build'}
                 </button>
             )}
 
+            <Legend defaultOpen={props.legendOpen} />
             <div class="builder-overflow">
                 <Menu class="builder-action builder-more"
-                    trigger="⋯" caret={false} align="right"
-                    label="More pipeline actions" title="More"
+                    trigger={<MoreIcon />} caret={false} align="right"
+                    label="More workflow actions" title="More"
                     options={[
                         { id: 'step', label: 'Add step' },
                         // Offered only when there is a file to open: a project
@@ -197,7 +220,7 @@ export function Header(props: Props) {
                         ...(graph.configured || onShipped
                             ? [{ id: 'open', label: 'Open companion.yml' }] : []),
                         { id: 'preview', label: 'Preview build', disabled: busy },
-                        ...(props.onBuild && !waiting
+                        ...(props.onBuild && !needsBuild(buildState)
                             ? [{ id: 'build', label: 'Build again', disabled: busy }] : []),
                         { id: 'setup', label: 'Project setup' },
                         { id: 'presets', label: 'Spec Kit presets' },
@@ -220,7 +243,7 @@ export function Header(props: Props) {
                 <div class="builder-notice builder-notice--warning" role="status">
                     <StatusIcon tone="warning" />
                     <span>
-                        Running the pipeline <strong>as it ships</strong>. Nothing in{' '}
+                        Running the <strong>Default</strong> workflow. Nothing in{' '}
                         <code class="builder-notice-file">
                             {parked?.file ?? '.specify/companion.yml'}
                         </code>{' '}
@@ -230,7 +253,7 @@ export function Header(props: Props) {
                             : ''}
                         {parked?.unplaceable
                             ? ` ${tally(parked.unplaceable, 'hook')} ${parked.unplaceable === 1
-                                ? 'attaches' : 'attach'} to something the shipped pipeline does`
+                                ? 'attaches' : 'attach'} to something the Default workflow does`
                                 + ' not have, so there is nowhere to draw it.'
                             : ''}
                         {parked?.warnings?.length
@@ -240,7 +263,7 @@ export function Header(props: Props) {
                     </span>
                     <button class="builder-link"
                         onClick={() => props.onSelectWorkflow('')}>
-                        Use this project&rsquo;s pipeline
+                        Use this project&rsquo;s workflow
                     </button>
                 </div>
             )}
@@ -249,8 +272,9 @@ export function Header(props: Props) {
                 <div class="builder-notice builder-notice--info">
                     <StatusIcon tone="info" />
                     <span>
-                        This is the pipeline as it ships. Change anything here and Build
-                        writes it to <code class="builder-notice-file">companion.yml</code>.
+                        This is the workflow as it ships. Press a node to read or change it.
+                        Changes are saved as you make them, and Build puts them into the
+                        commands your assistant runs.
                     </span>
                     {props.onDismissFirstRun && (
                         <button class="builder-link" onClick={props.onDismissFirstRun}>

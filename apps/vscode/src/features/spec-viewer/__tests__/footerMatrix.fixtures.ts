@@ -80,7 +80,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         history: historyThrough('specify'),
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Plan',
+        approveLabel: 'Run plan',
     },
     {
         name: 'planned',
@@ -89,7 +89,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         history: historyThrough('plan'),
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Tasks',
+        approveLabel: 'Run tasks',
     },
     {
         name: 'ready-to-implement',
@@ -98,7 +98,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         history: historyThrough('tasks'),
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Implement',
+        approveLabel: 'Run implement',
     },
     {
         // implement dispatched, run interrupted (dangling start), user forces
@@ -109,7 +109,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         history: [...historyThrough('tasks'), start('implement', 'tasks'), forcedComplete('tasks')],
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Implement',
+        approveLabel: 'Run implement',
     },
     {
         name: 'planned (recovered after interrupted implement)',
@@ -118,7 +118,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         history: [...historyThrough('tasks'), start('implement', 'tasks'), forcedComplete('plan')],
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Tasks',
+        approveLabel: 'Run tasks',
     },
     {
         name: 'ready-to-implement (recovered twice after repeated interruptions)',
@@ -133,7 +133,7 @@ export const FOOTER_MATRIX: FooterMatrixRow[] = [
         ],
         left: ['regenerate'],
         right: ['approve'],
-        approveLabel: 'Implement',
+        approveLabel: 'Run implement',
     },
     {
         // Guard rail: a LATER step genuinely ahead (its start follows this step's

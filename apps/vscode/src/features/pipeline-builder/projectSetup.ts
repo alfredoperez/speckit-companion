@@ -87,6 +87,7 @@ function extensions(root: string): SetupItem[] {
             facts: facts(tally(commands.length, 'command'), hooks > 0 && tally(hooks, 'hook')),
             details: [
                 ...(commands.length ? [{ label: 'Commands', value: commands.join(', ') }] : []),
+                ...(hooks > 0 ? [{ label: 'Hooks', value: String(hooks) }] : []),
                 { label: 'Priority', value: text(entry.priority) || '10' },
             ],
         };
@@ -129,15 +130,17 @@ function bundles(root: string): SetupItem[] {
 }
 
 function presets(root: string, catalog: SetupCatalog | undefined, cli: string): SetupItem[] {
-    return readSpecPresets(root).map(preset => {
+    return readSpecPresets(root).map((preset, _, all) => {
         const replaces = preset.items
             .map(item => (item.strategy === 'replace' ? item.replaces : `${item.replaces} (${item.strategy})`)).join(', ');
+        const priority = `${preset.priority}${all.length > 1 ? ' (lower wins)' : ''}`;
         return {
             id: preset.id, name: preset.name || preset.id, version: preset.version, description: preset.description, author: '',
-            enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${preset.priority}`),
+            enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${priority}`),
             details: [
                 ...(replaces ? [{ label: 'Replaces', value: replaces }] : []),
                 { label: 'From', value: preset.source === 'local' && !preset.byName ? 'a folder or an address' : preset.source === 'local' ? 'Spec Kit' : `the ${preset.source} catalog` },
+                { label: 'Priority', value: priority },
             ],
             priority: preset.priority,
             // An update removes it first, so one that can't be added again by name never gets the offer.

@@ -20,7 +20,7 @@
 .spec-chain__row {
     position: relative;
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) 130px 92px;
+    grid-template-columns: 40px minmax(0, 1fr) 110px 136px;
     align-items: center;
     min-height: 44px;
     padding: 12px 14px 12px 34px;
@@ -125,6 +125,8 @@
 
 .spec-chain__status {
     grid-column: 4;
+    justify-self: end;
+    white-space: nowrap;
 }
 
 /* ── Folds: side branches and the middle of a long path ── */
@@ -214,14 +216,13 @@
     }
 
     .spec-chain__meta {
-        display: block;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px var(--sk-space-2);
     }
 
     .spec-chain__links {
         padding-right: 0;
-    }
-
-    .spec-chain__links + .spec-chain__status::before {
-        content: '\00a0· ';
     }
 }

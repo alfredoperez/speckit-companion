@@ -265,7 +265,7 @@ function ReviewShot({
                 workflowPhase: 'specify',
                 badgeText: 'SPECIFIED',
             }}
-            vs={vsFromContext(ctxSpecified, pauseFooter('Plan'), {
+            vs={vsFromContext(ctxSpecified, pauseFooter('Run plan'), {
                 steps: {
                     specify: 'completed',
                     plan: 'not-started',
@@ -432,7 +432,7 @@ function CustomCommandShot({
                         badgeText: 'READY TO IMPLEMENT',
                         enhancementButtons: buttons,
                     }}
-                    vs={vsFromContext(ctxPlanned, pauseFooter('Implement'), {
+                    vs={vsFromContext(ctxPlanned, pauseFooter('Run implement'), {
                         status: 'ready-to-implement',
                         activeStep: 'tasks',
                         steps: {
@@ -573,7 +573,7 @@ export const G3StepRail: Story = {
                     workflowPhase: 'specify',
                     badgeText: 'SPECIFIED',
                 }}
-                vs={vsFromContext(ctxSpecified, pauseFooter('Plan'), {
+                vs={vsFromContext(ctxSpecified, pauseFooter('Run plan'), {
                     steps: {
                         discussion: 'completed',
                         specify: 'completed',

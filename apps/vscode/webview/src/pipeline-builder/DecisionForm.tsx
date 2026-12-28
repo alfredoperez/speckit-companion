@@ -14,8 +14,10 @@
  * says before continuing.
  */
 
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { SidePanel } from './SidePanel';
+import { LeaveBar } from './Leave';
+import { useDraft } from './useDraft';
 import { PipelineDecision, PipelineStep, routeReads } from '../../../src/protocol/pipeline';
 
 interface Props {
@@ -28,10 +30,17 @@ interface Props {
     onCancel: () => void;
     onSave: (verdict: string, folds: string[], warns: string) => void;
     onRestore: (verdict: string) => void;
+    /** An unsaved change is open, or no longer is. */
+    onDraft?: (open: boolean) => void;
+    /** Someone is leaving over an unsaved change: keep it, or let it go. */
+    leaving?: Leaving | null;
 }
 
+export interface Leaving { onKeep: () => void; onDiscard: () => void }
+
 /** One verdict's row, with its own unsaved state so two rows cannot fight. */
-function Verdict({ node, verdict, skippable, yours, onSave, onRestore }: {
+function Verdict({ node, verdict, skippable, yours, onDirty, onSave, onRestore }: {
+    onDirty: (dirty: boolean) => void;
     node: string;
     verdict: { name: string; folds: string[]; warns: string };
     skippable: string[];
@@ -52,6 +61,11 @@ function Verdict({ node, verdict, skippable, yours, onSave, onRestore }: {
     // in run order rather than in the order the boxes were ticked.
     const ordered = skippable.filter(name => folds.includes(name));
     const dirty = ordered.join(',') !== verdict.folds.join(',') || warns !== verdict.warns;
+    useLayoutEffect(() => {
+        if (!dirty) { return undefined; }
+        onDirty(true);
+        return () => onDirty(false);
+    }, [dirty]);
 
     return (
         <div class="pb-verdict-row">
@@ -100,7 +114,7 @@ function Verdict({ node, verdict, skippable, yours, onSave, onRestore }: {
                 </button>
                 {yours && (
                     <button class="pb-action pb-action--remove" type="button"
-                        onClick={onRestore}>Use the shipped routing</button>
+                        onClick={onRestore}>Use the default routing</button>
                 )}
             </div>
         </div>
@@ -108,8 +122,11 @@ function Verdict({ node, verdict, skippable, yours, onSave, onRestore }: {
 }
 
 export function DecisionForm({
-    step, decision, skippable, changed, onCancel, onSave, onRestore,
+    step, decision, skippable, changed, onCancel, onSave, onRestore, onDraft, leaving,
 }: Props) {
+    const open = useRef(new Set<string>()).current;
+    const [dirty, setDirty] = useState(false);
+    useDraft(dirty, onDraft);
     return (
         <SidePanel
             label="Decision"
@@ -132,6 +149,10 @@ export function DecisionForm({
                             verdict={verdict}
                             skippable={skippable}
                             yours={changed.includes(`${decision.node}.${verdict.name}`)}
+                            onDirty={is => {
+                                if (is) { open.add(verdict.name); } else { open.delete(verdict.name); }
+                                setDirty(open.size > 0);
+                            }}
                             onSave={(folds, warns) => onSave(verdict.name, folds, warns)}
                             onRestore={() => onRestore(verdict.name)}
                         />
@@ -142,6 +163,7 @@ export function DecisionForm({
                         so this changes where each one goes and not what can be answered.
                     </p>
                 </div>
+                {leaving && <LeaveBar {...leaving} />}
             </div>
         </SidePanel>
     );

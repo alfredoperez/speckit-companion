@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { countTaskCheckboxes, listTasks, phaseProgress } from '../com.github.copilot/extensions/speckit-companion/tasks.mjs';
 import { buildSnapshot, deriveStepBadges, findSpec, listSpecFolders, readSpecDetail, readTemplates, recordLive, scanSpec, specStatusLabel } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
 import { buildSpecRow, isWritten, parseSpecContext, phaseTimings, recordLiveIn, sortSpecs, statusFromSteps, timingSummaryText, withRunningStep } from '../com.github.copilot/extensions/speckit-companion/spec-rules.mjs';
-import { INSTALL_COMMAND, OPEN_NOTE, PROMPTS_DIR, availableCommands, buildAskPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandInstructions, commandPattern, commandSetFor, detectCommandSet, instructionsSentence, nextSpecNumber, openStatus, resolveCommand, resolveSpecify, runInstructionsDoc, specifyChoices, specifyInstructionsName, stepInstructionsName, writeRunInstructions, writerPath } from '../com.github.copilot/extensions/speckit-companion/prompts.mjs';
+import { INSTALL_COMMAND, OPEN_NOTE, PROMPTS_DIR, availableCommands, buildAskPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandInstructions, commandNames,commandSetFor, detectCommandSet, instructionsSentence, nextSpecNumber, openStatus, resolveCommand, resolveSpecify, runInstructionsDoc, specifyChoices, specifyInstructionsName, stepInstructionsName, writeRunInstructions, writerPath } from '../com.github.copilot/extensions/speckit-companion/prompts.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const GRAMMAR = join(REPO, 'apps/vscode/tests/fixtures/task-grammar');
@@ -114,8 +114,9 @@ describe('scanning spec folders', () => {
         assert.equal(buildSnapshot(root, ['specs']).repoName, 'speckit-companion');
     });
 
-    it('labels statuses in Title Case', () => {
-        assert.equal(specStatusLabel('ready-to-implement'), 'Ready to Implement');
+    it('labels statuses in the viewer\'s words', () => {
+        assert.equal(specStatusLabel('ready-to-implement'), 'Tasks Created');
+        assert.equal(specStatusLabel('tasking'), 'Creating Tasks');
         assert.equal(specStatusLabel('some-new-status'), 'Some New Status');
     });
 });
@@ -300,7 +301,7 @@ describe('the spelling a project registers for a command', () => {
         skill(root, 'speckit-plan');
         assert.deepEqual(resolveCommand(root, 'plan', 'speckit'), { name: 'speckit-plan', registered: true, instructions: '.github/skills/speckit-plan/SKILL.md' });
         assert.equal(buildPrompt('plan', 'specs/001-todo-stars', 'speckit', resolveCommand(root, 'plan', 'speckit')), '/speckit-plan specs/001-todo-stars\n\nIf the steps of /speckit-plan are not already loaded in this chat, read `.github/skills/speckit-plan/SKILL.md` first and follow every one of them for the spec in `specs/001-todo-stars`.');
-        assert.equal(commandPattern(root, 'speckit'), '/speckit-<step>');
+        assert.equal(commandNames(root, 'speckit').plan, '/speckit-plan');
         skill(root, 'speckit-specify');
         assert.equal(buildSpecifyPrompt({ description: 'Star a todo', workflow: 'speckit', root, now: AT, writer: null }).prompt.split('\n')[0], '/speckit-specify Star a todo');
     });
@@ -312,7 +313,8 @@ describe('the spelling a project registers for a command', () => {
             writeFileSync(join(root, file), '# plan');
             assert.deepEqual(resolveCommand(root, 'plan', 'speckit'), { name: 'speckit.plan', registered: true, instructions: file });
             assert.equal(buildPrompt('plan', 'specs/042-x', 'speckit', resolveCommand(root, 'plan', 'speckit')), `/speckit.plan specs/042-x\n\nIf the steps of /speckit.plan are not already loaded in this chat, read \`${file}\` first and follow every one of them for the spec in \`specs/042-x\`.`);
-            assert.equal(commandPattern(root, 'speckit'), '/speckit.<step>');
+            assert.equal(commandNames(root, 'speckit').plan, '/speckit.plan');
+            assert.equal(commandNames(root, 'companion').clarify, '/speckit.clarify', 'Companion has no clarify of its own');
         }
     });
 

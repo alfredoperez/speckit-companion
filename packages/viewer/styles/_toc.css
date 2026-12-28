@@ -186,21 +186,28 @@ aside.spec-toc.spec-toc--compact {
     border-left-color: var(--sk-border-hover);
 }
 
-/* Active item speaks the rail-button language: a lifted surface,
-   primary ink, no prompt glyphs or accent fills. */
+/* The current heading is bold, and the outline's side line turns dark beside it. */
 .spec-toc-link[aria-current="location"] {
     color: var(--sk-text-primary);
-    background: var(--sk-bg-secondary);
-    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
     font-weight: 650;
 }
 
-.spec-toc-link--h3[aria-current="location"] {
-    color: var(--sk-text-primary);
-    background: var(--sk-bg-secondary);
-    box-shadow: inset 0 0 0 1px var(--sk-border-hover), var(--sk-shadow-sm);
-    font-weight: 650;
-    border-left-color: var(--sk-accent);
+.spec-toc-list li {
+    position: relative;
+}
+
+.spec-toc-list li:has(> [aria-current="location"])::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: calc(-1 * var(--sk-space-3));
+    width: 2px;
+    background: var(--sk-text-primary);
+}
+
+.spec-toc--compact .spec-toc-list li:has(> [aria-current="location"])::before {
+    left: 0;
 }
 
 .spec-toc-link:focus-visible {

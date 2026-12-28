@@ -3,9 +3,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { escapeHtml } from './vendor/viewer-markdown.mjs';
-import { deriveViewerState, markMissingTests, withFacts } from './vendor/viewer-core.mjs';
-import { renderDossier } from './vendor/viewer-overview.mjs';
-import { phaseTimings } from './spec-rules.mjs';
+import { deriveViewerState, formatElapsed, markMissingTests, withFacts } from './vendor/viewer-core.mjs';
+import { convergePill, renderDossier, waitingRound } from './vendor/viewer-overview.mjs';
+import { phaseTimings, timingSummaryText } from './spec-rules.mjs';
 
 export { stepTiming } from './spec-rules.mjs';
 
@@ -18,10 +18,22 @@ const list = v => (Array.isArray(v) ? v : []);
 export const BOARD_TIMED_NOTE = 'Timed by the board: from the moment it sent a step to the end of that chat turn. A step run any other way has no time.';
 export const BOARD_UNTIMED_NOTE = 'No step has a time. The board times a step it sends, from the send to the end of that chat turn.';
 
-/** The board's note under the dossier's timing card, said once where the times are shown. */
-function withBoardNote(html, ctx) {
-    const note = phaseTimings(ctx).measuredPhases > 0 ? BOARD_TIMED_NOTE : BOARD_UNTIMED_NOTE;
-    return html.replace(/(<section class="dossier-timing"[\s\S]*?)(<\/section>)/, `$1<p class="dossier-timing__note">${e(note)}</p>$2`);
+/** What the board's rail says under each step it knows more about than "Done", and the line on time over the run history. */
+export function railFacts(ctx, { facts = null, boardTimed = false } = {}) {
+    const record = derived(ctx);
+    if (!record) return { labels: {}, converged: false, time: null, note: null };
+    const { converge } = facts ? withFacts(record, facts) : record;
+    const timings = phaseTimings(ctx);
+    const labels = Object.fromEntries(timings.phases.filter(p => p.durationMs != null).map(p => [p.step, formatElapsed(p.durationMs)]));
+    const found = convergePill(converge)?.label;
+    if (found) labels.converge = found;
+    return {
+        labels,
+        round: waitingRound(converge),
+        converged: Boolean(found) || timings.phases.some(p => p.step === 'converge' && !p.inFlight),
+        time: timings.phases.length ? timingSummaryText(timings) : null,
+        note: boardTimed && timings.phases.length ? (timings.measuredPhases > 0 ? BOARD_TIMED_NOTE : BOARD_UNTIMED_NOTE) : null,
+    };
 }
 
 /** The viewer's derived rows, or null for a record too malformed to derive (the board then reads it as written). */
@@ -66,14 +78,8 @@ export function renderOverview(ctx, root, options = {}) {
     const vs = record && options.facts ? withFacts(record, options.facts) : record;
     let sections = '';
     if (vs) {
-        const coverage = coverageRows(ctx, root);
-        // A record that stopped at a step's start still reads as running; the files may know the step finished.
-        const stepHistory = Object.fromEntries(Object.entries(vs.stepHistory ?? {}).map(([step, entry]) => [
-            step,
-            entry && entry.completedAt === null && options.steps?.[step] === 'completed' ? { ...entry, completedAt: entry.startedAt, durationTrusted: false } : entry,
-        ]));
-        sections = renderDossier({ ...vs, ...options.links, stepHistory, coverage });
-        if (options.boardTimed) sections = withBoardNote(sections, ctx);
+        // No step history: the board's rail stands right above and carries the steps and their times.
+        sections = renderDossier({ ...vs, ...options.links, stepHistory: {}, coverage: coverageRows(ctx, root) });
     } else if (text(ctx.intent)) {
         sections = `<section class="dossier-intent" aria-label="Intent"><p class="dossier-kicker">Intent</p><p class="dossier-intent__statement">${e(text(ctx.intent))}</p></section>`;
     }

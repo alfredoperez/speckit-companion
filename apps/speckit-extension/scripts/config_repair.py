@@ -192,7 +192,7 @@ def diagnose(project_root: str) -> list:
             what = "grouping" if key == "phases" else "order"
             repairs.append({
                 "id": f"reset-{key}:{name}",
-                "label": f"Use the shipped {'phases' if key == 'phases' else 'node order'} for {name}",
+                "label": f"Use the default {'phases' if key == 'phases' else 'node order'} for {name}",
                 "detail": f"Drops the {what} you set for {name}. Its hooks stay.",
             })
 
@@ -200,7 +200,7 @@ def diagnose(project_root: str) -> list:
            for _, start, end, key_indent in steps for key in RESETTABLE):
         repairs.append({
             "id": "reset-all",
-            "label": "Reset every step to the shipped pipeline",
+            "label": "Reset every step to the default workflow",
             "detail": "Drops every node order and phase grouping in this workflow. "
                       "Your hooks are kept.",
             # The broadest retreat, and the only one that discards work across
@@ -216,7 +216,7 @@ def apply(project_root: str, repair_id: str) -> str:
     path, text = _read(project_root)
     if path is None:
         raise cw.ConfigWriteError(
-            "this project is on \"As it ships\", so there is no configuration to repair")
+            "this project is on the Default workflow, so there is no configuration to repair")
     if not text:
         raise cw.ConfigWriteError("there is no configuration file to repair")
 
@@ -227,11 +227,11 @@ def apply(project_root: str, repair_id: str) -> str:
         for name, *_ in _steps(updated.splitlines()):
             for key in RESETTABLE:
                 updated = drop_key(updated, name, key)
-        said = "every step is back to the shipped pipeline"
+        said = "every step is back to the default workflow"
     elif action in ("reset-phases", "reset-nodes"):
         key = "phases" if action == "reset-phases" else "nodes"
         updated = drop_key(text, target, key)
-        said = f"{target} is back to the shipped {key}"
+        said = f"{target} is back to the default {key}"
     elif action == "drop-empty-phases":
         lines = text.splitlines()
         step = next((s for s in _steps(lines) if s[0] == target), None)

@@ -1,6 +1,7 @@
 // Asks before a Project setup change: what it does, and the exact command.
 import { useRef, useState } from 'preact/hooks';
 import { SetupItem, SetupRequest, setupCommand } from '../../../src/protocol/setup';
+import { useLeave } from './Leave';
 import { question, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
@@ -14,8 +15,9 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
     onCancel: () => void;
 }) {
     const box = useRef<HTMLDivElement>(null);
-    useModal(box, onCancel);
     const [url, setUrl] = useState(asked.url);
+    const { leave, leaveBar } = useLeave(url !== asked.url, onCancel);
+    useModal(box, leave);
     const [keep, setKeep] = useState(false);
     const request: SetupRequest = { ...asked, ...(url !== undefined && { url: url.trim() }), ...(keep && { keep }) };
     const command = setupCommand(request, item, active?.id);
@@ -23,7 +25,7 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
     const { lead, points } = question(request, item, active);
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal pb-su-ask" role="dialog" aria-modal="true"
                 aria-labelledby="pb-su-ask-title" aria-describedby="pb-su-ask-body">
                 <div class="pb-su-ask-body" id="pb-su-ask-body">
@@ -46,11 +48,12 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
                         </label>
                     )}
                     <div class="pb-su-runs">
-                        <span class="pb-su-label">Runs</span>
+                        <span class="pb-su-label">Runs in the terminal</span>
                         {command ? <code class="pb-mono">{command}</code>
                             : <p class="pb-su-empty">Needs a full https address with no sign-in in it.</p>}
                     </div>
                 </div>
+                {leaveBar}
                 <footer class="pb-modal-foot">
                     <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
                     <button type="button" disabled={!command} onClick={() => command && onRun({ ...request, shown: command })}

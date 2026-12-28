@@ -73,7 +73,7 @@ describe('opening the create screen', () => {
         open('bug');
         open('idea');
         const titles = (vscode.window.createWebviewPanel as jest.Mock).mock.calls.map(call => call[1]);
-        expect(titles).toEqual(['New Bug', 'New Idea']);
+        expect(titles).toEqual(['New bug', 'New idea']);
     });
 
     it('keeps the bug and the idea screen as separate panels', () => {

@@ -79,16 +79,11 @@ body.vscode-high-contrast .builder { --border-hover: var(--vscode-contrastBorder
     margin-top: var(--space-5);
 }
 
-/* The panel's one voice for a structural label — mono, uppercase, letterspaced —
-   the same as the phase bands and the tail of the board. It was a sans heading
-   at 600, which is a fourth register for the sixth kind of label. */
+/* Section headings are sentence case; only a phase's name on the board is in capitals. */
 .builder-repairs-title {
     margin: 0 0 var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: var(--text-sm);
+    font-weight: 600;
     color: var(--text-label);
 }
 
@@ -405,11 +400,9 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-outside-head {
     margin: 0;
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--text-muted);
+    font-weight: 600;
+    color: var(--text-label);
 }
 
 /* The tail sizes to its content, so a card that never wraps would set the
@@ -549,12 +542,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     align-items: center;
     gap: var(--space-2);
     min-width: 0;
-}
-
-.pb-step-index {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--text-label);
 }
 
 .pb-step-name {
@@ -951,21 +938,19 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-facts {
     display: grid;
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: 72px 1fr;
+    align-items: baseline;
     gap: var(--space-2) var(--space-3);
     margin: 0;
     padding: var(--space-3) var(--space-4);
     border-bottom: 1px solid var(--border);
     font-size: var(--text-sm);
+    line-height: 18px;
 }
 
-.pb-facts dt {
-    color: var(--text-muted);
-    font-size: var(--text-xs);
-    padding-top: 2px;
-}
+.pb-facts dt { color: var(--text-label); }
 
-.pb-facts dd { margin: 0; color: var(--text-body); overflow-wrap: anywhere; }
+.pb-facts dd { margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 
 .pb-facts-mono {
     font-family: var(--font-mono);
@@ -977,8 +962,8 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-doc-label {
     margin: 0 0 var(--space-3);
     font-size: var(--text-xs);
-    font-weight: 500;
-    color: var(--text-muted);
+    font-weight: 600;
+    color: var(--text-label);
 }
 
 .pb-doc-heading {
@@ -1518,10 +1503,11 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     cursor: default;
 }
 
-.pb-menu-caret {
-    font-size: 9px;
-    opacity: 0.7;
-}
+.pb-menu-caret,
+.pb-changed-caret,
+.pb-routing-caret { flex: none; vertical-align: -2px; }
+
+.pb-menu-caret { opacity: 0.7; }
 
 .pb-menu-list {
     position: absolute;
@@ -1665,8 +1651,10 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .builder-notice .builder-link {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     min-height: 24px;
+    white-space: nowrap;
     padding: 0 var(--space-1);
 }
 
@@ -1708,7 +1696,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
    than truncates: a refusal's reason is the useful half of it, and an ellipsis
    would land exactly where the reason starts. */
 .builder-status-text {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
 }
 
@@ -1778,66 +1766,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 }
 
 .pb-inspector-open:hover { color: var(--accent-hover); }
-
-/* The same mark the card carries, so the Kind row is its legend. Three steps of
-   one foreground ramp, never a hue: colour here already means the build is stale.
-   Off the foreground rather than the chrome, which a dark theme paints near-black. */
-.pb-kind-tick {
-    display: inline-block;
-    flex-shrink: 0;
-    width: 3px;
-    height: 12px;
-    margin-right: var(--space-2);
-    vertical-align: -1px;
-    border-radius: 1px;
-    background: var(--pb-mark);
-}
-
-.pb-kind-tick--author { background: var(--text-body); }
-.pb-kind-tick--gate { background: var(--text-secondary); }
-.pb-kind-tick--investigate,
-.pb-kind-tick--control { background: var(--pb-mark); }
-
-/* Two steps of grey at 3px is a difference not every eye makes, so the kind that
-   can stop a run says so in a word as well. */
-.pb-kind-chip {
-    padding: 0 var(--space-1);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: 1.5;
-    color: var(--text-secondary);
-    background: var(--bg-hover);
-    border-radius: var(--radius-sm);
-}
-
-/* One row per kind, so the mark is read against the other three rather than
-   alone. Every row is the mark itself, at the size the card draws it. */
-.pb-kind-legend {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: var(--space-1) 0 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pb-kind-legend li {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-}
-
-.pb-kind-legend li > .pb-kind-tick { margin-right: 0; }
-
-.pb-facts-note {
-    display: block;
-    margin-top: var(--space-1);
-    font-size: var(--text-xs);
-    line-height: var(--leading-normal);
-    color: var(--text-muted);
-}
 
 /* Announced, not drawn: the board is already the visible answer to a move. */
 .pb-live {
@@ -2109,13 +2037,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     padding: 0 var(--space-4);
 }
 
-/* A failed build keeps the bar, in the warning hue on a tint, never a slab. */
-.builder-bar--failed .builder-bar-main {
-    background: var(--warning-subtle);
-}
-
-.builder-bar--failed .builder-bar-main > .builder-notice-icon { color: var(--warning); }
-
 /* The last write while the bar is closed, a line above it. */
 .builder-bar-status {
     display: flex;
@@ -2248,6 +2169,8 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
         gap: var(--space-3);
         padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     }
+
+    .builder-bar-main > .builder-notice-icon { align-self: flex-start; }
 
     .builder-bar-actions .builder-action {
         flex: 1 1 0;
@@ -2694,7 +2617,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     flex-shrink: 0;
     flex-wrap: nowrap;
     gap: 10px;
-    max-width: 55%;
+    max-width: 65%;
 }
 
 .pb-card .pb-writes {
@@ -2706,7 +2629,10 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-card .pb-node-gate {
     display: inline-flex;
+    align-items: center;
+    gap: 4px;
     padding: 0;
+    font-family: inherit;
     color: var(--text-label);
     border: 0;
 }
@@ -2946,14 +2872,13 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     margin: 0;
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-label);
 }
 
 .pb-pop-facts {
     display: grid;
-    grid-template-columns: 52px 1fr;
+    grid-template-columns: 72px 1fr;
+    align-items: baseline;
     gap: var(--space-2) var(--space-3);
     margin: 0;
     line-height: 18px;
@@ -3030,11 +2955,13 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     padding: 0;
     font: inherit;
     font-weight: 500;
-    color: var(--review-ink);
+    color: var(--text-primary);
     background: none;
     border: 0;
     cursor: pointer;
 }
+
+.pb-pop-link--remove { color: var(--pb-error-ink); }
 
 .pb-pop-link:hover { text-decoration: underline; }
 
@@ -3253,13 +3180,16 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-modal-where {
     margin: 0;
     font-size: var(--text-sm);
-    color: var(--text-secondary);
+    color: var(--text-body);
 }
 
 .pb-modal-close {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     flex: none;
+    min-width: 28px;
+    min-height: 28px;
     padding: 0;
     font-family: inherit;
     color: var(--text-secondary);
@@ -3395,12 +3325,11 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-modal-kind--on {
     font-weight: 600;
-    color: var(--review-ink);
-    background: var(--review-subtle);
-    border-color: var(--review);
+    background: var(--bg-hover);
+    border-color: var(--text-secondary);
 }
 
-.pb-modal-kind--on .pb-hook-icon { color: var(--review-ink); }
+.pb-modal-kind--on .pb-hook-icon { color: var(--text-primary); }
 
 .pb-modal-kind-short { display: none; }
 
@@ -3408,7 +3337,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     display: flex;
     flex-direction: column;
     gap: 2px;
-    margin: 0 calc(var(--space-3) * -1);
+    margin: 0;
     padding: 0;
     list-style: none;
 }
@@ -3417,7 +3346,8 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    min-height: 52px;
+    min-height: 32px;
+    box-sizing: border-box;
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-md);
     cursor: pointer;
@@ -3428,15 +3358,23 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-modal-row:hover { background: var(--bg-hover); }
 
 .pb-modal-row--on,
-.pb-modal-row--on:hover { background: var(--review-subtle); }
+.pb-modal-row--on:hover { background: var(--bg-hover); }
 
-.pb-modal-row--on .pb-hook-icon { color: var(--review-ink); }
+.pb-modal-row--on .pb-hook-icon { color: var(--text-primary); }
 
 .pb-modal-row-text {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-width: 0;
+}
+
+/* A hook's row is one line: the name, then where it comes from at the end. */
+.pb-modal-results--slim .pb-modal-row-text {
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
 }
 
 .pb-modal-row-name {
@@ -3447,8 +3385,10 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-modal-row--on .pb-modal-row-name { font-weight: 600; }
 
 .pb-modal-match {
-    color: var(--review-ink);
+    color: inherit;
     background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 2px;
 }
 
 .pb-modal-row-note {
@@ -3462,7 +3402,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     flex: none;
     font-size: var(--text-xs);
     font-weight: 500;
-    color: var(--review-ink);
+    color: var(--text-label);
 }
 
 .pb-modal-hint {
@@ -3722,15 +3662,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     margin: 0;
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-label);
-}
-
-.pb-modal-row-id {
-    flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
     color: var(--text-label);
 }
 
@@ -3932,11 +3863,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     border-top: 1px solid var(--border);
 }
 
-.pb-menu-group {
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
+.pb-menu-group { font-weight: 600; }
 
 /* The workflow list names configurations in words; a saved one is a file stem. */
 .builder-workflow .pb-menu-list { min-width: 300px; max-width: 360px; }
@@ -4047,8 +3974,6 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     padding: var(--space-1) var(--space-3) var(--space-2);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-label);
 }
 
@@ -4148,12 +4073,11 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 .pb-dm-option:hover { background: var(--bg-hover); }
 .pb-dm-option:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 
-.pb-dm-option--on { background: var(--review-subtle); }
-.pb-dm-option--on:hover { background: var(--review-subtle); }
+.pb-dm-option--on { background: var(--bg-hover); }
 
 .pb-dm-icon { flex: none; color: var(--text-secondary); }
 .pb-dm-option--on .pb-dm-icon,
-.pb-dm-check { flex: none; color: var(--review-ink); }
+.pb-dm-check { flex: none; color: var(--text-primary); }
 
 .pb-dm-option-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 
@@ -4259,7 +4183,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
     flex: 1;
     margin: 0;
     font-size: var(--text-sm);
-    color: var(--text-secondary);
+    color: var(--text-body);
 }
 
 .pb-dm-tabs {
@@ -4523,12 +4447,6 @@ span.pb-sb-workflow {
     min-width: 0;
 }
 
-.pb-sl-number {
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--text-label);
-}
-
 .pb-sl-name {
     min-width: 0;
     font-size: var(--text-lg);
@@ -4754,9 +4672,7 @@ span.pb-sb-workflow {
 .pb-sb-docs-label {
     margin: 0;
     font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: var(--text-label);
 }
 
@@ -5020,17 +4936,19 @@ button.pb-sb-doc:hover .pb-sb-doc-file { text-decoration: underline; }
 .pb-ss-body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-4) var(--space-5);
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5) var(--space-5);
     overflow-y: auto;
 }
 
-.pb-ss-registry { align-self: flex-start; }
+.pb-su-next { align-self: flex-start; }
 
 /* Its own panel frame, so it looks the same over a stock board, a broken one and none. */
 .builder.pb-su-over { position: fixed; inset: 0; z-index: 40; background: transparent; }
 
-.pb-modal-head.pb-su-head { border-bottom: 0; }
+.pb-modal-head.pb-su-head { align-items: center; padding-bottom: 14px; border-bottom: 0; }
+.pb-su-close { gap: 6px; padding: 0 var(--space-2); font-size: var(--text-xs); color: var(--text-body); border-radius: var(--radius-sm); }
+.pb-su-close:hover { background: var(--bg-hover); }
 
 .pb-su-tabs {
     display: flex;
@@ -5065,9 +4983,60 @@ button.pb-sb-doc:hover .pb-sb-doc-file { text-decoration: underline; }
 .pb-su-tab:focus-visible,
 .pb-su-text:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 
-.pb-su-list { display: flex; flex-direction: column; gap: var(--space-2); }
-.pb-su-list-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 32px; }
-.pb-su-list-head .pb-su-search { width: 240px; }
+.pb-su-list { display: flex; flex-direction: column; gap: 20px; }
+.pb-su-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.pb-su-none { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.pb-su-find {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: 34px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    color: var(--text-body);
+    background: var(--vscode-input-background, var(--bg-primary));
+    border: 1px solid var(--vscode-input-border, var(--border));
+    border-radius: var(--radius-sm);
+}
+
+.pb-su-find:focus-within { outline: 1px solid var(--accent); outline-offset: -1px; }
+.pb-su-find svg { flex: none; }
+
+.pb-su-search {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    color: var(--vscode-input-foreground, var(--text-primary));
+    background: transparent;
+    border: 0;
+    outline: none;
+}
+
+.pb-su-head-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.pb-su-heading { flex: none; margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 21px; color: var(--text-primary); }
+
+.pb-su-fold {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 28px;
+    margin: -3px 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.pb-su-fold .pb-su-count { font-weight: 400; }
+.pb-su-fold:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+.pb-su-arrow { flex: none; width: 12px; height: 12px; color: var(--text-label); }
+[aria-expanded="true"] > .pb-su-arrow { transform: rotate(90deg); }
 
 .pb-su-label {
     margin: 0;
@@ -5086,10 +5055,10 @@ button.pb-sb-doc:hover .pb-sb-doc-file { text-decoration: underline; }
 .pb-su-text {
     display: flex;
     flex: 1;
-    flex-direction: column;
-    gap: 2px;
+    align-items: center;
+    gap: var(--space-2);
     min-width: 0;
-    padding: 10px 14px;
+    padding: 9px 0 9px var(--space-3);
     font-family: inherit;
     text-align: left;
     color: inherit;
@@ -5098,35 +5067,35 @@ button.pb-sb-doc:hover .pb-sb-doc-file { text-decoration: underline; }
     border-radius: var(--radius-md);
 }
 
+.pb-su-words { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 button.pb-su-text { cursor: pointer; }
 button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 
-.pb-su-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); min-width: 0; }
+.pb-su-logo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--text-body);
+}
+
+span.pb-su-logo { background: var(--bg-hover); border-radius: var(--radius-sm); }
+
+.pb-su-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); min-width: 0; line-height: 20px; }
 .pb-su-title { font-size: var(--text-sm); font-weight: 500; color: var(--text-primary); }
 .pb-su-row--off .pb-su-title { color: var(--text-label); }
 .pb-su-version { font-size: var(--text-xs); color: var(--text-label); }
 
-.pb-su-facts {
-    font-size: var(--text-xs);
-    line-height: 18px;
-    color: var(--text-label);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.pb-su-facts--warn { color: var(--pb-warn-ink); white-space: normal; }
-.pb-su-facts--status { white-space: normal; }
+.pb-su-line { font-size: var(--text-sm); line-height: 20px; color: var(--text-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-su-line--warn,
+.pb-su-line--whole,
+.pb-su-row--open .pb-su-line { white-space: normal; }
+.pb-su-line--warn { color: var(--pb-warn-ink); }
 .pb-su-main .pb-pop-button[aria-disabled="true"] { opacity: 0.45; cursor: default; }
-
-.pb-su-group,
-.pb-su-fold { margin-top: var(--space-3); }
-
-.pb-su-fold { align-self: flex-start; padding: 0; background: transparent; border: 0; cursor: pointer; }
-.pb-su-fold::after { content: '▾'; margin-left: 6px; }
-.pb-su-fold[aria-expanded="false"]::after { content: '▸'; }
-.pb-su-fold:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-.pb-su-short { font-size: var(--text-xs); color: var(--text-label); }
 
 /* The question before a change: over the window, as wide as its words. */
 .pb-modal.pb-su-ask { width: 480px; }
@@ -5142,6 +5111,8 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 .pb-modal-foot .pb-su-danger { font-weight: 600; color: var(--bg-primary); background: var(--error); border-color: var(--error); }
 .pb-su-note { flex: none; font-size: var(--text-xs); color: var(--text-label); }
 .pb-su-main .pb-pop-button { flex: none; }
+
+.pb-su-menu-gap { flex: none; width: 28px; }
 
 .pb-su-menu {
     width: 28px;
@@ -5160,12 +5131,12 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 .pb-su-menu[aria-expanded="true"] { background: var(--bg-hover); }
 .pb-su-menu:focus-visible { outline: 1px solid var(--accent); }
 
-.pb-su-more { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 14px; background: var(--bg-hover); border-top: 1px solid var(--border); }
+.pb-su-more { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4) 14px 32px; background: var(--bg-hover); border-top: 1px solid var(--border); }
 .pb-su-description { margin: 0; font-size: var(--text-sm); color: var(--text-body); }
-.pb-su-details { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: var(--text-xs); }
-.pb-su-details > div { display: flex; gap: var(--space-3); }
-.pb-su-details dt { flex: 0 0 72px; color: var(--text-label); }
-.pb-su-details dd { min-width: 0; margin: 0; color: var(--text-body); }
+.pb-su-details { display: flex; flex-direction: column; gap: 6px; margin: 0; font-size: var(--text-sm); }
+.pb-su-details > div { display: flex; align-items: baseline; gap: var(--space-3); }
+.pb-su-details dt { flex: 0 0 80px; color: var(--text-body); }
+.pb-su-details dd { min-width: 0; margin: 0; font-size: var(--text-xs); color: var(--text-primary); overflow-wrap: anywhere; }
 
 .pb-kp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
 .pb-kp-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); }
@@ -5234,11 +5205,6 @@ button.pb-su-text:hover .pb-su-title { text-decoration: underline; }
 
 body {
     --border-hover: color-mix(in srgb, var(--text-primary) 28%, transparent);
-    /* One primary across the panel: a solid fill in the editor's own ink. The
-       button tokens are a tint in several themes, and the label sank into it. */
-    --pb-primary: var(--text-primary);
-    --pb-primary-ink: var(--bg-primary);
-    --pb-primary-hover: color-mix(in srgb, var(--text-primary) 86%, var(--bg-primary));
     /* A warning reads as amber on the page, not as a beige box. */
     --pb-warn-wash: color-mix(in srgb, var(--warning) 9%, var(--bg-primary));
     --pb-warn-edge: color-mix(in srgb, var(--warning) 38%, var(--bg-primary));
@@ -5259,9 +5225,6 @@ body.vscode-light {
 
 body.vscode-high-contrast {
     --border-hover: var(--vscode-contrastBorder, var(--text-primary));
-    --pb-primary: var(--vscode-button-background, var(--text-primary));
-    --pb-primary-ink: var(--vscode-button-foreground, var(--bg-primary));
-    --pb-primary-hover: var(--vscode-button-hoverBackground, var(--pb-primary));
 }
 
 .builder-action--primary,
@@ -5270,20 +5233,32 @@ body.vscode-high-contrast {
     padding: 0 18px;
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--pb-primary-ink);
-    background: var(--pb-primary);
-    border: 1px solid var(--pb-primary);
+    color: var(--brand-ink);
+    background: var(--brand);
+    border: 1px solid var(--brand);
     border-radius: var(--radius-md);
 }
 
 .builder-action--primary:hover:not(:disabled),
 .pb-action--primary:hover:not(:disabled) {
-    background: var(--pb-primary-hover);
-    border-color: var(--pb-primary-hover);
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
 }
 
+/* Off is a flat grey with words that still read, not a faded green. */
 .builder-action--primary:disabled,
-.pb-action--primary:disabled { opacity: 0.4; }
+.pb-action--primary:disabled {
+    color: var(--text-secondary);
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    border-color: var(--border-hover);
+    opacity: 1;
+}
+
+.builder-action--primary.is-busy:disabled {
+    color: var(--brand-ink);
+    background: var(--brand);
+    border-color: var(--brand);
+}
 
 .builder-action--primary:focus-visible,
 .pb-action--primary:focus-visible {
@@ -5319,24 +5294,41 @@ body.vscode-high-contrast {
 
 .builder-build { margin-left: auto; }
 
-.builder-build + .builder-overflow { margin-left: 0; }
+.pb-legend { position: relative; margin-left: auto; }
+
+.builder-build + .pb-legend { margin-left: 0; }
+.pb-legend + .builder-overflow { margin-left: calc(var(--space-2) * -1); }
 
 @container builder (width <= 860px) {
-    .builder-build { order: 2; }
+    .builder-build,
+    .pb-legend { order: 2; }
     .builder-overflow { order: 3; }
 }
 
-/* With a project menu too, the name wraps inside its own space, so Build and `⋯` stay on the first row. */
+/* The name wraps inside its own space, so Build, `?` and `⋯` stay on the first row. */
 @container builder (width <= 640px) {
-    .builder-header:has(.builder-project) { flex-shrink: 0; align-items: flex-start; }
+    .builder-header { flex-shrink: 0; align-items: flex-start; }
 
-    .builder-header > .builder-identity:has(.builder-project) {
+    .builder-header > .builder-identity {
         flex: 1 1 0;
         gap: var(--space-2) var(--space-3);
         padding-block: var(--space-3);
     }
 
-    .builder-header:has(.builder-project) > :is(.builder-build, .builder-overflow) { margin-top: var(--space-3); }
+    .builder-header > :is(.builder-build, .pb-legend, .builder-overflow) { margin-top: var(--space-3); }
+
+    .builder-header > .builder-notice--warning[role="status"] {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        row-gap: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .builder-header > .builder-notice--warning[role="status"] .builder-link {
+        grid-column: 2;
+        justify-self: start;
+        white-space: normal;
+    }
 }
 
 /* ---- Lanes: 318px, a 40px join, scrolled sideways rather than squeezed ---- */
@@ -5359,13 +5351,6 @@ body.vscode-high-contrast {
     gap: 10px;
     padding: var(--space-4);
     border-radius: 0;
-}
-
-.pb-step-index {
-    font-size: var(--text-sm);
-    font-weight: 600;
-    line-height: 20px;
-    color: var(--text-secondary);
 }
 
 .pb-step-name {
@@ -5457,11 +5442,7 @@ body.vscode-high-contrast {
 
 .pb-card .pb-node-main { padding: var(--space-2) var(--space-3); }
 
-.pb-card .pb-node-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
+.pb-card .pb-node-name { overflow-wrap: anywhere; }
 
 .pb-card .pb-grip,
 .pb-grip {
@@ -5596,6 +5577,10 @@ body.vscode-high-contrast {
 .pb-node-group--before > .pb-edge-add--before { top: -24px; }
 .pb-node-group--after > .pb-edge-add--after { bottom: -24px; }
 
+/* The first card sits under its phase's heading, hook or no hook. */
+.pb-phase-nodes > .pb-node-group--before:first-child { margin-top: 0; }
+.pb-phase-nodes > .pb-node-group--before:first-child > .pb-edge-add--before { top: -12px; }
+
 /* ---- The build bar: 760px at most, 24px off the foot, the count first ---- */
 
 .builder-bar {
@@ -5636,7 +5621,9 @@ body.vscode-high-contrast {
 
 .builder-bar-problem .builder-notice-icon { color: var(--pb-warn-ink); }
 
-.builder-bar--failed .builder-bar-main { background: var(--pb-warn-wash); }
+.builder-bar--failed .builder-bar-main { background: var(--error-subtle); }
+.builder-bar--failed .builder-bar-headline,
+.builder-bar .builder-notice-icon--error { color: var(--pb-error-ink); }
 
 /* ---- The node popover: neutral selection, purple only on what is yours ---- */
 
@@ -5671,8 +5658,8 @@ body.vscode-high-contrast {
 }
 
 .pb-shp-asks .pb-segment--on {
-    color: var(--pb-primary-ink);
-    background: var(--pb-primary);
+    color: var(--bg-primary);
+    background: var(--text-primary);
     box-shadow: none;
 }
 
@@ -5736,7 +5723,7 @@ body.vscode-high-contrast {
     white-space: nowrap;
 }
 
-.pb-nw-radio { accent-color: var(--pb-primary); }
+.pb-nw-radio { accent-color: var(--brand); }
 
 .pb-nw-input { font-family: var(--font-mono); }
 
@@ -5777,4 +5764,80 @@ body.vscode-high-contrast {
 
 .pb-modal-pick:has(.pb-modal-runs) { flex-wrap: wrap; }
 
-.pb-modal-runs { flex-basis: 100%; margin: 0; }
+.pb-modal-pick > .pb-modal-runs { flex-basis: 100%; }
+
+/* The body scrolls; nothing in it is squeezed to fit. */
+.pb-modal-body > * { flex-shrink: 0; }
+
+.pb-modal-missing { font-size: var(--text-xs); color: var(--text-label); }
+
+/* ---- Asked before typed text goes ---- */
+
+.pb-leave {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    background: var(--pb-warn-wash);
+    border: 1px solid var(--pb-warn-edge);
+    border-radius: var(--radius-md);
+}
+
+.pb-modal .pb-leave { flex: none; margin: 0 var(--space-5) var(--space-3); }
+.pb-leave-text { flex: 1 1 auto; min-width: 0; }
+
+.pb-inspector-action--primary {
+    font-weight: 600;
+    color: var(--brand-ink);
+    background: var(--brand);
+    border-color: transparent;
+}
+
+.pb-inspector-action--primary:hover:not(:disabled) { background: var(--brand-hover); }
+
+.pb-order-move[aria-disabled='true'] { color: var(--text-label); cursor: default; text-decoration: none; }
+
+/* ---- What the board's words and marks mean, behind the header's "?" ---- */
+
+.pb-legend-button {
+    min-width: 28px;
+    padding: var(--space-1) var(--space-2);
+    line-height: 1;
+}
+
+.pb-legend-panel {
+    position: absolute;
+    top: calc(100% + var(--space-1));
+    right: 0;
+    z-index: 30;
+    box-sizing: border-box;
+    width: min(360px, calc(100cqw - 32px));
+    padding: var(--space-4);
+    font-size: var(--text-sm);
+    line-height: 18px;
+    color: var(--text-primary);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.pb-legend-title { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; color: var(--text-label); }
+.pb-legend-list { display: grid; gap: var(--space-2); margin: 0; }
+.pb-legend-row { display: grid; grid-template-columns: 72px 1fr; gap: var(--space-3); align-items: baseline; }
+.pb-legend-row dt { display: flex; align-items: center; gap: 5px; font-weight: 600; }
+.pb-legend-row dd { margin: 0; color: var(--text-body); }
+.pb-legend-row .pb-legend-file { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 400; }
+.pb-legend-row .pb-legend-gate,
+.pb-legend-row .pb-legend-hook { font-weight: 400; }
+.pb-legend-row .pb-legend-hook { color: var(--review-ink); }
+
+/* Hung off the header, so it takes the panel's width whatever its button sits beside. */
+@container builder (width <= 640px) {
+    .pb-legend { position: static; }
+    .pb-legend-panel { top: 100%; right: var(--space-4); left: var(--space-4); width: auto; }
+}

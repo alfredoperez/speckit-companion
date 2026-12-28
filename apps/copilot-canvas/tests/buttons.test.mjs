@@ -28,7 +28,7 @@ describe('what a person can do from the board without leaving it', () => {
         writeFileSync(join(root, SPEC, '.spec-context.json'), JSON.stringify({ workflow: 'companion', specName: 'Pay', currentStep: 'tasks', status: 'ready-to-implement', history: [] }));
         sent = [];
         opened = [];
-        board = await createSpecServer({ root, send: async (prompt) => { sent.push(prompt); return true; }, openFile: async (...args) => { opened.push(args); return 'code'; } });
+        board = await createSpecServer({ root, send: async (prompt) => { sent.push(prompt); await new Promise(done => setTimeout(done, 60)); return true; }, openFile: async (...args) => { opened.push(args); return 'code'; } });
     });
     afterEach(() => board.close());
 
@@ -43,8 +43,27 @@ describe('what a person can do from the board without leaving it', () => {
         assert.deepEqual(detail.parts.map(p => p.label), ['Phase 1: Setup, 1 open', 'User Story 1 - Pay by card, 2 open']);
         await post('/api/run', { spec: SPEC, command: 'implement', guidance: 'keep the\nold receipt', part: detail.parts[0].id });
         assert.match(sent.at(-1).split('\n')[0], /specs\/001-pay Build only this part of tasks\.md, and leave the other tasks open: "Phase 1: Setup"\. keep the old receipt$/);
-        await post('/api/run', { spec: SPEC, command: 'implement', part: 'Phase 9: Gone' });
+        await post('/api/run', { spec: SPEC, command: 'implement', part: 'Phase 9: Gone', again: true });
         assert.match(sent.at(-1).split('\n')[0], /specs\/001-pay$/);
+    });
+
+    it('refuses a step that is already running, even while its first send is out, and sends it again only when asked', async () => {
+        const first = post('/api/run', { spec: SPEC, command: 'implement' });
+        const second = post('/api/run', { spec: SPEC, command: 'implement' });
+        assert.deepEqual((await Promise.all([first, second])).map(r => r.status).sort(), [200, 409]);
+        const third = await post('/api/run', { spec: SPEC, command: 'implement' });
+        assert.equal(third.status, 409);
+        assert.match(third.body.error, /Implement is already running for this spec/);
+        assert.equal(sent.length, 1);
+        assert.equal((await post('/api/run', { spec: SPEC, command: 'implement', again: true })).status, 200);
+        assert.equal(sent.length, 2);
+    });
+
+    it('sends one spec when New spec is pressed twice', async () => {
+        const send = () => post('/api/specify', { description: 'Pay later', workflow: 'speckit' });
+        assert.deepEqual((await Promise.all([send(), send()])).map(r => r.status).sort(), [200, 409]);
+        assert.equal(sent.length, 1);
+        assert.equal((await send()).status, 200, 'the next one goes once the first is out');
     });
 
     it('offers implement again once a build of one part ended', () => {

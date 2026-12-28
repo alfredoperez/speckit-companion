@@ -1,6 +1,7 @@
 // Asks what a workflow asks for, shows the command, and starts it.
 import { useRef, useState } from 'preact/hooks';
 import type { RunInput, SetupItem } from '../../../src/protocol/setup';
+import { useLeave } from './Leave';
 import { useModal } from './useModal';
 
 /** The command as a person would type it; the text itself travels in a file. */
@@ -15,7 +16,7 @@ function Field({ input, value, onInput }: { input: RunInput; value: string; onIn
     return (
         <div class="pb-su-runs">
             <label class="pb-su-label" for={id}>{input.name}{input.required ? '' : ' · optional'}</label>
-            {input.prompt && <p class="pb-su-empty pb-su-short" id={`${id}-says`}>{input.prompt}</p>}
+            {input.prompt && <p class="pb-su-empty" id={`${id}-says`}>{input.prompt}</p>}
             {input.choices ? (
                 <select id={id} class="pb-input" value={value} onChange={read} aria-describedby={input.prompt ? `${id}-says` : undefined}>
                     {[...new Set([value, ...input.choices])].map(choice => <option key={choice} value={choice}>{choice || 'Not set'}</option>)}
@@ -37,13 +38,14 @@ export function RunDialog({ item, onRun, onCancel }: {
     onCancel: () => void;
 }) {
     const box = useRef<HTMLDivElement>(null);
-    useModal(box, onCancel);
     const inputs = item.inputs ?? [];
     const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(inputs.map(input => [input.name, input.initial])));
+    const { leave, leaveBar } = useLeave(inputs.some(input => values[input.name] !== input.initial), onCancel);
+    useModal(box, leave);
     const missing = inputs.find(input => input.required && !values[input.name].trim());
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal pb-su-ask" role="dialog" aria-modal="true" aria-labelledby="pb-run-title">
                 <div class="pb-su-ask-body">
                     <h2 class="pb-modal-title" id="pb-run-title">{`Run ${item.name}`}</h2>
@@ -56,11 +58,12 @@ export function RunDialog({ item, onRun, onCancel }: {
                         <span class="pb-su-label">Runs</span>
                         <code class="pb-mono">{commandOf(item.id, inputs, values)}</code>
                     </div>
+                    {missing && <p class="pb-su-empty" role="status">{`Fill in ${missing.name} first.`}</p>}
                 </div>
+                {leaveBar}
                 <footer class="pb-modal-foot">
                     <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
-                    <button type="button" class="pb-action pb-action--primary" disabled={Boolean(missing)}
-                        title={missing ? `Fill in ${missing.name} first` : undefined} onClick={() => onRun(values)}>Run</button>
+                    <button type="button" class="pb-action pb-action--primary" disabled={Boolean(missing)} onClick={() => onRun(values)}>Run</button>
                 </footer>
             </div>
         </div>

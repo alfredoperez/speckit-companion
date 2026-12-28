@@ -45,10 +45,17 @@ var SpecStatuses = {
   COMPLETED: "completed",
   ARCHIVED: "archived"
 };
+var STATUS_LABEL_OVERRIDES = /* @__PURE__ */ new Map([
+  ["tasking", "Creating Tasks"],
+  ["ready-to-implement", "Tasks Created"]
+]);
 var CHECKS_RUNNING = {
   label: "Checks running",
   line: "All tasks done. Checks and review still running"
 };
+function formatStatusLabel(status) {
+  return STATUS_LABEL_OVERRIDES.get(status) ?? status.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
 function isStepLevelEntry(e) {
   return e.substep == null && e.task == null;
 }
@@ -1178,19 +1185,6 @@ function phaseProgress(content) {
 // apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/spec-rules.mjs
 var PIPELINE_STEPS = [...DEFAULT_PIPELINE_STEPS];
 var DEFAULT_SPEC_DIRS = ["specs", ".specify/specs"];
-var STATUS_LABELS = {
-  draft: "Draft",
-  specifying: "Specifying",
-  specified: "Specified",
-  planning: "Planning",
-  planned: "Planned",
-  tasking: "Tasking",
-  "ready-to-implement": "Ready to Implement",
-  implementing: "Implementing",
-  implemented: "Implemented",
-  completed: "Completed",
-  archived: "Archived"
-};
 var STATUS_REACH = {
   draft: [0, null],
   specifying: [0, "specify"],
@@ -1206,10 +1200,7 @@ var STATUS_REACH = {
 };
 var TERMINAL = /* @__PURE__ */ new Set(["completed", "archived"]);
 var NAMED_SPEC_SUFFIX = ".spec.md";
-function specStatusLabel(status) {
-  if (!status) return "No record";
-  return (Object.hasOwn(STATUS_LABELS, status) ? STATUS_LABELS[status] : null) ?? status.split("-").filter(Boolean).map((p) => p[0].toUpperCase() + p.slice(1)).join(" ");
-}
+var specStatusLabel = (status) => status ? formatStatusLabel(status) : "No record";
 function pickFeatureSpecName(folderName2, fileNames) {
   const named = fileNames.filter((n) => n.endsWith(NAMED_SPEC_SUFFIX)).sort();
   if (named.length > 0) {

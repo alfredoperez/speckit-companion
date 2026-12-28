@@ -124,6 +124,17 @@ function clippedAway(element: HTMLElement): boolean {
     return false;
 }
 
+/** Down while closed, up while open. */
+export function Caret({ open, class: name }: { open: boolean; class: string }) {
+    return (
+        <svg class={name} width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true" focusable="false">
+            <path d={open ? 'M3.5 9L7 5.5L10.5 9' : 'M3.5 5.5L7 9L10.5 5.5'} />
+        </svg>
+    );
+}
+
 export function Menu({
     trigger, title, options, onPick, onOpen, disabled, disabledTitle, defaultOpen,
     label, caret = true, align = 'left', floating = false, heading, ...rest
@@ -245,9 +256,7 @@ export function Menu({
                     show();
                 }}>
                 {trigger}
-                {caret && (
-                    <span class="pb-menu-caret" aria-hidden="true">{open ? '▴' : '▾'}</span>
-                )}
+                {caret && <Caret class="pb-menu-caret" open={open} />}
             </button>
             {open && (
                 <ul class={`pb-menu-list${align === 'right' ? ' pb-menu-list--right' : ''}${

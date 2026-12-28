@@ -1377,9 +1377,9 @@ def config_path(project_root: str) -> str:
         return os.path.join(project_root, ".specify", "companion.yml")
     if active == build.SHIPPED_WORKFLOW:
         raise ConfigWriteError(
-            "this project is on \"As it ships\", which is Companion unchanged and "
-            "cannot be edited — go back to this project's own pipeline, switch to "
-            "a workflow, or create one")
+            "this project is on the Default workflow, which is Companion unchanged and "
+            "cannot be edited — go back to this project's own workflow, switch to "
+            "another, or create one")
     return os.path.join(project_root, build.WORKFLOWS_REL, f"{active}.yml")
 
 

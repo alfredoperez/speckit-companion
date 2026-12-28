@@ -71,7 +71,6 @@ body[data-has-spec-context="true"] #markdown-content .line:has(> .lg-sp-header) 
 #markdown-content .lg-sp-strong { color: var(--sk-text-primary); font-weight: 600; }
 #markdown-content .lg-sp-num { font-family: var(--sk-font-mono); font-size: 0.92em; }
 #markdown-content .lg-sp-main .lg-sp-sub { display: block; font-size: var(--sk-text-sm); color: var(--sk-text-body); }
-#markdown-content .lg-sp-clar .lg-sp-trail > .lg-sp-note { max-width: 96px; }
 #markdown-content .lg-sp-status { display: inline-flex; align-items: center; gap: 6px; font-family: var(--sk-font-mono); font-size: var(--sk-text-xs); color: var(--sk-text-body); white-space: nowrap; }
 #markdown-content .lg-sp-unresolved .lg-sp-text { color: var(--sk-text-muted); }
 #markdown-content .lg-sp-withdrawn .lg-sp-text { color: var(--sk-text-muted); text-decoration: line-through; }
@@ -115,5 +114,5 @@ body[data-has-spec-context="true"] #markdown-content .line:has(> .lg-sp-header) 
     #markdown-content .lg-sp-row .lg-sp-main,
     #markdown-content .lg-sp-row .lg-sp-main:last-child { grid-column: 1 / -1; grid-row: 2; }
     #markdown-content .lg-sp-lane { flex-direction: row; align-items: center; grid-column: 1 / -1; }
-    #markdown-content .lg-sp-index-row { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--sk-space-3); }
+    #markdown-content .lg-sp-index-row { column-gap: var(--sk-space-3); }
 }

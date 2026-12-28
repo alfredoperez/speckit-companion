@@ -161,7 +161,7 @@ describe('IdeaDecisionPage', () => {
             const container = renderPage(fixture('idea-reports', 'member-badges'));
             expect(container.children).toHaveLength(2);
             expect(container.querySelector('h2, ul, dl')).toBeNull();
-            expect(container.querySelector('.rp-strip')?.textContent).toBe('Go2026-10-03 · member-badges · reviewed intake.md');
+            expect(container.querySelector('.rp-strip')?.textContent).toBe('GoOct 3, 2026 · member-badges · reviewed intake.md');
             expect(container.querySelector('.rp-lead')?.textContent).toBe('Go. Three requesters, a small change, and no constitution conflict.');
         });
 

@@ -9,7 +9,7 @@ import { escapeHtml, parseInline } from '../inline';
 import { parseCalls } from '../callsCard';
 import { parseScreen } from '../screenCard';
 import { parseStates } from '../statesCard';
-import { codicon, sectionHeading, statusDot } from './primitives';
+import { chipChars, codicon, idColumn, sectionHeading, statusDot } from './primitives';
 
 const H2 = /^##[ \t]+(.+?)[ \t]*$/;
 const ANY_HEADING = /^#{1,6}[ \t]/;
@@ -29,9 +29,10 @@ function verdictMark(v: Verdict, label?: string): string {
     return `<span class="pl-verdict pl-verdict--${v}">${dot}${escapeHtml(label ?? VERDICT_WORD[v])}</span>`;
 }
 
-/** A plan section: its heading, then its card. */
+/** A plan section: its heading, then its card. It folds when its heading has a count. */
 function section(cls: string, id: string | null, label: string, head: string, body: string): string {
-    return `<div class="pl-section"${id ? ` id="${id}"` : ''} data-toc="${escapeHtml(label)}"><div class="pl-section-head">${head}</div><div class="pl-card ${cls}">${body}</div></div>`;
+    const [box, open, top] = head.includes('lg-heading-count') ? ['details', ' open', 'summary'] : ['div', '', 'div'];
+    return `<${box} class="pl-section"${id ? ` id="${id}"` : ''} data-toc="${escapeHtml(label)}"${open}><${top} class="pl-section-head">${head}</${top}><div class="pl-card ${cls}">${body}</div></${box}>`;
 }
 
 /** The lines inside a code fence, its two marks included: a `#` there is a comment, not a heading. */
@@ -206,8 +207,9 @@ function gateOf(rows: GateRow[]): { word: string; verdict: Verdict } {
     return na ? { word: `${pass ? `${pass} pass · ` : ''}${na} not applicable`, verdict: 'pass' } : { word: pass === 1 ? 'Pass' : `All ${pass} pass`, verdict: 'pass' };
 }
 
-function gateRowHtml(r: GateRow): string {
-    const num = r.numeral ? `<span class="pl-gate-num">${escapeHtml(r.numeral)}</span>` : '<span class="pl-gate-num"></span>';
+/** `numbered` is whether any row of the check has a number; without one there is no column for it. */
+function gateRowHtml(r: GateRow, numbered: boolean): string {
+    const num = numbered ? `<span class="pl-gate-num">${escapeHtml(r.numeral)}</span>` : '';
     const note = r.note ? `<span class="pl-gate-note${r.verdict === 'justified' ? ' pl-gate-note--why' : ''}">${parseInline(r.note)}</span>` : '';
     return `<div class="pl-gate-row pl-gate-row--${r.verdict}">${num}<span class="pl-gate-body"><span class="pl-gate-name">${parseInline(r.name)}</span>${note}</span>${verdictMark(r.verdict)}</div>`;
 }
@@ -229,7 +231,7 @@ export function preprocessConstitution(markdown: string): string {
         const sorted = [...rows].sort((a, b) => GATE_ORDER.indexOf(a.verdict) - GATE_ORDER.indexOf(b.verdict));
         out.push(`<details class="pl-section pl-gate" id="plan-gate" data-toc="Constitution check"${gate.verdict === 'pass' ? '' : ' open'}>` +
             `<summary class="pl-section-head">${sectionHeading('Constitution check', rows.length)}${verdictMark(gate.verdict, gate.word)}</summary>` +
-            `<div class="pl-card lg-fam-guard">${sorted.map(gateRowHtml).join('')}</div>`);
+            `<div class="pl-card lg-fam-guard"${idColumn(...rows.map((r) => chipChars(r.numeral)))}>${sorted.map((r) => gateRowHtml(r, rows.some((row) => row.numeral))).join('')}</div>`);
         // Prose that is not the gate banner, a table or a verdict bullet stays under the rows.
         const keep = body.filter((l, k) => fenced.has(i + 1 + k) || (l.trim() && !isTableLine(l) && !GATE_BULLET.test(l) && !/^\*?GATE\b/i.test(l.replace(/^\*+/, ''))));
         if (keep.length) out.push('', ...keep, '');
@@ -261,8 +263,8 @@ export function preprocessComplexity(markdown: string): string {
                 const alt = (r[2] ?? '').trim();
                 const v: Verdict = why ? 'justified' : 'pending';
                 const whyHtml = why ? `<span class="pl-cx-v pl-cx-why">${parseInline(why)}</span>` : '<span class="pl-cx-v pl-cx-missing">Why needed: missing</span>';
-                const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler alternative: missing</span>';
-                return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[0] || 'Violation')}</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0]!)}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[1] || 'Why needed')}</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">${escapeHtml(table.head[2] || 'Simpler alternative')}</span>${altHtml}</div>${verdictMark(v, v === 'pending' ? 'Needs justification' : 'Justified')}</div>`;
+                const altHtml = alt ? `<span class="pl-cx-v">${parseInline(alt)}</span>` : '<span class="pl-cx-v pl-cx-missing">Simpler way: missing</span>';
+                return `<div class="pl-cx-row"><div class="pl-cx-cell"><span class="pl-cx-k">Breaks</span><span class="pl-cx-v pl-cx-name">${parseInline(r[0]!)}</span></div><div class="pl-cx-cell"><span class="pl-cx-k">Why</span>${whyHtml}</div><div class="pl-cx-cell"><span class="pl-cx-k">Simpler way turned down</span>${altHtml}</div>${verdictMark(v, v === 'pending' ? 'Needs justification' : 'Justified')}</div>`;
             });
             const open = real.filter((r) => !(r[1] ?? '').trim()).length;
             out.push(section('lg-fam-guard', 'plan-complexity', 'Complexity tracking', sectionHeading('Complexity tracking', real.length, open ? `${open} without a reason` : ''), cx.join('')));
@@ -277,12 +279,14 @@ export function preprocessComplexity(markdown: string): string {
 
 // ── Project Structure ───────────────────────────────────────────
 
-type Change = 'new' | 'modified' | '';
+type Change = 'new' | 'modified' | 'deleted' | '';
 interface TreeEntry { depth: number; name: string; dir: boolean; path: string; change: Change; note: string }
 
 const NEW = 'NEW|ADD(?:ED)?|CREATE[D]?';
 const MODIFIED = 'MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?';
-const MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+// "delete" alone also opens an instruction ("delete the old helper"), so it counts only when it stands as a mark.
+const DELETED = 'DELETED|REMOVED|DELETE(?=\\s*(?:[:\\])*—–-]|$))';
+const MARK = `(?:(${NEW})|(${DELETED})|(?:${MODIFIED}))`;
 // A mark opens the note plain ("NEW: x", never "created by x"), opens it wrapped on its own ("[NEW] x", "**new**: x"), or closes it ("x (new)").
 const CHANGE_MARKS = [
     new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:—–-]*`, 'i'),
@@ -293,12 +297,12 @@ const SAYS_OTHERWISE = /^\(?(?:unchanged|untouched|existing|as is|no change|keep
 const FILE_NAME = /^[\w.@\-/*{}]+$/;
 
 /** Where a tree line's note starts: a comment sign, or a bracketed mark right after the name. */
-const NOTE_START = new RegExp(`\\s+(?:(?:#|//|←|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, 'i');
+const NOTE_START = new RegExp(`\\s+(?:(?:#|//|←|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${DELETED}|${MODIFIED})[\\])])`, 'i');
 
 function readChange(note: string): { change: Change; note: string } {
     for (const mark of CHANGE_MARKS) {
         const m = note.match(mark);
-        if (m) return { change: m[1] ? 'new' : 'modified', note: note.replace(m[0], '').replace(/^(?:#|\/\/)\s*/, '') };
+        if (m) return { change: m[1] ? 'new' : m[2] ? 'deleted' : 'modified', note: note.replace(m[0], '').replace(/^(?:#|\/\/)\s*/, '') };
     }
     return { change: '', note };
 }
@@ -339,9 +343,10 @@ export function parseTree(codeLines: string[]): TreeEntry[] | null {
     return looksLikeTree ? entries : null;
 }
 
-const CHANGE_LABEL: Record<'new' | 'modified', { letter: string; word: string }> = {
+const CHANGE_LABEL: Record<Exclude<Change, ''>, { letter: string; word: string }> = {
     new: { letter: 'A', word: 'New' },
     modified: { letter: 'M', word: 'Modified' },
+    deleted: { letter: 'D', word: 'Deleted' },
 };
 
 function treeIcon(e: TreeEntry): string {
@@ -363,13 +368,15 @@ function treeHtml(entries: TreeEntry[], withId: boolean, title: string): string 
     const files = entries.filter((e) => !e.dir);
     const added = files.filter((e) => e.change === 'new').length;
     const changed = files.filter((e) => e.change === 'modified').length;
-    const news = [added ? `${added} new` : '', changed ? `${changed} modified` : ''].filter(Boolean).join(' · ');
+    const deleted = files.filter((e) => e.change === 'deleted').length;
+    const news = [added ? `${added} new` : '', changed ? `${changed} modified` : '', deleted ? `${deleted} deleted` : ''].filter(Boolean).join(' · ');
     const rows = entries.map((e) => {
         const note = e.note ? `<span class="pl-tree-note" title="${escapeHtml(e.note.replace(/`/g, '')).replace(/"/g, '&quot;')}">${parseInline(e.note)}</span>` : '';
         const stat = e.change && !e.dir
             ? `<span class="pl-tree-stat pl-tree-stat--${e.change}" title="${CHANGE_LABEL[e.change].word}"><span aria-hidden="true">${CHANGE_LABEL[e.change].letter}</span><span class="sr-only">${CHANGE_LABEL[e.change].word}</span></span>`
             : '';
-        const tone = e.change === 'new' ? ' pl-tree-row--new' : '';
+        // A tree that marks nothing says nothing about its files, so none of them goes grey.
+        const tone = e.dir || !news ? '' : ` pl-tree-row--${e.change || 'same'}`;
         return `<div class="pl-tree-row${e.dir ? ' pl-tree-row--dir' : ''}${tone}" style="--d:${e.depth}">${treeIcon(e)}${treeName(e)}${note}${stat}</div>`;
     }).join('');
     const id = withId ? 'plan-structure' : null;

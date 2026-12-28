@@ -1,26 +1,12 @@
 // The board's rules with no IO, ported from the VS Code viewer and bundled into apps/claude-mod by its build.
 
 import { countTaskCheckboxes, firstHeading as documentTitle, hasCheckboxLine, listTasks, phaseProgress } from './tasks.mjs';
-import { CHECKS_RUNNING, DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, checksStillRunning, checksSummary, clarificationsIn, coverageState, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, heroStats, isRoadmapParent, layoutSpecChain, linksOf, markMissingTests, nextSlice, planQuestionOf, requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
+import { CHECKS_RUNNING, DEFAULT_PIPELINE_STEPS, STATUSES, STEP_STATUS, checksStillRunning, checksSummary, clarificationsIn, coverageState, deriveStepHistory, deriveTimingSummary, deriveViewerState, formatElapsed, formatStatusLabel, heroStats, isRoadmapParent, layoutSpecChain, linksOf, markMissingTests, nextSlice, planQuestionOf,requirementsCheckLine, slicesDone, specNumber } from './vendor/viewer-core.mjs';
 
 export { CHECKS_RUNNING, checksSummary, countTaskCheckboxes, coverageState, listTasks, phaseProgress, formatElapsed, deriveViewerState, heroStats, layoutSpecChain, linksOf, markMissingTests, nextSlice, requirementsCheckLine, slicesDone, specNumber };
 
 export const PIPELINE_STEPS = [...DEFAULT_PIPELINE_STEPS];
 export const DEFAULT_SPEC_DIRS = ['specs', '.specify/specs'];
-
-const STATUS_LABELS = {
-    draft: 'Draft',
-    specifying: 'Specifying',
-    specified: 'Specified',
-    planning: 'Planning',
-    planned: 'Planned',
-    tasking: 'Tasking',
-    'ready-to-implement': 'Ready to Implement',
-    implementing: 'Implementing',
-    implemented: 'Implemented',
-    completed: 'Completed',
-    archived: 'Archived',
-};
 
 // How far along the pipeline each status puts a spec: steps finished, and the step in flight.
 const STATUS_REACH = {
@@ -40,10 +26,8 @@ const STATUS_REACH = {
 const TERMINAL = new Set(['completed', 'archived']);
 const NAMED_SPEC_SUFFIX = '.spec.md';
 
-export function specStatusLabel(status) {
-    if (!status) return 'No record';
-    return (Object.hasOwn(STATUS_LABELS, status) ? STATUS_LABELS[status] : null) ?? status.split('-').filter(Boolean).map(p => p[0].toUpperCase() + p.slice(1)).join(' ');
-}
+/** A status in the viewer's words. */
+export const specStatusLabel = status => (status ? formatStatusLabel(status) : 'No record');
 
 /** `spec.md`, or the folder's own `<name>.spec.md` when the living-spec naming is in use. */
 export function pickFeatureSpecName(folderName, fileNames) {

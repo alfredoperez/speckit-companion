@@ -114,13 +114,15 @@ export function readAssistants(root: string, catalog?: SetupCatalog, cli = ''): 
             ...(lacks.length ? [`No commands from ${lacks.join(', ')}`] : []),
             ...(cli && files.version && isNewer(cli, files.version) ? [`Its files come from Spec Kit ${files.version}`] : []),
         ] : [];
+        const facts = [
+            home(files?.all ?? []), files?.shared.length ? `shared with ${files.shared.join(', ')}` : '',
+            files?.all.length && !wrong.length && !files.shared.length && 'every file in place',
+        ].filter(Boolean).join(' · ');
         return {
             id, name: known?.name ?? sendsTo(id) ?? id, version: '', description: known?.description ?? '', author: '', enabled: true,
-            facts: [
-                home(files?.all ?? []), files?.shared.length ? `shared with ${files.shared.join(', ')}` : '',
-                files?.all.length && !wrong.length && !files.shared.length && 'every file in place',
-            ].filter(Boolean).join(' · '),
+            facts,
             details: [
+                ...(known?.description && facts ? [{ label: 'Files', value: facts }] : []),
                 ...(files?.missing.length ? [{ label: 'Missing', value: files.missing.join(', ') }] : []),
                 ...(files?.edited.length ? [{ label: 'Edited', value: files.edited.join(', ') }] : []),
             ],

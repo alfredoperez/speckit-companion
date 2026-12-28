@@ -192,7 +192,7 @@ export const Specified: Story = {
         stepHistory: {
             specify: { startedAt: iso(700_000), completedAt: iso(120_000) },
         },
-        footer: pauseFooter('Plan'),
+        footer: pauseFooter('Run plan'),
         note: 'specify.md is done. The user reviews and clicks "Plan" to dispatch the next phase.',
     }),
 };
@@ -230,7 +230,7 @@ export const Planned: Story = {
             specify: { startedAt: iso(1_400_000), completedAt: iso(1_200_000) },
             plan: { startedAt: iso(1_200_000), completedAt: iso(120_000) },
         },
-        footer: pauseFooter('Tasks'),
+        footer: pauseFooter('Run tasks'),
         note: 'plan.md is done. The user reviews and clicks "Tasks" to dispatch task generation.',
     }),
 };
@@ -275,7 +275,7 @@ export const TasksCreated: Story = {
             plan: { startedAt: iso(2_200_000), completedAt: iso(1_800_000) },
             tasks: { startedAt: iso(1_800_000), completedAt: iso(120_000) },
         },
-        footer: pauseFooter('Implement'),
+        footer: pauseFooter('Run implement'),
         note: 'tasks.md is done. Footer focuses on the forward action. Archive / Mark complete wait until Implemented.',
     }),
 };

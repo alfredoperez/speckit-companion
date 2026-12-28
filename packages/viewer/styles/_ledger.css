@@ -42,7 +42,8 @@ summary:not(:has(.codicon-chevron-right))::before {
 }
 details[open] > summary:not(:has(.codicon-chevron-right))::before { transform: rotate(90deg); }
 summary:has(> .lg-heading) { display: flex; flex-wrap: wrap; align-items: baseline; cursor: pointer; }
-summary:has(> .lg-heading)::before { align-self: center; margin-bottom: var(--sk-space-3); }
+summary:has(> .lg-heading)::before { align-self: flex-start; margin-top: 0.7em; }
+#markdown-content summary > .lg-heading { max-width: calc(100% - 24px); }
 
 /* A main section's heading is a plain h2: the count is light, the tail small. */
 #markdown-content .lg-heading { margin: 0 0 var(--sk-space-3); }

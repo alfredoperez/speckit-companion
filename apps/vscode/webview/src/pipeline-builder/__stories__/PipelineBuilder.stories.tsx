@@ -359,7 +359,7 @@ export const BuildIsBehind: Story = {
         const g = graph([SPECIFY], { configured: true, customised: true });
         return (
             <div class="builder builder--bar" style="height: 820px;">
-                <Header graph={g} buildState="stale" busy={false} {...HEADER_ACTIONS} />
+                <Header graph={g} buildState="stale" barUp busy={false} {...HEADER_ACTIONS} />
                 <BuildBar graph={g} buildState="stale" busy={false} {...BAR_ACTIONS} />
                 <div class="builder-body"><Canvas graph={g} {...CANVAS_ACTIONS} /></div>
             </div>
@@ -373,7 +373,7 @@ export const NeverBuilt: Story = {
         const g = graph([SPECIFY], { configured: true, customised: true });
         return (
             <div class="builder builder--bar" style="height: 820px;">
-                <Header graph={g} buildState="never-built" busy={false} {...HEADER_ACTIONS} />
+                <Header graph={g} buildState="never-built" barUp busy={false} {...HEADER_ACTIONS} />
                 <BuildBar graph={g} buildState="never-built" busy={false} {...BAR_ACTIONS} />
                 <div class="builder-body"><Canvas graph={g} {...CANVAS_ACTIONS} /></div>
             </div>
@@ -580,12 +580,12 @@ export const BrokenWithAWayOut: Story = {
                 DROP_EMPTY,
                 {
                     id: 'reset-phases:tasks',
-                    label: 'Use the shipped phases for tasks',
+                    label: 'Use the default phases for tasks',
                     detail: 'Drops the grouping you set for tasks. Its hooks stay.',
                 },
                 {
                     id: 'reset-all',
-                    label: 'Reset every step to the shipped pipeline',
+                    label: 'Reset every step to the default workflow',
                     detail: 'Drops every node order and phase grouping in this workflow. '
                         + 'Your hooks are kept.',
                     destructive: true,

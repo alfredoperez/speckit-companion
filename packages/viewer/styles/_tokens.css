@@ -29,7 +29,8 @@
     --sk-tab-height: 40px;
     --sk-header-height: 48px;
     --sk-content-padding: 24px;
-    --sk-ledger-lane-id: 92px;
+    /* The id column of a list. Each list sets its own, fitted to its ids (idColumn in primitives.ts). */
+    --sk-ledger-lane-id: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

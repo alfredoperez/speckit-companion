@@ -19,7 +19,7 @@ Every edit on the board is a change to `.specify/companion.yml` or a file beside
 
 ## Read a lane
 
-A lane groups its nodes into phases. Anything your project changed carries the same color, so a lane with no color runs as shipped.
+A lane groups its nodes into phases. Anything your project changed carries the same color, so a lane with no color runs as it ships. The **?** in the header says what a step, a phase, a node, a hook and each mark mean.
 
 <DocFigure
   src="builder-lanes.png"
@@ -29,10 +29,10 @@ A lane groups its nodes into phases. Anything your project changed carries the s
 
 | Mark | Meaning |
 | --- | --- |
-| `changed` | The step differs from the shipped workflow |
+| `changed` | The step differs from the Default workflow |
 | `yours` | You rewrote this node, or this routing |
-| A diamond | The node can stop the run |
-| **Held**, in a node's details | The node can't be reordered, because a later node reads what it writes |
+| A diamond and `check` | The node can stop the run or skip ahead |
+| **Can't move**, in a node's details | The node can't be reordered, because a later node reads what it writes |
 | `via <extension>` | A hook an installed extension attached |
 | **+ before**, **+ after**, when you point at a node | Add a hook there |
 
@@ -40,8 +40,8 @@ The header's **⋯** menu counts the steps, phases, nodes and hooks of the whole
 
 <DocFigure
   src="builder-changes.png"
-  alt="The header with the workflow switcher, Build and the ⋯ menu. Under it, the review open on two steps that differ from what Companion ships, each with Show."
-  caption="The header, and the review of what differs from shipped before a build."
+  alt="The header with the workflow switcher, the ? and the ⋯ menu. Under it, the review open on two steps that differ from the Default workflow, each with Show, and Build beside it."
+  caption="The header, and the review of what differs from the Default workflow before a build."
 />
 
 Docked beside the editor, the lanes stack one under the next and every control still works.
@@ -50,7 +50,7 @@ Docked beside the editor, the lanes stack one under the next and every control s
 
 ## Edit a node
 
-Click a node for its details, then **Edit node** to open its panel. **Edit** and **Save** write your version to `.specify/companion/nodes/<step>/<node>.md` and leave the shipped file alone. **More > Use the shipped node** moves your copy to the trash.
+Click a node for its details, then **Edit node** to open its panel. **Edit node** there and **Save** write your version to `.specify/companion/nodes/<step>/<node>.md` and leave the shipped file alone. **Undo** in the status line takes a save back, and **More > Use the default node** moves your copy to the trash.
 
 <DocFigure
   src="builder-read-block.png"
@@ -185,7 +185,7 @@ The node declares which answers exist, and a build refuses a `folds` entry namin
 
 ## Document shape
 
-Open the node that writes a document, such as **Write the plan**, and choose its **Document** row. It lists each `##` section of the template, says which are yours, and opens a section to the alternatives written for it or **Restore shipped**. An outline beside the list shows what each section will hold. **Done** saves your picks and **Cancel** drops them. Your own alternatives are files in `.specify/companion/fragments/`.
+Open the node that writes a document, such as **Write the plan**, and choose its **Document** row. It lists each `##` section of the template, says which are yours, and opens a section to the alternatives written for it or **Restore default**. An outline beside the list shows what each section will hold. **Done** saves your picks and **Cancel** drops them. Your own alternatives are files in `.specify/companion/fragments/`.
 
 <DocFigure
   src="builder-template.png"
@@ -203,24 +203,24 @@ Open the node that writes a document, such as **Write the plan**, and choose its
   caption="A new step: its name, where it runs and what it writes."
 />
 
-A workflow is a whole named configuration. Switching swaps node order, hooks, templates and routing together, so a one-line fix and a client deliverable can run differently in one repository. The **Workflow** dropdown in the header lists **Shipped**, **This project** and your saved workflows. After a switch the header says **Selected, not built** until you build.
+A workflow is a whole named configuration. Switching swaps node order, hooks, templates and routing together, so a one-line fix and a client deliverable can run differently in one repository. The **Workflow** dropdown in the header lists **Default**, **This project** and your saved workflows. After a switch the header says **Selected, not built** until you build.
 
 <DocFigure
   src="builder-preset.png"
-  alt="The New workflow dialog: a name, and a start from Normal, This project or a preset."
-  caption="A new workflow starts from Normal, what you run today, or a preset."
+  alt="The New workflow dialog: a name, and a start from Default, This project or a template."
+  caption="A new workflow starts from Default, what you run today, or a template."
 />
 
 **New workflow…**, at the foot of the dropdown, asks for a name and what to start from. Beside the list you see what the picked start is for, the steps it runs, the documents it writes, whether it is a larger or smaller run than Normal and, for most of them, a picture from a real run. You can change everything in it afterwards. Not sure which one? See [Pick a workflow](/docs/customize/pick-a-workflow).
 
 | Start from | Who it's for | What it changes |
 | --- | --- | --- |
-| **Normal** | Most changes | Nothing. It's the shipped workflow, called **Shipped** in the dropdown. |
+| **Default** | Most changes | Nothing. It's the workflow as it ships, which these pages call Normal. |
 | **Turbo** | Teams whose own agents and skills already check the work | Runs all four steps on every change, each one short: a short spec, a short plan and one flat task list. There is no size check, no approval stop and no self-check of the spec. |
 | **Guided** | A change where you want a say along the way | Opens the spec and the plan with what to review first, asks you about an open choice, and adds a list to check by hand before the change counts as done. A change sized simple has no plan step, so it gets only the spec's parts and the list. |
 | **Classic spec-kit** | Spec Kit's own documents | The spec, plan and task list have exactly the sections of your Spec Kit templates, for a change of any size. |
 
-**Shipped**, in the dropdown, parks your configuration without deleting it.
+**Default**, in the dropdown, parks your configuration without deleting it.
 
 ## Build
 

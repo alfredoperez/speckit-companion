@@ -13,6 +13,7 @@
 
 import { PipelineStatus } from '../../../src/protocol/pipeline';
 import { StatusIcon } from './Header';
+import { CloseIcon } from './SidePanel';
 
 interface Props {
     status: PipelineStatus;
@@ -35,7 +36,9 @@ export function StatusLine({ status, onUndo, onDismiss }: Props) {
                     {status.undo.label ?? 'Undo'}
                 </button>
             )}
-            <button class="builder-status-close" title="Dismiss" onClick={onDismiss}>×</button>
+            <button class="builder-status-close" aria-label="Dismiss" title="Dismiss" onClick={onDismiss}>
+                <CloseIcon />
+            </button>
         </div>
     );
 }

@@ -11,8 +11,9 @@
 
 .install-banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
     padding: 6px 10px;
     margin: 0 0 10px 0;
     border: 1px solid color-mix(in srgb, var(--sk-info, var(--info)) 45%, transparent);
@@ -33,11 +34,8 @@
 }
 
 .install-banner__text {
-    flex: 1 1 auto;
+    flex: 1 1 200px;
     min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .install-banner__text code {

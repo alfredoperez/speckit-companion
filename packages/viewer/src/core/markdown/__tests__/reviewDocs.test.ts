@@ -204,7 +204,7 @@ describe('the verify checklist', () => {
     it('gives verify.md Pass and Fail and starts with nothing checked', () => {
         const html = renderMarkdown(verifyDoc([' ', ' ']));
         expect(html).toContain('data-interactive="true" data-started="false"');
-        expect(html).toContain('2 steps · 0 checked');
+        expect(html).toContain('0 of 2 checked');
         expect(html).toContain('Nothing checked yet.');
         expect(html.match(/data-vc-result="pass"/g)).toHaveLength(2);
         expect(html).toMatch(/data-step="1" data-state=""[^>]*data-line="3"/);

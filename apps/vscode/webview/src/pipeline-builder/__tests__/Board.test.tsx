@@ -38,11 +38,10 @@ describe('the run reads left to right', () => {
             .toEqual(['specify', 'plan', 'tasks', 'implement']);
     });
 
-    it('numbers the steps by their place in the run', () => {
-        const two = graph({ steps: [step({ name: 'specify' }), step({ name: 'plan' })] });
-        const { host } = canvas(two);
-        expect(Array.from(two.steps.length ? host.querySelectorAll('.pb-step-index') : [])
-            .map(el => el.textContent)).toEqual(['1', '2']);
+    it('heads a step with its name and no number', () => {
+        const { host } = canvas(graph({ steps: [step({ name: 'specify' }), step({ name: 'plan' })] }));
+        expect(Array.from(host.querySelectorAll('.pb-step-identity')).map(el => el.textContent))
+            .toEqual(['specify', 'plan']);
     });
 
     // `auto` runs the others. Drawn as a peer it reads as a fifth step — but it
@@ -732,9 +731,9 @@ describe('a node says whether it can move, and why not', () => {
         const { host } = canvas(pinned());
         const opens = host.querySelectorAll('.pb-node-main');
         expect(host.querySelector('.pb-held')).toBeNull();
-        expect(opens[0].getAttribute('title')).toContain('Held in place');
+        expect(opens[0].getAttribute('title')).toContain('Can\'t move');
         expect(opens[0].getAttribute('title')).toContain('load-context has to run after it');
-        expect(opens[1].getAttribute('title')).not.toContain('Held');
+        expect(opens[1].getAttribute('title')).not.toContain('Can\'t move');
     });
 
     it('draws the same grip on a held node as on one that moves', () => {
@@ -1249,7 +1248,7 @@ describe('a node card says what its node does, and can be taken out of the run',
         const { host } = canvas(kinds());
         const marked = Array.from(host.querySelectorAll('.pb-node-gate'));
         expect(marked).toHaveLength(1);
-        expect(marked[0].textContent).toBe('gate');
+        expect(marked[0].textContent).toBe('check');
         expect(marked[0].closest('.pb-node')?.className).toContain('pb-node--gate');
     });
 
@@ -1262,7 +1261,7 @@ describe('a node card says what its node does, and can be taken out of the run',
                 }],
             })],
         }));
-        expect(host.querySelector('.pb-node-gate')?.textContent).toBe('gate');
+        expect(host.querySelector('.pb-node-gate')?.textContent).toBe('check');
     });
 
     // Removing a node lives in its popover now; the shape it sends is computed here.

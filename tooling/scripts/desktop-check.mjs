@@ -716,7 +716,7 @@ await ownWindow(SEVERAL, {}, addTwoProjects, async (project, { openFolders, fold
         await (await row('Specs', 'Login')).click();
         await webview().locator('.step-tab').first().waitFor({ timeout: 15000 });
         const before = sentLog(project).length;
-        await webview().locator('footer.actions button', { hasText: /^Plan$/ }).click();
+        await webview().locator('footer.actions button', { hasText: /^Run plan$/ }).click();
         const { folder, prompt } = await nextSent(project, before);
         if (folder !== STOCK_PROJECT) throw new Error(`the command ran in ${folder}`);
         if (!/plan\b/.test(prompt)) throw new Error(`sent "${prompt.slice(0, 80)}"`);
@@ -1238,9 +1238,9 @@ try {
 
     // One spec walked through a run, a step at a time: each state is the picture on that step's docs page.
     const WALK = [
-        { state: 'specified', tab: 'Specification', footer: /Plan/, crop: 'footer-next-plan', page: 'step-specify' },
-        { state: 'planned', tab: 'Plan', footer: /Tasks/, crop: 'footer-next-tasks', page: 'step-plan' },
-        { state: 'tasked', tab: 'Tasks', footer: /Implement/, crop: 'footer-next-implement', page: 'step-tasks' },
+        { state: 'specified', tab: 'Specification', footer: /Run plan/, crop: 'footer-next-plan', page: 'step-specify' },
+        { state: 'planned', tab: 'Plan', footer: /Run tasks/, crop: 'footer-next-tasks', page: 'step-plan' },
+        { state: 'tasked', tab: 'Tasks', footer: /Run implement/, crop: 'footer-next-implement', page: 'step-tasks' },
         { state: 'implementing', tab: 'Tasks', footer: /Step running/, crop: 'footer-step-running', page: 'step-implement' },
     ];
     const walkFolder = join(built.project, 'specs', '042-profile-photo-upload');
@@ -2028,7 +2028,7 @@ try {
         await capture('new-spec-window', { target: 'window' });
         await capture('new-spec', { target: 'editor', ratio: 16 / 9 });
         const actions = webview().locator('footer.spec-editor-actions');
-        const text = await expectText(actions, /Create Spec/);
+        const text = await expectText(actions, /Create spec/);
         await capture('new-spec-actions', { target: actions, padding: 10 });
         return text.replace(/\s+/g, ' ');
     }, { needs: 'fixtures', shots: true });
@@ -2643,7 +2643,7 @@ try {
             await clipShot('clip-run-implementing', {
                 rail: [webview().locator('.rail-overview'), webview().locator('.step-tab').last()],
                 progress: [webview().locator('.lg-tasks-summary'), webview().locator('.lg-tasks-header .lg-bar')],
-                tasks: webview().locator('.lg-left').first(),
+                tasks: webview().locator('.lg-next').first(),
                 footer: webview().locator('footer.actions'),
             });
             return `${await done.count()} done task rows matched`;
@@ -3930,7 +3930,7 @@ try {
         await page.waitForTimeout(2500);
         await freshSpecs();
         await openSpec('Rule question', 'Plan');
-        const tasksButton = webview().locator('footer.actions button', { hasText: /^Tasks$/ });
+        const tasksButton = webview().locator('footer.actions button', { hasText: /^Run tasks$/ });
         if (await tasksButton.count()) throw new Error('the footer offers Tasks while the plan waits');
         await shot('rule-question');
         // Closing the assistant's terminal closes the plan step. The question still holds the plan.
@@ -3951,7 +3951,7 @@ try {
 
     await step('approve-saves-review', 'The footer\'s next step saves the document as reviewed, on the spec and on the plan', async () => {
         const said = [];
-        for (const [folder, name, button, doc] of [['006-approve-spec', 'Approve spec', 'Plan', 'spec'], ['007-approve-plan', 'Approve plan', 'Tasks', 'plan']]) {
+        for (const [folder, name, button, doc] of [['006-approve-spec', 'Approve spec', 'Run plan', 'spec'], ['007-approve-plan', 'Approve plan', 'Run tasks', 'plan']]) {
             cpSync(join(EXTENSION, 'apps', 'vscode', 'tests', 'fixtures', 'plan-blocks', REVIEWED), join(built.project, 'specs', folder), { recursive: true });
             editRecord(folder, { specName: name, ...(doc === 'spec' ? { currentStep: 'specify', status: 'specified', history: recordOf(folder).history.filter(({ step: at }) => at === 'specify') } : {}) });
             if (doc === 'spec') for (const file of ['plan.md', 'verify.md']) rmSync(join(built.project, 'specs', folder, file));
@@ -4137,8 +4137,8 @@ try {
     await step('provider-dispatch', 'The footer\'s forward button sends its command to the assistant', async () => {
         await freshSpecs();
         await openSpec('Demo — Specified');
-        await expectText(webview().locator('footer.actions'), /Plan/);
-        await webview().locator('footer.actions button', { hasText: /^Plan$/ }).click();
+        await expectText(webview().locator('footer.actions'), /Run plan/);
+        await webview().locator('footer.actions button', { hasText: /^Run plan$/ }).click();
         // The sent line scrolls off once the prompt it carries is printed, so the command is read wherever it shows, in whichever terminal took it.
         let text = '';
         for (let tries = 0; tries < 40; tries++) {

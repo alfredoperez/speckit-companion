@@ -50,6 +50,11 @@
        mixes stronger than --text-secondary while staying subordinate to values. */
     --text-label: color-mix(in srgb, var(--vscode-editor-foreground, #d4d4d4) 82%, transparent);
 
+    /* The main button of every page, in the viewer's green (packages/viewer/styles/themes/vscode.css). */
+    --brand: #65e6bd;
+    --brand-ink: #071b15;
+    --brand-hover: color-mix(in srgb, #65e6bd 85%, #f1f5f4);
+
     /* Accent colors - mapped to VS Code theme variables */
     --accent: var(--vscode-focusBorder, #007fd4);
     /* The vivid action blue (button bg) — focusBorder reads muted as a thin line,
@@ -155,6 +160,11 @@
    ============================================ */
 
 body.vscode-light {
+    --brand: #087d63;
+    --brand-ink: #ffffff;
+    --brand-hover: color-mix(in srgb, #087d63 85%, #14201d);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+    --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.16);
     --bg-primary: var(--vscode-editor-background, #ffffff);
     --bg-secondary: var(--vscode-sideBar-background, #f3f3f3);
     --bg-elevated: var(--vscode-editorWidget-background, #f3f3f3);
@@ -208,6 +218,9 @@ body.vscode-dark {
 }
 
 body.vscode-high-contrast {
+    --brand: var(--vscode-button-background, var(--vscode-editor-foreground, #ffffff));
+    --brand-ink: var(--vscode-button-foreground, var(--vscode-editor-background, #000000));
+    --brand-hover: var(--vscode-button-hoverBackground, var(--brand));
     --bg-primary: var(--vscode-editor-background, #000000);
     --bg-secondary: var(--vscode-sideBar-background, #000000);
     --bg-elevated: var(--vscode-editorWidget-background, #000000);

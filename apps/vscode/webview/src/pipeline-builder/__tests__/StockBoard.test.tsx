@@ -132,7 +132,7 @@ describe('the board on a stock Spec Kit project', () => {
                 onInstallCompanion={() => { installs += 1; }} />);
 
         expect(host.querySelectorAll('.pb-sb-banner')).toHaveLength(1);
-        expect(host.querySelector('.pb-sb-banner')!.textContent).toContain('This project runs stock Spec Kit.');
+        expect(host.querySelector('.pb-sb-banner')!.textContent).toContain('This project runs Spec Kit without Companion.');
         button(host, 'Add Companion').click();
         expect(installs).toBe(1);
     });
@@ -252,8 +252,8 @@ describe('the lanes a stock run makes', () => {
         const steps = view().steps;
         const { lanes, tail } = lanesOf([...steps, { ...steps[1], id: 'last' }]);
 
-        expect(lanes.map(l => [l.step.id, l.number, l.gates.map(g => g.id)]))
-            .toEqual([['specify', 1, []], ['plan', 2, ['review']]]);
+        expect(lanes.map(l => [l.step.id, l.gates.map(g => g.id)]))
+            .toEqual([['specify', []], ['plan', ['review']]]);
         expect(tail.map(g => g.id)).toEqual(['last']);
     });
 

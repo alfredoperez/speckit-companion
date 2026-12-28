@@ -89,9 +89,23 @@ const FIRST_RUN_SEEN = 'speckit.pipelineBuilder.firstRunSeen';
 
 /** A workflow named as the header names it, so a status reads like the switcher. */
 function workflowLabel(name: string): string {
-    if (name === '') { return 'this project'; }
-    if (name === SHIPPED_WORKFLOW) { return 'the pipeline as it ships'; }
+    if (name === '') { return 'This project'; }
+    if (name === SHIPPED_WORKFLOW) { return 'Default'; }
     return name;
+}
+
+/** One file a write changed; null is a file that was not there. */
+interface FileChange { file: string; before: string | null; after: string | null }
+
+function textOf(file: string): string | null {
+    return fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+}
+
+function putBack({ file, before, after }: FileChange): void {
+    if (before === after) { return; }
+    if (textOf(file) !== after) { throw new Error(`${path.basename(file)} changed since`); }
+    if (before === null) { fs.rmSync(file, { force: true }); }
+    else { fs.writeFileSync(file, before, 'utf8'); }
 }
 
 /** What the form's one value means for each kind: a skill's note rides in `text`. */
@@ -214,7 +228,7 @@ export class PipelineBuilderPanel {
         const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
             void vscode.window.showWarningMessage(setup
-                ? 'Open a project folder to set it up.' : 'Open a workspace folder to see its pipeline.');
+                ? 'Open a project folder to set it up.' : 'Open a workspace folder to see its workflow.');
             return;
         }
         const shown = PipelineBuilderPanel.current;
@@ -356,7 +370,7 @@ export class PipelineBuilderPanel {
         openConfig: async () => {
             const file = path.join(this.workspaceRoot, COMPANION_CONFIG_REL);
             if (!fs.existsSync(file)) {
-                this.say('This project has no companion.yml yet — the pipeline runs the shipped default.');
+                this.say('This project has no companion.yml yet, so it runs the default workflow.');
                 return;
             }
             await vscode.window.showTextDocument(vscode.Uri.file(file));
@@ -400,17 +414,23 @@ export class PipelineBuilderPanel {
             const body = message.nodeId === '_frame'
                 ? withoutOpening(message.body, this.opening(message.command), text) : message.body;
             const own = this.projectNodePath(message.command, message.nodeId);
+            const before = textOf(own);
+            const after = nodeFile(meta, body);
+            const token = `save:${message.command}:${message.nodeId}`;
             fs.mkdirSync(path.dirname(own), { recursive: true });
-            fs.writeFileSync(own, nodeFile(meta, body), 'utf8');
+            fs.writeFileSync(own, after, 'utf8');
             await this.send();
             await this.sendBody(message.command, message.nodeId);
-            // A save is a write like any other, so it clears the last way back.
-            // Left armed, an Undo offered before the edit put the held copy over
-            // what had just been typed.
             this.sayStatus({
                 tone: 'done',
-                text: `${message.nodeId} is yours now`,
+                text: before === null ? `${message.nodeId} is yours now` : `Your copy of ${message.nodeId} is saved`,
                 detail: 'Build to apply',
+                undo: { token },
+            });
+            this.offerUndo(token, async () => {
+                putBack({ file: own, before, after });
+                await this.send();
+                await this.sendBody(message.command, message.nodeId);
             });
         },
 
@@ -460,7 +480,7 @@ export class PipelineBuilderPanel {
                     tone: 'done',
                     text: message.fragment
                         ? `${message.heading} now uses ${message.fragment}`
-                        : `${message.heading} is back to the shipped section`,
+                        : `${message.heading} is back to the default section`,
                     detail: 'Build to apply',
                 });
         },
@@ -480,7 +500,9 @@ export class PipelineBuilderPanel {
                 fs.mkdirSync(path.dirname(own), { recursive: true });
                 fs.writeFileSync(own, seed, 'utf8');
             }
-            const written = await this.write(
+            // The document stays on an undo: it opens in the editor, so it may hold typed text by then.
+            const written = await this.writeUndoable(
+                `replace:${message.command}`,
                 script => writePhases(script, this.workspaceRoot, message.command,
                     [{ name: `our ${message.command}`, nodes: [step] }],
                     undefined, [step]),
@@ -509,9 +531,6 @@ export class PipelineBuilderPanel {
          * that exists nowhere else, deleted the only copy, and left the
          * configuration ordering a file that was gone. The pipeline then read as
          * broken, with no way back from inside the panel.
-         *
-         * Reverting a whole step is a different action: it puts the order and
-         * the grouping back as well, which is what `restoreStep` does.
          */
         restoreNode: async message => {
             const own = this.projectNodePath(message.command, message.nodeId);
@@ -535,7 +554,7 @@ export class PipelineBuilderPanel {
                 'Giving a node back',
                 {
                     tone: 'done',
-                    text: `${this.named(message.command, message.nodeId)} runs the shipped node again`,
+                    text: `${this.named(message.command, message.nodeId)} runs the default node again`,
                     detail: 'Your copy went to the trash',
                     undo: { token },
                 });
@@ -559,7 +578,8 @@ export class PipelineBuilderPanel {
         },
 
         removeHook: async message => {
-            await this.write(
+            await this.writeUndoable(
+                `remove-hook:${message.command}:${message.when}:${message.anchor}:${message.index}`,
                 script => removeHook(script, this.workspaceRoot, message.command,
                     message.when, message.anchor, message.index),
                 'Removing a hook',
@@ -931,6 +951,39 @@ export class PipelineBuilderPanel {
         return turn;
     }
 
+    /** A configuration write whose undo puts the file's exact text back, comments and all. */
+    private async writeUndoable(
+        token: string,
+        run: (script: string) => Promise<string | null>,
+        what: string,
+        status: PipelineStatus,
+    ): Promise<boolean> {
+        let change: FileChange | undefined;
+        const ok = await this.write(async script => {
+            const config = path.join(this.workspaceRoot, COMPANION_CONFIG_REL);
+            const selection = textOf(config);
+            const graphScript = resolveGraphScript(this.workspaceRoot, this.context.extensionPath);
+            const graph = graphScript && await readPipelineGraph(graphScript, this.workspaceRoot);
+            if (!graph || isGraphError(graph) || !graph.workflows || textOf(config) !== selection) { return run(script); }
+            const name = graph.workflows.active;
+            const file = name ? path.join(this.workspaceRoot, WORKFLOWS_REL, `${name}.yml`) : config;
+            const before = name ? textOf(file) : selection;
+            const refused = await run(script);
+            if (!name || textOf(config) === selection) { change = { file, before, after: textOf(file) }; }
+            return refused;
+        }, what, { ...status, undo: { token } });
+        const written = change;
+        if (ok && written) {
+            this.offerUndo(token, async () => {
+                await PipelineBuilderPanel.writing.get(this.workspaceRoot);
+                putBack(written);
+            });
+        } else if (ok) {
+            this.sayStatus(status);
+        }
+        return ok;
+    }
+
     /** A node's display name, a phase or step by its own name, or the id when the board has not drawn it. */
     private named(command: string, anchor: string): string {
         const graph = this.drawn;
@@ -1159,7 +1212,7 @@ export class PipelineBuilderPanel {
         );
         if (!fs.existsSync(built)) {
             void vscode.window.showInformationMessage(
-                `Build the pipeline to read ${nodeId}'s instructions as the assistant sees them.`,
+                `Build the workflow to read ${nodeId}'s instructions as the assistant sees them.`,
             );
             return;
         }
@@ -1388,6 +1441,8 @@ export class PipelineBuilderPanel {
         const tokens = webview.asWebviewUri(vscode.Uri.joinPath(dist, 'tokens.css'));
         const pictures = webview.asWebviewUri(
             vscode.Uri.file(path.join(this.context.extensionPath, 'assets', 'templates')));
+        const logos = webview.asWebviewUri(
+            vscode.Uri.file(path.join(this.context.extensionPath, 'assets', 'icons', 'providers')));
         const id = nonce();
         return `<!DOCTYPE html>
 <html lang="en">
@@ -1399,7 +1454,7 @@ export class PipelineBuilderPanel {
 <link href="${styles}" rel="stylesheet">
 <title>Workflow Builder</title>
 </head>
-<body data-page="${this.page}" data-pictures="${pictures}"${this.fromMenu ? ' data-from-menu' : ''}>
+<body data-page="${this.page}" data-pictures="${pictures}" data-logos="${logos}"${this.fromMenu ? ' data-from-menu' : ''}>
 <div id="app-root"></div>
 <script nonce="${id}" src="${script}"></script>
 </body>

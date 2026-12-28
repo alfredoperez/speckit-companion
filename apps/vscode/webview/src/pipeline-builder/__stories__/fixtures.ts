@@ -354,6 +354,7 @@ export const SETUP: ProjectSetup = {
                 description: 'Feature branch creation, numbering (sequential/timestamp), templating, validation, and Git remote detection',
                 details: [
                     { label: 'Commands', value: 'speckit.git.feature, speckit.git.validate, speckit.git.remote, speckit.git.initialize, speckit.git.commit' },
+                    { label: 'Hooks', value: '18' },
                     { label: 'Priority', value: '10' },
                 ],
             }),
@@ -387,18 +388,19 @@ export const SETUP: ProjectSetup = {
         ],
         preset: [
             setupItem({
-                id: 'lean', name: 'Lean Workflow', version: '1.0.0', latest: '1.1.0', priority: 10, facts: '5 files · priority 10',
+                id: 'lean', name: 'Lean Workflow', version: '1.0.0', latest: '1.1.0', priority: 10, facts: '5 files · priority 10 (lower wins)',
                 description: 'Minimal core workflow commands - just the prompt, just the artifact',
                 details: [
                     { label: 'Replaces', value: 'speckit.specify, speckit.plan, speckit.tasks' }, { label: 'From', value: 'Spec Kit' },
+                    { label: 'Priority', value: '10 (lower wins)' },
                 ],
                 warning: "Overlaps speckit.specify, speckit.plan: Companion's hooks or templates may be bypassed.",
                 file: '.specify/presets/lean/preset.yml',
             }),
             setupItem({
                 id: 'acme-house-style', name: 'Acme House Style', version: '1.2.0', enabled: false, priority: 20,
-                facts: '1 file · priority 20', description: "The team's own spec template.",
-                details: [{ label: 'Replaces', value: 'spec-template (wrap)' }, { label: 'From', value: 'a folder or an address' }],
+                facts: '1 file · priority 20 (lower wins)', description: "The team's own spec template.",
+                details: [{ label: 'Replaces', value: 'spec-template (wrap)' }, { label: 'From', value: 'a folder or an address' }, { label: 'Priority', value: '20 (lower wins)' }],
                 file: '.specify/presets/acme-house-style/preset.yml',
             }),
         ],
@@ -422,12 +424,12 @@ export const SETUP: ProjectSetup = {
             state: 'ready', failed: false,
             available: [
                 setupItem({ id: 'assess', name: 'Product Assessment Workflow', version: '1.0.0', author: 'spec-kit-core', facts: '', description: 'Decide whether a proposed solution is worth building' }),
-                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', facts: '' }),
+                setupItem({ id: 'agent-context', name: 'Coding Agent Context', version: '1.0.3', author: 'spec-kit-core', description: 'Manages coding agent context/instruction files (e.g., CLAUDE.md, copilot-instructions.md) with project-specific plan references' }),
             ],
             listed: [
                 setupItem({ id: 'ado', name: 'Spec Kit for Azure DevOps', version: '0.4.0', author: 'praveenlavu', facts: '6 commands · 2 hooks', repository: 'https://github.com/example/ado', archive: 'https://github.com/example/ado/archive/refs/tags/v0.4.0.zip' }),
                 setupItem({ id: 'reconcile', name: 'Reconcile Extension', version: '1.3.1', author: 'stn1slv', facts: '1 command', repository: 'https://github.com/example/reconcile' }),
-                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', repository: 'https://github.com/example/jira' }),
+                setupItem({ id: 'jira', name: 'Jira Integration', version: '3.0.0', author: 'mbachorik', facts: '3 commands · 1 hook', description: 'Create Jira Epics, Stories, and Issues from spec-kit specifications and task breakdowns', details: [{ label: 'Brings', value: '3 commands · 1 hook' }], repository: 'https://github.com/example/jira' }),
             ],
         },
         bundle: {

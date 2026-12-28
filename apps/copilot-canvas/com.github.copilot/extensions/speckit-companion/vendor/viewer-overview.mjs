@@ -761,11 +761,42 @@ function toBlocks(md) {
 
 // packages/viewer/src/core/markdown/diff.ts
 var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
-function diffLines(code) {
+var OLD_NAME = /^--- (.+)$/;
+var NEW_NAME = /^\+\+\+ (.+)$/;
+var HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
+function fileHeaders(lines) {
+  const headers = [];
+  let remaining = 0;
+  for (const [index2, line] of lines.entries()) {
+    const hunk = HUNK.exec(line);
+    if (hunk) {
+      remaining = Number(hunk[1] ?? 1) + Number(hunk[2] ?? 1);
+    } else if (remaining > 0 && /^[+\- ]/.test(line)) {
+      remaining -= line.startsWith(" ") ? 2 : 1;
+    } else if (OLD_NAME.test(line) && NEW_NAME.test(lines[index2 + 1] ?? "")) {
+      headers.push(index2);
+    }
+  }
+  return headers;
+}
+function diffHtml(code) {
   const lines = code.split("\n");
+  const headers = fileHeaders(lines);
+  const labels = new Set(headers.flatMap((index2) => [index2, index2 + 1]));
+  const header = headers.length === 1 ? headers[0] : void 0;
+  const names = header === void 0 ? [] : [lines[header + 1], lines[header]];
+  const path = names.map((line) => line.slice(4).split("	")[0].trim()).find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
+  const body = `<code class="rp-diff">${diffLines(lines, labels, Boolean(path))}</code>`;
+  if (!path) return body;
+  const cut = path.lastIndexOf("/") + 1;
+  const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(path.slice(0, cut - 1))}</span>` : "";
+  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span>${body}`;
+}
+function diffLines(lines, labels, hideLabels) {
   return lines.map((line, index2) => {
-    const names = /^--- /.test(line) && /^\+\+\+ /.test(lines[index2 + 1] ?? "") || /^\+\+\+ /.test(line) && /^--- /.test(lines[index2 - 1] ?? "");
-    const sign = !names && /^[+\- ]/.test(line) ? line[0] : "";
+    const name = labels.has(index2);
+    if (name && hideLabels) return "";
+    const sign = !name && /^[+\- ]/.test(line) ? line[0] : "";
     const tone = sign === "+" ? " rp-diff__line--add" : sign === "-" ? " rp-diff__line--del" : "";
     return `<span class="rp-diff__line${tone}"><span class="rp-diff__sign">${sign}</span>${escapeHtml(line.slice(sign.length))}</span>`;
   }).join("");
@@ -788,7 +819,7 @@ function Inline({ md }) {
 }
 function CodeBlock({ language, code }) {
   if (isDiff(language)) {
-    return /* @__PURE__ */ u3("pre", { class: "code-block", "data-language": "diff", children: /* @__PURE__ */ u3("code", { class: "rp-diff", dangerouslySetInnerHTML: { __html: diffLines(code) } }) });
+    return /* @__PURE__ */ u3("pre", { class: "code-block", "data-language": "diff", dangerouslySetInnerHTML: { __html: diffHtml(code) } });
   }
   return /* @__PURE__ */ u3("pre", { class: "code-block", "data-language": language || void 0, children: /* @__PURE__ */ u3("code", { class: language ? `language-${language}` : void 0, children: code }) });
 }
@@ -1194,17 +1225,20 @@ function formatAbsolute(iso) {
   if (!iso) return "unknown";
   const d5 = new Date(iso);
   if (Number.isNaN(d5.getTime())) return "unknown";
-  return d5.toLocaleString(void 0, {
+  return d5.toLocaleString("en-US", {
     month: "short",
     day: "numeric",
+    year: "numeric",
     hour: "2-digit",
-    minute: "2-digit"
+    minute: "2-digit",
+    hourCycle: "h23"
   });
 }
 
 // packages/viewer/src/core/capabilityNames.ts
+var INITIALS = /^(ai|api|ci|cli|css|db|html|http|id|ide|sdk|sql|ui|url|ux)$/i;
 function readableName(name) {
-  return name.split(/[-_]+/).filter(Boolean).map((w5) => w5.charAt(0).toUpperCase() + w5.slice(1)).join(" ");
+  return name.split(/[-_]+/).filter(Boolean).map((w5) => INITIALS.test(w5) ? w5.toUpperCase() : w5.charAt(0).toUpperCase() + w5.slice(1)).join(" ");
 }
 
 // packages/viewer/src/view/components/cards/LivingSpecsCard.tsx
@@ -1248,12 +1282,19 @@ function checksSummary(checks) {
   const counts = checkCounts(checks);
   return ORDER.filter((o5) => counts[o5] > 0).map((o5) => `${counts[o5]} ${o5}`).join(" \xB7 ");
 }
+var outputLines = (result) => result.split(" \xB7 ");
+function failedTest(result) {
+  const marked = /^\s*(?:[●✕✗×]|FAIL(?:ED)?:?)\s+/;
+  const line = outputLines(result ?? "").find((text) => marked.test(text) || text.includes(" \u203A "));
+  return line?.replace(marked, "").trim();
+}
 function checkResultLine(check) {
   const seconds = check.durationSeconds;
   const took = seconds === void 0 ? "" : formatElapsed(seconds * 1e3);
+  const test = failedTest(check.result);
   switch (checkOutcome(check)) {
     case "failed":
-      return { word: "Failed", rest: `${took && ` after ${took}`}, exit code ${check.exitCode}` };
+      return { word: "Failed", rest: `${took && ` after ${took}`}${test ? ` \xB7 ${test}` : ""}` };
     case "passed":
       return { word: "Passed", rest: took && ` in ${took}` };
     case "ran":
@@ -2537,13 +2578,14 @@ function renderStatesCard(body, info, context) {
 // packages/viewer/src/core/markdown/ledger/plan.ts
 var NEW = "NEW|ADD(?:ED)?|CREATE[D]?";
 var MODIFIED = "MODIFY|MODIFIED|UPDATE[D]?|CHANGE[D]?|EDIT(?:ED)?|EXTEND(?:ED)?";
-var MARK = `(?:(${NEW})|(?:${MODIFIED}))`;
+var DELETED = "DELETED|REMOVED|DELETE(?=\\s*(?:[:\\])*\u2014\u2013-]|$))";
+var MARK = `(?:(${NEW})|(${DELETED})|(?:${MODIFIED}))`;
 var CHANGE_MARKS = [
   new RegExp(`^(?:already\\s+)?${MARK}\\b(?!\\s+by\\b)[\\s:\u2014\u2013-]*`, "i"),
   new RegExp(`^(?:\\[|\\(|\\*+)${MARK}:?(?:\\]|\\)|\\*+)[\\s:\u2014\u2013-]*`, "i"),
   new RegExp(`\\s*[[(]${MARK}[\\])]\\s*$`, "i")
 ];
-var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${MODIFIED})[\\])])`, "i");
+var NOTE_START = new RegExp(`\\s+(?:(?:#|//|\u2190|<--?|[+~])(?:\\s|$)|[[(](?:${NEW}|${DELETED}|${MODIFIED})[\\])])`, "i");
 
 // packages/viewer/src/core/markdown/blockFences.ts
 var BLOCK_FENCES = ["calls", "code", "states", "screen"];
@@ -2618,15 +2660,23 @@ function renderKind(info) {
   const label = info.to === null ? "sketch" : info.to === info.from ? `line ${info.from}` : `lines ${info.from}-${info.to}`;
   return `<span class="code-kind code-kind--${info.kind}">${label}</span>`;
 }
-function renderPin(pin, context) {
-  const row = `<div class="code-pin" role="note"><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
+function pinSpot(pin, lineText) {
+  const at = pin.word ? lineText.indexOf(pin.word) : -1;
+  const from = at < 0 ? lineText.length - lineText.trimStart().length : at;
+  const column = [...lineText.slice(0, from)].reduce((col, char) => char === "	" ? col - col % 4 + 4 : col + 1, 0);
+  return { from: column, length: at < 0 ? 2 : pin.word.length, onWord: at >= 0 };
+}
+var spotStyle = (spot) => ` style="--from:${spot.from};--length:${spot.length}"`;
+function renderPin(pin, lineText, context) {
+  const row = `<div class="code-pin" role="note"${spotStyle(pinSpot(pin, lineText))}><span class="code-pin-text">${parseInline(pin.text)}</span><span class="line-content" hidden>${escapeHtml(pin.source)}</span></div>`;
   return context.wrapLine(row, pin.sourceLine);
 }
 function renderLine(line, context) {
   const tint = `${line.highlighted ? " code-row--hl" : ""}${line.pins.length ? " code-row--pinned" : ""}`;
   const text = escapeHtml(line.text);
-  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code><span class="line-content" hidden>${text}</span></div>`;
-  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, context)).join("");
+  const words = line.pins.map((pin) => pinSpot(pin, line.text)).filter((spot) => spot.onWord).map((spot) => `<span class="code-word"${spotStyle(spot)} aria-hidden="true"></span>`).join("");
+  const row = `<div class="code-row${tint}"><span class="code-num">${line.number}</span><code class="code-text">${text}</code>${words}<span class="line-content" hidden>${text}</span></div>`;
+  return context.wrapLine(row, line.sourceLine) + line.pins.map((pin) => renderPin(pin, line.text, context)).join("");
 }
 function renderCodeCard(body, fence, context) {
   const info = parseCodeInfo(context.rawTitle);
@@ -3032,12 +3082,7 @@ function CheckOutput({ check }) {
   const outcome = checkOutcome(check);
   if (!check.result || outcome !== "reported" && /^(no output|exit -?\d+)$/.test(check.result)) return null;
   if (outcome === "reported" || outcome === "ran") return /* @__PURE__ */ u3("p", { children: check.result });
-  const output = /* @__PURE__ */ u3("pre", { class: "dossier-evidence__output", children: check.result.split(" \xB7 ").join("\n") });
-  if (outcome === "failed") return output;
-  return /* @__PURE__ */ u3("details", { class: "dossier-more", children: [
-    /* @__PURE__ */ u3("summary", { children: "Show output" }),
-    output
-  ] });
+  return /* @__PURE__ */ u3("pre", { class: "dossier-evidence__output", children: outputLines(check.result).join("\n") });
 }
 function EvidenceRows({ items }) {
   return /* @__PURE__ */ u3("div", { class: "dossier-evidence", children: items.map((v6, i5) => {
@@ -3049,23 +3094,34 @@ function EvidenceRows({ items }) {
     const changed = !claimed ? v6.changedSince ?? 0 : 0;
     const isStale = changed > 0;
     const atLine = !claimed && v6.commit ? isStale ? `at ${v6.commit}, ${changed} ${changed === 1 ? "file" : "files"} changed since` : `at ${v6.commit}` : void 0;
+    const facts = [outcome === "failed" && `exit code ${v6.exitCode}`, atLine].filter(Boolean).join(" \xB7 ");
     const rowClass = claimed ? "dossier-evidence__row dossier-evidence__row--claimed" : isStale ? "dossier-evidence__row dossier-evidence__row--stale" : "dossier-evidence__row";
-    return /* @__PURE__ */ u3("article", { class: rowClass, children: [
+    const hasMore = Boolean(v6.command || facts || v6.result || warnings.length > 0);
+    const summary = /* @__PURE__ */ u3(S, { children: [
       /* @__PURE__ */ u3("span", { class: `dossier-check dossier-check--${look}`, "aria-hidden": "true", children: look === "ran" && v6.result ? "\u2013" : MARKS3[look] }),
+      /* @__PURE__ */ u3("h3", { children: [
+        prose(v6.what),
+        isStale && /* @__PURE__ */ u3("span", { class: "dossier-evidence__stale", children: "OUT OF DATE" })
+      ] }),
+      /* @__PURE__ */ u3("span", { class: "dossier-evidence__result", children: line ? /* @__PURE__ */ u3(S, { children: [
+        /* @__PURE__ */ u3("b", { class: `dossier-evidence__word is-${outcome}`, children: line.word }),
+        line.rest
+      ] }) : v6.result })
+    ] });
+    if (!hasMore) return /* @__PURE__ */ u3("div", { class: rowClass, children: /* @__PURE__ */ u3("div", { class: "dossier-evidence__line", children: summary }) }, i5);
+    return /* @__PURE__ */ u3("details", { class: rowClass, children: [
+      /* @__PURE__ */ u3("summary", { class: "dossier-evidence__line", children: [
+        summary,
+        /* @__PURE__ */ u3("span", { class: "codicon codicon-chevron-right", "aria-hidden": "true" })
+      ] }),
       /* @__PURE__ */ u3("div", { class: "dossier-evidence__body", children: [
-        /* @__PURE__ */ u3("h3", { children: [
-          prose(v6.what),
-          isStale && /* @__PURE__ */ u3("span", { class: "dossier-evidence__stale", children: "OUT OF DATE" })
-        ] }),
-        line && /* @__PURE__ */ u3("p", { children: [
-          /* @__PURE__ */ u3("b", { class: `dossier-evidence__word is-${outcome}`, children: line.word }),
-          line.rest
+        (v6.command || facts) && /* @__PURE__ */ u3("p", { class: "dossier-evidence__ran", children: [
+          v6.command && /* @__PURE__ */ u3("code", { children: breakAtSlashes(v6.command) }),
+          facts && /* @__PURE__ */ u3("span", { class: "dossier-evidence__at", children: facts })
         ] }),
         /* @__PURE__ */ u3(CheckOutput, { check: v6 }),
-        warnings.length > 0 && /* @__PURE__ */ u3("p", { class: "dossier-evidence__warnings", children: warnings.join("; ") }),
-        atLine && /* @__PURE__ */ u3("p", { class: "dossier-evidence__at", children: atLine })
-      ] }),
-      v6.command && /* @__PURE__ */ u3("code", { children: breakAtSlashes(v6.command) })
+        warnings.length > 0 && /* @__PURE__ */ u3("p", { class: "dossier-evidence__warnings", children: warnings.join("; ") })
+      ] })
     ] }, i5);
   }) });
 }
@@ -3075,8 +3131,9 @@ function fold(items, shown) {
 }
 var CONCERNS_SHOWN = 5;
 function ConcernRows({ items }) {
-  return /* @__PURE__ */ u3("ul", { class: "dossier-concerns", children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
-    /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
+  const sourced = items.some((c6) => c6.task || c6.step);
+  return /* @__PURE__ */ u3("ul", { class: `dossier-concerns${sourced ? " dossier-concerns--sourced" : ""}`, children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
+    sourced && /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
     /* @__PURE__ */ u3("div", { children: [
       /* @__PURE__ */ u3("p", { children: prose(c6.note) }),
       c6.resolved && /* @__PURE__ */ u3("p", { children: [
@@ -3266,7 +3323,7 @@ function CoverageSection({ state }) {
       SectionHead,
       {
         title: "Requirements",
-        count: `${traced}/${rows.length} covered`,
+        count: `${traced} of ${rows.length} covered`,
         tone: rows.every((r4) => coverageState(r4) === "tested") ? "good" : "warn"
       }
     ),
@@ -3387,6 +3444,14 @@ function formatStatusLabel(status) {
   return STATUS_LABEL_OVERRIDES.get(status) ?? status.split("-").map((w5) => w5.charAt(0).toUpperCase() + w5.slice(1)).join(" ");
 }
 
+// packages/viewer/src/view/components/Badge.tsx
+function Badge({ text, variant = "status", status, class: cls }) {
+  const base = variant === "stale" ? "stale-badge" : variant === "passthrough" ? "" : "spec-badge";
+  const statusClass = variant === "status" && status ? `spec-badge--${status}` : "";
+  const className = [base, statusClass, cls].filter(Boolean).join(" ");
+  return /* @__PURE__ */ u3("span", { class: className, children: text });
+}
+
 // packages/viewer/src/view/components/RoadmapSection.tsx
 function SpecLink({ spec }) {
   return /* @__PURE__ */ u3(
@@ -3430,7 +3495,7 @@ function RoadmapSection({ state }) {
         /* @__PURE__ */ u3("span", { class: "spec-chain__dot", "aria-hidden": "true" }),
         number && /* @__PURE__ */ u3("span", { class: "spec-chain__number", children: number }),
         /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isOpen ? slice.name : /* @__PURE__ */ u3(SpecLink, { spec: slice }) }),
-        /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: formatStatusLabel(status) }) })
+        /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: /* @__PURE__ */ u3(Badge, { text: formatStatusLabel(status), status }) }) })
       ] }, slice.folder);
     }) })
   ] });
@@ -3452,7 +3517,7 @@ function Row({ row, open, status }) {
     /* @__PURE__ */ u3("span", { class: "spec-chain__name", children: isSpec && !open ? /* @__PURE__ */ u3("button", { type: "button", class: "dossier-intent__source-link", "data-folder": folder, onClick: () => onAction({ type: "openSpecFolder", folder }), children: name }) : name }),
     /* @__PURE__ */ u3("span", { class: "spec-chain__meta", children: [
       row.links && /* @__PURE__ */ u3("span", { class: "spec-chain__links", children: row.links }),
-      typeof status === "string" && status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: formatStatusLabel(status) }),
+      typeof status === "string" && status && /* @__PURE__ */ u3("span", { class: "spec-chain__status", children: /* @__PURE__ */ u3(Badge, { text: formatStatusLabel(status), status }) }),
       row.replaced && /* @__PURE__ */ u3("span", { class: "sr-only", children: "Replaced by a later spec" })
     ] })
   ] });
@@ -3492,6 +3557,8 @@ function renderDossier(state) {
   );
 }
 export {
+  convergePill,
   renderDossier,
-  renderReportPage
+  renderReportPage,
+  waitingRound
 };

@@ -1,6 +1,6 @@
 import { onAction } from '../host';
 import { landOn } from '../land';
-import { navState, overviewAvailable, showingOverview, viewerMode, viewerState } from '../signals';
+import { overviewAvailable, showingOverview, viewerMode, viewerState } from '../signals';
 import { heroStats, formatActiveTime } from '../../core/activityHeroModel';
 
 /**
@@ -9,7 +9,7 @@ import { heroStats, formatActiveTime } from '../../core/activityHeroModel';
  */
 
 /** Least → most important; the CSS hides by this key as width runs out. */
-type FactKey = 'timing' | 'checks' | 'traced' | 'concerns' | 'converge' | 'tasks';
+type FactKey = 'timing' | 'checks' | 'traced' | 'concerns' | 'converge';
 
 function goToConcerns(): void {
     viewerMode.value = 'overview';
@@ -22,19 +22,10 @@ function goToConcerns(): void {
 
 export function RunStrip() {
     const vs = viewerState.value;
-    const ns = navState.value;
     if (!vs) return null;
 
     const stats = heroStats(vs);
     const facts: Array<{ key: FactKey; value: string; warning?: boolean }> = [];
-    // One format, always a percentage: counts are not sent on every path.
-    const counts = ns?.taskCounts;
-    const taskPercent = counts && counts.total > 0
-        ? Math.floor((counts.checked / counts.total) * 100)
-        : ns?.taskCompletionPercent;
-    if (typeof taskPercent === 'number' && taskPercent > 0) {
-        facts.push({ key: 'tasks', value: `${taskPercent}% tasks` });
-    }
     const converge = vs.converge;
     if (converge && converge.openAdded > 0) {
         facts.push({ key: 'converge', value: `${converge.openAdded} added by converge`, warning: true });
@@ -44,7 +35,7 @@ export function RunStrip() {
     if (stats.coverageTotal !== undefined) {
         facts.push({
             key: 'traced',
-            value: `${stats.covered}/${stats.coverageTotal} requirements covered`,
+            value: `${stats.covered} of ${stats.coverageTotal} requirements covered`,
             warning: stats.covered !== stats.coverageTotal || (stats.assumed ?? 0) > 0,
         });
     }

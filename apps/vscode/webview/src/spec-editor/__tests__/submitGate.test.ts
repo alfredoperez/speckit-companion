@@ -4,6 +4,7 @@ import {
     shouldShowCharCount,
     isMacPlatform,
     MAX_CHARS,
+    projectWorkflowLine,
 } from '../submitGate';
 
 describe('submitGate', () => {
@@ -45,6 +46,13 @@ describe('submitGate', () => {
         it('shows the counter at and above the 90% threshold', () => {
             expect(shouldShowCharCount(Math.floor(MAX_CHARS * 0.9))).toBe(true);
             expect(shouldShowCharCount(MAX_CHARS + 100)).toBe(true);
+        });
+    });
+
+    describe('projectWorkflowLine', () => {
+        it('names the project\'s workflow in the builder\'s words', () => {
+            expect(projectWorkflowLine({ name: 'shipped', built: true })).toBe('This project runs the Default workflow.');
+            expect(projectWorkflowLine({ name: 'turbo', built: false })).toBe('This project is set to the turbo workflow, which is not built yet.');
         });
     });
 

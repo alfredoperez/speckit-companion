@@ -47,10 +47,17 @@ var SpecStatuses = {
   COMPLETED: "completed",
   ARCHIVED: "archived"
 };
+var STATUS_LABEL_OVERRIDES = /* @__PURE__ */ new Map([
+  ["tasking", "Creating Tasks"],
+  ["ready-to-implement", "Tasks Created"]
+]);
 var CHECKS_RUNNING = {
   label: "Checks running",
   line: "All tasks done. Checks and review still running"
 };
+function formatStatusLabel(status) {
+  return STATUS_LABEL_OVERRIDES.get(status) ?? status.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+}
 
 // packages/viewer/src/core/historyHelpers.ts
 function isStepLevelEntry(e) {
@@ -1416,6 +1423,7 @@ export {
   deriveViewerState,
   failedStepsPrompt,
   formatElapsed,
+  formatStatusLabel,
   heroStats,
   isRoadmapParent,
   isStalenessRelevant,

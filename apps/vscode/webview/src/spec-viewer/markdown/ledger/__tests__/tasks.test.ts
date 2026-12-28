@@ -122,32 +122,32 @@ describe('preprocessLedgerTasks', () => {
         const page = (md: string, running: string | null = null) => {
             const host = document.createElement('div');
             host.innerHTML = preprocessLedgerTasks(md, running);
-            return { left: host.querySelector('.lg-left'), hide: !!host.querySelector('.lg-toggle'), openAll: !!host.querySelector('.lg-open-all') };
+            const next = Array.from(host.querySelectorAll('.lg-next'), (p) => p.querySelector('a[data-ref]')?.getAttribute('data-ref'));
+            return { next, line: host.querySelector('.lg-next'), hide: !!host.querySelector('.lg-toggle'), openAll: !!host.querySelector('.lg-open-all') };
         };
         const list = (...boxes: string[]) => ['# Tasks: x', '', '## Phase 1: Setup', ...boxes.map((b, i) => `- [${b}] T00${i + 1} task ${i + 1}`)].join('\n');
 
-        it('shows three open tasks, the running one first, and counts the rest', () => {
-            const { left, hide } = page(list('x', ' ', ' ', ' ', ' ', ' '), 'T004');
-            expect(left?.querySelector('.lg-left-head')?.textContent).toBe('5 tasks left');
-            expect(Array.from(left!.querySelectorAll('a[data-ref]')).map((a) => a.getAttribute('data-ref'))).toEqual(['T004', 'T002', 'T003']);
-            expect(left?.querySelector('.lg-left-more')?.textContent).toBe('+2 more');
+        it('names the running task on one line, with its phase', () => {
+            const { next, line, hide } = page(list('x', ' ', ' ', ' ', ' ', ' '), 'T004');
+            expect(next).toEqual(['T004']);
+            expect(line?.querySelector('.lg-next-text')?.textContent).toBe('task 4');
+            expect(line?.querySelector('.lg-next-where')?.textContent).toBe('Phase 1');
             expect(hide).toBe(true);
         });
 
-        it('names only the next task when none is started, with nothing to hide', () => {
-            const { left, hide } = page(list(' ', ' ', ' '));
-            expect(left?.querySelector('.lg-left-head')?.textContent).toBe('Next');
-            expect(left?.querySelectorAll('li')).toHaveLength(1);
+        it('names the first task when none is started, with nothing to hide', () => {
+            const { next, hide } = page(list(' ', ' ', ' '));
+            expect(next).toEqual(['T001']);
             expect(hide).toBe(false);
         });
 
         it('names a next task that can start, not a blocked one', () => {
             const md = ['# Tasks: x', '## Phase 1: Setup', '- [ ] T001 a, blocked by T002', '- [ ] T002 b'].join('\n');
-            expect(page(md).left?.querySelector('a')?.getAttribute('data-ref')).toBe('T002');
+            expect(page(md).next).toEqual(['T002']);
         });
 
         it('offers to open every phase of a finished list, never to hide it', () => {
-            expect(page(list('x', 'x'))).toEqual({ left: null, hide: false, openAll: true });
+            expect(page(list('x', 'x'))).toEqual({ next: [], line: null, hide: false, openAll: true });
         });
     });
 
@@ -205,8 +205,8 @@ describe('preprocessLedgerTasks', () => {
 
     it('folds a done phase and opens the active one', () => {
         const out = preprocessLedgerTasks(OURS);
-        expect(out).toMatch(/<details class="lg-phase line" data-line="[^"]+" data-phase="2" data-state="done" >/);
-        expect(out).toMatch(/data-phase="4" data-state="active" data-story="US2" open>/);
+        expect(out).toMatch(/<details class="lg-phase line" data-line="[^"]+" data-phase="2" data-state="done"(?![^>]*\bopen\b)[^>]*>/);
+        expect(out).toMatch(/data-phase="4" data-state="active" data-story="US2" open[ >]/);
         expect(out).toContain('2 files');
     });
 

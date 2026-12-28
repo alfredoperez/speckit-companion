@@ -15,6 +15,8 @@ import {
 import { RoadmapSection } from '../../packages/viewer/src/view/components/RoadmapSection';
 import { SpecChainSection } from '../../packages/viewer/src/view/components/SpecChainSection';
 
+export { convergePill, waitingRound } from '../../packages/viewer/src/view/components/OverviewDossier';
+
 /** The story of a bug or the decision of an idea as HTML, by the viewer's own page. */
 export function renderReportPage(kind: 'bug' | 'idea', page: BugStory | IdeaDecision, specs: LinkedSpec[]): string {
     return render(kind === 'bug' ? <BugStoryPage story={page as BugStory} /> : <IdeaDecisionPage decision={page as IdeaDecision} specs={specs} />);

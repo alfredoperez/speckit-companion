@@ -2,10 +2,13 @@ import type { FenceInfo } from './fenceInfo';
 
 export const BLOCK_FENCES = ['calls', 'code', 'states', 'screen'] as const;
 
-export const PIN_LINE = /^\s*pin\s+(\d{1,7}):\s*(.*)$/i;
+/** ``pin 45: text``, or ``pin 45 `render`: text`` when the note is about one word of the line. */
+export const PIN_LINE = /^\s*pin\s+(\d{1,7})(?:\s+`([^`]+)`)?\s*:\s*(.*)$/i;
 
 export interface BlockPin {
     line: number;
+    /** The word of the line the note is about, as the plan wrote it. */
+    word?: string;
     text: string;
     sourceLine: number;
     source: string;

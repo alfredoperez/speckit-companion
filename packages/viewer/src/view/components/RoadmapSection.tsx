@@ -2,6 +2,7 @@ import type { SpecChainNode, ViewerState } from '../../contract';
 import { nextSlice, slicesDone, specNumber } from '../../core/specChain';
 import { formatStatusLabel } from '../../core/statuses';
 import { onAction } from '../host';
+import { Badge } from './Badge';
 import { SectionHead } from './OverviewDossier';
 
 function SpecLink({ spec }: { spec: SpecChainNode }) {
@@ -36,7 +37,7 @@ export function RoadmapSection({ state }: { state: ViewerState }) {
                             {number && <span class="spec-chain__number">{number}</span>}
                             <span class="spec-chain__name">{isOpen ? slice.name : <SpecLink spec={slice} />}</span>
                             <span class="spec-chain__meta">
-                                {status && <span class="spec-chain__status">{formatStatusLabel(status)}</span>}
+                                {status && <span class="spec-chain__status"><Badge text={formatStatusLabel(status)} status={status} /></span>}
                             </span>
                         </li>
                     );

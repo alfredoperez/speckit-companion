@@ -1,10 +1,10 @@
-// Project setup's last tab: Spec Kit's four ways to keep specs, the one this project uses marked, each with the one step to it.
+// Project setup's last tab: the ways to keep specs, the one this project uses marked, each with the one step to it.
 import { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { changeRuns, ignoreLines } from '../../../src/protocol/setup';
 import type { ProjectSetup as Setup, SetupItem, SetupRequest, SpecKeeping } from '../../../src/protocol/setup';
 import type { ProjectSetupProps } from './ProjectSetup';
-import { changeLine } from './setupChanges';
+import { again, changeLine } from './setupChanges';
 import { useModal } from './useModal';
 
 const DOCS = 'https://speckit-companion.dev/docs/steps/#starting-from-an-earlier-spec';
@@ -22,6 +22,22 @@ function Card({ title, says, on, children }: { title: string; says: string; on?:
             <p class="pb-su-empty">{says}</p>
             {children}
         </li>
+    );
+}
+
+/** A command to run by hand, with a button that copies it. */
+function CopyCommand({ command }: { command: string }) {
+    const [copied, setCopied] = useState(false);
+    return (
+        <>
+            <code class="pb-mono">{command}</code>
+            <div class="pb-kp-actions">
+                <button type="button" class="pb-pop-button" onClick={() => {
+                    navigator.clipboard.writeText(command).then(() => setCopied(true), () => setCopied(false));
+                }}>Copy command</button>
+                <span class="pb-su-empty" role="status">{copied ? 'Copied' : ''}</span>
+            </div>
+        </>
     );
 }
 
@@ -74,8 +90,33 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                 </Card>
                 <Card title="Back into the spec" on={way === 'back'}
                     says="When the code moves on, the community reconcile extension writes the change back into that spec.">
-                    {adding && <p class="pb-su-empty pb-su-short" role="status">{changeLine(adding)}</p>}
-                    {installed ? <p class="pb-su-empty pb-su-short">{installed.enabled ? 'Reconcile is installed.' : 'Reconcile is installed and turned off. Turn it on in Extensions.'}</p>
+                    {adding && (
+                        <>
+                            <p class="pb-su-empty" role="status">{changeLine(adding)}</p>
+                            <div class="pb-kp-actions">
+                                {!changeRuns(adding) && (
+                                    <button type="button" class="pb-pop-button" aria-label="Retry reconcile"
+                                        onClick={() => props.onChange(again(adding))}>Retry</button>
+                                )}
+                                <button type="button" class="pb-pop-button" onClick={props.onShowTerminal}>Show terminal</button>
+                                {(!changeRuns(adding) || (adding.state === 'slow' && adding.blind)) && (
+                                    <button type="button" class="pb-pop-button" onClick={props.onClearChange}>
+                                        {changeRuns(adding) ? 'Stop waiting' : 'Dismiss'}
+                                    </button>
+                                )}
+                            </div>
+                        </>
+                    )}
+                    {installed ? (
+                        <p class="pb-su-empty">
+                            {installed.enabled ? 'Reconcile is installed.' : (
+                                <>
+                                    {'Reconcile is installed and turned off. '}
+                                    <button type="button" class="builder-link" onClick={() => props.onTab('extension')}>Turn it on in Extensions</button>
+                                </>
+                            )}
+                        </p>
+                    )
                         : reconcile ? (
                             <div class="pb-kp-actions">
                                 <button type="button" class="pb-pop-button" aria-label="Open repository of reconcile"
@@ -87,14 +128,17 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                                 </button>
                             </div>
                         ) : (
-                            <p class="pb-su-empty pb-su-short">
+                            <p class="pb-su-empty">
                                 {catalog.state === 'loading' ? "Reading Spec Kit's catalogs…" : "This project's catalogs don't list reconcile."}
                             </p>
                         )}
                 </Card>
                 <Card title="Constitution only" on={way === 'constitution'}
                     says="Specs stay on this machine. Git keeps the code and the constitution.">
-                    {!keeping.git ? <p class="pb-su-empty pb-su-short">Git has no repository here, so it keeps no specs.</p>
+                    {way === 'constitution' && (
+                        <p class="pb-su-empty">Git ignores the specs folder. To go back, delete its line from <span class="pb-mono">.gitignore</span>.</p>
+                    )}
+                    {!keeping.git ? <p class="pb-su-empty">Git has no repository here, so it keeps no specs.</p>
                         : kept.length > 0 ? (
                             <div class="pb-kp-actions">
                                 <button type="button" class="pb-pop-button" onClick={() => setAsking(true)}>
@@ -103,17 +147,16 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                             </div>
                         ) : way === 'constitution' && tracked.length > 0 && (
                             <div class="pb-su-runs">
-                                <span class="pb-su-empty pb-su-short">Some specs are already committed. To take them out of git and keep the files, run:</span>
-                                <code class="pb-mono">{untrack(tracked)}</code>
+                                <span class="pb-su-empty">Some specs are already committed. To take them out of git and keep the files, run:</span>
+                                <CopyCommand command={untrack(tracked)} />
                             </div>
                         )}
                     {keeping.git && unread.length > 0 && (
-                        <p class="pb-su-empty pb-su-short">{`Git can't be asked about ${unread.join(', ')}. Add it to .gitignore yourself.`}</p>
+                        <p class="pb-su-empty">{`Git can't be asked about ${unread.join(', ')}. Add it to .gitignore yourself.`}</p>
                     )}
                 </Card>
-                <Card title="Living spec" says="Not supported: Companion tracks one spec per change, not one per product." />
             </ul>
-            <p class="pb-pop-empty">Read from git and the extensions here. Companion never moves or deletes a spec from this tab.</p>
+            <p class="pb-su-empty">Read from git and the extensions here. Companion never moves or deletes a spec from this tab.</p>
             {asking && <IgnoreDialog keeping={keeping} onCancel={() => setAsking(false)}
                 onRun={() => { setAsking(false); props.onIgnoreSpecs(kept); }} />}
         </>

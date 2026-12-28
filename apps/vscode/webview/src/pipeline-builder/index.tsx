@@ -136,7 +136,7 @@ function findNode(graph: PipelineGraph, at: Selection): PipelineNode | null {
             name: `${step.name} — the step's own instructions`,
             kind: 'control',
             reads: [], writes: [], mayWrite: [], hooks: [], variants: [],
-            pinned: 'the frame always comes first — it is what every node sits under',
+            pinned: 'the step\'s own text always comes first',
             source: step.frame.source,
             replaced: step.frame.replaced,
             // Every step Companion ships has a frame, so a project's copy of one
@@ -199,6 +199,19 @@ function App() {
         vscode.postMessage({ type: 'readSetup' });
     };
     const onDraft = (open: boolean) => vscode.postMessage({ type: 'draft', open });
+    // What a click asked for while a side pane held unsaved text; it waits for the answer.
+    const [leavingTo, setLeavingTo] = useState<(() => void) | null>(null);
+    const paneDraft = useRef(false);
+    const onPaneDraft = (open: boolean) => {
+        paneDraft.current = open;
+        if (!open) { setLeavingTo(null); }
+        onDraft(open);
+    };
+    const leave = (go: () => void) => { if (paneDraft.current) { setLeavingTo(() => go); } else { go(); } };
+    const leaving = leavingTo && {
+        onKeep: () => setLeavingTo(null),
+        onDiscard: () => { paneDraft.current = false; setLeavingTo(null); leavingTo(); },
+    };
 
     useEffect(() => {
         const onMessage = (event: MessageEvent) => {
@@ -359,7 +372,7 @@ function App() {
     }
 
     if (!graph) {
-        return <><div class="builder-empty">Reading the pipeline…</div>{setupWindow}</>;
+        return <><div class="builder-empty">Reading the workflow…</div>{setupWindow}</>;
     }
 
     if (isGraphError(graph)) {
@@ -377,11 +390,15 @@ function App() {
     }
 
     const readNode = (command: string, nodeId: string) => {
-        setSide({ kind: 'node', at: { command, nodeId } });
-        setNotice(null);
-        setBody(null);
-        setAnnounced('');
-        vscode.postMessage({ type: 'readNode', command, nodeId });
+        if (side?.kind === 'node' && side.at.command === command && side.at.nodeId === nodeId) { return; }
+        leave(() => {
+            setSide({ kind: 'node', at: { command, nodeId } });
+            setNotice(null);
+            setBody(null);
+            setAnnounced('');
+            vscode.postMessage(nodeId === '_frame'
+                ? { type: 'readFrame', command } : { type: 'readNode', command, nodeId });
+        });
     };
     const openNode = (command: string, nodeId: string) => {
         const closing = pop?.command === command && pop.nodeId === nodeId;
@@ -409,13 +426,13 @@ function App() {
         setAnnounced('');
         send(message);
     };
-    const openAttach = (at: Omit<Attaching, 'opened'>) => {
+    const openAttach = (at: Omit<Attaching, 'opened'>) => leave(() => {
         setNotice(null);
         setAnnounced('');
         unmoved.current = null;
         opens.current += 1;
         setSide({ kind: 'attach', at: { ...at, opened: opens.current } });
-    };
+    });
     const editingHook = attaching?.hook;
     const hookBoundary = attachStep && editingHook
         ? boundaryOf(attachStep, editingHook.anchor) : 'node';
@@ -431,7 +448,10 @@ function App() {
         ?? (notice ? { tone: 'warning', text: notice } : null);
 
     /** Every node action, from the popover or the instructions pane, sent one way. */
-    const act = (at: Selection, action: NodeAction) => {
+    const act = (at: Selection, action: NodeAction) => (
+        action === 'remove' || action === 'shipped' || action.startsWith('variant:')
+            ? leave(() => run(at, action)) : run(at, action));
+    const run = (at: Selection, action: NodeAction) => {
         const step = graph.steps.find(s => s.name === at.command);
         if (action === 'open-file') {
             vscode.postMessage({ type: 'openNode', command: at.command, nodeId: at.nodeId });
@@ -530,14 +550,15 @@ function App() {
                 projectMenu={projectMenu}
                 buildState={buildState}
                 busy={busy}
+                barUp={!paneOpen || modalOpen}
                 onPreview={() => vscode.postMessage({ type: 'preview' })}
                 onBuild={() => vscode.postMessage({ type: 'build' })}
                 onOpenConfig={() => vscode.postMessage({ type: 'openConfig' })}
-                onSelectWorkflow={name => {
+                onSelectWorkflow={name => leave(() => {
                     setSwitchedTo(name);
                     send({ type: 'selectWorkflow', name });
-                }}
-                onNewWorkflow={() => { setNotice(null); setSide({ kind: 'new-workflow' }); }}
+                })}
+                onNewWorkflow={() => leave(() => { setNotice(null); setSide({ kind: 'new-workflow' }); })}
                 selectedNotBuilt={switchedTo !== null && switchedTo === graph.workflows.active
                     && needsBuild(buildState)}
                 onNewStep={newStep}
@@ -582,12 +603,7 @@ function App() {
                     onAddNode={(command, nodeId, phase, order, phases) =>
                         send({ type: 'addNode', command, nodeId, phase, order, phases })}
                     onNewStep={newStep}
-                    onOpenFrame={command => {
-                        setSide({ kind: 'node', at: { command, nodeId: '_frame' } });
-                        setNotice(null);
-                        setBody(null);
-                        vscode.postMessage({ type: 'readFrame', command });
-                    }}
+                    onOpenFrame={command => readNode(command, '_frame')}
                     onEditHook={(command, hook) => openAttach({ command, anchor: hook.anchor, hook })}
                     onAddHook={(command, anchor, when) => openAttach({ command, anchor, when })}
                     onMoveHook={(command, from, to) => {
@@ -609,10 +625,10 @@ function App() {
                         ? attaching.command : null}
                     removed={shownRemoved}
                     onUndo={undo}
-                    onOpenDecision={(command, node) => {
+                    onOpenDecision={(command, node) => leave(() => {
                         setNotice(null);
                         setSide({ kind: 'decision', command, node });
-                    }}
+                    })}
                 >
                     <ExtraLanes steps={extraSteps} open={extraOpen} onOpen={setExtraOpen}
                         onSetHook={registryActions.onSetHook} />
@@ -722,6 +738,9 @@ function App() {
                     if (!step || !decision) { return null; }
                     return (
                         <DecisionForm
+                            key={`${side.command}/${side.node}`}
+                            onDraft={onPaneDraft}
+                            leaving={leaving}
                             step={step}
                             decision={decision}
                             // Every step that takes a turn in the run, minus the
@@ -731,7 +750,7 @@ function App() {
                                 .filter(s => s.inSequence && s.name !== step.name)
                                 .map(s => s.name)}
                             changed={step.changes.decisions}
-                            onCancel={() => setSide(null)}
+                            onCancel={() => leave(() => setSide(null))}
                             onSave={(verdict, folds, warns) => send({
                                 type: 'setDecision', command: side.command,
                                 node: side.node, verdict, folds, warns,
@@ -791,8 +810,10 @@ function App() {
                         body={body?.key === key ? body.body : null}
                         editable={body?.key === key ? body.editable : ''}
                         parts={body?.key === key ? body.parts : []}
-                        onDraft={onDraft}
-                        onClose={() => { setSide(null); setBody(null); }}
+                        onDraft={onPaneDraft}
+                        leaving={leaving}
+                        moves={selectedStep && movePlaces(selectedStep, selected.nodeId)}
+                        onClose={() => leave(() => { setSide(null); setBody(null); })}
                         onOpenFile={() => act(selected, 'open-file')}
                         onSave={(text: string) => vscode.postMessage({
                             type: 'saveNode', command: selected.command,
@@ -861,8 +882,10 @@ function App() {
                     } : null}
                     onOpenDocument={() => {
                         setPop(null);
-                        setNotice(null);
-                        setSide({ kind: 'document', command: pop.command, nodeName: popNode.name });
+                        leave(() => {
+                            setNotice(null);
+                            setSide({ kind: 'document', command: pop.command, nodeName: popNode.name });
+                        });
                     }}
                 />
             )}

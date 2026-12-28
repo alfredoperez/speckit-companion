@@ -77,7 +77,7 @@ _NOTE = re.compile(r"^(\d{1,2}):\s+\S")
 _LANGUAGE = re.compile(r"^[a-z0-9][a-z0-9_+#.-]{0,31}$")
 _CITE = re.compile(r"^(.+):([0-9]+)-([0-9]+)$")
 _HL = re.compile(r"^([0-9]{1,7})(?:-([0-9]{1,7}))?$")
-_PIN = re.compile(r"^\s*pin\s+([0-9]+):\s*(.*)$", re.IGNORECASE)
+_PIN = re.compile(r"^\s*pin\s+([0-9]+)(?:\s+`([^`]+)`)?\s*:\s*(.*)$", re.IGNORECASE)
 _OUTSIDE = re.compile(r"^([a-z]:|[\\/])", re.IGNORECASE)
 
 
@@ -176,7 +176,7 @@ def parse_code_info(info: str):
 
 
 def find_code_blocks(text: str) -> list:
-    """Every code block fence as {info, start, body: [(lineno, text)], closed, pins: [(lineno, line, text)]}."""
+    """Every code block fence as {info, start, body: [(lineno, text)], closed, pins: [(lineno, line, word, text)]}."""
     lines = _lines(text)
     blocks = []
     for raw, start, body, closed, end in _fences(lines):
@@ -189,7 +189,7 @@ def find_code_blocks(text: str) -> list:
             m = _PIN.match(lines[j])
             if not m:
                 break
-            pins.append((j + 1, int(m.group(1)[:MAX_DIGITS + 1]), m.group(2).strip()))
+            pins.append((j + 1, int(m.group(1)[:MAX_DIGITS + 1]), m.group(2), m.group(3).strip()))
             j += 1
         blocks.append({"info": info, "start": start, "body": body, "closed": closed, "pins": pins})
     return blocks
@@ -528,11 +528,13 @@ def _check_code(block: dict, root: Path, cache: dict, add) -> None:
             add("ERROR", "malformed", start,
                 f"`hl` names line {low if low < first else high}, the block shows {shown}")
             break
-    for lineno, line, note in block["pins"]:
+    for lineno, line, word, note in block["pins"]:
         if not note:
             add("ERROR", "malformed", lineno, f"`pin {line}:` has no text")
         if not first <= line < first + len(body):
             add("ERROR", "malformed", lineno, f"`pin {line}` is outside the lines shown, {shown}")
+        elif word and word not in body[line - first][1]:
+            add("WARNING", "pin-word-not-found", lineno, f"line {line} has no `{word}`, so the note points at the start of the line")
     if len(block["pins"]) > MAX_PINS:
         add("WARNING", "too-many-pins", start,
             f"{len(block['pins'])} pins, the budget is {MAX_PINS} a block")

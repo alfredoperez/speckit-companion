@@ -1,7 +1,9 @@
 // A new workflow: a name, and what it starts from. Nothing builds until Build.
 import { useRef, useState } from 'preact/hooks';
 import { PipelinePreset } from '../../../src/protocol/pipeline';
+import { isDarkTheme } from './AssistantLogo';
 import { useModal } from './useModal';
+import { useLeave } from './Leave';
 
 interface Props {
     /** Workflow names already in use, `shipped` among them. */
@@ -17,7 +19,7 @@ interface Props {
 }
 
 const SHIPPED: PipelinePreset = {
-    name: 'normal', label: 'Normal', summary: 'For most changes. The shipped workflow, nothing changed.',
+    name: 'normal', label: 'Default', summary: 'For most changes. The workflow as it ships, unchanged.',
 };
 
 const STEPS = ['specify', 'plan', 'tasks', 'implement'];
@@ -53,9 +55,6 @@ function Details({ start }: { start: Start }) {
         ...(preset?.alsoWrites ?? [])].join(', ');
     const base = document.body.dataset.pictures;
     const shows = preset && PICTURES[preset.name];
-    const theme = document.body.classList;
-    const dark = theme.contains('vscode-dark')
-        || (theme.contains('vscode-high-contrast') && !theme.contains('vscode-high-contrast-light'));
     return (
         <section class="pb-nw-details" tabIndex={0} aria-label="What this template does">
             <h3 class="pb-nw-details-title">{start.label}</h3>
@@ -65,13 +64,13 @@ function Details({ start }: { start: Start }) {
                     <dt>Runs</dt><dd>{runs}</dd>
                     {Boolean(preset.adds?.length) && <><dt>Adds</dt><dd>{preset.adds!.join(', ')}</dd></>}
                     <dt>Writes</dt><dd>{writes}</dd>
-                    {preset.size && <><dt>Size</dt><dd>A {preset.size} run than Normal</dd></>}
+                    {preset.size && <><dt>Size</dt><dd>A {preset.size} run than Default</dd></>}
                 </dl>
             )}
             {base && preset && shows && (
                 <figure class="pb-nw-figure">
                     <img class="pb-nw-picture" key={preset.name} width="720" height="494" alt=""
-                        src={`${base}/${preset.name}-${dark ? 'dark' : 'light'}.webp`} />
+                        src={`${base}/${preset.name}-${isDarkTheme() ? 'dark' : 'light'}.webp`} />
                     <figcaption class="pb-nw-caption">From a real run: {shows}.</figcaption>
                 </figure>
             )}
@@ -84,7 +83,8 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
     const saved = active && active !== 'shipped' ? active : '';
     const [name, setName] = useState('');
     const [from, setFrom] = useState(saved || (hasProject ? 'this' : 'shipped'));
-    useModal(box, onCancel, 'input');
+    const { leave, leaveBar } = useLeave(Boolean(name.trim()), onCancel);
+    useModal(box, leave, 'input');
 
     const clean = name.trim();
     const problem = !clean ? ''
@@ -105,7 +105,7 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
 
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal pb-nw" role="dialog" aria-modal="true"
                 aria-labelledby="pb-nw-title">
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
                             Saved in <span class="pb-dm-mono">.specify/companion/workflows/</span>
                         </p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={leave}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>
@@ -150,8 +150,9 @@ export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel,
                             <Details start={picked} />
                         </div>
                     </div>
+                    {leaveBar}
                     <footer class="pb-modal-foot">
-                        <p class="pb-dm-foot-note">Nothing builds until Build</p>
+                        <p class="pb-dm-foot-note">{clean ? 'Nothing builds until Build' : 'Name it first'}</p>
                         <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
                         <button type="submit" class="pb-action pb-action--primary"
                             disabled={!clean || Boolean(problem)}>Create</button>

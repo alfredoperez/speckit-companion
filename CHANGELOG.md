@@ -10,8 +10,12 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- **Four templates to pick from.** **New workflow** lists Normal, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline-builder -->
+- **Four templates to pick from.** **New workflow** lists Default, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline-builder -->
 - **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: spec-viewer -->
+- **Calmer pages.** Long sections fold, each check is ==one line that opens==, and the footer says what it runs, such as **Run plan**. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
+- **A kinder Workflow Builder.** **Undo** brings back a removed hook, ==unsaved text asks before it goes==, and a help button explains every mark. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
+- **Shorter bug and idea forms.** The folder name comes from your text, ==one line says where it saves==, and **Change** lets you edit it. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
+- **A clearer Project setup.** Each row says ==what it does==, a search names the other tabs that match, and assistants show their logos. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
 
 ## [0.44.0] - 2026-12-27
 

@@ -3,6 +3,7 @@ import { useRef, useState } from 'preact/hooks';
 import { HookWhen, StockHookDraft, StockHookRow } from '../../../src/protocol/pipeline';
 import { useModal } from './useModal';
 import { useDraft } from './useDraft';
+import { useLeave } from './Leave';
 import { AddedLine, WriteAnswer } from './AddedLine';
 
 interface Props {
@@ -39,9 +40,11 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
     const [prompt, setPrompt] = useState(editing?.prompt ?? '');
     const [keep, setKeep] = useState(false);
     const [added, setAdded] = useState('');
-    useModal(box, onCancel, 'input');
-    useDraft(command !== (editing?.command ?? '') || description !== (editing?.description ?? '')
-        || prompt !== (editing?.prompt ?? ''), onDraft);
+    const typed = command !== (editing?.command ?? '') || description !== (editing?.description ?? '')
+        || prompt !== (editing?.prompt ?? '');
+    const { leave, leaveBar } = useLeave(typed, onCancel);
+    useModal(box, leave, 'input');
+    useDraft(typed, onDraft);
 
     const problem = commandProblem(command);
     const ready = Boolean(command.trim() && description.trim() && !problem);
@@ -66,7 +69,7 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
 
     return (
         <div class="pb-modal-layer">
-            <div class="pb-modal-scrim" aria-hidden="true" onClick={onCancel} />
+            <div class="pb-modal-scrim" aria-hidden="true" onClick={leave} />
             <div ref={box} class="pb-modal pb-sh" role="dialog" aria-modal="true"
                 aria-labelledby={`${id}-title`}>
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
@@ -80,7 +83,7 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
                             {editing ? `${when} ${label} · in ${step}` : `in ${step}`}
                         </p>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onCancel}>
+                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={leave}>
                         <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
                         <span class="pb-modal-close-word" aria-hidden="true">Close</span>
                     </button>
@@ -130,6 +133,7 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
                             Saved to <span class="pb-mono">.specify/extensions.yml</span>, where Spec Kit reads it on the next run.
                         </p>
                     </div>
+                    {leaveBar}
                     <footer class="pb-modal-foot">
                         {editing ? (
                             onRemove && (

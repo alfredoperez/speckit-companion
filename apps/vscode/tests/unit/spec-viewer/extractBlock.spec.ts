@@ -172,6 +172,11 @@ describe('extractBlock inside a code card fence', () => {
         expect(extractBlock(doc, 10)).toEqual({ startLine: 10, endLine: 10, text: 'pin 42: closes', heading: 'Design' });
     });
 
+    it('anchors a pin that names a word the same way', () => {
+        const worded = doc.map(line => line === 'pin 42: closes' ? 'pin 42 `}`: closes' : line);
+        expect(extractBlock(worded, 10)).toEqual({ startLine: 10, endLine: 10, text: 'pin 42 `}`: closes', heading: 'Design' });
+    });
+
     it('treats the line after the pins as an ordinary paragraph', () => {
         expect(extractBlock(doc, 11)?.startLine).toBe(9);
     });

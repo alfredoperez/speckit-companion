@@ -127,7 +127,7 @@ function InstallBanner() {
     return (
         <div class="install-banner" role="region" aria-label="Install spec-kit extension">
             <span class="install-banner__icon codicon codicon-rocket" aria-hidden="true" />
-            <span class="install-banner__text">Install the spec-kit extension for the leaner <code>/speckit.companion.*</code> pipeline and capture.</span>
+            <span class="install-banner__text">Install the Companion commands for the faster pipeline.</span>
             <button type="button" class="install-banner__btn install-banner__btn--primary">Install</button>
             <button type="button" class="install-banner__btn install-banner__btn--link">Learn more</button>
             <button type="button" class="install-banner__dismiss codicon codicon-close" aria-label="Dismiss install prompt" />
@@ -229,7 +229,7 @@ function CreateSpecPanel({ banner = <InstallBanner /> }: { banner?: ComponentChi
     return (
         <div class="vsc-panel">
             {banner}
-            <h2 class="vsc-panel__h">Create New Spec</h2>
+            <h2 class="vsc-panel__h">New spec</h2>
             <div class="vsc-panel__ghost">Describe what you want to build…</div>
         </div>
     );

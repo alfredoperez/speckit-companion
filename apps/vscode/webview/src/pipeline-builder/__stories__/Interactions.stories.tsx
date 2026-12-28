@@ -403,8 +403,8 @@ export const MoveANodeOnePlaceRefused: Story = {
         legal.click();
         const sent = sentFrom(canvasElement);
         assert(sent.length === 1 && sent[0].with === 'phase:check', 'only the legal place is sent');
-        assert((canvasElement.textContent ?? '').includes('Hand off is held in place'),
-            'the node held in place is said beside the moves');
+        assert((canvasElement.textContent ?? '').includes('Hand off can\'t move'),
+            'the node that cannot move is said beside the moves');
     },
 };
 
@@ -812,7 +812,7 @@ export const ABrokenPipelineSaysWhatItCosts: Story = {
                     },
                     {
                         id: 'reset-all',
-                        label: 'Reset every step to the shipped pipeline',
+                        label: 'Reset every step to the default workflow',
                         detail: 'Drops every node order and phase grouping in this '
                             + 'workflow. Your hooks are kept.',
                     },
@@ -882,7 +882,7 @@ export const EditANodeInPlace: Story = {
             Array.from(canvasElement.querySelectorAll('.pb-inspector-action'))
                 .find(el => el.textContent === label) as HTMLButtonElement;
 
-        action('Edit').click();
+        action('Edit node').click();
         await new Promise(resolve => setTimeout(resolve, 0));
 
         const box = canvasElement.querySelector('.pb-doc-edit') as HTMLTextAreaElement;
@@ -918,7 +918,7 @@ export const ReadAndAct: Story = {
     play: async ({ canvasElement }) => {
         const actions = Array.from(canvasElement.querySelectorAll('.pb-inspector-action'))
             .map(el => el.textContent);
-        assert(actions.includes('Edit'), 'a node is edited here, not somewhere else');
+        assert(actions.includes('Edit node'),'a node is edited here, not somewhere else');
         assert(!actions.includes('Make it mine'),
             'making it yours is what saving does, not a step before editing');
         assert(actions.includes('Add hook'), 'and work can be attached');
@@ -968,11 +968,11 @@ export const EverythingElseANodeCanDo: Story = {
             'and More is left to the things that cost something');
         assert(offered.includes('Remove from the run'),
             'and a node can stop running without its file being deleted');
-        assert(offered.includes('Use the shipped node'),
+        assert(offered.includes('Use the default node'),
             'the way back is here too, said once');
 
         (Array.from(canvasElement.querySelectorAll('.pb-more .pb-menu-option'))
-            .find(el => el.textContent?.startsWith('Use the shipped node')) as HTMLButtonElement)
+            .find(el => el.textContent?.startsWith('Use the default node')) as HTMLButtonElement)
             .click();
         assert(sent.at(-1)?.what === 'restoreNode', 'which asks for the revert, and says so');
     },

@@ -85,7 +85,7 @@ function refusal(step: PipelineStep, nodeId: string, order: string[]): string {
         const was = before.indexOf(other.id);
         if (rank.get(other.id) === was) { continue; }
         const after = before.indexOf(nodeId) < was;
-        return `${other.name} is held in place, so nothing goes ${after ? 'after' : 'before'} it.`;
+        return `${other.name} can't move, so nothing goes ${after ? 'after' : 'before'} it.`;
     }
     return '';
 }
@@ -116,6 +116,6 @@ export function movePlaces(step: PipelineStep, nodeId: string): MovePlaces {
             target.joins === 'end' ? 'up' : 'down', movedToPhase(step, nodeId, target.phase));
     }
     const held = all.filter(n => n.id !== nodeId && n.pinned)
-        .map(n => `${n.name} is held in place: ${n.pinned}.`);
+        .map(n => `${n.name} can't move: ${n.pinned}.`);
     return { places, held, pinned: '' };
 }

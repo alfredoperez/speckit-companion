@@ -170,10 +170,8 @@ function StepCard({ step, at, open, onOpen, onSetHook }: LaneProps & {
     );
 }
 
-export function StockLane({ step, number, companion, ...card }: LaneProps & {
+export function StockLane({ step, companion, ...card }: LaneProps & {
     step: StockStepRow;
-    /** Its place in the run. Absent on a step a person runs on their own. */
-    number?: number;
     /** Say what Companion would add to it. */
     companion?: boolean;
 }) {
@@ -181,7 +179,6 @@ export function StockLane({ step, number, companion, ...card }: LaneProps & {
         <section class="pb-sl" data-step={step.id} aria-labelledby={`pb-sl-${step.id}`}>
             <header class="pb-sl-head">
                 <h2 class="pb-sl-title" id={`pb-sl-${step.id}`}>
-                    {number !== undefined && <span class="pb-sl-number">{number}</span>}
                     <span class="pb-sl-name">{laneName(step)}</span>
                 </h2>
                 <p class="pb-sl-counts">{laneCounts(step)}</p>

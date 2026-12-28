@@ -21,9 +21,14 @@ export function changeLine(change: SetupChange): string {
             ? `${doing} · Spec Kit asks once more in the terminal`
             : `${doing} · running in the Spec Kit terminal`;
         case 'slow': return `Still ${doing.toLowerCase()} after 2 minutes · the terminal may be waiting for you`;
-        case 'failed': return `${does} failed · the command ended with an error`;
-        case 'unchanged': return change.kind === 'assistant' ? `${does} did not finish · check which one is the default` : `${does} ended · nothing changed in the project`;
+        case 'failed': return `${does} failed · Show terminal has the error`;
+        case 'unchanged': return change.kind === 'assistant' ? `${does} did not finish · check which one is the default` : `${does} changed nothing · Show terminal says why`;
     }
+}
+
+/** The same change once more, with the command the dialog showed. */
+export function again({ kind, id, verb, url, keep, shown }: SetupChange): SetupRequest {
+    return { kind, id, verb, ...(url !== undefined && { url }), ...(keep && { keep: true }), shown };
 }
 
 export interface Question { lead: string; points: string[] }
@@ -76,12 +81,12 @@ function extensionPoints(verb: PartVerb, url: string | undefined, item: SetupIte
         ];
         case 'update': return [
             ...(item.bundled ? ['It comes with Spec Kit. If nothing changes, upgrade Spec Kit first.'] : []),
-            'Hooks of it you turned off come back on.',
+            'Hooks you turned off in it come back on.',
             'Changes made to its commands here are lost. Its settings files stay.',
             'Spec Kit asks once more in the terminal.',
         ];
         case 'remove': return stops;
-        case 'disable': return ['Its hooks stop. Its commands may still show in your agent, and its files stay.'];
+        case 'disable': return ['Its hooks stop. Its commands may still show in your assistant, and its files stay.'];
         case 'enable': return ['Its hooks run again.'];
     }
 }
@@ -98,7 +103,7 @@ function bundlePoints(verb: PartVerb, item: SetupItem): string[] {
         ];
     }
     return [
-        added ? `Removes what it added: ${added}.` : 'It added nothing of its own, so only its record goes.',
+        added ? `Removes what it added: ${added}.` : 'Everything in it was here before, so no files are deleted. It only leaves this list.',
         'What another bundle still needs stays.',
     ];
 }

@@ -1432,7 +1432,7 @@ function headerStrip(kind, markdown) {
       marks.push(`<span class="rp-strip__label">Recommended</span>${plainWord(aside ? aside[1] : value)}`);
       if (aside) notes.push(aside[2]);
     } else if (DATE.test(label)) {
-      meta.push({ rank: 0, text: value });
+      meta.push({ rank: 0, text: formatReportDate(value) ?? value });
     } else if (label === "source") {
       meta.push({ rank: 1, text: value });
     } else if (label === "slug") {

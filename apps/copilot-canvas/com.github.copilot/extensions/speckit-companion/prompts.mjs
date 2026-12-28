@@ -76,9 +76,9 @@ export function commandInstructions(root, command, commandSet = 'companion') {
     return resolveCommand(root, command, commandSet).instructions;
 }
 
-/** `/speckit-<step>` or `/speckit.<step>`: the pattern the board's buttons send for a command set, in this project's spelling. */
-export function commandPattern(root, commandSet = 'companion') {
-    return `/${resolveCommand(root, 'plan', commandSet).name.replace(/plan$/, '<step>')}`;
+/** What each of the board's buttons sends, by command, in this project's spelling: `{ plan: '/speckit-plan', … }`. */
+export function commandNames(root, commandSet = 'companion') {
+    return Object.fromEntries(availableCommands(commandSet).map(command => [command, `/${resolveCommand(root, command, commandSet).name}`]));
 }
 
 /** Where the board keeps the run instructions it writes, relative to the project root. The only place it writes. */
@@ -177,7 +177,7 @@ export const SPECIFY_WORKFLOWS = ['companion', 'speckit', 'auto'];
 
 export function specifyChoices(root) {
     const installed = isCompanionInstalled(root);
-    const needs = 'Needs the SpecKit Companion extension, which is not installed in this workspace.';
+    const needs = 'Needs the SpecKit Companion extension, which is not installed in this project.';
     return {
         installed,
         installCommand: installed ? null : INSTALL_COMMAND,
@@ -194,7 +194,7 @@ export function specifyChoices(root) {
 export function resolveSpecify(workflow, installed) {
     if (!SPECIFY_WORKFLOWS.includes(workflow)) throw new Error(`Unknown workflow: ${String(workflow)}`);
     if (workflow === 'auto' && !installed) throw new Error('Auto needs the companion spec-kit extension, which is not installed.');
-    if (workflow === 'companion' && !installed) throw new Error('SpecKit Companion is not installed in this workspace. Choose Spec Kit, or install the companion spec-kit extension.');
+    if (workflow === 'companion' && !installed) throw new Error('SpecKit Companion is not installed in this project. Choose Spec Kit, or install the companion spec-kit extension.');
     if (workflow === 'speckit') return { command: 'speckit.specify', effective: 'speckit' };
     return { command: workflow === 'auto' ? 'speckit.companion.auto' : 'speckit.companion.specify', effective: 'companion' };
 }

@@ -65,7 +65,7 @@ export function CreateSpecMock({
         <div class="spec-editor" id="app" aria-busy={submitting ? 'true' : 'false'}>
             <main class="spec-editor-column" style={narrow ? 'max-width: 440px' : undefined}>
                 <header class="spec-editor-header">
-                    <h1>Create New Spec</h1>
+                    <h1>New spec</h1>
                     <p>Describe your feature — or just paste a link — and the AI will generate the spec, plan, and tasks for it.</p>
                 </header>
 
@@ -121,7 +121,7 @@ export function CreateSpecMock({
                     )}
 
                     <div class="editor-container">
-                        <label class="editor-label" for="story-brief">Feature Brief</label>
+                        <label class="editor-label" for="story-brief">Describe the feature</label>
                         <p class="sr-only">Include the problem, who it affects, key requirements, and constraints. A Jira or GitHub link also works on its own.</p>
                         <textarea
                             id="story-brief"
@@ -153,6 +153,7 @@ export function CreateSpecMock({
                             ))}
                         </div>
                     </div>
+                    <p class="process-note">Sends to Claude Code.</p>
                 </div>
 
                 <footer class="spec-editor-actions">
@@ -163,7 +164,7 @@ export function CreateSpecMock({
                     <button class="btn-primary" type="button" disabled={!needsInstall && !canSubmit}>
                         {needsInstall
                             ? `Install ${selected?.displayName ?? 'workflow'}`
-                            : submitting ? 'Creating…' : 'Create Spec'}
+                            : submitting ? 'Creating…' : 'Create spec'}
                     </button>
                 </footer>
             </main>

@@ -20,7 +20,7 @@
 import { CONDITION_SKIPS } from './stockParts';
 import { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Menu } from './Menu';
+import { Caret, Menu } from './Menu';
 import { changeSummary, changed } from './changes';
 import { KIND_LABELS } from './hookKinds';
 import { GateIcon, HookIcon } from './HookIcon';
@@ -356,7 +356,7 @@ export function hookHome(workflow: string): HookHome {
     if (workflow === SHIPPED_WORKFLOW) {
         return {
             name: 'companion.yml · parked',
-            title: 'This project runs the pipeline as it ships, so nothing in '
+            title: 'This project runs the Default workflow, so nothing in '
                 + '.specify/companion.yml is running. It is still there — switch back to '
                 + 'This project in the header to run it again.',
         };
@@ -426,7 +426,7 @@ const OVER = ['pb-drop-over', 'pb-drop-over--upper', 'pb-drop-over--lower'];
 
 const STEP_HOOK_REASON = 'On the step itself, outside every phase. Change it in the file it is written in.';
 
-const PARKED_REASON ='This hook is parked: the project runs the pipeline as it ships, so its own '
+const PARKED_REASON = 'This hook is parked: the project runs the Default workflow, so its own '
     + 'hooks are not moved until This project is running again.';
 
 /** The handlers that let an element take a hook dropped on it; `at` reads the target off the pointer. */
@@ -540,14 +540,14 @@ function OwnHookRow({ hook, step, runs, boundary, yours, onEdit, drop, when, rea
         return (
             // The clipped name is unreachable by pointer or by keyboard, so the whole of it is said in text a screen reader gets and the eye does not.
             <span class="pb-hook pb-hook--parked"
-                title={`${hook.summary}\n\nParked — this project runs the pipeline as it `
-                    + 'ships, so this does not run.'}
+                title={`${hook.summary}\n\nParked: this project runs the Default workflow, `
+                    + 'so this does not run.'}
                 {...readOnlyRow(drop, PARKED_REASON)}>
                 {side}
                 <HookLine hook={hook} />
                 <span class="pb-hook-parked">parked</span>
                 <span class="sr-only">
-                    {`${hook.summary} — parked, not running while the pipeline is the shipped one`}
+                    {`${hook.summary} — parked, not running while the workflow is Default`}
                 </span>
             </span>
         );
@@ -737,8 +737,8 @@ function NodeMarks({ node }: { node: PipelineNode }) {
             </span>
         ),
         node.kind === 'gate' && (
-            <span key="gate" class="pb-node-gate" title="This node can stop the run">
-                <GateIcon /><span class="sr-only">gate</span>
+            <span key="gate" class="pb-node-gate" title="It can stop the run or skip ahead">
+                <GateIcon />check
             </span>
         ),
         node.replaced && (
@@ -828,7 +828,7 @@ function Node({ node, actions, stock }: {
                 <button class="pb-node-main" aria-haspopup="dialog" aria-expanded={open}
                     onClick={() => actions.onOpenNode(actions.step, node.id)}
                     title={node.pinned
-                        ? `${node.name}. Held in place: ${node.pinned}. Open for its details.`
+                        ? `${node.name}. Can't move: ${node.pinned}. Open for its details.`
                         : `${node.name}. Open for its details and everything it can do.`}>
                     <span class="pb-node-name">{node.name}</span>
                     <NodeMarks node={node} />
@@ -859,7 +859,7 @@ function Routing({ step, decision, changed, onOpen }: {
             <button type="button" class="pb-routing-toggle" aria-expanded={open}
                 aria-controls={id} onClick={() => setOpen(!open)}>
                 Routing
-                <span class="pb-routing-caret" aria-hidden="true">{open ? '▴' : '▾'}</span>
+                <Caret open={open} class="pb-routing-caret" />
             </button>
             {open && (
                 <div id={id}>
@@ -1125,11 +1125,10 @@ export function hooksAt(step: PipelineStep, anchor: string, boundary: 'node' | '
     return [];
 }
 
-function Step({ step, index, actions, onReorder, onAddHook, onEditHook, onSetPhases,
+function Step({ step, actions, onReorder, onAddHook, onEditHook, onSetPhases,
     onAddNode, onOpenFrame, onMoveHook, onRefuse,
     onOpenDecision, onAddTo, adding, removed, onUndo }: {
     step: PipelineStep;
-    index: number;
     onAddTo?: Props['onAddTo'];
     adding?: boolean;
     removed?: RemovedRow | null;
@@ -1220,7 +1219,7 @@ function Step({ step, index, actions, onReorder, onAddHook, onEditHook, onSetPha
             {/* What the step leaves behind sits on its own line, not as a row
                 of its own and not at the bottom of a lane you must scroll to. */}
             {/* Two rows, because seven things did not fit in one. A lane holds
-                300px and the header was cramming an index, a name, a changed
+                300px and the header was cramming a name, a changed
                 mark, an artifact count, a template chip and a node count into
                 it, so "9 nodes" broke across lines. The step's NAME is what a
                 reader scans a board for, so it gets the row to itself and
@@ -1228,7 +1227,6 @@ function Step({ step, index, actions, onReorder, onAddHook, onEditHook, onSetPha
                 register, one separator, and no glyph a reader has to guess. */}
             <header class="pb-step-head">
                 <div class="pb-step-identity">
-                    {step.inSequence && <span class="pb-step-index">{index + 1}</span>}
                     <h2 class="pb-step-name">
                         <button class="pb-step-open" onClick={() => onOpenFrame(step.name)}
                             title="Read this step's own instructions — the text every node sits under">
@@ -1256,9 +1254,7 @@ function Step({ step, index, actions, onReorder, onAddHook, onEditHook, onSetPha
                                 aria-controls={`pb-changed-${step.name}`}
                                 onClick={() => setShowChanges(!showChanges)}>
                                 changed
-                                <span class="pb-changed-caret" aria-hidden="true">
-                                    {showChanges ? '▴' : '▾'}
-                                </span>
+                                <Caret open={showChanges} class="pb-changed-caret" />
                             </button>
                         </>
                     )}
@@ -1414,7 +1410,7 @@ export function Canvas(
                         <LaneJoin key={`seam-${step.name}`} after={sequence[index - 1].name}
                             next={step.name} onNewStep={onNewStep} />
                     ),
-                    <Step key={step.name} step={step} index={index} actions={actions}
+                    <Step key={step.name} step={step} actions={actions}
                         onReorder={onReorder} onAddHook={onAddHook}
                         onEditHook={onEditHook} onSetPhases={onSetPhases}
                         onAddNode={onAddNode} onOpenFrame={onOpenFrame}

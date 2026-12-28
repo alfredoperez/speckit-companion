@@ -206,12 +206,24 @@ describe('the keyboard adds without leaving the field', () => {
         expect(closed).toBe(1);
     });
 
-    it('closes on Escape after text is typed', async () => {
+    it('asks before Escape drops typed text, keeps it, and closes on Discard', async () => {
         let closed = 0;
         const host = modal({}, noop, { onCancel: () => { closed += 1; } });
+        const press = (label: string) => Array.from(host.querySelectorAll<HTMLButtonElement>('.pb-leave button'))
+            .find(el => el.textContent === label)!.click();
+        const settle = () => new Promise(resolve => setTimeout(resolve, 0));
         await type(search(host), 'nothing-like-it');
-        expect(search(host).getAttribute('aria-expanded')).toBe('true');
         key(search(host), 'Escape');
+        await settle();
+        expect(closed).toBe(0);
+        expect(host.querySelector('.pb-leave')?.textContent).toContain('Discard them?');
+        press('Keep editing');
+        await settle();
+        expect(host.querySelector('.pb-leave')).toBeNull();
+        expect(search(host).value).toBe('nothing-like-it');
+        key(search(host), 'Escape');
+        await settle();
+        press('Discard');
         expect(closed).toBe(1);
     });
 

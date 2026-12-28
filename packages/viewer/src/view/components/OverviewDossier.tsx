@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import type { ViewerState, ViewerCoverageRow, ViewerVerification } from '../../contract';
 import { formatElapsed, formatAbsolute } from '../../core/relativeTime';
 import { LivingSpecLinks, livingSpecChips } from './cards/LivingSpecsCard';
-import { checkCounts, checkOutcome, checkResultLine, checksSummary } from '../../core/checkResults';
+import { checkCounts, checkOutcome, checkResultLine, checksSummary, outputLines } from '../../core/checkResults';
 import { coverageState, isTraced } from '../../core/coverageState';
 import { STEP_NAMES } from '../../contract/specContext';
 import { safeUrl } from '../../core/markdown/inline';
@@ -141,7 +141,7 @@ function LoopIcon() {
 
 type Converge = NonNullable<ViewerState['converge']>;
 
-function convergePill(c: ViewerState['converge']): { tone: 'gaps' | 'clean'; label: string } | null {
+export function convergePill(c:ViewerState['converge']): { tone: 'gaps' | 'clean'; label: string } | null {
     if (!c) return null;
     const latest = c.passes[c.passes.length - 1]!;
     if (c.outcome === 'gaps') {
@@ -155,7 +155,7 @@ function convergePill(c: ViewerState['converge']): { tone: 'gaps' | 'clean'; lab
 }
 
 /** The implement round converge sent the spec back to, while its added tasks are open. */
-function waitingRound(c: ViewerState['converge']): string | null {
+export function waitingRound(c:ViewerState['converge']): string | null {
     if (!c || c.outcome !== 'gaps' || c.openAdded === 0) return null;
     const round = c.passes.filter(p => p.outcome === 'gaps').length + 1;
     const done = c.addedTasks.length - c.openAdded;
@@ -478,20 +478,13 @@ function breakAtSlashes(text: string): ComponentChildren {
 
 const MARKS = { failed: '✕', passed: '✓', ran: '?', warn: '⚠', reported: '\u201D' };
 
-/** What the command printed: open under a failure, folded under a pass. */
+/** What the command printed. */
 function CheckOutput({ check }: { check: ViewerVerification }) {
     const outcome = checkOutcome(check);
     // Recorded in place of output when the command printed nothing.
     if (!check.result || (outcome !== 'reported' && /^(no output|exit -?\d+)$/.test(check.result))) return null;
     if (outcome === 'reported' || outcome === 'ran') return <p>{check.result}</p>;
-    const output = <pre class="dossier-evidence__output">{check.result.split(' · ').join('\n')}</pre>;
-    if (outcome === 'failed') return output;
-    return (
-        <details class="dossier-more">
-            <summary>Show output</summary>
-            {output}
-        </details>
-    );
+    return <pre class="dossier-evidence__output">{outputLines(check.result).join('\n')}</pre>;
 }
 
 function EvidenceRows({ items }: { items: ViewerVerification[] }) {
@@ -500,7 +493,7 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
             {items.map((v, i) => {
                 const outcome = checkOutcome(v);
                 const claimed = outcome === 'reported';
-                // The result line already says the exit code.
+                // The opened row already says the exit code.
                 const warnings = (v.warnings ?? []).filter(w => claimed || !/^exited -?\d+$/.test(w));
                 const look = warnings.length > 0 && outcome !== 'failed' ? 'warn' : outcome;
                 const line = checkResultLine(v);
@@ -511,28 +504,45 @@ function EvidenceRows({ items }: { items: ViewerVerification[] }) {
                         ? `at ${v.commit}, ${changed} ${changed === 1 ? 'file' : 'files'} changed since`
                         : `at ${v.commit}`
                     : undefined;
+                const facts = [outcome === 'failed' && `exit code ${v.exitCode}`, atLine].filter(Boolean).join(' · ');
                 const rowClass = claimed
                     ? 'dossier-evidence__row dossier-evidence__row--claimed'
                     : isStale
                         ? 'dossier-evidence__row dossier-evidence__row--stale'
                         : 'dossier-evidence__row';
-                return (
-                    <article class={rowClass} key={i}>
+                const hasMore = Boolean(v.command || facts || v.result || warnings.length > 0);
+                const summary = (
+                    <>
                         <span class={`dossier-check dossier-check--${look}`} aria-hidden="true">{look === 'ran' && v.result ? '–' : MARKS[look]}</span>
+                        <h3>
+                            {prose(v.what)}
+                            {isStale && <span class="dossier-evidence__stale">OUT OF DATE</span>}
+                        </h3>
+                        <span class="dossier-evidence__result">
+                            {line ? <><b class={`dossier-evidence__word is-${outcome}`}>{line.word}</b>{line.rest}</> : v.result}
+                        </span>
+                    </>
+                );
+                if (!hasMore) return <div class={rowClass} key={i}><div class="dossier-evidence__line">{summary}</div></div>;
+                return (
+                    <details class={rowClass} key={i}>
+                        <summary class="dossier-evidence__line">
+                            {summary}
+                            <span class="codicon codicon-chevron-right" aria-hidden="true" />
+                        </summary>
                         <div class="dossier-evidence__body">
-                            <h3>
-                                {prose(v.what)}
-                                {isStale && <span class="dossier-evidence__stale">OUT OF DATE</span>}
-                            </h3>
-                            {line && <p><b class={`dossier-evidence__word is-${outcome}`}>{line.word}</b>{line.rest}</p>}
+                            {(v.command || facts) && (
+                                <p class="dossier-evidence__ran">
+                                    {v.command && <code>{breakAtSlashes(v.command)}</code>}
+                                    {facts && <span class="dossier-evidence__at">{facts}</span>}
+                                </p>
+                            )}
                             <CheckOutput check={v} />
                             {warnings.length > 0 && (
                                 <p class="dossier-evidence__warnings">{warnings.join('; ')}</p>
                             )}
-                            {atLine && <p class="dossier-evidence__at">{atLine}</p>}
                         </div>
-                        {v.command && <code>{breakAtSlashes(v.command)}</code>}
-                    </article>
+                    </details>
                 );
             })}
         </div>
@@ -549,11 +559,12 @@ function fold<T>(items: T[], shown: number): [T[], T[]] {
 const CONCERNS_SHOWN = 5;
 
 function ConcernRows({ items }: { items: NonNullable<ViewerState['concerns']> }) {
+    const sourced = items.some(c => c.task || c.step);
     return (
-        <ul class="dossier-concerns">
+        <ul class={`dossier-concerns${sourced ? ' dossier-concerns--sourced' : ''}`}>
             {items.map((c, i) => (
                 <li key={i}>
-                    <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>
+                    {sourced && <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>}
                     <div>
                         <p>{prose(c.note)}</p>
                         {c.resolved && <p><b>Solved</b> {prose(c.resolved.how)}</p>}
@@ -780,7 +791,7 @@ export function CoverageSection({ state }: { state: ViewerState }) {
         <section class="dossier-section" aria-label="Requirements">
             <SectionHead
                 title="Requirements"
-                count={`${traced}/${rows.length} covered`}
+                count={`${traced} of ${rows.length} covered`}
                 tone={rows.every(r => coverageState(r) === 'tested') ? 'good' : 'warn'}
             />
             <div class="dossier-coverage__head" aria-hidden="true">

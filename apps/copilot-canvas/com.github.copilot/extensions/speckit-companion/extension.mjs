@@ -226,12 +226,13 @@ const session = await joinSession({
                         properties: {
                             spec: specInput.properties.spec,
                             command: { type: 'string', enum: SPEC_COMMANDS },
+                            again: { type: 'boolean', description: 'Send a step the board shows as running once more. Only when the user says the run stopped.' },
                         },
                         required: ['spec', 'command'],
                     },
                     handler: async (ctx) => {
                         try {
-                            return await serverFor(ctx).run(ctx.input.spec, ctx.input.command);
+                            return await serverFor(ctx).run(ctx.input.spec, ctx.input.command, undefined, { again: ctx.input.again === true });
                         } catch (error) {
                             throw specError(error);
                         }

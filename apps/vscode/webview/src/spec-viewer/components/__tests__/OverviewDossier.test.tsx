@@ -85,7 +85,7 @@ describe('IntentSection', () => {
         expect(context?.textContent).toContain('Size');
         expect(context?.textContent).not.toContain('Living specs');
         expect(Array.from(approach?.querySelectorAll('.living-specs-chip') ?? []).map(node => node.textContent))
-            .toEqual(['Viewer Ui', 'Spec Viewer']);
+            .toEqual(['Viewer UI', 'Spec Viewer']);
         expect(host.querySelector('.dossier-intent__statement')?.nextElementSibling)
             .toBe(host.querySelector('.dossier-timing'));
     });
@@ -96,7 +96,7 @@ describe('IntentSection', () => {
             state: base({ livingSpecs: { loaded: ['viewer-ui'], synced: [] } }),
         }), host);
         expect(host.querySelector('.dossier-intent')).not.toBeNull();
-        expect(host.textContent).toContain('Viewer Ui');
+        expect(host.textContent).toContain('Viewer UI');
     });
 
     it('shows the run overview without an empty Intent heading when only timing exists', () => {
@@ -339,7 +339,7 @@ describe('CoverageSection', () => {
             { req: 'FR-3', tasks: [], tests: ['b'], assumes: 'x' },
             { req: 'FR-4', tasks: [], tests: [], assumes: 'y' },
         ]);
-        expect(host.textContent).toContain('3/4 covered');
+        expect(host.textContent).toContain('3 of 4 covered');
     });
 
     it('stays a warning when every row is traced but some only by an assumption', () => {
@@ -347,7 +347,7 @@ describe('CoverageSection', () => {
             { req: 'FR-1', tasks: [], tests: ['a'] },
             { req: 'FR-2', tasks: [], tests: [], assumes: 'y' },
         ]);
-        expect(host.textContent).toContain('2/2 covered');
+        expect(host.textContent).toContain('2 of 2 covered');
         expect(host.querySelector('.dossier-count--warn')).not.toBeNull();
     });
 
@@ -412,7 +412,7 @@ describe('CoverageSection', () => {
             }),
         }), host);
         expect(host.querySelector('.dossier-section')).not.toBeNull();
-        expect(host.textContent).toContain('1/2 covered');
+        expect(host.textContent).toContain('1 of 2 covered');
     });
 
     it('states the zero instead of hiding it', () => {
@@ -431,7 +431,7 @@ describe('CoverageSection', () => {
             }),
         }), host);
         expect(host.querySelector('.dossier-section')).not.toBeNull();
-        expect(host.textContent).toContain('0/2 covered');
+        expect(host.textContent).toContain('0 of 2 covered');
         expect(host.textContent).toContain('No test linked');
     });
 
@@ -726,6 +726,12 @@ describe('ConcernsSection', () => {
         expect(host.querySelector('details:not([open])')?.textContent).toContain('Solved a unique index');
     });
 
+    it('keeps a column for the source only in a list where some row has one', () => {
+        const sources = (concerns: unknown[]) => mount(concerns).querySelectorAll('.dossier-section > ul .dossier-concerns__from').length;
+        expect(sources(['Slow list', 'No retry'])).toBe(0);
+        expect(sources(['Slow list', { note: 'No retry', step: 'plan' }])).toBe(2);
+    });
+
     it('draws a code span in a note as code', () => {
         const host = mount(['Lint is off at `src/a.test.ts:35`, no reason given']);
         expect(host.querySelector('p code')?.textContent).toBe('src/a.test.ts:35');
@@ -842,17 +848,23 @@ describe('VerifiedSection', () => {
             expect(host.querySelector('.dossier-count')?.textContent).toBe('1 failed · 1 passed · 1 ran · 1 reported');
         });
 
-        it('says a failure failed, with its reason open', () => {
-            const row = mount([failed]).querySelector('.dossier-evidence__row')!;
-            expect(row.textContent).toContain('Failed after 17s, exit code 1');
-            expect(row.querySelector('details')).toBeNull();
+        it('says a failure failed on its line, and gives the exit code and output once opened', () => {
+            const row = mount([failed]).querySelector('details.dossier-evidence__row:not([open])')!;
+            expect(row.querySelector('summary')?.textContent).toContain('Failed after 17s');
+            expect(row.querySelector('summary')?.textContent).not.toContain('exit code');
+            expect(row.querySelector('.dossier-evidence__body')?.textContent).toContain('exit code 1');
             expect(row.querySelector('pre')?.textContent).toBe('Tests: 2 failed\nTime: 17 s');
         });
 
+        it('names the failed test on the line', () => {
+            const row = mount([{ ...failed, result: 'Tests: 1 failed · ● Cart › totals every line' }]).querySelector('summary')!;
+            expect(row.textContent).toContain('Failed after 17s · Cart › totals every line');
+        });
+
         it('folds the output of a pass', () => {
-            const row = mount([passed]).querySelector('.dossier-evidence__row')!;
-            expect(row.textContent).toContain('Passed in 17s');
-            expect(row.querySelector('details:not([open]) pre')?.textContent).toBe('clean');
+            const row = mount([passed]).querySelector('details.dossier-evidence__row:not([open])')!;
+            expect(row.querySelector('summary')?.textContent).toContain('Passed in 17s');
+            expect(row.querySelector('pre')?.textContent).toBe('clean');
         });
 
         it('gives no green check to a result nobody recorded', () => {

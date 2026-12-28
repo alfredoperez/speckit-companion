@@ -11,7 +11,7 @@ export interface CreateForm {
 /** Why the slug cannot be sent, or undefined when it can. */
 export function slugProblem(kind: ProcessCreateKind, slug: string, existingSlugs: readonly string[]): string | undefined {
     if (!slug) {
-        return 'A slug is needed.';
+        return 'A folder name is needed.';
     }
     if (existingSlugs.includes(slug)) {
         return `${kind === 'bug' ? 'A bug' : 'An idea'} named ${slug} already exists.`;
