@@ -214,6 +214,8 @@ python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <fe
 ```bash
 python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --fold plan,tasks --by extension
 ```
+The fold prints a `[companion] Skipped …` line: which steps were skipped and how to get the full path. End this step's summary with that line, word for word. No fold, no line.
+
 After a full fold, the spec sits at the **tasks** step with `status: ready-to-implement`; the developer triggers implement next. Do **not** write a `completed` status: the final completed gate stays a user action.
 <!-- /speckit-companion:node finalize -->
 <!-- speckit-companion:node handoff -->

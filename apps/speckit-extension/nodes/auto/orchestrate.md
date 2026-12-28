@@ -21,7 +21,7 @@ Run the full Companion pipeline by **invoking each per-step command for real**, 
      ```bash
      python3 .specify/extensions/companion/scripts/write-context.py --feature-dir <feature_directory> --set unattended=true
      ```
-   - **Read the verdict before the next dispatch.** When specify returns, repeat its `[companion] Size:` line to the person. Then ask which steps are left, and dispatch exactly the ones it prints, in that order:
+   - **Read the verdict before the next dispatch.** When specify returns, repeat its `[companion] Size:` line to the person, and its `[companion] Skipped` line, when it printed them. Then ask which steps are left, and dispatch exactly the ones it prints, in that order:
      ```bash
      python3 .specify/extensions/companion/scripts/workflow-state.py route --feature-dir <feature_directory>
      ```
