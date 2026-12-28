@@ -1,33 +1,35 @@
 # A shipped starting point. Pick it from the pipeline panel — "New workflow…",
 # then "Start from". Nothing here is final: everything it sets can be changed
 # afterwards, one node or one section at a time.
-preset: Brownfield
-summary: For changing a system that already exists. It works on its own branch, a full run's task list is challenged before it runs, and a person opens the result before it is called done.
+preset: Guided
+summary: For a change where you want a say along the way. The spec and plan open with what to review first, open choices are asked, and a person checks the result by hand before it is called done.
 size: larger
 also-writes: [verify.md]
 
 commands:
   specify:
-    nodes: [resolve-dir-git, draft-spec, quality-checklist, classify-size, persist-size, branch, finalize, handoff]
+    nodes: [resolve-dir, classify-size, persist-size, draft-spec, review-first, quality-checklist, ask-choice, branch, finalize, handoff]
     phases:
       - name: gather
-        nodes: [resolve-dir-git]
-      - name: author
-        nodes: [draft-spec, quality-checklist]
+        nodes: [resolve-dir]
       - name: classify
         nodes: [classify-size, persist-size]
+      - name: author
+        nodes: [draft-spec, review-first, quality-checklist, ask-choice]
       - name: wrap-up
         nodes: [branch, finalize, handoff]
 
-  tasks:
-    nodes: [size-budget, tasks-doc, review-gaps, handoff]
+  plan:
+    nodes: [size-budget, gather-context, plan-doc, review-first, pick-blocks, constitution-check, side-files, ask-choice, handoff]
     phases:
       - name: gather
-        nodes: [size-budget]
+        nodes: [size-budget, gather-context]
       - name: author
-        nodes: [tasks-doc, review-gaps]
+        nodes: [plan-doc, review-first, pick-blocks]
+      - name: check
+        nodes: [constitution-check]
       - name: wrap-up
-        nodes: [handoff]
+        nodes: [side-files, ask-choice, handoff]
 
   implement:
     nodes: [implement-exec, check-requirements, record-verified, verify-manually, complete, handoff]

@@ -8,8 +8,8 @@ import { flush, mount } from './support';
 afterEach(() => { document.body.innerHTML = ''; });
 
 const PRESETS: PipelinePreset[] = [
-    { name: 'brownfield', label: 'Brownfield', summary: 'For a system that already exists.' },
-    { name: 'more-checks', label: 'More checks', summary: 'For a careful review.' },
+    { name: 'classic', label: 'Classic spec-kit', summary: 'For stock documents.' },
+    { name: 'guided', label: 'Guided', summary: 'For a say along the way.' },
     { name: 'turbo', label: 'Turbo', summary: 'For a small change.',
         size: 'smaller', folds: ['plan', 'tasks'], alsoWrites: [], adds: [] },
 ];
@@ -40,12 +40,12 @@ const starts = (host: HTMLElement) =>
 describe('a new workflow (FR-010)', () => {
     it('starts from Normal, this project, or a preset the host offers', () => {
         const { host } = open();
-        expect(starts(host)).toEqual(['Normal', 'This project', 'Brownfield', 'More checks', 'Turbo']);
+        expect(starts(host)).toEqual(['Normal', 'This project', 'Classic spec-kit', 'Guided', 'Turbo']);
     });
 
     it('leaves This project out when the project has no configuration of its own', () => {
         const { host } = open({ hasProject: false });
-        expect(starts(host)).toEqual(['Normal', 'Brownfield', 'More checks', 'Turbo']);
+        expect(starts(host)).toEqual(['Normal', 'Classic spec-kit', 'Guided', 'Turbo']);
     });
 
     it('offers the saved workflow in force, and starts there', () => {
@@ -76,19 +76,19 @@ describe('a new workflow (FR-010)', () => {
 
     it('claims no facts for a preset an older installed extension sent without them', async () => {
         const { host } = open();
-        host.querySelector<HTMLInputElement>('input[value="preset:brownfield"]')!.click();
+        host.querySelector<HTMLInputElement>('input[value="preset:guided"]')!.click();
         await flush();
-        expect(host.querySelector('.pb-nw-details')!.textContent).toContain('For a system that already exists.');
+        expect(host.querySelector('.pb-nw-details')!.textContent).toContain('For a say along the way.');
         expect(host.querySelector('.pb-nw-facts')).toBeNull();
     });
 
     it('asks the host to create it from the start picked', async () => {
         const { host, create, type, created } = open();
         await type('tight');
-        host.querySelector<HTMLInputElement>('input[value="preset:brownfield"]')!.click();
+        host.querySelector<HTMLInputElement>('input[value="preset:guided"]')!.click();
         await flush();
         create().click();
-        expect(created).toEqual([['tight', 'preset:brownfield']]);
+        expect(created).toEqual([['tight', 'preset:guided']]);
     });
 
     it('creates Normal from the shipped workflow', async () => {
