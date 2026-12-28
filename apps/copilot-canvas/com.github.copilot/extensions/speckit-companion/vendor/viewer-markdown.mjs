@@ -3387,7 +3387,7 @@ function renderStoryCard(story, model) {
   const pr = storyProgress(story);
   const trail = pr ? `<div class="lg-sp-headtrail"><span class="lg-sp-prog">${progress(pr.done, pr.total)}</span></div>` : "";
   const why = story.why ? `<div class="lg-sp-why"><span class="lg-sp-whylabel">WHY${story.priority ? ` P${story.priority}` : ""}</span> ${inl(story.why)}</div>` : "";
-  const test = story.test ? `<div class="lg-sp-test lg-fam-story lg-wash"><div class="lg-sp-testlabel">Test it alone</div><div>${inl(story.test)}</div></div>` : `<div class="lg-sp-notest">${statusDot("warn")}No independent test written.</div>`;
+  const test = story.test ? `<div class="lg-sp-test lg-fam-story lg-wash"><div class="lg-sp-testlabel">Test it alone</div><div>${inl(story.test)}</div></div>` : model.stories.some((s) => s.test) ? `<div class="lg-sp-notest">${statusDot("warn")}No independent test written.</div>` : "";
   const visible = story.scenarios.length === FOLD_AFTER + 1 ? FOLD_AFTER + 1 : FOLD_AFTER;
   const shown = story.scenarios.slice(0, visible).map(scenarioHtml).join("");
   const hidden = story.scenarios.slice(visible);

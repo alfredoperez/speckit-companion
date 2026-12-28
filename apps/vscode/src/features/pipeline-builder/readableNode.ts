@@ -93,3 +93,17 @@ export function readableNode(source: string): ReadableNode {
 
     return { body: text, parts, editable: rest.replace(/^\n+/, '').replace(/\s+$/, ''), meta };
 }
+
+const OUTLINE = '## Outline\n';
+
+/** A step's preamble as the build writes it: a workflow's own opening replaces the lead-in. */
+export function withOpening(frame: string, opening: string | undefined): string {
+    const at = frame.indexOf(OUTLINE);
+    return opening && at >= 0 ? `${frame.slice(0, at)}${OUTLINE}\n${opening}\n` : frame;
+}
+
+/** An edited preamble to save: an untouched opening goes back to the file's own lead-in, since every workflow reads the file. */
+export function withoutOpening(edited: string, opening: string | undefined, source: string): string {
+    const leadIn = (text: string) => text.split(OUTLINE)[1]?.trim();
+    return opening && leadIn(edited) === opening ? withOpening(edited, leadIn(source)) : edited;
+}

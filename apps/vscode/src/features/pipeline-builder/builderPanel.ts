@@ -29,7 +29,7 @@ import { createDispatcher, DispatcherMap } from '../../core/utils/dispatcher';
 import { PROJECT_SETUP_COMMAND } from '../../core/constants';
 import { getConfiguredPatterns } from '../../core/specDirectoryResolver';
 import { getOpenProjects, getProjectRoot, isInWindow, onDidChangeOpenProjects, projectName } from '../../core/projectRoot';
-import { nodeFile, readableNode } from './readableNode';
+import { nodeFile, readableNode, withOpening, withoutOpening } from './readableNode';
 import { projectKind } from './projectKind';
 import { SETUP_KINDS, SETUP_TABS, SetupKind, SetupRequest, SetupTab, setupCommand } from '../../protocol/setup';
 import { readCatalog } from './specCatalogs';
@@ -395,10 +395,13 @@ export class PipelineBuilderPanel {
             }
             // The metadata is the build's — id, kind, reads, writes — so it is
             // carried across rather than left to the edit to reproduce.
-            const { meta } = readableNode(fs.readFileSync(source, 'utf8'));
+            const text = fs.readFileSync(source, 'utf8');
+            const { meta } = readableNode(text);
+            const body = message.nodeId === '_frame'
+                ? withoutOpening(message.body, this.opening(message.command), text) : message.body;
             const own = this.projectNodePath(message.command, message.nodeId);
             fs.mkdirSync(path.dirname(own), { recursive: true });
-            fs.writeFileSync(own, nodeFile(meta, message.body), 'utf8');
+            fs.writeFileSync(own, nodeFile(meta, body), 'utf8');
             await this.send();
             await this.sendBody(message.command, message.nodeId);
             // A save is a write like any other, so it clears the last way back.
@@ -1043,8 +1046,17 @@ export class PipelineBuilderPanel {
     private async sendBody(command: string, nodeId: string): Promise<void> {
         const file = this.nodeSource(command, nodeId);
         if (!file) { return; }
-        const { body, parts, editable } = readableNode(fs.readFileSync(file, 'utf8'));
+        const text = fs.readFileSync(file, 'utf8');
+        const { body, parts, editable } = readableNode(
+            nodeId === '_frame' ? withOpening(text, this.opening(command)) : text);
         await this.post({ type: 'nodeBody', command, nodeId, body, parts, editable });
+    }
+
+    /** The line the workflow in force opens this step with, when it sets one. */
+    private opening(command: string): string | undefined {
+        const graph = this.drawn;
+        return graph && !isGraphError(graph)
+            ? graph.steps.find(s => s.name === command)?.frame.opening : undefined;
     }
 
     /** Tell the panel, not the editor. */
@@ -1068,7 +1080,8 @@ export class PipelineBuilderPanel {
         const parts: string[] = [];
         const frame = this.nodeSource(command, '_frame');
         if (frame) {
-            const { body } = readableNode(fs.readFileSync(frame, 'utf8'));
+            const { body } = readableNode(
+                withOpening(fs.readFileSync(frame, 'utf8'), this.opening(command)));
             if (body) { parts.push(body); }
         }
 

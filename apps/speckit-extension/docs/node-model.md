@@ -81,11 +81,14 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | specify | `resolve-dir-worktree` | control | optional variant of `resolve-dir`: mints the spec in a new git worktree beside the project, on a branch named after the spec (`mint-spec-dir.py --worktree`); skips outside git or inside a linked worktree |
 | specify | `quality-checklist` | author | self-check of spec.md in place, no checklist file |
 | specify | `classify-size` | control | new file — absorbs the `sizing` part fence inline |
-| specify | `classify-size-simple` | control | optional variant of `classify-size`, used by the Turbo preset: the verdict is `simple` unless the change is high risk or the request asks for the full pipeline |
+| specify | `classify-size-simple` | control | optional variant of `classify-size`, kept for projects that saved the earlier Turbo: the verdict is `simple` unless the change is high risk or the request asks for the full pipeline |
 | specify | `branch` | control | new file (simple/normal branching) |
 | specify | `finalize` | control | new file (Output + completion + fast-path-fold bash) |
 | specify | `handoff` | control | new file — absorbs the `timing` + `self-advance` part fences |
+| specify | `draft-spec-lean` | author | optional variant of `draft-spec`, used by the Turbo preset: a short spec and no checklist |
+| specify | `no-size` | control | optional variant of `branch`, used by the Turbo preset: no size, no folded steps |
 | plan | `_frame` | — | new file |
+| plan | `lean-plan` | control | optional variant of `gather-context`, used by the Turbo preset: a short look at the code, the budget for a short plan and one check of its decisions |
 | plan | `gather-context` | investigate | new file |
 | plan | `plan-doc` | author | new file (plan.md) |
 | plan | `review-first` | author | optional, off by default: the plan's Decisions needed lines (decide, riskiest file, must not break) |
@@ -99,6 +102,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | plan | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | tasks | `_frame` | — | new file |
 | tasks | `tasks-doc` | author | new file (tasks.md) |
+| tasks | `tasks-doc-lean` | author | optional variant of `tasks-doc`, used by the Turbo preset: one flat list in build order |
 | tasks | `tests-in-place` | author | optional, off by default: puts each story's tests in the area's existing test files |
 | tasks | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | implement | `_frame` | — | new file |
@@ -260,6 +264,16 @@ commands:
 with the instructions in `.specify/companion/nodes/plan/our-plan.md`. That is how a project hands a whole step to one document — someone else's plan, adapted — instead of rewriting each shipped node in place. A node named in a recipe that is neither shipped nor written is still refused, by name.
 
 A step's own preamble, `_frame.md`, resolves through the same seam, so `.specify/companion/nodes/<command>/_frame.md` replaces it.
+
+A workflow that only needs a different lead-in sets it in one line, which replaces what follows `## Outline`:
+
+```yaml
+commands:
+  plan:
+    opening: "Produce a short implementation plan in one file, `plan.md`."
+```
+
+The line belongs to the workflow, so switching workflows switches it. A project's own `_frame.md` wins over it when it rewrote those words, and the build says so.
 
 ### Replacing a node's instructions
 

@@ -664,13 +664,26 @@ def plan_build(config: dict) -> tuple[dict, list]:
 
         warnings.extend(hook_warnings)
         declared = decisions_mod.decisions_for(command, os.path.join(EXT, "nodes"))
+        # A decision nothing in this order makes routes nothing, so it is not drawn.
+        variants = assemble.slot_variants(command)
+        declared = [d for d in declared
+                    if {d["node"], *variants.get(d["node"], [])} & set(order)]
         resolved, changed = decisions_mod.apply_overrides(declared, config, command)
         problems = decisions_mod.validate(resolved, set(decomposed_commands()))
         if problems:
             raise BuildError(f"{command}: " + "; ".join(problems))
 
+        try:
+            opening = cc.resolve_opening(config, command)
+        except cc.ConfigError as err:
+            raise BuildError(str(err)) from err
+        if opening and assemble.own_lead_in(command):
+            warnings.append(
+                f"{command}: opening skipped; this project's own _frame.md already sets it")
+            opening = ""
+
         shipped_phases = assemble.shipped_phases(command)
-        plan[command] = {"order": order, "hooks": hooks, "default": default,
+        plan[command] = {"order": order, "opening": opening, "hooks": hooks, "default": default,
                          "phases": phases, "decisions": resolved,
                          "decisionsChanged": changed,
                          "phasesChanged": [
@@ -740,7 +753,8 @@ def _description(command: str) -> str:
 
 def render(command: str, entry: dict, template=None) -> str:
     """The finished body: nodes in the resolved order, hooks and any routing change spliced in."""
-    body = assemble.assemble_command(command, order=entry["order"])
+    body = assemble.assemble_command(
+        command, order=entry["order"], opening=entry["opening"])
     body = hook_render.insert_hooks(
         body, entry["hooks"], nodes_dir=hook_node_dirs(), command=command)
 
@@ -809,6 +823,8 @@ def describe(command: str, entry: dict) -> str:
         bits.append(f"+{len(added)} node ({', '.join(added)})")
     if not dropped and not added and order != default:
         bits.append("reordered")
+    if entry["opening"]:
+        bits.append("own opening line")
     if entry["hooks"]:
         bits.append(f"{len(entry['hooks'])} hook" + ("" if len(entry["hooks"]) == 1 else "s"))
     replaced = entry.get("replaced") or []

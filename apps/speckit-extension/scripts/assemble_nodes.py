@@ -261,8 +261,27 @@ def _wrap_phase(name: str, body: str) -> str:
     )
 
 
+def own_lead_in(command: str) -> bool:
+    """Whether this project's own preamble says something else after `## Outline`."""
+    path, replaced = frame_source(command)
+    shipped = os.path.join(nodes_command_dir(command), "_frame.md")
+    if not replaced or path == shipped:
+        return replaced
+
+    def lead_in(file: str) -> str:
+        with open(file, encoding="utf-8") as fh:
+            return fh.read().partition("## Outline\n")[2].strip()
+    return lead_in(path) != lead_in(shipped)
+
+
+def with_opening(frame: str, opening: str) -> str:
+    """The frame with its lead-in, all that follows `## Outline`, replaced by `opening`."""
+    head, heading, _lead_in = frame.partition("## Outline\n")
+    return f"{head}{heading}\n{opening}\n" if heading else frame
+
+
 def assemble_command(command: str, order: list = None, debug: bool = False,
-                     markers: bool = True) -> str:
+                     markers: bool = True, opening: str = "") -> str:
     """Return the full command body assembled from nodes/<command>/.
 
     With `debug`, the debug-timing part is appended after the orchestrator part.
@@ -272,6 +291,8 @@ def assemble_command(command: str, order: list = None, debug: bool = False,
     Each node's contribution is fenced with its id so a hook or a replacement can
     name an exact point in the finished command. `markers=False` renders the same
     body without them, which is what the committed-body comparison uses.
+
+    `opening` is a workflow's own lead-in for this step, in place of the shipped one.
     """
     cdir = nodes_command_dir(command)
     frame_path, _replaced = frame_source(command)
@@ -279,6 +300,8 @@ def assemble_command(command: str, order: list = None, debug: bool = False,
     if os.path.isfile(frame_path):
         with open(frame_path, encoding="utf-8") as fh:
             out = fh.read()
+    if opening:
+        out = with_opening(out, opening)
 
     ids = order if order is not None else parse_order(os.path.join(cdir, "_order.yml"))
 
