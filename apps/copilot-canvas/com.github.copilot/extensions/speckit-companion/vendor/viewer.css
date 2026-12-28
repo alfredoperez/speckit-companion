@@ -6330,6 +6330,7 @@
   font-family: var(--sk-font-mono);
   font-size: 12px;
   letter-spacing: 0;
+  font-variant-ligatures: none;
   line-height: var(--sk-leading-relaxed);
 }
 :where(.sk-viewer) #markdown-content .code-row--hl,
@@ -10434,11 +10435,18 @@
   padding: 0;
   list-style: none;
 }
+:where(.sk-viewer) .dossier-concerns--sourced {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--sk-space-3);
+}
+:where(.sk-viewer) .dossier-concerns--sourced li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
 :where(.sk-viewer) .dossier-concerns li {
   padding: var(--sk-space-3) 0;
-  display: grid;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: var(--sk-space-3);
   border-top: 1px solid var(--sk-border);
   color: var(--sk-text-body);
 }

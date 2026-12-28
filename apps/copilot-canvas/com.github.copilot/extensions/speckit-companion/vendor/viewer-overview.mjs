@@ -3117,8 +3117,9 @@ function fold(items, shown) {
 }
 var CONCERNS_SHOWN = 5;
 function ConcernRows({ items }) {
-  return /* @__PURE__ */ u3("ul", { class: "dossier-concerns", children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
-    /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
+  const sourced = items.some((c6) => c6.task || c6.step);
+  return /* @__PURE__ */ u3("ul", { class: `dossier-concerns${sourced ? " dossier-concerns--sourced" : ""}`, children: items.map((c6, i5) => /* @__PURE__ */ u3("li", { children: [
+    sourced && /* @__PURE__ */ u3("span", { class: "dossier-concerns__from", children: c6.task ? /* @__PURE__ */ u3(IdRef, { id: c6.task }) : c6.step && capitalize(c6.step) }),
     /* @__PURE__ */ u3("div", { children: [
       /* @__PURE__ */ u3("p", { children: prose(c6.note) }),
       c6.resolved && /* @__PURE__ */ u3("p", { children: [

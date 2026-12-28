@@ -726,6 +726,12 @@ describe('ConcernsSection', () => {
         expect(host.querySelector('details:not([open])')?.textContent).toContain('Solved a unique index');
     });
 
+    it('keeps a column for the source only in a list where some row has one', () => {
+        const sources = (concerns: unknown[]) => mount(concerns).querySelectorAll('.dossier-section > ul .dossier-concerns__from').length;
+        expect(sources(['Slow list', 'No retry'])).toBe(0);
+        expect(sources(['Slow list', { note: 'No retry', step: 'plan' }])).toBe(2);
+    });
+
     it('draws a code span in a note as code', () => {
         const host = mount(['Lint is off at `src/a.test.ts:35`, no reason given']);
         expect(host.querySelector('p code')?.textContent).toBe('src/a.test.ts:35');

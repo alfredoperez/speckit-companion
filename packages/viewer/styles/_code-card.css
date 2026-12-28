@@ -129,6 +129,7 @@
   font-family: var(--sk-font-mono);
   font-size: 12px;
   letter-spacing: 0;
+  font-variant-ligatures: none;
   line-height: var(--sk-leading-relaxed);
 }
 

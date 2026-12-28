@@ -655,11 +655,21 @@ summary.dossier-evidence__line:focus-visible {
     list-style: none;
 }
 
+/* The source column is as wide as the widest source in the list. */
+.dossier-concerns--sourced {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--sk-space-3);
+}
+
+.dossier-concerns--sourced li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+}
+
 .dossier-concerns li {
     padding: var(--sk-space-3) 0;
-    display: grid;
-    grid-template-columns: 84px minmax(0, 1fr);
-    gap: var(--sk-space-3);
     border-top: 1px solid var(--sk-border);
     color: var(--sk-text-body);
 }

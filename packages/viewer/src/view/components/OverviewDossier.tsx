@@ -559,11 +559,12 @@ function fold<T>(items: T[], shown: number): [T[], T[]] {
 const CONCERNS_SHOWN = 5;
 
 function ConcernRows({ items }: { items: NonNullable<ViewerState['concerns']> }) {
+    const sourced = items.some(c => c.task || c.step);
     return (
-        <ul class="dossier-concerns">
+        <ul class={`dossier-concerns${sourced ? ' dossier-concerns--sourced' : ''}`}>
             {items.map((c, i) => (
                 <li key={i}>
-                    <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>
+                    {sourced && <span class="dossier-concerns__from">{c.task ? <IdRef id={c.task} /> : c.step && capitalize(c.step)}</span>}
                     <div>
                         <p>{prose(c.note)}</p>
                         {c.resolved && <p><b>Solved</b> {prose(c.resolved.how)}</p>}
