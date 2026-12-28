@@ -140,11 +140,11 @@ export const CHOICES: PipelineChoices = {
         {
             name: 'turbo',
             label: 'Turbo',
-            summary: 'For teams whose own agents and skills already check the work. One short spec with its approach and task list, then the code. No plan step, no tasks step and no approvals, unless the change is risky.',
+            summary: 'For teams whose own agents and skills already check the work. All four steps run, each one short. No size check and no approvals.',
             size: 'smaller',
-            folds: ['plan', 'tasks'],
+            folds: [],
             alsoWrites: [],
-            adds: ['Treat the change as small'],
+            adds: ['Draft a short spec', 'Skip the size check', 'Keep the plan short', 'Write a short task list'],
         },
     ],
 };

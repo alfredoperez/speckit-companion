@@ -389,6 +389,8 @@ interface PipelineFrame {
     source: string;
     /** Whether the project replaced it with its own. */
     replaced: boolean;
+    /** The workflow's own lead-in for the step, when it sets one. */
+    opening?: string;
 }
 
 export interface PipelineStep {
