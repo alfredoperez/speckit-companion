@@ -13,7 +13,7 @@ import DocFigure from '../../../../components/journey/DocFigure.astro';
 | Spec Kit | specify, plan, tasks, implement | At Implemented, until a clean converge pass or **Mark complete** |
 | SpecKit Companion | specify, plan, tasks, implement, converge | A clean requirements check, or a clean converge pass, marks the spec complete as part of the run |
 
-You pick the workflow in Create New Spec, and it's recorded on the spec. Companion is pre-selected when the Companion Spec Kit extension is installed, unless you set `speckit.defaultWorkflow` in [Settings](/docs/reference/configuration). Under it, the form says which Companion workflow the project runs, such as Turbo, and **Change workflow** opens the [Workflow Builder](/docs/customize/workflow-builder), where you pick another and press **Build**. With several projects open in the window, a **Project** menu comes first: it says where the spec will be created, and changing it keeps what you typed. The commands below are Companion's. Each of the four step commands has a stock twin without the `companion.` part, such as `/speckit.plan`, and the stock commands stay installed either way.
+You pick the workflow in New spec, and it's recorded on the spec. Companion is pre-selected when the Companion Spec Kit extension is installed, unless you set `speckit.defaultWorkflow` in [Settings](/docs/reference/configuration). Under it, the form says which Companion workflow the project runs, such as Turbo, and **Change workflow** opens the [Workflow Builder](/docs/customize/workflow-builder), where you pick another and press **Build**. With several projects open in the window, a **Project** menu comes first: it says where the spec will be created, and changing it keeps what you typed. The commands below are Companion's. Each of the four step commands has a stock twin without the `companion.` part, such as `/speckit.plan`, and the stock commands stay installed either way.
 
 While a step runs, its tab in the rail spins and keeps time, and the footer reads **Step running, actions unlock when it settles**. When it settles, the footer offers the next step and a notification offers **Open spec**.
 
@@ -47,7 +47,7 @@ The plan step checks its design against the constitution and records the result 
 
 <Actions>
   <CodeLine command="/speckit.companion.specify <what you want to build>" prompt={false} />
-  <p>Or click <code>+</code> in the Specs view, write the brief and press <strong>Create Spec</strong>.</p>
+  <p>Or click <code>+</code> in the Specs view, write the brief and press <strong>Create spec</strong>.</p>
 </Actions>
 
 Specify creates a `specs/<number>-<name>/` folder and writes the spec in it, named `spec.md` like the stock workflow's (specs written before Companion switched keep their `<name>.spec.md` name and still open). A new spec opens with **What changes**, two plain sentences on what is different for the user. The assistant checks the spec once against a short quality list and fixes what fails in place. Every spec also says what it leaves out (Non-goals), any rules for this change only, and how you'll know it works (Verification plan); a small change can say "None".
@@ -209,15 +209,15 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 
 <Actions>
   <CodeLine command="/speckit.companion.auto <what you want to build>" prompt={false} />
-  <p>Or click <strong>Auto</strong> beside <strong>Create Spec</strong> in Create New Spec, or run <strong>SpecKit: Run Spec Hands-Off (Auto)</strong> from the command palette.</p>
+  <p>Or click <strong>Auto</strong> beside <strong>Create spec</strong> in New spec, or run <strong>SpecKit: Run Spec Hands-Off (Auto)</strong> from the command palette.</p>
 </Actions>
 
 Auto runs specify, plan, tasks, implement and converge in order without stopping for approval. When [the requirements check](#implement) finds nothing, the spec is completed and converge is skipped. Otherwise converge runs, and when it adds tasks, auto builds them and converges one more time. If tasks are still open after that, it stops and raises a concern instead of looping on. It dispatches the same step commands, so the documents come out the same.
 
 <DocFigure
   src="live-new-spec.png"
-  alt="Create New Spec with SpecKit Companion chosen as the workflow, a one-sentence feature brief typed, and Cancel, Auto and Create Spec at the foot."
-  caption="Auto sits beside Create Spec when the chosen workflow is SpecKit Companion."
+  alt="New spec with SpecKit Companion chosen as the workflow, a one-sentence feature brief typed, and Cancel, Auto and Create spec at the foot."
+  caption="Auto sits beside Create spec when the chosen workflow is SpecKit Companion."
 />
 
 It needs the Companion Spec Kit extension, the SpecKit Companion workflow, and an assistant that keeps working after a step finishes. In a terminal that runs one command and stops, auto runs the first step and stops there. When your project gives each spec its own branch or worktree, auto stays there for every step.

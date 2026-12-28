@@ -11,6 +11,7 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 ### Changed
 
 - **Calmer pages.** Long sections fold, each check is one line that opens, and the tasks page names only the next task. <!-- area: spec-viewer -->
+- **A clearer board.** A running step can't be sent twice by mistake, each button names its command, and the pipeline shows step times. <!-- area: pipeline -->
 
 ## [0.44.0] - 2026-12-27
 

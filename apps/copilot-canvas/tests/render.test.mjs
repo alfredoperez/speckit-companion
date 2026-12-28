@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readSpecDetail, readSpecFacts } from '../com.github.copilot/extensions/speckit-companion/specs-core.mjs';
-import { coverageRows, pullRequestOf, renderOverview, stepTiming } from '../com.github.copilot/extensions/speckit-companion/overview.mjs';
+import { coverageRows, pullRequestOf, railFacts, renderOverview, stepTiming } from '../com.github.copilot/extensions/speckit-companion/overview.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const TEAMBOARD = join(REPO, 'apps/vscode/webview/src/spec-viewer/__fixtures__/teamboard/041-profile-photo-upload');
@@ -97,9 +97,20 @@ describe('overview dossier', () => {
         assert.ok(detail.staleNotes.includes('The plan changed since you reviewed it.'));
     });
 
-    it('says how the board timed the run under the timing card', () => {
-        const html = renderOverview(ctx, TEAMBOARD, { boardTimed: true });
-        assert.match(html, /dossier-timing__note/);
+    it('leaves the steps and their times to the rail, which knows the rest', () => {
+        assert.doesNotMatch(renderOverview(ctx, TEAMBOARD), /dossier-timing/);
+        const rail = railFacts(ctx, { boardTimed: true });
+        assert.ok(rail.note);
+        assert.ok(rail.labels.specify);
+    });
+
+    it('puts what converge found on the rail, and the round it opened', () => {
+        const converge = { outcome: 'gaps', passCount: 1, passes: [{ index: 1, outcome: 'gaps', addedIds: ['T002'] }], addedTasks: [{ id: 'T002', title: 'Names must be unique', checked: false }], openAdded: 1 };
+        const rail = railFacts({ currentStep: 'implement', status: 'implementing', history: [] }, { facts: { converge } });
+        assert.equal(rail.labels.converge, '1 gap');
+        assert.equal(rail.round, 'round 2, waiting');
+        assert.equal(rail.converged, true);
+        assert.equal(railFacts({ history: [] }).converged, false);
     });
 
     it('escapes record text', () => {
@@ -108,10 +119,10 @@ describe('overview dossier', () => {
         assert.match(html, /&lt;img/);
     });
 
-    it('shows timing without an empty Intent heading when the record has no intent', () => {
-        const html = renderOverview({ history: [{ step: 'specify', kind: 'start', at: '2026-01-01T00:00:00Z' }, { step: 'specify', kind: 'complete', at: '2026-01-01T00:05:00Z' }] }, null);
-        assert.match(html, /dossier-timing/);
-        assert.ok(!html.includes('>Intent<'));
+    it('draws no empty page for a record that holds only times', () => {
+        const record = { history: [{ step: 'specify', kind: 'start', by: 'extension', at: '2026-01-01T00:00:00Z' }, { step: 'specify', kind: 'complete', by: 'extension', at: '2026-01-01T00:05:00Z' }] };
+        assert.equal(renderOverview(record, null), '');
+        assert.equal(railFacts(record).labels.specify, '5m');
     });
 
     it('shows the concerns the record wrote under note', () => {
@@ -173,16 +184,14 @@ describe('overview dossier', () => {
     });
 
     it('shows the same phase times the viewer shows for a spec left idle between steps', () => {
-        const html = renderOverview({ currentStep: 'plan', status: 'planned', history: [
+        const rail = railFacts({ currentStep: 'plan', status: 'planned', history: [
             { step: 'specify', substep: null, kind: 'start', by: 'extension', at: '2026-09-30T20:23:24.574Z' },
             { step: 'specify', substep: null, kind: 'complete', by: 'extension', at: '2026-09-30T20:23:47.208Z' },
             { step: 'plan', substep: null, kind: 'start', by: 'extension', at: '2026-09-30T21:17:20.000Z' },
             { step: 'plan', substep: null, kind: 'complete', by: 'ai', at: '2026-09-30T21:20:18.000Z' },
-        ] }, null);
-        const duration = name => html.match(new RegExp(`>${name}</span>(<span class="dossier-timing__duration">([^<]*)</span>)?`))?.[2] ?? null;
-        assert.equal(duration('Specify'), '22s');
-        assert.equal(duration('Plan'), '2m 58s');
-        assert.match(html, /Time recorded for 2 of 4 steps/);
+        ] });
+        assert.deepEqual(rail.labels, { specify: '22s', plan: '2m 58s' });
+        assert.equal(rail.time, 'Time recorded for 2 of 4 steps');
     });
 });
 

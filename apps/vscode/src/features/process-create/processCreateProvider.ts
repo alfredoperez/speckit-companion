@@ -32,7 +32,6 @@ interface KindCopy {
     extraPlaceholder: string;
     extraIsTextarea: boolean;
     directory: (root: string) => string;
-    next: string;
     button: string;
     command: string;
     terminalTitle: string;
@@ -43,7 +42,7 @@ const posixDir = (dir: string): string => dir.split(path.sep).join('/');
 
 const KINDS: Record<ProcessCreateKind, KindCopy> = {
     bug: {
-        title: 'New Bug',
+        title: 'New bug',
         noun: 'bug report',
         article: 'A bug',
         intro: 'Describe what goes wrong and your assistant will assess it.',
@@ -53,14 +52,13 @@ const KINDS: Record<ProcessCreateKind, KindCopy> = {
         extraPlaceholder: 'An issue link, a stack trace or a log line.',
         extraIsTextarea: true,
         directory: () => BUGS_DIR,
-        next: 'Your assistant assesses the bug and writes its report into this folder. The bug appears in the Bugs pane once the report is written.',
         button: 'Assess bug',
         command: 'speckit.bug.assess',
         terminalTitle: 'SpecKit - New Bug',
         existingSlugs: root => readBugReports(root).map(bug => bug.slug),
     },
     idea: {
-        title: 'New Idea',
+        title: 'New idea',
         noun: 'idea',
         article: 'An idea',
         intro: 'Write the idea in a sentence or two and your assistant will assess it.',
@@ -70,7 +68,6 @@ const KINDS: Record<ProcessCreateKind, KindCopy> = {
         extraPlaceholder: 'The people who would use it.',
         extraIsTextarea: false,
         directory: ideasDir,
-        next: 'Your assistant takes the idea through intake and writes it into this folder. The idea appears in the Ideas pane once the intake is written.',
         button: 'Assess idea',
         command: 'speckit.assess.intake',
         terminalTitle: 'SpecKit - New Idea',
@@ -184,7 +181,7 @@ export class ProcessCreateProvider {
             : !text.trim() ? `${copy.mainLabel} cannot be empty.`
             : text.length > PROCESS_TEXT_LIMIT || extra.length > PROCESS_TEXT_LIMIT
                 ? `That is too long. Keep each field under ${PROCESS_TEXT_LIMIT.toLocaleString('en-US')} characters.`
-            : !slug ? 'The slug cannot be empty.'
+            : !slug ? 'The folder name cannot be empty.'
             : fs.existsSync(path.join(root, copy.directory(root), slug)) ? `${copy.article} named ${slug} already exists.`
             : undefined;
         if (problem) {
@@ -272,8 +269,8 @@ export class ProcessCreateProvider {
                     ${extraField}
                 </div>
 
-                <div class="process-field">
-                    <label class="editor-label" for="slug">Slug</label>
+                <div class="process-field" id="slugField" hidden>
+                    <label class="editor-label" for="slug">Folder name</label>
                     <div class="process-slug-row">
                         <span class="process-slug-prefix">${escapeHtml(posixDir(copy.directory(root)))}/</span>
                         <input class="process-input" id="slug" type="text" spellcheck="false" autocomplete="off" aria-describedby="slugMessage">
@@ -281,10 +278,7 @@ export class ProcessCreateProvider {
                     <p class="process-field-message" id="slugMessage" role="status" hidden></p>
                 </div>
 
-                <div>
-                    <p class="process-note">Sends to <span id="assistantName">your assistant</span>.</p>
-                    <p class="process-note">${copy.next}</p>
-                </div>
+                <p class="process-note">Sends to <span id="assistantName">your assistant</span>.<span id="savesTo"> Saves to <span class="process-path">${escapeHtml(posixDir(copy.directory(root)))}/<span id="slugShown"></span></span> <button class="process-change" id="changeSlug" type="button">Change</button></span></p>
             </div>
 
             <footer class="spec-editor-actions">

@@ -10,7 +10,7 @@ import type {
     WorkflowDefinition
 } from './types';
 import { buildWorkflowChoices, resolveEffectiveDefaultWorkflow } from '../workflows';
-import { dispatchRoot, formatCommandForProvider } from '../../ai-providers/aiProvider';
+import { dispatchRoot, formatCommandForProvider, getProviderDisplayName } from '../../ai-providers/aiProvider';
 import { warnCompanionFallback } from '../specs/dispatchStep';
 import { buildSpecifyCreationPreamble } from '../../ai-providers/promptBuilder';
 import { resolveDispatchForRoot } from '../specs/profileDispatch';
@@ -118,6 +118,7 @@ export class SpecEditorProvider {
             workflows,
             defaultWorkflow,
             installBanner: this.renderBanner(root),
+            assistantName: getProviderDisplayName(getConfiguredProviderType()),
             ...(prefill ? { prefill } : {}),
         });
     }
@@ -266,7 +267,7 @@ export class SpecEditorProvider {
         // Create webview panel
         this.panel = vscode.window.createWebviewPanel(
             'speckit.specEditor',
-            'New Spec',
+            'New spec',
             vscode.ViewColumn.One,
             {
                 enableScripts: true,
@@ -752,13 +753,13 @@ export class SpecEditorProvider {
                    font-src ${webview.cspSource};">
     <link href="${styleUri}" rel="stylesheet">
     <link href="${codiconCssUri}" rel="stylesheet">
-    <title>New Spec</title>
+    <title>New spec</title>
 </head>
 <body>
     <div class="spec-editor" id="app" aria-busy="false">
         <main class="spec-editor-column">
             <header class="spec-editor-header">
-                <h1>Create New Spec</h1>
+                <h1>New spec</h1>
                 <p>Describe your feature — or just paste a link — and the AI will generate the spec, plan, and tasks for it.</p>
             </header>
 
@@ -779,7 +780,7 @@ export class SpecEditorProvider {
                 <div class="workflow-pitch" id="workflowPitch" hidden></div>
 
                 <div class="editor-container">
-                    <label class="editor-label" for="specContent">Feature Brief</label>
+                    <label class="editor-label" for="specContent">Describe the feature</label>
                     <p id="helperText" class="sr-only">Include the problem, who it affects, key requirements, and constraints. A Jira or GitHub link also works on its own.</p>
                     <textarea
                         class="spec-editor-textarea"
@@ -797,6 +798,7 @@ export class SpecEditorProvider {
                     <div class="image-thumbnails" id="thumbnails"></div>
                     <div class="image-size-info" id="sizeInfo"></div>
                 </div>
+                <p class="process-note">Sends to <span id="assistantName">your assistant</span>.</p>
             </div>
 
             <footer class="spec-editor-actions">
@@ -807,7 +809,7 @@ export class SpecEditorProvider {
                 <span id="commandButtons" style="display: none;"></span>
                 <button class="btn-cancel" id="cancelBtn">Cancel</button>
                 <button class="btn-secondary" id="autoBtn" title="Build the whole spec hands-off — specify → plan → tasks → implement → completed, no pauses" style="display: none;" disabled>Auto</button>
-                <button class="btn-primary" id="submitBtn" disabled>Create Spec</button>
+                <button class="btn-primary" id="submitBtn" disabled>Create spec</button>
             </footer>
         </main>
 

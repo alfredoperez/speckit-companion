@@ -30,16 +30,19 @@ const STATUS_TIERS = {
     implemented: 'success', completed: 'done', archived: 'muted',
 };
 const SECONDARY = [
-    ['mark-complete', 'Mark complete', 'Close the spec without another check'],
-    ['status', 'Status', 'Ask for the resolved position and the next action'],
-    ['resume', 'Resume', 'Pick the run back up where it stopped'],
-    ['doctor', 'Doctor', 'Check the run health: unfinished steps, drift, missing files'],
-    ['ask', 'Ask Copilot', 'Ask where this spec stands (read only)'],
+    ['mark-complete', 'Mark complete', 'Close the spec without another check.'],
+    ['status', 'Status', 'Ask for the resolved position and the next action.'],
+    ['resume', 'Resume', 'Pick the run back up where it stopped.'],
+    ['doctor', 'Doctor', 'Check the run health: unfinished steps, drift, missing files.'],
+    ['ask', 'Ask Copilot', 'Ask where this spec stands (read only).'],
 ];
+const WORKFLOW_NAMES = { companion: 'Companion', speckit: 'Spec Kit', auto: 'Auto' };
+const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const state = {
     snapshot: null,
-    repositoryOpen: false,
+    // What the person last chose for the repository panel; null leaves it to the board.
+    repositoryOpen: null,
     selected: null,
     detail: null,
     shown: null,
@@ -50,6 +53,8 @@ const state = {
     answerDrafts: {},
     // The one small form that is open: words for a step's command, or what happened on a verify.md step.
     saying: null,
+    // What was typed in each of those forms, by spec and step, until it is sent or cancelled.
+    sayDrafts: {},
     detailRequest: 0,
     workflow: null,
     install: { dismissed: false, open: false },
@@ -89,6 +94,8 @@ const els = {
     newSpec: $('new-spec'),
     newSpecToggle: $('new-spec-toggle'),
     newSpecText: $('new-spec-text'),
+    newSpecCancel: $('new-spec-cancel'),
+    newSpecSubmit: $('new-spec-submit'),
     newSpecWorkflow: $('new-spec-workflow'),
     newSpecHint: $('new-spec-hint'),
     newSpecInstall: $('new-spec-install'),
@@ -336,15 +343,27 @@ function renderKinds() {
 
 const reportPill = report => el('span', { class: `pill tier-${report.tier}` }, report.statusLabel);
 
-function visibleItems() {
+function visibleItems(filter = state.filter) {
     const specs = itemsOf(state.kind);
     const q = state.query.trim().toLowerCase();
     return specs.filter(spec => {
-        if (state.filter === 'active' && spec.done) return false;
-        if (state.filter === 'done' && !spec.done) return false;
+        if (filter === 'active' && spec.done) return false;
+        if (filter === 'done' && !spec.done) return false;
         if (!q) return true;
         return (spec.name ?? spec.slug).toLowerCase().includes(q) || spec.title.toLowerCase().includes(q);
     });
+}
+
+/** Why the list is empty; a search that only the other tab answers offers the way there. */
+function emptyList() {
+    const names = KINDS[state.kind][1];
+    if (state.kind === 'spec' && itemsOf('spec').length === 0) {
+        return [state.snapshot.missingSpecDirectories ? 'No spec directory found. Check the repository directory above.' : 'No specs here yet. Use New spec to start one.'];
+    }
+    if (!state.query.trim()) return [state.filter === 'done' ? `No done ${names} yet.` : `No active ${names}.`];
+    const other = { active: 'done', done: 'active' }[state.filter];
+    const there = other ? visibleItems(other).length : 0;
+    return [`No ${names} match.`, there ? el('button', { class: 'btn btn-chip', type: 'button', onclick: () => setFilter(other) }, `${there} ${there === 1 ? 'match' : 'matches'} in ${other === 'done' ? 'Done' : 'Active'}`) : null].filter(Boolean);
 }
 
 function renderChildren() {
@@ -379,7 +398,7 @@ function renderRepositorySettings() {
         || ['selected', 'bound'].includes(snapshot.rootSource)
         || Boolean(snapshot.boundSession)
         || (snapshot.coordinatedSessions ?? []).length > 0;
-    const open = needed || state.repositoryOpen;
+    const open = state.repositoryOpen ?? needed;
     els.repositorySettings.hidden = !open;
     els.repositoryToggle.setAttribute('aria-expanded', String(open));
     // An empty form would still draw its padding and border as a blank bar.
@@ -414,7 +433,7 @@ function renderConstitution() {
         el('button', {
             class: 'btn btn-quiet',
             type: 'button',
-            title: 'Sends the stock constitution command to the chat',
+            title: 'Sends the standard constitution command to Copilot',
             onclick: async (e) => {
                 const button = e.currentTarget;
                 button.disabled = true;
@@ -465,14 +484,14 @@ function renderBoard() {
     $('count-active').textContent = open;
     $('count-done').textContent = items.length - open;
     $('count-all').textContent = items.length;
-    els.repoLine.textContent = `Spec board · ${state.snapshot.repoName} · ${active} active of ${specs.length}`;
+    els.repoLine.textContent = `${state.snapshot.repoName} · ${active} active of ${count(specs.length, 'spec')}`;
     els.repoLine.title = state.snapshot.root;
     if (document.activeElement !== els.repositoryRoot) els.repositoryRoot.value = state.snapshot.root;
     els.repositoryWarning.hidden = !state.snapshot.missingSpecDirectories;
     els.repositoryFollow.hidden = !['selected', 'bound'].includes(state.snapshot.rootSource);
     els.repositoryFollow.textContent = state.snapshot.boundSession ? `Disconnect from ${state.snapshot.boundSession.name}` : 'Follow session';
     els.repositoryFollow.title = state.snapshot.boundSession ? 'Stop showing the bound session and go back to this chat\'s own directory' : 'Drop the chosen directory and follow this session';
-    els.repoLine.textContent += state.snapshot.boundSession ? ` · from ${state.snapshot.boundSession.name}` : '';
+    els.repoLine.textContent += `${state.snapshot.boundSession ? ` · from ${state.snapshot.boundSession.name}` : ''} · Follow each spec and send its next step to Copilot`;
     els.repositoryWarning.textContent = `No spec directory found in ${state.snapshot.root}. Choose the repository containing your specs.`;
     renderConstitution();
     renderHealth();
@@ -482,11 +501,8 @@ function renderBoard() {
 
     const shown = visibleItems();
     els.listEmpty.hidden = shown.length > 0;
-    els.listEmpty.textContent = state.kind !== 'spec' ? `No ${KINDS[state.kind][1]} match.` : specs.length === 0
-        ? state.snapshot.missingSpecDirectories
-            ? 'No spec directory found. Check the repository directory above.'
-            : 'No specs here yet. Use New spec to start one.'
-        : 'No specs match.';
+    els.listEmpty.replaceChildren(...(shown.length ? [] : emptyList()));
+    const focused = els.list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
     els.list.replaceChildren(...shown.map(spec => el('li', {},
         el('button', {
             class: 'spec-card',
@@ -503,37 +519,38 @@ function renderBoard() {
             miniRail(spec),
             spec.tasks && spec.tasks.total > 0 ? el('span', { class: 'card-tasks', title: 'Tasks done' }, `${spec.tasks.checked}/${spec.tasks.total}`) : null,
             el('span', { class: 'card-time', title: cardTime(spec) ?? '' }, relativeTime(cardTime(spec))))))));
+    if (focused) els.list.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
 // A checkout resets file times, so they stand in for activity only on a spec with no run record.
 const cardTime = spec => spec.lastActivity ?? (spec.hasContext ? null : spec.updatedAt);
 
-/** The commands this spec's buttons send: its own workflow's family, else the workspace's. */
-function specCommands() {
-    return {
-        commandSet: state.detail?.commandSet ?? state.snapshot.commandSet,
-        commands: state.detail?.commands ?? state.snapshot.commands,
-    };
-}
-
 function nextAction(spec) {
-    const { commands } = specCommands();
+    const { commands } = state.detail;
     if (spec.planQuestion) return { title: 'The plan waits for your answer', why: spec.planQuestion.question, command: null };
     if (spec.split && !spec.done) return { title: 'This spec is split into slices', why: 'Each slice runs its own steps. Open the next one from the Roadmap on the Overview.', command: null };
-    if (spec.checksRunning) return { title: 'All tasks done', why: 'Checks and review still running. If the run stopped, resume it or mark the spec complete.', command: commands.includes('resume') ? 'resume' : null, label: 'Resume' };
-    const running = STEPS.find(s => spec.steps[s] === 'in-progress');
+    const canResume = commands.includes('resume');
+    if (spec.checksRunning) return { title: 'All tasks done', why: 'Checks and review still running. If the run stopped, resume it or mark the spec complete.', command: canResume ? 'resume' : null, label: 'Resume', again: true };
     // A build of one part ended: implement is still open and has a next step.
-    if (running && running !== 'specify' && !spec.next) {
-        return { title: `${STEP_LABELS[running]} is running`, why: 'Watch the pipeline move here, or pick the run back up if it stopped.', command: commands.includes('resume') ? 'resume' : running, label: commands.includes('resume') ? 'Resume' : `Run ${running}` };
+    const running = spec.converging ? 'converge' : STEPS.find(s => spec.steps[s] === 'in-progress' && !spec.next);
+    if (running) {
+        // Specify has no button of its own: it starts from New spec.
+        const command = canResume ? 'resume' : running === 'specify' ? null : running;
+        return {
+            title: `${STEP_LABELS[running]} is running`,
+            why: `If the run stopped, ${canResume ? 'resume it' : command ? `run ${running} again` : 'start it again from New spec'}.`,
+            command,
+            label: canResume ? 'Resume' : `Run ${running} again`,
+            again: true,
+        };
     }
-    if (spec.converging) return { title: 'Converge is running', why: STEP_WHY.converge, command: 'converge', label: 'Run converge again' };
     // Specify starts from New spec, so an unwritten spec still leads to plan here.
-    const pending = running === 'specify' || spec.next === 'specify' ? 'plan' : spec.next;
+    const pending = spec.next === 'specify' ? 'plan' : spec.next;
     if (pending) {
         const open = pending === 'implement' && spec.steps.implement !== 'not-started' ? spec.tasks.total - spec.tasks.checked : 0;
         return { title: open ? `${open} ${open === 1 ? 'task is' : 'tasks are'} still open` : `Next: ${STEP_LABELS[pending]}`, why: STEP_WHY[pending], command: pending, label: `Run ${pending}` };
     }
-    return { title: 'This spec is finished', why: `Every step ran.${commands.includes('doctor') ? ' Ask the doctor if anything looks off.' : ''}`, command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
+    return { title: 'This spec is finished', why: `Every step ran.${commands.includes('doctor') ? ' Run doctor if anything looks off.' : ''}`, command: commands.includes('doctor') ? 'doctor' : null, label: 'Run doctor' };
 }
 
 async function run(command, button, answer, words = {}) {
@@ -542,7 +559,7 @@ async function run(command, button, answer, words = {}) {
     button.disabled = true;
     try {
         const result = await api('/api/run', { spec: spec.id, command, answer, ...words });
-        if (state.saying?.command === command) say(null);
+        if (state.saying?.command === command) unsay();
         if (result.sent) {
             button.classList.add('sent');
             setTimeout(() => button.classList.remove('sent'), 2400);
@@ -555,13 +572,16 @@ async function run(command, button, answer, words = {}) {
     }
 }
 
-function renderRail(spec) {
-    const mark = (step, i) => ({ completed: '✓', waiting: '?' })[stateOf(spec, step)] ?? String(i + 1);
-    return el('ol', { class: 'rail', 'aria-label': 'Pipeline' }, STEPS.map((step, i) => el('li', { dataset: { state: stateOf(spec, step) } },
-        el('span', { class: 'rail-node', 'aria-hidden': 'true' }, mark(step, i)),
+/** The steps with where each stands: how long a finished one took, when it was measured. Converge joins once it is next, running or has run. */
+function renderRail(spec, facts) {
+    const converge = spec.converging ? 'in-progress' : spec.next === 'converge' ? 'not-started' : facts.converged ? 'completed' : null;
+    const at = step => (step === 'converge' ? converge : stateOf(spec, step));
+    const says = step => (at(step) === 'completed' && facts.labels[step]) || (step === 'implement' && at(step) !== 'completed' && facts.round) || BADGE_LABELS[at(step)];
+    return el('ol', { class: 'rail', 'aria-label': 'Pipeline' }, [...STEPS, ...(converge ? ['converge'] : [])].map((step, i) => el('li', { dataset: { state: at(step) } },
+        el('span', { class: 'rail-node', 'aria-hidden': 'true' }, ({ completed: '✓', waiting: '?' })[at(step)] ?? String(i + 1)),
         el('span', { class: 'sb-rail-label' }, STEP_LABELS[step]),
-        el('span', { class: 'rail-state' }, BADGE_LABELS[stateOf(spec, step)]),
-        el('span', { class: 'sr-only' }, `: ${BADGE_LABELS[stateOf(spec, step)]}`))));
+        el('span', { class: 'rail-state', 'aria-hidden': 'true' }, says(step)),
+        el('span', { class: 'sr-only' }, `: ${BADGE_LABELS[at(step)]}${says(step) === BADGE_LABELS[at(step)] ? '' : `, ${says(step)}`}`))));
 }
 
 /** One button per answer the plan offers, and a line for the person's own words. */
@@ -583,9 +603,17 @@ function answerForm({ id, planQuestion }) {
 
 /** Open a small form, or close it with null; the page is drawn again around it. */
 function say(form) {
-    state.saying = form;
+    state.saying = form && Object.assign(state.sayDrafts[draftKey(form)] ??= {}, form);
     renderDetail();
     if (form) els.detail.querySelector('.say [name=words]')?.focus();
+}
+
+const draftKey = ({ command, step, result }) => `${state.selected} ${command ?? `${step} ${result}`}`;
+
+/** Close the open form and forget what was typed in it. */
+function unsay() {
+    if (state.saying) delete state.sayDrafts[draftKey(state.saying)];
+    say(null);
 }
 
 const sayLabel = (text, field) => el('label', {}, text, field);
@@ -597,7 +625,7 @@ function sayForm({ label, submit, required = false, onsubmit }, ...fields) {
     return el('form', {
         class: 'say',
         'aria-label': submit,
-        onkeydown: (e) => { if (e.key === 'Escape') say(null); },
+        onkeydown: (e) => { if (e.key === 'Escape') unsay(); },
         onsubmit: (e) => {
             e.preventDefault();
             if (!required || words.value.trim()) onsubmit(e.currentTarget.querySelector('[type=submit]'));
@@ -606,16 +634,16 @@ function sayForm({ label, submit, required = false, onsubmit }, ...fields) {
     fields,
     sayLabel(label, words),
     el('div', { class: 'say__buttons' },
-        el('button', { class: 'btn btn-quiet', type: 'button', onclick: () => say(null) }, 'Cancel'),
+        el('button', { class: 'btn btn-quiet', type: 'button', onclick: unsay }, 'Cancel'),
         el('button', { class: 'btn btn-primary', type: 'submit' }, submit)));
 }
 
 const TAKES_WORDS = new Set(['plan', 'tasks', 'implement']);
 
-/** The step's button, with an arrow that opens the form for a line of guidance, as in VS Code. */
-function stepButton({ command, label }) {
-    const button = el('button', { class: 'btn btn-primary', type: 'button', onclick: (e) => run(command, e.currentTarget) }, label);
-    if (!TAKES_WORDS.has(command)) return button;
+/** The step's button, with an arrow that opens the form for a line of guidance, as in VS Code. A running step's is quiet: sending it again is for a run that stopped. */
+function stepButton({ command, label, again }) {
+    const button = el('button', { class: again ? 'btn' : 'btn btn-primary', type: 'button', 'data-keep': 'step', onclick: (e) => run(command, e.currentTarget, undefined, { again }) }, label);
+    if (again || !TAKES_WORDS.has(command)) return button;
     const open = state.saying?.command === command;
     const arrow = el('button', {
         class: 'btn btn-primary',
@@ -629,9 +657,9 @@ function stepButton({ command, label }) {
     return el('span', { class: 'btn-split' }, button, arrow);
 }
 
-function sayMore({ command, label }) {
+function sayMore({ command, label, again }) {
     const form = state.saying;
-    if (!form || form.command !== command) return null;
+    if (again || !form || form.command !== command) return null;
     const parts = command === 'implement' ? state.detail.parts ?? [] : [];
     const part = el('select', { 'data-keep': 'part', onchange: () => { form.part = part.value; } },
         el('option', { value: '' }, 'Everything that is open'),
@@ -643,32 +671,29 @@ function sayMore({ command, label }) {
 
 function renderNext(spec) {
     const next = nextAction(spec);
-    const { commandSet, commands } = specCommands();
-    const primary = next.command ? stepButton(next) : null;
+    const { commands, sends } = state.detail;
+    const says = command => (sends[command] ? `Sends ${sends[command]} to Copilot` : 'Sends a question to Copilot');
     const more = SECONDARY
         .filter(([command]) => command === 'ask' || commands.includes(command))
         .filter(([command]) => command !== next.command && !(command === 'resume' && (spec.done || spec.split)) && !(command === 'mark-complete' && (spec.done || (spec.steps.implement !== 'completed' && !spec.checksRunning))))
-        .map(([command, label, title]) => el('button', { class: 'btn btn-chip', type: 'button', title, onclick: (e) => run(command, e.currentTarget) }, label));
+        .map(([command, label, title]) => el('button', { class: 'btn btn-chip', type: 'button', title: `${title} ${says(command)}.`, onclick: (e) => run(command, e.currentTarget) }, label));
     const questions = spec.openQuestions ?? 0;
     if (questions > 0 && commands.includes('clarify')) {
-        more.unshift(el('button', { class: 'btn btn-chip', type: 'button', title: 'Answer the spec\'s open questions', onclick: (e) => run('clarify', e.currentTarget) },
+        more.unshift(el('button', { class: 'btn btn-chip', type: 'button', title: `Answer the spec's open questions. ${says('clarify')}.`, onclick: (e) => run('clarify', e.currentTarget) },
             `Clarify · ${questions} open question${questions === 1 ? '' : 's'}`));
     }
-    const pattern = state.detail?.commandHint ?? (commandSet === 'companion' ? '/speckit.companion.<step>' : '/speckit.<step>');
-    const hint = installHint('card');
-    const stockNote = commandSet === 'companion' || hint
-        ? null
-        : state.snapshot.commandSet === 'companion' ? ' This spec uses the Spec Kit workflow, so it runs the standard commands.' : ' Stock Spec Kit commands: SpecKit Companion is not installed in this workspace.';
+    // An answer goes to the plan step.
+    const sent = sends[next.command ?? (spec.planQuestion ? 'plan' : null)];
+    const sendLine = sent ? el('p', { class: 'next-sends' }, 'Sends ', el('code', {}, sent), ' to Copilot') : null;
     return el('section', { class: 'next', 'aria-label': 'Next step' },
         el('div', { class: 'next-main' },
             el('div', { class: 'next-copy' }, el('p', { class: 'next-title' }, next.title), el('p', { class: 'next-why' }, next.why)),
-            primary),
+            next.command ? el('div', { class: 'next-act' }, stepButton(next), sendLine) : null),
         sayMore(next),
         spec.planQuestion ? answerForm(spec) : null,
+        spec.planQuestion ? sendLine : null,
         el('div', { class: 'next-more' }, more),
-        el('p', { class: 'command-hint' }, 'Buttons send ', el('code', {}, `${pattern} ${spec.id}`), ' to the chat.',
-            stockNote ? el('span', { class: 'command-hint__stock' }, stockNote) : null),
-        hint);
+        installHint('card'));
 }
 
 function tabsFor(detail) {
@@ -735,6 +760,7 @@ function renderPanel(detail, tabId) {
 async function markStep(row, result, note) {
     try {
         await api('/api/verify', { spec: state.detail.spec.id, step: Number(row.dataset.step), line: Number(row.dataset.line), result, note });
+        if (state.saying) delete state.sayDrafts[draftKey(state.saying)];
         state.saying = null;
     } catch (error) {
         toast(`Could not mark the step: ${error.message}`);
@@ -811,16 +837,18 @@ function renderActivity(detail) {
         return el('div', { class: 'doc-missing' }, detail.spec.hasContext ? 'No history recorded yet.' : 'No run record. This spec was written without SpecKit Companion capture.');
     }
     const entries = [...detail.history].reverse().slice(0, 80);
-    return el('ol', { class: 'timeline', 'aria-label': 'Run history, newest first' }, entries.map(entry => el('li', { dataset: { kind: entry.kind ?? '' } },
+    const { time, note } = detail.rail;
+    return el('div', {}, time ? el('p', { class: 'run-time' }, el('strong', {}, time), note ? ` · ${note}` : null) : null, el('ol', { class: 'timeline', 'aria-label': 'Run history, newest first' }, entries.map(entry => el('li', { dataset: { kind: entry.kind ?? '' } },
         el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
         el('span', { class: 'tl-text' }, historyLine(entry), entry.by ? el('span', { class: 'tl-by' }, ` · by ${entry.by}`) : null),
-        el('time', { class: 'tl-time', datetime: entry.at, title: new Date(entry.at).toLocaleString() }, relativeTime(entry.at)))));
+        el('time', { class: 'tl-time', datetime: entry.at, title: new Date(entry.at).toLocaleString() }, relativeTime(entry.at))))));
 }
 
 const tabBar = tabs => el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Documents' }, tabs.map(tab => el('button', {
     class: 'tab',
     type: 'button',
     role: 'tab',
+    'data-keep': `tab ${tab.id}`,
     'aria-selected': tab.id === state.tab ? 'true' : 'false',
     onclick: () => {
         state.tab = tab.id;
@@ -842,10 +870,8 @@ const REPORT_STEPS = {
 
 async function runReport(id, button) {
     if (id === 'idea.createSpec') {
-        els.newSpec.hidden = false;
-        els.newSpecToggle.setAttribute('aria-expanded', 'true');
         els.newSpecText.value = [els.newSpecText.value.trim(), state.detail.specDescription].filter(Boolean).join('\n\n');
-        els.newSpecText.focus();
+        openNewSpec(true);
         return;
     }
     button.disabled = true;
@@ -868,7 +894,7 @@ function renderReportNext({ report, actions, off }) {
             el('div', { class: 'next-copy' },
                 el('p', { class: 'next-title' }, main ? `Next: ${title}` : report.done ? `This ${report.kind} is finished` : report.statusLabel),
                 el('p', { class: 'next-why' }, off ? `Its commands are turned off here. Run specify extension enable ${off} to use them.` : why ?? (report.done ? 'Nothing is left to do.' : 'Read the assessment first.'))),
-            main ? button(main, 'btn-primary') : null),
+            main ? el('div', { class: 'next-act' }, button(main, 'btn-primary'), main.id === 'idea.createSpec' ? null : el('p', { class: 'next-sends' }, 'Sends to Copilot')) : null),
         actions.length > (main ? 1 : 0) ? el('div', { class: 'next-more' }, actions.filter(action => action !== main).map(action => button(action, 'btn-chip'))) : null);
 }
 
@@ -880,6 +906,7 @@ function renderReport(detail) {
     // The page's own heading stands above, so the document's first one stays hidden, as on a recorded spec.
     document.body.dataset.hasSpecContext = 'true';
     const { scrollTop } = els.detail;
+    const focused = els.detail.contains(document.activeElement) && document.activeElement.dataset.keep;
     state.shown = null;
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },
         el('div', {},
@@ -891,6 +918,7 @@ function renderReport(detail) {
         tabBar(tabs),
         el('div', { class: 'panel', role: 'tabpanel' }, renderPanel(detail, state.tab))));
     els.detail.scrollTop = scrollTop;
+    if (focused) els.detail.querySelector(`[data-keep="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
 function renderDetail() {
@@ -920,14 +948,14 @@ function renderDetail() {
         el('h2', {}, spec.title),
         el('div', { class: 'head-pills' },
             statusPill(spec),
-            spec.workflow ? el('span', { class: 'pill tier-muted', title: 'Workflow' }, spec.workflow) : null,
+            spec.workflow ? el('span', { class: 'pill tier-muted', title: 'Workflow' }, WORKFLOW_NAMES[spec.workflow] ?? spec.workflow) : null,
             detail.pullRequest ? el('a', { class: 'pill tier-info', href: detail.pullRequest.url, target: '_blank', rel: 'noopener', title: detail.pullRequest.url }, `Pull request${detail.pullRequest.number ? ` #${detail.pullRequest.number}` : ''}`) : null,
-            spec.pendingReviews ? el('span', { class: 'pill tier-review', title: 'Review comments not applied yet' }, `${spec.pendingReviews} review ${spec.pendingReviews === 1 ? 'note' : 'notes'}`) : null,
+            spec.pendingReviews ? el('span', { class: 'pill tier-review', title: 'Review comments not applied yet' }, count(spec.pendingReviews, 'review comment')) : null,
             spec.lastActivity ? el('span', { class: 'pill tier-muted', title: spec.lastActivity }, `active ${relativeTime(spec.lastActivity)}`) : null));
 
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },
         head,
-        renderRail(spec),
+        renderRail(spec, detail.rail),
         renderNext(spec),
         (detail.staleNotes ?? []).length ? el('div', { class: 'stale-notes', role: 'status' }, detail.staleNotes.map(note => el('p', { class: 'stale-note' }, note))) : null,
         tabBar(tabs),
@@ -935,7 +963,7 @@ function renderDetail() {
     restoreStates(picked);
     els.detail.scrollTop = scrollTop;
     // A redraw while someone types gives them the field back.
-    const field = typing && els.detail.querySelector(`[data-keep="${typing}"]`);
+    const field = typing && els.detail.querySelector(`[data-keep="${CSS.escape(typing)}"]`);
     if (field) {
         field.focus({ preventScroll: true });
         if (caret != null) field.setSelectionRange(caret, caret);
@@ -1012,7 +1040,7 @@ function renderSpecifyChoices() {
     }, choice.label)));
     const hint = installHint('form');
     const blocked = specify.choices.find(c => !c.available);
-    els.newSpecHint.textContent = blocked && !hint ? blocked.reason : WORKFLOW_NOTES[state.workflow];
+    els.newSpecHint.textContent = `${blocked && !hint ? blocked.reason : WORKFLOW_NOTES[state.workflow]} Sends to Copilot.`;
     els.newSpecInstall.replaceChildren(...(hint ? [hint] : []));
     els.newSpecInstall.hidden = !hint;
 }
@@ -1024,6 +1052,7 @@ function applySnapshot(snapshot) {
         state.shown = null;
         state.detailRequest++;
         state.kind = 'spec';
+        state.repositoryOpen = null;
         state.query = '';
         els.search.value = '';
     }
@@ -1100,8 +1129,7 @@ els.refresh.addEventListener('click', async () => {
     void els.refresh.offsetWidth;
     els.refresh.classList.add('spinning');
     try {
-        const { count } = await api('/api/refresh', {});
-        toast(`Re-read ${count} specs`);
+        toast(`Re-read ${count((await api('/api/refresh', {})).count, 'spec')}`);
     } catch (error) {
         toast(`Refresh failed: ${error.message}`);
     }
@@ -1112,7 +1140,7 @@ els.repositoryForm.addEventListener('submit', async (event) => {
     try {
         const result = await api('/api/root', { root: els.repositoryRoot.value.trim() });
         els.repositoryRoot.blur();
-        toast(`Scanning ${result.root}: ${result.count} specs`);
+        toast(`Scanning ${result.root}: ${count(result.count, 'spec')}`);
     } catch (error) {
         toast(`Could not select repository: ${error.message}`);
     }
@@ -1124,7 +1152,7 @@ els.repositoryBrowse.addEventListener('click', async () => {
         const result = await api('/api/root/browse', {});
         if (!result.cancelled) {
             els.repositoryRoot.value = result.root;
-            toast(`Scanning ${result.root}: ${result.count} specs`);
+            toast(`Scanning ${result.root}: ${count(result.count, 'spec')}`);
         }
     } catch (error) {
         toast(`Could not browse repositories: ${error.message}`);
@@ -1162,27 +1190,33 @@ els.repositoryToggle.addEventListener('click', () => {
     if (state.repositoryOpen) els.repositoryRoot.focus();
 });
 
-els.newSpecToggle.addEventListener('click', () => {
-    const open = els.newSpec.hidden;
+/** What was typed stays in the closed form for the next time it opens. */
+function openNewSpec(open) {
     els.newSpec.hidden = !open;
     els.newSpecToggle.setAttribute('aria-expanded', String(open));
-    if (open) els.newSpecText.focus();
-});
+    (open ? els.newSpecText : els.newSpecToggle).focus();
+}
+
+els.newSpecToggle.addEventListener('click', () => openNewSpec(els.newSpec.hidden));
+els.newSpecCancel.addEventListener('click', () => openNewSpec(false));
+els.newSpec.addEventListener('keydown', (event) => { if (event.key === 'Escape') openNewSpec(false); });
 
 els.newSpec.addEventListener('submit', async (event) => {
     event.preventDefault();
     const description = els.newSpecText.value.trim();
-    if (!description) return;
+    if (!description || els.newSpecSubmit.disabled) return;
+    els.newSpecSubmit.disabled = true;
     try {
         const result = await api('/api/specify', { description, workflow: state.workflow });
         if (result.sent) {
             els.newSpecText.value = '';
-            els.newSpec.hidden = true;
-            els.newSpecToggle.setAttribute('aria-expanded', 'false');
+            openNewSpec(false);
         }
         await reportSend(result);
     } catch (error) {
         toast(`Could not send: ${error.message}`);
+    } finally {
+        els.newSpecSubmit.disabled = false;
     }
 });
 

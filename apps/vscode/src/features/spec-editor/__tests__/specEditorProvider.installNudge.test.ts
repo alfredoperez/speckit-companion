@@ -15,6 +15,7 @@ jest.mock('../../../ai-providers', () => ({
 jest.mock('../../../ai-providers/aiProvider', () => ({
     formatCommandForProvider: (c: string) => c,
     dispatchRoot: (root: string | undefined) => root,
+    getProviderDisplayName: () => 'Claude Code',
 }));
 
 import { buildWorkflowChoices } from '../../workflows';

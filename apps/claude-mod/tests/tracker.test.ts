@@ -59,7 +59,7 @@ test('has three tabs on the hotkeys 1, 2 and 3', async ($, on) => {
   for (const key of ['tab-overview', 'tab-specs', 'tab-run']) {
     await ui.press({ key })
     expect((await ui.find({ type: 'Text', text: 'Demo — Tasked' })).props.bold).toBe(true)
-    expect(await ui.find({ type: 'Text', text: '_02_demo-tasked · Ready to Implement' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: '_02_demo-tasked · Tasks Created' })).toBeDefined()
   }
 })
 

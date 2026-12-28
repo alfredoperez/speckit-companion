@@ -8,6 +8,10 @@ Changes to the **Claude Code mod** are listed here. It is versioned on its own i
 
 - **See which workflow ran.** The **Overview** names the workflow, such as `turbo`, that built your spec. <!-- area: overview -->
 
+### Changed
+
+- **The same status words as VS Code.** A spec with its tasks written reads **Tasks Created**. <!-- area: pipeline -->
+
 ## [0.44.0] - 2026-12-27
 
 ### Added

@@ -141,7 +141,7 @@ function LoopIcon() {
 
 type Converge = NonNullable<ViewerState['converge']>;
 
-function convergePill(c: ViewerState['converge']): { tone: 'gaps' | 'clean'; label: string } | null {
+export function convergePill(c:ViewerState['converge']): { tone: 'gaps' | 'clean'; label: string } | null {
     if (!c) return null;
     const latest = c.passes[c.passes.length - 1]!;
     if (c.outcome === 'gaps') {
@@ -155,7 +155,7 @@ function convergePill(c: ViewerState['converge']): { tone: 'gaps' | 'clean'; lab
 }
 
 /** The implement round converge sent the spec back to, while its added tasks are open. */
-function waitingRound(c: ViewerState['converge']): string | null {
+export function waitingRound(c:ViewerState['converge']): string | null {
     if (!c || c.outcome !== 'gaps' || c.openAdded === 0) return null;
     const round = c.passes.filter(p => p.outcome === 'gaps').length + 1;
     const done = c.addedTasks.length - c.openAdded;

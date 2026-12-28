@@ -47,7 +47,7 @@ await build({
     stdin: {
         contents: [
             "export { checksStillRunning, deriveStepHistory, deriveTimingSummary } from './packages/viewer/src/core/stepHistoryDerivation';",
-            "export { CHECKS_RUNNING } from './packages/viewer/src/core/statuses';",
+            "export { CHECKS_RUNNING, formatStatusLabel } from './packages/viewer/src/core/statuses';",
             "export { formatElapsed } from './packages/viewer/src/core/relativeTime';",
             "export { countTaskCheckboxes } from './packages/viewer/src/core/taskCheckboxes';",
             "export { clarificationsIn } from './packages/viewer/src/core/clarificationsIn';",

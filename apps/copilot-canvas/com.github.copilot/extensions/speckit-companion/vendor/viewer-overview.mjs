@@ -3542,6 +3542,8 @@ function renderDossier(state) {
   );
 }
 export {
+  convergePill,
   renderDossier,
-  renderReportPage
+  renderReportPage,
+  waitingRound
 };

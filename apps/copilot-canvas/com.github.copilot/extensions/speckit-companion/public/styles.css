@@ -123,18 +123,13 @@ a.btn { text-decoration: none; }
 }
 /* The repository and session controls sit in the form's grid as if unwrapped; [hidden] still removes them. */
 .repository-settings { display: contents; }
-.new-spec-workflow { max-width: 320px; }
-.new-spec-workflow button:disabled {
-    color: var(--text-muted);
-    background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--border) 70%, transparent) 5px 6px);
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-.new-spec-hint { margin: 0; color: var(--text-body); font-size: 12px; }
-.new-spec-row { display: flex; gap: 8px; align-items: flex-start; }
+.new-spec-workflow { flex: 0 1 280px; }
+.new-spec-workflow button:disabled { color: var(--text-muted); cursor: not-allowed; }
+.new-spec-hint { flex: 1 1 240px; margin: 0; color: var(--text-body); font-size: 12px; }
+.new-spec-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.new-spec-row .search { flex: 1 1 260px; width: auto; min-width: 0; }
 .new-spec textarea {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     resize: vertical;
     padding: 6px 8px;
     border: 1px solid var(--border);
@@ -198,18 +193,18 @@ a.btn { text-decoration: none; }
 /* The board answers no question from a report, so it offers no Answer. */
 #markdown-content .rp-question__act { display: none; }
 .segmented button[aria-checked="true"] { background: var(--bg-inset); color: var(--text-primary); font-weight: 600; }
-.count { font-variant-numeric: tabular-nums; color: var(--text-muted); font-weight: 400; }
+.count { font-variant-numeric: tabular-nums; color: var(--text-body); font-weight: 400; }
 
 .spec-list {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     margin: 0;
-    padding: 8px;
+    padding: 8px 12px;
     list-style: none;
 }
 .spec-list:empty { flex: 0; padding: 0; }
-.list-empty { margin: 0; padding: 32px 16px; color: var(--text-muted); text-align: center; }
+.list-empty { display: grid; justify-items: center; gap: 10px; margin: 0; padding: 32px 16px; color: var(--text-body); text-align: center; }
 
 .spec-card {
     display: grid;
@@ -237,10 +232,12 @@ a.btn { text-decoration: none; }
     color: var(--text-primary);
     font-weight: 500;
 }
-.card-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
-.card-meta .mini-rail { flex: 1; }
+.card-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-body); }
+.card-meta .mini-rail { flex: 1; margin-right: auto; }
 .card-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card-tasks, .card-time { flex: none; font-variant-numeric: tabular-nums; }
+/* The age keeps one width, so the task counts line up from row to row. */
+.card-tasks, .card-time { flex: none; font-variant-numeric: tabular-nums; text-align: right; }
+.card-time { min-width: 8ch; }
 
 /* ---------- pills ---------- */
 
@@ -259,15 +256,14 @@ a.btn { text-decoration: none; }
 }
 .pill:is(.tier-info, .tier-active) { background: var(--info-subtle); color: var(--info); }
 .pill.tier-waiting { background: var(--warning-subtle); color: var(--warning); }
-.pill.tier-success { background: var(--success-subtle); color: var(--success); }
-.pill.tier-done { background: var(--accent-subtle); color: var(--accent); }
+/* One green for done, the rail's; the ink is mixed darker to read at this size. */
+.pill:is(.tier-success, .tier-done) { background: var(--accent-subtle); color: color-mix(in srgb, var(--accent) 70%, var(--text-primary)); }
 .pill.tier-review { background: var(--review-subtle); color: var(--review-ink); }
-.pill.tier-muted { background: var(--bg-inset); color: var(--text-muted); }
 
 /* ---------- mini rail ---------- */
 
 .mini-rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-width: 64px; max-width: 120px; }
-.mini-rail span { height: 4px; border-radius: 2px; background: var(--bg-inset); }
+.mini-rail span { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 75%, var(--bg-primary)); }
 .mini-rail span[data-state="completed"] { background: var(--accent); }
 .mini-rail span[data-state="in-progress"] { background: var(--info); animation: pulse 1.6s ease-in-out infinite; }
 
@@ -307,8 +303,9 @@ a.btn { text-decoration: none; }
 /* pipeline rail */
 .rail {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    margin: 20px 0 16px;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    margin: 14px 0 12px;
     padding: 0;
     list-style: none;
 }
@@ -341,30 +338,30 @@ a.btn { text-decoration: none; }
 .rail li[data-state="waiting"] .rail-node { border-color: var(--warning); color: var(--warning); }
 .sb-rail-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .rail li[data-state="not-started"] .sb-rail-label { color: var(--text-body); }
-.rail-state { font-size: 11.5px; color: var(--text-muted); }
+.rail-state { font-size: 12px; color: var(--text-body); font-variant-numeric: tabular-nums; }
 
 /* next action */
 .detail-inner > div + .next { margin-top: 16px; }
 .next {
     display: grid;
-    gap: 12px;
-    padding: 14px 16px;
+    gap: 8px;
+    padding: 10px 14px;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--bg-secondary);
 }
-.next-main { display: flex; align-items: center; gap: 12px; }
-.next-copy { flex: 1; min-width: 0; }
+.next-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.next-copy { flex: 1 1 220px; min-width: 0; }
+.next-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; min-width: 0; }
+.next-sends { order: -1; margin: 0; font-size: 12px; color: var(--text-body); }
+.next-sends code { font: 12px var(--font-mono); overflow-wrap: anywhere; }
 .next-title { margin: 0; font-weight: 600; color: var(--text-primary); }
 .next-why { margin: 2px 0 0; font-size: 13px; color: var(--text-body); }
 .next-answer { display: flex; flex-wrap: wrap; gap: 6px; }
-.next-answer input { flex: 1; min-width: 180px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-primary); color: var(--text-primary); font: inherit; }
-.next-more { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
-.btn.sent { background: var(--success-subtle); border-color: var(--success); color: var(--success); }
-.command-hint { margin: 0; font-size: 12px; color: var(--text-muted); }
-.command-hint code { font: 12px var(--font-mono); color: var(--text-body); }
-.command-hint__stock { color: var(--warning); }
-.dossier-timing__note { margin: var(--space-2) 0 0; font-size: 12px; color: var(--text-body); }
+.next-answer input { flex: 1; min-width: 180px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); font: inherit; }
+.next-more { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn.sent { background: var(--accent-subtle); border-color: var(--accent); color: var(--text-primary); }
+.run-time { margin: 0 0 var(--space-2); font-size: 12px; color: var(--text-body); }
 .install-hint { display: grid; gap: 6px; min-width: 0; font-size: 12px; color: var(--text-body); }
 .install-hint__line { display: flex; align-items: center; flex-wrap: wrap; gap: 0 6px; margin: 0; }
 .btn-link { padding: 0; border: 0; background: none; color: var(--text-body); font: inherit; text-decoration: underline; cursor: pointer; }
@@ -394,12 +391,11 @@ a.btn { text-decoration: none; }
     top: 0;
     z-index: 1;
     display: flex;
-    gap: 2px;
-    margin: 20px 0 0;
-    overflow-x: auto;
+    flex-wrap: wrap;
+    gap: 0 2px;
+    margin: 14px 0 0;
     border-bottom: 1px solid var(--border);
     background: var(--bg-primary);
-    scrollbar-width: none;
 }
 .tab {
     flex: none;
@@ -412,7 +408,7 @@ a.btn { text-decoration: none; }
     cursor: pointer;
 }
 .tab:hover { color: var(--text-primary); }
-.tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); font-weight: 600; }
+.tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text-primary); }
 .tab .count { margin-left: 4px; }
 
 .panel { padding-top: 16px; }
@@ -435,7 +431,7 @@ a.btn { text-decoration: none; }
 .tl-by { color: var(--text-muted); }
 .tl-time { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.doc-missing { padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted); text-align: center; }
+.doc-missing { padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-body); text-align: center; }
 
 /* ---------- the viewer's document, embedded ----------
    vendor/viewer.css styles #markdown-content and .dossier exactly as the VS Code viewer does.
@@ -510,7 +506,9 @@ a.btn { text-decoration: none; }
     .back { display: inline-flex; }
     .detail-inner { padding: 16px 16px 32px; }
     .rail-state { display: none; }
-    .next-main { flex-wrap: wrap; }
+    /* Wrapped tabs would cover the document if they stayed on top. */
+    .tabs { position: static; }
+    .new-spec-hint { flex-basis: 100%; }
     .live #live-label { display: none; }
 }
 

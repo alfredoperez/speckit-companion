@@ -22,13 +22,13 @@ The board sits next to the chat in the GitHub Copilot app. It lists every spec i
 | --- | --- |
 | Spec list | Each spec's status, a four-step bar (specify, plan, tasks, implement) and its task count, most recently active first. Filter by Active, Done or All, or search by name or number. |
 | Bugs and ideas | A **Specs**, **Bugs**, **Ideas** switch above the list, once the project has a bug or an idea. A bug opens on its story and an idea on its decision, each with the button for its next step. |
-| Pipeline | The four steps of the open spec, each marked Not started, Running, Done or Waiting for you. After the last task the status reads **Checks running** until the build's checks and review end. When the plan waits for you, the card shows its question with a button per answer. |
-| Next-step card | The step that comes next and the button that runs it, with the command it sends on the line below |
+| Pipeline | The steps of the open spec, each marked Not started, Running, Done or Waiting for you. A done step shows how long it took when that was measured, and Converge joins the four once it's next. After the last task the status reads **Checks running** until the build's checks and review end. When the plan waits for you, the card shows its question with a button per answer. |
+| Next-step card | The step that comes next and the button that runs it, with the command it sends to Copilot beside it. While a step runs, the button only sends it again, for a run that stopped |
 | Constitution line | Shown while the project's constitution is missing or still the template, with a button that runs the Spec Kit constitution command. A constitution in place shows nothing |
 | Stale lines | A note under the next-step card when the plan or tasks file is older than the document before it. Also a spec or plan that changed since you reviewed it |
 | Document tabs | The spec, plan, tasks, research, data model, checklists and contracts, rendered as they are in the VS Code viewer |
 | Overview tab | The same record as [the Overview in VS Code](/docs/results/the-overview), with what converge found and which checks are out of date |
-| Activity tab | The run history, newest first |
+| Activity tab | The time recorded for the run, then its history, newest first |
 | Project health | A foldable panel under the header, shown only when something needs fixing: the Spec Kit CLI, Companion, constitution, AI agent, `node_modules` and symlinked Companion files, each with its fix. A project where all is ready shows no panel. |
 
 <YouSee>
@@ -103,7 +103,7 @@ You press one button per step and the board moves on when the agent finishes. Th
 
 <Steps>
 
-1. Press **New spec**, choose **Companion**, describe what you want and submit. When the agent finishes, the spec is in the list as **Specified** and the card offers **Run plan**.
+1. Press **New spec**, describe the feature, choose **Companion** and press **Create spec**. When the agent finishes, the spec is in the list as **Specified** and the card offers **Run plan**.
 
 2. Press **Run plan**. Plan turns to Done, and the plan, the research and the data model get a tab each.
 
@@ -123,7 +123,7 @@ What each step writes is on [The steps](/docs/steps).
 
 ## Step times without Companion
 
-Companion records every step, so the Overview has a time for each one. In a stock Spec Kit project the board reads progress from the files instead: a written spec, `plan.md` or `tasks.md` marks its step done, and ticked tasks show how far Implement is. There the Overview times only the steps you sent from the board, because a step you typed into the chat yourself has no start the board could note. When **Run converge** finds nothing left to build, the spec turns to Completed.
+Companion records every step, so the pipeline has a time for each one. In a stock Spec Kit project the board reads progress from the files instead: a written spec, `plan.md` or `tasks.md` marks its step done, and ticked tasks show how far Implement is. There the board times only the steps you sent from the board, because a step you typed into the chat yourself has no start the board could note. When **Run converge** finds nothing left to build, the spec turns to Completed.
 
 ## Known limits
 

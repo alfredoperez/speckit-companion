@@ -105,15 +105,18 @@ describe('board page', { concurrency: false }, async () => {
         if (skipWithoutChrome(t)) return;
         await page.click('.spec-card[data-id="specs/_01_demo-planned"]');
         await page.waitForSelector('.next-title:has-text("Next: Tasks")');
+        assert.equal(await page.locator('.next-sends').textContent(), 'Sends /speckit.tasks to Copilot');
+        assert.match(await page.locator('.next-more button:has-text("Ask Copilot")').getAttribute('title'), /Sends a question to Copilot/);
         await page.click('.next .btn-primary');
         await page.waitForSelector('.toast.is-visible');
         assert.equal(sent.at(-1)?.split('\n')[0], '/speckit.tasks specs/_01_demo-planned');
-        assert.match(await page.locator('.command-hint').textContent(), /uses the Spec Kit workflow/);
         assert.equal((await page.locator('#toast-msg').textContent()).trim(), 'Sent /speckit.tasks to the chat');
         assert.equal(await page.locator('#toast-prompt').isVisible(), false, 'the full prompt stays folded away');
         const box = await page.locator('#toast').boundingBox();
         assert.ok(box.height < 60, `the sent notice is one line, got ${box.height}px`);
-        await page.waitForSelector('.next .btn-primary:not(:disabled)');
+        await page.waitForSelector('.next-title:has-text("Tasks is running")');
+        await page.waitForSelector('.next-act button:has-text("Run tasks again"):not(:disabled)');
+        assert.equal(await page.locator('.next .btn-primary').count(), 0, 'a running step offers no filled button');
         await toastShown();
         await shot('04-run-sent');
         await page.locator('#toast').waitFor({ state: 'hidden', timeout: 6000 });
@@ -121,7 +124,7 @@ describe('board page', { concurrency: false }, async () => {
 
     it('keeps the short message that was sent, and its instruction file, one click away', async (t) => {
         if (skipWithoutChrome(t)) return;
-        await page.click('.next .btn-primary');
+        await page.click('.next-act button');
         await page.waitForSelector('.toast.is-visible');
         await page.click('#toast-actions button:has-text("Show prompt")');
         const prompt = page.locator('#toast-prompt');
@@ -145,7 +148,7 @@ describe('board page', { concurrency: false }, async () => {
         if (skipWithoutChrome(t)) return;
         sessionUp = false;
         try {
-            await page.click('.next .btn-primary');
+            await page.click('.next-act button');
             await page.waitForSelector('.toast.is-visible');
             assert.match(await page.locator('#toast-msg').textContent(), /^No chat session here\b.*paste it into the chat\.$/i);
             assert.ok(await page.locator('#toast-prompt').isVisible(), 'the prompt shows without a click');
@@ -177,6 +180,35 @@ describe('board page', { concurrency: false }, async () => {
         await shot('05-live-update');
     });
 
+    it('keeps the guidance typed for a spec while another one is open, and the focus on a tab that was pressed', async (t) => {
+        if (skipWithoutChrome(t)) return;
+        await page.click('.spec-card[data-id="specs/_00_demo-specified"]');
+        await page.waitForSelector('.next-title:has-text("Next: Plan")');
+        await page.click('.next-act [aria-label^="Say more"]');
+        await page.fill('.say [name=words]', 'keep the old receipt');
+        await page.click('.spec-card[data-id="specs/_02_demo-tasked"]');
+        await page.waitForSelector('.next-title:has-text("Implement")');
+        assert.equal(await page.locator('.say').count(), 0);
+        await page.click('.spec-card[data-id="specs/_00_demo-specified"]');
+        await page.waitForSelector('.next-title:has-text("Next: Plan")');
+        await page.click('.next-act [aria-label^="Say more"]');
+        assert.equal(await page.inputValue('.say [name=words]'), 'keep the old receipt');
+        await page.press('.say [name=words]', 'Escape');
+        await page.focus('.tab:has-text("Activity")');
+        await page.keyboard.press('Enter');
+        assert.match(await page.evaluate(() => document.activeElement.textContent), /^Activity/);
+    });
+
+    it('offers the finished specs a search under Active would miss', async (t) => {
+        if (skipWithoutChrome(t)) return;
+        await page.click('[data-filter="active"]');
+        await page.fill('#search', 'photo');
+        await page.click('#list-empty button:has-text("1 match in Done")');
+        assert.equal(await page.locator('.spec-card').count(), 1);
+        await page.fill('#search', '');
+        await page.click('[data-filter="active"]');
+    });
+
     it('follows the agent when it focuses a spec', async (t) => {
         if (skipWithoutChrome(t)) return;
         board.focus('_03_demo-living');
@@ -205,6 +237,10 @@ describe('board page', { concurrency: false }, async () => {
         assert.equal((await page.locator('#new-spec-workflow [aria-checked="true"]').textContent()).trim(), 'Companion');
         await page.click('#new-spec-workflow button:has-text("Spec Kit")');
         await page.fill('#new-spec-text', 'Show a footer count');
+        await page.press('#new-spec-text', 'Escape');
+        assert.equal(await page.locator('#new-spec').isVisible(), false);
+        await page.click('#new-spec-toggle');
+        assert.equal(await page.inputValue('#new-spec-text'), 'Show a footer count', 'closing the form keeps what was typed');
         await shot('08-new-spec-workflow');
         await page.click('#new-spec button[type="submit"]');
         await page.waitForSelector('.toast.is-visible');
@@ -243,7 +279,7 @@ describe('board page', { concurrency: false }, async () => {
             const states = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => [b.textContent.trim(), b.disabled, b.getAttribute('aria-disabled')]));
             assert.deepEqual(states, [['Companion', true, 'true'], ['Spec Kit', false, null], ['Auto', true, 'true']]);
             const looks = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => [getComputedStyle(b).opacity, getComputedStyle(b).cursor]));
-            assert.deepEqual(looks, [['0.6', 'not-allowed'], ['1', 'pointer'], ['0.6', 'not-allowed']]);
+            assert.deepEqual(looks, [['1', 'not-allowed'], ['1', 'pointer'], ['1', 'not-allowed']]);
             const focusable = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => { b.focus(); return document.activeElement === b; }));
             assert.deepEqual(focusable, [false, true, false], 'disabled choices take no focus');
             assert.equal((await stockPage.locator('#new-spec-workflow [aria-checked="true"]').textContent()).trim(), 'Spec Kit');
@@ -275,7 +311,6 @@ describe('board page', { concurrency: false }, async () => {
             await inForm.locator('[aria-label="Dismiss the install note"]').click();
             assert.equal(await stockPage.locator('.install-hint').count(), 0, 'dismissing hides it in both places');
             assert.match(await stockPage.locator('#new-spec-hint').textContent(), /not installed/);
-            assert.match(await stockPage.locator('.command-hint').textContent(), /Stock Spec Kit commands/);
             await stockPage.reload();
             await stockPage.waitForSelector('.next');
             assert.equal(await stockPage.locator('.install-hint').count(), 0, 'and it stays dismissed for the session');
@@ -321,7 +356,7 @@ describe('board page', { concurrency: false }, async () => {
             mkdirSync(join(stockRoot, '.specify/extensions/companion'), { recursive: true });
             stock.rescan();
             await stockPage.waitForFunction(() => document.querySelectorAll('.install-hint').length === 0);
-            assert.match(await stockPage.locator('.command-hint').textContent(), /uses the Spec Kit workflow/, 'the card follows the project, not only the spec');
+            assert.equal(await stockPage.locator('.next-sends').textContent(), 'Sends /speckit.tasks to Copilot', 'a Spec Kit spec keeps the standard commands');
         } finally {
             await context.close();
             await stock.close();
@@ -353,7 +388,7 @@ describe('board page', { concurrency: false }, async () => {
             await stockPage.waitForSelector('.next-title:has-text("Next: Tasks")');
             assert.equal((await stockPage.locator('.spec-card .pill').textContent()).trim(), 'Planned');
             assert.deepEqual(await stockPage.locator('.rail .rail-state').allTextContents(), ['Done', 'Done', 'Not started', 'Not started']);
-            assert.match(await stockPage.locator('.command-hint').textContent(), /Buttons send \/speckit-<step> specs\/001-todo-stars to the chat\./);
+            assert.equal(await stockPage.locator('.next-sends').textContent(), 'Sends /speckit-tasks to Copilot');
             if (SHOTS) await stockPage.screenshot({ path: join(SHOTS, '12-stock-run-from-files.png') });
 
             await stockPage.click('.next .btn-primary');
@@ -364,7 +399,7 @@ describe('board page', { concurrency: false }, async () => {
             assert.equal(await stockPage.locator('#toast-prompt').textContent(), stockSent.at(-1));
             assert.equal(await stockPage.locator('#toast-file').isVisible(), false, 'no instruction file for a stock run');
             assert.deepEqual(await stockPage.locator('.rail .rail-state').allTextContents(), ['Done', 'Done', 'Running', 'Not started']);
-            assert.equal((await stockPage.locator('.spec-card .pill').textContent()).trim(), 'Tasking');
+            assert.equal((await stockPage.locator('.spec-card .pill').textContent()).trim(), 'Creating Tasks');
             if (SHOTS) await stockPage.screenshot({ path: join(SHOTS, '13-stock-run-step-running.png') });
 
             writeFileSync(join(spec, 'tasks.md'), '- [ ] T001 Add the star\n');

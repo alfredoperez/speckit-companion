@@ -229,7 +229,7 @@ function CreateSpecPanel({ banner = <InstallBanner /> }: { banner?: ComponentChi
     return (
         <div class="vsc-panel">
             {banner}
-            <h2 class="vsc-panel__h">Create New Spec</h2>
+            <h2 class="vsc-panel__h">New spec</h2>
             <div class="vsc-panel__ghost">Describe what you want to build…</div>
         </div>
     );

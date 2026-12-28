@@ -117,8 +117,8 @@ describe('spec board server', () => {
 
     it('sends a short message for every command in both command sets, with the preamble in the file it names', async () => {
         const cases = [
-            ...['plan', 'tasks', 'implement'].map(command => ({ path: '/api/run', body: { spec: 'specs/_02_demo-tasked', command }, line: `/speckit.companion.${command} specs/_02_demo-tasked`, file: `.speckit-companion/prompts/${command}-_02_demo-tasked.md`, phrase: 'This command\'s body carries the full' })),
-            ...['plan', 'tasks', 'implement'].map(command => ({ path: '/api/run', body: { spec: 'specs/_01_demo-planned', command }, line: `/speckit.${command} specs/_01_demo-planned`, file: `.speckit-companion/prompts/${command}-_01_demo-planned.md`, phrase: 'Canonical statuses' })),
+            ...['plan', 'tasks', 'implement'].map(command => ({ path: '/api/run', body: { spec: 'specs/_02_demo-tasked', command, again: true }, line: `/speckit.companion.${command} specs/_02_demo-tasked`, file: `.speckit-companion/prompts/${command}-_02_demo-tasked.md`, phrase: 'This command\'s body carries the full' })),
+            ...['plan', 'tasks', 'implement'].map(command => ({ path: '/api/run', body: { spec: 'specs/_01_demo-planned', command, again: true }, line: `/speckit.${command} specs/_01_demo-planned`, file: `.speckit-companion/prompts/${command}-_01_demo-planned.md`, phrase: 'Canonical statuses' })),
             ...[['companion', 'speckit.companion.specify'], ['speckit', 'speckit.specify'], ['auto', 'speckit.companion.auto']].map(([workflow, command]) => ({ path: '/api/specify', body: { description: 'Count things', workflow }, line: `/${command} Count things`, file: null, phrase: 'SEED WRITE INSTRUCTIONS' })),
         ];
         for (const { path, body, line, file, phrase } of cases) {
@@ -143,7 +143,7 @@ describe('spec board server', () => {
     it('replaces a spec\'s older file for the same step', async () => {
         const file = join(root, '.speckit-companion/prompts/plan-_02_demo-tasked.md');
         writeFileSync(file, 'stale');
-        await call(board, '/api/run', { method: 'POST', headers: auth(), body: { spec: 'specs/_02_demo-tasked', command: 'plan' } });
+        await call(board, '/api/run', { method: 'POST', headers: auth(), body: { spec: 'specs/_02_demo-tasked', command: 'plan', again: true } });
         assert.doesNotMatch(readFileSync(file, 'utf8'), /stale/);
     });
 
@@ -389,7 +389,7 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             assert.equal(result.instructionsFile, null);
             assert.ok(!existsSync(join(root, '.speckit-companion')), 'nothing written for the run');
             const detail = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
-            assert.equal(detail.commandHint, '/speckit-<step>');
+            assert.equal(detail.sends.tasks, '/speckit-tasks');
         } finally {
             await board.close();
         }
@@ -431,14 +431,14 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             assert.equal(row().statusLabel, 'Planned', 'plan.md is there though the record never heard of a plan');
             await board.run(SPEC, 'tasks');
             assert.equal(row().steps.tasks, 'in-progress');
-            assert.equal(row().statusLabel, 'Tasking');
+            assert.equal(row().statusLabel, 'Creating Tasks');
             assert.equal(board.detail(SPEC).spec.steps.tasks, 'in-progress');
             write('tasks.md', '- [ ] T001 One\n');
             board.rescan();
             assert.equal(row().steps.tasks, 'in-progress', 'still running until the turn ends');
             board.settle(new Date(Date.now() + 90000));
             assert.equal(row().steps.tasks, 'completed');
-            assert.equal(row().statusLabel, 'Ready to Implement');
+            assert.equal(row().statusLabel, 'Tasks Created');
             const record = context();
             assert.equal(record.status, 'ready-to-implement');
             assert.equal(record.currentStep, 'tasks');
@@ -666,10 +666,11 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
         try {
             mkdirSync(join(root, SPEC, 'contracts'));
             write('contracts/api.md', '# The API\n');
-            write('contracts/openapi.yaml', 'openapi: 3.1.0\ninfo: "<b>"\n');
+            write('contracts/ui-contract.md', '# The screen\n');
+            write('contracts/openapi.yaml','openapi: 3.1.0\ninfo: "<b>"\n');
             const { documents } = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
             const contracts = documents.filter(d => d.type.startsWith('contracts/'));
-            assert.deepEqual(contracts.map(d => d.label), ['Contract: api', 'Contract: openapi']);
+            assert.deepEqual(contracts.map(d => d.label), ['Contract: api', 'Contract: openapi', 'Contract: ui']);
             assert.match(contracts[1].html, /<pre[\s\S]*openapi: 3\.1\.0/);
             assert.doesNotMatch(contracts[1].html, /<b>/);
         } finally {
@@ -837,27 +838,27 @@ describe('a stock Spec Kit project, with no Companion writer anywhere', () => {
             await board.run(SPEC, 'tasks');
             write('tasks.md', '- [ ] T001 One\n');
             board.settle(new Date(Date.now() + 90000));
-            assert.equal(row().statusLabel, 'Ready to Implement');
+            assert.equal(row().statusLabel, 'Tasks Created');
             assert.deepEqual(context(), STALE);
             const detail = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
-            assert.match(detail.overviewHtml, /Time recorded for 0 of 4 steps/);
-            assert.match(detail.overviewHtml, /No step has a time\. The board times a step it sends, from the send to the end of that chat turn\./);
-            assert.doesNotMatch(detail.overviewHtml, /dossier-timing__duration|is-in-flight/);
+            assert.equal(detail.rail.time, 'Time recorded for 0 of 4 steps');
+            assert.equal(detail.rail.note, 'No step has a time. The board times a step it sends, from the send to the end of that chat turn.');
+            assert.deepEqual(detail.rail.labels, {});
         } finally {
             await board.close();
         }
     });
 
-    it('says on the Overview what a board-kept time measures', async () => {
+    it('says what a board-kept time measures', async () => {
         const { board, write } = await open({ record: SPECIFIED });
         try {
             await board.run(SPEC, 'tasks');
             write('tasks.md', '- [ ] T001 One\n');
             board.settle(new Date(Date.now() + 90000));
             const detail = JSON.parse((await call(board, `/api/spec?id=${SPEC}`, { headers: { 'x-speckit-token': board.token } })).body);
-            assert.match(detail.overviewHtml, /Timed by the board: from the moment it sent a step to the end of that chat turn\. A step run any other way has no time\./);
-            assert.match(detail.overviewHtml, /Time recorded for 2 of 4 steps/);
-            assert.match(detail.overviewHtml, /Specify<\/span><span class="dossier-timing__duration">1m 41s/);
+            assert.equal(detail.rail.note, 'Timed by the board: from the moment it sent a step to the end of that chat turn. A step run any other way has no time.');
+            assert.equal(detail.rail.time, 'Time recorded for 2 of 4 steps');
+            assert.equal(detail.rail.labels.specify, '1m 41s');
         } finally {
             await board.close();
         }
@@ -999,7 +1000,7 @@ describe('a Companion project where the agent wrote the document and never close
             writeFileSync(join(root, '.specify/templates/plan-template.md'), template);
             for (const text of [template, '']) {
                 const at = sentAt();
-                await board.run(SPEC, 'plan');
+                await board.run(SPEC, 'plan', undefined, { again: true });
                 board.began(sent.at(-1));
                 const left = opened('plan', 'planning', at);
                 seed(left);

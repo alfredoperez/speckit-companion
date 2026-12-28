@@ -27,6 +27,7 @@ const LOADING_TEXT = 'Sending to your assistant…';
 let kind: ProcessCreateKind = 'bug';
 let existingSlugs: string[] = [];
 let slugEdited = false;
+let slugOpen = false;
 let isSubmitting = false;
 
 function getElements() {
@@ -35,7 +36,11 @@ function getElements() {
         mainText: document.getElementById('mainText') as HTMLTextAreaElement,
         extraText: document.getElementById('extraText') as HTMLTextAreaElement | HTMLInputElement,
         slug: document.getElementById('slug') as HTMLInputElement,
+        slugField: document.getElementById('slugField') as HTMLElement,
         slugMessage: document.getElementById('slugMessage') as HTMLElement,
+        savesTo: document.getElementById('savesTo') as HTMLElement,
+        slugShown: document.getElementById('slugShown') as HTMLElement,
+        changeSlug: document.getElementById('changeSlug') as HTMLButtonElement,
         assistantName: document.getElementById('assistantName') as HTMLElement,
         charCount: document.getElementById('charCount') as HTMLElement,
         errorContainer: document.getElementById('error-container') as HTMLElement,
@@ -53,12 +58,18 @@ function readForm(): CreateForm {
 }
 
 function update(): void {
-    const { slugMessage, charCount, submitBtn, mainText } = getElements();
+    const { slugField, slugMessage, savesTo, slugShown, changeSlug, charCount, submitBtn, mainText } = getElements();
     const form = readForm();
 
     const problem = mainText.value.trim() || slugEdited ? slugProblem(kind, form.slug, existingSlugs) : undefined;
     slugMessage.textContent = problem ?? '';
     slugMessage.hidden = !problem;
+
+    // The name comes from the text, so its field shows only when asked for, edited, or in need of a person.
+    slugField.hidden = !(slugOpen || slugEdited || problem);
+    savesTo.hidden = !slugField.hidden;
+    slugShown.textContent = form.slug;
+    changeSlug.hidden = !form.slug;
 
     const over = isOverLimit(form);
     charCount.classList.toggle('sr-only', !over);
@@ -162,6 +173,13 @@ function setupEventListeners(): void {
         slug.value = normaliseSlug(slug.value);
         update();
         saveDraft();
+    });
+
+    getElements().changeSlug.addEventListener('click', () => {
+        slugOpen = true;
+        update();
+        slug.focus();
+        slug.select();
     });
 
     submitBtn.addEventListener('click', submit);

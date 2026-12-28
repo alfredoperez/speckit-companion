@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, realpathSync, statSync, existsSync } from 'n
 import { join, basename, relative, resolve, sep } from 'node:path';
 import { listTasks, phaseProgress } from './tasks.mjs';
 import { renderMarkdown, setCurrentTask, setHasSpecContext, setSpecLedgerTasks, setSpecRequest, setTaskSummaries } from './vendor/viewer-markdown.mjs';
-import { pullRequestOf, renderOverview } from './overview.mjs';
+import { pullRequestOf, railFacts, renderOverview } from './overview.mjs';
 import { constitutionNeedsSetup, isStalenessRelevant, linksOf, stalenessFrom } from './vendor/viewer-core.mjs';
 import { factsOf } from './vendor/viewer-node.mjs';
 import { readReports } from './reports.mjs';
@@ -183,7 +183,7 @@ function listDocuments(dir, specFile) {
     } catch { /* no checklists */ }
     try {
         for (const fileName of readdirSync(join(dir, 'contracts')).filter(n => /\.(md|ya?ml|json|graphql|proto|txt)$/i.test(n)).sort()) {
-            docs.push({ type: `contracts/${fileName}`, fileName: `contracts/${fileName}`, label: `Contract: ${fileName.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ')}` });
+            docs.push({ type: `contracts/${fileName}`, fileName: `contracts/${fileName}`, label: `Contract: ${fileName.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' ').replace(/(?<=\S) contract$/i, '')}` });
         }
     } catch { /* no contracts */ }
     const rank = d => (DOC_ORDER.includes(d.type) ? DOC_ORDER.indexOf(d.type) : DOC_ORDER.length);
@@ -231,7 +231,7 @@ export function readSpecDetail(root, id, { html = true, facts = null } = {}) {
         const raw = readText(join(dir, doc.fileName));
         return html ? { ...doc, html: renderMarkdown(asMarkdown(doc.fileName, raw ?? '')) } : doc;
     });
-    const overviewHtml = html ? renderOverview(ctx, root, { steps: spec.steps, boardTimed: !recordLive(root), links: readLinks(root, id), facts }) : undefined;
+    const overviewHtml = html ? renderOverview(ctx, root, { links: readLinks(root, id), facts }) : undefined;
     const history = (Array.isArray(ctx.history) ? ctx.history : [])
         .filter(e => e && typeof e.step === 'string' && typeof e.at === 'string')
         .map(e => ({ step: e.step, substep: e.substep ?? null, task: e.task ?? null, kind: e.kind ?? null, by: e.by ?? null, at: e.at }));
@@ -246,6 +246,7 @@ export function readSpecDetail(root, id, { html = true, facts = null } = {}) {
         overviewHtml,
         pullRequest: pullRequestOf(ctx),
         timing: stepTiming(ctx),
+        rail: railFacts(ctx, { facts, boardTimed: !recordLive(root) }),
         history,
         intent: typeof ctx.intent === 'string' ? ctx.intent : null,
         approach: typeof ctx.approach === 'string' ? ctx.approach : null,

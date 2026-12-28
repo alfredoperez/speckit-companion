@@ -2028,7 +2028,7 @@ try {
         await capture('new-spec-window', { target: 'window' });
         await capture('new-spec', { target: 'editor', ratio: 16 / 9 });
         const actions = webview().locator('footer.spec-editor-actions');
-        const text = await expectText(actions, /Create Spec/);
+        const text = await expectText(actions, /Create spec/);
         await capture('new-spec-actions', { target: actions, padding: 10 });
         return text.replace(/\s+/g, ' ');
     }, { needs: 'fixtures', shots: true });

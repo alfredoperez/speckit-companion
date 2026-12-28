@@ -81,7 +81,7 @@ export type SpecEditorToExtensionMessage =
 // ============================================
 
 export type ExtensionToSpecEditorMessage =
-    | { type: 'init'; workflows: WorkflowDefinition[]; defaultWorkflow?: string; prefill?: string; installBanner: string }
+    | { type: 'init'; workflows: WorkflowDefinition[]; defaultWorkflow?: string; prefill?: string; installBanner: string; assistantName: string }
     /** Sent with two or more open projects, and with an empty list when only one is left. */
     | { type: 'projects'; projects: ProjectChoice[]; project?: string }
     | { type: 'prefill'; content: string; replace?: boolean }

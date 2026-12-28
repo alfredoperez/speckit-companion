@@ -30,7 +30,7 @@ export function shouldShowCharCount(count: number, max: number = MAX_CHARS): boo
 
 /** Which workflow the project runs, or the one picked in the builder whose commands no build has written yet. */
 export function projectWorkflowLine({ name, built }: ProjectWorkflow): string {
-    const workflow = name === '' ? 'its own workflow' : `the ${name} workflow`;
+    const workflow = name === '' ? 'its own workflow' : `the ${name === 'shipped' ? 'Default' : name} workflow`;
     return built ? `This project runs ${workflow}.` : `This project is set to ${workflow}, which is not built yet.`;
 }
 

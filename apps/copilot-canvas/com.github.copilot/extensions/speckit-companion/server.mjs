@@ -9,7 +9,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildSnapshot, findSpec, readConstitution, readSpecDetail, readSpecFacts, recordLive, resolveSpecDirs } from './specs-core.mjs';
-import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandPattern, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
+import { STEP_COMMANDS, availableCommands, buildAskPrompt, buildConstitutionPrompt, buildInstallPrompt, buildPrompt, buildSpecifyPrompt, buildStepPreamble, commandNames, commandSetFor, detectCommandSet, planHold, resolveCommand, runInstructionsDoc, specifyChoices, stepInstructionsName, writeRunInstructions, writerPath } from './prompts.mjs';
 import { BUSY, recordChecks, recordStep } from './run-record.mjs';
 import { stepEvidence, withRunningStep } from './spec-rules.mjs';
 import { applyVerifyResult, failedStepsPrompt, openParts, partLabel, planAnswerText, readVerifyDoc, wordsFor } from './vendor/viewer-core.mjs';
@@ -95,6 +95,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         timer: null,
         runs: new Map(),
         pendingSpecify: null,
+        specifying: false,
         runTimer: null,
         retries: new Set(),
         sentKey: null,
@@ -575,9 +576,13 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         return deliver(id, 'fix-failed-steps', prompt);
     }
 
-    async function run(query, command, answer, { guidance, part } = {}) {
+    /** Whether the board shows this step under way, with no next part of it to run. */
+    const underWay = (row, command) => (command === 'converge' ? row.converging : row.steps[command] === 'in-progress' && row.next !== command);
+
+    async function run(query, command, answer, { guidance, part, again } = {}) {
         const spec = requireSpec(query);
         const answered = command === 'plan' && typeof answer === 'string' && answer.trim() ? planAnswerText(answer) : '';
+        if (!again && !answered && underWay(present(spec), command)) throw Object.assign(new Error(`${command.charAt(0).toUpperCase()}${command.slice(1)} is already running for this spec. If it stopped, run it again.`), { status: 409 });
         if (command === 'ask') return deliver(spec.id, command, buildAskPrompt(present(spec)));
         const set = commandSetFor(state.root, spec.workflow);
         const spelling = availableCommands(set).includes(command) ? resolveCommand(state.root, command, set) : null;
@@ -616,6 +621,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
     }
 
     async function specify(description, workflow) {
+        if (state.specifying) throw Object.assign(new Error('That spec is already on its way to the chat.'), { status: 409 });
         let built;
         try {
             built = buildSpecifyPrompt({ description, workflow: workflow ?? specifyChoices(state.root).default, root: state.root, specDirs: state.specDirs, writer: writer(), now: new Date(now()) });
@@ -630,11 +636,14 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             if (state.pendingSpecify === mine) state.pendingSpecify = earlier;
         };
         let result;
+        state.specifying = true;
         try {
             result = await deliver(null, 'specify', built.prompt, file);
         } catch (error) {
             restore();
             throw error;
+        } finally {
+            state.specifying = false;
         }
         if (!result.sent) restore();
         return { ...result, workflow: built.workflow, command: built.command };
@@ -661,7 +670,7 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             const spec = requireSpec(url.searchParams.get('id'));
             const set = commandSetFor(state.root, spec.workflow);
             const detail = readSpecDetail(state.root, spec.id, { facts: await readSpecFacts(state.root, spec.id) });
-            return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), parts: buildParts(spec.id, set), commandHint: commandPattern(state.root, set) });
+            return sendJson(res, 200, { ...detail, spec: present(detail.spec), commandSet: set, commands: availableCommands(set), parts: buildParts(spec.id, set), sends: commandNames(state.root, set) });
         }
 
         if (req.method === 'GET' && pathname === '/api/report') {

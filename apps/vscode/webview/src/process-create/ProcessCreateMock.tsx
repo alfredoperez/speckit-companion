@@ -9,6 +9,8 @@ export interface ProcessCreateMockProps {
     extra?: string;
     slug?: string;
     existingSlugs?: string[];
+    /** The state after Change. */
+    changing?: boolean;
     assistantName?: string;
     submitting?: boolean;
     error?: string;
@@ -17,25 +19,23 @@ export interface ProcessCreateMockProps {
 
 const COPY = {
     bug: {
-        title: 'New Bug',
+        title: 'New bug',
         intro: 'Describe what goes wrong and your assistant will assess it.',
         mainLabel: 'Symptom',
         mainPlaceholder: 'What happens, and what you expected instead.',
         extraLabel: 'Link or pasted error',
         extraPlaceholder: 'An issue link, a stack trace or a log line.',
         slugPrefix: '.specify/bugs/',
-        next: 'Your assistant assesses the bug and writes its report into this folder. The bug appears in the Bugs pane once the report is written.',
         button: 'Assess bug',
     },
     idea: {
-        title: 'New Idea',
+        title: 'New idea',
         intro: 'Write the idea in a sentence or two and your assistant will assess it.',
         mainLabel: 'The idea',
         mainPlaceholder: 'What you want to build, and why it matters.',
         extraLabel: 'Who it is for',
         extraPlaceholder: 'The people who would use it.',
         slugPrefix: '.specify/assessments/',
-        next: 'Your assistant takes the idea through intake and writes it into this folder. The idea appears in the Ideas pane once the intake is written.',
         button: 'Assess idea',
     },
 } as const;
@@ -46,6 +46,7 @@ export function ProcessCreateMock({
     extra = '',
     slug = '',
     existingSlugs = [],
+    changing = false,
     assistantName = 'Claude Code',
     submitting = false,
     error,
@@ -53,6 +54,7 @@ export function ProcessCreateMock({
 }: ProcessCreateMockProps) {
     const copy = COPY[kind];
     const problem = text.trim() ? slugProblem(kind, slug, existingSlugs) : undefined;
+    const open = changing || problem !== undefined;
     const enabled = canSend({ kind, text, extra, slug, existingSlugs }, submitting);
 
     return (
@@ -110,21 +112,25 @@ export function ProcessCreateMock({
                         )}
                     </div>
 
-                    <div class="process-field">
-                        <label class="editor-label" for="story-slug">Slug</label>
-                        <div class="process-slug-row">
-                            <span class="process-slug-prefix">{copy.slugPrefix}</span>
-                            <input id="story-slug" class="process-input" type="text" value={slug} readOnly />
+                    {open && (
+                        <div class="process-field">
+                            <label class="editor-label" for="story-slug">Folder name</label>
+                            <div class="process-slug-row">
+                                <span class="process-slug-prefix">{copy.slugPrefix}</span>
+                                <input id="story-slug" class="process-input" type="text" value={slug} readOnly />
+                            </div>
+                            {problem && (
+                                <p class="process-field-message" role="status">{problem}</p>
+                            )}
                         </div>
-                        {problem && (
-                            <p class="process-field-message" role="status">{problem}</p>
-                        )}
-                    </div>
+                    )}
 
-                    <div>
-                        <p class="process-note">Sends to {assistantName}.</p>
-                        <p class="process-note">{copy.next}</p>
-                    </div>
+                    <p class="process-note">
+                        Sends to {assistantName}.
+                        {!open && (
+                            <span> Saves to <span class="process-path">{copy.slugPrefix}{slug}</span>{slug && <> <button class="process-change" type="button">Change</button></>}</span>
+                        )}
+                    </p>
                 </div>
 
                 <footer class="spec-editor-actions">

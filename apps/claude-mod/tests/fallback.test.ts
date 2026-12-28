@@ -12,7 +12,7 @@ test('where nothing draws, bare /spec answers with the followed spec and the rec
       '',
       'Recent specs:',
       '  _03_demo-living · Completed',
-      '  _02_demo-tasked · Ready to Implement',
+      '  _02_demo-tasked · Tasks Created',
       '  _01_demo-planned · Planned',
       '  _00_demo-specified · Specified',
       '',
