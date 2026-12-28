@@ -16,7 +16,7 @@ Each kind has a tab with a count of what is installed:
 | **Assistants** | The AI assistants Spec Kit wrote its commands for |
 | **Keeping specs** | What happens to a spec once it is built |
 
-Press a row to read its description and what it brings. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
+Each row says what it does. Press one with an arrow to read the whole line, what it brings and who made it. The **⋯** on a row opens its manifest. The list is read from the project's own files, so it matches what a run uses.
 
 The search looks through one tab. When nothing there matches, it links the tabs that do, such as **2 in Bundles**.
 
@@ -99,6 +99,6 @@ Every change asks first, in the window's own dialog, with what it does and the e
 
 ## Available and Community
 
-**Available** holds what Spec Kit adds by name. **Community** holds what its community catalog shows and Spec Kit refuses to add by name. Those have **Open repository**, so you can read the source first. Each kind has its own catalog file in `.specify/`, such as `preset-catalogs.yml` or `extension-catalogs.yml`. It decides which catalogs are read and which of them can be added from. `bundle-catalogs.yml` adds to Spec Kit's own catalogs instead, and can name a file on your machine as well as an `https` address.
+**Available** holds what Spec Kit adds by name. **Community** holds what its community catalog shows and Spec Kit refuses to add by name. It starts folded, and a search opens it. Those have **Open repository**, so you can read the source first. Each kind has its own catalog file in `.specify/`, such as `preset-catalogs.yml` or `extension-catalogs.yml`. It decides which catalogs are read and which of them can be added from. `bundle-catalogs.yml` adds to Spec Kit's own catalogs instead, and can name a file on your machine as well as an `https` address.
 
 Companion reads the catalogs itself and keeps its copy outside the project, so opening the window adds no files to it.

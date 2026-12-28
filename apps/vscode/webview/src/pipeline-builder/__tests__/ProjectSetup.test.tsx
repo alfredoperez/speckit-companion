@@ -75,7 +75,7 @@ describe('Project setup', () => {
         await type('git numbering');
         expect(host.querySelectorAll('.pb-su-row')).toHaveLength(1);
         await type('kubernetes');
-        expect(host.textContent).toContain('Nothing matches "kubernetes"');
+        expect(host.textContent).toContain('No extension matches "kubernetes".');
         button(host, 'Clear search')!.click();
         await flush();
         expect(host.querySelectorAll('.pb-su-row')).toHaveLength(all);
@@ -102,8 +102,34 @@ describe('Project setup', () => {
         expect(host.querySelectorAll('.pb-su-row')).toHaveLength(1);
     });
 
-    it('says what an extension you can add is for, not only who made it', () => {
-        expect(show().textContent).toContain('by spec-kit-core · Decide whether a proposed solution is worth building');
+    it('says what each row does, and falls back to what it brings', async () => {
+        const host = show();
+        const line = (name: string) => Array.from(host.querySelectorAll('.pb-su-row'))
+            .find(row => row.querySelector('.pb-su-title')!.textContent === name)!.querySelector('.pb-su-line')!.textContent;
+        expect(line('Product Assessment Workflow')).toBe('Decide whether a proposed solution is worth building');
+        expect(line('Bug Triage Workflow')).toBe('Off · Assess, fix, and validate bug reports against the codebase');
+        Array.from(host.querySelectorAll<HTMLElement>('.pb-su-fold')).at(-1)!.click();
+        await flush();
+        expect(line('Reconcile Extension')).toBe('1 command');
+    });
+
+    it('lists who made it before its priority once a row is open', async () => {
+        const host = show();
+        host.querySelector<HTMLElement>('.pb-su-text')!.click();
+        await flush();
+        expect(Array.from(host.querySelectorAll('.pb-su-details dt')).map(dt => dt.textContent)).toEqual(['Commands', 'Hooks', 'Made by', 'Priority']);
+    });
+
+    it('keeps Community folded until it is pressed or a search finds something in it', async () => {
+        const host = show();
+        expect(host.textContent).not.toContain('Jira Integration');
+        expect(host.textContent).toContain('Added from their own repository');
+        const search = host.querySelector<HTMLInputElement>('.pb-su-search')!;
+        search.value = 'jira';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await flush();
+        expect(host.textContent).toContain('Jira Integration');
+        expect(host.textContent).toContain('Read the repository first.');
     });
 
     it('has a logo file for each assistant it names one for', () => {
@@ -124,9 +150,10 @@ describe('Project setup', () => {
     });
 
     it('says what the tab is about, and names the project when several are open', () => {
-        const line = (over: Partial<ProjectSetupProps>) => show(over).querySelector('.pb-modal-where')!.textContent;
-        expect(line({ tab: 'workflow' })).toBe('A workflow runs a set of steps in order.');
-        expect(line({ tab: 'keeping', project: 'payments-api' })).toBe('payments-api · How this project keeps its specs');
+        expect(show({ tab: 'workflow' }).textContent).toContain('A workflow runs a set of steps in order.');
+        const host = show({ tab: 'keeping', project: 'payments-api' });
+        expect(host.textContent).toContain('How this project keeps its specs when the code changes');
+        expect(host.querySelector('#pb-ss-title')!.textContent).toBe('Project setup · payments-api');
     });
 });
 
@@ -259,8 +286,10 @@ describe('a change in Project setup', () => {
         expect(host.querySelector('code')!.textContent).toBe('specify preset add lean --priority 3');
     });
 
-    it('offers only the repository for something a catalog lists but does not install', () => {
+    it('offers only the repository for something a catalog lists but does not install', async () => {
         const host = show({ tab: 'preset' });
+        Array.from(host.querySelectorAll<HTMLElement>('.pb-su-fold')).at(-1)!.click();
+        await flush();
         expect(button(host, 'Open repository of Pirate Speak')).toBeDefined();
         expect(button(host, 'Add Pirate Speak')).toBeUndefined();
     });

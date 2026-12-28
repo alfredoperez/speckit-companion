@@ -48,7 +48,7 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
                         </label>
                     )}
                     <div class="pb-su-runs">
-                        <span class="pb-su-label">Runs</span>
+                        <span class="pb-su-label">Runs in the terminal</span>
                         {command ? <code class="pb-mono">{command}</code>
                             : <p class="pb-su-empty">Needs a full https address with no sign-in in it.</p>}
                     </div>

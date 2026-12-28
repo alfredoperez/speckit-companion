@@ -17,7 +17,7 @@ const TABS: Array<{ kind: SetupTab; label: string; says: string }> = [
     { kind: 'workflow', label: 'Workflows', says: 'A workflow runs a set of steps in order.' },
     { kind: 'preset', label: 'Presets', says: "A preset changes Spec Kit's own commands and templates." },
     { kind: 'assistant', label: 'Assistants', says: 'An assistant is an AI tool that Spec Kit writes commands for.' },
-    { kind: 'keeping', label: 'Keeping specs', says: 'How this project keeps its specs' },
+    { kind: 'keeping', label: 'Keeping specs', says: 'How this project keeps its specs when the code changes, and whether git holds them.' },
 ];
 const tabOf = (kind: SetupTab) => TABS.find(entry => entry.kind === kind)!;
 
@@ -148,19 +148,18 @@ function ChangeRow({ item, group, kind, ask, start, ...props }: ProjectSetupProp
         }))];
     }
     return (
-        <SetupRow narrow={props.narrow} item={group === 'installed' ? item : {
-            ...item, facts: [item.author && `by ${item.author}`, item.facts, item.description].filter(Boolean).join(' · '),
-        }} icon={kind === 'assistant' && <AssistantLogo id={item.id} name={item.name} />} note={note} action={action} menu={menu}
+        <SetupRow narrow={props.narrow} item={item} note={note} action={action} menu={menu}
+            icon={kind === 'assistant' && <AssistantLogo id={item.id} name={item.name} />}
             status={mine ? { text: changeLine(mine), bad: !changeRuns(mine) } : undefined} />
     );
 }
 
-const LISTS: Record<SetupKind, { noun: string; empty: string }> = {
-    extension: { noun: 'extensions', empty: 'No extensions installed.' },
-    bundle: { noun: 'bundles', empty: 'No bundles installed.' },
-    workflow: { noun: 'workflows', empty: 'No workflows installed.' },
-    preset: { noun: 'presets', empty: 'No presets installed.' },
-    assistant: { noun: 'assistants', empty: 'No assistant set up.' },
+const LISTS: Record<SetupKind, { noun: { one: string; many: string }; empty: string }> = {
+    extension: { noun: { one: 'extension', many: 'extensions' }, empty: 'No extensions installed.' },
+    bundle: { noun: { one: 'bundle', many: 'bundles' }, empty: 'No bundles installed.' },
+    workflow: { noun: { one: 'workflow', many: 'workflows' }, empty: 'No workflows installed.' },
+    preset: { noun: { one: 'preset', many: 'presets' }, empty: 'No presets installed.' },
+    assistant: { noun: { one: 'assistant', many: 'assistants' }, empty: 'No assistant set up.' },
 };
 
 /** The other tabs that hold something the search names. */
@@ -180,7 +179,7 @@ function Panel(props: ProjectSetupProps & {
     if (setup.unsupported.includes(tab)) {
         return (
             <div class="pb-su-missing" role="status">
-                <h3 class="pb-su-missing-title">{`This Spec Kit is too old for ${noun}.`}</h3>
+                <h3 class="pb-su-missing-title">{`This Spec Kit is too old for ${noun.many}.`}</h3>
                 <p class="pb-su-empty">The other tabs still work.</p>
                 <button type="button" class="pb-action pb-action--primary" onClick={props.onUpgradeSpecKit}>Upgrade Spec Kit</button>
             </div>
@@ -189,6 +188,9 @@ function Panel(props: ProjectSetupProps & {
     return (
         <>
             <SetupList key={tab} items={setup.installed[tab]} catalog={setup.catalogs[tab]} noun={noun} empty={empty}
+                trail={tab === 'extension' && setup.registry && (
+                    <button type="button" class="builder-link pb-su-empty" onClick={props.onOpenRegistry}>Open extensions.yml</button>
+                )}
                 onRetry={props.onReadCatalogs} typed={typed} onTyped={onTyped} elsewhere={query => elsewhere(props, query)}
                 row={(item, group) => <ChangeRow key={item.id} {...props} kind={tab} item={item} group={group} />} />
             {tab === 'workflow' && board && (
@@ -198,11 +200,6 @@ function Panel(props: ProjectSetupProps & {
             )}
             {tab === 'assistant' && setup.installed.assistant.length > 0 && (
                 <p class="pb-su-empty">The default is the one Spec Kit writes for first, and the one Companion sends to when it can.</p>
-            )}
-            {tab === 'extension' && setup.registry && (
-                <button type="button" class="pb-pop-button pb-ss-registry" onClick={props.onOpenRegistry}>
-                    Open extensions.yml
-                </button>
             )}
         </>
     );
@@ -225,12 +222,14 @@ export function ProjectSetup(props: ProjectSetupProps) {
                 <span class="pb-sheet-grip pb-modal-grip" aria-hidden="true" />
                 <header class="pb-modal-head pb-dm-head pb-su-head">
                     <div class="pb-modal-heading">
-                        <h2 class="pb-modal-title" id="pb-ss-title">Project setup</h2>
-                        <p class="pb-modal-where">{[project, tabOf(tab).says].filter(Boolean).join(' · ')}</p>
+                        <h2 class="pb-modal-title" id="pb-ss-title">{['Project setup', project].filter(Boolean).join(' · ')}</h2>
                     </div>
-                    <button type="button" class="pb-modal-close" aria-label="Close, Esc" onClick={onClose}>
-                        <kbd class="pb-modal-esc" aria-hidden="true">Esc</kbd>
-                        <span class="pb-modal-close-word" aria-hidden="true">Close</span>
+                    <button type="button" class="pb-modal-close pb-su-close" aria-label="Close, Esc" onClick={onClose}>
+                        <kbd class="pb-mono" aria-hidden="true">Esc</kbd>
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+                            <path d="M4 4L12 12M12 4L4 12" />
+                        </svg>
                     </button>
                 </header>
                 {missing ? (
@@ -247,6 +246,7 @@ export function ProjectSetup(props: ProjectSetupProps) {
                     <>
                         <Tabs setup={setup} tab={tab} onTab={props.onTab} />
                         <div class="pb-ss-body" role="tabpanel" id="pb-su-panel" aria-labelledby={`pb-su-tab-${tab}`}>
+                            <p class="pb-su-empty">{tabOf(tab).says}</p>
                             {!setup ? <p class="pb-su-empty" role="status">Reading the project…</p>
                                 : tab === 'keeping' ? <KeepingSpecs {...props} setup={setup} ask={ask} />
                                     : <Panel {...props} tab={tab} setup={setup} ask={ask} start={setStarting}
@@ -254,10 +254,6 @@ export function ProjectSetup(props: ProjectSetupProps) {
                         </div>
                     </>
                 )}
-                <footer class="pb-modal-foot">
-                    <p class="pb-dm-foot-note">{tab === 'keeping' ? 'Every change asks first.' : 'Every change asks first, then runs in the terminal.'}</p>
-                    <button type="button" class="pb-action pb-modal-cancel" onClick={onClose}>Done</button>
-                </footer>
             </div>
         </div>
         {asking && (

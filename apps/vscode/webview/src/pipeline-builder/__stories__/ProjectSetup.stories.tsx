@@ -169,6 +169,23 @@ export const SetupKeepingOff: Story = {
     name: '36 · Keeping specs: reconcile turned off',
     render: () => show('keeping', { setup: keeping({}, { ...SETUP.installed.extension[0], id: 'reconcile', name: 'Reconcile', enabled: false }) }),
 };
+export const SetupOpenedRow: Story = {
+    name: '37 · An opened row, over Community opened',
+    render: () => show('extension'),
+    play: async ({ canvasElement }) => {
+        canvasElement.querySelector<HTMLElement>('.pb-su-text')!.click();
+        Array.from(canvasElement.querySelectorAll<HTMLElement>('.pb-su-fold')).at(-1)!.click();
+    },
+};
+export const SetupNoMatch: Story = {
+    name: '38 · A search with no match here',
+    render: () => show('extension'),
+    play: async ({ canvasElement }) => {
+        const search = canvasElement.querySelector<HTMLInputElement>('.pb-su-search')!;
+        search.value = 'bugfix';
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+};
 export const SetupKeepingAsk: Story = {
     name: '33 · Asks before it ignores the specs folder',
     render: () => (

@@ -13,6 +13,23 @@ export interface RowAction {
     run: () => void;
 }
 
+/** Points right, and down while the button it sits in is open. */
+function Arrow() {
+    return (
+        <svg class="pb-su-arrow" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M5.5 3.5L10 8L5.5 12.5" />
+        </svg>
+    );
+}
+
+/** What the opened row lists: who made it goes before its priority. */
+function detailsOf({ author, details }: SetupItem): SetupItem['details'] {
+    if (!author) { return details; }
+    const [last, rest] = [details.filter(({ label }) => label === 'Priority'), details.filter(({ label }) => label !== 'Priority')];
+    return [...rest, { label: 'Made by', value: author }, ...last];
+}
+
 export function SetupRow({ item, icon, narrow, note, status, action, menu, initialOpen }: {
     item: SetupItem;
     /** Its logo, before the name. */
@@ -20,7 +37,7 @@ export function SetupRow({ item, icon, narrow, note, status, action, menu, initi
     narrow?: boolean;
     /** Said in place of a button, such as "On the board". */
     note?: string;
-    /** What a change on this row is doing, said in place of its facts. */
+    /** What a change on this row is doing, said in place of its description. */
     status?: { text: string; bad?: boolean };
     action?: RowAction;
     menu?: Array<MenuOption & { run: () => void }>;
@@ -28,27 +45,30 @@ export function SetupRow({ item, icon, narrow, note, status, action, menu, initi
 }) {
     const [open, setOpen] = useState(Boolean(initialOpen));
     const version = item.latest ? `${item.version} → ${item.latest}` : item.version;
-    const line = status?.text ?? item.problem ?? [
-        narrow && version, !item.enabled && 'Off', item.facts || item.description,
+    const covered = status?.text ?? item.problem;
+    const line = covered ?? [
+        narrow && version, !item.enabled && 'Off', item.description || item.facts,
     ].filter(Boolean).join(' · ');
-    const more = Boolean(item.description || item.details.length);
+    const details = detailsOf(item);
+    const more = Boolean(item.description || details.length);
+    const tone = status?.bad || (!status && item.problem) ? ' pb-su-line--warn' : covered ? ' pb-su-line--whole' : '';
     const text = (
         <>
-            <span class="pb-su-name">
-                <span class="pb-su-title">{item.name}</span>
-                {!narrow && version && <span class="pb-mono pb-su-version">{version}</span>}
+            {more ? <Arrow /> : <span class="pb-su-arrow" />}
+            {icon}
+            <span class="pb-su-words">
+                <span class="pb-su-name">
+                    <span class="pb-su-title">{item.name}</span>
+                    {!narrow && version && <span class="pb-mono pb-su-version">{version}</span>}
+                </span>
+                {line && <span class={`pb-su-line${tone}`} role={status ? 'status' : undefined}>{line}</span>}
+                {item.warning && !status && <span class="pb-su-line pb-su-line--warn">{item.warning}</span>}
             </span>
-            {line && (
-                <span class={`pb-su-facts${status?.bad || (!status && item.problem) ? ' pb-su-facts--warn' : ''}${status ? ' pb-su-facts--status' : ''}`}
-                    role={status ? 'status' : undefined}>{line}</span>
-            )}
-            {item.warning && !status && <span class="pb-su-facts pb-su-facts--warn">{item.warning}</span>}
         </>
     );
     return (
         <li class={['pb-su-row', item.enabled ? '' : 'pb-su-row--off', open ? 'pb-su-row--open' : ''].filter(Boolean).join(' ')}>
             <div class="pb-su-main">
-                {icon}
                 {more ? (
                     <button type="button" class="pb-su-text" aria-expanded={open} onClick={() => setOpen(!open)}>{text}</button>
                 ) : <div class="pb-su-text">{text}</div>}
@@ -61,18 +81,18 @@ export function SetupRow({ item, icon, narrow, note, status, action, menu, initi
                         {action.label}
                     </button>
                 )}
-                {menu && menu.length > 0 && (
+                {menu && menu.length > 0 ? (
                     <Menu class="pb-su-menu" trigger="⋯" caret={false} align="right" floating
                         label={`More for ${item.name}`} title="More" options={menu}
                         onPick={id => menu.find(option => option.id === id)?.run()} />
-                )}
+                ) : <span class="pb-su-menu-gap" />}
             </div>
             {open && (
                 <div class="pb-su-more">
-                    {item.description && <p class="pb-su-description">{item.description}</p>}
-                    {item.details.length > 0 && (
+                    {covered && item.description && <p class="pb-su-description">{item.description}</p>}
+                    {details.length > 0 && (
                         <dl class="pb-su-details">
-                            {item.details.map(detail => (
+                            {details.map(detail => (
                                 <div key={detail.label}>
                                     <dt>{detail.label}</dt>
                                     <dd class="pb-mono">{detail.value}</dd>
@@ -92,19 +112,36 @@ export function matches(item: SetupItem, query: string): boolean {
     return query.toLowerCase().split(/\s+/).every(word => said.includes(word));
 }
 
-const FIRST = 5;
 const PAGE = 40;
 
 export type SetupGroup = 'installed' | 'available' | 'listed';
 
-export function SetupList({ items, catalog, noun, empty, typed, onTyped, elsewhere, onRetry, row }: {
+/** A heading that folds its rows. A search holds it open. */
+function Fold({ title, count, open, onToggle, trail }: {
+    title: string; count: number; open: boolean; onToggle: () => void; trail?: string;
+}) {
+    return (
+        <div class="pb-su-head-line">
+            <h3 class="pb-su-heading">
+                <button type="button" class="pb-su-fold" aria-expanded={open} onClick={onToggle}>
+                    <Arrow />{title}<span class="pb-mono pb-su-count">{count}</span>
+                </button>
+            </h3>
+            {trail && <span class="pb-su-empty">{trail}</span>}
+        </div>
+    );
+}
+
+export function SetupList({ items, catalog, noun, empty, trail, typed, onTyped, elsewhere, onRetry, row }: {
     items: SetupItem[];
     /** What can be added too; left out, the list is only what is installed. */
     catalog?: SetupCatalog;
-    /** The kind in the plural: `extensions`. */
-    noun: string;
+    /** What the tab calls one of these, and many. */
+    noun: { one: string; many: string };
     /** Said when nothing of this kind is installed. */
     empty: ComponentChildren;
+    /** At the right of the Installed heading. */
+    trail?: ComponentChildren;
     /** The search, kept by the window so it follows a person to another tab. */
     typed: string;
     onTyped: (typed: string) => void;
@@ -114,34 +151,43 @@ export function SetupList({ items, catalog, noun, empty, typed, onTyped, elsewhe
     onRetry?: () => void;
     row: (item: SetupItem, group: SetupGroup) => ComponentChildren;
 }) {
-    const [folded, setFolded] = useState(false);
-    const [limit, setLimit] = useState(FIRST);
+    const [availableOpen, setAvailableOpen] = useState(true);
+    const [listedOpen, setListedOpen] = useState(false);
+    const [limit, setLimit] = useState(PAGE);
     const query = typed.trim();
     const shown = items.filter(item => matches(item, query));
     const available = (catalog?.available ?? []).filter(item => matches(item, query));
     const listed = (catalog?.listed ?? []).filter(item => matches(item, query));
-    const page = query ? Math.max(limit, PAGE) : limit;
     const none = query && !shown.length && !available.length && !listed.length;
+    const others = none ? elsewhere(query) : [];
     return (
         <div class="pb-su-list">
-            <div class="pb-su-list-head">
-                <h3 class="pb-su-label">{query ? `Installed · ${shown.length}` : 'Installed'}</h3>
-                {(items.length > 0 || catalog) && (
-                    <input class="pb-input pb-su-search" type="search" value={typed}
-                        placeholder={`Search ${noun}`} aria-label={`Search ${noun}`}
+            {(items.length > 0 || catalog) && (
+                <label class="pb-su-find">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
+                        stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <circle cx="6" cy="6" r="4.25" />
+                        <path d="M9.5 9.5L12.5 12.5" />
+                    </svg>
+                    <input class="pb-su-search" type="search" value={typed}
+                        placeholder={`Search ${noun.many}`} aria-label={`Search ${noun.many}`}
                         onInput={event => onTyped((event.target as HTMLInputElement).value)} />
-                )}
-            </div>
-            {shown.length > 0 && <ul class="pb-su-rows">{shown.map(item => row(item, 'installed'))}</ul>}
-            {none ? (
-                <p class="pb-su-empty">
-                    {`Nothing matches "${query}". `}
-                    {elsewhere(query).map(({ label, go }) => (
-                        <span key={label}><button type="button" class="builder-link" onClick={go}>{label}</button>{' · '}</span>
-                    ))}
-                    <button type="button" class="builder-link" onClick={() => onTyped('')}>Clear search</button>
+                </label>
+            )}
+            {none && (
+                <p class="pb-su-empty pb-su-none" role="status">
+                    <span>{`No ${noun.one} matches "${query}".`}</span>
+                    {others.map(({ label, go }) => <button key={label} type="button" class="builder-link" onClick={go}>{label}</button>)}
+                    {!others.length && <button type="button" class="builder-link" onClick={() => onTyped('')}>Clear search</button>}
                 </p>
-            ) : !shown.length && !query && <p class="pb-su-empty">{empty}</p>}
+            )}
+            {(shown.length > 0 || !query) && (
+                <section class="pb-su-group">
+                    <div class="pb-su-head-line"><h3 class="pb-su-heading">Installed</h3>{trail}</div>
+                    {shown.length > 0 ? <ul class="pb-su-rows">{shown.map(item => row(item, 'installed'))}</ul>
+                        : <p class="pb-su-empty">{empty}</p>}
+                </section>
+            )}
             {catalog?.state === 'loading' && <p class="pb-su-empty" role="status">Reading Spec Kit's catalogs…</p>}
             {catalog?.failed && (
                 <p class="pb-su-empty">
@@ -150,23 +196,28 @@ export function SetupList({ items, catalog, noun, empty, typed, onTyped, elsewhe
                 </p>
             )}
             {available.length > 0 && (
-                <>
-                    <button type="button" class="pb-su-label pb-su-fold" aria-expanded={!folded || Boolean(query)}
-                        onClick={() => setFolded(!folded)}>{`Available · ${available.length}`}</button>
-                    {(!folded || query) && <ul class="pb-su-rows">{available.map(item => row(item, 'available'))}</ul>}
-                </>
+                <section class="pb-su-group">
+                    <Fold title="Available" count={available.length} open={availableOpen || Boolean(query)}
+                        onToggle={() => setAvailableOpen(!availableOpen)} />
+                    {(availableOpen || query) && <ul class="pb-su-rows">{available.map(item => row(item, 'available'))}</ul>}
+                </section>
             )}
             {listed.length > 0 && (
-                <>
-                    <h3 class="pb-su-label pb-su-group">{`Community · ${listed.length}`}</h3>
-                    <p class="pb-su-empty">{`Spec Kit shows these ${noun} and does not add them by name. Read the repository first.`}</p>
-                    <ul class="pb-su-rows">{listed.slice(0, page).map(item => row(item, 'listed'))}</ul>
-                    {listed.length > page && (
-                        <button type="button" class="pb-pop-button pb-ss-registry" onClick={() => setLimit(page + PAGE)}>
-                            {`Show ${Math.min(PAGE, listed.length - page)} more`}
-                        </button>
+                <section class="pb-su-group">
+                    <Fold title="Community" count={listed.length} open={listedOpen || Boolean(query)}
+                        onToggle={() => setListedOpen(!listedOpen)} trail="Added from their own repository" />
+                    {(listedOpen || query) && (
+                        <>
+                            <p class="pb-su-empty">{`Spec Kit shows these ${noun.many} and does not add them by name. Read the repository first.`}</p>
+                            <ul class="pb-su-rows">{listed.slice(0, limit).map(item => row(item, 'listed'))}</ul>
+                            {listed.length > limit && (
+                                <button type="button" class="pb-pop-button pb-su-next" onClick={() => setLimit(limit + PAGE)}>
+                                    {`Show ${Math.min(PAGE, listed.length - limit)} more`}
+                                </button>
+                            )}
+                        </>
                     )}
-                </>
+                </section>
             )}
         </div>
     );
