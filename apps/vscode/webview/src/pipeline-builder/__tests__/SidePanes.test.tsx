@@ -134,7 +134,7 @@ describe('the inspector reads a node here', () => {
         const shipped = fragments({});
         expect(shipped).toContain('Move upMove down');
         expect(shipped).toContain('Default');
-        expect(fragments({ replaced: true })).toContain('yours this project replaced it');
+        expect(fragments({ replaced: true })).toContain('Changed by you');
         expect(fragments({ pinned: 'draft-spec has to run after it' }))
             .toContain('Can\'t move: draft-spec has to run after it');
 

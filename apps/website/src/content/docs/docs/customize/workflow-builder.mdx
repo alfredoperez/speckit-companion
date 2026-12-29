@@ -224,7 +224,7 @@ A workflow is a whole named configuration. Switching swaps node order, hooks, te
 
 ## Build
 
-The header says when changes are not built yet, and a bar at the foot of the board says the same. Before the first build it also counts them. **Build**, on the bar or in the header, writes the command files your assistant loads. **Review** on the bar lists what changed and flags a hook that can't run. **Preview build**, in the header menu, lists which commands would change and writes nothing. When the build finishes the bar says **Built** for a few seconds. A failed build names the step and leaves the working commands as they were.
+A bar at the foot of the board says when changes are not built yet, and before the first build it also counts them. While a side panel covers the bar, the header says it instead. **Build**, in the same place, writes the command files your assistant loads. **Review** on the bar lists what changed and flags a hook that can't run. **Preview build**, in the header menu, lists which commands would change and writes nothing. When the build finishes the bar says **Built** for a few seconds. A failed build names the step and leaves the working commands as they were.
 
 ## The pipeline's files
 
@@ -252,7 +252,7 @@ The header says when changes are not built yet, and a bar at the foot of the boa
 
 ## On a stock Spec Kit project
 
-Without the Companion extension for Spec Kit, the board draws the project's own workflow: `.specify/workflows/` when one is installed, otherwise the `/speckit.*` commands your assistant has. There is no **Build**: changes apply at once, and nothing is written under `.specify/companion/`. A hook's switch sets `enabled` for it in `.specify/extensions.yml`, and a file under **Documents** opens the Documents window. **Override in this project** copies the template in use to `.specify/templates/overrides/` and opens your copy, **View** opens any other layer read-only, and **Remove override** deletes your copy after a confirm.
+Without the Companion extension for Spec Kit, the board draws the project's own workflow: `.specify/workflows/` when one is installed, otherwise the `/speckit.*` commands your assistant has. There is no **Build**: changes apply at once, and nothing is written under `.specify/companion/`. A hook's switch sets `enabled` for it in `.specify/extensions.yml`. Removing a hook of your own offers **Undo**. A file under **Documents** opens the Documents window. **Override in this project** copies the template in use to `.specify/templates/overrides/` and opens your copy, **View** opens any other layer read-only, and **Remove override** deletes your copy after a confirm.
 
 Each kind of step reads as what it is: a command, a prompt for your assistant, a shell line, a branch, a loop, or a review. A review shows its message, its answers and what a rejection does. A branch or a loop shows the steps it holds, with their hooks. A step one of your overlays under `.specify/workflows/overlays/` added, changed or removed says which overlay did it, and a workflow that is turned off says so.
 

@@ -1,4 +1,4 @@
-import { anchorsIn, navState, resolveLedgerRefs, restoreDocControls, reveal, setupDocControls, slugForId } from '/doc-controls.mjs';
+import { anchorsIn, formatAbsolute, formatRelativeTime, navState, resolveLedgerRefs, restoreDocControls, reveal, setupDocControls, slugForId } from '/doc-controls.mjs';
 import { selectState, setupStatesSelect } from '/states-select.mjs';
 
 const params = new URLSearchParams(location.search);
@@ -36,7 +36,7 @@ const SECONDARY = [
     ['doctor', 'Doctor', 'Check the run health: unfinished steps, drift, missing files.'],
     ['ask', 'Ask Copilot', 'Ask where this spec stands (read only).'],
 ];
-const WORKFLOW_NAMES = { companion: 'Companion', speckit: 'Spec Kit', auto: 'Auto' };
+const WORKFLOW_NAMES = { companion: 'SpecKit Companion', speckit: 'Spec Kit', auto: 'Auto' };
 const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 const state = {
@@ -287,18 +287,6 @@ els.toast.addEventListener('pointerleave', armToast);
 els.toast.addEventListener('focusin', () => clearTimeout(toast.timer));
 els.toast.addEventListener('focusout', (event) => { if (!els.toast.contains(event.relatedTarget)) armToast(); });
 
-function relativeTime(iso) {
-    if (!iso) return '';
-    const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
-    if (!Number.isFinite(seconds)) return '';
-    if (seconds < 60) return 'just now';
-    const units = [['y', 31536000], ['mo', 2592000], ['d', 86400], ['h', 3600], ['m', 60]];
-    for (const [unit, size] of units) {
-        if (seconds >= size) return `${Math.floor(seconds / size)}${unit} ago`;
-    }
-    return 'just now';
-}
-
 function statusPill(spec) {
     const tier = spec.planQuestion ? 'waiting' : spec.checksRunning ? 'active' : spec.status ? STATUS_TIERS[spec.status] ?? 'info' : 'muted';
     return el('span', { class: `pill tier-${tier}`, title: spec.status ? `Status: ${spec.statusLabel}` : 'No .spec-context.json: position read from the files' }, spec.statusLabel);
@@ -518,7 +506,7 @@ function renderBoard() {
             statusPill(spec),
             miniRail(spec),
             spec.tasks && spec.tasks.total > 0 ? el('span', { class: 'card-tasks', title: 'Tasks done' }, `${spec.tasks.checked}/${spec.tasks.total}`) : null,
-            el('span', { class: 'card-time', title: cardTime(spec) ?? '' }, relativeTime(cardTime(spec))))))));
+            cardTime(spec) ? el('span', { class: 'card-time', title: formatAbsolute(cardTime(spec)) }, formatRelativeTime(cardTime(spec))) : el('span', { class: 'card-time' }))))));
     if (focused) els.list.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
 }
 
@@ -718,15 +706,15 @@ function tabsFor(detail) {
     return tabs;
 }
 
-const DRAWN_LAYOUT = /^(left|top|width|height|max-width|aspect-ratio|flex-grow|--w|--d)$/;
+const DRAWN_LAYOUT = /^(left|top|width|height|max-width|aspect-ratio|flex-grow|--w|--d|--from|--length|--sk-ledger-lane-id)$/;
 
 function viewerScope(...children) {
     const scope = el('div', { class: 'viewer-scope' }, el('main', { class: 'content-area' }, children));
     // The page's policy drops style attributes in markup, so the sizes and places of what the viewer draws are set again as properties, and nothing else is.
-    for (const node of scope.querySelectorAll('.states-stage[style], .states-stage > .states-state[style], .lg-seg[style], .lg-sp-bar > i[style], .pl-tree [style]')) {
+    for (const node of scope.querySelectorAll('.states-stage[style], .states-stage > .states-state[style], .lg-seg[style], .lg-sp-bar > i[style], .pl-tree [style], .code-card [style], [style*="--sk-ledger-lane-id"]')) {
         for (const rule of node.getAttribute('style').split(';')) {
             const [name, value] = rule.split(':').map(part => part.trim());
-            if (DRAWN_LAYOUT.test(name) && /^[\d.\s/%px]+$/.test(value ?? '')) node.style.setProperty(name, value);
+            if (DRAWN_LAYOUT.test(name) && /^[\d.\s/%pxem]+$/.test(value ?? '')) node.style.setProperty(name, value);
         }
     }
     return scope;
@@ -850,7 +838,7 @@ function renderActivity(detail) {
     return el('div', {}, time ? el('p', { class: 'run-time' }, el('strong', {}, time), note ? ` · ${note}` : null) : null, el('ol', { class: 'timeline', 'aria-label': 'Run history, newest first' }, entries.map(entry => el('li', { dataset: { kind: entry.kind ?? '' } },
         el('span', { class: 'tl-dot', 'aria-hidden': 'true' }),
         el('span', { class: 'tl-text' }, historyLine(entry), entry.by ? el('span', { class: 'tl-by' }, ` · by ${entry.by}`) : null),
-        el('time', { class: 'tl-time', datetime: entry.at, title: new Date(entry.at).toLocaleString() }, relativeTime(entry.at))))));
+        el('time', { class: 'tl-time', datetime: entry.at, title: formatAbsolute(entry.at) }, formatRelativeTime(entry.at))))));
 }
 
 const tabBar = tabs => el('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Documents' }, tabs.map(tab => el('button', {
@@ -960,7 +948,7 @@ function renderDetail() {
             spec.workflow ? el('span', { class: 'pill tier-muted', title: 'Workflow' }, WORKFLOW_NAMES[spec.workflow] ?? spec.workflow) : null,
             detail.pullRequest ? el('a', { class: 'pill tier-info', href: detail.pullRequest.url, target: '_blank', rel: 'noopener', title: detail.pullRequest.url }, `Pull request${detail.pullRequest.number ? ` #${detail.pullRequest.number}` : ''}`) : null,
             spec.pendingReviews ? el('span', { class: 'pill tier-review', title: 'Review comments not applied yet' }, count(spec.pendingReviews, 'review comment')) : null,
-            spec.lastActivity ? el('span', { class: 'pill tier-muted', title: spec.lastActivity }, `active ${relativeTime(spec.lastActivity)}`) : null));
+            spec.lastActivity ? el('span', { class: 'pill tier-muted', title: formatAbsolute(spec.lastActivity) }, `active ${formatRelativeTime(spec.lastActivity)}`) : null));
 
     els.detail.replaceChildren(el('div', { class: 'detail-inner' },
         head,
@@ -1025,7 +1013,7 @@ function select(id, { pushView = false, fromServer = false } = {}) {
 }
 
 const WORKFLOW_NOTES = {
-    companion: 'Companion: the lean pipeline that records the run.',
+    companion: 'SpecKit Companion: leaner steps that record the run.',
     speckit: 'Spec Kit: the standard commands.',
     auto: 'Auto: runs every step without pausing.',
 };
@@ -1045,6 +1033,8 @@ function renderSpecifyChoices() {
         onclick: () => {
             state.workflow = choice.id;
             renderSpecifyChoices();
+            // The buttons were built again, and Escape is heard only from inside the form.
+            els.newSpecWorkflow.querySelector('[aria-checked="true"]')?.focus();
         },
     }, choice.label)));
     const hint = installHint('form');

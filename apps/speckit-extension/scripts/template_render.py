@@ -241,7 +241,7 @@ def resolve(command: str, config: dict, project_root: str, fragments_dir: str) -
         if not fragment:
             raise TemplateError(
                 f"{command}: section '{section}' names fragment '{fragment_name}', "
-                f"which is neither in {os.path.basename(fragments_dir)}/ nor shipped"
+                f"which is neither in {os.path.basename(fragments_dir)}/ nor one of Companion's"
             )
         with open(fragment, encoding="utf-8") as fh:
             replacement = _strip_frontmatter(fh.read())

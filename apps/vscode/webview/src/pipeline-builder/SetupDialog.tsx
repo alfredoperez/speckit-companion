@@ -2,10 +2,13 @@
 import { useRef, useState } from 'preact/hooks';
 import { SetupItem, SetupRequest, setupCommand } from '../../../src/protocol/setup';
 import { useLeave } from './Leave';
+import { useDraft } from './useDraft';
 import { question, wordsOf } from './setupChanges';
 import { useModal } from './useModal';
 
-export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
+export function SetupDialog({ request: asked, item, active, onDraft, onRun, onCancel }: {
+    /** A typed address is not used yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     /** With a `url`, even an empty one, the dialog asks for the address. */
     request: SetupRequest;
     item: SetupItem;
@@ -17,6 +20,7 @@ export function SetupDialog({ request: asked, item, active, onRun, onCancel }: {
     const box = useRef<HTMLDivElement>(null);
     const [url, setUrl] = useState(asked.url);
     const { leave, leaveBar } = useLeave(url !== asked.url, onCancel);
+    useDraft(url !== asked.url, onDraft);
     useModal(box, leave);
     const [keep, setKeep] = useState(false);
     const request: SetupRequest = { ...asked, ...(url !== undefined && { url: url.trim() }), ...(keep && { keep }) };

@@ -23,7 +23,7 @@
 #markdown-content .lg-live--blocked { color: var(--sk-error); }
 
 #markdown-content .lg-bar { display: flex; gap: 2px; min-width: 0; }
-#markdown-content .lg-seg { display: block; flex: 1 1 0; min-width: 2px; height: 8px; border-radius: 1px; background: var(--sk-border); }
+#markdown-content .lg-seg { display: block; flex: 1 1 0; min-width: 2px; height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--sk-text-muted) 85%, var(--sk-bg-primary)); }
 #markdown-content .lg-seg--done { background: var(--sk-success); }
 #markdown-content .lg-seg--running { background: var(--sk-info); }
 #markdown-content .lg-seg--blocked { background: var(--sk-error); }
@@ -142,7 +142,7 @@
 #markdown-content li.lg-task .lg-task-main {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: var(--sk-space-3); font-size: inherit;
 }
-#markdown-content li.lg-task .lg-task-ids { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 52px; }
+#markdown-content li.lg-task .lg-task-ids { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 #markdown-content li.lg-task .lg-task-id { font-weight: 600; }
 #markdown-content li.lg-task .lg-task-story { color: var(--sk-text-secondary); }
 #markdown-content li.lg-task .lg-task-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -166,7 +166,7 @@
 #markdown-content li.lg-task .lg-task-state--running { color: var(--sk-info); }
 #markdown-content li.lg-task .lg-task-state--blocked { color: var(--sk-error); }
 
-#markdown-content li.lg-task .task-item__capture { padding-left: 60px; }
+#markdown-content li.lg-task .task-item__capture { padding-left: 40px; }
 
 @media (max-width: 520px) {
   #markdown-content .lg-phase-head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lane progress" "title title"; row-gap: var(--sk-space-2); }

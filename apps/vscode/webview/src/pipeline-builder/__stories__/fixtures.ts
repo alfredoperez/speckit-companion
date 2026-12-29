@@ -88,7 +88,7 @@ export const CHOICES: PipelineChoices = {
         { name: 'ears-requirements', section: 'User Scenarios & Testing', for: 'specify',
           summary: 'Numbered requirements with WHEN/THEN/SHALL criteria.' },
         { name: 'stories-classic', section: 'User Scenarios & Testing', for: 'specify',
-          summary: "Stock spec-kit's three P1/P2/P3 stories." },
+          summary: "Spec Kit's own three P1/P2/P3 stories." },
     ],
     // What `pipeline-graph.py` emits for the presets that ship.
     presets: [
@@ -482,5 +482,5 @@ export const SETUP: ProjectSetup = {
         },
     },
     change: null,
-    keeping: { way: 'forward', kept: ['specs'], tracked: ['specs'], unread: [], git: true },
+    keeping: { way: 'forward', kept: ['specs'], ignored: [], tracked: ['specs'], unread: [], git: true },
 };

@@ -180,7 +180,7 @@ describe('Ledger spec document', () => {
             expect(card).not.toContain('Built by');
             setSpecLedgerTasks('- [x] T001 [US1] a FR-001\n- [ ] T002 [US1] b\n- [x] T003 [US1] c');
             const withTasks = lines(preprocessSpecLedger(SPEC), 'lg-sp-story');
-            expect(withTasks[0]).toContain('2/3');
+            expect(withTasks[0]).toContain('2 of 3');
             for (const id of ['T001', 'T002', 'T003']) expect(withTasks[0]).toContain(`data-ref="${id}"`);
             expect(withTasks[1]).toContain('Built by no tasks yet');
         });

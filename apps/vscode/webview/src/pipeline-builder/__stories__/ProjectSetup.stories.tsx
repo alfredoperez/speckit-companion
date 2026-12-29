@@ -159,7 +159,7 @@ export const SetupKeepingBack: Story = {
 };
 export const SetupKeepingIgnored: Story = {
     name: '32 · Keeping specs: constitution only, some still committed',
-    render: () => show('keeping', { setup: keeping({ way: 'constitution', kept: [] }), narrow: true }),
+    render: () => show('keeping', { setup: keeping({ way: 'constitution', kept: [], ignored: ['specs'] }), narrow: true }),
 };
 export const SetupKeepingFailed: Story = {
     name: '35 · Keeping specs: adding reconcile failed',

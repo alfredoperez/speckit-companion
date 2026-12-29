@@ -40,8 +40,8 @@ const KNOWN_PROVIDERS = Object.values(AIProviders) as string[];
  */
 export const DEFAULT_WORKFLOW: WorkflowConfig = {
     name: 'speckit',
-    displayName: 'SpecKit',
-    description: 'Standard SpecKit workflow',
+    displayName: 'Spec Kit',
+    description: 'Standard Spec Kit workflow',
     steps: [
         { name: WorkflowSteps.SPECIFY, label: 'Specification', command: 'speckit.specify', file: 'spec.md', subDir: 'checklists' },
         { name: WorkflowSteps.PLAN, label: 'Plan', command: 'speckit.plan', file: 'plan.md', subFiles: ['research.md', 'data-model.md', 'quickstart.md'], subDir: 'contracts', includeRelatedDocs: true },

@@ -26,7 +26,7 @@ describe('ChangedSinceReviewBanner', () => {
         (globalThis as unknown as { vscode: unknown }).vscode = { postMessage };
         const element = banner('spec');
         expect(element?.textContent).toContain('Changed since review');
-        expect(element?.textContent).toMatch(/Last reviewed .*2026/);
+        expect(element?.textContent).toMatch(/Last reviewed Dec 21, 2026, \d\d:\d\d\./);
         element?.querySelector('button')?.click();
         expect(postMessage).toHaveBeenCalledWith({ type: 'markReviewed' });
     });

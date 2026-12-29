@@ -19,6 +19,8 @@ const ALLOWED_ON_STOCK: ReadonlySet<MessageType> = new Set<MessageType>([
     // The registry switch, which is stock Spec Kit's own, and the person's own
     // entries in that registry. Whose entry it is gets checked by the writer.
     'setStockHook', 'addStockHook', 'updateStockHook', 'removeStockHook',
+    // Takes back only what the panel itself last wrote.
+    'undo',
     // Reads: opening a file the board drew, and drawing another workflow.
     'openStockFile', 'selectStockWorkflow', 'viewStockFile',
     // The person's own copy of a template: made in, and removed from, `templates/overrides/` only.
@@ -43,9 +45,9 @@ export function stockRefusal(kind: ProjectKind, type: MessageType): string | nul
     if (kind !== 'stock') { return null; }
     if (ALLOWED_ON_STOCK.has(type)) { return null; }
     if (type === 'build' || type === 'preview') {
-        return 'This project runs stock Spec Kit, so there is nothing to build here.';
+        return 'This project runs Spec Kit without Companion, so there is nothing to build here.';
     }
-    return 'This project runs stock Spec Kit. The board changes what Spec Kit itself '
+    return 'This project runs Spec Kit without Companion. The board changes what Spec Kit itself '
         + 'owns — its hooks, its templates, its constitution — and nothing that '
         + 'belongs to the Companion Spec Kit extension.';
 }

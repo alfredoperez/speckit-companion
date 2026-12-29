@@ -1068,8 +1068,41 @@ function resolveLedgerRefs(root, currentDoc) {
     else chip.removeAttribute("href");
   });
 }
+
+// packages/viewer/src/core/relativeTime.ts
+function formatRelativeTime(iso, now = /* @__PURE__ */ new Date()) {
+  if (!iso) return "unknown";
+  const past = new Date(iso).getTime();
+  if (Number.isNaN(past)) return "unknown";
+  const deltaMs = now.getTime() - past;
+  if (deltaMs < 0) return "just now";
+  const seconds = Math.floor(deltaMs / 1e3);
+  if (seconds < 60) return "just now";
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+var IDLE_GAP_CAP_MS = 5 * 60 * 1e3;
+function formatAbsolute(iso) {
+  if (!iso) return "unknown";
+  const d4 = new Date(iso);
+  if (Number.isNaN(d4.getTime())) return "unknown";
+  return d4.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  });
+}
 export {
   anchorsIn,
+  formatAbsolute,
+  formatRelativeTime,
   navState,
   resolveLedgerRefs,
   restoreDocControls,

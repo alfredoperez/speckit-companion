@@ -432,6 +432,7 @@
 #markdown-content .rp-diff__sign { display: inline-block; width: 1ch; margin-right: 1ch; text-indent: 0; }
 #markdown-content .rp-diff__line--add { background: color-mix(in srgb, var(--sk-success) 28%, transparent); }
 #markdown-content .rp-diff__line--del { background: color-mix(in srgb, var(--sk-error) 28%, transparent); }
+#markdown-content :is(.rp-diff__line--add, .rp-diff__line--del) :is(.hljs-comment, .hljs-quote) { color: color-mix(in srgb, var(--sk-code-comment) 50%, var(--sk-code-text)); }
 
 #markdown-content .rp-step--old > :not(.rp-step__when):not(h2) { opacity: 0.85; }
 

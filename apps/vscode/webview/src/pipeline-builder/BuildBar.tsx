@@ -118,7 +118,7 @@ export function BuildBar(props: Props) {
                 <StatusIcon tone="done" />
                 <span><strong>Built</strong>{' '}
                     <span class="builder-bar-quiet">
-                        · {tally(built.commands, 'command file')} written, matches companion.yml
+                        · {tally(built.commands, 'command file')} written, up to date
                     </span>
                 </span>
             </div>

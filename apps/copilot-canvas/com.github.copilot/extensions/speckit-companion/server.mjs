@@ -163,8 +163,11 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             const spec = specs.find(s => s.id === id);
             const sentAt = Date.parse(run.startedAt);
             const idleFor = now() - Math.max(sentAt, Date.parse(spec?.updatedAt ?? '') || 0);
+            // Converge has no step of its own in the row: it ended when the record saw it start and closes it, or completes the spec.
+            if (run.step === 'converge' && spec?.converging) run.opened = true;
+            const converged = spec && ((run.opened && !spec.converging) || (spec.done && !run.wasDone));
             // Companion's recorder closed the step after the send: the record leads there. A build sent for tasks added later was closed before it began, so its open tasks keep it running.
-            const recorded = spec && live && spec.steps[run.step] === 'completed' && Date.parse(spec.lastActivity ?? '') > sentAt
+            const recorded = spec && live && (run.step === 'converge' ? converged : spec.steps[run.step] === 'completed') && Date.parse(spec.lastActivity ?? '') > sentAt
                 && (run.step !== 'implement' || !spec.tasks || spec.tasks.checked === spec.tasks.total);
             if (!spec || recorded || idleFor >= ceilingMs) {
                 state.runs.delete(id);
@@ -418,7 +421,8 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
             const spec = state.snapshot.specs.find(s => s.id === id);
             if (!spec || !(didStep(run, spec) || convergedClean(run, spec))) continue;
             const closing = Boolean(writer());
-            if (closing ? run.step === 'implement' : !run.owned) continue;
+            // Where Companion records the run, its own hooks record implement and converge.
+            if (closing ? ['implement', 'converge'].includes(run.step) : !run.owned) continue;
             writeRecord(spec, run, at.toISOString(), closing);
         }
         if (state.pendingSpecify && over(state.pendingSpecify)) state.pendingSpecify = null;
@@ -596,12 +600,10 @@ export async function createSpecServer({ root, workingDirectory = root, manual =
         const preamble = buildStepPreamble(command, spec.id, state.root, set, startedAt, writer());
         const file = preamble ? writeRunInstructions(state.root, stepInstructionsName(command, spec.id), runInstructionsDoc(line.split('\n')[0], preamble, spelling?.instructions)) : null;
         const prompt = buildPrompt(command, spec.id, set, spelling, file, words) + answered;
-        // Where Companion records the run, its own hooks record converge.
-        const followed = STEP_COMMANDS.includes(command) || (command === 'converge' && !writer());
-        if (!followed) return deliver(spec.id, command, prompt, file);
+        if (!STEP_COMMANDS.includes(command) && command !== 'converge') return deliver(spec.id, command, prompt, file);
         // The run is known before the send, so a turn that starts while the send is still in flight finds it.
         const earlier = state.runs.get(spec.id);
-        const mine = { step: command, prompt, startedAt: startedAt.toISOString(), started: false, before: fingerprint(spec, command), owned: !writer() };
+        const mine = { step: command, prompt, startedAt: startedAt.toISOString(), started: false, before: fingerprint(spec, command), wasDone: spec.done, owned: !writer() };
         state.runs.set(spec.id, mine);
         const restore = () => {
             if (state.runs.get(spec.id) !== mine) return;

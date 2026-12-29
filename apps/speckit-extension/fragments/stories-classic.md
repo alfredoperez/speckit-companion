@@ -2,7 +2,7 @@
 name: Prioritized user stories (classic)
 section: User Scenarios & Testing
 for: specify
-summary: Stock spec-kit's three pre-numbered P1/P2/P3 stories, each with Why this priority and Independent Test.
+summary: Spec Kit's own three pre-numbered P1/P2/P3 stories, each with Why this priority and Independent Test.
 ---
 
 <!--

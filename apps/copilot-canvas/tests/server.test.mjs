@@ -952,6 +952,71 @@ describe('a Companion project where the agent wrote the document and never close
         }
     });
 
+    it('sends converge once until its turn ends, and leaves its record to the hooks', async () => {
+        const built = { ...SPECIFIED, currentStep: 'implement', status: 'implemented' };
+        const { board, sent, context, write, row, later } = await open({ record: built });
+        try {
+            write('plan.md', '# Plan\n\nReal.\n');
+            write('tasks.md', '- [x] T001 One\n');
+            board.rescan();
+            assert.equal(row().next, 'converge');
+            await board.run(SPEC, 'converge');
+            assert.equal(row().converging, true, 'it shows as running before any hook writes');
+            await assert.rejects(board.run(SPEC, 'converge'), /already running/);
+            assert.equal(sent.length, 1);
+            await board.run(SPEC, 'converge', undefined, { again: true });
+            assert.equal(sent.length, 2, 'a run that stopped can be sent again');
+            board.began(sent[1]);
+            board.said('✅ Converged');
+            board.settle(later());
+            assert.equal(row().converging, false);
+            assert.deepEqual(context(), built, 'the board writes nothing of converge here');
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('ends a converge that added tasks once its hook closes it, with no word of the turn', async () => {
+        const built = { ...SPECIFIED, currentStep: 'implement', status: 'implemented' };
+        const { board, seed, write, row, clock } = await open({ record: built });
+        try {
+            write('plan.md', '# Plan\n\nReal.\n');
+            write('tasks.md', '- [x] T001 One\n');
+            board.rescan();
+            await board.run(SPEC, 'converge');
+            const at = seconds => new Date(clock.ms + seconds * 1000).toISOString();
+            const started = [...built.history, entry('converge', 'start', at(5))];
+            seed({ ...built, currentStep: 'converge', history: started });
+            board.rescan();
+            assert.equal(row().converging, true);
+            seed({ ...built, currentStep: 'converge', history: [...started, entry('converge', 'complete', at(60))] });
+            write('tasks.md', '- [x] T001 One\n- [ ] T002 Two\n');
+            board.rescan();
+            assert.equal(row().converging, false);
+            assert.equal(row().next, 'implement');
+        } finally {
+            await board.close();
+        }
+    });
+
+    it('keeps converge running on a spec that was already complete when its hook writes', async () => {
+        const done = { ...SPECIFIED, currentStep: 'implement', status: 'completed' };
+        const { board, sent, seed, write, row, later } = await open({ record: done });
+        try {
+            write('plan.md', '# Plan\n\nReal.\n');
+            write('tasks.md', '- [x] T001 One\n');
+            board.rescan();
+            await board.run(SPEC, 'converge');
+            seed({ ...done, currentStep: 'converge', history: [...done.history, entry('converge', 'start', later().toISOString())] });
+            board.rescan();
+            assert.equal(row().converging, true);
+            await assert.rejects(board.run(SPEC, 'converge'), /already running/);
+            assert.equal(sent.length, 1);
+        } finally {
+            await board.close();
+        }
+    });
+
     it('closes specify for a new spec whose record the agent seeded by hand', async () => {
         const { root, board, sent, context, seed, row, sentAt, later } = await open();
         try {

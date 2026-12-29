@@ -17,7 +17,7 @@ const TABS: Array<{ kind: SetupTab; label: string; says: string }> = [
     { kind: 'workflow', label: 'Workflows', says: 'A workflow runs a set of steps in order.' },
     { kind: 'preset', label: 'Presets', says: "A preset changes Spec Kit's own commands and templates." },
     { kind: 'assistant', label: 'Assistants', says: 'An assistant is an AI tool that Spec Kit writes commands for.' },
-    { kind: 'keeping', label: 'Keeping specs', says: 'How this project keeps its specs when the code changes, and whether git holds them.' },
+    { kind: 'keeping', label: 'Keeping specs', says: 'How this project keeps its specs.' },
 ];
 const tabOf = (kind: SetupTab) => TABS.find(entry => entry.kind === kind)!;
 
@@ -31,6 +31,8 @@ export interface ProjectSetupProps {
     narrow?: boolean;
     /** On a stock board: the workflow it draws, and how to draw another. */
     board?: { drawn?: string; drawable: string[]; onDraw: (id: string) => void };
+    /** Text typed in one of its dialogs is not used yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     /** Run a change the dialog said yes to. */
     onChange: (request: SetupRequest) => void;
     onShowTerminal: () => void;
@@ -64,7 +66,7 @@ function Tabs({ setup, tab, onTab }: Pick<ProjectSetupProps, 'setup' | 'tab' | '
         (strip.current?.children[next] as HTMLElement | undefined)?.focus();
     };
     return (
-        <div ref={strip} class="pb-su-tabs" role="tablist" aria-label="What is installed" onKeyDown={step}>
+        <div ref={strip} class="pb-su-tabs" role="tablist" aria-label="Project setup" onKeyDown={step}>
             {TABS.map(({ kind, label }) => (
                 <button key={kind} type="button" role="tab" id={`pb-su-tab-${kind}`} class="pb-su-tab"
                     aria-selected={kind === tab} aria-controls="pb-su-panel" tabIndex={kind === tab ? 0 : -1}
@@ -257,11 +259,11 @@ export function ProjectSetup(props: ProjectSetupProps) {
             </div>
         </div>
         {asking && (
-            <SetupDialog {...asking} active={setup?.installed.assistant.find(item => item.isDefault)} onCancel={() => setAsking(null)}
+            <SetupDialog {...asking} onDraft={props.onDraft} active={setup?.installed.assistant.find(item => item.isDefault)} onCancel={() => setAsking(null)}
                 onRun={request => { setAsking(null); props.onChange(request); }} />
         )}
         {starting && (
-            <RunDialog item={starting} onCancel={() => setStarting(null)}
+            <RunDialog item={starting} onDraft={props.onDraft} onCancel={() => setStarting(null)}
                 onRun={values => { setStarting(null); props.onRunWorkflow(starting.id, values); }} />
         )}</div>
     );

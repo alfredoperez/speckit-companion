@@ -114,7 +114,7 @@ function ownId(text: string): { id: string; text: string } {
 
 function progress(done: number, total: number): string {
     const pct = total ? Math.round((done / total) * 100) : 0;
-    return `<span class="lg-sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="lg-sp-count">${done}/${total}</span>`;
+    return `<span class="lg-sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="lg-sp-count">${done} of ${total}</span>`;
 }
 
 function slug(text: string): string {

@@ -42,7 +42,7 @@ export async function readKeeping(root: string, configured: string[], reconcile:
     const allIgnored = folders.length > 0 && asked.every(answer => answer.code === 0) && !unread.length;
     return {
         way: allIgnored ? 'constitution' : reconcile ? 'back' : 'forward',
-        kept, unread: [...unread, ...refused], git: inside.code === 0,
+        kept, ignored: folders.filter((_, index) => asked[index].code === 0), unread: [...unread, ...refused], git: inside.code === 0,
         tracked: folders.filter((_, index) => committed[index].out.trim() !== ''),
     };
 }

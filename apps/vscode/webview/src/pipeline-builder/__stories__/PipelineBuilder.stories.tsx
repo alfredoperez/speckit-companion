@@ -657,6 +657,7 @@ const DECIDING = step('specify', [
 
 const DECISION_ACTIONS = {
     onCancel: () => undefined, onSave: () => undefined, onRestore: () => undefined,
+    savesTo: '.specify/companion.yml',
 };
 
 function routingBoard() {
@@ -690,7 +691,7 @@ export const DecisionRoutingEditableLight: Story = {
 
 const STOCK_ACTIONS = {
     onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onRunCommand: noop, onOpenSetup: noop,
-    onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop,
+    onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop, onUndo: noop,
 };
 
 /**
@@ -930,8 +931,9 @@ export const StockWithPreset: Story = {
             })}
             status={{
                 tone: 'done',
-                text: 'specify before hook is off',
+                text: 'specify after hook removed',
                 detail: 'Saved to .specify/extensions.yml',
+                undo: { token: 'remove-hook:specify:after:0' },
             }}
             {...STOCK_ACTIONS} />
     ),

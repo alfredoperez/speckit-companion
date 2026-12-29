@@ -19,7 +19,7 @@ it('says what each project runs and which ones wait for Build', () => {
     const rows = Array.from(host.querySelectorAll('.pb-menu-option'), row => ['label', 'note', 'trail']
         .map(part => row.querySelector(`.pb-menu-${part}`)?.textContent));
     expect(rows).toEqual([
-        ['architecture', 'Stock Spec Kit', undefined],
+        ['architecture', 'Spec Kit', undefined],
         ['platform-web', 'SpecKit Companion', 'built'],
         ['platform-mobile', 'SpecKit Companion', 'not built'],
         ['shared-libs', 'SpecKit Companion', 'built'],

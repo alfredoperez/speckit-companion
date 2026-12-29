@@ -55,9 +55,44 @@ function highlightCodeCards(): void {
     });
 }
 
-/** Apply syntax highlighting to code cards and fenced code blocks. */
+/** Colour one side of a change as whole code, so a string or comment over several lines keeps its colour. */
+function highlightSide(side: HTMLElement[], language: string): string[] {
+    const text = side.map((line) => (line.textContent ?? '').slice(line.firstElementChild!.textContent!.length));
+    const lines = splitHighlighted(hljs.highlight(text.join('\n'), { language, ignoreIllegals: true }).value);
+    return lines.length === side.length ? lines : [];
+}
+
+function highlightDiffs(): void {
+    document.querySelectorAll<HTMLElement>('code.rp-diff[data-language]').forEach((diff) => {
+        const language = diff.dataset.language ?? '';
+        if (!hljs.getLanguage(language)) return;
+        const hunks: HTMLElement[][] = [[]];
+        for (const line of Array.from(diff.children) as HTMLElement[]) {
+            // A line with text and no sign, such as "@@", is not code of the file.
+            if (line.textContent && !line.firstElementChild!.textContent) hunks.push([]);
+            else hunks[hunks.length - 1]!.push(line);
+        }
+        try {
+            for (const hunk of hunks) {
+                // The new side goes last, so a kept line wears its colours.
+                for (const other of ['add', 'del']) {
+                    const side = hunk.filter((line) => !line.classList.contains(`rp-diff__line--${other}`));
+                    highlightSide(side, language).forEach((text, index) => {
+                        side[index]!.replaceChildren(side[index]!.firstElementChild!);
+                        side[index]!.insertAdjacentHTML('beforeend', text);
+                    });
+                }
+            }
+        } catch (e) {
+            console.warn('[SpecViewer] Failed to highlight diff:', e);
+        }
+    });
+}
+
+/** Apply syntax highlighting to code cards, diffs and fenced code blocks. */
 export function applyHighlighting(): void {
     highlightCodeCards();
+    highlightDiffs();
 
     // Find all code blocks that need highlighting (skip already highlighted ones)
     const codeBlocks = document.querySelectorAll('pre.code-block code[class*="language-"]');

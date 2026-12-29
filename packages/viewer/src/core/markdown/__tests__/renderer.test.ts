@@ -285,15 +285,21 @@ describe('a diff', () => {
         expect(html).toContain('<span class="rp-diff__line rp-diff__line--del"><span class="rp-diff__sign">-</span>old &lt;b&gt;</span>');
     });
 
-    it('names its one file in a tab, and keeps the file lines when it changes several', () => {
+    it('names each file in a tab of its own above its lines', () => {
         const one = renderMarkdown('```diff\n--- a/src/<b>/x.ts\n+++ b/src/<b>/x.ts\n-old\n+new\n```');
         expect(one).toContain('code-tab');
         expect(one).toContain('x.ts');
         expect(one).toContain('&lt;b&gt;');
         expect(one).not.toContain('+++');
-        const two = renderMarkdown('```diff\n--- a/x.ts\n+++ b/x.ts\n-old\n--- a/y.ts\n+++ b/y.ts\n+new\n```');
-        expect(two).toContain('+++ b/x.ts');
-        expect(two).toContain('+++ b/y.ts');
+        const two = renderMarkdown('```diff\n--- a/x.ts\n+++ b/x.ts\n-old\ndiff --git a/y.py b/y.py\nnew file mode 100644\n--- /dev/null\n+++ b/y.py\n+new\n```');
+        expect(two).not.toMatch(/\+\+\+|--- /);
+        expect(two.match(/class="code-tab"/g)).toHaveLength(2);
+        expect(two).toMatch(/y\.py.*data-language="py".*diff --git.*new/);
+    });
+
+    it('takes no language from a file name that could break out of its attribute', () => {
+        const html = renderMarkdown('```diff\n--- a/x."onclick="1\n+++ b/x."onclick="1\n-old\n```');
+        expect(html).toContain('<code class="rp-diff">');
     });
 
     it('keeps changed lines that resemble file headers inside a hunk', () => {

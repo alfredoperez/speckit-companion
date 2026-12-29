@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - **See which workflow ran.** The Overview shows ==the workflow's name== and tells you when the run found no earlier spec to follow. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: overview -->
+- **Read a code change in colour.** A diff in a document wears ==the same code colours== as other code, with a tab for each file. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
 
 ### Changed
 
@@ -16,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - **A kinder Workflow Builder.** **Undo** brings back a removed hook, ==unsaved text asks before it goes==, and a help button explains every mark. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
 - **Shorter bug and idea forms.** The folder name comes from your text, ==one line says where it saves==, and **Change** lets you edit it. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
 - **A clearer Project setup.** Each row says ==what it does==, a search names the other tabs that match, and assistants show their logos. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
+- **One word for one thing.** The sidebar and the pages use ==the same status words==, dates and counts, such as **3 of 5**. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: sidebar -->
 
 ## [0.44.0] - 2026-12-27
 

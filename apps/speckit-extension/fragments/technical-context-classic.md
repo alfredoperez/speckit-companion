@@ -2,7 +2,7 @@
 name: Technical Context (classic)
 section: Technical Context
 for: plan
-summary: Stock spec-kit's stack block — language, dependencies, storage, testing, targets, performance, constraints, scale.
+summary: Spec Kit's own stack block — language, dependencies, storage, testing, targets, performance, constraints, scale.
 ---
 
 <!--

@@ -4,6 +4,7 @@ import { PipelineFragment, PipelineStep } from '../../../src/protocol/pipeline';
 import { documentFile, sectionsOf } from './documentNode';
 import { useModal } from './useModal';
 import { useLeave } from './Leave';
+import { useDraft } from './useDraft';
 
 export interface SectionPick { heading: string; fragment: string }
 
@@ -15,6 +16,8 @@ interface Props {
     /** The file the picks are written to, said in the footer. */
     savesTo: string;
     narrow?: boolean;
+    /** A pick here is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onCancel: () => void;
     onSave: (picks: SectionPick[]) => void;
     /** A section shown open, for a story or a capture. */
@@ -86,7 +89,9 @@ export function DocumentModal(props: Props) {
 
     const file = documentFile(template.file);
     const sections = sectionsOf(step);
-    const { leave, leaveBar } = useLeave(sections.some(h => picks[h] !== start[h]), props.onCancel);
+    const picked = sections.some(h => picks[h] !== start[h]);
+    const { leave, leaveBar } = useLeave(picked, props.onCancel);
+    useDraft(picked, props.onDraft);
     useModal(box, leave, '.pb-dm-row-head');
     const forStep = fragments.filter(f => !f.for || f.for === step.name);
     const optionsFor = (heading: string) => forStep.filter(f => f.section === heading);

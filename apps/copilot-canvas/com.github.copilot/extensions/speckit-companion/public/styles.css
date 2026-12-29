@@ -123,7 +123,7 @@ a.btn { text-decoration: none; }
 }
 /* The repository and session controls sit in the form's grid as if unwrapped; [hidden] still removes them. */
 .repository-settings { display: contents; }
-.new-spec-workflow { flex: 0 1 280px; }
+.new-spec-workflow { flex: 0 1 320px; grid-template-columns: repeat(3, auto); }
 .new-spec-workflow button:disabled { color: var(--text-muted); cursor: not-allowed; }
 .new-spec-hint { flex: 1 1 240px; margin: 0; color: var(--text-body); font-size: 12px; }
 .new-spec-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -263,7 +263,7 @@ a.btn { text-decoration: none; }
 /* ---------- mini rail ---------- */
 
 .mini-rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; min-width: 64px; max-width: 120px; }
-.mini-rail span { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 75%, var(--bg-primary)); }
+.mini-rail span { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--text-muted) 85%, var(--bg-primary)); }
 .mini-rail span[data-state="completed"] { background: var(--accent); }
 .mini-rail span[data-state="in-progress"] { background: var(--info); animation: pulse 1.6s ease-in-out infinite; }
 
@@ -358,6 +358,7 @@ a.btn { text-decoration: none; }
 .next-title { margin: 0; font-weight: 600; color: var(--text-primary); }
 .next-why { margin: 2px 0 0; font-size: 13px; color: var(--text-body); }
 .next-answer { display: flex; flex-wrap: wrap; gap: 6px; }
+.next-answer .btn { white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .next-answer input { flex: 1; min-width: 180px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); font: inherit; }
 .next-more { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn.sent { background: var(--accent-subtle); border-color: var(--accent); color: var(--text-primary); }
@@ -412,6 +413,8 @@ a.btn { text-decoration: none; }
 .tab .count { margin-left: 4px; }
 
 .panel { padding-top: 16px; }
+/* A done task wears the green of a done step on the rail above it. */
+.viewer-scope [data-doc="tasks"] { --sk-success: var(--sk-accent); }
 
 /* activity */
 .timeline { margin: 0; padding: 0; list-style: none; }

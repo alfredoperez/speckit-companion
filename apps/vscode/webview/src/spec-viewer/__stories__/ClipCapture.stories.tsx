@@ -493,8 +493,8 @@ export const F3MenuOpenTasks: Story = {
 const CLIP_WORKFLOWS: MockWorkflowChoice[] = [
     {
         name: 'speckit',
-        displayName: 'SpecKit',
-        description: 'Standard SpecKit workflow',
+        displayName: 'Spec Kit',
+        description: 'Standard Spec Kit workflow',
         installed: true,
     },
     {

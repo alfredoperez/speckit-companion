@@ -4010,7 +4010,7 @@ try {
         await link.click();
         await webview().locator('.step-tab[aria-current="page"]', { hasText: 'Specification' }).waitFor({ timeout: 15000 });
         await webview().locator('.inline-comment', { hasText: 'Name who approves' }).first().waitFor({ timeout: 10000 });
-        const counts = (await webview().locator('#markdown-content .lg-sp-count').allInnerTexts()).filter(text => /\d+\/\d+/.test(text));
+        const counts = (await webview().locator('#markdown-content .lg-sp-count').allInnerTexts()).filter(text => /\d+ of \d+/.test(text));
         if (!counts.length) throw new Error('no task count on the spec page');
         await webview().locator('footer.actions button', { hasText: 'Other actions' }).click();
         await expectText(webview().locator('.action-menu'), /Clarify/);

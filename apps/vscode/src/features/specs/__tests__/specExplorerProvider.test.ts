@@ -979,7 +979,7 @@ describe('SpecExplorerProvider', () => {
             });
             const tooltip = row.tooltip as string;
             expect(tooltip.split('\n')[0]).toBe('My Feature');
-            expect(tooltip).toContain('Status: Ready to Implement');
+            expect(tooltip).toContain('Status: Tasks Created');
             expect(tooltip).toContain('Last activity:');
             expect(tooltip).not.toContain('ready-to-implement');
         });

@@ -75,7 +75,7 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
 }) {
     const [asking, setAsking] = useState(false);
     const { keeping, change } = setup;
-    const { way, kept, tracked, unread } = keeping;
+    const { way, kept, ignored, tracked, unread } = keeping;
     const installed = setup.installed.extension.find(item => item.id === RECONCILE);
     const catalog = setup.catalogs.extension;
     const reconcile = [...catalog.listed, ...catalog.available].find(item => item.id === RECONCILE);
@@ -135,8 +135,10 @@ export function KeepingSpecs({ setup, ask, ...props }: ProjectSetupProps & {
                 </Card>
                 <Card title="Constitution only" on={way === 'constitution'}
                     says="Specs stay on this machine. Git keeps the code and the constitution.">
-                    {way === 'constitution' && (
-                        <p class="pb-su-empty">Git ignores the specs folder. To go back, delete its line from <span class="pb-mono">.gitignore</span>.</p>
+                    {ignored.length > 0 && (
+                        <p class="pb-su-empty">
+                            {`Git ignores ${ignored.join(', ')}. To go back, delete ${ignored.length > 1 ? 'their lines' : 'its line'} from `}<span class="pb-mono">.gitignore</span>.
+                        </p>
                     )}
                     {!keeping.git ? <p class="pb-su-empty">Git has no repository here, so it keeps no specs.</p>
                         : kept.length > 0 ? (

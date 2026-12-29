@@ -111,7 +111,7 @@ function bundlePoints(verb: PartVerb, item: SetupItem): string[] {
 function workflowPoints(verb: PartVerb, item: SetupItem): string[] {
     const run = `specify workflow run ${item.id}`;
     switch (verb) {
-        case 'add': return ['It shows on the board of a stock Spec Kit project once it is installed.'];
+        case 'add': return ['Once installed, it shows on the board of a project without Companion.'];
         case 'update': return [
             'Changes made to its file here are lost.', 'Spec Kit asks once more in the terminal.',
         ];

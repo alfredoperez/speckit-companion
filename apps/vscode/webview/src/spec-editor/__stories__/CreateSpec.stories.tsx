@@ -91,7 +91,7 @@ export const MultiWorkflowChoice: Story = {
         <CreateSpecMock
             initialContent="Add a quiet-footer mode to the spec viewer."
             workflows={[
-                { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+                { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true },
                 { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: true },
                 { name: 'discuss-first', displayName: 'Discuss First', description: 'Talk the shape through before any document is written.', installed: true },
             ]}
@@ -106,7 +106,7 @@ export const CompanionOnASavedWorkflow: Story = {
         <CreateSpecMock
             initialContent="Add a quiet-footer mode to the spec viewer."
             workflows={[
-                { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+                { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true },
                 { name: 'companion', displayName: 'SpecKit Companion · turbo', description: 'specs 28% shorter, 76% with Turbo', installed: true, projectWorkflow: { name: 'turbo', built: true } },
             ]}
             selectedWorkflow="companion"
@@ -121,7 +121,7 @@ export const CompanionNotInstalled: Story = {
             initialContent="Add a quiet-footer mode to the spec viewer."
             showAuto={false}
             workflows={[
-                { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+                { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true },
                 { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: false },
             ]}
         />
@@ -134,7 +134,7 @@ export const CompanionSelectedNotInstalled: Story = {
         <CreateSpecMock
             initialContent="Add a quiet-footer mode to the spec viewer."
             workflows={[
-                { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+                { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true },
                 { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: false },
             ]}
             selectedWorkflow="companion"

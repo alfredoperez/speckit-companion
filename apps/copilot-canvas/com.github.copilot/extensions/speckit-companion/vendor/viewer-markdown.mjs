@@ -677,12 +677,12 @@ function entityCard(s, names) {
   const count = field.table.rows.length;
   const unit = variants ? count === 1 ? "variant" : "variants" : count === 1 ? "field" : "fields";
   const meta = [qualifier || fileNote, `${count} ${unit}`].filter(Boolean).map(escapeHtml).join(" \xB7 ");
-  const fileHtml = file ? `<span class="lg-entity__file">${fileChip(file)}</span>` : "";
+  const fileHtml2 = file ? `<span class="lg-entity__file">${fileChip(file)}</span>` : "";
   const lanes2 = fieldLanes(field, names, name);
   const grid = variants ? `<details class="lg-entity__variants"><summary>Show ${count} ${unit}</summary>${lanes2}</details>` : lanes2;
   const lead = renderBlocks(before);
   const tail = renderBlocks(after, { table: tableHook });
-  return `<div class="lg-entity lg-fam-data" id="${entitySlug(name)}"><div class="lg-entity__head"><span class="lg-entity__glyph">${codicon("table")}</span><span class="lg-entity__name">${escapeHtml(name)}</span><span class="lg-entity__meta">${meta}</span>${fileHtml}</div>${lead ? `<div class="lg-entity__desc">${lead}</div>` : ""}${grid}${tail ? `<div class="lg-entity__tail">${tail}</div>` : ""}</div>`;
+  return `<div class="lg-entity lg-fam-data" id="${entitySlug(name)}"><div class="lg-entity__head"><span class="lg-entity__glyph">${codicon("table")}</span><span class="lg-entity__name">${escapeHtml(name)}</span><span class="lg-entity__meta">${meta}</span>${fileHtml2}</div>${lead ? `<div class="lg-entity__desc">${lead}</div>` : ""}${grid}${tail ? `<div class="lg-entity__tail">${tail}</div>` : ""}</div>`;
 }
 function relations(s, names) {
   if (!/relationships?/i.test(s.heading.text) || !names.length) return null;
@@ -2168,7 +2168,7 @@ function preprocessChecklist(markdown, source = markdown) {
       const rows = items.map(({ text, ok, tick }) => `<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? " checked" : ""}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(text)}</span></label>`);
       const said = intro.filter(Boolean).join(" ");
       const lead = said && `<p class="ck-intro">${parseInline(said)}</p>`;
-      out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group2.name)}</span><span class="ck-count">${items.filter((item) => item.ok).length}/${items.length}</span></div>${lead}${rows.join("")}</div>`);
+      out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group2.name)}</span><span class="ck-count">${items.filter((item) => item.ok).length} of ${items.length}</span></div>${lead}${rows.join("")}</div>`);
     } else {
       out.push(...head, ...intro);
     }
@@ -2773,7 +2773,7 @@ function phaseOpen(p, sourceLine) {
   const state = done ? "done" : c.done || c.running ? "active" : "todo";
   const mark = p.priority ? priorityMark(p.priority) : "";
   const lane = p.story ? `<span class="lg-chip lg-phase-story">${escapeHtml(p.story)}</span>${mark}` : `<span class="lg-phase-num">${escapeHtml(p.label)}</span>${mark}`;
-  const progress2 = p.tasks.length ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done}/${c.total}${done ? ` ${codicon("pass")}` : ""}</span></span>` : "";
+  const progress2 = p.tasks.length ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done} of ${c.total}${done ? ` ${codicon("pass")}` : ""}</span></span>` : "";
   const bits = [
     p.tasks.length ? plural(p.tasks.length, "task") : "",
     p.waves.length > 1 ? plural(p.waves.length, "wave") : "",
@@ -2791,7 +2791,7 @@ function waveOpen(p, w, sourceLine) {
   const gate = w.after ? `after Wave ${w.after}` : w.after === null ? "starts first" : "";
   const what = w.note ? parseInline(w.note, false) : w.tasks.length > 1 ? `${w.tasks.length} together` : "";
   const meta = [what, done ? "all done" : gate].filter(Boolean).join(" \xB7 ");
-  return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span><span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span></summary>` + addButton(at, `wave ${num} of phase ${p.key}`) + `<div class="lg-wave-body"><div class="line-comment-slot"></div>`;
+  return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? "done" : "open"}"${done ? "" : " open"}><summary class="lg-wave-head">${codicon("chevron-right")}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span><span class="lg-wave-count">${c.done} of ${c.total}${done ? ` ${codicon("check")}` : ""}</span></summary>` + addButton(at, `wave ${num} of phase ${p.key}`) + `<div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
 function checkpoint(p, text) {
   const done = phaseDone(p);
@@ -2819,7 +2819,7 @@ function chainStep(p) {
   const c = counts(p.tasks);
   const done = phaseDone(p);
   const label = p.story ? `<code>${escapeHtml(p.story)}</code> ${escapeHtml(p.title)}` : escapeHtml(p.title);
-  return `<span class="lg-chain-step${done ? " lg-chain-step--done" : ""}"><span class="lg-chain-step-name">${label}</span> <span class="lg-chain-step-count">${c.done}/${c.total}${done ? ` ${codicon("check")}` : ""}</span></span>`;
+  return `<span class="lg-chain-step${done ? " lg-chain-step--done" : ""}"><span class="lg-chain-step-name">${label}</span> <span class="lg-chain-step-count">${c.done} of ${c.total}${done ? ` ${codicon("check")}` : ""}</span></span>`;
 }
 function dependencyChain(body, model) {
   const bullets = [];
@@ -3098,6 +3098,7 @@ var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
 var OLD_NAME = /^--- (.+)$/;
 var NEW_NAME = /^\+\+\+ (.+)$/;
 var HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
+var GIT_NOTE = /^(?:diff --git|index|old mode|new mode|new file mode|deleted file mode|similarity index|rename from|rename to) /;
 function fileHeaders(lines) {
   const headers = [];
   let remaining = 0;
@@ -3116,20 +3117,27 @@ function fileHeaders(lines) {
 function diffHtml(code) {
   const lines = code.split("\n");
   const headers = fileHeaders(lines);
-  const labels = new Set(headers.flatMap((index2) => [index2, index2 + 1]));
-  const header = headers.length === 1 ? headers[0] : void 0;
+  if (!headers.length) return fileHtml(lines);
+  const starts = headers.map((header, index2) => {
+    if (index2 === 0) return 0;
+    let start = header;
+    while (GIT_NOTE.test(lines[start - 1])) start--;
+    return start;
+  });
+  return headers.map((header, index2) => fileHtml(lines.slice(starts[index2], starts[index2 + 1]), header - starts[index2])).join("");
+}
+function fileHtml(lines, header) {
   const names = header === void 0 ? [] : [lines[header + 1], lines[header]];
   const path = names.map((line) => line.slice(4).split("	")[0].trim()).find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
-  const body = `<code class="rp-diff">${diffLines(lines, labels, Boolean(path))}</code>`;
-  if (!path) return body;
+  if (!path) return `<code class="rp-diff">${diffLines(lines, header)}</code>`;
   const cut = path.lastIndexOf("/") + 1;
   const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(path.slice(0, cut - 1))}</span>` : "";
-  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span>${body}`;
+  const extension = /\.([A-Za-z0-9]+)$/.exec(path)?.[1];
+  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span><code class="rp-diff"${extension ? ` data-language="${extension}"` : ""}>${diffLines(lines.filter((_, index2) => index2 !== header && index2 !== header + 1))}</code>`;
 }
-function diffLines(lines, labels, hideLabels) {
+function diffLines(lines, header) {
   return lines.map((line, index2) => {
-    const name = labels.has(index2);
-    if (name && hideLabels) return "";
+    const name = header !== void 0 && (index2 === header || index2 === header + 1);
     const sign = !name && /^[+\- ]/.test(line) ? line[0] : "";
     const tone = sign === "+" ? " rp-diff__line--add" : sign === "-" ? " rp-diff__line--del" : "";
     return `<span class="rp-diff__line${tone}"><span class="rp-diff__sign">${sign}</span>${escapeHtml(line.slice(sign.length))}</span>`;
@@ -3441,7 +3449,7 @@ function ownId(text) {
 }
 function progress(done, total) {
   const pct = total ? Math.round(done / total * 100) : 0;
-  return `<span class="lg-sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="lg-sp-count">${done}/${total}</span>`;
+  return `<span class="lg-sp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="lg-sp-count">${done} of ${total}</span>`;
 }
 function slug(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");

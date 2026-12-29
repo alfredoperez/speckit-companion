@@ -50,8 +50,9 @@ export function SetupRow({ item, icon, narrow, note, status, action, menu, initi
         narrow && version, !item.enabled && 'Off', item.description || item.facts,
     ].filter(Boolean).join(' · ');
     const details = detailsOf(item);
-    const more = Boolean(item.description || details.length);
-    const tone = status?.bad || (!status && item.problem) ? ' pb-su-line--warn' : covered ? ' pb-su-line--whole' : '';
+    // With nothing behind the arrow there is no arrow, so the line shows whole.
+    const more = Boolean((covered && item.description) || details.length);
+    const tone = status?.bad || (!status && item.problem) ? ' pb-su-line--warn' : covered || !more ? ' pb-su-line--whole' : '';
     const text = (
         <>
             {more ? <Arrow /> : <span class="pb-su-arrow" />}
@@ -87,7 +88,7 @@ export function SetupRow({ item, icon, narrow, note, status, action, menu, initi
                         onPick={id => menu.find(option => option.id === id)?.run()} />
                 ) : <span class="pb-su-menu-gap" />}
             </div>
-            {open && (
+            {open && more && (
                 <div class="pb-su-more">
                     {covered && item.description && <p class="pb-su-description">{item.description}</p>}
                     {details.length > 0 && (

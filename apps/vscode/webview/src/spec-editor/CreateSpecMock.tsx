@@ -28,7 +28,7 @@ const MAX_CHARS = 50_000;
 const PLACEHOLDER = 'Describe the problem, audience, and desired outcome — or paste a Jira/GitHub link.';
 
 export const MOCK_WORKFLOWS: MockWorkflowChoice[] = [
-    { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true },
+    { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true },
     { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: true, projectWorkflow: { name: 'shipped', built: true } },
 ];
 

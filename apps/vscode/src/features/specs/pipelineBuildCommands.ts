@@ -182,7 +182,7 @@ export function registerPipelineBuildCommands(
     const build = async (dryRun: boolean, { quiet, project }: RunOptions = {}): Promise<BuildReport | null> => {
         const workspaceRoot = project ?? getProjectRoot();
         if (!workspaceRoot) {
-            void vscode.window.showWarningMessage('Open a workspace folder to build its pipeline.');
+            void vscode.window.showWarningMessage('Open a workspace folder to build its workflow.');
             return null;
         }
 
@@ -202,10 +202,10 @@ export function registerPipelineBuildCommands(
         if (!result.ok) {
             outputChannel.show(true);
             void vscode.window.showErrorMessage(
-                'The pipeline could not be built — nothing was written. See the output for the reason.',
+                'The workflow could not be built — nothing was written. See the output for the reason.',
             );
         } else if (!dryRun && !quiet) {
-            void vscode.window.showInformationMessage('Pipeline built from companion.yml.');
+            void vscode.window.showInformationMessage('Workflow built from companion.yml.');
         }
         return readBuildReport(result, dryRun);
     };

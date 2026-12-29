@@ -1,5 +1,5 @@
 import type { TimelineEventModel } from '../../core/timelineEvents';
-import { formatStepOffset } from '../../core/relativeTime';
+import { formatAbsolute, formatStepOffset } from '../../core/relativeTime';
 
 const KNOWN_ACTORS = new Set(['extension', 'cli', 'ai', 'user']);
 
@@ -18,7 +18,7 @@ export function TimelineEvent({ event, stepStartedAt }: TimelineEventProps) {
             {actor && (
                 <span class={`activity-actor-badge is-${actor}`}>{event.by}</span>
             )}
-            <time class="timeline-offset" dateTime={event.recordedAt} title={event.recordedAt}>
+            <time class="timeline-offset" dateTime={event.recordedAt} title={formatAbsolute(event.recordedAt)}>
                 {event.together ? 'recorded together' : 'recorded'} at {offset}
             </time>
         </div>

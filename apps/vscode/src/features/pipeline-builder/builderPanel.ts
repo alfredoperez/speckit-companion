@@ -536,7 +536,7 @@ export class PipelineBuilderPanel {
             const own = this.projectNodePath(message.command, message.nodeId);
             if (!fs.existsSync(own)) { return; }
             if (!this.shippedNodePath(message.command, message.nodeId)) {
-                this.say(`${message.nodeId} is not a node Companion ships, so there is `
+                this.say(`${message.nodeId} has no default version, so there is `
                     + 'nothing to give it back to. Use "Remove from the run" to stop '
                     + 'running it, which keeps the file.');
                 return;
@@ -644,8 +644,8 @@ export class PipelineBuilderPanel {
                 'Switching workflows',
                 {
                     tone: 'done',
-                    text: `Now running ${workflowLabel(message.name)}`,
-                    detail: 'Build to apply',
+                    text: `${workflowLabel(message.name)} is selected`,
+                    detail: 'It runs after Build',
                 });
         },
 
@@ -773,7 +773,8 @@ export class PipelineBuilderPanel {
         removeStockHook: message => this.writeUserHook(
             message.step, false,
             (text, installed) => removeUserHook(text!, message, installed),
-            `${message.step} ${message.when} hook removed`),
+            `${message.step} ${message.when} hook removed`,
+            `remove-hook:${message.step}:${message.when}:${message.index}`),
 
         /**
          * Open one of the stock files the board drew, in an editor.
@@ -884,7 +885,7 @@ export class PipelineBuilderPanel {
                 'Giving a verdict back',
                 {
                     tone: 'done',
-                    text: `${message.node} = ${message.verdict} routes the way Companion ships it`,
+                    text: `${message.node} = ${message.verdict} is back to its default routing`,
                     detail: 'Build to apply',
                     undo: before ? { token } : undefined,
                 });
@@ -923,7 +924,7 @@ export class PipelineBuilderPanel {
                 {
                     tone: 'done',
                     text: `${message.name} created from ${workflowLabel(message.from)}`,
-                    detail: 'Now running it — Build to apply',
+                    detail: 'It is selected, and runs after Build',
                 });
             if (!made) { return; }
             await vscode.window.showTextDocument(vscode.Uri.file(path.join(
@@ -1234,6 +1235,8 @@ export class PipelineBuilderPanel {
         step: string, mayCreate: boolean,
         change: (text: string | null, installed: Set<string>) => { text: string } | { error: string },
         done: string,
+        /** Names the undo, for a write that takes something away. */
+        token?: string,
     ): Promise<void> {
         const steps = projectKind(this.workspaceRoot) === 'stock'
             ? hookableSteps(this.workspaceRoot, this.drawing)
@@ -1257,7 +1260,9 @@ export class PipelineBuilderPanel {
             tone: 'done',
             text: done,
             detail: text === null ? 'Created .specify/extensions.yml' : 'Saved to .specify/extensions.yml',
+            ...(token && { undo: { token } }),
         });
+        if (token) { this.offerUndo(token, async () => putBack({ file, before: text, after: result.text })); }
     }
 
     private readonly dispatch = createDispatcher(this.handlers, {

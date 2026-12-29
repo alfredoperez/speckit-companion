@@ -1,0 +1,1187 @@
+{
+  "workflow": "companion",
+  "specName": "Finish the post-0.44 UI review",
+  "branch": "1339-ui-leftovers-of-1339",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T00:05:32.502Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T00:05:33.757Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T00:05:41.538Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:06:11.034Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T00:06:43.835Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:06:44.987Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T00:07:01.277Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:07:01.447Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.149Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.150Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.150Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.150Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.150Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:08:13.151Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.741Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T013",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T014",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T015",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.742Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T016",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:49.743Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T017",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:56.138Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T018",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:56.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T019",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:56.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T020",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:56.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T021",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:20:56.139Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T022",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.781Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T023",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.781Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T024",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T025",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T026",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T027",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T028",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.931Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T029",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T030",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T031",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:21:38.932Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T032",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:42:56.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T033",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:42:56.191Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T034",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:47:29.360Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T00:52:11.094Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T00:52:11.193Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T00:52:11.385Z"
+    }
+  ],
+  "request": "Part of #1339 (not Closes): finish the leftovers of the post-0.44 UI review. Stay on the current branch 1339-ui-leftovers-of-1339 in this worktree; make no other branch or worktree. No version bump.\n\nA. Code diffs (packages/viewer): code inside a diff wears the viewer's own eight code colours, by the file's extension, through the viewer's own highlighter; repository text stays escaped before highlighting; added and removed lines stay readable (every colour at least 4.5:1) in light and dark; a diff of several files gives each file its own tab and loses its \"--- a/\" and \"+++ b/\" lines too.\n\nB. Viewer and forms: the install banner's button on the New spec page is the product green; task rows and Overview requirements fit their id column to the ids; counts on phases, waves, story cards and checklist groups read \"n of m\"; dates in the changed-since-review banner, the run log hover and the board read like the header's \"Oct 9, 2026\"; the sidebar tooltip uses the viewer's status words; both New spec forms use the same workflow names and placeholder.\n\nC. Workflow Builder: undo after removing your own hook on a stock project; typed text in New workflow, Document sections, Add from a URL and Run is not lost on a project switch; the messages after an edit do not claim a change runs before Build has run; the decision form names the file it really writes; a new project says what to press first; one \"not built\" line at a time; purple only marks what is yours; disabled Add, Save and Save routing give a reason; the status line's actions sit beside its message; the \"Add to <step>\" box is no longer full width; the popover and side panel lay a node out the same way; no \"Shipped\", \"stock\" or \"pipeline\" left in the words a person reads in the builder; the setup dialogs' labels are sentence case; at narrow widths Project setup stays reachable, the main run keeps its height and the document window stacks.\n\nD. Copilot board: converge cannot be sent twice; unfinished progress segments reach 3:1; the canvas status says \"1 spec\"; long plan answers wrap; Escape closes New spec after picking a workflow; \"Done\" is one green; fitted id columns and code-drawing notes keep their place under the board's content policy.\n\nE. Project setup: the Ignore card says how to undo it whenever git ignores a spec folder; an installed bundle's row says its description; a preset's priority always says lower wins; the tab strip is not announced as \"What is installed\"; a row with nothing to show has no arrow.\n\nOut of scope: the mascot, builder walkthrough pictures, site videos.",
+  "expectations": [
+    "The mascot, the builder walkthrough pictures and the site videos",
+    "Folding every section heading with a count",
+    "The Auto button on the New spec form",
+    "A version bump or a release"
+  ],
+  "context": [
+    "area: packages/viewer",
+    "area: apps/vscode/webview/src/pipeline-builder",
+    "area: apps/vscode/src/features/pipeline-builder",
+    "area: apps/copilot-canvas",
+    "constraint: repository text reaches a panel as text",
+    "constraint: no version bump"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Code inside a diff MUST wear the viewer's own code colours, chosen by each file's extension.",
+      "tasks": [
+        "T003",
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "packages/viewer/src/view/__tests__/highlighting.test.ts"
+      ]
+    },
+    "FR-002": {
+      "title": "Text from the repository MUST reach a diff as text, never as markup, before and after colouring.",
+      "tasks": [
+        "T002",
+        "T003",
+        "T005",
+        "T006"
+      ],
+      "tests": [
+        "packages/viewer/src/core/markdown/__tests__/renderer.test.ts"
+      ]
+    },
+    "FR-003": {
+      "title": "Every code colour on an added or removed line MUST reach 4.5:1 against its background in the light and dark themes.",
+      "tasks": [
+        "T004",
+        "T007"
+      ],
+      "tests": [
+        "packages/viewer/src/view/__tests__/diffContrast.test.ts"
+      ]
+    },
+    "FR-004": {
+      "title": "A diff of several files MUST show each file's name as a tab above its lines, without its `---` and `+++` lines.",
+      "tasks": [
+        "T002",
+        "T005"
+      ],
+      "tests": [
+        "packages/viewer/src/core/markdown/__tests__/renderer.test.ts"
+      ]
+    },
+    "FR-005": {
+      "title": "The install banner's button on the New spec page MUST be the product green.",
+      "tasks": [
+        "T027"
+      ],
+      "assumes": "seen in Storybook"
+    },
+    "FR-006": {
+      "title": "The id column of task rows and Overview requirements MUST be as wide as its ids need and no wider.",
+      "tasks": [
+        "T025"
+      ],
+      "assumes": "seen in Storybook"
+    },
+    "FR-007": {
+      "title": "Counts on phases, waves, story cards and checklist groups MUST read \"n of m\".",
+      "tasks": [
+        "T022",
+        "T023"
+      ],
+      "tests": [
+        "packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts"
+      ]
+    },
+    "FR-008": {
+      "title": "Dates in the changed-since-review banner, the run log hover and the board MUST read like \"Oct 9, 2026\".",
+      "tasks": [
+        "T019",
+        "T022",
+        "T024"
+      ],
+      "tests": [
+        "packages/viewer/src/view/__tests__/timelineEvent.test.tsx"
+      ]
+    },
+    "FR-009": {
+      "title": "The sidebar tooltip MUST use the viewer's status words.",
+      "tasks": [
+        "T022",
+        "T026"
+      ],
+      "tests": [
+        "apps/vscode/src/features/specs/__tests__/specExplorerProvider.test.ts"
+      ]
+    },
+    "FR-010": {
+      "title": "Both New spec forms MUST use the same workflow names and placeholder.",
+      "tasks": [
+        "T022",
+        "T027"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/spec-editor/__tests__/chosenProject.test.ts"
+      ]
+    },
+    "FR-011": {
+      "title": "Removing your own hook on a project without Companion MUST offer Undo.",
+      "tasks": [
+        "T008",
+        "T011"
+      ],
+      "tests": [
+        "apps/vscode/tests/unit/pipeline-builder/builderPanel.spec.ts"
+      ]
+    },
+    "FR-012": {
+      "title": "Text typed in New workflow, Document sections, Add from a URL and Run MUST NOT be lost on a project switch without a question.",
+      "tasks": [
+        "T009",
+        "T013"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/TemplatesWorkflows.test.tsx"
+      ]
+    },
+    "FR-013": {
+      "title": "The builder's messages MUST name the file really written and say that a change runs after Build when Build has not run.",
+      "tasks": [
+        "T008",
+        "T010",
+        "T011",
+        "T014"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/Decisions.test.tsx"
+      ]
+    },
+    "FR-014": {
+      "title": "A project with nothing built MUST say what to press first, and unbuilt changes MUST be announced in one place at a time.",
+      "tasks": [
+        "T010",
+        "T014"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/HeaderChip.test.tsx"
+      ]
+    },
+    "FR-015": {
+      "title": "In the builder, purple MUST mark only what is yours.",
+      "tasks": [
+        "T016"
+      ],
+      "assumes": "read in the stylesheet and seen in Storybook"
+    },
+    "FR-016": {
+      "title": "Each disabled Add, Save and Save routing button MUST show its reason.",
+      "tasks": [
+        "T010",
+        "T014"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/StockBoard.test.tsx"
+      ]
+    },
+    "FR-017": {
+      "title": "The status line's actions MUST sit beside its message, and the add button of a step MUST NOT fill the lane.",
+      "tasks": [
+        "T016"
+      ],
+      "assumes": "seen in Storybook"
+    },
+    "FR-018": {
+      "title": "The node popover and the side panel MUST show a node's facts in the same order with the same labels.",
+      "tasks": [
+        "T010",
+        "T015"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/NodePopover.test.tsx"
+      ]
+    },
+    "FR-019": {
+      "title": "The builder MUST NOT show the words \"Shipped\", \"stock\" or \"pipeline\" to a person, and dialog labels MUST be in sentence case.",
+      "tasks": [
+        "T011",
+        "T012",
+        "T016"
+      ],
+      "assumes": "searched every string that reaches the builder"
+    },
+    "FR-020": {
+      "title": "In a narrow window Project setup MUST stay reachable, the main run MUST keep its height and the document window MUST stack its columns.",
+      "tasks": [
+        "T016"
+      ],
+      "assumes": "seen in Storybook at 480 and 640px"
+    },
+    "FR-021": {
+      "title": "The board MUST NOT send converge twice for one pass.",
+      "tasks": [
+        "T017",
+        "T021"
+      ],
+      "tests": [
+        "apps/copilot-canvas/tests/server.test.mjs"
+      ]
+    },
+    "FR-022": {
+      "title": "The board's unfinished progress segments MUST reach 3:1 against their background.",
+      "tasks": [
+        "T020"
+      ],
+      "tests": [
+        "packages/viewer/src/view/__tests__/diffContrast.test.ts"
+      ]
+    },
+    "FR-023": {
+      "title": "The board's fitted id columns and code-drawing notes MUST keep their place under its content policy.",
+      "tasks": [
+        "T017",
+        "T019"
+      ],
+      "tests": [
+        "apps/copilot-canvas/tests/page.test.mjs"
+      ]
+    },
+    "FR-024": {
+      "title": "The board MUST say \"1 spec\", wrap long plan answers, close New spec on Escape after a workflow is picked, and show \"Done\" in one green.",
+      "tasks": [
+        "T017",
+        "T018",
+        "T019",
+        "T020"
+      ],
+      "tests": [
+        "apps/copilot-canvas/tests/page.test.mjs"
+      ]
+    },
+    "FR-025": {
+      "title": "Keeping specs MUST say how to undo Ignore whenever git ignores a spec folder.",
+      "tasks": [
+        "T028",
+        "T030"
+      ],
+      "tests": [
+        "apps/vscode/src/features/pipeline-builder/__tests__/keepingSpecs.test.ts"
+      ]
+    },
+    "FR-026": {
+      "title": "An installed bundle's row MUST show its description, a preset's priority MUST say that lower wins, and a row with nothing to open MUST have no arrow.",
+      "tasks": [
+        "T028",
+        "T029",
+        "T031"
+      ],
+      "tests": [
+        "apps/vscode/src/features/pipeline-builder/__tests__/projectSetup.test.ts"
+      ]
+    },
+    "FR-027": {
+      "title": "The Project setup tabs MUST be announced by what they are, for all six tabs.",
+      "tasks": [
+        "T028",
+        "T031"
+      ],
+      "tests": [
+        "apps/vscode/webview/src/pipeline-builder/__tests__/ProjectSetup.test.tsx"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 40,
+    "projectedTasks": 30,
+    "scopeSignal": "none",
+    "verdict": "oversized"
+  },
+  "intent": "Finish the leftovers of the post-0.44 UI review",
+  "size": "oversized",
+  "source": "#1339",
+  "unattended": true,
+  "workflow_name": "turbo",
+  "planBlocks": [],
+  "planBlocksPicked": [],
+  "decisions": [
+    {
+      "decision": "Colour diffs after drawing, old and new side apart, per hunk",
+      "why": "Strings and comments that span lines are whole only on their own side",
+      "rejected": "Colouring line by line",
+      "by": "agent",
+      "at": "2026-12-29T00:06:10.805Z"
+    },
+    {
+      "decision": "Lift only the comment colour on tinted lines",
+      "why": "It is the only one of eight under 4.5:1",
+      "rejected": "A weaker tint",
+      "by": "agent",
+      "at": "2026-12-29T00:06:10.805Z"
+    },
+    {
+      "decision": "Undo puts the hooks file back only when it has not changed since",
+      "why": "The builder's other undos work this way",
+      "rejected": "Writing the hook again",
+      "by": "agent",
+      "at": "2026-12-29T00:06:10.805Z"
+    },
+    {
+      "decision": "The board remembers a sent converge until the record shows it",
+      "why": "A second press cost a whole run",
+      "rejected": "Only disabling the button",
+      "by": "agent",
+      "at": "2026-12-29T00:06:10.805Z"
+    },
+    {
+      "decision": "Colour a diff's old and new side apart, one hunk at a time",
+      "why": "a comment or string over several lines keeps its colour",
+      "rejected": "colouring line by line",
+      "by": "agent",
+      "at": "2026-12-29T00:42:55.465Z"
+    },
+    {
+      "decision": "A converge the board sent ends when the record saw it start and closes it, or completes the spec, or the turn ends",
+      "why": "Converge has no step in the row",
+      "rejected": "spec.done alone, which a completed spec already meets",
+      "by": "agent",
+      "at": "2026-12-29T00:42:55.465Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "Each gap is fixed where the first pass put its rule",
+      "key_finding": "The board's content policy drops the inline widths the viewer relies on"
+    },
+    "tasks": {
+      "summary": "34 tasks: setup, five independent stories, polish"
+    },
+    "implement": {
+      "summary": "The leftovers of the post-0.44 UI review, with code colours in diffs"
+    }
+  },
+  "approach": "Reuse the code card's highlighter, the builder's undo and draft hook, and the board's send guard; change words, counts, dates and widths where they are owned.",
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Installed packages and the local extension"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Diffs wear the code colours, one tab per file",
+      "files": [
+        "packages/viewer/src/core/markdown/diff.ts",
+        "packages/viewer/src/view/highlighting.ts",
+        "packages/viewer/styles/_report-pages.css"
+      ],
+      "wave": "T002-T007"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T013": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T014": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T015": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T016": {
+      "status": "DONE",
+      "did": "Undo for your own hooks, drafts, true messages, one node layout and narrow rules in the builder",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/builderPanel.ts",
+        "apps/vscode/src/features/pipeline-builder/stockGuard.ts",
+        "apps/vscode/webview/src/pipeline-builder/index.tsx",
+        "apps/vscode/webview/src/pipeline-builder/NodeFacts.tsx",
+        "apps/vscode/webview/styles/pipeline-builder.css"
+      ],
+      "wave": "T008-T016"
+    },
+    "T017": {
+      "status": "DONE",
+      "did": "The board sends converge once, keeps its drawn layout, and reads dates and counts like the viewer",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css"
+      ],
+      "wave": "T017-T021"
+    },
+    "T018": {
+      "status": "DONE",
+      "did": "The board sends converge once, keeps its drawn layout, and reads dates and counts like the viewer",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css"
+      ],
+      "wave": "T017-T021"
+    },
+    "T019": {
+      "status": "DONE",
+      "did": "The board sends converge once, keeps its drawn layout, and reads dates and counts like the viewer",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css"
+      ],
+      "wave": "T017-T021"
+    },
+    "T020": {
+      "status": "DONE",
+      "did": "The board sends converge once, keeps its drawn layout, and reads dates and counts like the viewer",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css"
+      ],
+      "wave": "T017-T021"
+    },
+    "T021": {
+      "status": "DONE",
+      "did": "The board sends converge once, keeps its drawn layout, and reads dates and counts like the viewer",
+      "files": [
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/server.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/prompts.mjs",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/app.js",
+        "apps/copilot-canvas/com.github.copilot/extensions/speckit-companion/public/styles.css"
+      ],
+      "wave": "T017-T021"
+    },
+    "T022": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T023": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T024": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T025": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T026": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T027": {
+      "status": "DONE",
+      "did": "Counts, dates, status words and form words read the same everywhere",
+      "files": [
+        "packages/viewer/src/core/markdown/ledger/tasks.ts",
+        "packages/viewer/src/view/components/TimelineEvent.tsx",
+        "packages/viewer/styles/_ledger-tasks.css",
+        "apps/vscode/src/features/specs/specStatusLabel.ts",
+        "apps/vscode/webview/styles/_install-banner.css"
+      ],
+      "wave": "T022-T027"
+    },
+    "T028": {
+      "status": "DONE",
+      "did": "Project setup rows explain themselves",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/projectSetup.ts",
+        "apps/vscode/src/features/pipeline-builder/keepingSpecs.ts",
+        "apps/vscode/webview/src/pipeline-builder/KeepingSpecs.tsx",
+        "apps/vscode/webview/src/pipeline-builder/SetupList.tsx"
+      ],
+      "wave": "T028-T031"
+    },
+    "T029": {
+      "status": "DONE",
+      "did": "Project setup rows explain themselves",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/projectSetup.ts",
+        "apps/vscode/src/features/pipeline-builder/keepingSpecs.ts",
+        "apps/vscode/webview/src/pipeline-builder/KeepingSpecs.tsx",
+        "apps/vscode/webview/src/pipeline-builder/SetupList.tsx"
+      ],
+      "wave": "T028-T031"
+    },
+    "T030": {
+      "status": "DONE",
+      "did": "Project setup rows explain themselves",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/projectSetup.ts",
+        "apps/vscode/src/features/pipeline-builder/keepingSpecs.ts",
+        "apps/vscode/webview/src/pipeline-builder/KeepingSpecs.tsx",
+        "apps/vscode/webview/src/pipeline-builder/SetupList.tsx"
+      ],
+      "wave": "T028-T031"
+    },
+    "T031": {
+      "status": "DONE",
+      "did": "Project setup rows explain themselves",
+      "files": [
+        "apps/vscode/src/features/pipeline-builder/projectSetup.ts",
+        "apps/vscode/src/features/pipeline-builder/keepingSpecs.ts",
+        "apps/vscode/webview/src/pipeline-builder/KeepingSpecs.tsx",
+        "apps/vscode/webview/src/pipeline-builder/SetupList.tsx"
+      ],
+      "wave": "T028-T031"
+    },
+    "T032": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, changeset, pictures and bundles",
+      "files": [
+        "CHANGELOG.md",
+        ".changeset/calmer-pages.md",
+        "docs/screenshots/generated"
+      ],
+      "wave": "T032-T033"
+    },
+    "T033": {
+      "status": "DONE",
+      "did": "Stories, docs, changelogs, changeset, pictures and bundles",
+      "files": [
+        "CHANGELOG.md",
+        ".changeset/calmer-pages.md",
+        "docs/screenshots/generated"
+      ],
+      "wave": "T032-T033"
+    },
+    "T034": {
+      "status": "DONE",
+      "did": "Type check, lint and every suite pass",
+      "files": [
+        "package.json"
+      ]
+    }
+  },
+  "risk": {
+    "tier": "high",
+    "computed": "high",
+    "reasons": [
+      "touches apps/vscode/webview/src/spec-viewer/markdown/Artifacts.stories.tsx, apps/vscode/webview/src/spec-viewer/markdown/ledger/__tests__/tasks.test.ts, packages/viewer/src/core/markdown/__tests__/ledgerSpec.test.ts and 6 more"
+    ]
+  },
+  "verified": [
+    {
+      "what": "Diff colours, builder, Project setup, New spec and tasks page in Storybook, light, dark and narrow",
+      "result": "read as the issue asks; the routing form's save row wrapped badly and was fixed"
+    },
+    {
+      "what": "Type check",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.9,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "f1d1e01d1",
+      "tree": "0cb31c0ce38d71626a9d9e503f35c5a5054fff30"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "f1d1e01d1",
+      "tree": "0cb31c0ce38d71626a9d9e503f35c5a5054fff30"
+    },
+    {
+      "what": "Every suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 1,
+      "durationSeconds": 263.2,
+      "result": "# todo 0 · # duration_ms 25950.577042 · npm notice run speckit-companion@0.44.0 test:py · npm notice run f=python-tests.log; python3 -m unittest discover -s apps/speckit-extension/tests -p 'test_*.py' >$f 2>&1; s=$?; grep -E '^(Ran |OK|FAILED)' $f; echo \"full output: $f\"; exit $s · Ran 1753 tests in 151.717s · OK (skipped=15) · full output: python-tests.log · test:all FAILED: jest",
+      "warnings": [
+        "exited 1"
+      ],
+      "commit": "f1d1e01d1",
+      "tree": "a68912ece7c71bd7d1e3fa0196872439c9cf0950"
+    },
+    {
+      "what": "Jest",
+      "command": "npm test",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 73.4,
+      "result": "Snapshots:   0 total · Time:        72.607 s · Ran all test suites.",
+      "commit": "f1d1e01d1",
+      "tree": "0cb31c0ce38d71626a9d9e503f35c5a5054fff30"
+    },
+    {
+      "what": "Board, tooling and mod tests",
+      "command": "npm run test:tooling && npm run test:canvas",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 29.8,
+      "result": "# skipped 0 · # todo 0 · # duration_ms 25086.59075",
+      "commit": "f1d1e01d1",
+      "tree": "0cb31c0ce38d71626a9d9e503f35c5a5054fff30"
+    },
+    {
+      "what": "Python",
+      "command": "npm run test:py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 150.0,
+      "result": "Ran 1753 tests in 149.756s · OK (skipped=15) · full output: python-tests.log",
+      "commit": "f1d1e01d1",
+      "tree": "0cb31c0ce38d71626a9d9e503f35c5a5054fff30"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The Auto button on the VS Code New spec form stays until the owner decides",
+      "step": "implement"
+    },
+    {
+      "note": "The Copilot board shows diff tabs but no code colours: it ships no highlighter",
+      "step": "implement"
+    },
+    {
+      "note": "A rename-only or binary file in a diff gets no tab of its own; its lines show beside its neighbour's",
+      "step": "implement"
+    },
+    {
+      "note": "Keeping specs points at .gitignore even when a global or .git/info/exclude rule ignores the folder",
+      "step": "implement"
+    },
+    {
+      "note": "Doctor: plan read the code itself instead of sending the four readers it was given; two capture calls failed on shell quoting and were rerun",
+      "step": "implement"
+    }
+  ],
+  "last_action": "Reviews settled",
+  "requirements_check": {
+    "ran": "worker",
+    "found": 4
+  },
+  "least_sure": "The board's own look for converge in the real Copilot app: it is tested against the server, not run in the app.",
+  "convergeStartedAt": "2026-12-29T00:52:11.227Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-29T00:52:11.263Z",
+      "by": "extension",
+      "finishedAt": "2026-12-29T00:52:11.450Z",
+      "added": [],
+      "completed": true
+    }
+  ]
+}

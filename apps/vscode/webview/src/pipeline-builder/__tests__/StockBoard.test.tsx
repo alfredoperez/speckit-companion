@@ -64,7 +64,7 @@ function view(over: Partial<StockWorkflowView> = {}): StockWorkflowView {
 const noop = () => undefined;
 const ACTIONS = {
     onSetHook: noop, onOpenFile: noop, onViewFile: noop, onOverride: noop, onRemoveOverride: noop, onRunCommand: noop, onOpenSetup: noop,
-    onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop,
+    onAddHook: noop, onUpdateHook: noop, onRemoveHook: noop, onInstallCompanion: noop, onUndo: noop,
 };
 
 function button(host: ParentNode, text: string): HTMLButtonElement {
@@ -215,6 +215,23 @@ describe('the board on a stock Spec Kit project', () => {
         button(document.querySelector('.pb-shp')!, 'Remove').click();
         await flush();
         expect(removed).toEqual([{ step: 'specify', when: 'after', index: 0 }]);
+    });
+
+    it('offers Undo beside what a removal said', () => {
+        const undone: string[] = [];
+        const removed = { tone: 'done' as const, text: 'specify after hook removed', undo: { token: 'remove-hook:specify:after:0' } };
+        const host = mount(<StockBoard view={view()} status={removed} {...ACTIONS} onUndo={token => undone.push(token)} />);
+        button(host, 'Undo').click();
+        expect(undone).toEqual(['remove-hook:specify:after:0']);
+    });
+
+    it('says what the Add dialog still waits for', async () => {
+        const host = mount(<StockBoard view={view()} status={null} {...ACTIONS} />);
+        (host.querySelector('.pb-edge-add--after') as HTMLButtonElement).click();
+        await flush();
+        const modal = document.querySelector('.pb-modal.pb-sh')!;
+        expect(button(modal, 'Add').disabled).toBe(true);
+        expect(modal.textContent).toContain('Name the command first');
     });
 
     it('gives an extension\'s hook neither Edit nor Remove, and names who owns it', async () => {

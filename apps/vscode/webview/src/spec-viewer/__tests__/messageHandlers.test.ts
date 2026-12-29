@@ -121,7 +121,7 @@ describe('the spec page gets the sibling tasks.md from the navState', () => {
     };
 
     it('shows story progress when tasksMarkdown is set', () => {
-        expect(render('- [x] T001 [US1] a\n- [ ] T002 [US1] b')).toContain('1/2');
+        expect(render('- [x] T001 [US1] a\n- [ ] T002 [US1] b')).toContain('1 of 2');
     });
     it('drops the progress when tasksMarkdown is empty', () => {
         render('- [x] T001 [US1] a');

@@ -286,13 +286,13 @@ export function readPipelineGraph(
             { cwd: workspaceRoot, timeout: GRAPH_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
             (err: Error | null, stdout: string, stderr: string) => {
                 if (err && !stdout) {
-                    resolve({ error: stderr?.trim() || `could not read the pipeline: ${err.message}` });
+                    resolve({ error: stderr?.trim() || `could not read the workflow: ${err.message}` });
                     return;
                 }
                 try {
                     resolve(JSON.parse(stdout) as PipelineGraphResult);
                 } catch {
-                    resolve({ error: 'the pipeline structure could not be read as JSON' });
+                    resolve({ error: 'the workflow could not be read as JSON' });
                 }
             },
         );

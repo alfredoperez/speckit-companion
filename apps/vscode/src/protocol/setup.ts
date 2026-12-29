@@ -168,6 +168,8 @@ export interface SpecKeeping {
     way: 'forward' | 'back' | 'constitution';
     /** The spec folders git keeps. */
     kept: string[];
+    /** The spec folders git ignores. */
+    ignored: string[];
     /** The ones with a committed spec, whatever the ignore file says now. */
     tracked: string[];
     /** Configured folders git can't be asked about: a pattern, a link, a repository of its own. */

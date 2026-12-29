@@ -3540,7 +3540,7 @@
   min-width: 2px;
   height: 8px;
   border-radius: 1px;
-  background: var(--sk-border);
+  background: color-mix(in srgb, var(--sk-text-muted) 85%, var(--sk-bg-primary));
 }
 :where(.sk-viewer) #markdown-content .lg-seg--done {
   background: var(--sk-success);
@@ -3913,7 +3913,6 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  min-width: 52px;
 }
 :where(.sk-viewer) #markdown-content li.lg-task .lg-task-id {
   font-weight: 600;
@@ -3999,7 +3998,7 @@
   color: var(--sk-error);
 }
 :where(.sk-viewer) #markdown-content li.lg-task .task-item__capture {
-  padding-left: 60px;
+  padding-left: 40px;
 }
 @media (max-width: 520px) {
   :where(.sk-viewer) #markdown-content .lg-phase-head {
@@ -10549,8 +10548,8 @@
 }
 :where(.sk-viewer) .dossier-coverage__req {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
-  gap: var(--sk-space-2);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sk-space-3);
 }
 :where(.sk-viewer) .dossier-coverage__req > span {
   color: var(--sk-text-body);
@@ -11418,6 +11417,9 @@
 }
 :where(.sk-viewer) #markdown-content .rp-diff__line--del {
   background: color-mix(in srgb, var(--sk-error) 28%, transparent);
+}
+:where(.sk-viewer) #markdown-content :is(.rp-diff__line--add, .rp-diff__line--del) :is(.hljs-comment, .hljs-quote) {
+  color: color-mix(in srgb, var(--sk-code-comment) 50%, var(--sk-code-text));
 }
 :where(.sk-viewer) #markdown-content .rp-step--old > :not(.rp-step__when):not(h2) {
   opacity: 0.85;

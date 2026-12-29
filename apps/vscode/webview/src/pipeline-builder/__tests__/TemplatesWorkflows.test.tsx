@@ -2,6 +2,7 @@
  * @jest-environment jsdom
  */
 import type { PipelineGraph } from '../../../../src/protocol/pipeline';
+import { SETUP } from '../__stories__/fixtures';
 import { flush, graph, node, step } from './support';
 
 const posted: Array<Record<string, unknown>> = [];
@@ -113,17 +114,40 @@ describe('switching and creating workflows (FR-009, FR-010)', () => {
         await flush();
     }
 
-    it('says Selected, not built after a switch, until the build is current', async () => {
+    it('says once, in the bar, that a switched workflow is not built', async () => {
         await pick('lean');
         expect(posted).toContainEqual({ type: 'selectWorkflow', name: 'lean' });
         const switched = withChoices(graph({ steps: [SPEC] }));
         switched.workflows.active = 'lean';
         await deliver({ type: 'graph', graph: switched, buildState: 'stale' });
-        expect(root.querySelector('.builder-state--selected')?.textContent).toBe('Selected, not built');
+        expect(root.textContent!.match(/not built/gi)).toHaveLength(1);
+        expect(root.querySelector('.builder-bar-headline')?.textContent).toContain('not built');
         await deliver({ type: 'graph', graph: switched, buildState: 'current' });
-        expect(root.querySelector('.builder-state--selected')).toBeNull();
+        expect(root.textContent).not.toMatch(/not built/i);
         await deliver({ type: 'graph', graph: switched, buildState: 'stale' });
         expect(root.querySelector('.builder-state--selected')).toBeNull();
+        expect(root.textContent!.match(/not built/gi)).toHaveLength(1);
+    });
+
+    it('still asks about a typed workflow name after a dialog of Project setup closed over it', async () => {
+        const type = async (selector: string, value: string) => {
+            const input = root.querySelector<HTMLInputElement>(selector)!;
+            input.value = value;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            await flush();
+        };
+        await pick('New workflow…');
+        await type('.pb-nw-input', 'tight');
+        await deliver({ type: 'openSetup', tab: 'keeping' });
+        await deliver({ type: 'projectSetup', setup: SETUP });
+        root.querySelector<HTMLButtonElement>('[aria-label="Add from a URL: reconcile"]')!.click();
+        await flush();
+        await type('input[type="url"]', 'https://a.test/x.zip');
+        Array.from(root.querySelectorAll<HTMLButtonElement>('.pb-su-ask button'))
+            .find(b => b.textContent === 'Cancel')!.click();
+        await flush();
+        expect(root.querySelector('input[type="url"]')).toBeNull();
+        expect(posted.filter(m => m.type === 'draft').at(-1)).toEqual({ type: 'draft', open: true });
     });
 
     it('opens New workflow as a modal and sends what it starts from', async () => {
