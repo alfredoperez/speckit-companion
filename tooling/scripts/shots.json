@@ -89,6 +89,11 @@
     {
       "to": "docs/screenshots/live-copilot-board.png",
       "width": 1800
+    },
+    {
+      "to": "apps/website/public/landing/quickstart-copilot-app.png",
+      "crop": "2360:1227:0:0",
+      "width": 1400
     }
   ],
   "board-next-step": [
@@ -124,6 +129,11 @@
   "step-implement": [
     {
       "to": "docs/screenshots/live-step-implement.png"
+    },
+    {
+      "to": "apps/website/public/landing/quickstart-vscode.png",
+      "crop": "1615:994:0:0",
+      "width": 1300
     }
   ],
   "footer-next-plan": [
@@ -171,6 +181,9 @@
     {
       "to": "docs/screenshots/live-new-spec.png",
       "crop": "1768:1466:704:70"
+    },
+    {
+      "to": "docs/screenshots/generated/live-create-spec.png"
     }
   ],
   "new-spec-actions": [
@@ -405,6 +418,46 @@
   "_full-plan-blocks-state-shows-screen": [
     {
       "to": "../alfredo-perez.dev/apps/web/docs/plans/series-screenshots/raw/27-plans-you-can-see/_full-plan-blocks-state-shows-screen.png"
+    }
+  ],
+  "builder-flow-1-open": [
+    {
+      "to": "docs/screenshots/live-builder-flow-1-open.png"
+    }
+  ],
+  "builder-flow-2-add": [
+    {
+      "to": "docs/screenshots/live-builder-flow-2-add.png"
+    }
+  ],
+  "builder-flow-3-choose": [
+    {
+      "to": "docs/screenshots/live-builder-flow-3-choose.png"
+    }
+  ],
+  "builder-flow-4-prompt": [
+    {
+      "to": "docs/screenshots/live-builder-flow-4-prompt.png"
+    }
+  ],
+  "builder-flow-5-see": [
+    {
+      "to": "docs/screenshots/live-builder-flow-5-see.png"
+    }
+  ],
+  "builder-flow-6-node": [
+    {
+      "to": "docs/screenshots/live-builder-flow-6-node.png"
+    }
+  ],
+  "builder-flow-7-sidebar": [
+    {
+      "to": "docs/screenshots/live-builder-flow-7-sidebar.png"
+    }
+  ],
+  "steering-constitution": [
+    {
+      "to": "docs/screenshots/generated/live-steering-view.png"
     }
   ]
 }

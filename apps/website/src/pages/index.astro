@@ -25,7 +25,7 @@ import SproutLoop from '../components/SproutLoop.astro';
 import SoonChip from '../components/SoonChip.astro';
 import manifest from '../../../../content/media/manifest.json';
 import builderBoard from '../../../../docs/screenshots/generated/builder-board.png';
-import projectSetup from '../../../../docs/screenshots/whats-new-project-setup.png';
+import projectSetup from '../../../../docs/screenshots/generated/project-setup.png';
 import { COMPANION_COMMAND as INSTALL_COMMAND, SPEC_KIT_COMMAND } from '../data/installCommands';
 
 const MARKETPLACE = 'https://marketplace.visualstudio.com/items?itemName=alfredoperez.speckit-companion';
@@ -128,7 +128,7 @@ const heroEntries: Array<{ id: string; label: string; caption: string; loop: str
     loop: 'hero-overview',
     motes: [
       { text: '51m 28s active', x: 72, y: -5, dx: -9, dy: 10, dur: 10400, delay: 900 },
-      { text: '4/4 covered', x: -6, y: 60, dx: 12, dy: -10, dur: 9200, delay: 0 },
+      { text: '4 of 4 covered', x: -6, y: 60, dx: 12, dy: -10, dur: 9200, delay: 0 },
       { text: 'TURNED DOWN', x: 92, y: 44, dx: -11, dy: -9, dur: 9800, delay: 1800 },
       { text: 'WHY', x: 14, y: 96, dx: 12, dy: -9, dur: 10100, delay: 1400 },
     ],
@@ -140,7 +140,7 @@ const heroEntries: Array<{ id: string; label: string; caption: string; loop: str
     loop: 'hero-talk',
     motes: [
       { text: 'APPLIED', x: 60, y: -5, dx: -8, dy: 10, dur: 10800, delay: 1200 },
-      { text: 'Commenting on line 26', x: 6, y: 96, dx: 11, dy: -9, dur: 9400, delay: 300 },
+      { text: 'Commenting on line 31', x: 6, y: 96, dx: 11, dy: -9, dur: 9400, delay: 300 },
       { text: 'PENDING', x: 92, y: 60, dx: -12, dy: -8, dur: 8800, delay: 700 },
       { text: 'Refine (1)', x: 58, y: 96, dx: 10, dy: -10, dur: 10200, delay: 2000 },
     ],
@@ -164,8 +164,8 @@ const heroEntries: Array<{ id: string; label: string; caption: string; loop: str
     loop: 'hero-sidebar',
     motes: [
       { text: '2 active specs', x: 5, y: -5, dx: 10, dy: 8, dur: 9600, delay: 500 },
-      { text: '2 bugs to fix', x: 52, y: -6, dx: -9, dy: 9, dur: 10600, delay: 1500 },
-      { text: '5 ideas decided', x: 20, y: 96, dx: 10, dy: -10, dur: 9000, delay: 0 },
+      { text: '3 bugs to fix', x: 52, y: -6, dx: -9, dy: 9, dur: 10600, delay: 1500 },
+      { text: '6 ideas decided', x: 20, y: 96, dx: 10, dy: -10, dur: 9000, delay: 0 },
       { text: 'Constitution', x: 62, y: 96, dx: -10, dy: -9, dur: 11000, delay: 1000 },
     ],
   },
@@ -410,7 +410,7 @@ const installPaths: Array<{
       width: 1300,
       height: 800,
       window: 'The spec viewer, in a VS Code tab. The full workspace: sidebar, viewer, review, live runs and the Overview.',
-      alt: 'The spec viewer in a VS Code tab: a spec marked Implementing, its documents as tabs, and the Tasks tab at 50% with the first two tasks ticked.',
+      alt: 'The spec viewer in a VS Code tab: a spec marked Implementing, its documents as tabs, and the Tasks tab at 50% with three of six tasks done.',
     },
     steps: [
       { title: 'Get Spec Kit', sub: SPEC_KIT_SUB, actions: [{ kind: 'code', command: SPEC_KIT_COMMAND }] },

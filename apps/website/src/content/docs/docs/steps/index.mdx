@@ -87,7 +87,7 @@ When plan settles, **Plan** is checked, the badge reads **Planned**, the support
 
 <DocFigure
   src="live-step-plan.png"
-  alt="The Plan tab of Profile Photo Upload after plan. The badge reads Planned, Specification and Plan are checked, Data Model and Research sit beside Plan, Tasks is still empty, and the plan opens on its Technical Context and Shape of the change."
+  alt="The Plan tab of Profile Photo Upload after plan. The badge reads Planned, Specification and Plan are checked, Data Model and Research sit beside Plan, Tasks is still empty, and the plan opens on its Technical context."
   caption="After plan: the badge reads Planned, Plan is checked, and Data Model and Research sit beside it. Tasks waits."
 />
 
@@ -106,8 +106,8 @@ When tasks settles, **Tasks** is checked, the badge reads **Tasks Created**, and
 
 <DocFigure
   src="live-step-tasks.png"
-  alt="The Tasks tab of Profile Photo Upload after tasks. The badge reads Tasks Created, Specification, Plan and Tasks are checked, and Phase 1, Service, lists tasks T001 to T004, each marked To do."
-  caption="After tasks: the badge reads Tasks Created, every document is checked, and each phase lists its tasks as To do."
+  alt="The Tasks tab of Profile Photo Upload after tasks. The badge reads Tasks Created, Specification, Plan and Tasks are checked, and the page reads 0 of 6 tasks done with T001 as the next one."
+  caption="After tasks: the badge reads Tasks Created, every document is checked, and the page opens on what is left."
 />
 
 Under **Other actions**: **Analyze** cross-checks the spec, the plan and the tasks for consistency. **Create GitHub issues** sends `/speckit.taskstoissues`, which creates one GitHub issue per task. On Spec Kit 1.4 and later it sends `/speckit.github.taskstoissues`, which needs Spec Kit's `github` extension (`specify extension add github`).
@@ -127,8 +127,8 @@ Implement works through `tasks.md` and writes the code. In the Companion workflo
 
 <DocFigure
   src="live-step-implement.png"
-  alt="The Tasks tab of Profile Photo Upload during implement. The badge reads Implementing, the Tasks tab shows 50%, and under Phase 1 tasks T001 to T003 read Done, each with a line saying what was done and the files it touched, while T004 reads Running."
-  caption="Implement, halfway: the badge reads Implementing, the Tasks tab carries the percentage, and each finished task reads Done."
+  alt="The Tasks tab of Profile Photo Upload during implement. The badge reads Implementing, the Tasks tab shows 50%, and the page reads 3 of 6 tasks done and 1 running, with T004 as the next one."
+  caption="Implement, halfway: the badge reads Implementing, the Tasks tab carries the percentage, and the bar shows what is done, running and left."
 />
 
 The Companion command builds every phase in one session and records a phase's tasks the moment its last one finishes, with one line on what was done and the files it touched, so a run that stops halfway picks up at the next unchecked task.

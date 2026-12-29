@@ -147,6 +147,11 @@ const STORIES = [
         story: 'scenes-readme-composites--c-6-banner-install-vscode',
         out: 'banner-install-vscode.png',
     },
+    {
+        // The Project setup window beside "Set up a project in one window" on the landing page.
+        story: 'scenes-readme-composites--c-11-project-setup',
+        out: 'project-setup.png',
+    },
     // ── The Workflow Builder guide (the site's customize/workflow-builder) ──
     // One shot per gesture the guide teaches. Re-shoot just these with
     // `node tooling/scripts/capture-docs-images.mjs --only builder-`.

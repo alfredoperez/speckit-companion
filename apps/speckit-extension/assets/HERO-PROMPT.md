@@ -1,11 +1,13 @@
 # Hero images: how they were made
 
-All three were drawn on 2026-12-28 with `assets/mascot/mascot.png` as the reference image, then cropped and resized.
+They were drawn on 2026-12-28 with `assets/mascot/mascot.png` as the reference image, then cropped and resized.
 
 | File | Size | Made with |
 |---|---|---|
 | `hero.png` | 3120 x 1328 | Higgsfield `nano_banana_pro`, 21:9, 4k |
 | `hero.jpg` | 1600 x 904 | Higgsfield `nano_banana_pro`, 16:9, 2k |
+| `docs/screenshots/hero.jpg` | 1600 x 904 | A copy of `hero.jpg`, for older published pages |
+| `docs/screenshots/install-banner.jpg` | 1600 x 904 | Higgsfield `nano_banana_pro`, 16:9, 2k |
 | `hero-draft-a.png`, the ground of the cross-promo banners | 1552 x 656 | Codex, then redrawn zoomed out with `nano_banana_pro`, 21:9, 2k |
 
 ## `hero.png`
@@ -21,6 +23,12 @@ All three were drawn on 2026-12-28 with `assets/mascot/mascot.png` as the refere
 > Style: expressive black Japanese brush-pen contours with varied line weight, rounded ink joins and a little natural ink pooling at line ends; smooth translucent alcohol-marker color with slightly uneven wet edges, never pencil, colored pencil, crayon, pastel, chalk, wax or dry charcoal. Pure bright white paper, not ivory, cream or kraft; generous empty white space around the name and above the garden. Everything is inside the frame. No other text, no numbers, no arrows, no legend, no frame, no border, no watermark, no cards, no dot grid.
 
 `hero.jpg` used the same prompt with "Landscape format, 16:9." in place of the format line.
+
+## `install-banner.jpg`
+
+The `hero.png` prompt in 16:9, with this subject and the name on the right half:
+
+> Subject: on the left third of the picture the moss creature stands proudly, one arm opened toward the right, presenting a small garden. On the right, below the name, stand six plain terracotta flower pots in one row, filled with brown soil, each with a healthy two-leaf green seedling, each a little taller than the one before it. The last seedling is bright yellow-green. The pots are blank.
 
 ## `hero-draft-a.png`
 
