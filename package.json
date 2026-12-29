@@ -1125,7 +1125,7 @@
               "Claude Code - Full feature support (steering, agents, skills, hooks)",
               "Oh My Pi - Interactive terminal agent with steering, agents, skills, hooks, and MCP support",
               "Claude Code (VS Code) - Opens the Claude Code panel (anthropic.claude-code) and pre-fills the prompt (press Enter to send)",
-              "Gemini CLI - Steering support",
+              "Gemini CLI - Steering support. Needs a company license or a paid API key; for a personal Google account, pick Antigravity",
               "GitHub Copilot CLI - Steering and agents support",
               "Codex CLI - Steering and skills support",
               "Qwen Code - Steering support",
@@ -1133,7 +1133,7 @@
               "IDE Chat - Routes prompts to the host editor's built-in AI chat (Copilot / Cursor / Windsurf)",
               "Wibey CLI - Walmart's built-in AI coding assistant (dispatches SpecKit commands to the wibey CLI in a VS Code terminal)",
               "Wibey (VS Code) - Opens the Wibey chat panel and pre-fills the command (uses wibey.sendPrompt when available, clipboard fallback otherwise)",
-              "Antigravity - Google's agentic coding agent (runs the `agy` CLI interactively in a VS Code terminal)"
+              "Antigravity - Google's coding agent, the `agy` CLI that takes over from Gemini CLI (steering, agents, skills, hooks)"
             ],
             "scope": "machine",
             "order": 2,
@@ -1169,7 +1169,7 @@
             ],
             "scope": "machine",
             "order": 3,
-            "description": "Controls how the AI CLI handles permission prompts. 'interactive' is honored only by providers whose CLI supports interactive prompting (Claude, Oh My Pi, Gemini, Codex, Qwen, OpenCode). Copilot's CLI cannot surface prompts in -p mode and is auto-switched to auto-approve at dispatch time, regardless of this setting — dismissing the startup warning will not re-enable interactive mode for Copilot."
+            "description": "Controls how the AI CLI handles permission prompts. 'interactive' is honored only by providers whose CLI supports interactive prompting (Claude, Oh My Pi, Gemini, Codex, Qwen, OpenCode, Antigravity). Copilot's CLI cannot surface prompts in -p mode and is auto-switched to auto-approve at dispatch time, regardless of this setting — dismissing the startup warning will not re-enable interactive mode for Copilot."
           },
           "speckit.specDirectories": {
             "type": "array",

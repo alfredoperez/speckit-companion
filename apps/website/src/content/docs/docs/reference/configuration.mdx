@@ -24,7 +24,7 @@ VS Code stores the first three per machine, so set them in user settings. A work
 | `speckit.commandFormat` | string | `"auto"` | `"auto"` follows how Spec Kit registered the commands in this project, then the skills on disk, then the provider default. `"dot"` sends `speckit.plan` and `"dash"` sends `speckit-plan`. |
 | `speckit.aiContextInstructions` | boolean | `true` | Adds a note to each command asking the assistant to record its progress, so the viewer shows finer steps |
 
-Auto-approve adds `--permission-mode bypassPermissions` for the Claude Code CLI, `--auto-approve` for Oh My Pi, and `--yolo` for Copilot CLI and Qwen Code. The other assistants take no flag. Copilot CLI always runs auto-approved, because it can't show a permission prompt when a command is sent to it.
+Auto-approve adds `--permission-mode bypassPermissions` for the Claude Code CLI, `--auto-approve` for Oh My Pi, `--dangerously-skip-permissions` for Antigravity, and `--yolo` for Copilot CLI and Qwen Code. The other assistants take no flag. Copilot CLI always runs auto-approved, because it can't show a permission prompt when a command is sent to it.
 
 ## Specs and workflows
 
@@ -72,7 +72,7 @@ Choose the provider before you initialize a new project, because Spec Kit sets t
 | Claude Code (`claude`) | `claude` in a terminal |
 | Claude Code (VS Code) (`claude-vscode`) | The Claude Code panel, no terminal |
 | GitHub Copilot CLI (`copilot`) | `copilot` in a terminal |
-| Gemini CLI (`gemini`) | `gemini` in a terminal |
+| Gemini CLI (`gemini`) | `gemini` in a terminal. Google keeps it for company licenses and paid API keys; with a personal account, use Antigravity |
 | Codex CLI (`codex`) | `codex` in a terminal |
 | Qwen Code (`qwen`) | `qwen` in a terminal |
 | OpenCode (`opencode`) | `opencode` in a terminal |
@@ -104,7 +104,7 @@ The [GitHub Copilot app](/docs/copilot-app) and the [Claude Code terminal](/docs
 
 ## What each one reads
 
-Paths are relative to your project, and the Steering view also reads the user-level MCP config at the same path under your home folder. IDE Chat owns none of these.
+Paths are relative to your project, and the Steering view also reads the user-level MCP config at the same path under your home folder. Antigravity keeps your own agents, skills and MCP config in `~/.gemini/config/`. IDE Chat owns none of these.
 
 | Provider | Steering file | Steering folder | Agents | Skills | Hooks | MCP config |
 |---|---|---|---|---|---|---|
@@ -115,7 +115,7 @@ Paths are relative to your project, and the Steering view also reads the user-le
 | Qwen Code | `QWEN.md` | `.qwen/steering/` | none | none | none | `.qwen/settings.json` |
 | OpenCode | `AGENTS.md` | none | `.opencode/agent/*.md` | none | none | `.opencode/opencode.jsonc` |
 | Wibey, CLI and VS Code | `AGENTS.md` | none | `.wibey/agents/*.md` | `.wibey/skills/` | `.wibey/hooks/hooks.json` | `.wibey/.mcp.json` |
-| Antigravity | `AGENTS.md` | none | none | none | none | none |
+| Antigravity | `AGENTS.md` | none | `.agents/agents/*.md` | `.agents/skills/` | `.agents/hooks.json` | `.agents/mcp_config.json` |
 | Oh My Pi | `AGENTS.md` | none | `.omp/agents/*.md` | `.omp/skills/` | `.omp/hooks/pre/*.ts`, `.omp/hooks/post/*.ts` | `.omp/mcp.json` |
 
 ## Telemetry

@@ -55,6 +55,11 @@ describe('getPermissionFlagForProvider — interactive override', () => {
         expect(getPermissionFlagForProvider(AIProviders.COPILOT)).toBe('--yolo ');
     });
 
+    it('asks in interactive mode and skips the prompts in auto-approve mode for Antigravity', () => {
+        expect(loadModuleWithMode('interactive').getPermissionFlagForProvider(AIProviders.ANTIGRAVITY)).toBe('');
+        expect(loadModuleWithMode('auto-approve').getPermissionFlagForProvider(AIProviders.ANTIGRAVITY)).toBe('--dangerously-skip-permissions ');
+    });
+
     it('returns the bypass flag for Claude in auto-approve mode (regression)', () => {
         const { getPermissionFlagForProvider } = loadModuleWithMode('auto-approve');
         expect(getPermissionFlagForProvider(AIProviders.CLAUDE)).toBe('--permission-mode bypassPermissions ');

@@ -35,6 +35,7 @@ jest.mock('../../../ai-providers/aiProvider', () => ({
     }),
 }));
 
+import { getProviderPaths } from '../../../ai-providers/aiProvider';
 import { isCompanionInstalled } from '../../settings/companionPresetReconciler';
 
 const WORKSPACE = '/workspace';
@@ -177,6 +178,31 @@ describe('SteeringExplorerProvider', () => {
 
             expect(children.some(c => c.label === 'GEMINI.md')).toBe(true);
             expect(children.some(c => c.label === 'Create Project Rule')).toBe(false);
+        });
+    });
+
+    describe('settings row', () => {
+        const settingsPaths = async (paths: object): Promise<string[]> => {
+            (mockFs.existsSync as jest.Mock).mockReturnValue(true);
+            const usual = getProviderPaths();
+            (getProviderPaths as jest.Mock).mockReturnValue({ ...usual, ...paths });
+            try {
+                const providerNode = (await provider.getChildren()).find(r => r.label === 'Gemini')!;
+                const rows = await Promise.all((await provider.getChildren(providerNode)).map(scope => provider.getChildren(scope)));
+                return rows.flat().filter(row => row.label === 'Settings').map(row => row.resourcePath);
+            } finally {
+                (getProviderPaths as jest.Mock).mockReturnValue(usual);
+            }
+        };
+
+        itPosix('reads the user file from its own path when the provider has one', async () => {
+            const home = require('os').homedir();
+            expect(await settingsPaths({ mcpConfigPath: '.agents/mcp_config.json', userMcpConfigPath: '.gemini/config/mcp_config.json' }))
+                .toEqual([`${WORKSPACE}/.agents/mcp_config.json`, `${home}/.gemini/config/mcp_config.json`]);
+        });
+
+        it('is absent for a provider with no config file', async () => {
+            expect(await settingsPaths({ mcpConfigPath: '' })).toEqual([]);
         });
     });
 

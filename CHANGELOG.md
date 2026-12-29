@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- **Antigravity shows its parts.** The Steering view lists ==its skills, agents and MCP settings==, and auto-approve works with it. ([#1353](https://github.com/alfredoperez/speckit-companion/issues/1353)) <!-- area: assistants -->
+
+### Changed
+
+- **Gemini CLI says who it is for.** Google keeps it for ==company licenses and paid API keys==, so the picker sends personal accounts to Antigravity. ([#1353](https://github.com/alfredoperez/speckit-companion/issues/1353)) <!-- area: assistants -->
+
+### Fixed
+
+- **No empty Settings row.** With IDE Chat, the Steering view no longer lists ==a Settings row that opens nothing==. ([#1353](https://github.com/alfredoperez/speckit-companion/issues/1353)) <!-- area: sidebar -->
+
 ## [0.45.0] - 2026-12-28
 
 Pick from four workflows, read code changes in colour, and keep your words when you press Escape. Everything, with pictures: [the changelog](https://speckit-companion.dev/changelog/).
