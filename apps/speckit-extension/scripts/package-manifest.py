@@ -72,6 +72,8 @@ RUNTIME_SCRIPTS = frozenset({
     "plan-blocks.py",
     # Implement's record node names it; the pull request carries its output.
     "receipts.py",
+    # Implement's optional `try-in-app` node names it: starts and stops the project's app.
+    "run-app.py",
 })
 
 # The plan-block grammars `plan-blocks.py` reads at run time from `presets/_parts/`.
@@ -260,6 +262,7 @@ VSIX_ROOTS = frozenset({
     # The plan step's `pick-blocks` node names it, and nodes ship in the .vsix.
     "plan-blocks.py",
     "receipts.py",
+    "run-app.py",
 })
 
 

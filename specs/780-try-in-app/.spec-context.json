@@ -1,0 +1,587 @@
+{
+  "workflow": "companion",
+  "specName": "Try the requirements in the running app",
+  "branch": "1330-optional-step-check-requirements-in-the",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T01:22:45.695Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T01:22:46.802Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T01:22:54.427Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:23:17.889Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T01:23:33.129Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:23:34.048Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T01:24:31.014Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.624Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.781Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T006",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.782Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T007",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.924Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T008",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:25:55.925Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T009",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:52:28.473Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T010",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:52:28.474Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T011",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:52:28.474Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T012",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T01:52:28.474Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:13:57.106Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T02:13:57.234Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T02:14:16.872Z"
+    }
+  ],
+  "request": "Part of #1330 (idea 1 only): add an OPTIONAL implement node, beside check-requirements and OFF by default in every shipped workflow, that opens the project's running app and tries the requirements a user can see. check-requirements keeps working as it does. The project names its start command and the address to open in one shared place in .specify/companion.yml, written so a later step can reuse it; no command there means the step is skipped with one line saying so. Only requirements a user can see on a screen are tried, one worker per requirement, 5 at most; the others are listed as not checked, by name. Skipped at simple size. A worker gets the requirement as written, the address of the running app and where to save its screenshot, and nothing else: no diff, plan, task list or summary. Each result is works, does not work or not checked, with one screenshot saved in the spec's folder. \"Does not work\" is fixed in code and tried again. When the app does not start or no browser is available, those requirements are marked not checked with the reason, the run goes on, and the spec stays at implemented instead of completed, reusing how verify-manually holds a spec. The run never hangs. The step stops the app it started, also when it fails, and never stops a server that was already running. The start command follows the same trust rules as the pipeline's command hooks. No new dependency: use the browser tool the project or the assistant has. The Workflow Builder shows the node with a clear name and summary, one site page is updated, and each changed deliverable gets an Unreleased changelog line. No version bump.",
+  "unattended": true,
+  "expectations": [
+    "Idea 3: before and after check for a bug fix",
+    "Idea 2: what the existing check receives",
+    "Installing a browser",
+    "Desktop, mobile and editor-extension apps"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/implement",
+    "area: apps/speckit-extension/scripts (package-manifest.py, write-context.py open_hand_checks)",
+    "constraint: verify.md's open steps already hold a spec at implemented; reuse it",
+    "constraint: --verify-run shows a project command on the command line; the start command does the same"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Off in every shipped workflow; the existing check stays",
+      "tasks": [
+        "T004",
+        "T006"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_no_shipped_workflow_runs_it"
+      ]
+    },
+    "FR-002": {
+      "title": "Start command and address named once in the project's file",
+      "tasks": [
+        "T004",
+        "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_a_project_turns_it_on_beside_its_app_and_builds"
+      ]
+    },
+    "FR-003": {
+      "title": "Skipped with one line without a command, and at simple size",
+      "tasks": [
+        "T005"
+      ],
+      "assumes": "the assistant follows the skip line; no run tried it"
+    },
+    "FR-004": {
+      "title": "Only visible requirements, one worker each, five at most, the rest listed",
+      "tasks": [
+        "T004",
+        "T005"
+      ],
+      "assumes": "the assistant follows the limit; the real runs did"
+    },
+    "FR-005": {
+      "title": "A worker gets the requirement, the address and the screenshot path only",
+      "tasks": [
+        "T004",
+        "T005"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_a_worker_gets_the_requirement_the_address_and_the_screenshot_path"
+      ]
+    },
+    "FR-006": {
+      "title": "works, does not work or not checked, with a screenshot",
+      "tasks": [
+        "T005",
+        "T012"
+      ],
+      "assumes": "seen in the real runs"
+    },
+    "FR-007": {
+      "title": "Fixed in code and tried again, never argued away",
+      "tasks": [
+        "T005",
+        "T012"
+      ],
+      "assumes": "seen in the real runs"
+    },
+    "FR-008": {
+      "title": "No app or browser: not checked with the reason, spec stays at implemented",
+      "tasks": [
+        "T001",
+        "T005",
+        "T007"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_what_it_could_not_try_keeps_a_clean_spec_open"
+      ]
+    },
+    "FR-009": {
+      "title": "Bounded start, and the started app is always stopped",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_run_app.py::test_an_app_nobody_stops_ends_by_itself"
+      ]
+    },
+    "FR-010": {
+      "title": "A server already running is never stopped",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_run_app.py::test_a_server_already_running_is_used_and_left_alone"
+      ]
+    },
+    "FR-011": {
+      "title": "The start command is visible, the address is on this machine",
+      "tasks": [
+        "T001",
+        "T002"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_run_app.py::test_an_address_on_another_machine_is_refused"
+      ]
+    },
+    "FR-012": {
+      "title": "The Workflow Builder offers the step",
+      "tasks": [
+        "T004",
+        "T006"
+      ],
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_the_builder_offers_it_with_a_name_and_one_sentence"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 14,
+    "projectedTasks": 12,
+    "scopeSignal": "none",
+    "verdict": "normal"
+  },
+  "intent": "An optional implement step that tries visible requirements in the running app",
+  "size": "normal",
+  "source": "#1330",
+  "workflow_name": "turbo",
+  "planBlocks": [
+    "calls",
+    "states"
+  ],
+  "planBlocksPicked": [
+    "calls",
+    "states"
+  ],
+  "decisions": [
+    {
+      "decision": "A small script with a guard process starts and stops the app",
+      "why": "a time limit and a clean stop must hold when the assistant forgets or its session dies",
+      "rejected": "prose that runs the command in the background",
+      "by": "agent",
+      "at": "2026-12-29T01:23:17.524Z"
+    },
+    {
+      "decision": "The assistant passes the start command on the command line",
+      "why": "the person sees the real command, as with a command hook or --verify-run",
+      "rejected": "a script that reads the command from the file",
+      "by": "agent",
+      "at": "2026-12-29T01:23:17.524Z"
+    },
+    {
+      "decision": "The app's address must be on this machine",
+      "why": "workers click and submit, and a live site would count as already running",
+      "rejected": "any address with a warning",
+      "by": "agent",
+      "at": "2026-12-29T01:23:17.524Z"
+    },
+    {
+      "decision": "What was not checked becomes an open step in verify.md",
+      "why": "an open step already holds a spec at implemented everywhere",
+      "rejected": "a new field in the run record",
+      "by": "agent",
+      "at": "2026-12-29T01:23:17.524Z"
+    },
+    {
+      "decision": "A worker reports does not work as soon as the thing a person would do first fails",
+      "why": "in a real run a worker went round a blocked button with the keyboard and its screenshot looked fine",
+      "rejected": "letting the worker look for another way",
+      "by": "agent",
+      "at": "2026-12-29T02:08:24.110Z"
+    },
+    {
+      "decision": "Only the project's own start command is ever used",
+      "why": "in a real run the model swapped in a command of its own when the project's failed",
+      "rejected": "letting the assistant repair the start command",
+      "by": "agent",
+      "at": "2026-12-29T02:08:24.110Z"
+    }
+  ],
+  "step_summaries": {
+    "plan": {
+      "summary": "One node, one script, two config keys",
+      "key_finding": "verify.md's open steps already hold the spec, so the writer does not change"
+    },
+    "tasks": {
+      "summary": "12 tasks: the script, the node, the hold, the docs and a real run"
+    },
+    "implement": {
+      "summary": "An optional step tries up to five visible requirements in the running app"
+    }
+  },
+  "approach": "An optional prose node picks the visible requirements and dispatches a worker each. run-app.py starts and stops the app named under app: in companion.yml. Unchecked requirements become open steps in verify.md.",
+  "verified": [
+    {
+      "what": "The plan's diagrams and code references",
+      "command": "python3 .specify/extensions/companion/scripts/check_plan.py --feature-dir specs/780-try-in-app --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.0,
+      "result": "[plan-check] plan.md: 1 call path, 7 lines, 1 state block (4 states) ·   WARNING plan.md:32  `command` is not within 8 lines of `apps/speckit-extension/nodes/implement/_order.yml:4` (symbol-not-near) ·   0 error(s), 1 warning(s)"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 3.2,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "795a34309",
+      "tree": "814b9602aa95c694069a930e2054c386f401fbe8"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.5,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "795a34309",
+      "tree": "814b9602aa95c694069a930e2054c386f401fbe8"
+    },
+    {
+      "what": "Every suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 320.3,
+      "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "795a34309",
+      "tree": "814b9602aa95c694069a930e2054c386f401fbe8"
+    },
+    {
+      "what": "Real run: a dead button planted in a small web app, cheap model",
+      "result": "a worker reported it with a screenshot, the code was fixed, the retry passed"
+    },
+    {
+      "what": "Real run: a start command that fails",
+      "result": "requirements not checked with the reason, spec stayed at implemented, nothing left running"
+    }
+  ],
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "An app starts and stops from the command line, within limits",
+      "files": [
+        "apps/speckit-extension/scripts/run-app.py",
+        "apps/speckit-extension/tests/test_run_app.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        ".vscodeignore"
+      ],
+      "wave": "T001-T003"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "An app starts and stops from the command line, within limits",
+      "files": [
+        "apps/speckit-extension/scripts/run-app.py",
+        "apps/speckit-extension/tests/test_run_app.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        ".vscodeignore"
+      ],
+      "wave": "T001-T003"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "An app starts and stops from the command line, within limits",
+      "files": [
+        "apps/speckit-extension/scripts/run-app.py",
+        "apps/speckit-extension/tests/test_run_app.py",
+        "apps/speckit-extension/scripts/package-manifest.py",
+        ".vscodeignore"
+      ],
+      "wave": "T001-T003"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "The optional step, offered and buildable",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/nodes/implement/_order.yml",
+        "apps/speckit-extension/tests/test_try_in_app.py"
+      ],
+      "wave": "T004-T006"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "The optional step, offered and buildable",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/nodes/implement/_order.yml",
+        "apps/speckit-extension/tests/test_try_in_app.py"
+      ],
+      "wave": "T004-T006"
+    },
+    "T006": {
+      "status": "DONE",
+      "did": "The optional step, offered and buildable",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/nodes/implement/_order.yml",
+        "apps/speckit-extension/tests/test_try_in_app.py"
+      ],
+      "wave": "T004-T006"
+    },
+    "T007": {
+      "status": "DONE",
+      "did": "Unchecked requirements keep the spec open",
+      "files": [
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/tests/test_try_in_app.py"
+      ],
+      "wave": "T007-T008"
+    },
+    "T008": {
+      "status": "DONE",
+      "did": "Unchecked requirements keep the spec open",
+      "files": [
+        "apps/speckit-extension/nodes/implement/verify-manually.md",
+        "apps/speckit-extension/tests/test_try_in_app.py"
+      ],
+      "wave": "T007-T008"
+    },
+    "T009": {
+      "status": "DONE",
+      "did": "Docs, changelog and six real sandbox runs",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T009-T012"
+    },
+    "T010": {
+      "status": "DONE",
+      "did": "Docs, changelog and six real sandbox runs",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T009-T012"
+    },
+    "T011": {
+      "status": "DONE",
+      "did": "Docs, changelog and six real sandbox runs",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T009-T012"
+    },
+    "T012": {
+      "status": "DONE",
+      "did": "Docs, changelog and six real sandbox runs",
+      "files": [
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T009-T012"
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "14 files changed"
+    ]
+  },
+  "concerns": [
+    {
+      "note": "Windows: ending the app uses taskkill and was never run there",
+      "step": "implement"
+    },
+    {
+      "note": "When the session dies, the app stops by itself after 30 minutes, not at once",
+      "step": "implement"
+    },
+    {
+      "note": "A start command that hands the app to a background service, such as docker compose up -d, is reported as not started and has to be stopped by hand",
+      "step": "implement"
+    }
+  ],
+  "requirements_check": {
+    "ran": "worker",
+    "found": 4
+  },
+  "least_sure": "How well a cheap model keeps to the step: each early run found a way round one of its rules, and each got a clearer sentence.",
+  "convergeStartedAt": "2026-12-29T02:13:57.272Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-29T02:13:57.317Z",
+      "by": "extension",
+      "finishedAt": "2026-12-29T02:14:17.155Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "prUrl": "https://github.com/alfredoperez/speckit-companion/pull/1346"
+}

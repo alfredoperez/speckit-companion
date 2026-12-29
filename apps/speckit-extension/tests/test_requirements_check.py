@@ -52,7 +52,7 @@ class RequirementsCheckByDefault(unittest.TestCase):
         project = Project()
         self.addCleanup(project.close)
         implement = next(s for s in project.graph()["steps"] if s["name"] == "implement")
-        self.assertEqual(implement["addOns"], ["verify-manually"])
+        self.assertEqual(implement["addOns"], ["try-in-app", "verify-manually"])
 
 
 if __name__ == "__main__":

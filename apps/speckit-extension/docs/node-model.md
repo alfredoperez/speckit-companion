@@ -108,6 +108,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | implement | `_frame` | — | new file |
 | implement | `implement-exec` | author | new file (executes tasks.md and runs the checks) — single author node |
 | implement | `check-requirements` | gate | runs by default above `simple` size: a worker with only the requirements, the diff and the linked specs' decisions calls each requirement met, missing or at risk, and names each decision the diff goes against |
+| implement | `try-in-app` | gate | optional, off by default, placed after `check-requirements`: starts the app named under `app` in `companion.yml` with `run-app.py`, gives each of up to five visible requirements to a worker that sees only the screen, and leaves what it could not check as open steps in `verify.md` |
 | implement | `record-verified` | control | records what was verified, decided and left open, split out of `implement-exec` to keep nodes under the word limit |
 | implement | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | classify | — | — | **existing command** (`speckit.companion.classify.md`) — stays separately dispatchable; not decomposed in v1 |
@@ -187,6 +188,10 @@ commands:
 ```
 
 The build cannot see whether that skill exists — the assistant resolves it — so the only thing checked is that a name was given. An unnamed one would render an instruction to invoke nothing.
+
+### The project's app
+
+`app.start` and `app.url` say how to run the project and where it answers. Any node that needs the app reads these two and calls `run-app.py start` and `run-app.py stop`, never a start of its own. The node passes the command on the command line, so a person sees what runs, as with a `command` hook. The [site's steps page](https://speckit-companion.dev/docs/steps/#trying-it-in-the-running-app) shows how a project sets them.
 
 ### Recipes
 

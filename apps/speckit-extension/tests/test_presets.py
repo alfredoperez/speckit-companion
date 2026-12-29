@@ -274,6 +274,7 @@ class WhatEachPresetChanges(unittest.TestCase):
             ("tasks", "author", "review-gaps"),
             ("tasks", "author", "tests-in-place"),
             ("implement", "execute", "verify-manually"),
+            ("implement", "execute", "try-in-app"),
             ("specify", "gather", "resolve-dir-git"),
         ]:
             with self.subTest(command=command, added=added):
