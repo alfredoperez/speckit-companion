@@ -75,8 +75,7 @@ import { severalOnOneDocument, severalOnOneDocumentWithComposer } from '../compo
 // glowing seedling, plus the Geist faces the banner type renders in (the same
 // font files the video compositions embed).
 import { ProjectSetup } from '../../pipeline-builder/ProjectSetup';
-import { NewWorkflowModal } from '../../pipeline-builder/NewWorkflowModal';
-import { CHOICES, SETUP } from '../../pipeline-builder/__stories__/fixtures';
+import { SETUP } from '../../pipeline-builder/__stories__/fixtures';
 import bannerArt from '../../../../../speckit-extension/assets/hero-draft-a.png';
 import geistRegular from '../../../../../../content/media/feature-clips/step-rail/assets/fonts/Geist-Regular.ttf';
 import geistMedium from '../../../../../../content/media/feature-clips/step-rail/assets/fonts/Geist-Medium.ttf';
@@ -798,7 +797,7 @@ export const C11ProjectSetup: Story = {
     ),
 };
 
-// The two stills in the landing page's tabs, at the shape of its picture frame (1836 x 1164).
+// The Proof still in the landing page's tabs, at the shape of its picture frame (1836 x 1164).
 const LANDING_TAB = { width: 800, height: 507 };
 
 const CHECKED_TREE = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
@@ -829,25 +828,6 @@ export const C12Checks: Story = {
             <div style="width: 100%; height: 100%; box-sizing: border-box; padding: 0 16px; background: var(--vscode-editor-background);">
                 {/* Shifted past the page's own top margin. */}
                 <div class="activity-panel dossier" style="transform: translateY(-32px);"><OutOfDateOpen /></div>
-            </div>
-        </CaptureFrame>
-    ),
-};
-
-function GuidedPicked() {
-    useEffect(() => {
-        document.querySelector<HTMLInputElement>('input[value="preset:guided"]')?.click();
-    }, []);
-    return <NewWorkflowModal taken={['shipped']} hasProject={false} active="" presets={CHOICES.presets} onCancel={noop} onCreate={noop} />;
-}
-
-export const C13NewWorkflow: Story = {
-    name: 'C13 · New workflow',
-    parameters: { capture: LANDING_TAB },
-    render: () => (
-        <CaptureFrame>
-            <div class="builder" style="width: 880px; height: 800px; transform: translate(-40px, -64px);">
-                <GuidedPicked />
             </div>
         </CaptureFrame>
     ),
