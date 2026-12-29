@@ -324,6 +324,11 @@ const builder = {
 // pipeline each have a section above, so none of them gets a card here.
 const cards = [
   {
+    title: 'Try it in the running app',
+    body: 'An optional step of the Companion workflow. After a build, your assistant opens your app and uses it like a person would. It saves a screenshot of each try, and what fails is fixed and tried again, at most twice.',
+    link: { label: 'Trying it in the running app', href: '/docs/steps/#trying-it-in-the-running-app' },
+  },
+  {
     title: 'Watch it run, keep the record',
     body: 'Phases and timing while the agent works, written to one file you can commit.',
     link: { label: 'Track progress', href: '/docs/results/the-overview/' },
@@ -2140,6 +2145,11 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
     background: var(--panel);
     border: 1px solid var(--border-card);
     border-radius: var(--radius-sm);
+  }
+
+  /* Ten cards in three columns: the first takes a whole row. */
+  .card:first-child {
+    grid-column: 1 / -1;
   }
 
   .card-title {

@@ -163,7 +163,7 @@ After the build, implement starts the app and gives up to five requirements a pe
 
 `flows` is optional: a short list of things that must keep working, each one sentence a person could follow. The first five are tried the same way after every build, whatever the change was about, so a flow that broke by accident is caught and fixed. A flow that says the same as a tried requirement is tried once, and flows past the fifth are listed as not checked.
 
-It needs a browser tool in your assistant, or Playwright in your project. When there is no browser, or the app does not start, the run goes on and says why. What was not tried becomes open steps in `verify.md`, and the spec stays at **Implemented** until you check them.
+It needs a browser tool in your assistant, or Playwright in your project. It has not been tried on Windows, or on an app that asks you to sign in. When there is no browser, or the app does not start, the run goes on and says why. What was not tried becomes open steps in `verify.md`, and the spec stays at **Implemented** until you check them.
 
 Implement stops the app it started. A server you had running is left alone, and it is used only when it runs this folder's code. A project with no `start` and `url` skips this step. A simple change skips it too, unless you list flows.
 

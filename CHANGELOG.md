@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.45.0] - 2026-12-28
 
-Pick from four workflows, read code changes in colour, and keep your words when you press Escape. Everything, with pictures: [What's new in 0.45](https://speckit-companion.dev/docs/whats-new/0-45).
+Pick from four workflows, read code changes in colour, and keep your words when you press Escape. Everything, with pictures: [the changelog](https://speckit-companion.dev/changelog/).
 
 ### Highlights
 
