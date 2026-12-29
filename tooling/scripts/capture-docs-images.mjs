@@ -152,6 +152,9 @@ const STORIES = [
         story: 'scenes-readme-composites--c-11-project-setup',
         out: 'project-setup.png',
     },
+    // The Proof and Customize tabs on the landing page.
+    { story: 'scenes-readme-composites--c-12-checks', out: 'landing-checks.png' },
+    { story: 'scenes-readme-composites--c-13-new-workflow', out: 'landing-new-workflow.png' },
     // ── The Workflow Builder guide (the site's customize/workflow-builder) ──
     // One shot per gesture the guide teaches. Re-shoot just these with
     // `node tooling/scripts/capture-docs-images.mjs --only builder-`.

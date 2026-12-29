@@ -25,6 +25,8 @@ import SproutLoop from '../components/SproutLoop.astro';
 import SoonChip from '../components/SoonChip.astro';
 import manifest from '../../../../content/media/manifest.json';
 import builderBoard from '../../../../docs/screenshots/generated/builder-board.png';
+import checksStill from '../../../../docs/screenshots/generated/landing-checks.png';
+import newWorkflow from '../../../../docs/screenshots/generated/landing-new-workflow.png';
 import projectSetup from '../../../../docs/screenshots/generated/project-setup.png';
 import { COMPANION_COMMAND as INSTALL_COMMAND, SPEC_KIT_COMMAND } from '../data/installCommands';
 
@@ -79,7 +81,6 @@ function media(id: string) {
 }
 
 const overview = media('overview');
-const makeItYours = media('make-it-yours');
 
 // review runs the review surface through all four of its states and then closes
 // on the side bar, so the tab shows where you would go looking for that spec
@@ -197,8 +198,8 @@ const lightwell = (() => {
   and a label cannot explain. Every sentence here traces to a cleared row in the
   claim ledger; three phrasings are deliberate and should not be "improved":
   timing is only reported where both ends were recorded, and Refine dispatches
-  a request rather than applying an edit. The Customize tab is about workflows
-  written in settings; the board and its hooks have their own section below.
+  a request rather than applying an edit. The Customize tab is about which
+  workflow you start from; the board and its hooks have their own section below.
 */
 const tabs = [
   {
@@ -215,21 +216,24 @@ const tabs = [
     label: 'Proof',
     window: 'Overview · Checks',
     heading: 'What was proven, and what was only claimed',
-    body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code.',
+    body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code. Turn on one more step, and your assistant opens your app, tries what a person can see and saves a screenshot of each try.',
     still: {
-      src: '/landing/proof-verified.png',
-      alt: 'The Verified section of a spec Overview: a review depth line raised by the agent with its reason, a passed check, a check tinted amber and marked Out of date because two files changed since it ran, and one check the agent only reported.',
+      src: checksStill.src,
+      alt: 'The Checks section of a spec Overview: a review depth line raised by the assistant with its reason, two passed checks, a third open and marked Out of date because two files changed since it ran, and one check the assistant only reported.',
     },
     link: { label: 'Read what the Overview shows', href: '/docs/results/the-overview/' },
   },
   {
     id: 'customize',
     label: 'Customize',
-    window: 'Custom workflows · the one you wrote, at every step',
-    heading: 'Every step runs the workflow you wrote',
-    body: 'Write your own steps, commands and output files in settings. New Spec offers your workflow next to the two built in, and each step sends the command you wrote.',
-    clip: makeItYours,
-    link: { label: 'Write your own workflow', href: '/docs/customize/your-own-workflow/' },
+    window: 'Workflow Builder · a new workflow',
+    heading: 'Choose how much process you want',
+    body: 'Start from one of four workflows. Default sizes each change, Turbo keeps every step short, Guided asks you along the way, and Classic writes Spec Kit’s own documents. Change any of them, or write your own from scratch.',
+    still: {
+      src: newWorkflow.src,
+      alt: 'The New workflow window with Guided picked from Default, Classic spec-kit, Guided and Turbo. Beside the list: who it is for, the steps it runs, what it adds and the documents it writes.',
+    },
+    link: { label: 'Pick a workflow', href: '/docs/customize/pick-a-workflow/' },
   },
   {
     id: 'setup',
@@ -876,7 +880,7 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
       </div>
 
       <p class="demo-caption">
-        Every picture is the extension itself. Three of them are short clips.
+        Every picture is the extension itself. Two of them are short clips.
       </p>
     </div>
   </section>
