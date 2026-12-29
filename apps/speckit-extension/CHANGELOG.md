@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-28
+
+Four workflow templates instead of seven, a Turbo that runs every step and keeps each one short, and a check that tries your app like a person would.
+
 ### Added
 
 - **Set a step's opening line.** Add `opening` to a step in your workflow file to replace its first instruction. ([#1336](https://github.com/alfredoperez/speckit-companion/pull/1336)) <!-- area: pipeline -->
@@ -48,13 +52,3 @@ Plan asks before it breaks a project rule, new templates set how much checking y
 - **A failed check says why.** See which step failed, read its last lines and follow the path to the output, with your home folder left out. ([#1123](https://github.com/alfredoperez/speckit-companion/pull/1123), [#1239](https://github.com/alfredoperez/speckit-companion/pull/1239), [#1286](https://github.com/alfredoperez/speckit-companion/pull/1286)) <!-- area: pipeline -->
 - **Records match what happened.** The doctor, the risk level and the task counts are right, and a solved concern can be closed. ([#1291](https://github.com/alfredoperez/speckit-companion/pull/1291), [#1292](https://github.com/alfredoperez/speckit-companion/pull/1292)) <!-- area: run-record -->
 - **Specs land right, on Windows too.** Workflows build on Windows, spec names keep their accents and **Auto** stays in the assigned branch or worktree. ([#1114](https://github.com/alfredoperez/speckit-companion/pull/1114), [#1176](https://github.com/alfredoperez/speckit-companion/pull/1176), [#1181](https://github.com/alfredoperez/speckit-companion/pull/1181), [#1299](https://github.com/alfredoperez/speckit-companion/pull/1299)) <!-- area: pipeline -->
-
-## [0.31.0] - 2026-12-19
-
-Four optional pieces for the pipeline: review sections, a worktree per spec, questions before drafting, and a project file.
-
-### Added
-- **Optional review sections.** Six nodes you can turn on add ==what to review, the options and a by-hand check== to specs and plans. ([#1079](https://github.com/alfredoperez/speckit-companion/pull/1079)) <!-- area: pipeline -->
-- **Start a spec in its own worktree.** An optional specify node gives ==each new spec its own git worktree==, so two specs never edit the same files. ([#1091](https://github.com/alfredoperez/speckit-companion/pull/1091)) <!-- area: pipeline -->
-- **Ask before drafting an unclear request.** An optional specify node ==asks up to three questions first==, instead of writing a spec on a guess. ([#1092](https://github.com/alfredoperez/speckit-companion/pull/1092)) <!-- area: pipeline -->
-- **A project file for every spec.** A new command drafts ==your project's mission, non-goals and stack==, and an optional specify node reads it first. ([#1093](https://github.com/alfredoperez/speckit-companion/pull/1093)) <!-- area: pipeline -->
