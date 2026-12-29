@@ -67,11 +67,11 @@ report(png32, '32x32');
 
 const png180 = path.join(PUBLIC, 'favicon-180.png');
 const art = await sharp(fs.readFileSync(FULL), { density: 900 })
-  .resize(150, 150, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+  .resize(144, 144, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
   .png()
   .toBuffer();
 await sharp({ create: { width: 180, height: 180, channels: 4, background: GROUND } })
-  .composite([{ input: art, left: 15, top: 6 }])
+  .composite([{ input: art, left: 18, top: 18 }])
   .png({ compressionLevel: 9 })
   .toFile(png180);
 report(png180, '180x180');

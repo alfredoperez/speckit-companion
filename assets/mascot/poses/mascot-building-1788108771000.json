@@ -1,0 +1,12 @@
+{
+  "generator": "higgsfield",
+  "model": "nano_banana_pro",
+  "prompt": "One character alone, full body, centered. The FIRST reference image is the character: redraw exactly this creature, with the same face, the same big brown eyes, the same fluffy round moss body, the same feet, the same colors and the same drawing style. The SECOND reference image shows only the gesture to copy; ignore its drawing style, its colors and its texture.\nGesture: It stands and stacks wooden toy blocks: it holds one plain wooden cube with both hands and sets it on top of a small tower of two cubes standing at the right of the picture in front of it. Focused, happy little smile. It does not hold a plant in this picture. On its head grows the sprout with two rounded leaves on one stem, and one bold black checkmark is drawn across the two leaves, as in the first reference image.\nStyle: expressive black Japanese brush-pen contours with varied line weight, rounded ink joins and a little natural ink pooling at line ends; every outer edge of the character and of every object is closed by a bold black contour. Smooth translucent alcohol-marker color with slightly uneven wet edges, never pencil, colored pencil, crayon, pastel, chalk, wax or dry charcoal. Fresh yellow-green on top, deeper blue-green in the shade below. Pure bright white background, completely empty, with no ground line and no cast shadow. The whole character is inside the frame with clear space on all sides. No text, no letters, no motion lines, no frame, no border, no badge, no sticker outline, no watermark. Square 1:1.\n",
+  "styleProfile": "editorial-brush-marker",
+  "aspect": "1:1",
+  "resolution": "2k",
+  "dimensions": "2048x2048",
+  "credits": 2,
+  "generatedAt": "2026-12-28",
+  "note": "References: ../mascot.png for the character, the earlier pose of the same name for the gesture. White paper cut away afterwards."
+}

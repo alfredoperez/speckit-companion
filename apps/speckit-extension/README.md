@@ -4,7 +4,7 @@
      root README keeps relative paths (GitHub and vsce both resolve those). -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/alfredoperez/speckit-companion/main/apps/speckit-extension/assets/hero.png" alt="The SpecKit Companion sprout mascot tending rows of glowing seedlings in a forest clearing at dawn" width="100%">
+  <img src="https://raw.githubusercontent.com/alfredoperez/speckit-companion/main/apps/speckit-extension/assets/hero.png" alt="The SpecKit Companion mascot, a round moss creature with a checkmark on its sprout, tending a row of small seedlings beside the name SpecKit Companion" width="100%">
 </p>
 
 <h1 align="center">SpecKit Companion: the Spec Kit extension</h1>

@@ -74,7 +74,7 @@ export const Poses: Story = {
             <style>{FACES}</style>
             <h1 style={H1}>Mascot poses</h1>
             <p style={LEDE}>
-                Sixteen named poses, each a moss creature with its glowing seedling. The mascot is a caretaker in a scene, never the subject: it stands at a figure's caption pointing, or beside a hero's headline, and it never carries the "Spec Kit · Companion" lockup outside the ivory hero profile. Every derivative here is a 256px crop to the pose's own alpha bounding box, built by `tooling/scripts/build-mascot-assets.mjs`; the site also serves 128 and 512px WebP/PNG pairs from the same source.
+                Sixteen named poses of one creature, each with the checkmark on its sprout. The mascot is a caretaker in a scene, never the subject: it stands at a figure's caption pointing, or beside a hero's headline, and it never carries the "Spec Kit · Companion" lockup outside the ivory hero profile. Every derivative here is a 256px crop to the pose's own alpha bounding box, built by `tooling/scripts/build-mascot-assets.mjs`; the site also serves 128 and 512px WebP/PNG pairs from the same source.
             </p>
             <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 28px;">
                 {Object.entries(POSES).map(([pose, src]) => (
@@ -87,7 +87,7 @@ export const Poses: Story = {
                 ))}
             </div>
             <p style={`${LEDE} margin-top: 24px;`}>
-                `tending` is the hero: the pose the landing page's hero cycles through, the only one generated rather than cropped from the original poses (DESIGN.md and `tooling/scripts/build-mascot-assets.mjs` say why). `pointing`, `waving`, `reading`, `thinking`, and `celebrating` are the ones an article figure reaches for today; the rest are available to any surface that names them.
+                `tending` is the character's own pose, cut from `assets/mascot/mascot.png`. `pointing`, `waving`, `reading`, `thinking`, and `celebrating` are the ones an article figure reaches for today; the rest are available to any surface that names them.
             </p>
         </div>
     ),

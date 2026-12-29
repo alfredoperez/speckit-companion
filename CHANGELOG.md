@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Meet the new mascot.** The same fluffy moss creature greets you ==in every place==, from the Marketplace icon to the sidebar. ([#1344](https://github.com/alfredoperez/speckit-companion/issues/1344)) <!-- area: sidebar -->
 - **Four templates to pick from.** **New workflow** lists Default, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline-builder -->
 - **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: spec-viewer -->
 - **Calmer pages.** Long sections fold, each check is ==one line that opens==, and the footer says what it runs, such as **Run plan**. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->

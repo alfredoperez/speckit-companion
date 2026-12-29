@@ -65,7 +65,7 @@ Two other identities exist and stay in their lane. Command Center (Geist, void b
 
 ### The mascot
 
-The **moss-sprite**: a round fuzzy moss ball with two big glossy black eyes, white catchlights, a tiny smile, and a small two-leaf sprout on its head. It cradles a radiant glowing emerald seedling at its chest (the sprout's leaf bends into a checkmark: spec → grown, verified). Style variants live in `assets/mascot/`; fourteen web-ready poses ship in `apps/website/public/mascot/`. The painted poses appear in scenes (heroes, banners), at the caption of a figure, and on the site's pages, and are never the subject of an image. The logo is the same character drawn small: `assets/icons/moss.svg` from 24px up, `assets/icons/moss-16.svg` (round body, sprout, two big eyes) for the favicon and anything at 16px, and `assets/icons/moss-mono.svg`, a single-colour silhouette with the eyes cut out, for the VS Code activity bar, which renders icons as a mask. The Marketplace icon (`icon.png`) is its own art and stays as it is.
+The **moss-sprite**: a round, fluffy moss ball in black brush-pen lines and translucent marker colour, yellow-green on top and blue-green below, with two big brown eyes, a small smile and two round feet. The two leaves of the sprout on its head carry one bold black checkmark (spec → grown, verified), and in its own pose it holds a small glowing seedling. `assets/mascot/mascot.png` is the character reference for any new picture; the web-ready poses ship in `apps/website/public/mascot/`. The poses appear in scenes (heroes, banners), at the caption of a figure, and on the site's pages, and are never the subject of an image, except on the icon. The logo is the same character drawn small: `assets/icons/moss.svg` from 24px up, `assets/icons/moss-16.svg` (body, sprout, two big eyes) for the favicon and anything at 16px, and `assets/icons/moss-mono.svg`, a single-colour silhouette with the eyes cut out, for the VS Code activity bar, which renders icons as a mask. The Marketplace icon (`icon.png`) is the mascot on sky blue `#4DA3FF`, with no words; the Claude Code mod's icon is the same file.
 
 ### Always
 
@@ -107,7 +107,7 @@ The **moss-sprite**: a round fuzzy moss ball with two big glossy black eyes, whi
 
 ## Generated art
 
-Reference for any generated art (hero banners, marketplace assets, social cards). Canonical hero: `docs/screenshots/hero.jpg`. Full design system: the [Tokens](#tokens) section above. The mascot: see [The mascot](#the-mascot) under Editorial above.
+Reference for any generated art (hero banners, marketplace assets, social cards). The night-forest reference: `apps/speckit-extension/assets/hero-draft-a.png`. Full design system: the [Tokens](#tokens) section above. The mascot: see [The mascot](#the-mascot) under Editorial above.
 
 ### Identity in one line
 
@@ -141,4 +141,3 @@ A **bioluminescent night forest rendered as a developer tool**: almost-black nav
 - No neon spray, no glassmorphism
 - **No decorative annotation on generated art.** Brackets, viewfinder corners, and hand-drawn callouts stay off illustrated heroes and diagrams
 - **Measured callouts on product screenshots are allowed**, and only the kind `tooling/scripts/capture-docs-images.mjs` draws: a single box plus label positioned from a real `getBoundingClientRect` measurement, never from eyeballed coordinates. `docs/screenshots/generated/overview-annotated.png` is the reference. Anything hand-placed is not a measured callout
-- The magenta-gradient marketplace `icon.png` is legacy — do not derive new art from it
