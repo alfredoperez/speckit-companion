@@ -25,6 +25,8 @@ import SproutLoop from '../components/SproutLoop.astro';
 import SoonChip from '../components/SoonChip.astro';
 import manifest from '../../../../content/media/manifest.json';
 import builderBoard from '../../../../docs/screenshots/generated/builder-board.png';
+import checksStill from '../../../../docs/screenshots/generated/landing-checks.png';
+import builderLive from '../../../../docs/screenshots/live-builder-flow-5-see.png';
 import projectSetup from '../../../../docs/screenshots/generated/project-setup.png';
 import { COMPANION_COMMAND as INSTALL_COMMAND, SPEC_KIT_COMMAND } from '../data/installCommands';
 
@@ -79,7 +81,6 @@ function media(id: string) {
 }
 
 const overview = media('overview');
-const makeItYours = media('make-it-yours');
 
 // review runs the review surface through all four of its states and then closes
 // on the side bar, so the tab shows where you would go looking for that spec
@@ -160,7 +161,7 @@ const heroEntries: Array<{ id: string; label: string; caption: string; loop: str
   {
     id: 'sidebar',
     label: 'Everything in the sidebar',
-    caption: 'Specs, bugs, ideas and steering in one side bar, each grouped by where it stands.',
+    caption: 'Specs, bugs and ideas grouped by where they stand, with your steering files in the same side bar.',
     loop: 'hero-sidebar',
     motes: [
       { text: '2 active specs', x: 5, y: -5, dx: 10, dy: 8, dur: 9600, delay: 500 },
@@ -197,15 +198,15 @@ const lightwell = (() => {
   and a label cannot explain. Every sentence here traces to a cleared row in the
   claim ledger; three phrasings are deliberate and should not be "improved":
   timing is only reported where both ends were recorded, and Refine dispatches
-  a request rather than applying an edit. The Customize tab is about workflows
-  written in settings; the board and its hooks have their own section below.
+  a request rather than applying an edit. The Customize tab shows one
+  instruction added on the board; the whole board has its own section below.
 */
 const tabs = [
   {
     id: 'understand',
     label: 'Understand',
     window: 'Overview · the run’s story',
-    heading: 'You stop reading four markdown files',
+    heading: 'You stop reading markdown file by file',
     body: 'A finished run becomes one page: what it was for, how it was approached, where in the codebase it landed, and what it decided against. Its coverage table puts requirements with no test first.',
     clip: overview,
     link: { label: 'Read the Overview guide', href: '/docs/results/the-overview/' },
@@ -214,29 +215,32 @@ const tabs = [
     id: 'proof',
     label: 'Proof',
     window: 'Overview · Checks',
-    heading: 'What was proven, and what was only claimed',
-    body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code.',
+    heading: 'See which checks actually ran',
+    body: 'The pull request shows the exit code of each command that ran, flags stale results and labels what your assistant only reported. Want screenshots? Turn on the app check, say how your app starts, and your assistant tries what a person can see.',
     still: {
-      src: '/landing/proof-verified.png',
-      alt: 'The Verified section of a spec Overview: a review depth line raised by the agent with its reason, a passed check, a check tinted amber and marked Out of date because two files changed since it ran, and one check the agent only reported.',
+      src: checksStill.src,
+      alt: 'The Checks section of a spec Overview: a review depth line raised by the assistant with its reason, three passed checks, the last one open and marked Out of date because two files changed since it ran, and one check the assistant only reported.',
     },
     link: { label: 'Read what the Overview shows', href: '/docs/results/the-overview/' },
   },
   {
     id: 'customize',
     label: 'Customize',
-    window: 'Custom workflows · the one you wrote, at every step',
-    heading: 'Every step runs the workflow you wrote',
-    body: 'Write your own steps, commands and output files in settings. New Spec offers your workflow next to the two built in, and each step sends the command you wrote.',
-    clip: makeItYours,
-    link: { label: 'Write your own workflow', href: '/docs/customize/your-own-workflow/' },
+    window: 'Workflow Builder · an instruction of your own',
+    heading: 'Choose the steps your assistant follows',
+    body: 'Start from one of four workflows: Default, Turbo, Guided or Classic. Then make it yours. Here, the project tells its assistant to read the product docs before it writes a spec. Press Build, and your assistant follows the new version.',
+    still: {
+      src: builderLive.src,
+      alt: 'The Workflow Builder in VS Code: specify, plan and tasks as columns of steps, a new purple instruction at the top of specify, and a bar that says 1 change not built, with Review and Build.',
+    },
+    link: { label: 'Change your workflow', href: '/docs/customize/workflow-builder/' },
   },
   {
     id: 'setup',
     label: 'Setup',
     window: 'Project setup · what this project has installed',
     heading: 'Set up a project in one window',
-    body: 'See the extensions, bundles, workflows, presets and assistants a project has. Add, update or remove one from its row. You read the exact command before you confirm, and the result shows on the same row.',
+    body: 'See the extensions, bundles, workflows, presets and assistants a project has. Add, update or remove most of them from their row. You read the exact command before you confirm, and the result shows on the same row.',
     still: {
       src: projectSetup.src,
       alt: 'The Project setup window on its Extensions tab: three installed extensions with their versions, an Update button on one and Turn on on another, then the extensions you can add.',
@@ -260,7 +264,7 @@ const tabs = [
     window: 'Bug · the story of one fix',
     heading: 'A bug reads as one story',
     steps: ['assess', 'fix', 'test'],
-    body: 'Spec Kit’s bug extension writes three reports. Companion joins them into one page: what was wrong, what changed, how it was verified. The test report lists a failed check first. A button sends the next command to your assistant.',
+    body: 'Spec Kit’s bug extension writes up to three reports. Companion joins them into one page: what was wrong, what changed, how it was verified. The test report lists a failed check first. A button sends the next command to your assistant.',
     still: {
       src: '/landing/bug-story.png',
       alt: 'A bug page in VS Code: the lead reads Fixed and verified, then What was wrong with the root cause.',
@@ -273,7 +277,7 @@ const tabs = [
     window: 'Idea · the decision',
     heading: 'An idea is judged before it is built',
     steps: ['intake', 'research', 'problem', 'concept', 'decision'],
-    body: 'Spec Kit’s assess extension takes an idea through five stages to go, needs clarification or kill. Companion compares the options side by side and opens a decided idea on its verdict. After a go, one button fills in a new spec for you to edit and send.',
+    body: 'Spec Kit’s assess extension takes an idea through up to five stages to go, needs clarification or kill. Companion compares the options side by side and opens a decided idea on its verdict. After a go, one button fills in a new spec for you to edit and send.',
     still: {
       src: '/landing/idea-decision.png',
       alt: 'An idea page in VS Code: one line of facts, then the verdict Go with its reason.',
@@ -876,7 +880,7 @@ const spores: Record<'hero' | 'cards', Spore[]> = {
       </div>
 
       <p class="demo-caption">
-        Every picture is the extension itself. Three of them are short clips.
+        Every picture is the extension itself. Two of them are short clips.
       </p>
     </div>
   </section>
