@@ -4,6 +4,10 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-28
+
+A calmer board that names the workflow, shows step times and sends a step once.
+
 ### Added
 
 - **See which workflow ran.** The **Overview** names the workflow, such as `turbo`, that built your spec. <!-- area: overview -->
