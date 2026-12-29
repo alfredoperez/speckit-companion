@@ -80,6 +80,8 @@ const MOVED = {
   '/workflow-builder': BUILDER,
   '/docs/guides/customize': '/docs/customize/your-own-workflow',
 
+  '/docs/whats-new/0-45': '/changelog/',
+
   '/docs/reference/providers': `${SETTINGS}#providers`,
   '/docs/reference/telemetry': `${SETTINGS}#telemetry`,
 };
@@ -177,7 +179,7 @@ export default defineConfig({
           href: 'https://github.com/alfredoperez/speckit-companion',
         },
       ],
-      // Twenty pages in six groups, in reading order: the footer's previous
+      // Nineteen pages in six groups, in reading order: the footer's previous
       // and next buttons walk it. A page is added to its group below, and a
       // new page needs a reason an existing page cannot hold.
       sidebar: [
@@ -187,7 +189,6 @@ export default defineConfig({
             { label: 'Introduction', slug: 'docs' },
             { label: 'Install', slug: 'docs/install' },
             { label: 'Quickstart', slug: 'docs/start/your-first-spec' },
-            { label: "What's new in 0.45", slug: 'docs/whats-new/0-45' },
           ],
         },
         {
