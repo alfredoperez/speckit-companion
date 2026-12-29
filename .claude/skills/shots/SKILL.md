@@ -64,6 +64,8 @@ Pictures and footage of the real product, and the scripted checks that take them
 | `plan-blocks-window`, `plan-blocks-calls`, `plan-blocks-states-picked`, `plan-blocks-screen`, `plan-blocks-code-pin`, `plan-blocks-state-shows-screen` | Plan block cards from three real Conduit plans (`apps/vscode/tests/fixtures/plan-blocks/`), one card per crop, each with a `_full-` whole-window capture. Step `shot-plan-blocks`; shot dark for the blog (`--theme dark`) |
 | `rich-spec-stories`, `rich-spec-scenarios`, `rich-spec-tasks`, `rich-overview`, `rich-overview-verified`, `rich-sidebar-specs`, `rich-sidebar-bugs`, `rich-sidebar-ideas` | A finished spec copied from this repository (`634-stock-hooks-only`), with five more completed ones beside it: the story card, its acceptance scenarios, the tasks with their files, the Overview's intent and Verified regions, and the side bar's Specs, Bugs and Ideas panes, one picture each. Step `shot-rich-specs` |
 | `file-story-card`, `file-scenarios`, `file-requirements`, `file-phases`, `file-decision` | One viewer component each, from the same spec, for the site's What each file becomes page: a story card, its scenarios, requirement rows, the task phases with progress, and a research decision with what it turned down. Step `shot-rich-specs` |
+| `builder-flow-1-open` to `builder-flow-7-sidebar` | The Workflow Builder a step at a time, for its docs page: open, add, choose a node, type an instruction, see it, open a node, its side column. Step `shot-builder-flow`; `--theme dark` adds `-dark` to each name. Run it with `--home <empty folder>`, or the skill picker lists the skills of the real home folder |
+| `hero-sidebar-spec`, `hero-sidebar-bug`, `hero-sidebar-steering` | The stills under the landing page's sidebar loop, each with its `.rects.json`. Step `shot-hero-sidebar` |
 | `tall-viewer`, `tall-tasks`, `tall-overview-intent`, `tall-overview-expectations`, `tall-overview-verified`, `tall-overview-decisions`, `tall-overview-coverage`, `tall-block-states`, `tall-block-calls`, `tall-block-screen`, `tall-block-code` | Portrait crops for a carousel or brochure: the window as tall as the screen with about 860px of editor, the page header, rail and footer hidden, each Overview region and each plan block with its heading. Step `shot-tall` |
 
 ## Adding a step or a crop
@@ -84,6 +86,7 @@ A step saves a crop with `capture(name, { target, padding, ratio, anchor })`. `t
 | `--shots <dir>` | Also save the named crops and run the capture-only steps. Changes nothing the check asserts. |
 | `--record <dir>` | Run the recording steps |
 | `--extension <checkout>` | Test another checkout |
+| `--home <dir>` | Run VS Code on another home folder, so nothing from the real one shows |
 | `--sandbox <folder>` | Open an existing Spec Kit project in place of the throwaway one |
 
 `--sandbox` runs only the steps that hold for any project and lists the rest as `skipped: needs the built-in project`. The assistant is still the stand-in, the profile is still a throwaway, and `specify` is kept off the window's `PATH` so opening the project cannot install presets into it.
@@ -151,10 +154,10 @@ Each writes `.record/<name>/` (gitignored): a numbered sequence of PNG frames pl
 
 **Adding one** is a step with `{ record: true }` that calls `film(name, what, body)`. The helper holds, runs the body, holds again and writes the JSON. In the body: `recording.frame()` takes a frame, `recording.hold(seconds)` holds, `recordScroll(recording, locator)` scrolls a page to its end at the shared speed.
 
-## Media no script here regenerates
+## Films built from these
 
-- `board-story` (`docs/screenshots/board-story.gif`, `content/media/web/board-story.*`) has no composition on `main`; its source is on the `spike/video-workflow` branch. Every caption says it is a recreation of a run, sped up.
-- The hero loops (`content/media/web/hero-*.webm`, `.mp4`, `-poster.png`) come from the `media/hero-loops-and-reply` branch. A new one is those three files plus a manifest entry whose id matches its `loop` on the landing page's hero entry.
+- **`board-story`** (`docs/screenshots/board-story.gif`, `content/media/web/board-story.*`): `npm run record:board`, then `node tooling/scripts/build-board-story.mjs`. Every caption says it is sped up and runs on sample files.
+- **The hero loops** (`content/media/web/hero-*.webm`, `.mp4`, `-poster.png`): `node tooling/scripts/build-hero-loops.mjs [overview|talk|steps|sidebar]`. `sidebar` reads real-window stills, so run the `shot-hero-sidebar` step first. The words floating beside a loop are in `heroEntries` on the landing page and quote what the loop shows. A new loop is one function there plus a manifest entry whose id matches its `loop`.
 
 ## Fixtures are published copy
 

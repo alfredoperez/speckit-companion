@@ -74,6 +74,8 @@ import { severalOnOneDocument, severalOnOneDocumentWithComposer } from '../compo
 // The cross-promo banner ground (C5/C6): the mossy sprout mascot cradling its
 // glowing seedling, plus the Geist faces the banner type renders in (the same
 // font files the video compositions embed).
+import { ProjectSetup } from '../../pipeline-builder/ProjectSetup';
+import { SETUP } from '../../pipeline-builder/__stories__/fixtures';
 import bannerArt from '../../../../../speckit-extension/assets/hero-draft-a.png';
 import geistRegular from '../../../../../../content/media/feature-clips/step-rail/assets/fonts/Geist-Regular.ttf';
 import geistMedium from '../../../../../../content/media/feature-clips/step-rail/assets/fonts/Geist-Medium.ttf';
@@ -773,6 +775,23 @@ export const C10InlineCommentsWide: Story = {
                         </div>
                     </div>
                 </div>
+            </div>
+        </CaptureFrame>
+    ),
+};
+
+const noop = () => undefined;
+
+export const C11ProjectSetup: Story = {
+    name: 'C11 · Project setup',
+    parameters: { capture: { width: 720, height: 640 } },
+    render: () => (
+        <CaptureFrame>
+            {/* Shifted so the frame is the window alone, without the ground around it. */}
+            <div class="builder" style="width: 752px; height: 724px; transform: translate(-16px, -64px);">
+                <ProjectSetup setup={SETUP} tab="extension" onTab={noop} onChange={noop} onShowTerminal={noop}
+                    onClearChange={noop} onReadCatalogs={noop} onIgnoreSpecs={noop} onRunWorkflow={noop} onOpenLink={noop}
+                    onOpenFile={noop} onOpenRegistry={noop} onInstallSpecKit={noop} onUpgradeSpecKit={noop} onClose={noop} />
             </div>
         </CaptureFrame>
     ),

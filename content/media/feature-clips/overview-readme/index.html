@@ -25,9 +25,9 @@
               background:var(--ground) radial-gradient(circle, var(--ground-dot) 1.2px, transparent 1.2px) 0 0/40px 40px; }
       #stage, #anno { position:absolute; left:0; top:0; width:1836px; height:1164px; }
       #world { position:absolute; left:0; top:0; width:1836px; height:1164px; transform-origin:0 0; }
-      #card { position:absolute; left:201px; top:132px; width:1434px; height:900px; border-radius:12px; overflow:hidden;
+      #card { position:absolute; left:201px; top:187px; width:1434px; height:790px; border-radius:12px; overflow:hidden;
               box-shadow:0 24px 60px rgb(0 0 0/.5); }
-      .shot { position:absolute; left:0; top:0; width:1434px; height:900px; display:block; }
+      .shot { position:absolute; left:0; top:0; width:1434px; height:790px; display:block; }
       /* the dim covers the window except the part named: a hole whose shadow is clipped by the card */
       .hole { position:absolute; box-shadow:0 0 0 6000px var(--dim); }
       .ring { position:absolute; border:2px solid var(--ring); border-radius:10px; box-shadow:0 0 0 4px var(--ring-halo); }
@@ -58,18 +58,18 @@
         <div class="ring" id="ring1" data-layout-allow-overlap></div>
         <div class="pill" id="pill1" data-layout-allow-overlap data-layout-allow-occlusion>Working area <span>where it touched the code</span></div>
         <div class="ring" id="ring2" data-layout-allow-overlap></div>
-        <div class="pill" id="pill2" data-layout-allow-overlap data-layout-allow-occlusion>The fence <span>what had to stay true</span></div>
+        <div class="pill" id="pill2" data-layout-allow-overlap data-layout-allow-occlusion>Scope <span>what had to stay true</span></div>
         <div class="ring" id="ring3" data-layout-allow-overlap></div>
-        <div class="pill" id="pill3" data-layout-allow-overlap data-layout-allow-occlusion>Out of scope <span>said up front</span></div>
+        <div class="pill" id="pill3" data-layout-allow-overlap data-layout-allow-occlusion>Left out <span>said up front</span></div>
         <div class="ring" id="ring4" data-layout-allow-overlap></div>
         <div class="pill" id="pill4" data-layout-allow-overlap data-layout-allow-occlusion>Checks <span>what ran, and what it said</span></div>
       </div>
     </div>
     <script>
       var T = {"intro":1,"move":0.9,"settle":0.5,"inDur":0.16,"pillDur":0.3,"hold":2.4,"outDur":0.16,"fade":0.3,"outro":1.2};
-      var FW = 1836, FH = 1164, K = 0.829861;
+      var FW = 1836, FH = 1164, K = 0.560156;
       var REST = {"x":0,"y":0,"z":1};
-      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-1598.89,"y":-495.75,"z":2.4},"r":[755,271,533,152],"frame":{"x":387.21833333333325,"y":360.79166666666663,"w":1061.5583333333334,"h":302.73333333333335}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-1598.89,"y":-495.75,"z":2.4},"cam":{"x":-2088,"y":-495.75,"z":2.4},"r":[1289,271,240,152],"frame":{"x":961.6583333333338,"y":360.79166666666663,"w":478,"h":302.73333333333335}},{"i":2,"shotIndex":1,"prevShot":0,"fadeAt":7.92,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-2088,"y":-495.75,"z":2.4},"cam":{"x":-1446.53,"y":-539.56,"z":2.4},"r":[754,271,382,196],"frame":{"x":537.5866666666668,"y":316.9816666666667,"w":760.8166666666667,"h":390.3666666666667}},{"i":3,"shotIndex":1,"prevShot":1,"fadeAt":null,"start":11.38,"inAt":11.88,"outAt":14.580000000000002,"from":{"x":-1446.53,"y":-539.56,"z":2.4},"cam":{"x":-2088,"y":-539.56,"z":2.4},"r":[1148,271,382,196],"frame":{"x":680.8333333333335,"y":316.9816666666667,"w":760.8166666666667,"h":390.3666666666667}},{"i":4,"shotIndex":2,"prevShot":1,"fadeAt":14.840000000000002,"start":14.840000000000002,"inAt":15.340000000000002,"outAt":18.040000000000003,"from":{"x":-2088,"y":-539.56,"z":2.4},"cam":{"x":-1299.23,"y":-261.61,"z":1.9302},"r":[754,207,776,234],"frame":{"x":296.4958291666667,"y":324.74856875,"w":1242.9951833333334,"h":374.8207125}}];
+      var BEATS = [{"i":0,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":1,"inAt":1.5,"outAt":4.2,"from":{"x":0,"y":0,"z":1},"cam":{"x":-1338.3,"y":-448.8,"z":2.4},"r":[1031,271,577,180],"frame":{"x":530.150625,"y":364.3256249999999,"w":775.704375,"h":241.9875}},{"i":1,"shotIndex":0,"prevShot":0,"fadeAt":null,"start":4.46,"inAt":4.96,"outAt":7.66,"from":{"x":-1338.3,"y":-448.8,"z":2.4},"cam":{"x":-1902.27,"y":-448.8,"z":2.4},"r":[1609,271,260,180],"frame":{"x":743.2293749999999,"y":364.3256249999999,"w":349.5375,"h":241.9875}},{"i":2,"shotIndex":1,"prevShot":0,"fadeAt":7.92,"start":7.92,"inAt":8.42,"outAt":11.120000000000001,"from":{"x":-1902.27,"y":-448.8,"z":2.4},"cam":{"x":-1227.39,"y":-448.8,"z":2.4},"r":[1030,271,414,194],"frame":{"x":639.7162499999997,"y":364.3256249999999,"w":556.57125,"h":260.80875}},{"i":3,"shotIndex":1,"prevShot":1,"fadeAt":null,"start":11.38,"inAt":11.88,"outAt":14.580000000000002,"from":{"x":-1227.39,"y":-448.8,"z":2.4},"cam":{"x":-1800.1,"y":-448.8,"z":2.4},"r":[1456,271,414,194],"frame":{"x":639.71,"y":364.3256249999999,"w":556.57125,"h":260.80875}},{"i":4,"shotIndex":2,"prevShot":1,"fadeAt":14.840000000000002,"start":14.840000000000002,"inAt":15.340000000000002,"outAt":18.040000000000003,"from":{"x":-1800.1,"y":-448.8,"z":2.4},"cam":{"x":-1513.74,"y":-448.8,"z":2.4},"r":[1030,207,840,142],"frame":{"x":353.3662499999998,"y":278.28562500000004,"w":1129.275,"h":190.90125}}];
       var END = 18.300;
       var EASE = "expo.out";
 

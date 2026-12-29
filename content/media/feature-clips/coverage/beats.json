@@ -7,8 +7,8 @@
     {
       "shot": "clip-coverage",
       "part": "table",
-      "noun": "Coverage",
-      "rest": "every requirement, its tasks, its tests"
+      "noun": "Requirements",
+      "rest": "each one, its tasks and its tests"
     },
     {
       "shot": "clip-coverage",

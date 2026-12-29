@@ -267,7 +267,7 @@ async function launch({ root, project, user, bin }, { trust = false } = {}) {
             ...(FILM_WINDOW ? [`--force-device-scale-factor=${SCALE}`] : []),
         ],
         // In a sandbox, keep `specify` off the extension's PATH so opening the folder cannot run a preset command in it.
-        ...(SANDBOX ? { env: { ...process.env, PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin`, ...(HOME ? { HOME } : {}) } } : {}),
+        ...(SANDBOX || HOME ? { env: { ...process.env, ...(SANDBOX ? { PATH: `${bin}:/usr/bin:/bin:/usr/sbin:/sbin` } : {}), ...(HOME ? { HOME } : {}) } } : {}),
         timeout: 60000,
     });
     page = await app.firstWindow();
@@ -1813,6 +1813,54 @@ try {
         }
     }, { shots: true });
 
+    await step('shot-builder-flow', 'The Workflow Builder one step at a time: the Default workflow, Add to specify, a node picked, an instruction typed, the hook on the board, and a node\'s instructions in the side column', async () => {
+        await clear();
+        const hadSidebar = await sidebarShown();
+        if (hadSidebar) await command('View: Toggle Primary Side Bar Visibility');
+        await resize({ width: 1120, height: 760 });
+        const view = webview();
+        const modal = view.locator('.pb-modal');
+        // Light is the published set, so only another theme says its name.
+        // A few skills of the project's own; run it with --home <empty folder>, or the picker lists the real home folder's skills too.
+        for (const [skill, about] of [['api-review', 'Checks a change against our API rules.'], ['house-style', 'Names, folders and tests the way this team writes them.'], ['release-notes', 'Writes the line a user reads about a change.']]) {
+            mkdirSync(join(built.project, '.claude', 'skills', skill), { recursive: true });
+            writeFileSync(join(built.project, '.claude', 'skills', skill, 'SKILL.md'), `---\nname: ${skill}\ndescription: ${about}\n---\n\n${about}\n`);
+        }
+        const flow = (name) => capture(`builder-flow-${name}${THEME === 'light' ? '' : `-${THEME}`}`, { target: 'editor' });
+        try {
+            await command('Open Workflow Builder');
+            await view.locator('.pb-step').first().waitFor({ timeout: 20000 });
+            const tip = view.getByRole('button', { name: 'Got it' });
+            if (await tip.isVisible().catch(() => false)) await tip.click();
+            await page.waitForTimeout(800);
+            await flow('1-open');
+            await view.locator('.pb-lane-add').first().click();
+            await modal.waitFor({ timeout: 5000 });
+            await flow('2-add');
+            await modal.locator('.pb-modal-mode', { hasText: 'Node' }).click();
+            await modal.locator('.pb-modal-results [role="option"]').first().click();
+            await flow('3-choose');
+            await modal.locator('.pb-modal-mode', { hasText: 'Hook' }).click();
+            await modal.locator('[role="radio"][aria-label="Instruction"]').click();
+            await modal.locator('textarea.pb-modal-area').fill('Read docs/product.md first, and use its names for things.');
+            await flow('4-prompt');
+            await modal.locator('.pb-action--primary').click();
+            await modal.waitFor({ state: 'detached', timeout: 8000 });
+            await view.locator('.pb-hook', { hasText: 'Read docs/product.md' }).first().waitFor({ timeout: 8000 });
+            await flow('5-see');
+            await view.locator('.pb-node-main', { hasText: 'Draft the spec' }).first().click();
+            await flow('6-node');
+            await view.locator('.pb-popover').getByRole('button', { name: 'Edit node' }).first().click();
+            await view.locator('.pb-side').waitFor({ timeout: 8000 });
+            await flow('7-sidebar');
+            return 'seven pictures';
+        } finally {
+            await clear();
+            await resize(SHOT_WINDOW);
+            if (hadSidebar && !(await sidebarShown())) await command('View: Toggle Primary Side Bar Visibility');
+        }
+    }, { needs: 'fixtures', shots: true });
+
     /** Films one card, cut to the card and the room it grows into, and writes each beat's frame and card box (frame pixels) to events.json. */
     const filmCard = async (name, what, card, grow, body) => {
         const events = [];
@@ -2954,6 +3002,57 @@ try {
             return clipShot('clip-written-decisions', { decisions: [decisions.locator('.dossier-section__head'), decisions.locator('.dossier-decision').nth(1)] });
         });
     }, { needs: 'talk-sandbox', shots: true });
+
+    await step('shot-hero-sidebar', 'The stills build-hero-loops.mjs moves the pointer over: a spec, a bug and the Steering view beside the side bar', async () => {
+        await clear();
+        const settings = join(built.user, 'User', 'settings.json');
+        const before = readFileSync(settings, 'utf8');
+        const width = (await page.locator('.part.sidebar').boundingBox()).width;
+        mkdirSync(join(built.project, '.specify', 'memory'), { recursive: true });
+        writeFileSync(join(built.project, '.specify', 'memory', 'constitution.md'), '# Teamboard Constitution\n\n### I. Tests come first\n');
+        writeFileSync(settings, JSON.stringify({ ...JSON.parse(before), 'speckit.views.steering.visible': true }, null, 2));
+        try {
+            await pane('Steering').waitFor({ timeout: 15000 });
+            // 1000 by 625 between the title bar and the status bar, which is the loop's frame.
+            await resize({ width: 1000, height: 682 });
+            await sidebarWidth(300);
+            await setPanes(['Steering'], false);
+            const done = await row('Specs', 'Completed');
+            if ((await done.getAttribute('aria-expanded')) === 'false') await done.locator('.monaco-tl-twistie').click();
+            await page.waitForTimeout(500);
+            await fitPane('Specs', 'Bugs');
+            await fitPane('Bugs', 'Ideas');
+            const spec = await row('Specs', 'Profile Photo Upload');
+            const bug = await row('Bugs', 'cartTotal skips the first cart item');
+            await spec.click();
+            await webview().locator('.dossier-intent').first().waitFor({ timeout: 15000 });
+            await page.waitForTimeout(800);
+            const steering = pane('Steering').locator('.pane-header');
+            await clipShot('hero-sidebar-spec', { spec, bug, steering }, 'sidebar');
+            // Two webviews are open from here on, so the tab says which page shows.
+            const showing = (text) => page.locator('.part.editor .tab.active', { hasText: text }).first().waitFor({ timeout: 15000 });
+            await bug.click();
+            await showing('Bug');
+            await page.waitForTimeout(1500);
+            await clipShot('hero-sidebar-bug', { spec, bug }, 'sidebar');
+            await spec.click();
+            await showing('Spec:');
+            await setPanes(['Bugs', 'Ideas'], false);
+            await setPanes(['Steering'], true);
+            const group = await row('Steering', 'SpecKit Project Files');
+            if ((await group.getAttribute('aria-expanded')) === 'false') await group.locator('.monaco-tl-twistie').click();
+            const constitution = await row('Steering', 'Constitution');
+            await page.waitForTimeout(600);
+            return await clipShot('hero-sidebar-steering', { constitution, steering }, 'sidebar');
+        } finally {
+            await setPanes(['Steering'], false).catch(() => undefined);
+            await setPanes(['Specs', 'Bugs', 'Ideas'], true).catch(() => undefined);
+            writeFileSync(settings, before);
+            await resize(SHOT_WINDOW);
+            await sidebarWidth(width);
+            await clear();
+        }
+    }, { needs: 'fixtures', shots: true });
 
     await step('shot-steering-constitution', 'With a written constitution, the Steering view lists it under SpecKit Project Files', async () => {
         await clear();

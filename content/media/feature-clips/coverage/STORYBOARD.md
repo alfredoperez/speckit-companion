@@ -6,7 +6,7 @@ This clip is now built by `tooling/scripts/build-caption-clip.mjs` from `beats.j
 
 | Beat | Picture · part | Pill |
 |---|---|---|
-| 1 | `clip-coverage` · table | **Coverage** every requirement, its tasks, its tests |
+| 1 | `clip-coverage` · table | **Requirements** each one, its tasks and its tests |
 | 2 | `clip-coverage` · row | **One requirement** read across to its evidence |
 | 3 | `clip-coverage` · tasks | **Task chips** where that ask got built |
 

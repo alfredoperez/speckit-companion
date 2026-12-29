@@ -2,9 +2,9 @@
 
 A live board of every spec in your repo, next to the chat in the GitHub Copilot app. It's for people who run [Spec Kit](https://github.com/github/spec-kit) with Copilot: you see where each spec stands, read its documents, and run the next step from a button. It works with stock Spec Kit and with [SpecKit Companion](https://speckit-companion.dev), and you don't need VS Code.
 
-The clip below is a recreation of one run, sped up. The board is the real one, and the window and chat around it stand in for the Copilot app.
+The clip below shows one run on the real board, sped up, with sample files standing in for the agent's work.
 
-![A recreation of a run on the SpecKit Companion board, sped up: a finished spec's Overview, New spec with one line typed, Run plan pressed and the command landing in the chat, the step rail moving through Plan, Tasks and Implement, the tasks ticking from 0/6 to 6/6, and the new spec's Overview with a time per step.](https://raw.githubusercontent.com/alfredoperez/speckit-companion/main/docs/screenshots/board-story.gif)
+![A run on the SpecKit Companion board, sped up: a spec opened at Specified, then Run plan, Run tasks and Run implement each pressed, the step rail filling one step at a time, the tasks going from 0 of 6 to 6 of 6, and the spec reading Completed.](https://raw.githubusercontent.com/alfredoperez/speckit-companion/main/docs/screenshots/board-story.gif)
 
 ## Install
 

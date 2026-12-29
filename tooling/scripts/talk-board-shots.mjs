@@ -55,7 +55,7 @@ try {
 
     state('completed');
     await open();
-    await page.waitForSelector('.dossier-timing__duration');
+    await page.waitForSelector('.dossier-intent');
     await shot('talk-board-overview');
     written.push('talk-board-overview');
 } finally {

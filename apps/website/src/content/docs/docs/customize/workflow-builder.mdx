@@ -48,6 +48,66 @@ Docked beside the editor, the lanes stack one under the next and every control s
 
 <DocFigure src="builder-side-panel.png" caption="Docked narrow: the phases of specify at the panel's full width, with plan stacked underneath." />
 
+## Add something, step by step
+
+This adds one instruction to the specify step, from an unchanged project to the board with the change on it.
+
+Open the builder. This project has no changes, so it runs the standard workflow.
+
+<DocFigure
+  src="live-builder-flow-1-open.png"
+  alt="The Workflow Builder on a project with no changes: the specify, plan and tasks lanes with their nodes."
+  caption="The standard workflow."
+/>
+
+Press **+ Add to specify** at the top of the lane.
+
+<DocFigure
+  src="live-builder-flow-2-add.png"
+  alt="The Add to specify window on Hook, with a search box, four kinds of hook and three skills of the project."
+  caption="What you can add to a step."
+/>
+
+**Node** lists the optional nodes. Pick one and press **Add node**.
+
+<DocFigure
+  src="live-builder-flow-3-choose.png"
+  alt="The same window on Node, listing the optional nodes for specify with the first one picked."
+  caption="An optional node, picked."
+/>
+
+For words of your own, choose **Hook**, then **Instruction**, and type them.
+
+<DocFigure
+  src="live-builder-flow-4-prompt.png"
+  alt="The same window on Hook and Instruction, with one sentence typed and the Add button ready."
+  caption="An instruction, typed."
+/>
+
+Press **Add**. Your instruction sits in the lane, and the bar offers **Build**.
+
+<DocFigure
+  src="live-builder-flow-5-see.png"
+  alt="The board with the instruction as a purple row before the first node, and a bar that reads 1 change not built."
+  caption="The change on the board, not built yet."
+/>
+
+Press a node to see what it does, writes and needs.
+
+<DocFigure
+  src="live-builder-flow-6-node.png"
+  alt="A small window beside the Draft the spec node, with what it does, writes and needs, and Edit node, Add hook and More."
+  caption="One node, in short."
+/>
+
+**Edit node** opens the side column with everything the node tells your assistant.
+
+<DocFigure
+  src="live-builder-flow-7-sidebar.png"
+  alt="The board on the left and a side column on the right with the full instructions of Draft the spec."
+  caption="The same node, in full."
+/>
+
 ## Edit a node
 
 Click a node for its details, then **Edit node** to open its panel. **Edit node** there and **Save** write your version to `.specify/companion/nodes/<step>/<node>.md` and leave the shipped file alone. **Undo** in the status line takes a save back, and **More > Use the default node** moves your copy to the trash.

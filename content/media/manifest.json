@@ -795,7 +795,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/generated/live-create-spec.png": "The Create New Spec panel: a Workflow picker set to SpecKit Companion, a Feature Brief box, an Attach image button, and Cancel, Auto and Create Spec buttons."
+        "docs/screenshots/generated/live-create-spec.png": "The New spec panel: a Workflow picker set to SpecKit Companion, a Describe the feature box with one sentence typed, an Attach image button, and Cancel, Auto and Create spec buttons."
       },
       "referencedBy": {},
       "notes": "Shot by hand in the real app (2026-09-29 live run), cropped to the content. Not produced by capture-docs-images.mjs: retake it by hand, keep the filename."
@@ -870,7 +870,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/generated/live-steering-view.png": "The Steering view expanded: Companion, Claude Code, and SpecKit Project Files with the Constitution and the Scripts folder."
+        "docs/screenshots/generated/live-steering-view.png": "The Steering view expanded: Companion, Claude Code, and SpecKit Project Files with the Constitution selected and the Scripts and Templates folders open."
       },
       "referencedBy": {},
       "notes": "Shot by hand in the real app (2026-09-29 live run), cropped to the content. Not produced by capture-docs-images.mjs: retake it by hand, keep the filename."
@@ -1200,7 +1200,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/live-idea-decision.png": "An idea open on its Decision stage, badge Go, with all five stages checked in the rail. The page starts with Go and the first sentence of the rationale, and the Scorecard begins below with Problem validity rated strong."
+        "docs/screenshots/live-idea-decision.png": "An idea open on its Decision stage, badge Go, with all five stages checked in the rail. The page starts with a line of facts, then Go and the first sentence of the rationale, and the Scorecard begins below."
       },
       "referencedBy": {},
       "notes": "Real-window crop placed by npm run shots:place (tooling/scripts/shots.json); retake with npm run shots, keep the filename."
@@ -1225,7 +1225,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/live-report-answer.png": "A bug's Assessment tab scrolled to Open Questions. The question carries a Needs an answer label and an Answer link, and the answer box under it is open with a reply typed in and a Send answer button."
+        "docs/screenshots/live-report-answer.png": "A bug's Assessment tab scrolled to Open Questions. The answer box under the question is open with a reply typed in and a Send button."
       },
       "referencedBy": {},
       "notes": "Real-window crop placed by npm run shots:place (tooling/scripts/shots.json); retake with npm run shots, keep the filename."
@@ -1250,7 +1250,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/live-tasks-create-issues.png": "The Tasks tab with the footer reading Next: Implement, then Regenerate, Other actions and Implement. Other actions is open on Analyze and Create GitHub issues."
+        "docs/screenshots/live-tasks-create-issues.png": "The Tasks tab with the footer: Regenerate, Other actions and Run implement. Other actions is open on Change this spec, Analyze and Create GitHub issues."
       },
       "referencedBy": {},
       "notes": "Real-window crop placed by npm run shots:place (tooling/scripts/shots.json); retake with npm run shots, keep the filename."
@@ -1275,7 +1275,7 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/live-converge-footer.png": "The Overview of a completed spec with the footer reading Run complete, then Converge, Archive and Reactivate, and no forward button."
+        "docs/screenshots/live-converge-footer.png": "The Overview of a completed spec with the footer reading Run complete, then Converge, Other actions, Archive and Reactivate."
       },
       "referencedBy": {},
       "notes": "Real-window crop placed by npm run shots:place (tooling/scripts/shots.json); retake with npm run shots, keep the filename."
@@ -1402,7 +1402,7 @@
       "kind": "clip",
       "status": "shipped",
       "composition": null,
-      "films": "On a project with Companion installed: a finished spec's Overview, New spec with one line typed, Run plan pressed with the command landing in the chat, the step rail going through Plan, Tasks and Implement, tasks ticking 0/6 to 6/6, and the new spec's Overview with a time per step.",
+      "films": "On a project with Companion installed: a spec opened at Specified, Run plan, Run tasks and Run implement each pressed, the documents appearing as their steps end, and the tasks going from 0/6 to 6/6.",
       "claim": "",
       "outputs": {
         "canonicalMp4": null,
@@ -1416,15 +1416,15 @@
       },
       "unnormalized": [],
       "alt": {
-        "docs/screenshots/board-story.gif": "A recreation of a run on the SpecKit Companion board, sped up: a finished spec's Overview, New spec with one line typed, Run plan pressed and the command landing in the chat, the step rail moving through Plan, Tasks and Implement, the tasks ticking from 0/6 to 6/6, and the new spec's Overview with a time per step.",
-        "content/media/web/board-story-poster.png": "The SpecKit Companion board beside a chat column, in a plain stand-in window. Profile photo upload is selected in the spec list and reads Completed, 6/6, and its Overview shows the intent and a time for each of Specify, Plan, Tasks and Implement."
+        "docs/screenshots/board-story.gif": "A run on the SpecKit Companion board, sped up: a spec opened at Specified, then Run plan, Run tasks and Run implement each pressed, the step rail filling one step at a time, the tasks going from 0 of 6 to 6 of 6, and the spec reading Completed.",
+        "content/media/web/board-story-poster.png": "The SpecKit Companion board: a list of four specs with their status on the left, and on the right a finished one with a time under each of Specify, Plan, Tasks and Implement."
       },
       "referencedBy": {
         "docs/screenshots/board-story.gif": [
           "apps/copilot-canvas/README.md"
         ]
       },
-      "notes": "Supplied by hand, not produced by any script here: clips:render, clips:gifs and clips:capture never touch these four files. The composition is not on main. It lives on the spike/video-workflow branch under content/media/loops/board-story/, rebuilt with its capture/ scripts and hyperframes render. A recreation of a run, sped up: the board is the real page, and the window around it (title bar, tab, chat column) is a neutral stand-in, not the Copilot app's own chrome. Captions must say so. 1920x1080, 25.5 s; the GIF is 880x495 at 12 fps. Keep the filenames."
+      "notes": "Made by `npm run record:board` and then `node tooling/scripts/build-board-story.mjs`; clips:render and clips:gifs never touch these four files. The board is the real page and the sample files change under it, sped up; no agent runs, and captions must say so. 1920x1080, 22 s; the GIF is 880 wide at 12 fps. Keep the filenames."
     },
     {
       "id": "hero-talk",
@@ -1449,7 +1449,7 @@
         "content/media/web/hero-talk-poster.png": "A requirement in a spec is hovered, a comment is typed under it and added as a pending card, Refine (1) is pressed in the footer, and the card reads Applied."
       },
       "referencedBy": {},
-      "notes": "A hero loop for the landing page. Supplied by hand, not produced by any script here: clips:render never touches these three files. The composition is not on main. It lives on the media/hero-loops-and-reply branch under content/media/loops/hero-talk/. 1600x1000, 8.4 s, silent, seamless, product UI only with no added words. Keep the filenames."
+      "notes": "A hero loop for the landing page, made by `node tooling/scripts/build-hero-loops.mjs talk`; clips:render never touches these three files. It drives the Teamboard stories in Storybook. 1600x1000, silent, seamless, product UI only with no added words. Keep the filenames."
     },
     {
       "id": "hero-overview",
@@ -1457,7 +1457,7 @@
       "kind": "clip",
       "status": "shipped",
       "composition": null,
-      "films": "A finished run's Overview scrolling from the intent and the time per step through expectations, the checks, the decisions and the coverage table, and back to the top.",
+      "films": "A finished run's Overview scrolling from the intent and the time per step to the checks, the decisions and the requirements table, and back to the top.",
       "claim": "",
       "outputs": {
         "canonicalMp4": null,
@@ -1471,10 +1471,10 @@
       },
       "unnormalized": [],
       "alt": {
-        "content/media/web/hero-overview-poster.png": "The Overview of a finished run scrolls from its intent and the four steps with their times, down to the decisions with the reason and the rejected option for each, and on to the table that traces each requirement to its tasks and tests."
+        "content/media/web/hero-overview-poster.png": "The Overview of a finished run scrolls from its intent and the four steps with their times, to the checks, to the decisions with the reason and the option turned down for each, and on to the table of requirements with their tasks and tests."
       },
       "referencedBy": {},
-      "notes": "A hero loop for the landing page. Supplied by hand, not produced by any script here: clips:render never touches these three files. The composition is not on main. It lives on the media/hero-loops-and-reply branch under content/media/loops/hero-overview/. 1600x1000, 8.2 s, silent, seamless, product UI only with no added words. Keep the filenames."
+      "notes": "A hero loop for the landing page, made by `node tooling/scripts/build-hero-loops.mjs overview`; clips:render never touches these three files. It drives the Teamboard stories in Storybook. 1600x1000, silent, seamless, product UI only with no added words. Keep the filenames."
     },
     {
       "id": "hero-steps",
@@ -1496,10 +1496,10 @@
       },
       "unnormalized": [],
       "alt": {
-        "content/media/web/hero-steps-poster.png": "The pointer clicks from the Specification to the Plan to the Tasks of one feature, where three of six tasks are ticked and the tab reads 50%, then back to the Specification."
+        "content/media/web/hero-steps-poster.png": "The pointer clicks from the Specification to the Plan to the Tasks of one feature, where three of six tasks are done and the tab reads 50%, then back to the Specification."
       },
       "referencedBy": {},
-      "notes": "A hero loop for the landing page. Supplied by hand, not produced by any script here: clips:render never touches these three files. The composition is not on main. It lives on the media/hero-loops-and-reply branch under content/media/loops/hero-steps/. 1600x1000, 7.8 s, silent, seamless, product UI only with no added words. Keep the filenames."
+      "notes": "A hero loop for the landing page, made by `node tooling/scripts/build-hero-loops.mjs steps`; clips:render never touches these three files. It drives the Teamboard stories in Storybook. 1600x1000, silent, seamless, product UI only with no added words. Keep the filenames."
     },
     {
       "id": "hero-sidebar",
@@ -1507,7 +1507,7 @@
       "kind": "clip",
       "status": "shipped",
       "composition": null,
-      "films": "The SpecKit side bar beside the viewer in a VS Code window: the pointer opens a bug from the Bugs pane, goes back to a spec, then scrolls the side bar down to Steering and its constitution.",
+      "films": "The SpecKit side bar beside the viewer in a VS Code window: the pointer opens a bug from the Bugs view, goes back to a spec, then opens Steering and points at its constitution.",
       "claim": "",
       "outputs": {
         "canonicalMp4": null,
@@ -1521,10 +1521,10 @@
       },
       "unnormalized": [],
       "alt": {
-        "content/media/web/hero-sidebar-poster.png": "A VS Code window with the SpecKit side bar beside the viewer. The side bar lists Specs, Bugs and Ideas, each grouped by where it stands. The pointer opens a bug, returns to a spec, then scrolls the side bar down to Steering."
+        "content/media/web/hero-sidebar-poster.png": "A VS Code window with the SpecKit side bar beside the viewer. The side bar lists Specs, Bugs and Ideas, each grouped by where it stands. The pointer opens a bug, returns to a spec, then opens Steering."
       },
       "referencedBy": {},
-      "notes": "A hero loop for the landing page. Supplied by hand, not produced by any script here: clips:render never touches these three files. The composition is not on main. It lives on the media/hero-loops-and-reply branch under content/media/loops/hero-sidebar/. 1600x1000, silent, seamless, product UI only with no added words. Keep the filenames."
+      "notes": "A hero loop for the landing page, made by `node tooling/scripts/build-hero-loops.mjs sidebar`; clips:render never touches these three files. Its three stills come from the shot-hero-sidebar step of desktop-check.mjs. 1600x1000, silent, seamless, product UI only with no added words. Keep the filenames."
     },
     {
       "id": "plan-block-calls",
