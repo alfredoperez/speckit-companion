@@ -52,11 +52,11 @@ A display headline is 60px at line height 1.1 and letter spacing -0.03em. A sect
 
 ## The mascot and the mark
 
-The mascot is a moss sprite: a round moss ball with two big eyes and a sprout, holding a glowing seedling whose leaf bends into a checkmark. `DESIGN.md` has the full description and the rules for where it may appear.
+`DESIGN.md` says what the mascot looks like and where it may appear.
 
 - The mark: `assets/icons/moss.svg` from 24px up, `assets/icons/moss-16.svg` at 16px, `assets/icons/moss-mono.svg` where one colour is all there is.
 - The seedling alone: `assets/icons/seedling.svg`.
-- Painted style references: `assets/mascot/mascot-vector-glow.png`, `mascot-clay.png`, `mascot-sketch.png` and `mascot-hero-dark.png`.
+- The character reference for any new picture: `assets/mascot/mascot.png`.
 - Ready-made poses: `apps/website/public/mascot/<pose>-{128,256,512}.{png,webp}`, listed in `apps/website/public/mascot/manifest.json`. `tending` is the hero pose.
 
 ## Motifs

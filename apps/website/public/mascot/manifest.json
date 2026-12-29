@@ -1,78 +1,78 @@
 {
   "building": {
     "source": {
-      "left": 485,
-      "top": 279,
-      "width": 1108,
-      "height": 1623
+      "left": 356,
+      "top": 120,
+      "width": 1307,
+      "height": 1868
     },
     "sizes": {
       "128": {
-        "width": 87,
+        "width": 90,
         "height": 128,
         "webp": "/mascot/building-128.webp",
         "png": "/mascot/building-128.png",
-        "webpBytes": 4884,
-        "pngBytes": 7551
+        "webpBytes": 5864,
+        "pngBytes": 8545
       },
       "256": {
-        "width": 175,
+        "width": 179,
         "height": 256,
         "webp": "/mascot/building-256.webp",
         "png": "/mascot/building-256.png",
-        "webpBytes": 10882,
-        "pngBytes": 21440
+        "webpBytes": 13814,
+        "pngBytes": 23198
       },
       "512": {
-        "width": 350,
+        "width": 358,
         "height": 512,
         "webp": "/mascot/building-512.webp",
         "png": "/mascot/building-512.png",
-        "webpBytes": 23924,
-        "pngBytes": 66685
+        "webpBytes": 32374,
+        "pngBytes": 69247
       }
     }
   },
   "celebrating": {
     "source": {
-      "left": 300,
-      "top": 276,
-      "width": 1416,
-      "height": 1456
+      "left": 214,
+      "top": 58,
+      "width": 1606,
+      "height": 1723
     },
     "sizes": {
       "128": {
-        "width": 124,
+        "width": 119,
         "height": 128,
         "webp": "/mascot/celebrating-128.webp",
         "png": "/mascot/celebrating-128.png",
-        "webpBytes": 6190,
-        "pngBytes": 9266
+        "webpBytes": 6874,
+        "pngBytes": 9524
       },
       "256": {
-        "width": 249,
+        "width": 239,
         "height": 256,
         "webp": "/mascot/celebrating-256.webp",
         "png": "/mascot/celebrating-256.png",
-        "webpBytes": 13882,
-        "pngBytes": 25961
+        "webpBytes": 15588,
+        "pngBytes": 26306
       },
       "512": {
-        "width": 498,
+        "width": 477,
         "height": 512,
         "webp": "/mascot/celebrating-512.webp",
         "png": "/mascot/celebrating-512.png",
-        "webpBytes": 31366,
-        "pngBytes": 84413
+        "webpBytes": 36748,
+        "pngBytes": 80826
       }
     }
   },
   "error": {
     "source": {
-      "left": 414,
-      "top": 276,
-      "width": 1218,
-      "height": 1593
+      "left": 323,
+      "top": 120,
+      "width": 1389,
+      "height": 1818
     },
     "sizes": {
       "128": {
@@ -80,271 +80,271 @@
         "height": 128,
         "webp": "/mascot/error-128.webp",
         "png": "/mascot/error-128.png",
-        "webpBytes": 5146,
-        "pngBytes": 8302
+        "webpBytes": 5856,
+        "pngBytes": 8971
       },
       "256": {
         "width": 196,
         "height": 256,
         "webp": "/mascot/error-256.webp",
         "png": "/mascot/error-256.png",
-        "webpBytes": 11912,
-        "pngBytes": 23402
+        "webpBytes": 13620,
+        "pngBytes": 25122
       },
       "512": {
         "width": 391,
         "height": 512,
         "webp": "/mascot/error-512.webp",
         "png": "/mascot/error-512.png",
-        "webpBytes": 26810,
-        "pngBytes": 71666
+        "webpBytes": 32118,
+        "pngBytes": 75584
       }
     }
   },
   "experimenting": {
     "source": {
-      "left": 351,
-      "top": 279,
-      "width": 1427,
-      "height": 1589
+      "left": 243,
+      "top": 108,
+      "width": 1603,
+      "height": 1819
     },
     "sizes": {
       "128": {
-        "width": 115,
+        "width": 113,
         "height": 128,
         "webp": "/mascot/experimenting-128.webp",
         "png": "/mascot/experimenting-128.png",
-        "webpBytes": 5422,
-        "pngBytes": 8091
+        "webpBytes": 6284,
+        "pngBytes": 9058
       },
       "256": {
-        "width": 230,
+        "width": 226,
         "height": 256,
         "webp": "/mascot/experimenting-256.webp",
         "png": "/mascot/experimenting-256.png",
-        "webpBytes": 12432,
-        "pngBytes": 22620
+        "webpBytes": 14828,
+        "pngBytes": 24692
       },
       "512": {
-        "width": 460,
+        "width": 451,
         "height": 512,
         "webp": "/mascot/experimenting-512.webp",
         "png": "/mascot/experimenting-512.png",
-        "webpBytes": 27738,
-        "pngBytes": 71272
+        "webpBytes": 35620,
+        "pngBytes": 74234
       }
     }
   },
   "inspecting": {
     "source": {
-      "left": 401,
-      "top": 279,
-      "width": 1242,
-      "height": 1589
+      "left": 328,
+      "top": 120,
+      "width": 1393,
+      "height": 1818
     },
     "sizes": {
       "128": {
-        "width": 100,
+        "width": 98,
         "height": 128,
         "webp": "/mascot/inspecting-128.webp",
         "png": "/mascot/inspecting-128.png",
-        "webpBytes": 5032,
-        "pngBytes": 7820
+        "webpBytes": 6032,
+        "pngBytes": 8604
       },
       "256": {
-        "width": 200,
+        "width": 196,
         "height": 256,
         "webp": "/mascot/inspecting-256.webp",
         "png": "/mascot/inspecting-256.png",
-        "webpBytes": 11438,
-        "pngBytes": 22379
+        "webpBytes": 14442,
+        "pngBytes": 24526
       },
       "512": {
-        "width": 400,
+        "width": 392,
         "height": 512,
         "webp": "/mascot/inspecting-512.webp",
         "png": "/mascot/inspecting-512.png",
-        "webpBytes": 24852,
-        "pngBytes": 68901
+        "webpBytes": 34262,
+        "pngBytes": 72433
       }
     }
   },
   "lost": {
     "source": {
-      "left": 279,
-      "top": 279,
-      "width": 1564,
-      "height": 1589
-    },
-    "sizes": {
-      "128": {
-        "width": 126,
-        "height": 128,
-        "webp": "/mascot/lost-128.webp",
-        "png": "/mascot/lost-128.png",
-        "webpBytes": 5394,
-        "pngBytes": 8497
-      },
-      "256": {
-        "width": 252,
-        "height": 256,
-        "webp": "/mascot/lost-256.webp",
-        "png": "/mascot/lost-256.png",
-        "webpBytes": 11820,
-        "pngBytes": 23211
-      },
-      "512": {
-        "width": 504,
-        "height": 512,
-        "webp": "/mascot/lost-512.webp",
-        "png": "/mascot/lost-512.png",
-        "webpBytes": 25960,
-        "pngBytes": 71568
-      }
-    }
-  },
-  "planting": {
-    "source": {
-      "left": 199,
-      "top": 279,
-      "width": 1453,
-      "height": 1565
+      "left": 224,
+      "top": 119,
+      "width": 1656,
+      "height": 1782
     },
     "sizes": {
       "128": {
         "width": 119,
         "height": 128,
-        "webp": "/mascot/planting-128.webp",
-        "png": "/mascot/planting-128.png",
-        "webpBytes": 5494,
-        "pngBytes": 7873
+        "webp": "/mascot/lost-128.webp",
+        "png": "/mascot/lost-128.png",
+        "webpBytes": 5970,
+        "pngBytes": 9045
       },
       "256": {
         "width": 238,
         "height": 256,
-        "webp": "/mascot/planting-256.webp",
-        "png": "/mascot/planting-256.png",
-        "webpBytes": 12272,
-        "pngBytes": 23925
+        "webp": "/mascot/lost-256.webp",
+        "png": "/mascot/lost-256.png",
+        "webpBytes": 14142,
+        "pngBytes": 25650
       },
       "512": {
-        "width": 475,
+        "width": 476,
+        "height": 512,
+        "webp": "/mascot/lost-512.webp",
+        "png": "/mascot/lost-512.png",
+        "webpBytes": 32942,
+        "pngBytes": 78017
+      }
+    }
+  },
+  "planting": {
+    "source": {
+      "left": 292,
+      "top": 120,
+      "width": 1368,
+      "height": 1821
+    },
+    "sizes": {
+      "128": {
+        "width": 96,
+        "height": 128,
+        "webp": "/mascot/planting-128.webp",
+        "png": "/mascot/planting-128.png",
+        "webpBytes": 6206,
+        "pngBytes": 9166
+      },
+      "256": {
+        "width": 192,
+        "height": 256,
+        "webp": "/mascot/planting-256.webp",
+        "png": "/mascot/planting-256.png",
+        "webpBytes": 14578,
+        "pngBytes": 25673
+      },
+      "512": {
+        "width": 385,
         "height": 512,
         "webp": "/mascot/planting-512.webp",
         "png": "/mascot/planting-512.png",
-        "webpBytes": 26974,
-        "pngBytes": 73050
+        "webpBytes": 34894,
+        "pngBytes": 76922
       }
     }
   },
   "pointing": {
     "source": {
-      "left": 362,
-      "top": 277,
-      "width": 1514,
-      "height": 1592
+      "left": 330,
+      "top": 120,
+      "width": 1648,
+      "height": 1818
     },
     "sizes": {
       "128": {
-        "width": 122,
+        "width": 116,
         "height": 128,
         "webp": "/mascot/pointing-128.webp",
         "png": "/mascot/pointing-128.png",
-        "webpBytes": 5234,
-        "pngBytes": 8107
+        "webpBytes": 6024,
+        "pngBytes": 8785
       },
       "256": {
-        "width": 243,
+        "width": 232,
         "height": 256,
         "webp": "/mascot/pointing-256.webp",
         "png": "/mascot/pointing-256.png",
-        "webpBytes": 12116,
-        "pngBytes": 21725
+        "webpBytes": 13804,
+        "pngBytes": 25316
       },
       "512": {
-        "width": 487,
+        "width": 464,
         "height": 512,
         "webp": "/mascot/pointing-512.webp",
         "png": "/mascot/pointing-512.png",
-        "webpBytes": 27950,
-        "pngBytes": 61207
+        "webpBytes": 32092,
+        "pngBytes": 75598
       }
     }
   },
   "reading": {
     "source": {
-      "left": 458,
-      "top": 275,
-      "width": 1129,
-      "height": 1590
+      "left": 356,
+      "top": 120,
+      "width": 1304,
+      "height": 1787
     },
     "sizes": {
       "128": {
-        "width": 91,
+        "width": 93,
         "height": 128,
         "webp": "/mascot/reading-128.webp",
         "png": "/mascot/reading-128.png",
-        "webpBytes": 5294,
-        "pngBytes": 8063
+        "webpBytes": 5840,
+        "pngBytes": 8404
       },
       "256": {
-        "width": 182,
+        "width": 187,
         "height": 256,
         "webp": "/mascot/reading-256.webp",
         "png": "/mascot/reading-256.png",
-        "webpBytes": 12316,
-        "pngBytes": 23729
+        "webpBytes": 13734,
+        "pngBytes": 24732
       },
       "512": {
-        "width": 364,
+        "width": 374,
         "height": 512,
         "webp": "/mascot/reading-512.webp",
         "png": "/mascot/reading-512.png",
-        "webpBytes": 28752,
-        "pngBytes": 74278
+        "webpBytes": 32478,
+        "pngBytes": 73576
       }
     }
   },
   "running": {
     "source": {
-      "left": 324,
-      "top": 233,
-      "width": 1441,
-      "height": 1600
+      "left": 188,
+      "top": 149,
+      "width": 1730,
+      "height": 1790
     },
     "sizes": {
       "128": {
-        "width": 115,
+        "width": 124,
         "height": 128,
         "webp": "/mascot/running-128.webp",
         "png": "/mascot/running-128.png",
-        "webpBytes": 5288,
-        "pngBytes": 8136
+        "webpBytes": 6666,
+        "pngBytes": 9420
       },
       "256": {
-        "width": 231,
+        "width": 247,
         "height": 256,
         "webp": "/mascot/running-256.webp",
         "png": "/mascot/running-256.png",
-        "webpBytes": 11874,
-        "pngBytes": 24042
+        "webpBytes": 15552,
+        "pngBytes": 26863
       },
       "512": {
-        "width": 461,
+        "width": 495,
         "height": 512,
         "webp": "/mascot/running-512.webp",
         "png": "/mascot/running-512.png",
-        "webpBytes": 25534,
-        "pngBytes": 75788
+        "webpBytes": 35718,
+        "pngBytes": 80847
       }
     }
   },
   "sleeping": {
     "source": {
-      "left": 294,
-      "top": 279,
-      "width": 1423,
-      "height": 1642
+      "left": 238,
+      "top": 162,
+      "width": 1539,
+      "height": 1782
     },
     "sizes": {
       "128": {
@@ -352,194 +352,194 @@
         "height": 128,
         "webp": "/mascot/sleeping-128.webp",
         "png": "/mascot/sleeping-128.png",
-        "webpBytes": 5084,
-        "pngBytes": 6639
+        "webpBytes": 5908,
+        "pngBytes": 9074
       },
       "256": {
-        "width": 222,
+        "width": 221,
         "height": 256,
         "webp": "/mascot/sleeping-256.webp",
         "png": "/mascot/sleeping-256.png",
-        "webpBytes": 11042,
-        "pngBytes": 18211
+        "webpBytes": 13362,
+        "pngBytes": 25807
       },
       "512": {
-        "width": 444,
+        "width": 442,
         "height": 512,
         "webp": "/mascot/sleeping-512.webp",
         "png": "/mascot/sleeping-512.png",
-        "webpBytes": 24076,
-        "pngBytes": 56354
+        "webpBytes": 31140,
+        "pngBytes": 78437
       }
     }
   },
   "tending": {
     "source": {
-      "left": 487,
-      "top": 277,
-      "width": 1070,
-      "height": 1592
+      "left": 356,
+      "top": 120,
+      "width": 1305,
+      "height": 1819
     },
     "sizes": {
       "128": {
-        "width": 86,
+        "width": 92,
         "height": 128,
         "webp": "/mascot/tending-128.webp",
         "png": "/mascot/tending-128.png",
-        "webpBytes": 4674,
-        "pngBytes": 7354
+        "webpBytes": 5922,
+        "pngBytes": 8596
       },
       "256": {
-        "width": 172,
+        "width": 184,
         "height": 256,
         "webp": "/mascot/tending-256.webp",
         "png": "/mascot/tending-256.png",
-        "webpBytes": 10678,
-        "pngBytes": 20414
+        "webpBytes": 13848,
+        "pngBytes": 24437
       },
       "512": {
-        "width": 344,
+        "width": 367,
         "height": 512,
         "webp": "/mascot/tending-512.webp",
         "png": "/mascot/tending-512.png",
-        "webpBytes": 24888,
-        "pngBytes": 60436
+        "webpBytes": 33924,
+        "pngBytes": 76528
       }
     }
   },
   "thinking": {
     "source": {
-      "left": 486,
-      "top": 277,
-      "width": 1158,
-      "height": 1592
+      "left": 356,
+      "top": 120,
+      "width": 1345,
+      "height": 1818
     },
     "sizes": {
       "128": {
-        "width": 93,
+        "width": 95,
         "height": 128,
         "webp": "/mascot/thinking-128.webp",
         "png": "/mascot/thinking-128.png",
-        "webpBytes": 4834,
-        "pngBytes": 7674
+        "webpBytes": 5874,
+        "pngBytes": 8779
       },
       "256": {
-        "width": 186,
+        "width": 189,
         "height": 256,
         "webp": "/mascot/thinking-256.webp",
         "png": "/mascot/thinking-256.png",
-        "webpBytes": 11324,
-        "pngBytes": 20252
+        "webpBytes": 13576,
+        "pngBytes": 24178
       },
       "512": {
-        "width": 372,
+        "width": 379,
         "height": 512,
         "webp": "/mascot/thinking-512.webp",
         "png": "/mascot/thinking-512.png",
-        "webpBytes": 26396,
-        "pngBytes": 57313
+        "webpBytes": 31656,
+        "pngBytes": 71828
       }
     }
   },
   "waving": {
     "source": {
-      "left": 249,
-      "top": 277,
-      "width": 1472,
-      "height": 1592
+      "left": 208,
+      "top": 120,
+      "width": 1737,
+      "height": 1818
     },
     "sizes": {
       "128": {
-        "width": 118,
+        "width": 122,
         "height": 128,
         "webp": "/mascot/waving-128.webp",
         "png": "/mascot/waving-128.png",
-        "webpBytes": 5246,
-        "pngBytes": 8322
+        "webpBytes": 6676,
+        "pngBytes": 9788
       },
       "256": {
-        "width": 237,
+        "width": 245,
         "height": 256,
         "webp": "/mascot/waving-256.webp",
         "png": "/mascot/waving-256.png",
-        "webpBytes": 12288,
-        "pngBytes": 24948
+        "webpBytes": 15624,
+        "pngBytes": 27819
       },
       "512": {
-        "width": 473,
+        "width": 489,
         "height": 512,
         "webp": "/mascot/waving-512.webp",
         "png": "/mascot/waving-512.png",
-        "webpBytes": 27460,
-        "pngBytes": 77344
+        "webpBytes": 36364,
+        "pngBytes": 84620
       }
     }
   },
   "welcoming": {
     "source": {
-      "left": 296,
-      "top": 276,
-      "width": 1453,
-      "height": 1593
+      "left": 114,
+      "top": 120,
+      "width": 1820,
+      "height": 1818
     },
     "sizes": {
       "128": {
-        "width": 117,
+        "width": 128,
         "height": 128,
         "webp": "/mascot/welcoming-128.webp",
         "png": "/mascot/welcoming-128.png",
-        "webpBytes": 5276,
-        "pngBytes": 7997
+        "webpBytes": 6090,
+        "pngBytes": 8903
       },
       "256": {
-        "width": 234,
+        "width": 256,
         "height": 256,
         "webp": "/mascot/welcoming-256.webp",
         "png": "/mascot/welcoming-256.png",
-        "webpBytes": 11984,
-        "pngBytes": 22726
+        "webpBytes": 14094,
+        "pngBytes": 25673
       },
       "512": {
-        "width": 467,
-        "height": 512,
+        "width": 512,
+        "height": 511,
         "webp": "/mascot/welcoming-512.webp",
         "png": "/mascot/welcoming-512.png",
-        "webpBytes": 27184,
-        "pngBytes": 68671
+        "webpBytes": 32844,
+        "pngBytes": 75974
       }
     }
   },
   "writing": {
     "source": {
-      "left": 488,
-      "top": 279,
-      "width": 1068,
-      "height": 1558
+      "left": 356,
+      "top": 120,
+      "width": 1304,
+      "height": 1803
     },
     "sizes": {
       "128": {
-        "width": 88,
+        "width": 93,
         "height": 128,
         "webp": "/mascot/writing-128.webp",
         "png": "/mascot/writing-128.png",
-        "webpBytes": 5002,
-        "pngBytes": 7533
+        "webpBytes": 6070,
+        "pngBytes": 8260
       },
       "256": {
-        "width": 175,
+        "width": 185,
         "height": 256,
         "webp": "/mascot/writing-256.webp",
         "png": "/mascot/writing-256.png",
-        "webpBytes": 10886,
-        "pngBytes": 22275
+        "webpBytes": 13966,
+        "pngBytes": 23824
       },
       "512": {
-        "width": 351,
+        "width": 370,
         "height": 512,
         "webp": "/mascot/writing-512.webp",
         "png": "/mascot/writing-512.png",
-        "webpBytes": 24416,
-        "pngBytes": 71180
+        "webpBytes": 33280,
+        "pngBytes": 71261
       }
     }
   }

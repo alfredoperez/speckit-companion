@@ -1,0 +1,11 @@
+{
+  "generator": "codex",
+  "model": "codex built-in image generation",
+  "prompt": "One character alone, full body, centered, facing the viewer: the moss creature from the reference image that shows a light bulb and a scale, on its own, without the stool, the scale, the light bulb, the papers or any words. A small round fuzzy moss ball, slightly wider than tall, with leafy tufts around its outline, two big warm brown eyes with white highlights, small dark brows, a gentle smile, short arms and two small round feet. On its head grows a sprout with two rounded leaves on one stem, and a bold dark checkmark is drawn across the leaves. It holds a tiny glowing young plant with both hands at its chest and looks proud of it.\nStyle: expressive black Japanese brush-pen contours with varied line weight, rounded ink joins and a little natural ink pooling at line ends; smooth translucent alcohol-marker color with slightly uneven wet edges, never pencil, colored pencil, crayon, pastel, chalk, wax or dry charcoal. Fresh yellow-green on top, deeper blue-green in the shade below. Pure bright white background, completely empty, with no ground line and no cast shadow. The whole character is inside the frame with clear space on all sides. No text, no letters, no frame, no border, no badge, no sticker outline, no watermark. Square 1:1.\n",
+  "styleProfile": "editorial-brush-marker",
+  "aspect": "1:1",
+  "resolution": "native",
+  "dimensions": "1254x1254",
+  "generatedAt": "2026-12-28",
+  "note": "References: ref-article.png (hero C of the speckit-ideas article) and ref-pose.png (tending pose). Picked by the owner on 2026-12-28."
+}

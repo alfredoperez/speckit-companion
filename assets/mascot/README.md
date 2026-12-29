@@ -1,12 +1,7 @@
 # SpecKit Companion mascot
 
-An original "moss-sprite" — a round, fuzzy companion cradling a sprout whose leaf bends into a checkmark (spec → grown, verified). Generated as exploration; these are the finalist style iterations of the same creature.
+`mascot.png` is the character: the drawing every other picture is made from. Pass it as the reference image when you draw a new pose or scene. Its prompt is in `mascot.json`.
 
-| File | Style | Best for |
-|---|---|---|
-| `mascot-vector-glow.png` | Flat vector, glowing sprout | Logo / app icon |
-| `mascot-clay.png` | Soft 3D clay, glossy sprout | 3D sticker / hero render |
-| `mascot-sketch.png` | Sketchy ink, green as the only color | Line / editorial variant |
-| `mascot-hero-dark.png` | Bioluminescent on twilight | Dark-mode hero / social card |
+`poses/` holds sixteen poses on a transparent background, each with its prompt beside it. Look and rules: "The mascot" in [`DESIGN.md`](../../DESIGN.md).
 
-Brand cue: the sprout's leaves are radiant, glowing emerald green. Not yet finalized — pick/refine before shipping as the official mark.
+The other four pictures (`mascot-vector-glow.png`, `mascot-clay.png`, `mascot-sketch.png`, `mascot-hero-dark.png`) are early explorations, kept as history. Do not draw from them.

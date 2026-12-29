@@ -921,7 +921,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
             '',
             this.context
         );
-        item.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'assets/icons/moss.svg');
+        item.iconPath = vscode.Uri.joinPath(this.context.extensionUri, 'assets/icons/moss-16.svg');
         item.tooltip = 'SpecKit Companion configuration and commands';
         return item;
     }

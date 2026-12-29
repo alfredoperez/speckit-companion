@@ -640,14 +640,14 @@
       },
       "unnormalized": [],
       "alt": {
-        "apps/speckit-extension/assets/hero.png": "The SpecKit Companion sprout mascot tending rows of glowing seedlings in a forest clearing at dawn"
+        "apps/speckit-extension/assets/hero.png": "The SpecKit Companion mascot, a round moss creature with a checkmark on its sprout, tending a row of small seedlings beside the name SpecKit Companion"
       },
       "referencedBy": {
         "apps/speckit-extension/assets/hero.png": [
           "apps/speckit-extension/README.md"
         ]
       },
-      "notes": "Not a capture-script output. It is illustrated art committed under apps/speckit-extension/assets/, and it is also the ground the two cross-promo banners composite over. Its art direction lives in apps/speckit-extension/assets/HERO-PROMPT.md."
+      "notes": "Not a capture-script output. It is illustrated art committed under apps/speckit-extension/assets/, and `hero-draft-a.png` beside it is the ground the two cross-promo banners composite over. The prompts live in apps/speckit-extension/assets/HERO-PROMPT.md."
     },
     {
       "id": "page-lightwell",

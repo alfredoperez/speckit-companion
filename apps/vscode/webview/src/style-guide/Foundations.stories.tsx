@@ -185,7 +185,7 @@ export const Marks: Story = {
                 ))}
             </div>
             <p style={`${LEDE} margin-top: 18px;`}>
-                Fourteen poses ship in website/public/mascot; these five are the ones a figure or a hero reaches for. The mascot is a caretaker in a scene, never the subject. On a figure it stands at the caption, pointing. The "Spec Kit · Companion" lockup with the mascot beside it belongs to the ivory hero profile only.
+                Sixteen poses ship in website/public/mascot; these five are the ones a figure or a hero reaches for. The mascot is a caretaker in a scene, never the subject. On a figure it stands at the caption, pointing. The "Spec Kit · Companion" lockup with the mascot beside it belongs to the ivory hero profile only.
             </p>
         </Page>
     ),

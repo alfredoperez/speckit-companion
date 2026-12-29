@@ -51,11 +51,11 @@ export const GEIST_FACES = `
 
 export const FIGURE_FONT = "'Geist', system-ui, sans-serif";
 
-// The site's mark, the moss mascot; its 32 box pads the creature, hence the size and negative margin.
+// The site's mark, the moss mascot.
 export function Wordmark() {
     return (
         <div style={`display: flex; align-items: center; gap: 12px; font: 600 17px/1 ${FIGURE_FONT}; letter-spacing: -0.01em; color: ${T.textPrimary}; white-space: nowrap; flex-shrink: 0;`}>
-            <img src={mossMark} width={30} height={30} alt="" style="display: block; margin: -4px -3px -4px -4px;" />
+            <img src={mossMark} width={26} height={26} alt="" style="display: block; margin: -2px 0;" />
             SpecKit Companion
         </div>
     );

@@ -1,0 +1,9 @@
+{
+  "generator": "codex",
+  "derivedFrom": [
+    "../mascot.png"
+  ],
+  "dimensions": "2048x2048",
+  "generatedAt": "2026-12-28",
+  "note": "mascot.png with its white paper cut away."
+}

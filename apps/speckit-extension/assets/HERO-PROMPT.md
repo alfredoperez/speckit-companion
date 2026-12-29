@@ -1,15 +1,35 @@
-# Hero image — generation reference
+# Hero images: how they were made
 
-`hero.jpg` was generated end-to-end (text and all) with **Higgsfield GPT Image 2**
-(`higgsfield generate create gpt_image_2 --aspect_ratio 16:9 --resolution 2k`),
-then resized to 1600px wide and saved as JPG (~260KB). To regenerate, reuse the
-prompt below and re-compress (`sips --resampleWidth 1600 … && sips -s format jpeg -s formatOptions 86 …`).
+All three were drawn on 2026-12-28 with `assets/mascot/mascot.png` as the reference image, then cropped and resized.
 
-Brand art direction it follows: dark `#0F0F13`, blueprint grid, blue glow
-`#60A5FA`/`#3B82F6`, one yellow accent `#FACC15`, **no purple** — and the
-`SpecKit` / `Companion` (yellow marker) wordmark + `Specify → Plan → Tasks → Done`
-pills.
+| File | Size | Made with |
+|---|---|---|
+| `hero.png` | 3120 x 1328 | Higgsfield `nano_banana_pro`, 21:9, 4k |
+| `hero.jpg` | 1600 x 904 | Higgsfield `nano_banana_pro`, 16:9, 2k |
+| `hero-draft-a.png`, the ground of the cross-promo banners | 1552 x 656 | Codex, then redrawn zoomed out with `nano_banana_pro`, 21:9, 2k |
 
-## Prompt
+## `hero.png`
 
-> Wide developer-tool README hero banner, near-black #0F0F13 background with a faint blueprint grid of thin #2A2A3A lines. LEFT HALF (title area): a small clean green seedling sprout icon (two leaves on a stem in a little soil mound, no purple), then a large bold geometric sans-serif title on two lines reading exactly 'SpecKit' on the first line in off-white #E8E8F0 and 'Companion' on the second line in dark text sitting on a hand-drawn yellow #FACC15 marker highlight rectangle. Below the title, a single row of four small pill-shaped buttons reading exactly, left to right: 'Specify', 'Plan', 'Tasks', 'Done' — the first three are blue outlined pills with off-white text, the last 'Done' pill is a solid yellow #FACC15 pill with dark text; small arrow separators between the pills. RIGHT HALF: an isometric arrangement of four small rounded slab-nodes connected left to right by a glowing blue #60A5FA pipeline line, the last node flowing down into a horizontal ledger strip of stacked rows that connects to a small dashboard panel showing tiny abstract bar and line charts; rounded corners, soft blue glow, subtle drop shadows, thin hairline connectors and dimension ticks (blueprint aesthetic), one small yellow accent. Restrained palette: blues #60A5FA and #3B82F6 plus yellow #FACC15. ABSOLUTELY NO PURPLE OR VIOLET. All text must be crisp, legible, correctly spelled, clean modern sans-serif. Editorial-technical, precise, premium, high contrast.
+> A wide banner picture for a software project. The reference image is the character: draw exactly this creature, with the same face, the same big brown eyes, the same fluffy round moss body, the same sprout of two rounded leaves with one bold black checkmark drawn across them, the same feet and the same colors.
+>
+> Subject: on the right third of the picture the moss creature kneels in a small garden and gently holds a tiny glowing young plant that grows from the soil, looking at it proudly. Neat rows of small green two-leaf seedlings in low mounds of brown soil run along the bottom of the picture from left to right; the seedlings nearest the creature are a little bigger and glow softly in warm yellow.
+>
+> On the left half, above the seedlings, stands the name "SpecKit Companion" in large bold black brush lettering, on two lines: "SpecKit" on the first line and "Companion" on the second line. The word "Companion" sits on one swipe of sky-blue (#4DA3FF) highlighter. These two words are the only text in the picture, spelled exactly as given.
+>
+> Very wide landscape format, 21:9 (2.35 to 1).
+>
+> Style: expressive black Japanese brush-pen contours with varied line weight, rounded ink joins and a little natural ink pooling at line ends; smooth translucent alcohol-marker color with slightly uneven wet edges, never pencil, colored pencil, crayon, pastel, chalk, wax or dry charcoal. Pure bright white paper, not ivory, cream or kraft; generous empty white space around the name and above the garden. Everything is inside the frame. No other text, no numbers, no arrows, no legend, no frame, no border, no watermark, no cards, no dot grid.
+
+`hero.jpg` used the same prompt with "Landscape format, 16:9." in place of the format line.
+
+## `hero-draft-a.png`
+
+> A very wide picture, 21:9 (2.35 to 1), used as a quiet dark background. The reference image is the character: draw exactly this creature, with the same face, the same big brown eyes, the same fluffy round moss body, the same sprout of two rounded leaves with one bold black checkmark drawn across them, the same feet and the same colors.
+>
+> Subject: a forest at night. At the center right, about two thirds across the picture, the moss creature sits on a mossy fallen log and holds a tiny glowing young plant with two leaves in both hands at its chest. The plant is the only bright light and lights the creature warmly. The whole creature, sprout and log sit in the middle band of the picture, with room above and below. The left half is almost empty: only very dark navy tree shapes that fade into near-black.
+>
+> Style: expressive black Japanese brush-pen contours with varied line weight, rounded ink joins and a little natural ink pooling at line ends; smooth translucent alcohol-marker color with slightly uneven wet edges, never pencil, colored pencil, crayon, pastel, chalk, wax or dry charcoal. The paper is fully covered with deep near-black navy marker color, with a few dim blue mushrooms and ferns near the log. No text, no letters, no frame, no border, no watermark.
+
+Then, with that picture as the reference:
+
+> Redraw the reference picture zoomed far out, as a very wide 21:9 banner background: same night forest, same moss creature with the checkmark sprout, same log, same glowing plant, same brush-pen and alcohol-marker drawing style. The whole creature, from the tip of its sprout to its feet, is only about half as tall as the picture and sits in the middle of the height, about 72 percent across the width. There is a lot of dark forest above it and dark ground below its log. The left half is almost empty, very dark navy that fades into near-black. No text, no letters, no frame, no border, no watermark.

@@ -10,6 +10,7 @@ Changes to the **Copilot app canvas** are listed here. It is versioned on its ow
 
 ### Changed
 
+- **Meet the new mascot.** The board's header shows the new moss creature, with a check mark on its leaves. <!-- area: copilot-app -->
 - **Calmer pages.** Long sections fold, each check is one line that opens, and the tasks page names only the next task. <!-- area: spec-viewer -->
 - **A clearer board.** A running step can't be sent twice by mistake, each button names its command, and the pipeline shows step times. <!-- area: pipeline -->
 - **Easier to read.** Dates read like Oct 9, 2026, long answers wrap, and a diff has a tab for each file. <!-- area: spec-viewer -->

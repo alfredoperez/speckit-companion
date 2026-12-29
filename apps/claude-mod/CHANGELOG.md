@@ -10,6 +10,7 @@ Changes to the **Claude Code mod** are listed here. It is versioned on its own i
 
 ### Changed
 
+- **Meet the new mascot.** The mod's icon is the new moss creature, the same one you see in VS Code. <!-- area: install -->
 - **The same status words as VS Code.** A spec with its tasks written reads **Tasks Created**. <!-- area: pipeline -->
 
 ## [0.44.0] - 2026-12-27
