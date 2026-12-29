@@ -495,7 +495,7 @@ export interface SpecContext {
     requirements_check?: RequirementsCheckEntry;
     /** The author's answer to "What are you least sure about?". */
     least_sure?: string;
-    /** The Companion workflow specify ran: its name, `This project` or `Shipped`. */
+    /** The Companion workflow specify ran: its name, `This project` or `Default`. */
     workflow_name?: string;
     /** Specify looked for an earlier spec to follow and found none. */
     no_earlier_spec?: boolean;

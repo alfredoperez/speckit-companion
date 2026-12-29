@@ -156,6 +156,14 @@ describe('a document deleted while it is showing', () => {
         return JSON.parse(m[1]).removedDocument;
     }
 
+    // The refresh a delete starts reads git, so its render has no fixed time.
+    async function untilRemovedIs(panel: { webview: { html: string } }, expected: string | null) {
+        for (let tries = 0; tries < 200 && removedOf(panel) !== expected; tries++) {
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        expect(removedOf(panel)).toBe(expected);
+    }
+
     async function showPlanThenDeleteIt() {
         await provider.showSpec(specDir);
         const panel = (vscode.window.createWebviewPanel as jest.Mock).mock.results[0].value;
@@ -163,14 +171,12 @@ describe('a document deleted while it is showing', () => {
         const planPath = path.join(specDir, 'plan.md');
         fs.rmSync(planPath);
         provider.handleFileDeleted(planPath);
-        await new Promise(resolve => setTimeout(resolve, 50));
+        await untilRemovedIs(panel, 'Plan');
         return panel;
     }
 
     it('names the deleted document in the render that falls back to another one', async () => {
-        const panel = await showPlanThenDeleteIt();
-
-        expect(removedOf(panel)).toBe('Plan');
+        await showPlanThenDeleteIt();
     });
 
     it('stops naming it once the document is back', async () => {
@@ -178,9 +184,8 @@ describe('a document deleted while it is showing', () => {
         fs.writeFileSync(path.join(specDir, 'plan.md'), '# Plan\n');
 
         await provider.showSpec(specDir);
-        await new Promise(resolve => setTimeout(resolve, 50));
 
-        expect(removedOf(panel)).toBeNull();
+        await untilRemovedIs(panel, null);
     });
 
     it('stops naming it once the reader navigates', async () => {

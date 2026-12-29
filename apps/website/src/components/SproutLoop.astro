@@ -2,7 +2,7 @@
 /*
   One animated mascot loop, as a transparent video.
 
-  Safari gets the HEVC .mov with alpha; every other browser gets the VP9
+  Safari, and every browser on an iPhone, gets the HEVC .mov with alpha; the rest get the VP9
   .webm. The file is picked in the script, not by <source> order: Chrome on a
   Mac also claims HEVC support but draws it without alpha, as a black box. The poster is the loop's first frame, so the box is drawn before a
   byte of video arrives, and it is all a visitor with reduced motion sees.
@@ -37,7 +37,7 @@ const base = `/mascot/loops/sprout-${loop}`;
 
 <script>
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const safari = /Apple/.test(navigator.vendor) && !/Chrome|Chromium|CriOS/.test(navigator.userAgent);
+  const safari = /Apple/.test(navigator.vendor);
   const loops = document.querySelectorAll<HTMLVideoElement>('video[data-sprout-loop]');
   const seen = new IntersectionObserver(
     (entries) => {

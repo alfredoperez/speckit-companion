@@ -52,7 +52,7 @@ TEXT_SET_KEYS = frozenset({"source", "extends", "supersedes", "parent"})
 
 
 def workflow_name(feature_dir: Path) -> str | None:
-    """The selected workflow, "This project" for an unnamed configuration, "Shipped" for none; None when unreadable."""
+    """The selected workflow, "This project" for an unnamed configuration, "Default" for none; None when unreadable."""
     root = next((p for p in feature_dir.resolve().parents if (p / ".specify").is_dir()), None)
     if root is None:
         return None
@@ -62,7 +62,7 @@ def workflow_name(feature_dir: Path) -> str | None:
     chosen = config.get("workflow")
     if isinstance(chosen, str) and chosen.strip() not in ("", "shipped"):
         return chosen.strip()
-    return "This project" if config and not chosen else "Shipped"
+    return "This project" if config and not chosen else "Default"
 
 
 def set_fields(feature_dir: Path, pairs: list[str]) -> Path | None:
@@ -579,15 +579,18 @@ def append_hook_runs(feature_dir: Path, records: list[dict]) -> Path | None:
 #: an instruction to the step, never part of what the person asked for.
 ENGINE_STEP_MARKER = "(workflow engine step: run this step only, the engine runs the next one)"
 
+#: Words a run adds around the request: the specify or auto command before it, auto's flag line after it.
+RUN_WORDS = re.compile(r"\A\s*/speckit[.-]companion[.-](?:specify|auto)\s+|\s*^\s*unattended: true\s*\Z", re.M)
+
 
 def set_request(feature_dir: Path, text: str) -> tuple[Path | None, bool]:
     """Store the request the run started from, word for word, once.
 
-    Only outer blank space and the engine step marker are trimmed. A stored request
+    Only outer blank space and the words a run adds are trimmed. A stored request
     is never replaced, so the first entry point to record it wins and later steps
     cannot paraphrase it. Returns the record and whether this call wrote it; a blank
     request is (None, False)."""
-    request = text.replace(ENGINE_STEP_MARKER, "").strip()
+    request = RUN_WORDS.sub("", text.replace(ENGINE_STEP_MARKER, "")).strip()
     if not request:
         return None, False
     target = feature_dir / ".spec-context.json"
