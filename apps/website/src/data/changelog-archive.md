@@ -2,6 +2,24 @@
 
 This holds SpecKit Companion release notes for every release but the two latest, moved out of the root `CHANGELOG.md` to keep that file to recent history; current entries (the two latest releases, plus Unreleased) live there.
 
+## [0.43.0] - 2026-12-19
+
+Follow specs across your worktrees and across their own history, and comment on a spec after it is done.
+
+### Highlights
+
+#### Follow specs running in other worktrees
+The Specs list shows ==each worktree's specs, tagged with its branch==, and opens them read-only.
+<!-- area: sidebar; pr: 1088; media: worktree-specs -->
+
+#### Follow a spec's history both ways
+Extends and Replaces open that spec, and ==an older spec names the specs that replaced it==.
+<!-- area: spec-viewer; pr: 1089; media: spec-links -->
+
+### Fixed
+- **The execution order reads on one line.** Each phase keeps its own name and count in the strip instead of ==wrapping one word a line==. ([#1078](https://github.com/alfredoperez/speckit-companion/pull/1078)) <!-- area: spec-viewer -->
+- **Completed specs take review comments again.** You can comment on any line and Refine it, and ==the spec stays completed==. ([#1085](https://github.com/alfredoperez/speckit-companion/pull/1085)) <!-- area: spec-viewer -->
+
 ## [0.42.0] - 2026-11-30
 
 The Workflow Builder is redesigned, and stock Spec Kit projects get the same board.

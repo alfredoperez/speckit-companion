@@ -1,5 +1,22 @@
 {
   "_readme": "Screenshots for the site's /changelog page, keyed by release (<product>@<version>, product vscode or speckit) then by the media id a highlight names in its <!-- area: …; pr: …; media: … --> comment. file is a repo-relative PNG under apps/website/public/ or docs/screenshots/generated/. alt is required. highlight is optional, in the image's own pixels, and is drawn over the image by the page. The site build fails on an unknown id, a missing alt or file, an unused shot, or a key that matches no release. See apps/website/src/components/changelog/releaseMedia.ts.",
+  "vscode@0.45.0": {
+    "four-templates": {
+      "file": "apps/website/public/changelog/vscode-0.45.0-four-templates.png",
+      "alt": "The New workflow window with Default, This project, Classic spec-kit, Guided and Turbo under Start from.",
+      "caption": "This project copies what you run today, with your own changes."
+    },
+    "diff-colours": {
+      "file": "apps/website/public/changelog/vscode-0.45.0-diff-colours.png",
+      "alt": "A diff of two files. Each file starts with a tab that names it, and the code in the red and green lines keeps its colours.",
+      "caption": "Two files in one diff, each under its own tab."
+    },
+    "new-mascot": {
+      "file": "apps/website/public/changelog/vscode-0.45.0-new-mascot.png",
+      "alt": "The new mascot, a round green moss creature with two leaves on its head, next to the words SpecKit Companion and five potted seedlings.",
+      "caption": "The leaves on its head make a check mark."
+    }
+  },
   "vscode@0.44.0": {
     "project-setup": {
       "file": "apps/website/public/changelog/vscode-0.44.0-project-setup.png",

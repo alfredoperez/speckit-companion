@@ -4,15 +4,33 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-28
+
+Pick from four workflows, read code changes in colour, and keep your words when you press Escape. Everything, with pictures: [What's new in 0.45](https://speckit-companion.dev/docs/whats-new/0-45).
+
+### Highlights
+
+#### Pick from four templates
+
+**New workflow** lists Default, Turbo, Guided and Classic, ==four instead of seven==. A workflow you already saved builds as before.
+<!-- area: pipeline-builder; pr: 1338; media: four-templates -->
+
+#### Read a code change in colour
+
+A diff in a document wears ==the same code colours== as other code, with a tab for each file.
+<!-- area: spec-viewer; pr: 1343; media: diff-colours -->
+
+#### Meet the new mascot
+
+The same fluffy moss creature greets you ==in every place==, from the Marketplace icon to the sidebar.
+<!-- area: sidebar; pr: 1345; media: new-mascot -->
+
 ### Added
 
 - **See which workflow ran.** The Overview shows ==the workflow's name== and tells you when the run found no earlier spec to follow. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: overview -->
-- **Read a code change in colour.** A diff in a document wears ==the same code colours== as other code, with a tab for each file. ([#1343](https://github.com/alfredoperez/speckit-companion/pull/1343)) <!-- area: spec-viewer -->
 
 ### Changed
 
-- **Meet the new mascot.** The same fluffy moss creature greets you ==in every place==, from the Marketplace icon to the sidebar. ([#1345](https://github.com/alfredoperez/speckit-companion/pull/1345)) <!-- area: sidebar -->
-- **Four templates to pick from.** **New workflow** lists Default, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1338](https://github.com/alfredoperez/speckit-companion/pull/1338)) <!-- area: pipeline-builder -->
 - **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1336](https://github.com/alfredoperez/speckit-companion/pull/1336)) <!-- area: spec-viewer -->
 - **Calmer pages.** Long sections fold, each check is ==one line that opens==, and the footer says what it runs, such as **Run plan**. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: spec-viewer -->
 - **A kinder Workflow Builder.** **Undo** brings back a removed hook, ==unsaved text asks before it goes==, and a help button explains every mark. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: pipeline-builder -->
@@ -65,21 +83,3 @@ Each report opens with a strip of facts, and a bug test puts the ==failed check 
 - **Running and done mean what they say.** A step reads as running only when its assistant opened, and a build isn't done while its checks still run. ([#1295](https://github.com/alfredoperez/speckit-companion/pull/1295), [#1303](https://github.com/alfredoperez/speckit-companion/pull/1303)) <!-- area: spec-viewer -->
 - **Comments and buttons stay where they belong.** A comment returns to its row after an edit, the footer offers only what works and archived specs stay read-only. ([#1293](https://github.com/alfredoperez/speckit-companion/pull/1293), [#1294](https://github.com/alfredoperez/speckit-companion/pull/1294)) <!-- area: spec-viewer -->
 - **Companion works on Windows.** Workflows build, changed templates apply and task titles show, and a bundle catalog kept in a file is read on every system. ([#1299](https://github.com/alfredoperez/speckit-companion/pull/1299), [#1301](https://github.com/alfredoperez/speckit-companion/pull/1301), [#1305](https://github.com/alfredoperez/speckit-companion/pull/1305)) <!-- area: install -->
-
-## [0.43.0] - 2026-12-19
-
-Follow specs across your worktrees and across their own history, and comment on a spec after it is done.
-
-### Highlights
-
-#### Follow specs running in other worktrees
-The Specs list shows ==each worktree's specs, tagged with its branch==, and opens them read-only.
-<!-- area: sidebar; pr: 1088; media: worktree-specs -->
-
-#### Follow a spec's history both ways
-Extends and Replaces open that spec, and ==an older spec names the specs that replaced it==.
-<!-- area: spec-viewer; pr: 1089; media: spec-links -->
-
-### Fixed
-- **The execution order reads on one line.** Each phase keeps its own name and count in the strip instead of ==wrapping one word a line==. ([#1078](https://github.com/alfredoperez/speckit-companion/pull/1078)) <!-- area: spec-viewer -->
-- **Completed specs take review comments again.** You can comment on any line and Refine it, and ==the spec stays completed==. ([#1085](https://github.com/alfredoperez/speckit-companion/pull/1085)) <!-- area: spec-viewer -->
