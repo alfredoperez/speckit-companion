@@ -216,10 +216,10 @@ const tabs = [
     label: 'Proof',
     window: 'Overview · Checks',
     heading: 'What was proven, and what was only claimed',
-    body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code. Turn on one more step, and your assistant opens your app, tries what a person can see and saves a screenshot of each try.',
+    body: 'Every spec quotes your request, shows which requirements are tested, assumed or weak, and marks a check Out of date once the code moves past it. The PR lists every check with its exit code. Tell Companion how your app starts, and your assistant can open it, try what a person can see and save a screenshot of each try.',
     still: {
       src: checksStill.src,
-      alt: 'The Checks section of a spec Overview: a review depth line raised by the assistant with its reason, two passed checks, a third open and marked Out of date because two files changed since it ran, and one check the assistant only reported.',
+      alt: 'The Checks section of a spec Overview: a review depth line raised by the assistant with its reason, three passed checks, the last one open and marked Out of date because two files changed since it ran, and one check the assistant only reported.',
     },
     link: { label: 'Read what the Overview shows', href: '/docs/results/the-overview/' },
   },
@@ -228,7 +228,7 @@ const tabs = [
     label: 'Customize',
     window: 'Workflow Builder · a new workflow',
     heading: 'Choose how much process you want',
-    body: 'Start from one of four workflows. Default sizes each change, Turbo keeps every step short, Guided asks you along the way, and Classic writes Spec Kit’s own documents. Change any of them, or write your own from scratch.',
+    body: 'Start from one of four workflows. Default sizes each change, Turbo keeps every step short, Guided asks you along the way, and Classic writes Spec Kit’s own documents. Change any of them, or add your own steps.',
     still: {
       src: newWorkflow.src,
       alt: 'The New workflow window with Guided picked from Default, Classic spec-kit, Guided and Turbo. Beside the list: who it is for, the steps it runs, what it adds and the documents it writes.',
