@@ -145,6 +145,24 @@ The **Guided** template turns on **Verify it by hand**, and you can add that ste
 
 The spec stays at **Implemented** while a step is open or failed, in Auto too. When every step is passed or skipped, press **Mark complete** or run converge. **Mark complete** also closes a spec with open steps, because then it's you who decides.
 
+### Trying it in the running app
+
+Turn on **Try it in the running app** and tell Companion how your app starts, in `.specify/companion.yml`:
+
+```yaml
+app:
+  start: "npm run dev"
+  url: "http://localhost:5173"
+```
+
+`start` is one command that keeps running while the app is up, and `url` has to be on your machine. Your assistant runs the command and you see it, like any [hook](/docs/customize/workflow-builder#hooks).
+
+After the build, implement starts the app and gives up to five requirements a person can see to fresh workers, one each. A worker gets the requirement, the address and nothing about how it was built. Each one ends as works, does not work or not checked, with a screenshot in the spec's `screenshots` folder. What does not work is fixed and tried again, at most twice. The other requirements are listed as not checked.
+
+It needs a browser tool in your assistant, or Playwright in your project. When there is no browser, or the app does not start, the run goes on and says why. Those requirements become open steps in `verify.md`, and the spec stays at **Implemented** until you check them.
+
+Implement stops the app it started. A server you had running is left alone, and it is used only when it runs this folder's code. A simple change, or a project with no `app`, skips this step.
+
 ## Converge
 
 <Actions>
@@ -203,6 +221,7 @@ These ship switched off. Turn one on in the [Workflow Builder](/docs/customize/w
 | Tasks | **Review the task list for gaps** | Attacks the spec, plan and tasks for missed deletes, reloads and edge cases, and adds a task for each gap. | None |
 | Tasks | **Put tests where the area's tests live** | Puts each story's tests in the area's existing test files instead of new ones. | None |
 | Tasks | **Write the task list from Spec Kit's template** | Writes the task list with exactly the sections and line format of Spec Kit's own template. | Classic spec-kit |
+| Implement | **Try it in the running app** | Opens your app, tries up to five requirements a person can see and saves a screenshot of each. | None |
 | Implement | **Verify it by hand** | Writes a list of things to click and what should happen, then waits for a person to try them. | Guided |
 
 ## Auto

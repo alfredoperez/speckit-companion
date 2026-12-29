@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 - **Set a step's opening line.** Add `opening` to a step in your workflow file to replace its first instruction. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: pipeline -->
 - **Every run remembers its workflow.** The run record keeps ==the workflow's name== and notes when a search for an earlier spec finds nothing. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: run-record -->
 - **Code notes point at a word.** A note in a plan can name the word it explains, and the viewer ==underlines it==. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline -->
+- **Catch the button that does nothing.** Turn on **Try it in the running app**, and implement tries what a person can see and ==saves screenshots==. ([#1346](https://github.com/alfredoperez/speckit-companion/pull/1346)) <!-- area: pipeline -->
 
 ### Changed
 
