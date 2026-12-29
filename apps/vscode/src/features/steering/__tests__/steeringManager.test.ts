@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
+import { getAIProvider } from '../../../extension';
 import { SteeringManager } from '../steeringManager';
 
 jest.mock('../../../extension', () => ({
@@ -93,5 +94,52 @@ describe('SteeringManager.createUserSteeringFile', () => {
         await manager.createUserSteeringFile();
 
         expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
+    });
+});
+
+describe('SteeringManager rules for the assistant you picked', () => {
+    const manager = new SteeringManager({ appendLine: jest.fn() } as unknown as vscode.OutputChannel);
+    const pick = (provider: string) => {
+        (vscode.workspace.getConfiguration as jest.Mock).mockReturnValue({
+            get: (key: string, fallback: unknown) => (key === 'aiProvider' ? provider : fallback),
+        });
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        (vscode.workspace.fs.stat as jest.Mock).mockRejectedValue(new Error('not found'));
+    });
+
+    afterEach(() => pick('claude'));
+
+    it.each([
+        ['antigravity', '.gemini/AGENTS.md'],
+        ['gemini', '.gemini/GEMINI.md'],
+        ['qwen', '.qwen/QWEN.md'],
+    ])('writes the user rule %s reads', async (provider, file) => {
+        pick(provider);
+
+        await manager.createUserSteeringFile();
+
+        expect((vscode.workspace.fs.writeFile as jest.Mock).mock.calls[0][0].fsPath).toBe(path.join(os.homedir(), file));
+    });
+
+    it('writes nothing for an assistant with no user rule file', async () => {
+        pick('codex');
+
+        await manager.createUserSteeringFile();
+
+        expect(vscode.workspace.fs.writeFile).not.toHaveBeenCalled();
+    });
+
+    it('asks the picked assistant for the project rule', async () => {
+        pick('antigravity');
+        const executeInTerminal = jest.fn();
+        (getAIProvider as jest.Mock).mockReturnValue({ executeInTerminal });
+
+        await manager.createProjectSteeringFile('/api');
+
+        expect(executeInTerminal).toHaveBeenCalledWith(expect.stringContaining('AGENTS.md'), expect.any(String), { projectRoot: '/api' });
+        expect(vscode.window.createTerminal).not.toHaveBeenCalled();
     });
 });

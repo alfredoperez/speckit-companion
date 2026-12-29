@@ -200,8 +200,10 @@ export interface ProviderPaths {
     userSkillsDir?: string;
     /** Pattern for skill folders (each containing SKILL.md) */
     skillsPattern: string;
-    /** Path to MCP config file (relative to home) */
+    /** Path to MCP config file (relative to the project, and to home unless userMcpConfigPath is set) */
     mcpConfigPath: string;
+    /** User-home-relative path to the MCP config file; defaults to mcpConfigPath */
+    userMcpConfigPath?: string;
     /** Workspace-relative provider config directory (e.g., '.claude', '.gemini') */
     configDir: string;
     /** Whether hooks are supported */
@@ -280,7 +282,7 @@ const _PROVIDER_PATHS_RAW: Record<AIProviderType, ProviderPaths> = {
         displayName: 'Gemini CLI',
         commandFormat: 'dot',
         quickPickIcon: '$(sparkle)',
-        quickPickDescription: 'Steering and MCP support (no agents or hooks)',
+        quickPickDescription: 'Company license or paid API key only. For a personal Google account, pick Antigravity',
         supportsInteractivePermissions: true,
         autoApproveFlag: '',
     },
@@ -466,27 +468,29 @@ const _PROVIDER_PATHS_RAW: Record<AIProviderType, ProviderPaths> = {
     // Antigravity — Google's terminal agent, the `agy` CLI (successor to Gemini
     // CLI), dispatched interactively (`agy -i`). Its spec-kit commands install as
     // dash-named skills for the `agy` agent, so commandFormat is 'dash' (matching
-    // the ide-chat Antigravity host). Config paths beyond dispatch are
-    // conservative: project-root AGENTS.md steering, nothing claimed for
-    // agents/skills/hooks/MCP that isn't confirmed.
+    // the ide-chat Antigravity host). The project reads `.agents/`; the user's
+    // own files sit under `~/.gemini/`.
     [AIProviders.ANTIGRAVITY]: {
         steeringFile: 'AGENTS.md',
-        globalSteeringFile: null,
+        globalSteeringFile: '.gemini/AGENTS.md',
         steeringDir: '',
         steeringPattern: 'AGENTS.md',
-        agentsDir: '',
-        agentsPattern: '',
-        skillsDir: '',
-        skillsPattern: '',
-        mcpConfigPath: '',
-        configDir: '.antigravity',
+        agentsDir: '.agents/agents',
+        userAgentsDir: '.gemini/config/agents',
+        agentsPattern: '*.md',
+        skillsDir: '.agents/skills',
+        userSkillsDir: '.gemini/config/skills',
+        skillsPattern: '*/SKILL.md',
+        mcpConfigPath: '.agents/mcp_config.json',
+        userMcpConfigPath: '.gemini/config/mcp_config.json',
+        configDir: '.agents',
         supportsHooks: false,
         displayName: 'Antigravity',
         commandFormat: 'dash',
         quickPickIcon: '$(rocket)',
-        quickPickDescription: "Google's agentic coding agent — runs the `agy` CLI in an interactive terminal",
+        quickPickDescription: 'Steering, agents, skills, and MCP. The one for a personal Google account',
         supportsInteractivePermissions: true,
-        autoApproveFlag: '',
+        autoApproveFlag: '--dangerously-skip-permissions ',
     },
 };
 

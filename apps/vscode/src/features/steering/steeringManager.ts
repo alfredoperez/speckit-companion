@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import * as os from 'os';
 import * as path from 'path';
 import { getAIProvider } from '../../extension';
-import { elsewhereNote } from '../../ai-providers/aiProvider';
+import { elsewhereNote, getConfiguredProviderType, getProviderPaths } from '../../ai-providers/aiProvider';
+import { AIProviders } from '../../core/constants';
 import { ConfigManager } from '../../core/utils/configManager';
 import { runInTerminal } from '../../core/utils/terminalUtils';
 import { NotificationUtils } from '../../core/utils/notificationUtils';
@@ -176,6 +177,14 @@ Analyze the document and:
     }
 
     async createProjectSteeringFile(projectRoot: string | undefined) {
+        const provider = getConfiguredProviderType();
+        const { steeringFile } = getProviderPaths();
+        if (steeringFile && provider !== AIProviders.CLAUDE && provider !== AIProviders.CLAUDE_VSCODE) {
+            const prompt = `Read this project and write ${steeringFile}: what it is, how to build, run and test it, how the code is laid out, and the conventions to follow. Keep it short.`;
+            await getAIProvider().executeInTerminal(prompt, 'SpecKit - Init Steering', { projectRoot });
+            return;
+        }
+
         const terminal = vscode.window.createTerminal({
             name: 'Claude Code - Init',
             cwd: projectRoot,
@@ -192,11 +201,16 @@ Analyze the document and:
     }
 
     async createUserSteeringFile() {
-        const claudeDir = path.join(os.homedir(), '.claude');
-        const filePath = path.join(claudeDir, 'CLAUDE.md');
+        const { globalSteeringFile, displayName } = getProviderPaths();
+        if (!globalSteeringFile) {
+            vscode.window.showInformationMessage(`${displayName} has no user-level rule file.`);
+            return;
+        }
+        const filePath = path.join(os.homedir(), globalSteeringFile);
+        const fileName = path.basename(filePath);
 
         try {
-            await vscode.workspace.fs.createDirectory(vscode.Uri.file(claudeDir));
+            await vscode.workspace.fs.createDirectory(vscode.Uri.file(path.dirname(filePath)));
         } catch (error) {
             // Directory might already exist
         }
@@ -204,7 +218,7 @@ Analyze the document and:
         try {
             await vscode.workspace.fs.stat(vscode.Uri.file(filePath));
             const overwrite = await vscode.window.showWarningMessage(
-                'Global CLAUDE.md already exists. Overwrite?',
+                `User-level ${fileName} already exists. Overwrite?`,
                 'Overwrite',
                 'Cancel'
             );
@@ -224,6 +238,6 @@ Analyze the document and:
         const document = await vscode.workspace.openTextDocument(filePath);
         await vscode.window.showTextDocument(document);
 
-        await NotificationUtils.showAutoDismissNotification('Created global CLAUDE.md file');
+        await NotificationUtils.showAutoDismissNotification(`Created user-level ${fileName}`);
     }
 }

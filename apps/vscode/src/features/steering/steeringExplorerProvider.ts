@@ -695,7 +695,7 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
         // Settings file
         const workspaceRoot = this.project();
-        if (workspaceRoot) {
+        if (workspaceRoot && providerPaths.mcpConfigPath) {
             const settingsPath = path.join(workspaceRoot, providerPaths.mcpConfigPath);
             if (fs.existsSync(settingsPath)) {
                 items.push(new SteeringItem(
@@ -801,8 +801,9 @@ export class SteeringExplorerProvider extends BaseTreeDataProvider<SteeringItem>
 
         // Settings file
         const home = os.homedir();
-        const userSettingsPath = path.join(home, providerPaths.mcpConfigPath);
-        if (fs.existsSync(userSettingsPath)) {
+        const userMcpConfigPath = providerPaths.userMcpConfigPath ?? providerPaths.mcpConfigPath;
+        const userSettingsPath = path.join(home, userMcpConfigPath);
+        if (userMcpConfigPath && fs.existsSync(userSettingsPath)) {
             items.push(new SteeringItem(
                 'Settings',
                 vscode.TreeItemCollapsibleState.None,
