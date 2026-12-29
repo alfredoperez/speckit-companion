@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 
 - **No empty Settings row.** With IDE Chat, the Steering view no longer lists ==a Settings row that opens nothing==. ([#1353](https://github.com/alfredoperez/speckit-companion/issues/1353)) <!-- area: sidebar -->
+- **Create rules for your own assistant.** **Create User Rule** and **Create Project Rule** work with ==the assistant you picked==, not only Claude Code. ([#1353](https://github.com/alfredoperez/speckit-companion/issues/1353)) <!-- area: sidebar -->
 
 ## [0.45.0] - 2026-12-28
 
