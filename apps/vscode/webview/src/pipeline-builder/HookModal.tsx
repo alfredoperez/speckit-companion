@@ -666,16 +666,11 @@ export function HookModal(props: Props) {
                                     aria-label={kind.field} placeholder={kind.placeholder}
                                     aria-describedby={`${listId}-runs`}
                                     onInput={e => { setValue((e.target as HTMLTextAreaElement).value); setAdded(''); }} />
-                                <p class="pb-modal-hint pb-modal-runs" id={`${listId}-runs`}>
-                                    {`Runs ${when} ${placeLabel}${runsAfterHook
-                                        ? `, after ${hookName(runsAfterHook)}` : ''}.`}
-                                </p>
                                 {commands.length > 0 && (
                                     <Menu
-                                        class="pb-pick-open"
-                                        align="right"
-                                        trigger="Choose…"
-                                        label="Choose a command this project has"
+                                        class="pb-menu-trigger--field pb-pick-open"
+                                        trigger="Use a command…"
+                                        label="Use a command this project has"
                                         title="Commands this project's extensions registered"
                                         options={commands.map(entry => ({
                                             id: entry.id,
@@ -687,6 +682,10 @@ export function HookModal(props: Props) {
                                         }))}
                                         onPick={id => setValue(`Run \`/${id}\` now.`)} />
                                 )}
+                                <p class="pb-modal-hint pb-modal-runs" id={`${listId}-runs`}>
+                                    {`Runs ${when} ${placeLabel}${runsAfterHook
+                                        ? `, after ${hookName(runsAfterHook)}` : ''}.`}
+                                </p>
                             </div>
                         )}
                         {hookType === 'command' && (

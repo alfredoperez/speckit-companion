@@ -1060,7 +1060,7 @@ try {
         await webview().locator('.step-tab', { hasText: 'Assessment' }).click();
         await webview().locator('[aria-current="page"]', { hasText: 'Assessment' }).first().waitFor({ timeout: 15000 });
         await webview().locator('.rp-step').first().waitFor({ state: 'detached', timeout: 15000 });
-        const line = await expectText(webview().locator('#markdown-content .rp-strip'), /Valid[\s\S]*High severity[\s\S]*2026-10-01 · pasted text/);
+        const line = await expectText(webview().locator('#markdown-content .rp-strip'), /Valid[\s\S]*High severity[\s\S]*Oct 1, 2026 · pasted text/);
         const body = await webview().locator('#markdown-content').innerText();
         if (/Slug\s*:/.test(body)) throw new Error('the slug bullet is still shown');
         await capture('report-header', { target: 'editor', ratio: 16 / 9 });
