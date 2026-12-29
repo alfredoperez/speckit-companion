@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The optional step that tries the visible requirements in the running app."""
+"""The optional step that tries the visible requirements and the project's flows in the running app."""
 from __future__ import annotations
 
 import json
@@ -39,17 +39,26 @@ class TryInApp(unittest.TestCase):
         self.assertEqual(summary.count("."), 1)
 
     def test_a_project_turns_it_on_beside_its_app_and_builds(self) -> None:
-        app = 'app:\n  start: "npm run dev"\n  url: "http://localhost:5173"\n'
+        app = ('app:\n  start: "npm run dev"\n  url: "http://localhost:5173"\n'
+               '  flows:\n    - "Sign in, add a todo, reload: the todo is still there"\n')
         self.project.set_config(app)
         self.project.write("--command", "implement", "--nodes", ",".join(ORDER))
         self.project.build_ok()
         self.assertEqual(self.project.nodes_in("implement"), ORDER)
         self.assertIn(app, self.project.config_text())
 
-    def test_a_worker_gets_the_requirement_the_address_and_the_screenshot_path(self) -> None:
+    def test_a_worker_gets_what_to_try_the_address_and_the_screenshot_path(self) -> None:
         brief = "\n".join(line for line in NODE.splitlines() if line.lstrip().startswith(">"))
         self.assertEqual(set(re.findall(r"<([^>]+)>", brief)),
-                         {"the requirement, word for word", "app.url", "feature_directory", "FR-id", "the project folder"})
+                         {"the requirement or the flow, word for word", "app.url", "feature_directory", "id", "the project folder"})
+
+    def test_only_a_project_without_flows_skips_by_size_or_screen(self) -> None:
+        skip = next(line for line in NODE.splitlines() if "Skip this with one line" in line)
+        always, by_size = skip.split("Skip this with one line", 1)[1].split("only with no flows", 1)
+        self.assertIn("`start` or `url` is missing", always)
+        self.assertNotIn("simple", always)
+        for reason in ("size: simple", "no requirement shows on a screen", "a simple change", "nothing to see on a screen"):
+            self.assertIn(reason, by_size)
 
     def test_what_it_could_not_try_keeps_a_clean_spec_open(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

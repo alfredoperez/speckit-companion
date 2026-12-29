@@ -108,7 +108,7 @@ A node declares its output two ways. `writes:` is what the step always produces;
 | implement | `_frame` | — | new file |
 | implement | `implement-exec` | author | new file (executes tasks.md and runs the checks) — single author node |
 | implement | `check-requirements` | gate | runs by default above `simple` size: a worker with only the requirements, the diff and the linked specs' decisions calls each requirement met, missing or at risk, and names each decision the diff goes against |
-| implement | `try-in-app` | gate | optional, off by default, placed after `check-requirements`: starts the app named under `app` in `companion.yml` with `run-app.py`, gives each of up to five visible requirements to a worker that sees only the screen, and leaves what it could not check as open steps in `verify.md` |
+| implement | `try-in-app` | gate | optional, off by default, placed after `check-requirements`: starts the app named under `app` in `companion.yml` with `run-app.py`, gives each of up to five visible requirements, and each of up to five flows listed under `app.flows`, to a worker that sees only the screen, and leaves what it could not check as open steps in `verify.md` |
 | implement | `record-verified` | control | records what was verified, decided and left open, split out of `implement-exec` to keep nodes under the word limit |
 | implement | `handoff` | control | new file — absorbs `timing` + `self-advance` |
 | classify | — | — | **existing command** (`speckit.companion.classify.md`) — stays separately dispatchable; not decomposed in v1 |
