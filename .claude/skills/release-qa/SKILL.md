@@ -362,7 +362,7 @@ The three must agree. A difference is a FAIL that names the place and both numbe
 
 Reading only. PASS means no finding; each finding names the file and what is wrong.
 
-- **Highlights on the site.** List every `#### ` title under `## [Unreleased]` in the changelogs. For each, name the section of the landing page (`apps/website/src/pages/index.astro`) or the docs page that shows it. A highlight shown on neither is a finding.
+- **Highlights on the site.** List every `#### ` title under `## [Unreleased]` in the changelogs. For each, name the docs page that shows it. A highlight with no docs page is a finding; one missing from the landing page is not. A landing page section that shows something the release removed is.
 - **Clips.** `git diff $TAG..HEAD --name-only -- content/media docs/screenshots/generated` lists the clips rendered again. A clip on the landing page or in a README that shows a surface the release changed, and is not on that list, is a finding.
 - **Store pages.** Five READMEs are what a store shows: `README.md` (Marketplace and Open VSX), `apps/speckit-extension/README.md` (the Spec Kit catalog), `apps/claude-mod/README.md` (the plugin directory), `apps/copilot-canvas/README.md` and `packages/viewer/README.md` (npm). Read each against its product's Unreleased section: the install steps still work, nothing is named that the release removed or renamed, and a new highlight is mentioned where the README lists what the product does.
 - **Changelogs.** Every product the diff changed has entries under `## [Unreleased]` in its own changelog, in the format of `.claude/commands/changelog-entry.md`. The viewer has pending files under `.changeset/` instead.

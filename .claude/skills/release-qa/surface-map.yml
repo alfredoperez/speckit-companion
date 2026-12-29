@@ -41,7 +41,7 @@ checks:
   mod-terminal: { kind: run, run: "npm run check:terminal -- --recipe claude-mod-stock, then --recipe claude-mod, outside tmux", what: "a real Claude Code session with the mod: the band names the latest spec, the pane opens beside the transcript, its tabs and keys work, and a ticked task shows within seconds" }
   canvas-new-spec: { kind: desktop, recipe: "Copilot canvas pass › Full run", what: "New spec once per workflow (stock Spec Kit and Companion); the chat receives the matching command each time, in the spelling the project registers, plus one sentence naming the run-instructions file" }
   same-counts: { kind: desktop, recipe: "Same counts", what: "one finished spec shows the same requirement, check and concern counts in VS Code, on the Copilot board and in the Claude Code mod" }
-  release-texts: { kind: desktop, recipe: "Release texts", what: "every Unreleased highlight is shown on the site, changed clips were rendered again, the five READMEs match what ships, and each changelog is ready" }
+  release-texts: { kind: desktop, recipe: "Release texts", what: "every Unreleased highlight has a docs page, changed clips were rendered again, the five READMEs match what ships, and each changelog is ready" }
   site-pages: { kind: desktop, recipe: "Website pages", what: "serve with `npm run preview` in apps/website and look at each changed page in a browser" }
 
 # Runs on every release whatever the diff says.
