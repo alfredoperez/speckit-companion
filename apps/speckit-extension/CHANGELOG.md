@@ -10,9 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 
 ### Added
 
-- **Set a step's opening line.** Add `opening` to a step in your workflow file to replace its first instruction. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: pipeline -->
+- **Set a step's opening line.** Add `opening` to a step in your workflow file to replace its first instruction. ([#1336](https://github.com/alfredoperez/speckit-companion/pull/1336)) <!-- area: pipeline -->
 - **Every run remembers its workflow.** The run record keeps ==the workflow's name== and notes when a search for an earlier spec finds nothing. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: run-record -->
-- **Code notes point at a word.** A note in a plan can name the word it explains, and the viewer ==underlines it==. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline -->
+- **Code notes point at a word.** A note in a plan can name the word it explains, and the viewer ==underlines it==. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: pipeline -->
 - **Catch the button that does nothing.** Turn on **Try it in the running app**: implement tries what a person sees and ==the flows you list==, with screenshots. ([#1346](https://github.com/alfredoperez/speckit-companion/pull/1346), [#1349](https://github.com/alfredoperez/speckit-companion/pull/1349)) <!-- area: pipeline -->
 
 ### Changed
@@ -20,8 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/); this ext
 - **A step named for what it does.** In the Workflow Builder, **Take the short or the full path** is the step that ==picks your path==. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline-builder -->
 - **See why a change got its size.** The size line names ==the test that decided==: understood, contained risk, or resumable from the diff. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline -->
 - **Know which steps a small change skips.** Specify ends with one line that names them and says ==how to ask for the full path==. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: pipeline -->
-- **Guided keeps you involved.** It replaces **More checks**; what Brownfield, Forward specs and Roadmap added is ==one optional step== away. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline -->
-- **Turbo runs all four steps, each one short.** Every change gets a short spec, plan and task list, with no size check. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: pipeline -->
+- **Guided keeps you involved.** It replaces **More checks**; what Brownfield, Forward specs and Roadmap added is ==one optional step== away. ([#1338](https://github.com/alfredoperez/speckit-companion/pull/1338)) <!-- area: pipeline -->
+- **Turbo runs all four steps, each one short.** Every change gets a short spec, plan and task list, with no size check. ([#1336](https://github.com/alfredoperez/speckit-companion/pull/1336)) <!-- area: pipeline -->
 - **Classic writes Spec Kit's own documents.** Start a new **Classic spec-kit** workflow, and every change gets a spec, plan and task list with your templates' exact sections. ([#1337](https://github.com/alfredoperez/speckit-companion/pull/1337)) <!-- area: pipeline -->
 
 ## [0.44.0] - 2026-12-27

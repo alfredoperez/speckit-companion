@@ -58,9 +58,9 @@ class WorkflowNameTests(unittest.TestCase):
         capture.apply_batch(self.fd, '{"set": {"workflow": "companion"}}', "specify")
         self.assertEqual(_ctx(self.fd)["workflow_name"], "turbo")
 
-    def test_an_unnamed_workflow_is_this_project_or_shipped(self) -> None:
-        self.assertEqual(self.named(None), "Shipped")
-        self.assertEqual(self.named("workflow: shipped\n"), "Shipped")
+    def test_an_unnamed_workflow_is_this_project_or_default(self) -> None:
+        self.assertEqual(self.named(None), "Default")
+        self.assertEqual(self.named("workflow: shipped\n"), "Default")
         self.assertEqual(self.named("commands: { plan: { nodes: [plan-doc] } }\n"), "This project")
 
     def test_an_unreadable_config_leaves_the_name_out_and_the_write_lands(self) -> None:

@@ -1,6 +1,6 @@
 ---
 title: What each file becomes
-description: How the spec viewer draws spec.md, plan.md, tasks.md and research.md, one markdown part at a time, and the card each part becomes.
+description: How the spec viewer draws spec.md, plan.md, tasks.md, research.md and code changes, one markdown part at a time, and the card each part becomes.
 ---
 
 import DocFigure from '../../../../components/journey/DocFigure.astro';
@@ -71,6 +71,10 @@ The last three are [plan blocks](/docs/steps/plan-blocks). That page has the gra
   alt="A screen card: a rough sketch of a page with a header, a list and numbered dots on its parts."
   caption="A screen block becomes a rough screen."
 />
+
+## Code changes in any document
+
+A ` ```diff ` block shows added lines in green and removed lines in red. In VS Code the code keeps the colours it has everywhere else. Each file with changed lines starts with a tab that names it and its folder. A file that was only renamed, or a binary file, has no tab.
 
 ## tasks.md
 

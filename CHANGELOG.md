@@ -7,18 +7,22 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - **See which workflow ran.** The Overview shows ==the workflow's name== and tells you when the run found no earlier spec to follow. ([#1335](https://github.com/alfredoperez/speckit-companion/pull/1335)) <!-- area: overview -->
-- **Read a code change in colour.** A diff in a document wears ==the same code colours== as other code, with a tab for each file. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
+- **Read a code change in colour.** A diff in a document wears ==the same code colours== as other code, with a tab for each file. ([#1343](https://github.com/alfredoperez/speckit-companion/pull/1343)) <!-- area: spec-viewer -->
 
 ### Changed
 
-- **Meet the new mascot.** The same fluffy moss creature greets you ==in every place==, from the Marketplace icon to the sidebar. ([#1344](https://github.com/alfredoperez/speckit-companion/issues/1344)) <!-- area: sidebar -->
-- **Four templates to pick from.** **New workflow** lists Default, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1332](https://github.com/alfredoperez/speckit-companion/issues/1332)) <!-- area: pipeline-builder -->
-- **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1331](https://github.com/alfredoperez/speckit-companion/issues/1331)) <!-- area: spec-viewer -->
-- **Calmer pages.** Long sections fold, each check is ==one line that opens==, and the footer says what it runs, such as **Run plan**. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
-- **A kinder Workflow Builder.** **Undo** brings back a removed hook, ==unsaved text asks before it goes==, and a help button explains every mark. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
-- **Shorter bug and idea forms.** The folder name comes from your text, ==one line says where it saves==, and **Change** lets you edit it. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: spec-viewer -->
-- **A clearer Project setup.** Each row says ==what it does==, a search names the other tabs that match, and assistants show their logos. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: pipeline-builder -->
-- **One word for one thing.** The sidebar and the pages use ==the same status words==, dates and counts, such as **3 of 5**. ([#1339](https://github.com/alfredoperez/speckit-companion/issues/1339)) <!-- area: sidebar -->
+- **Meet the new mascot.** The same fluffy moss creature greets you ==in every place==, from the Marketplace icon to the sidebar. ([#1345](https://github.com/alfredoperez/speckit-companion/pull/1345)) <!-- area: sidebar -->
+- **Four templates to pick from.** **New workflow** lists Default, Turbo, Guided and Classic, and a workflow you already saved builds as before. ([#1338](https://github.com/alfredoperez/speckit-companion/pull/1338)) <!-- area: pipeline-builder -->
+- **Turbo's documents read as finished.** A spec that leaves out independent tests on purpose no longer shows a warning under every story. ([#1336](https://github.com/alfredoperez/speckit-companion/pull/1336)) <!-- area: spec-viewer -->
+- **Calmer pages.** Long sections fold, each check is ==one line that opens==, and the footer says what it runs, such as **Run plan**. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: spec-viewer -->
+- **A kinder Workflow Builder.** **Undo** brings back a removed hook, ==unsaved text asks before it goes==, and a help button explains every mark. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: pipeline-builder -->
+- **Shorter bug and idea forms.** The folder name comes from your text, ==one line says where it saves==, and **Change** lets you edit it. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: spec-viewer -->
+- **A clearer Project setup.** Each row says ==what it does==, a search names the other tabs that match, and assistants show their logos. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: pipeline-builder -->
+- **One word for one thing.** The sidebar and the pages use ==the same status words==, dates and counts, such as **3 of 5**. ([#1343](https://github.com/alfredoperez/speckit-companion/pull/1343)) <!-- area: sidebar -->
+
+### Fixed
+
+- **Escape closes the search box first.** A new spec, bug or idea, or a comment you're writing, ==stays open with your text==. ([#1350](https://github.com/alfredoperez/speckit-companion/pull/1350)) <!-- area: create-spec -->
 
 ## [0.44.0] - 2026-12-27
 

@@ -53,6 +53,10 @@ class RequestTests(RecordTests):
         self.assertEqual(self.ctx()["request"], "first")
         self.assertIn("Kept the request already stored", result.stdout)
 
+    def test_the_words_a_run_adds_are_not_the_persons(self):
+        self.write("--request", "-", stdin="/speckit-companion-auto Show it.\nKeep it small.\nunattended: true\n")
+        self.assertEqual(self.ctx()["request"], "Show it.\nKeep it small.")
+
     def test_a_blank_request_is_not_stored(self):
         self.write("--request", "-", stdin="  \n ")
         path = self.spec / ".spec-context.json"

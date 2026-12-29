@@ -1,4 +1,5 @@
 import { useRef, useEffect, useState } from 'preact/hooks';
+import { escapeIsForFind } from '../../shared/findBox';
 import type { LineType } from '../types';
 import { getContextActions } from '../editor/lineActions';
 
@@ -40,7 +41,7 @@ export function InlineEditor(props: InlineEditorProps) {
     };
 
     const handleKeydown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') onCancel();
+        if (e.key === 'Escape' && !escapeIsForFind(e)) onCancel();
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
             submitDraft();

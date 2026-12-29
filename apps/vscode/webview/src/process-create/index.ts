@@ -6,6 +6,7 @@ import {
     type ProcessCreateKind,
     type ProcessCreateToExtension,
 } from '../../../src/protocol/processCreate';
+import { escapeIsForFind } from '../shared/findBox';
 import { isMacPlatform } from '../spec-editor/submitGate';
 import { canSend, hasTypedText, isOverLimit, slugCaret, slugProblem, typingSlug, type CreateForm } from './gate';
 
@@ -190,7 +191,7 @@ function setupEventListeners(): void {
             event.preventDefault();
             submit();
         }
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !escapeIsForFind(event)) {
             event.preventDefault();
             if (!isSubmitting) {
                 cancelWithConfirm();

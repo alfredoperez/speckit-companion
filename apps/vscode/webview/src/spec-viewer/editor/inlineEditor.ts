@@ -4,6 +4,7 @@
  */
 
 import { render, h } from 'preact';
+import { escapeIsForFind } from '../../shared/findBox';
 import type { VSCodeApi } from '../types';
 import { detectLineType } from './lineActions';
 import { addRefinement, addRefinementForRow } from './refinements';
@@ -128,7 +129,7 @@ export function showInlineEdit(lineEl: HTMLElement | null, lineNum: number, cont
             }
             contentEl.innerHTML = originalHtml;
         }
-        if (e.key === 'Escape') contentEl.innerHTML = originalHtml;
+        if (e.key === 'Escape' && !escapeIsForFind(e)) contentEl.innerHTML = originalHtml;
     });
 
     input.addEventListener('blur', () => {

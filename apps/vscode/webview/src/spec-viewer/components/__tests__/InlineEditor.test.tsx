@@ -175,4 +175,18 @@ describe('InlineEditor — answering an open question', () => {
         expect(onCancel).toHaveBeenCalled();
         expect(onSubmit).not.toHaveBeenCalled();
     });
+
+    it('keeps the words when Escape closes the find box', async () => {
+        const onCancel = jest.fn();
+        const host = mount(answerProps({ onCancel }));
+        const press = (key: string, held = {}) => textarea(host).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...held }));
+
+        await type(host, 'half an answer');
+        press('f', { ctrlKey: true, metaKey: true });
+        press('Escape');
+        expect(onCancel).not.toHaveBeenCalled();
+
+        press('Escape');
+        expect(onCancel).toHaveBeenCalledTimes(1);
+    });
 });

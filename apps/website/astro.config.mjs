@@ -187,7 +187,7 @@ export default defineConfig({
             { label: 'Introduction', slug: 'docs' },
             { label: 'Install', slug: 'docs/install' },
             { label: 'Quickstart', slug: 'docs/start/your-first-spec' },
-            { label: "What's new in 0.44", slug: 'docs/whats-new/0-44' },
+            { label: "What's new in 0.45", slug: 'docs/whats-new/0-45' },
           ],
         },
         {

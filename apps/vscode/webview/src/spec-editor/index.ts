@@ -14,6 +14,7 @@ import type {
     WorkflowDefinition
 } from './types';
 import { promptFromDataset } from '../../../src/protocol/installBannerBody';
+import { escapeIsForFind } from '../shared/findBox';
 import { canSubmit, isOverLimit, shouldShowCharCount, isMacPlatform, MAX_CHARS, projectWorkflowLine } from './submitGate';
 
 // Get VS Code API
@@ -437,7 +438,7 @@ function setupEventListeners(): void {
         }
 
         // Escape to cancel
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !escapeIsForFind(e)) {
             e.preventDefault();
             cancel();
         }

@@ -51,9 +51,16 @@ await page.waitForSelector('.next-title:has-text("finished")');
 await page.waitForSelector('.dossier-intent');
 await shot(page, 'board-completed-overview');
 // The Copilot app page opens with this one: the list beside a finished spec and its Overview.
-await page.setViewportSize({ width: 1208, height: 1034 });
-await shot(page, 'board-overview-tall');
-await page.setViewportSize(opts.viewport);
+// Its own page: a picture taken right after a resize can come out as tiles of the old size.
+const tall = await browser.newPage({ ...opts, viewport: { width: 1208, height: 1034 } });
+await tall.goto(board.url);
+await tall.waitForSelector('.spec-card');
+await tall.click('[data-filter="all"]');
+await tall.click('.spec-card[data-id="specs/041-profile-photo-upload"]');
+await tall.waitForSelector('.next-title:has-text("finished")');
+await tall.waitForSelector('.dossier-intent');
+await shot(tall, 'board-overview-tall');
+await tall.close();
 // The board in a panel dragged narrow: one pane at a time, the list and then the spec.
 const narrow = await browser.newPage({ ...opts, viewport: { width: 420, height: 760 } });
 await narrow.goto(board.url);
