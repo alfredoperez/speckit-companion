@@ -1,5 +1,16 @@
 # speckit-viewer
 
+## 0.45.0
+
+### Minor Changes
+
+- f1d1e01: Sections with a count fold, id columns fit their widest id, and dates read as "Oct 9, 2026". A code note can name the word it explains (`` pin 3 `word`: note ``), a diff shows each file in its own tab with the code colours of that file, counts read "3 of 5", and a project tree marks deleted files. The tasks page names only the next task, and each check on the Overview is one line that opens.
+- 6a3be33: The Overview names the workflow that ran and says when a search found no earlier spec. The spec context has an optional `workflow_name` and `no_earlier_spec`, and the viewer state an optional `workflowName` and `noEarlierSpec`. A record without them draws as before.
+
+### Patch Changes
+
+- cfd06bc: A spec where no story has an independent test no longer shows "No independent test written." under each one.
+
 ## 0.44.0
 
 ### Minor Changes
