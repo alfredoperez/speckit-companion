@@ -444,6 +444,16 @@
       "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
       "commit": "1efe049c5",
       "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Changelog voice and links",
+      "command": "npx jest apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "result": "Snapshots:   0 total · Time:        1.463 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "991cf5d6f",
+      "tree": "b83172795d01b39b6259dcf79b649d25cea2f2a2"
     }
   ],
   "concerns": [
@@ -479,5 +489,6 @@
       "added": [],
       "completed": true
     }
-  ]
+  ],
+  "prUrl": "https://github.com/alfredoperez/speckit-companion/pull/1349"
 }
