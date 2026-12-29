@@ -20,6 +20,10 @@ All notable changes to this project will be documented in this file.
 - **A clearer Project setup.** Each row says ==what it does==, a search names the other tabs that match, and assistants show their logos. ([#1342](https://github.com/alfredoperez/speckit-companion/pull/1342)) <!-- area: pipeline-builder -->
 - **One word for one thing.** The sidebar and the pages use ==the same status words==, dates and counts, such as **3 of 5**. ([#1343](https://github.com/alfredoperez/speckit-companion/pull/1343)) <!-- area: sidebar -->
 
+### Fixed
+
+- **Escape closes the search box first.** In **New Spec**, **New Bug** and **New Idea**, the form ==stays open with your text==. ([#1350](https://github.com/alfredoperez/speckit-companion/pull/1350)) <!-- area: create-spec -->
+
 ## [0.44.0] - 2026-12-27
 
 Set up a project in one window, answer a plan on the page, and read bugs and ideas at a glance. Everything, with pictures: [What's new in 0.44](https://speckit-companion.dev/docs/whats-new/0-44).

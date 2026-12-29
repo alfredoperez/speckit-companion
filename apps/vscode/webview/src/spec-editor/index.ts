@@ -14,6 +14,7 @@ import type {
     WorkflowDefinition
 } from './types';
 import { promptFromDataset } from '../../../src/protocol/installBannerBody';
+import { escapeIsForFind } from '../shared/findBox';
 import { canSubmit, isOverLimit, shouldShowCharCount, isMacPlatform, MAX_CHARS, projectWorkflowLine } from './submitGate';
 
 // Get VS Code API
@@ -424,6 +425,8 @@ function setupEventListeners(): void {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
+        if (escapeIsForFind(e)) return;
+
         // Ctrl/Cmd + Enter to submit
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();

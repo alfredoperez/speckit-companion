@@ -565,7 +565,14 @@ async function ownWindow(names, options, arrange, run) {
     try {
         const facts = arrange(project);
         await launch({ ...project, project: facts?.open ?? project.project }, options);
-        await page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first().click({ force: true, timeout: 120000 });
+        const icon = page.locator('.activitybar a.action-label[aria-label^="SpecKit"]').first();
+        await icon.click({ force: true, timeout: 120000 });
+        // A click that lands while the window still starts can open nothing.
+        const opened = page.locator('.activitybar .action-item.checked a.action-label[aria-label^="SpecKit"]');
+        if (!(await opened.waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false))) {
+            console.log(`note ${names[0]}: the SpecKit icon needed a second click`);
+            await icon.click({ force: true });
+        }
         await run(project, facts);
     } catch (error) {
         // A window that never opened fails its own steps, and the rest of the run goes on.
@@ -4204,8 +4211,16 @@ try {
         await shot('find-new-spec');
         await closeFind();
         await page.waitForTimeout(800);
+        const asked = () => page.locator('.monaco-dialog-box').count();
+        if (await asked()) throw new Error('Escape in the find box asked to discard the spec');
+        // Finding a word can move the focus into the form, so Escape pressed there must close the box too.
+        await finds(area, 'mute');
+        await area.click();
+        await closeFind();
+        await page.waitForTimeout(800);
+        if (await asked()) throw new Error('Escape in the form, with the find box open, asked to discard the spec');
         if ((await area.inputValue()) !== text) throw new Error('the text is gone');
-        return 'open and intact, empty and with text';
+        return 'open and intact, empty and with text, with the focus in the box and in the form';
     }, { needs: 'fixtures', check: true });
 
     await step('new-spec-cancel', 'Cancel in New Spec asks before it drops typed text, keeps it when you stay, and closes on Discard', async () => {
