@@ -9,6 +9,7 @@
  */
 
 import { Menu, MenuOption } from './Menu';
+import { NodeFacts } from './NodeFacts';
 import { SidePanel } from './SidePanel';
 import { MovePlaces, MoveTarget } from './moves';
 import { useState } from 'preact/hooks';
@@ -54,14 +55,6 @@ interface Props {
     /** Hand the whole step to one document. Offered on a step's frame only. */
     onReplaceStep?: () => void;
 }
-
-/** What each kind of node does, in words a reader has. */
-const KIND_MEANS: Record<string, string> = {
-    investigate: 'Reads context, writes no file',
-    author: 'Writes a document',
-    gate: 'A check: it can stop the run or skip ahead',
-    control: 'Sets up, chooses what runs next, or finishes',
-};
 
 /** Up or down, still there at an end so the reason can be read. */
 function MoveButton({ direction, moves, onMove }: {
@@ -235,71 +228,31 @@ export function Inspector(props: Props) {
                 </button>
             </>}
         >
-            <dl class="pb-facts">
-                <dt>Does</dt>
-                <dd>{frame ? 'Opens the step: every node runs under it' : KIND_MEANS[node.kind] ?? 'Part of the step'}</dd>
-
-                {node.writes.length > 0 && (
-                    <>
-                        <dt>Writes</dt>
-                        <dd class="pb-facts-mono">{node.writes.join(', ')}</dd>
-                    </>
-                )}
-                {/* Files the size budget can fold away. The board draws them and
-                    this pane did not, so a node read as writing less here than
-                    it does on the card beside it. */}
-                {node.mayWrite.length > 0 && (
-                    <>
-                        <dt>Writes sometimes</dt>
-                        <dd class="pb-facts-mono">{node.mayWrite.join(', ')}</dd>
-                    </>
-                )}
-                {node.reads.length > 0 && (
-                    <>
-                        <dt>Needs</dt>
-                        <dd class="pb-facts-mono">{node.reads.join(', ')}</dd>
-                    </>
-                )}
-                <dt>Order</dt>
-                {/* Dragging is pointer-only, so this row is the keyboard's. */}
-                <dd>{node.pinned ? `Can't move: ${node.pinned}` : (
-                    <>
-                        <MoveButton direction="up" moves={props.moves} onMove={props.onMove} />
-                        <MoveButton direction="down" moves={props.moves} onMove={props.onMove} />
-                        {props.onMoveToPhase && targets.length > 0 && (
-                            <Menu
-                                class="pb-order-move"
-                                trigger="Move to phase…"
-                                caret={false}
-                                align="right"
-                                floating
-                                title="Put this node in another phase of the step"
-                                options={targets.map(target => ({
-                                    id: target.phase,
-                                    label: target.phase,
-                                    note: target.joins === 'end'
-                                        ? 'Joins the end of it' : 'Joins the start of it',
-                                }))}
-                                onPick={phase => props.onMoveToPhase?.(phase)}
-                                defaultOpen={props.moveMenuOpen}
-                            />
-                        )}
-                    </>
-                )}</dd>
-
-                <dt>Source</dt>
-                <dd>
-                    {/* The path used to sit here in full and wrap over four
-                        lines — an absolute path nobody reads, taking more room
-                        than every other fact combined. "Open the file" is what
-                        it was for, and that is a button. */}
-                    <span title={node.source}>
-                        {node.replaced
-                            ? <><span class="pb-yours">yours</span>{' '}this project replaced it</>
-                            : 'Default'}
-                    </span>
-                </dd>
-            </dl>
+            <NodeFacts class="pb-facts" node={node}
+                does={frame ? 'Opens the step: every node runs under it' : undefined}
+                // Dragging is pointer-only, so this row is the keyboard's.
+                order={<>
+                    <MoveButton direction="up" moves={props.moves} onMove={props.onMove} />
+                    <MoveButton direction="down" moves={props.moves} onMove={props.onMove} />
+                    {props.onMoveToPhase && targets.length > 0 && (
+                        <Menu
+                            class="pb-order-move"
+                            trigger="Move to phase…"
+                            caret={false}
+                            align="right"
+                            floating
+                            title="Put this node in another phase of the step"
+                            options={targets.map(target => ({
+                                id: target.phase,
+                                label: target.phase,
+                                note: target.joins === 'end'
+                                    ? 'Joins the end of it' : 'Joins the start of it',
+                            }))}
+                            onPick={phase => props.onMoveToPhase?.(phase)}
+                            defaultOpen={props.moveMenuOpen}
+                        />
+                    )}
+                </>} />
 
             <div class="pb-doc">
                 <h3 class="pb-doc-label">

@@ -273,8 +273,8 @@ export function HookModal(props: Props) {
     const canAdd = mode === 'hook' ? ready
         : mode === 'node' ? Boolean(nodeCurrent)
             : Boolean(cleanName) && !stepProblem;
-    const missing = canAdd || editing ? ''
-        : mode === 'node' ? '' : mode === 'step' ? (cleanName ? '' : 'Name it first')
+    const missing = canAdd ? ''
+        : mode === 'node' ? 'Pick a node first' : mode === 'step' ? (cleanName ? '' : 'Name it first')
             : { skill: 'Pick a skill first', node: 'Pick a file first',
                 prompt: 'Write the instruction first', command: 'Type the command first' }[hookType];
 

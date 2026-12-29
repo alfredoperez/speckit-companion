@@ -307,7 +307,7 @@ describe('the Move to phase… list in a narrow panel', () => {
     it('scrolls the whole inspector when it is stacked under the board', () => {
         const css = readFileSync(
             join(__dirname, '..', '..', '..', 'styles', 'pipeline-builder.css'), 'utf8');
-        const narrow = css.slice(css.lastIndexOf('@container builder (max-width: 860px)'));
+        const narrow = css.slice(css.indexOf('@container builder (max-width: 860px) {\n    .builder-body { flex-direction: column; }'));
         const pane = /\n {4}\.pb-inspector \{([^}]*grid-template-rows[^}]*)\}/.exec(narrow)?.[1] ?? '';
         expect(pane).toMatch(/overflow-y:\s*auto/);
         expect(pane).not.toMatch(/minmax\(0/);

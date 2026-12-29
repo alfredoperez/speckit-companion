@@ -44,7 +44,7 @@ export const SYSTEM_RULE = 'If the user only asks to open the SpecKit Companion 
 export const CANVAS_DESCRIPTION = 'A live board of every spec: its specify → plan → tasks → implement pipeline, task progress and run history, with a button that runs the next step. When the user only asks to open it, show it and stop: do not read, test or implement any spec until they ask.';
 
 export function openStatus(active, total) {
-    return `${active} active · ${total} specs. ${OPEN_NOTE}`;
+    return `${active} active · ${total} spec${total === 1 ? '' : 's'}. ${OPEN_NOTE}`;
 }
 
 /** Which commands the board can offer for this workspace's command set. */
@@ -183,7 +183,7 @@ export function specifyChoices(root) {
         installCommand: installed ? null : INSTALL_COMMAND,
         default: installed ? 'companion' : 'speckit',
         choices: [
-            { id: 'companion', label: 'Companion', available: installed, reason: installed ? null : needs },
+            { id: 'companion', label: 'SpecKit Companion', available: installed, reason: installed ? null : needs },
             { id: 'speckit', label: 'Spec Kit', available: true, reason: null },
             { id: 'auto', label: 'Auto', available: installed, reason: installed ? null : needs },
         ],

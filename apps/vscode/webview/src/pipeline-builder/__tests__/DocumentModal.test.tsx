@@ -130,11 +130,14 @@ describe('the document a node writes', () => {
         expect(cancelled()).toBe(2);
     });
 
-    it('asks before a click outside drops a pick, and closes only on Discard', async () => {
-        const { host, saved, cancelled } = open();
+    it('asks before a click outside or a project switch drops a pick, and closes only on Discard', async () => {
+        const onDraft = jest.fn();
+        const { host, saved, cancelled } = open({ onDraft });
         await expand(host, 'Summary');
+        expect(onDraft).not.toHaveBeenCalled();
         button(host, 'brief').click();
         await flush();
+        expect(onDraft).toHaveBeenLastCalledWith(true);
         host.querySelector<HTMLElement>('.pb-modal-scrim')!.click();
         await flush();
         expect(cancelled()).toBe(0);

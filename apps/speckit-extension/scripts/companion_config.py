@@ -331,7 +331,7 @@ def load_config(path: str):
             raise ValueError("top level must be a mapping")
         return cfg, []
     except Exception as exc:  # noqa: BLE001 — any parse failure degrades to defaults
-        return {}, [f"malformed companion.yml ({exc}); using shipped defaults"]
+        return {}, [f"malformed companion.yml ({exc}); using the defaults"]
 
 
 #: The node-hook / recipe config, relative to a project root.
@@ -484,7 +484,7 @@ def validate_reads(active_meta: dict, stands_in: dict = None):
         for dep in reads or []:
             if dep not in active:
                 raise ConfigError(
-                    f"node '{node_id}' reads dropped node '{dep}' — recipe broke the pipeline"
+                    f"node '{node_id}' reads dropped node '{dep}', which has to stay in the step"
                 )
 
 

@@ -148,6 +148,7 @@ await build({
             "export { resolveLedgerRefs } from './packages/viewer/src/view/resolveRefs';",
             "export { navState } from './packages/viewer/src/view/signals';",
             "export { slugForId } from './packages/viewer/src/core/markdown/ledger/primitives';",
+            "export { formatAbsolute, formatRelativeTime } from './packages/viewer/src/core/relativeTime';",
         ].join('\n'),
         resolveDir: absWorkingDir,
         loader: 'ts',

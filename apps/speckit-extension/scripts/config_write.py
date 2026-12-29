@@ -95,7 +95,7 @@ def set_nodes(text: str, command: str, nodes: list) -> str:
     inline. Everything else in the file is untouched.
     """
     if not nodes:
-        raise ConfigWriteError("refusing to write an empty node list — that is not a pipeline")
+        raise ConfigWriteError("refusing to write an empty node list — a step needs at least one")
 
     lines = text.splitlines()
     trailing_newline = text.endswith("\n") or not text
@@ -470,7 +470,7 @@ def check_hook_target(project_root: str, command: str, anchor: str, boundary: st
         plan, _warnings = build.plan_build(build.load_config(project_root))
     except Exception as err:  # noqa: BLE001 — any failure to read is a refusal here
         raise ConfigWriteError(
-            f"the pipeline could not be read, so the hook was not moved: {err}") from err
+            f"the workflow could not be read, so the hook was not moved: {err}") from err
     entry = plan.get(command)
     if entry is None:
         raise ConfigWriteError(f"there is no step called {command}")
@@ -1214,7 +1214,7 @@ def check_template_section(project_root: str, command: str, heading: str,
         if not tr.find_fragment(fragment, fragments_dir):
             known = ", ".join(f["name"] for f in tr.shipped_fragments()) or "none"
             raise ConfigWriteError(
-                f"no fragment called '{fragment}' — shipped ones are: {known}")
+                f"no fragment called '{fragment}' — the ones to pick from: {known}")
 
 
 def use_phases_in_force(project_root: str, command: str, pending: list = None, config: dict = None) -> None:
@@ -1542,7 +1542,7 @@ def main() -> int:
             save_config(path, set_template_section(
                 read_config(path), args.command, args.template_section,
                 args.fragment or None))
-            where = f"uses {args.fragment}" if args.fragment else "back to the shipped one"
+            where = f"uses {args.fragment}" if args.fragment else "back to the default"
             print(f"[config] {args.command}: '{args.template_section}' {where}")
             return 0
 

@@ -764,6 +764,7 @@ var isDiff = (language) => /^(?:diff|patch)$/i.test(language ?? "");
 var OLD_NAME = /^--- (.+)$/;
 var NEW_NAME = /^\+\+\+ (.+)$/;
 var HUNK = /^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@/;
+var GIT_NOTE = /^(?:diff --git|index|old mode|new mode|new file mode|deleted file mode|similarity index|rename from|rename to) /;
 function fileHeaders(lines) {
   const headers = [];
   let remaining = 0;
@@ -782,20 +783,27 @@ function fileHeaders(lines) {
 function diffHtml(code) {
   const lines = code.split("\n");
   const headers = fileHeaders(lines);
-  const labels = new Set(headers.flatMap((index2) => [index2, index2 + 1]));
-  const header = headers.length === 1 ? headers[0] : void 0;
+  if (!headers.length) return fileHtml(lines);
+  const starts = headers.map((header, index2) => {
+    if (index2 === 0) return 0;
+    let start = header;
+    while (GIT_NOTE.test(lines[start - 1])) start--;
+    return start;
+  });
+  return headers.map((header, index2) => fileHtml(lines.slice(starts[index2], starts[index2 + 1]), header - starts[index2])).join("");
+}
+function fileHtml(lines, header) {
   const names = header === void 0 ? [] : [lines[header + 1], lines[header]];
   const path = names.map((line) => line.slice(4).split("	")[0].trim()).find((name) => name !== "/dev/null")?.replace(/^[ab]\//, "");
-  const body = `<code class="rp-diff">${diffLines(lines, labels, Boolean(path))}</code>`;
-  if (!path) return body;
+  if (!path) return `<code class="rp-diff">${diffLines(lines, header)}</code>`;
   const cut = path.lastIndexOf("/") + 1;
   const folder = cut > 1 ? ` <span class="code-tab__folder">${escapeHtml(path.slice(0, cut - 1))}</span>` : "";
-  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span>${body}`;
+  const extension = /\.([A-Za-z0-9]+)$/.exec(path)?.[1];
+  return `<span class="code-tabs"><span class="code-tab"><span class="codicon codicon-file" aria-hidden="true"></span>${escapeHtml(path.slice(cut))}${folder}</span><span class="code-tabs__kind">diff</span></span><code class="rp-diff"${extension ? ` data-language="${extension}"` : ""}>${diffLines(lines.filter((_4, index2) => index2 !== header && index2 !== header + 1))}</code>`;
 }
-function diffLines(lines, labels, hideLabels) {
+function diffLines(lines, header) {
   return lines.map((line, index2) => {
-    const name = labels.has(index2);
-    if (name && hideLabels) return "";
+    const name = header !== void 0 && (index2 === header || index2 === header + 1);
     const sign = !name && /^[+\- ]/.test(line) ? line[0] : "";
     const tone = sign === "+" ? " rp-diff__line--add" : sign === "-" ? " rp-diff__line--del" : "";
     return `<span class="rp-diff__line${tone}"><span class="rp-diff__sign">${sign}</span>${escapeHtml(line.slice(sign.length))}</span>`;

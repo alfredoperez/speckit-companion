@@ -4,6 +4,7 @@ import { PipelinePreset } from '../../../src/protocol/pipeline';
 import { isDarkTheme } from './AssistantLogo';
 import { useModal } from './useModal';
 import { useLeave } from './Leave';
+import { useDraft } from './useDraft';
 
 interface Props {
     /** Workflow names already in use, `shipped` among them. */
@@ -13,6 +14,8 @@ interface Props {
     /** The workflow in force, offered as a start when it is a saved one. */
     active: string;
     presets: PipelinePreset[];
+    /** Typed text here is not saved yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onCancel: () => void;
     /** `from` is `shipped`, `this`, a saved workflow, or `preset:<name>`, as the writer reads it. */
     onCreate: (name: string, from: string) => void;
@@ -78,12 +81,13 @@ function Details({ start }: { start: Start }) {
     );
 }
 
-export function NewWorkflowModal({ taken, hasProject, active, presets, onCancel, onCreate }: Props) {
+export function NewWorkflowModal({ taken, hasProject, active, presets, onDraft, onCancel, onCreate }: Props) {
     const box = useRef<HTMLDivElement>(null);
     const saved = active && active !== 'shipped' ? active : '';
     const [name, setName] = useState('');
     const [from, setFrom] = useState(saved || (hasProject ? 'this' : 'shipped'));
     const { leave, leaveBar } = useLeave(Boolean(name.trim()), onCancel);
+    useDraft(Boolean(name.trim()), onDraft);
     useModal(box, leave, 'input');
 
     const clean = name.trim();

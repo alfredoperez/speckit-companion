@@ -16,7 +16,7 @@ function row({ root, name, buildState }: BuilderProject, project: string): MenuO
     return {
         id: root,
         label: name,
-        note: buildState ? 'SpecKit Companion' : 'Stock Spec Kit',
+        note: buildState ? 'SpecKit Companion' : 'Spec Kit',
         checked: root === project,
         trail: waiting ? 'not built' : buildState && 'built',
         waiting,

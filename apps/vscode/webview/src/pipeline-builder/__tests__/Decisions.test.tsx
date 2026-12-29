@@ -87,7 +87,7 @@ describe('the decision pane edits where each verdict routes', () => {
         const restored: string[] = [];
         const host = mount(
             <DecisionForm step={step()} decision={DECISION} skippable={SKIPPABLE}
-                changed={[]} onCancel={noop}
+                changed={[]} savesTo="companion.yml" onCancel={noop}
                 onSave={(verdict, folds, warns) => saved.push([verdict, folds, warns])}
                 onRestore={verdict => restored.push(verdict)}
                 {...over} />,
@@ -124,10 +124,14 @@ describe('the decision pane edits where each verdict routes', () => {
         expect(offered).not.toContain('specify');
     });
 
-    it('saves nothing until something changes', () => {
+    it('saves nothing until something changes, and says why', async () => {
         const { host } = open();
         const save = row(host, 0).querySelector<HTMLButtonElement>('.pb-action--primary');
         expect(save?.disabled).toBe(true);
+        expect(row(host, 0).textContent).toContain('Nothing changed yet');
+        boxes(host, 0)[2].click();
+        await flush();
+        expect(row(host, 0).textContent).not.toContain('Nothing changed yet');
     });
 
     it('sends both halves of the routing, in run order', async () => {
@@ -167,8 +171,10 @@ describe('the decision pane edits where each verdict routes', () => {
     });
 
     it('says the answers come from the node, not from here', () => {
-        const { host } = open();
-        expect(host.textContent).toContain('companion.yml');
+        const { host } = open({ savesTo: 'workflows/lean.yml' });
+        expect(host.textContent).toContain('Writes to workflows/lean.yml.');
+        expect(host.textContent).not.toContain('companion.yml');
+        expect(open({ savesTo: undefined }).host.textContent).toContain('The Default workflow can\'t be edited.');
         expect(host.textContent).toContain('not what can be answered');
     });
 });

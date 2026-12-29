@@ -27,6 +27,8 @@ interface Props {
     skippable: string[];
     /** `node.verdict` for each verdict this project has already changed. */
     changed: string[];
+    /** The file the routing is written to. None on the Default workflow, which cannot be edited. */
+    savesTo?: string;
     onCancel: () => void;
     onSave: (verdict: string, folds: string[], warns: string) => void;
     onRestore: (verdict: string) => void;
@@ -50,6 +52,7 @@ function Verdict({ node, verdict, skippable, yours, onDirty, onSave, onRestore }
 }) {
     const [folds, setFolds] = useState<string[]>(verdict.folds);
     const [warns, setWarns] = useState(verdict.warns);
+    const reason = `pb-verdict-${verdict.name}-reason`;
 
     // From the state as it stands, not from the render's copy of it. Preact
     // batches, so two boxes ticked before the re-render both read the same
@@ -109,9 +112,11 @@ function Verdict({ node, verdict, skippable, yours, onDirty, onSave, onRestore }
 
             <div class="pb-form-actions">
                 <button class="pb-action pb-action--primary" type="button" disabled={!dirty}
+                    aria-describedby={dirty ? undefined : reason}
                     onClick={() => onSave(ordered, warns)}>
                     Save routing
                 </button>
+                {!dirty && <span class="pb-modal-missing" id={reason}>Nothing changed yet</span>}
                 {yours && (
                     <button class="pb-action pb-action--remove" type="button"
                         onClick={onRestore}>Use the default routing</button>
@@ -122,7 +127,7 @@ function Verdict({ node, verdict, skippable, yours, onDirty, onSave, onRestore }
 }
 
 export function DecisionForm({
-    step, decision, skippable, changed, onCancel, onSave, onRestore, onDraft, leaving,
+    step, decision, skippable, changed, savesTo, onCancel, onSave, onRestore, onDraft, leaving,
 }: Props) {
     const open = useRef(new Set<string>()).current;
     const [dirty, setDirty] = useState(false);
@@ -158,8 +163,9 @@ export function DecisionForm({
                         />
                     ))}
                     <p class="pb-form-preview">
-                        Writes to <span class="pb-mono">companion.yml</span>. The answers
-                        themselves come from <span class="pb-mono">{decision.node}</span>,
+                        {savesTo ? <>Writes to <span class="pb-mono">{savesTo}</span>.</>
+                            : 'The Default workflow can\'t be edited. Switch to another one to save this.'}
+                        {' '}The answers themselves come from <span class="pb-mono">{decision.node}</span>,
                         so this changes where each one goes and not what can be answered.
                     </p>
                 </div>

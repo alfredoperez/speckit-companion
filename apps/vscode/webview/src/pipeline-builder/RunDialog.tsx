@@ -2,6 +2,7 @@
 import { useRef, useState } from 'preact/hooks';
 import type { RunInput, SetupItem } from '../../../src/protocol/setup';
 import { useLeave } from './Leave';
+import { useDraft } from './useDraft';
 import { useModal } from './useModal';
 
 /** The command as a person would type it; the text itself travels in a file. */
@@ -32,15 +33,19 @@ function Field({ input, value, onInput }: { input: RunInput; value: string; onIn
     );
 }
 
-export function RunDialog({ item, onRun, onCancel }: {
+export function RunDialog({ item, onDraft, onRun, onCancel }: {
     item: SetupItem;
+    /** What was typed is not used yet, or no longer waits. */
+    onDraft?: (open: boolean) => void;
     onRun: (values: Record<string, string>) => void;
     onCancel: () => void;
 }) {
     const box = useRef<HTMLDivElement>(null);
     const inputs = item.inputs ?? [];
     const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(inputs.map(input => [input.name, input.initial])));
-    const { leave, leaveBar } = useLeave(inputs.some(input => values[input.name] !== input.initial), onCancel);
+    const typed = inputs.some(input => values[input.name] !== input.initial);
+    const { leave, leaveBar } = useLeave(typed, onCancel);
+    useDraft(typed, onDraft);
     useModal(box, leave);
     const missing = inputs.find(input => input.required && !values[input.name].trim());
     return (

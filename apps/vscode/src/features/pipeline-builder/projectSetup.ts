@@ -130,10 +130,10 @@ function bundles(root: string): SetupItem[] {
 }
 
 function presets(root: string, catalog: SetupCatalog | undefined, cli: string): SetupItem[] {
-    return readSpecPresets(root).map((preset, _, all) => {
+    return readSpecPresets(root).map(preset => {
         const replaces = preset.items
             .map(item => (item.strategy === 'replace' ? item.replaces : `${item.replaces} (${item.strategy})`)).join(', ');
-        const priority = `${preset.priority}${all.length > 1 ? ' (lower wins)' : ''}`;
+        const priority = `${preset.priority} (lower wins)`;
         return {
             id: preset.id, name: preset.name || preset.id, version: preset.version, description: preset.description, author: '',
             enabled: preset.enabled, facts: facts(tally(preset.items.length, 'file'), `priority ${priority}`),
@@ -177,8 +177,11 @@ export function readInstalled(root: string, catalogs?: SetupCatalogs, cli = ''):
     return {
         extension: extensions(root).map(item => withLatest(item, catalogs?.extension)),
         bundle: bundles(root).map(item => {
-            const next = catalogs?.bundle.available.find(entry => entry.id === item.id)?.details ?? [];
-            return { ...withLatest(item, catalogs?.bundle), next: next.find(detail => detail.label === 'Brings')?.value };
+            const entry = [...catalogs?.bundle.available ?? [], ...catalogs?.bundle.listed ?? []].find(({ id }) => id === item.id);
+            return {
+                ...withLatest(item, catalogs?.bundle), description: entry?.description ?? '',
+                next: catalogs?.bundle.available.find(({ id }) => id === item.id)?.details.find(({ label }) => label === 'Brings')?.value,
+            };
         }),
         workflow: workflows(root, catalogs?.workflow),
         preset: presets(root, catalogs?.preset, cli),

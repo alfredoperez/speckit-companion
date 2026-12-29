@@ -237,8 +237,11 @@ describe('board page', { concurrency: false }, async () => {
         await page.click('#new-spec-toggle');
         assert.equal(await page.locator('#new-spec-workflow button').count(), 3);
         assert.equal(await page.getAttribute('#new-spec-workflow [aria-checked="true"]', 'role'), 'radio');
-        assert.equal((await page.locator('#new-spec-workflow [aria-checked="true"]').textContent()).trim(), 'Companion');
+        assert.equal((await page.locator('#new-spec-workflow [aria-checked="true"]').textContent()).trim(), 'SpecKit Companion');
         await page.click('#new-spec-workflow button:has-text("Spec Kit")');
+        await page.keyboard.press('Escape');
+        assert.equal(await page.locator('#new-spec').isVisible(), false, 'Escape works right after a pick');
+        await page.click('#new-spec-toggle');
         await page.fill('#new-spec-text', 'Show a footer count');
         await page.press('#new-spec-text', 'Escape');
         assert.equal(await page.locator('#new-spec').isVisible(), false);
@@ -280,7 +283,7 @@ describe('board page', { concurrency: false }, async () => {
             await stockPage.waitForSelector('.next');
             await stockPage.click('#new-spec-toggle');
             const states = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => [b.textContent.trim(), b.disabled, b.getAttribute('aria-disabled')]));
-            assert.deepEqual(states, [['Companion', true, 'true'], ['Spec Kit', false, null], ['Auto', true, 'true']]);
+            assert.deepEqual(states, [['SpecKit Companion', true, 'true'], ['Spec Kit', false, null], ['Auto', true, 'true']]);
             const looks = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => [getComputedStyle(b).opacity, getComputedStyle(b).cursor]));
             assert.deepEqual(looks, [['1', 'not-allowed'], ['1', 'pointer'], ['1', 'not-allowed']]);
             const focusable = await stockPage.locator('#new-spec-workflow button').evaluateAll(buttons => buttons.map(b => { b.focus(); return document.activeElement === b; }));
@@ -475,6 +478,7 @@ describe('board page', { concurrency: false }, async () => {
         mkdirSync(folder, { recursive: true });
         writeFileSync(join(folder, 'spec.md'), '# Feature Specification: Star\n\n## Requirements\n\n- **FR-001**: A todo MUST have a star, as D3 says and D41 does not.\n');
         writeFileSync(join(folder, 'research.md'), '# Research: Star\n\n## Decisions\n\n### D3: One field\n\n- **Decision**: a field\n- **Rationale**: small\n');
+        writeFileSync(join(folder, 'plan.md'), '# Plan: Star\n\n```ts sketch src/star.ts\nconst starred = a + b;\n```\npin 1 `a + b`: both must be set\n');
         const tasks = '# Tasks: Star\n\n## Phase 1: Data\n\n- [x] T001 [US1] Add the field\n\n## Phase 2: Screen\n\n- [ ] T002 [US2] Show it for FR-001\n- [ ] T003 [US2] Sort by it\n- [ ] T004 [US2] Count it\n';
         writeFileSync(join(folder, 'tasks.md'), tasks);
         const server = await createSpecServer({ root, send: async () => true });
@@ -487,6 +491,12 @@ describe('board page', { concurrency: false }, async () => {
             assert.equal(await tab.locator('li.task-item:visible').count(), 3);
             await tab.click('.lg-filter[data-lg-story=""]');
             assert.deepEqual(await tab.locator('.lg-bar').first().locator('.lg-seg').evaluateAll(segs => segs.map(s => getComputedStyle(s).flexGrow)), ['1', '3'], 'the bar is as long as what is done');
+            const drawn = (selector, name) => tab.locator(selector).first().evaluate((node, property) => getComputedStyle(node).getPropertyValue(property), name);
+            assert.match(await drawn('.lg-phase', '--sk-ledger-lane-id'), /^[\d.]+em$/, 'the phase column fits its label');
+            assert.equal(await tab.locator('.lg-phase-body').first().evaluate(node => parseFloat(getComputedStyle(node).marginLeft) > 0), true);
+            await tab.click('.tab:has-text("Plan")');
+            assert.deepEqual([await drawn('.code-pin', '--from'), await drawn('.code-pin', '--length')], ['16', '5'], 'the note points at its word');
+            await tab.click('.tab:has-text("Tasks")');
 
             await tab.click('.lg-phase[data-phase="1"] > summary');
             await tab.waitForFunction(() => document.querySelector('.lg-phase[data-phase="1"]').open);

@@ -62,7 +62,7 @@ class ARecipeReachesTheBuiltBody(unittest.TestCase):
         self.assertEqual(warnings, [])
         for command, entry in plan.items():
             self.assertEqual(entry["order"], assemble.default_order(command))
-            self.assertEqual(build.describe(command, entry).split(": ", 1)[1], "shipped default")
+            self.assertEqual(build.describe(command, entry).split(": ", 1)[1], "default")
 
 
 class ARebuildIsIdentical(unittest.TestCase):

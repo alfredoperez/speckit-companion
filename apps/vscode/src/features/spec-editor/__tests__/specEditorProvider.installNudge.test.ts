@@ -21,7 +21,7 @@ jest.mock('../../../ai-providers/aiProvider', () => ({
 import { buildWorkflowChoices } from '../../workflows';
 
 const BUILDER_CHOICES = [
-    { name: 'speckit', displayName: 'SpecKit', description: 'Standard SpecKit workflow', installed: true, entryCommand: 'speckit.specify' },
+    { name: 'speckit', displayName: 'Spec Kit', description: 'Standard Spec Kit workflow', installed: true, entryCommand: 'speckit.specify' },
     { name: 'companion', displayName: 'SpecKit Companion', description: 'specs 28% shorter, 76% with Turbo', installed: false, supportsAuto: true, entryCommand: 'speckit.companion.specify' },
 ];
 

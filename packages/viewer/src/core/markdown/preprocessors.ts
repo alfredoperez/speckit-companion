@@ -192,7 +192,7 @@ export function preprocessChecklist(markdown: string, source = markdown): string
             const rows = items.map(({ text, ok, tick }) => `<label class="ck-item"><input type="checkbox" class="ck-tick" ${tick}${ok ? ' checked' : ''}><span class="ck-box">${CHECK_SVG}</span><span class="ck-text">${parseInline(text)}</span></label>`);
             const said = intro.filter(Boolean).join(' ');
             const lead = said && `<p class="ck-intro">${parseInline(said)}</p>`;
-            out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group.name)}</span><span class="ck-count">${items.filter((item) => item.ok).length}/${items.length}</span></div>${lead}${rows.join('')}</div>`);
+            out.push(`<div class="ck-group"><div class="ck-group-head"><span class="ck-name">${parseInline(group.name)}</span><span class="ck-count">${items.filter((item) => item.ok).length} of ${items.length}</span></div>${lead}${rows.join('')}</div>`);
         } else {
             out.push(...head, ...intro);
         }

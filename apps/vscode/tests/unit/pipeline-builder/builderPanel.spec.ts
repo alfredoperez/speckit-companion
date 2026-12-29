@@ -929,7 +929,7 @@ describe('a node that ships nowhere cannot be given back', () => {
 
         expect(fs.existsSync(ownNode('specify', 'specify-ours'))).toBe(true);
         expect(panel.__lastPosted('notice').text)
-            .toContain('not a node Companion ships');
+            .toContain('has no default version');
     });
 });
 
@@ -1310,7 +1310,7 @@ describe('a project that runs stock Spec Kit', () => {
 
         for (const ask of asks) {
             await panel.__receive(ask);
-            expect(panel.__lastPosted('notice').text).toContain('stock Spec Kit');
+            expect(panel.__lastPosted('notice').text).toContain('Spec Kit without Companion');
         }
 
         for (const write of [
@@ -1443,6 +1443,22 @@ describe('what the stock board can change', () => {
 
             await panel.__receive({ type: 'removeStockHook', step: 'implement', when: 'before', index: 1 });
             expect(fs.readFileSync(registry(), 'utf8')).toBe(start);
+        });
+
+        it('gives a removed hook back on Undo, and leaves a file edited since then alone', async () => {
+            await panel.__receive({ type: 'addStockHook', step: 'implement', when: 'after', hook: NOTE });
+            const withHook = fs.readFileSync(registry(), 'utf8');
+            const remove = { type: 'removeStockHook', step: 'implement', when: 'after', index: 0 };
+            await panel.__receive(remove);
+            const { token } = panel.__lastPosted('status').status.undo;
+            await panel.__receive({ type: 'undo', token });
+            expect(fs.readFileSync(registry(), 'utf8')).toBe(withHook);
+
+            await panel.__receive(remove);
+            fs.appendFileSync(registry(), '# by hand\n');
+            const edited = fs.readFileSync(registry(), 'utf8');
+            await panel.__receive({ type: 'undo', token });
+            expect(fs.readFileSync(registry(), 'utf8')).toBe(edited);
         });
 
         it('refuses an extension\'s hook, an unknown step and a broken file, writing nothing', async () => {

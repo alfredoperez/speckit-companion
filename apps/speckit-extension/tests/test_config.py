@@ -223,7 +223,7 @@ class UnsupportedSyntaxTests(unittest.TestCase):
         self.assertEqual(cfg, {})
         self.assertEqual(len(warnings), 1)
         self.assertIn("malformed companion.yml", warnings[0])
-        self.assertIn("using shipped defaults", warnings[0])
+        self.assertIn("using the defaults", warnings[0])
 
     def test_an_anchored_config_applies_nothing_at_all(self) -> None:
         cfg, _warnings = self._load(ANCHORED_CONFIG)

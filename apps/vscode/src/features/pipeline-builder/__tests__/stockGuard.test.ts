@@ -30,7 +30,7 @@ const ALLOWED: MessageType[] = [
     'runWorkflow', 'ignoreSpecs', 'changeSetup', 'showSetupTerminal', 'clearSetupChange',
     'selectStockWorkflow', 'runStockCommand', 'addStockHook', 'updateStockHook',
     'removeStockHook', 'installCompanion', 'readHookRuns', 'viewStockFile',
-    'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'draft', 'readProjects',
+    'overrideStockTemplate', 'removeStockOverride', 'selectProject', 'draft', 'readProjects', 'undo',
 ];
 
 describe('what the builder may do on a stock Spec Kit project', () => {
@@ -40,7 +40,7 @@ describe('what the builder may do on a stock Spec Kit project', () => {
             if (ALLOWED.includes(type)) {
                 expect(refusal).toBeNull();
             } else {
-                expect(refusal).toEqual(expect.stringContaining('stock Spec Kit'));
+                expect(refusal).toEqual(expect.stringContaining('Spec Kit without Companion'));
             }
         }
     });

@@ -130,7 +130,7 @@ export function withoutNode(step: PipelineStep, nodeId: string):
 
 /** Mirrors `WORKFLOWS_REL` / `SHIPPED_WORKFLOW` in build-pipeline.py. */
 const WORKFLOWS_REL = '.specify/companion/workflows';
-const SHIPPED_WORKFLOW = 'shipped';
+export const SHIPPED_WORKFLOW = 'shipped';
 
 /** What build-pipeline.py writes in place of an entry that names no extension. */
 const UNNAMED_EXTENSION = 'an extension';

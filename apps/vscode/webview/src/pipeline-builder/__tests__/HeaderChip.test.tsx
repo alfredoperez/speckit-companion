@@ -55,7 +55,7 @@ describe('the header is the name and the workflow', () => {
     it('says there is nothing to build on a project that has no configuration', () => {
         const host = mount(
             <Header graph={graph()} buildState="unconfigured" busy={false} {...HEAD} />);
-        expect(host.querySelector('.builder-state')?.textContent).toBe('Nothing to build');
+        expect(host.querySelector('.builder-state')?.textContent).toBe('No changes yet');
     });
 
     it('folds every other action into one menu', async () => {
@@ -514,7 +514,7 @@ describe('the first time a project opens the board', () => {
             <Header graph={graph({ firstRun: true })} buildState="unconfigured"
                 busy={false} {...HEAD} />);
         const said = host.querySelector('.builder-notice--info')?.textContent ?? '';
-        expect(said).toContain('Press a node to read or change it.');
+        expect(said).toContain('Start here: press a node on the board to read or change it.');
         expect(said).toContain('Changes are saved as you make them');
         expect(said).not.toContain('companion.yml');
     });

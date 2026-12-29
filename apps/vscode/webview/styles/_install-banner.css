@@ -53,12 +53,12 @@
 }
 
 .install-banner__btn--primary {
-    background: var(--sk-accent, var(--accent));
-    color: var(--sk-accent-ink, var(--accent-ink));
+    background: var(--sk-accent, var(--brand));
+    color: var(--sk-accent-ink, var(--brand-ink));
 }
 
 .install-banner__btn--primary:hover {
-    background: var(--sk-accent-hover, var(--accent-hover));
+    background: var(--sk-accent-hover, var(--brand-hover));
 }
 
 .install-banner__btn--link {

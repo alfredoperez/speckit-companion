@@ -723,6 +723,7 @@ describe('opening the canvas', () => {
     it('tells the agent the board is open and to wait, in the status the model reads', () => {
         const status = openStatus(4, 6);
         assert.match(status, /^4 active · 6 specs\. /);
+        assert.match(openStatus(1, 1), /^1 active · 1 spec\. /);
         assert.ok(status.endsWith(OPEN_NOTE));
         assert.match(OPEN_NOTE, /wait for the user's next instruction/);
         assert.match(OPEN_NOTE, /do not start any work/);

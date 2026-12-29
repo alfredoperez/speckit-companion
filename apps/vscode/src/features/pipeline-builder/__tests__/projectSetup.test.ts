@@ -42,6 +42,17 @@ describe('what a project has installed', () => {
         expect(readInstalled(root).bundle[0].details).toEqual([
             { label: 'Brings', value: 'extension bug 1.0.2, workflow bugfix 1.0.1' }, { label: 'Added', value: 'workflow bugfix 1.0.1' },
         ]);
+        const catalogs = unreadCatalogs();
+        const listed = [{ id: 'bugfix', name: 'Bug fix', version: '', description: 'Fixes a bug step by step', author: '', enabled: true, facts: '', details: [] }];
+        expect(readInstalled(root, { ...catalogs, bundle: { ...catalogs.bundle, listed } }).bundle[0].description).toBe('Fixes a bug step by step');
+    });
+
+    it('says which priority wins, with one preset too', () => {
+        write('presets/lean/preset.yml', 'preset: { id: lean, name: Lean, version: "1.0.0" }\nprovides: { templates: [{ type: template, name: spec-template, file: f.md }] }\n');
+        write('presets/.registry', { presets: { lean: { version: '1.0.0', enabled: true, priority: 3 } } });
+        const [lean] = readInstalled(root).preset;
+        expect(lean.facts).toContain('priority 3 (lower wins)');
+        expect(lean.details).toContainEqual({ label: 'Priority', value: '3 (lower wins)' });
     });
 
     it('offers a workflow only the changes Spec Kit would make to it', () => {

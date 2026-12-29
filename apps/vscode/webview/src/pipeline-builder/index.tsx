@@ -33,7 +33,7 @@ import { ExtraLanes, HookActions, HookOpen, StockHookDialogs } from './StockLane
 import { ProjectSetup } from './ProjectSetup';
 import { BrokenPipeline } from './BrokenPipeline';
 import {
-    Canvas, RemovedRow, hookHome, hooksAt, stockAt, withoutNode as withoutNodeOf,
+    Canvas, RemovedRow, SHIPPED_WORKFLOW, hookHome, hooksAt, stockAt, withoutNode as withoutNodeOf,
 } from './Canvas';
 import { NodeAction, NodePopover } from './NodePopover';
 import { Header } from './Header';
@@ -207,6 +207,17 @@ function App() {
         if (!open) { setLeavingTo(null); }
         onDraft(open);
     };
+    const modalDraft = useRef(false);
+    const onModalDraft = (open: boolean) => {
+        modalDraft.current = open;
+        onDraft(open || paneDraft.current);
+    };
+    // Project setup opens over a pane or a modal, so closing its dialog leaves their own unsaved text waiting.
+    const onSetupDraft = (open: boolean) => onDraft(open || paneDraft.current || modalDraft.current);
+    const undo = (token: string) => {
+        vscode.postMessage({ type: 'undo', token });
+        setStatus(null);
+    };
     const leave = (go: () => void) => { if (paneDraft.current) { setLeavingTo(() => go); } else { go(); } };
     const leaving = leavingTo && {
         onKeep: () => setLeavingTo(null),
@@ -316,6 +327,7 @@ function App() {
                 drawable: stock.workflows.map(workflow => workflow.id),
                 onDraw: id => { setNotice(null); vscode.postMessage({ type: 'selectStockWorkflow', id }); },
             } : undefined}
+            onDraft={onSetupDraft}
             onChange={request => vscode.postMessage({ type: 'changeSetup', ...request })}
             onShowTerminal={() => vscode.postMessage({ type: 'showSetupTerminal' })}
             onClearChange={() => vscode.postMessage({ type: 'clearSetupChange' })}
@@ -333,7 +345,7 @@ function App() {
     const registryActions: HookActions = {
         answer: { refusal: notice, written: wrote },
         narrow,
-        onDraft,
+        onDraft: onModalDraft,
         onSetHook: flip => {
             setNotice(null);
             vscode.postMessage({ type: 'setStockHook', ...flip });
@@ -359,6 +371,7 @@ function App() {
                 view={stock}
                 projectMenu={projectMenu}
                 status={status ?? (notice ? { tone: 'warning', text: notice } : null)}
+                onUndo={undo}
                 {...registryActions}
                 onInstallCompanion={() => vscode.postMessage({ type: 'installCompanion' })}
                 onOpenFile={path => vscode.postMessage({ type: 'openStockFile', path })}
@@ -501,10 +514,6 @@ function App() {
     const sheetOpen = Boolean(attachStep && attaching) || paneOpen || (narrow && Boolean(pop));
     // The bar carries the last write while it is up; the foot line otherwise.
     const barUp = !sheetOpen && needsBuild(buildState);
-    const undo = (token: string) => {
-        vscode.postMessage({ type: 'undo', token });
-        setStatus(null);
-    };
     // Matched on the property rather than through a selector, since a step is
     // named by whoever wrote the workflow.
     const showStep = (name: string) => {
@@ -643,7 +652,7 @@ function App() {
                         when={attaching.when}
                         choices={graph.choices}
                         editing={attaching.hook ?? null}
-                        onDraft={onDraft}
+                        onDraft={onModalDraft}
                         onCancel={() => setSide(null)}
                         onAttach={(a: Attachment, keepOpen: boolean) => {
                             if (!keepOpen) { setSide(null); }
@@ -750,6 +759,8 @@ function App() {
                                 .filter(s => s.inSequence && s.name !== step.name)
                                 .map(s => s.name)}
                             changed={step.changes.decisions}
+                            savesTo={graph.workflows.active === SHIPPED_WORKFLOW ? undefined
+                                : hookHome(graph.workflows.active).name}
                             onCancel={() => leave(() => setSide(null))}
                             onSave={(verdict, folds, warns) => send({
                                 type: 'setDecision', command: side.command,
@@ -773,6 +784,7 @@ function App() {
                             fragments={graph.choices.fragments}
                             savesTo={workflowLabel(graph.workflows.active)}
                             narrow={narrow}
+                            onDraft={onModalDraft}
                             onCancel={() => setSide(null)}
                             onSave={picks => {
                                 setSide(null);
@@ -791,6 +803,7 @@ function App() {
                         hasProject={graph.configured}
                         active={graph.workflows.active}
                         presets={graph.choices.presets}
+                        onDraft={onModalDraft}
                         onCancel={() => setSide(null)}
                         onCreate={(name, from) => {
                             setSide(null);

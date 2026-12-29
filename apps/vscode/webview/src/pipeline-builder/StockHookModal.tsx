@@ -48,6 +48,8 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
 
     const problem = commandProblem(command);
     const ready = Boolean(command.trim() && description.trim() && !problem);
+    const missing = !command.trim() ? 'Name the command first'
+        : problem || description.trim() ? '' : 'Say what it does first';
     const id = `pb-sh-${step}-${when}`;
 
     const submit = (event: Event) => {
@@ -147,8 +149,10 @@ export function StockHookModal({ step, label, when, editing, onDraft, onCancel, 
                                 Keep open to add another
                             </label>
                         )}
+                        {missing && <span class="pb-modal-missing" id={`${id}-missing`}>{missing}</span>}
                         <button type="button" class="pb-action pb-modal-cancel" onClick={onCancel}>Cancel</button>
-                        <button type="submit" class="pb-action pb-action--primary" disabled={!ready}>
+                        <button type="submit" class="pb-action pb-action--primary" disabled={!ready}
+                            aria-describedby={missing ? `${id}-missing` : undefined}>
                             {editing ? 'Save' : 'Add'}
                         </button>
                     </footer>

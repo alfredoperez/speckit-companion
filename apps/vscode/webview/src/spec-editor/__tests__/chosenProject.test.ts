@@ -132,12 +132,12 @@ it('starts on the window\'s project, and on the row\'s project when opened from 
 it('reloads Workflow and the install offer for the chosen project, and keeps the typed text', async () => {
     await openForm([api, web]);
     type('A checkout form');
-    expect(options('workflowChoices')).toEqual(['SpecKit', 'SpecKit Companion — install to enable']);
+    expect(options('workflowChoices')).toEqual(['Spec Kit', 'SpecKit Companion — install to enable']);
     expect(field('install-banner')).not.toBeNull();
 
     choose('projectChoices', web);
 
-    expect(options('workflowChoices')).toEqual(['SpecKit', 'SpecKit Companion']);
+    expect(options('workflowChoices')).toEqual(['Spec Kit', 'SpecKit Companion']);
     expect(field('install-banner')).toBeNull();
     expect(field<HTMLTextAreaElement>('specContent').value).toBe('A checkout form');
 });

@@ -281,8 +281,8 @@ describe('preprocessLedgerTasks', () => {
             '',
         ].join('\n');
         const out = preprocessLedgerTasks(md);
-        expect(out).toContain('Slice 1 - Reads the log</span> <span class="lg-chain-step-count">1/1');
-        expect(out).toContain('Slice 2 - Opens the chat</span> <span class="lg-chain-step-count">0/2');
+        expect(out).toContain('Slice 1 - Reads the log</span> <span class="lg-chain-step-count">1 of 1');
+        expect(out).toContain('Slice 2 - Opens the chat</span> <span class="lg-chain-step-count">0 of 2');
     });
 
     it('keeps the section as written when it is not a plain chain', () => {

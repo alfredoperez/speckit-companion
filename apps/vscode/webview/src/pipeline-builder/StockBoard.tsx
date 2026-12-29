@@ -23,6 +23,8 @@ export type StockOpen =
 interface Props extends HookActions {
     view: StockWorkflowView;
     status: PipelineStatus | null;
+    /** Take the last write back, by the token the status carries. */
+    onUndo: (token: string) => void;
     /** The open projects, when there are several. */
     projectMenu?: ProjectMenuProps;
     /** Open one of the files the board drew, by the path it was given. */
@@ -129,6 +131,10 @@ export function StockBoard(props: Props) {
                     <div class={`builder-notice builder-notice--${status.tone}`} role="status">
                         <StatusIcon tone={status.tone} />
                         <span>{status.text}{status.detail ? ` · ${status.detail}` : ''}</span>
+                        {status.undo && (
+                            <button type="button" class="builder-link"
+                                onClick={() => props.onUndo(status.undo!.token)}>Undo</button>
+                        )}
                     </div>
                 )}
             </header>

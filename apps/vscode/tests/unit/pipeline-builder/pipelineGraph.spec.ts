@@ -296,7 +296,7 @@ describe('reading the pipeline', () => {
     it('shapes a script that would not run at all as something drawable', async () => {
         fails(new Error('spawn python3 ENOENT'), '', '');
         await expect(readPipelineGraph(SCRIPT, ROOT))
-            .resolves.toEqual({ error: 'could not read the pipeline: spawn python3 ENOENT' });
+            .resolves.toEqual({ error: 'could not read the workflow: spawn python3 ENOENT' });
     });
 
     it('prefers what Python said over what the runner said', async () => {
@@ -309,7 +309,7 @@ describe('reading the pipeline', () => {
         execFile.mockImplementationOnce((_bin, _args, _opts, done) =>
             done(null, 'Deprecation warning: something\n', ''));
         await expect(readPipelineGraph(SCRIPT, ROOT))
-            .resolves.toEqual({ error: 'the pipeline structure could not be read as JSON' });
+            .resolves.toEqual({ error: 'the workflow could not be read as JSON' });
     });
 
     it('allows a large pipeline more output than a shell would', async () => {

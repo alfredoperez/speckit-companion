@@ -153,7 +153,7 @@ function tallyOptions(counts: PipelineTotals): MenuOption[] {
 /** The build state when the bar has nothing to say. */
 function quietState(state: PipelineBuildKind): string {
     if (state === 'current') { return 'Built, up to date'; }
-    if (state === 'unconfigured') { return 'Nothing to build'; }
+    if (state === 'unconfigured') { return 'No changes yet'; }
     return '';
 }
 
@@ -168,7 +168,7 @@ export function Header(props: Props) {
     // one line below, that this is the pipeline as it ships.
     const firstRun = graph.firstRun === true && !graph.configured && changedSteps === 0
         && !onShipped;
-    const selected = Boolean(props.selectedNotBuilt) && !busy;
+    const selected = Boolean(props.selectedNotBuilt) && !busy && !props.barUp;
     const waiting = needsBuild(buildState) && !props.barUp;
     const quiet = busy || selected || (props.barUp && needsBuild(buildState)) ? '' : waiting
         ? unbuiltLine(graph.steps, buildState === 'never-built') : quietState(buildState);
@@ -272,7 +272,7 @@ export function Header(props: Props) {
                 <div class="builder-notice builder-notice--info">
                     <StatusIcon tone="info" />
                     <span>
-                        This is the workflow as it ships. Press a node to read or change it.
+                        Start here: press a node on the board to read or change it.
                         Changes are saved as you make them, and Build puts them into the
                         commands your assistant runs.
                     </span>

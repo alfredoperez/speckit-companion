@@ -1,3 +1,4 @@
+import { formatAbsolute } from 'speckit-viewer/core/relativeTime';
 import type { VSCodeApi } from '../types';
 import { navState, showingOverview } from '../signals';
 import { Button } from '../../shared/components/Button';
@@ -16,7 +17,7 @@ export function ChangedSinceReviewBanner() {
             <div class="stale-banner__body">
                 <p class="stale-banner__title">Changed since review</p>
                 <p class="stale-banner__detail">
-                    Last reviewed {new Date(change.reviewedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}.
+                    Last reviewed {formatAbsolute(change.reviewedAt)}.
                 </p>
             </div>
             <Button

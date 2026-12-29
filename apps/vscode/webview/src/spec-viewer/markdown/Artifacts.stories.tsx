@@ -42,3 +42,8 @@ export const ChecklistWithoutSections: Story = {
 export const Diff: Story = {
     args: { md: ['## Fix', '', '```diff', '--- a/src/cart/totals.ts', '+++ b/src/cart/totals.ts', '-  for (let i = 1; i < items.length; i++) total += items[i].price * items[i].quantity * (1 - items[i].discount);', '+  for (const item of items) total += item.price * item.quantity * (1 - item.discount);', '   return total;', '```'].join('\n') },
 };
+
+/** Two files, each with its own tab and the colours of its own language, comments and strings included. */
+export const DiffOfTwoFiles: Story = {
+    args: { md: ['## Fix', '', '```diff', '--- a/src/cart/totals.ts', '+++ b/src/cart/totals.ts', '@@ -4,3 +4,4 @@', ' export function total(items: Item[]): number {', '-  // Starts at the second item.', "-  return sum(items.slice(1), 'price');", '+  // Every item counts.', "+  return sum(items, 'price') * 1.2;", ' }', '--- a/scripts/seed.py', '+++ b/scripts/seed.py', '@@ -1,2 +1,2 @@', ' def seed(count: int) -> None:', '-    print("<b>seeding</b>")', '+    print(f"seeding {count}")', '```'].join('\n') },
+};

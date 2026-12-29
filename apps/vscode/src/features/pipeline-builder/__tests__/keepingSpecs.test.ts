@@ -20,11 +20,14 @@ describe('how a project keeps its specs', () => {
         git('init', '-q');
         git('add', 'specs');
         fs.writeFileSync(path.join(root, '.gitignore'), 'dist');
-        expect(await read()).toEqual({ way: 'forward', kept: ['specs'], tracked: ['specs'], unread: [], git: true });
+        expect(await read()).toEqual({ way: 'forward', kept: ['specs'], ignored: [], tracked: ['specs'], unread: [], git: true });
         expect((await read(true)).way).toBe('back');
         ignoreSpecs(root, (await read()).kept);
         expect(ignored()).toBe('dist\n\n# Specs stay on this machine\n/specs/\n');
-        expect(await read(true)).toMatchObject({ way: 'constitution', kept: [], tracked: ['specs'] });
+        expect(await read(true)).toMatchObject({ way: 'constitution', kept: [], ignored: ['specs'], tracked: ['specs'] });
+        fs.mkdirSync(path.join(root, 'docs', 'specs'), { recursive: true });
+        expect(await readKeeping(root, ['specs', 'docs/specs'], false))
+            .toMatchObject({ way: 'forward', kept: ['docs/specs'], ignored: ['specs'] });
         const wider = await readKeeping(root, ['specs', 'apps/*/specs', '../x', '.'], false);
         expect(wider).toMatchObject({ way: 'forward', unread: ['apps/*/specs', '../x', '.'] });
         expect(fs.existsSync(path.join(root, 'specs', '001-a', 'spec.md'))).toBe(true);

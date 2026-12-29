@@ -793,8 +793,8 @@ summary.dossier-evidence__line:focus-visible {
 
 .dossier-coverage__req {
     display: grid;
-    grid-template-columns: 60px minmax(0, 1fr);
-    gap: var(--sk-space-2);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sk-space-3);
 }
 
 .dossier-coverage__req > span {

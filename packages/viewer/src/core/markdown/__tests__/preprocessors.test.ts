@@ -161,7 +161,7 @@ describe('preprocessChecklist', () => {
         const out = preprocessChecklist(checklist);
 
         expect(out).toContain('class="ck-group"');
-        expect(out).toContain('class="ck-count">2/3<'); // 2 of 3 checked
+        expect(out).toContain('class="ck-count">2 of 3<'); // 2 of 3 checked
         expect(out.match(/ checked>/g)).toHaveLength(2);
     });
 
@@ -173,9 +173,9 @@ describe('preprocessChecklist', () => {
 
     it('draws a checklist with no second-level heading, and keeps a wrapped item whole', () => {
         const out = preprocessChecklist('# UX Checklist\n\n- [x] One\n- [ ] Two that\n  goes on\n- [ ] Three\n\n### Layout\n\nLook at each page.\n\n- [x] Four');
-        expect(out).toContain('>Checklist</span><span class="ck-count">1/3<');
+        expect(out).toContain('>Checklist</span><span class="ck-count">1 of 3<');
         expect(out).toContain('Two that goes on');
-        expect(out).toContain('>Layout</span><span class="ck-count">1/1<');
+        expect(out).toContain('>Layout</span><span class="ck-count">1 of 1<');
         expect(out).toContain('Look at each page.');
         expect(out).not.toMatch(/^- \[/m);
     });
@@ -189,7 +189,7 @@ describe('preprocessChecklist', () => {
 
     it('keeps a section in one card when an item has a detail or an item under it', () => {
         const out = preprocessChecklist('# A Checklist\n\n## A\n- [x] One\n  - detail\n  - [ ] Inner\n- [ ] Two\n\n## B\n1. Open\n2. Look\n\n- [ ] Three');
-        expect(out).toContain('>A</span><span class="ck-count">1/3<');
+        expect(out).toContain('>A</span><span class="ck-count">1 of 3<');
         expect(out).toContain('data-line="6"');
         expect(out).toContain('1. Open\n2. Look');
     });

@@ -1,7 +1,7 @@
 ---
 id: classify-size-simple
 name: Treat the change as small
-summary: Runs the change as small, with one short spec and then the code. A high-risk change still runs the full pipeline.
+summary: Runs the change as small, with one short spec and then the code. A high-risk change still runs every step.
 kind: control
 command: specify
 reads: [resolve-dir]

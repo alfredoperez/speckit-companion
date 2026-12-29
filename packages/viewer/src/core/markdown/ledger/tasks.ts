@@ -147,7 +147,7 @@ function phaseOpen(p: LgPhase, sourceLine: string): string {
         ? `<span class="lg-chip lg-phase-story">${escapeHtml(p.story)}</span>${mark}`
         : `<span class="lg-phase-num">${escapeHtml(p.label)}</span>${mark}`;
     const progress = p.tasks.length
-        ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done}/${c.total}${done ? ` ${codicon('pass')}` : ''}</span></span>`
+        ? `<span class="lg-phase-progress"><span class="lg-bar lg-bar--thin">${segments(p.tasks)}</span><span class="lg-phase-count">${c.done} of ${c.total}${done ? ` ${codicon('pass')}` : ''}</span></span>`
         : '';
     const bits = [
         p.tasks.length ? plural(p.tasks.length, 'task') : '',
@@ -174,7 +174,7 @@ function waveOpen(p: LgPhase, w: LgWave, sourceLine: string): string {
     const meta = [what, done ? 'all done' : gate].filter(Boolean).join(' · ');
     return `<details class="lg-wave line" data-line="${at}" data-wave="${num}" data-state="${done ? 'done' : 'open'}"${done ? '' : ' open'}>` +
         `<summary class="lg-wave-head">${codicon('chevron-right')}<span class="lg-wave-name line-content">Wave ${num}</span><span class="lg-wave-meta">${meta}</span>` +
-        `<span class="lg-wave-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span></summary>` +
+        `<span class="lg-wave-count">${c.done} of ${c.total}${done ? ` ${codicon('check')}` : ''}</span></summary>` +
         addButton(at, `wave ${num} of phase ${p.key}`) +
         `<div class="lg-wave-body"><div class="line-comment-slot"></div>`;
 }
@@ -209,7 +209,7 @@ function chainStep(p: LgPhase): string {
     const c = counts(p.tasks);
     const done = phaseDone(p);
     const label = p.story ? `<code>${escapeHtml(p.story)}</code> ${escapeHtml(p.title)}` : escapeHtml(p.title);
-    return `<span class="lg-chain-step${done ? ' lg-chain-step--done' : ''}"><span class="lg-chain-step-name">${label}</span> <span class="lg-chain-step-count">${c.done}/${c.total}${done ? ` ${codicon('check')}` : ''}</span></span>`;
+    return `<span class="lg-chain-step${done ? ' lg-chain-step--done' : ''}"><span class="lg-chain-step-name">${label}</span> <span class="lg-chain-step-count">${c.done} of ${c.total}${done ? ` ${codicon('check')}` : ''}</span></span>`;
 }
 
 /** The chain card for an "Execution order" section made only of bullets, or null to leave the section as written. */

@@ -113,6 +113,15 @@ describe('Project setup', () => {
         expect(line('Reconcile Extension')).toBe('1 command');
     });
 
+    it('has nothing to press on a row with nothing more to show', () => {
+        const bare = { ...SETUP.installed.assistant[0], description: 'All it says is in the row', details: [] };
+        const host = show({ tab: 'assistant', setup: { ...SETUP, installed: { ...SETUP.installed, assistant: [bare] } } });
+        const row = host.querySelector('.pb-su-row')!;
+        expect(row.querySelector('.pb-su-title')!.textContent).toBe('Claude Code');
+        expect(row.querySelector('.pb-su-text')!.tagName).toBe('DIV');
+        expect(row.querySelector('.pb-su-line--whole')!.textContent).toBe('All it says is in the row');
+    });
+
     it('lists who made it before its priority once a row is open', async () => {
         const host = show();
         host.querySelector<HTMLElement>('.pb-su-text')!.click();
@@ -152,7 +161,8 @@ describe('Project setup', () => {
     it('says what the tab is about, and names the project when several are open', () => {
         expect(show({ tab: 'workflow' }).textContent).toContain('A workflow runs a set of steps in order.');
         const host = show({ tab: 'keeping', project: 'payments-api' });
-        expect(host.textContent).toContain('How this project keeps its specs when the code changes');
+        expect(host.textContent).toContain('How this project keeps its specs.');
+        expect(host.querySelector('[role="tablist"]')!.getAttribute('aria-label')).toBe('Project setup');
         expect(host.querySelector('#pb-ss-title')!.textContent).toBe('Project setup · payments-api');
     });
 });
@@ -190,8 +200,8 @@ describe('Keeping specs', () => {
     it('says how to go back once git ignores the specs, and copies the command', async () => {
         const writeText = jest.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-        const host = show({ tab: 'keeping', setup: { ...SETUP, keeping: { ...SETUP.keeping, way: 'constitution', kept: [] } } });
-        expect(host.textContent).toContain('To go back, delete its line from .gitignore.');
+        const host = show({ tab: 'keeping', setup: { ...SETUP, keeping: { ...SETUP.keeping, way: 'constitution', kept: [], ignored: ['specs'] } } });
+        expect(host.textContent).toContain('Git ignores specs. To go back, delete its line from .gitignore.');
         button(host, 'Copy command')!.click();
         await flush();
         expect(writeText).toHaveBeenCalledWith('git rm -r --cached specs');
@@ -227,11 +237,25 @@ describe('text typed in a dialog of Project setup', () => {
         expect(onCancel).toHaveBeenCalledTimes(1);
     });
 
+    it('tells the project menu an address or a workflow name is waiting', async () => {
+        const seen: string[] = [];
+        const setup = mount(<SetupDialog item={SETUP.catalogs.extension.listed[0]} onRun={noop} onCancel={noop}
+            onDraft={open => seen.push(`url ${open}`)} request={{ kind: 'extension', id: 'ado', verb: 'add', url: '' }} />);
+        await type(setup.querySelector<HTMLInputElement>('input[type="url"]')!, 'https://a.test');
+        const named = mount(<NewWorkflowModal taken={[]} hasProject active="shipped" presets={[]}
+            onDraft={open => seen.push(`name ${open}`)} onCancel={noop} onCreate={noop} />);
+        await type(named.querySelector<HTMLInputElement>('.pb-nw-input')!, 'tight');
+        await type(named.querySelector<HTMLInputElement>('.pb-nw-input')!, '');
+        expect(seen).toEqual(['url true', 'name true', 'name false']);
+    });
+
     it('asks before Escape drops what a run was given, and says what is still missing', async () => {
         const onCancel = jest.fn();
-        const host = mount(<RunDialog item={SETUP.installed.workflow[0]} onRun={noop} onCancel={onCancel} />);
+        const onDraft = jest.fn();
+        const host = mount(<RunDialog item={SETUP.installed.workflow[0]} onDraft={onDraft} onRun={noop} onCancel={onCancel} />);
         expect(host.textContent).toContain('Fill in spec first.');
         await type(host.querySelector('textarea')!, 'A login page');
+        expect(onDraft).toHaveBeenLastCalledWith(true);
         expect(host.textContent).not.toContain('Fill in spec first.');
         await escape();
         expect(onCancel).not.toHaveBeenCalled();

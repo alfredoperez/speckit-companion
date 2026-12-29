@@ -621,7 +621,7 @@ def plan_build(config: dict) -> tuple[dict, list]:
         ]
         if missing:
             raise BuildError(
-                f"{command}: names nodes that are neither shipped nor in "
+                f"{command}: names nodes that are neither Companion's nor in "
                 f"{os.path.join(PROJECT_NODES_REL, command)}: {', '.join(missing)}"
             )
 
@@ -833,7 +833,7 @@ def describe(command: str, entry: dict) -> str:
     renamed = entry.get("phasesChanged") or []
     if renamed:
         bits.append(f"phases: {', '.join(renamed)}")
-    return f"  {command}: " + (", ".join(bits) if bits else "shipped default")
+    return f"  {command}: " + (", ".join(bits) if bits else "default")
 
 
 def preview(bodies: dict, out_dir: str) -> list:
@@ -927,7 +927,7 @@ def main() -> int:
         print(f"[build] {warning}")
 
     print(f"[build] {'would build' if args.dry_run else 'built'} "
-          f"{len(bodies)} commands from {CONFIG_REL if config else 'the shipped defaults'}")
+          f"{len(bodies)} commands from {CONFIG_REL if config else 'the defaults'}")
     for command, entry in plan.items():
         print(describe(command, entry))
 

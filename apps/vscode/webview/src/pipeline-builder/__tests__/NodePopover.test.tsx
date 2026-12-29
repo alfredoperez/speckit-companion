@@ -128,7 +128,7 @@ describe("a node's popover", () => {
         const dialog = popover()!;
         expect(dialog.getAttribute('role')).toBe('dialog');
         expect(dialog.querySelector('.pb-pop-title')?.textContent).toBe('Draft the spec');
-        expect(dialog.querySelector('.pb-pop-source')?.textContent).toBe('Changed by you');
+        expect(dialog.querySelector('.pb-pop-facts .pb-yours')?.textContent).toBe('Changed by you');
         expect(document.activeElement).toBe(dialog);
         expect(root.querySelector('.pb-card--open .pb-node-name')?.textContent).toBe('Draft the spec');
         expect(root.querySelector('.pb-inspector')).toBeNull();

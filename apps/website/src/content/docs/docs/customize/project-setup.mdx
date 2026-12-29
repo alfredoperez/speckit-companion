@@ -63,7 +63,7 @@ In a stock Spec Kit project, **Show on board** on the Workflows tab closes the w
 
 A Spec Kit preset is not one of the [Workflow Builder](/docs/customize/workflow-builder)'s presets. Those are starting points for your own Companion workflow. A Spec Kit preset replaces or wraps Spec Kit's commands and templates for the whole project.
 
-The Presets tab lists each one installed: its version, whether it is on, its priority, and, once you press the row, what it replaces and where it came from. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
+The Presets tab lists each one installed: its version, whether it is on, its priority (the lower number wins), and, once you press the row, what it replaces and where it came from. A preset that replaces or wraps a command Companion hooks into, or a template Companion writes from, is marked with a warning, because Companion can stop recording that step.
 
 Search looks through what is installed and what Spec Kit's catalogs hold. You can add, update, turn off or remove a preset. **Update** shows when a catalog has a newer version of one Spec Kit can add again by name, since an update removes it first. The presets Spec Kit ships come with Spec Kit itself, so upgrade Spec Kit, then remove and add them again. A clash warns; it never blocks.
 
@@ -87,7 +87,8 @@ Spec Kit names four ways to keep specs and has no setting for them. Companion wo
 | **Forward** | Neither of the next two is true | Links to the optional step that [finds an earlier spec](/docs/steps#starting-from-an-earlier-spec) |
 | **Back into the spec** | The `reconcile` extension is installed and on | Opens its repository, or adds it from an address you paste |
 | **Constitution only** | Git ignores the specs folder | Adds the folder to `.gitignore`, after it asks |
-Ignoring the folder changes `.gitignore` and nothing else. Specs you already committed stay in git; the card then shows the command that takes them out and keeps the files, with a button that copies it. To go back, delete the line from `.gitignore`. Companion never moves or deletes a spec from this tab.
+
+Ignoring the folder changes `.gitignore` and nothing else. Specs you already committed stay in git; the card then shows the command that takes them out and keeps the files, with a button that copies it. To go back, delete the line from `.gitignore`; the card names every specs folder git ignores. Companion never moves or deletes a spec from this tab.
 
 ## Make a change
 

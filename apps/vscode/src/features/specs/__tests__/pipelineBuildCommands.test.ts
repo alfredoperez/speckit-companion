@@ -84,7 +84,7 @@ describe('who says a build worked', () => {
     it('tells the palette, which has no panel to report into', async () => {
         await command('speckit.companion.buildPipeline')();
         expect(vscode.window.showInformationMessage)
-            .toHaveBeenCalledWith('Pipeline built from companion.yml.');
+            .toHaveBeenCalledWith('Workflow built from companion.yml.');
     });
 
     it('leaves it to the panel, which draws the result itself', async () => {

@@ -12,6 +12,7 @@ import { StatusMark, hookName, stockName } from './Canvas';
 import { HookFlip } from './StockLanes';
 import { CONDITION_SKIPS, HookSwitch } from './stockParts';
 import { MovePlaces } from './moves';
+import { NodeFacts } from './NodeFacts';
 import { inFront } from './useModal';
 import { HookRunsAnswer, PipelineHook, PipelineNode, StockHook } from '../../../src/protocol/pipeline';
 
@@ -303,7 +304,6 @@ export function NodePopover(props: Props) {
     const stock = props.stock ?? [];
     const stockBefore = stock.filter(hook => hook.when === 'before');
     const stockAfter = stock.filter(hook => hook.when === 'after');
-    const writes = [...node.writes, ...node.mayWrite];
     const titleId = `pb-pop-title-${step}-${node.id}`.replace(/[^\w-]/g, '-');
 
     const body = (
@@ -325,9 +325,6 @@ export function NodePopover(props: Props) {
             {narrow && <span class="pb-sheet-grip" aria-hidden="true" />}
             <header class="pb-pop-head">
                 <h2 class="pb-pop-title" id={titleId}>{node.name}</h2>
-                <span class={`pb-pop-source${node.replaced ? ' pb-pop-source--yours' : ''}`}>
-                    {node.replaced ? 'Changed by you' : 'Default'}
-                </span>
                 {narrow && moving && (
                     <button type="button" class="pb-pop-button pb-pop-back"
                         onClick={() => setMoving(false)}>Back</button>
@@ -347,30 +344,7 @@ export function NodePopover(props: Props) {
             {moving ? <MoveList moves={props.moves} onPick={id => props.onAction(id as NodeAction)} /> : <>
             <section class="pb-pop-section" aria-label="This node">
                 <h3 class="pb-pop-label">This node</h3>
-                <dl class="pb-pop-facts">
-                    <dt>Writes</dt>
-                    <dd class={writes.length ? 'pb-pop-mono' : ''}>
-                        {writes.length ? writes.join(', ') : 'No file'}
-                    </dd>
-                    {node.reads.length > 0 && (
-                        <>
-                            <dt>Needs</dt>
-                            <dd class="pb-pop-mono">{node.reads.join(', ')}</dd>
-                        </>
-                    )}
-                    {node.kind === 'gate' && (
-                        <>
-                            <dt>Check</dt>
-                            <dd>It can stop the run or skip ahead</dd>
-                        </>
-                    )}
-                    {node.pinned && (
-                        <>
-                            <dt>Order</dt>
-                            <dd>{`Can't move: ${node.pinned}`}</dd>
-                        </>
-                    )}
-                </dl>
+                <NodeFacts class="pb-pop-facts" node={node} />
                 {props.document && (
                     <button type="button" class="pb-pop-doc" onClick={props.onOpenDocument}>
                         <svg class="pb-pop-doc-icon" width="14" height="14" viewBox="0 0 14 14"
