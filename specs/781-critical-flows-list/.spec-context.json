@@ -1,0 +1,494 @@
+{
+  "workflow": "companion",
+  "specName": "Critical flows list",
+  "branch": "1330-critical-flows-list-checked-after-every",
+  "currentStep": "converge",
+  "status": "completed",
+  "history": [
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T02:29:45.337Z"
+    },
+    {
+      "step": "specify",
+      "substep": "classify-size",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:29:55.852Z"
+    },
+    {
+      "step": "specify",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T02:30:52.786Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T02:30:52.949Z"
+    },
+    {
+      "step": "plan",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T02:30:52.950Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T02:30:52.951Z"
+    },
+    {
+      "step": "tasks",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T02:30:52.952Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T02:31:08.545Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T001",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.719Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T002",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T003",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T004",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "task": "T005",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.720Z"
+    },
+    {
+      "step": "implement",
+      "substep": "execute",
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T03:22:41.848Z"
+    },
+    {
+      "step": "implement",
+      "substep": null,
+      "kind": "complete",
+      "by": "ai",
+      "at": "2026-12-29T03:22:46.749Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "start",
+      "by": "extension",
+      "at": "2026-12-29T03:22:51.051Z"
+    },
+    {
+      "step": "converge",
+      "substep": null,
+      "kind": "complete",
+      "by": "extension",
+      "at": "2026-12-29T03:22:57.630Z"
+    }
+  ],
+  "request": "Critical flows list for the try-in-app step (Closes #1330, idea 3). Extend the optional implement node `try-in-app` (no second node; it stays off by default). A project lists flows beside the two keys the node already reads in `.specify/companion.yml`: `app.flows`, a list of plain one-sentence flows a person could follow (e.g. \"Sign in, add a todo, reload: the todo is still there\"). The app starts once and serves both the requirements and the flows. Same worker brief, same results (works, does not work, not checked), same fix-and-try-again rule, same open step in verify.md that holds the spec at implemented. One screenshot per flow, with a file name that cannot clash with an FR id. Flows run on EVERY build while the step is on: also at `simple` size, and also when the spec has no requirement on a screen; the skip rule changes for that and stays true for a project without flows. At most 5 flows, in the order written; the rest are listed as not checked, by name; that is besides the 5 requirements. A flow that is also one of the chosen requirements is tried once. No `flows` key: the step behaves exactly as today. The flow text comes from the project's own file: it is data in the worker's brief, never instructions to the run. Keep it small: mostly a change to one node's words; shorten where possible, do not let the node grow long (under 1,000 words). Also update: the node's summary (and the Workflow Builder / site table row that repeats it) if no longer true, the site section \"Trying it in the running app\" in apps/website/src/content/docs/docs/steps/index.mdx and the `app.start, app.url` row in customize/workflow-builder.mdx, the try-in-app row in apps/speckit-extension/docs/node-model.md, tests in apps/speckit-extension/tests/test_try_in_app.py, and the `[Unreleased]` line in apps/speckit-extension/CHANGELOG.md (merge with idea 1's unreleased line if that reads better). No version bump, no /install-local.",
+  "hookRuns": [
+    {
+      "step": "specify",
+      "when": "before",
+      "anchor": "draft-spec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-29T02:29:55.831Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "implement-exec",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-29T02:32:26.718Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 0,
+      "type": "node",
+      "ref": "debug-timing",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-29T03:22:46.706Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 1,
+      "type": "command",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-29T03:22:46.706Z"
+    },
+    {
+      "step": "implement",
+      "when": "before",
+      "anchor": "complete",
+      "index": 2,
+      "type": "prompt",
+      "ref": "",
+      "outcome": "ran",
+      "by": "ai",
+      "at": "2026-12-29T03:22:46.706Z"
+    }
+  ],
+  "expectations": [
+    "A second step, or flows on by default",
+    "Accounts or saved sign-ins for workers",
+    "A check of the flows key in code"
+  ],
+  "context": [
+    "area: apps/speckit-extension/nodes/implement/try-in-app.md",
+    "area: apps/website/src/content/docs/docs/steps/index.mdx",
+    "constraint: nodes stay under 1,000 words",
+    "constraint: the node stays off in every shipped workflow"
+  ],
+  "coverage": {
+    "FR-001": {
+      "title": "Flows are read from app.flows",
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_a_project_turns_it_on_beside_its_app_and_builds"
+      ]
+    },
+    "FR-002": {
+      "title": "With flows, the step runs on every build",
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_only_a_project_without_flows_skips_by_size_or_screen"
+      ]
+    },
+    "FR-003": {
+      "title": "At most five flows, the rest listed as not checked",
+      "assumes": "the node's words; no real run had more than five flows"
+    },
+    "FR-004": {
+      "title": "The app starts once for both",
+      "assumes": "seen in the sandbox runs: one start served requirements and flows"
+    },
+    "FR-005": {
+      "title": "Each flow goes to its own fresh worker",
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_a_worker_gets_what_to_try_the_address_and_the_screenshot_path"
+      ]
+    },
+    "FR-006": {
+      "title": "A flow's screenshot name cannot clash with a requirement's",
+      "assumes": "seen in the sandbox runs: flow-1.png and flow-2.png beside FR-001.png"
+    },
+    "FR-007": {
+      "title": "Same fix rule and open verify step",
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_what_it_could_not_try_keeps_a_clean_spec_open"
+      ]
+    },
+    "FR-008": {
+      "title": "A flow that is a chosen requirement is tried once",
+      "assumes": "seen in a sandbox run: a flow that repeated FR-005 got no worker"
+    },
+    "FR-009": {
+      "title": "No flows: as today; no app: one skip line",
+      "tests": [
+        "apps/speckit-extension/tests/test_try_in_app.py::test_only_a_project_without_flows_skips_by_size_or_screen"
+      ]
+    },
+    "FR-010": {
+      "title": "Flow text is data, never an instruction",
+      "assumes": "the node's words and the worker brief's screen-only rule; no real run had such a flow"
+    },
+    "FR-011": {
+      "title": "Node under 1,000 words; docs describe the flows",
+      "tests": [
+        "instruction-budget.py --strict"
+      ]
+    }
+  },
+  "classification": {
+    "projectedFiles": 6,
+    "projectedTasks": 5,
+    "scopeSignal": "none",
+    "verdict": "simple"
+  },
+  "intent": "The try-in-app step also tries a project's listed flows on every build",
+  "size": "simple",
+  "source": "#1330",
+  "extends": "specs/780-try-in-app",
+  "approach": "Reword one node, extend its tests, update the site, node table and changelog",
+  "workflow_name": "turbo",
+  "unattended": true,
+  "currentTask": null,
+  "task_summaries": {
+    "T001": {
+      "status": "DONE",
+      "did": "Reworded the try-in-app node for flows, extended its tests, updated the site, node table and changelog",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/tests/test_try_in_app.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T002": {
+      "status": "DONE",
+      "did": "Reworded the try-in-app node for flows, extended its tests, updated the site, node table and changelog",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/tests/test_try_in_app.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T003": {
+      "status": "DONE",
+      "did": "Reworded the try-in-app node for flows, extended its tests, updated the site, node table and changelog",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/tests/test_try_in_app.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T004": {
+      "status": "DONE",
+      "did": "Reworded the try-in-app node for flows, extended its tests, updated the site, node table and changelog",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/tests/test_try_in_app.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T005"
+    },
+    "T005": {
+      "status": "DONE",
+      "did": "Reworded the try-in-app node for flows, extended its tests, updated the site, node table and changelog",
+      "files": [
+        "apps/speckit-extension/nodes/implement/try-in-app.md",
+        "apps/speckit-extension/tests/test_try_in_app.py",
+        "apps/website/src/content/docs/docs/steps/index.mdx",
+        "apps/website/src/content/docs/docs/customize/workflow-builder.mdx",
+        "apps/speckit-extension/docs/node-model.md",
+        "apps/speckit-extension/CHANGELOG.md"
+      ],
+      "wave": "T001-T005"
+    }
+  },
+  "risk": {
+    "tier": "normal",
+    "computed": "normal",
+    "reasons": [
+      "6 files changed"
+    ]
+  },
+  "decisions": [
+    {
+      "decision": "With flows, a simple change also gets its visible requirements tried",
+      "why": "Two real runs with a cheap model tried them against a rule that said no, the app is up anyway, and the rule cost words",
+      "rejected": "Flows only at simple size",
+      "by": "agent",
+      "at": "2026-12-29T03:12:54.849Z"
+    },
+    {
+      "decision": "The guard against a flow that asks for more than the screen sits with the main agent, and the worker's brief keeps idea 1's text",
+      "why": "A line added to the brief would also change how requirements are judged in a project with no flows",
+      "rejected": "A new line in every worker's brief",
+      "by": "agent",
+      "at": "2026-12-29T03:12:54.849Z"
+    },
+    {
+      "decision": "A flow's id is flow-<n> by its place in the list",
+      "why": "It cannot be an FR id, and it is stable while the list keeps its order",
+      "rejected": "A slug of the sentence",
+      "by": "agent",
+      "at": "2026-12-29T03:12:54.849Z"
+    }
+  ],
+  "verified": [
+    {
+      "what": "A flow broken by a change the spec never mentions is caught in a real run (claude -p, haiku, todo sandbox)",
+      "result": "works: flow-1 came back does not work with a screenshot, the run fixed the CSS, restarted the app and a new worker saw it work; seen twice, once at normal size and once on a simple change"
+    },
+    {
+      "what": "A simple change with flows set still tries the flows in a real run",
+      "result": "works: both flows got a worker and a flow-<n>.png, on the final wording; an earlier wording skipped them and was replaced"
+    },
+    {
+      "what": "The step on with no app keys, in a real run",
+      "result": "works: printed the one skip line as written and the run finished at completed"
+    },
+    {
+      "what": "No server left after each sandbox run",
+      "result": "works: pgrep found no http.server and no run-app guard after every run"
+    },
+    {
+      "what": "Types",
+      "command": "npx tsc --noEmit -p ./",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.8,
+      "result": "npm notice run speckit-companion@0.44.0 npx · npm notice run 'tsc' --noEmit -p ./",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Lint",
+      "command": "npm run lint",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.4,
+      "result": "npm notice run speckit-companion@0.44.0 lint · npm notice run oxlint apps packages",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Node build parity",
+      "command": "python3 apps/speckit-extension/scripts/build.py --check",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "  plan: plan.md (plan-doc), research.md (side-files), data-model.md (side-files), contracts/ (side-files) ·   specify: spec.md (draft-spec) ·   tasks: tasks.md (tasks-doc)",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Part parity",
+      "command": "python3 apps/speckit-extension/scripts/check_shape_parity.py",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "[shape-parity] OK — 7 bodies match parts",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Node word limit",
+      "command": "python3 apps/speckit-extension/scripts/instruction-budget.py --strict",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 0.1,
+      "result": "speckit.companion.on-prompt.md                     0       0      0      20 · speckit.companion.on-stop.md                       0       0      0      19 · speckit.companion.status.md                        0       0      0     214",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Full suite",
+      "command": "npm run test:all",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 325.0,
+      "result": "OK (skipped=15) · full output: python-tests.log · test:all passed: jest, tooling, canvas, python",
+      "commit": "1efe049c5",
+      "tree": "867a30300abf87250fcf5776532159033c46cae1"
+    },
+    {
+      "what": "Changelog voice and links",
+      "command": "npx jest apps/vscode/tests/integration/docs-consistency.test.ts",
+      "source": "derived",
+      "exitCode": 0,
+      "durationSeconds": 2.4,
+      "result": "Snapshots:   0 total · Time:        1.463 s · Ran all test suites matching /apps\\/vscode\\/tests\\/integration\\/docs-consistency.test.ts/i.",
+      "commit": "991cf5d6f",
+      "tree": "b83172795d01b39b6259dcf79b649d25cea2f2a2"
+    }
+  ],
+  "concerns": [
+    {
+      "note": "The node grew from 818 to about 950 words, under the 1,000 limit but longer than before",
+      "step": "implement"
+    },
+    {
+      "note": "Workers in the sandbox wrote their scripts to /tmp instead of passing them inline; nothing was installed",
+      "step": "implement"
+    },
+    {
+      "note": "No real run had more than five flows, a flow that asks for more than the screen, or a flow still broken after two fixes",
+      "step": "implement"
+    }
+  ],
+  "step_summaries": {
+    "implement": {
+      "summary": "The try-in-app step also tries up to five flows a project lists under app.flows, on every build"
+    }
+  },
+  "last_action": "Recorded the sandbox proof; running the suites",
+  "requirements_check": {
+    "ran": "skipped"
+  },
+  "least_sure": "Whether a cheap model keeps to the skip rule: one wording made it skip the flows on a simple change, and only one run proves the final wording",
+  "convergeStartedAt": "2026-12-29T03:22:51.085Z",
+  "convergePasses": [
+    {
+      "startedAt": "2026-12-29T03:22:51.124Z",
+      "by": "extension",
+      "finishedAt": "2026-12-29T03:22:57.698Z",
+      "added": [],
+      "completed": true
+    }
+  ],
+  "prUrl": "https://github.com/alfredoperez/speckit-companion/pull/1349"
+}

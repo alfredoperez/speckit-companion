@@ -309,7 +309,7 @@ A bar at the foot of the board says when changes are not built yet, and before t
 | `commands.<step>.template.sections` | Maps a template heading to the fragment that replaces it |
 | `risk.high`, `risk.low` | Paths that make a change high or low risk, on top of the defaults. The tier sets how deep implement reviews the work. |
 | `mutation.enabled` | `true` runs a mutation check at the end of implement and marks requirements whose tests catch no planted bug as weak. Off by default; it adds minutes. |
-| `app.start`, `app.url` | The command that starts your app and the address it answers at, for [trying it in the running app](/docs/steps#trying-it-in-the-running-app). Always read from `companion.yml`, also when a named workflow is selected. |
+| `app.start`, `app.url`, `app.flows` | The command that starts your app, the address it answers at and the flows to try after every build, for [trying it in the running app](/docs/steps#trying-it-in-the-running-app). Always read from `companion.yml`, also when a named workflow is selected. |
 
 ## On a stock Spec Kit project
 
