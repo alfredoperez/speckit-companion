@@ -22,7 +22,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-- **Escape closes the search box first.** In **New Spec**, **New Bug** and **New Idea**, the form ==stays open with your text==. ([#1350](https://github.com/alfredoperez/speckit-companion/pull/1350)) <!-- area: create-spec -->
+- **Escape closes the search box first.** A new spec, bug or idea, or a comment you're writing, ==stays open with your text==. ([#1350](https://github.com/alfredoperez/speckit-companion/pull/1350)) <!-- area: create-spec -->
 
 ## [0.44.0] - 2026-12-27
 

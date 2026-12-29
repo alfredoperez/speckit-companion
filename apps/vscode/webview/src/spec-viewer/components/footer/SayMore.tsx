@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { escapeIsForFind } from '../../../shared/findBox';
 import type { SerializedFooterAction, VSCodeApi } from '../../types';
 
 declare const vscode: VSCodeApi;
@@ -33,7 +34,7 @@ export function SayMore({ action, onClose }: { action: SerializedFooterAction; o
 
     return (
         <form class="say-more" role="dialog" aria-label={action.label} onSubmit={submit}
-            onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); onClose(); } }}>
+            onKeyDown={(event) => { if (event.key === 'Escape' && !escapeIsForFind(event)) { event.stopPropagation(); onClose(); } }}>
             {parts.length > 0 && (
                 <label class="say-more__field">
                     <span class="say-more__label">Build</span>

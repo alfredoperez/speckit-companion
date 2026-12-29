@@ -569,7 +569,7 @@ async function ownWindow(names, options, arrange, run) {
         await icon.click({ force: true, timeout: 120000 });
         // A click that lands while the window still starts can open nothing.
         const opened = page.locator('.activitybar .action-item.checked a.action-label[aria-label^="SpecKit"]');
-        if (!(await opened.waitFor({ state: 'attached', timeout: 8000 }).then(() => true, () => false))) {
+        if (!(await opened.waitFor({ state: 'attached', timeout: 15000 }).then(() => true, () => false))) {
             console.log(`note ${names[0]}: the SpecKit icon needed a second click`);
             await icon.click({ force: true });
         }

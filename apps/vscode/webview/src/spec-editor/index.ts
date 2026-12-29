@@ -425,8 +425,6 @@ function setupEventListeners(): void {
 
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        if (escapeIsForFind(e)) return;
-
         // Ctrl/Cmd + Enter to submit
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
@@ -440,7 +438,7 @@ function setupEventListeners(): void {
         }
 
         // Escape to cancel
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !escapeIsForFind(e)) {
             e.preventDefault();
             cancel();
         }

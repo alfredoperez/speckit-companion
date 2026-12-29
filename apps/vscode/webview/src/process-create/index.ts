@@ -187,12 +187,11 @@ function setupEventListeners(): void {
     cancelBtn.addEventListener('click', cancelWithConfirm);
 
     document.addEventListener('keydown', event => {
-        if (escapeIsForFind(event)) { return; }
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
             event.preventDefault();
             submit();
         }
-        if (event.key === 'Escape') {
+        if (event.key === 'Escape' && !escapeIsForFind(event)) {
             event.preventDefault();
             if (!isSubmitting) {
                 cancelWithConfirm();
