@@ -2485,7 +2485,7 @@ button.builder-chip--customised:hover { border-color: var(--review-ink); }
 
 .pb-pick-open {
     flex: none;
-    white-space: nowrap;
+    width: auto;
 }
 
 
