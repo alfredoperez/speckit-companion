@@ -1,5 +1,5 @@
 /** The dark theme for hosts outside VS Code, with the shared colour rules. */
-@import 'roles.css';
+@import './roles.css';
 
 .sk-viewer {
     --sk-review-ink: #c084fc;

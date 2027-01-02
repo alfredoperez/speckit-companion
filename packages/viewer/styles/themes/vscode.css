@@ -4,7 +4,7 @@
  * Roles keep today's colours through vscode-roles.css; import roles.css instead to
  * give the extension the shared colour rules.
  */
-@import 'vscode-roles.css';
+@import './vscode-roles.css';
 
 .sk-viewer {
     --sk-review-ink: #c084fc;

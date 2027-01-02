@@ -3,7 +3,7 @@
  * (--page, --surface, --text, --accent-text and the rest), with the shared colour rules.
  * Starts from the light theme, so anything @ap/ui has no token for keeps its light value.
  */
-@import 'light.css';
+@import './light.css';
 
 .sk-viewer {
     /* Canvas and surfaces: the page behind, the surface for what sits on it. */

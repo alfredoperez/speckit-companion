@@ -101,11 +101,17 @@ describe('the theme files', () => {
         expect(roles).toMatch(/--sk-info:\s*var\(--sk-accent\)/);
         expect(roles).toMatch(/--sk-priority-high:\s*var\(--sk-warning\)/);
         expect(roles).not.toMatch(/--sk-(info|id-fr|id-sc|priority-high):\s*var\(--sk-(blue|error)\)/);
-        for (const file of ['light.css', 'dark.css']) expect(theme(file)).toContain("@import 'roles.css';");
-        expect(theme('ap-ui.css')).toContain("@import 'light.css';");
+        for (const file of ['light.css', 'dark.css']) expect(theme(file)).toContain("@import './roles.css';");
+        expect(theme('ap-ui.css')).toContain("@import './light.css';");
+    });
+
+    // The published theme files keep their imports, and a bundler reads a bare 'roles.css' as a package.
+    it('import each other by a path, so a bundler finds them', () => {
+        const names = fs.readdirSync(themesDir).flatMap((n) => [...theme(n).matchAll(/@import\s+['"]([^'"]+)/g)].map((m) => m[1]));
+        expect(names.filter((name) => !name.startsWith('./'))).toEqual([]);
     });
 
     it('switch the extension to the shared rules with one import', () => {
-        expect(theme('vscode.css')).toContain("@import 'vscode-roles.css';");
+        expect(theme('vscode.css')).toContain("@import './vscode-roles.css';");
     });
 });
